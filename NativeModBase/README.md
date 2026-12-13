@@ -33,6 +33,8 @@ repository-level integration. No host configuration or policy depends on that co
 Read [module_api.h](module_api.h), the public blueprint/combat/notify payload headers and the maintained
 [shared native contracts](../Documentation/reverse-engineering/native-fixes.md).
 
+The optional [save-data SDK](save_data_api.h) defines namespaced, versioned data owned by a consumer and carried with a save. The current host reports `save_data` unavailable. The [save-data audit](../Documentation/reverse-engineering/native-save-data.md) records the verified FileDB carrier and the pending capture and callback boundaries.
+
 Modules declare ABI range, unique ID and version. Registration is transactional. Capability descriptor addresses
 remain stable, but availability can finalize after external module initialization; registration success is provisional
 until requested dependencies are revalidated. Modules affected by an unavailable dependency lose all their callbacks;

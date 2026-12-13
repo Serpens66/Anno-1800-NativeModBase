@@ -2,6 +2,7 @@
 // finalization/read on fixture-owned storage. The whole-game archive is outside scope.
 #include "offline_image.h"
 #include "../profiles.h"
+#include "../save_data_codec.h"
 #include <Windows.h>
 #include <array>
 #include <cstddef>
@@ -177,6 +178,98 @@ using Insert = void*(*)(void*,void*,const uint64_t*);
 using Codec = void(*)(void*,const char*,void*);
 struct InsertResult { unsigned char* node{}; uint8_t inserted{}; unsigned char pad[7]{}; };
 static_assert(sizeof(InsertResult)==16);
+
+void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
+    using StreamBegin = bool(*)(void*, const void*, uint32_t);
+    using StreamInit = void*(*)(void*);
+    using OpenNamed = void(*)(void*, const char*);
+    using BlobWrite = void(*)(void*, const char*, const void*);
+    using Lookup = uint32_t(*)(void*, const std::string*);
+    const auto init = reinterpret_cast<StreamInit>(image.base + 0x0982f0);
+    const auto freeStream = reinterpret_cast<Close>(image.base + 0x098580);
+    const auto finish = reinterpret_cast<Close>(image.base + 0x0993e0);
+    const auto parse = reinterpret_cast<StreamBegin>(image.base + 0x099120);
+    const auto beginGroup = reinterpret_cast<OpenNamed>(image.base + 0x098f20);
+    const auto endGroup = reinterpret_cast<Close>(image.base + 0x098ec0);
+    const auto writeBlob = reinterpret_cast<BlobWrite>(image.base + 0x0b1840);
+    const auto lookup = reinterpret_cast<Lookup>(image.base + 0x0b1f40);
+    const auto find = reinterpret_cast<Find>(image.base + 0x09c2d0);
+    const auto open = reinterpret_cast<Open>(image.base + 0x09c350);
+    const auto pop = reinterpret_cast<Close>(image.base + 0x09c440);
+    const std::string key = "NativeModBase", manager = "MetaGameManager", sessions = "GameSessions", binary = "BinaryData";
+    const nmb::save_data::Records records{{"first.mod", {3, {0, 0x80, 0xff}}}, {"second-mod", {7, {23, 24}}}};
+    std::vector<uint8_t> bytes;
+    CHECK(nmb::save_data::Encode(records, bytes));
+    if (failed) return;
+    auto unknownVersion = bytes;
+    unknownVersion[3] = '2';
+    const Vector envelope{bytes.data(), bytes.data() + bytes.size(), bytes.data() + bytes.size()};
+    const Vector unreadable{unknownVersion.data(), unknownVersion.data() + unknownVersion.size(),
+        unknownVersion.data() + unknownVersion.size()};
+    unsigned char vanillaBytes[]{0x80, 0x00, 0x25};
+    const Vector vanilla{vanillaBytes, vanillaBytes + sizeof vanillaBytes, vanillaBytes + sizeof vanillaBytes};
+
+    for (const Vector* extension : {static_cast<const Vector*>(nullptr), &envelope, &unreadable}) {
+        alignas(16) std::array<unsigned char, 0xd8> writer{}, reader{};
+        CHECK(Guard(init, writer.data()));
+        CHECK(Guard(init, reader.data()));
+        Put(writer.data(), 0x40, uint8_t{0});
+        Put(writer.data(), 0x42, uint8_t{1});
+        Put(writer.data(), 0x78, 1u);
+        CHECK(Guard(beginGroup, writer.data(), manager.c_str()));
+        if (extension) {
+            const auto depth = Get<uint32_t>(writer.data(), 0x78);
+            CHECK(Guard(writeBlob, writer.data(), key.c_str(), extension));
+            CHECK(Get<uint32_t>(writer.data(), 0x78) == depth);
+        }
+        CHECK(Guard(beginGroup, writer.data(), sessions.c_str()));
+        CHECK(Guard(writeBlob, writer.data(), binary.c_str(), &vanilla));
+        CHECK(Guard(endGroup, writer.data()));
+        CHECK(Guard(endGroup, writer.data()));
+        CHECK(Guard(finish, writer.data()));
+        if (failed) return;
+        const auto* stream = Get<Vector*>(writer.data(), 0x58);
+        const auto fileSize = Get<uint32_t>(writer.data(), 0x70);
+        bool parsed = false;
+        const auto invoke = [&](void* target, const void* source, uint32_t length) { parsed = parse(target, source, length); };
+        CHECK(Guard(invoke, reader.data(), stream->begin, fileSize));
+        CHECK(parsed);
+        if (parsed) {
+            const auto groupDict = Get<void*>(reader.data(), 0x48);
+            const auto attrDict = Get<void*>(reader.data(), 0x50);
+            CHECK(open(reader.data(), static_cast<uint16_t>(lookup(groupDict, &manager))));
+            auto* frame = Get<Frame*>(reader.data(), 0x90) - 1;
+            auto* const cursor = frame->cursor;
+            const auto namedId = lookup(attrDict, &key);
+            if (extension) {
+                CHECK(namedId >= 0x8000 && namedId < 0xffff);
+                const auto* record = static_cast<const uint8_t*>(find(reader.data(), static_cast<uint16_t>(namedId)));
+                frame->cursor = cursor;
+                const auto offset = reinterpret_cast<uintptr_t>(record) - reinterpret_cast<uintptr_t>(stream->begin);
+                const bool bounded = offset <= fileSize && fileSize - offset >= 8 + bytes.size();
+                CHECK(bounded);
+                if (bounded) {
+                    CHECK(Get<uint32_t>(record, 0) == bytes.size());
+                    nmb::save_data::Records decoded;
+                    const bool recognized = nmb::save_data::Decode({record + 8, bytes.size()}, decoded);
+                    CHECK(recognized == (extension == &envelope));
+                    CHECK(recognized ? decoded == records : decoded.empty());
+                }
+            } else {
+                CHECK(namedId == 0xffffffffu);
+            }
+            CHECK(open(reader.data(), static_cast<uint16_t>(lookup(groupDict, &sessions))));
+            const auto* observed = static_cast<const uint8_t*>(find(reader.data(), static_cast<uint16_t>(lookup(attrDict, &binary))));
+            CHECK(observed && Get<uint32_t>(observed, 0) == sizeof vanillaBytes);
+            if (observed) CHECK(std::memcmp(observed + 8, vanillaBytes, sizeof vanillaBytes) == 0);
+            pop(reader.data());
+            pop(reader.data());
+        }
+        CHECK(Guard(freeStream, reader.data()));
+        CHECK(Guard(freeStream, writer.data()));
+    }
+}
+
 void WrapperAudit(const nmb_test::OfflineImage& image,bool steam) {
     const ScratchArena arena;
     CHECK(scratchHeap != nullptr);
@@ -321,6 +414,7 @@ void WrapperAudit(const nmb_test::OfflineImage& image,bool steam) {
         CHECK(Guard(mapFree,target->data()));
     CHECK(Guard(dictFree,groups));
     CHECK(Guard(dictFree,fields));
+    if (!failed) HostEnvelopeAudit(image);
     CHECK(allocCount==freeCount);
     std::printf("Wrapper heap calls: allocated %zu freed %zu, native fault %08x\n",allocCount,freeCount,fault==previousFault?0:fault);
 }

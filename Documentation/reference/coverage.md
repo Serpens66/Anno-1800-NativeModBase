@@ -16,6 +16,8 @@ The [source and findings register](../reverse-engineering/vanilla-bug-research-r
 
 [ChangeMine persistence](../reverse-engineering/changemine-persistence.md) now anchors both exact UI command paths, the saved per-OID DLC assignment that wins on load, ordinary object persistence and the separate role of the original GUID in later allocation accounting. The [DLC slot storage audit](../reverse-engineering/dlc-slot-persistence-design.md) compares the ordinary codec, source ownership and five-session save evidence. Its follow-up executes the named slot-map codec in both isolated native profiles and traces the save-worker ownership boundary.
 
+The [native mod save-data audit](../reverse-engineering/native-save-data.md) maps a shared carrier under `MetaGameManager`, tests the named native FileDB byte attribute in both exact builds, and documents the reserved NativeModBase consumer API. Runtime capture, publication and module callback delivery remain gated.
+
 ## External graphics coexistence
 
 The [Frame Generation 1.1.4 review](../reverse-engineering/frame-generation-compatibility.md) records package identities, distinct proxy names, observed graphics write sites and the host comparison. It is bounded static evidence; external patch-range closure and combined Ubisoft/Steam runtime acceptance remain open.

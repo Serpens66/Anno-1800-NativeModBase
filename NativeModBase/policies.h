@@ -1,5 +1,6 @@
 #pragma once
 #include "module_api.h"
+#include "module_id.h"
 #include <algorithm>
 #include <atomic>
 #include <cstring>
@@ -15,7 +16,7 @@ public:
     using FaultSink = void (*)(const char*, const char*, const char*) noexcept;
     explicit Policies(const std::vector<NmbCapability>& caps) : caps_(caps) {}
     bool begin(const char* id) {
-        if (published_.load() || registering_ || !valid_id(id)) return false;
+        if (published_.load() || registering_ || !id || !ValidModuleId(id)) return false;
         if (std::find(ids_.begin(), ids_.end(), id) != ids_.end()) return false;
         owner_ = id; first_ = entries_.size(); failed_ = false; registering_ = true;
         return true;
@@ -113,11 +114,6 @@ private:
     void fault(const Entry& entry, const char* reason) noexcept {
         // Bound hot-path logging; the aggregate counter retains every failure.
         if (faults_.fetch_add(1) < 16 && faultSink_) faultSink_(entry.owner.c_str(), entry.capability.c_str(), reason);
-    }
-    static bool valid_id(const char* id) {
-        if (!id) return false;
-        const auto n = std::strlen(id);
-        return n && n <= 64 && std::strspn(id, "abcdefghijklmnopqrstuvwxyz0123456789.-_") == n;
     }
     const std::vector<NmbCapability>& caps_;
     std::vector<Entry> entries_;
