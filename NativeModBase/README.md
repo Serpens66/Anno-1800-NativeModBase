@@ -7,6 +7,8 @@ An exact executable SHA-256 selects the profile; loaded target/helper/caller byt
 external module initialization. Unsupported images and conflicting bytes leave the relevant capabilities unavailable.
 This is a development build with offline evidence; live gameplay, save and multiplayer acceptance remain separate.
 
+Public sources: [host and SDK](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeModBase), [research and contracts](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/Documentation), and [repository reference map](../Documentation/reference/public-repositories.md).
+
 ## Build and installation
 
 Build with Visual Studio 2022 C++ Build Tools, the Windows SDK, Python 3 and CMake 3.24 or newer. From this directory:

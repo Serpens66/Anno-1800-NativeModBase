@@ -2,6 +2,8 @@
 
 NativeFixes is a native Anno 1800 module consuming NativeModBase. It contains fix decisions, not hooks, EXE addresses, native layouts, a proxy loader or a second MinHook copy. One DLL consumes the same versioned SDK on the exact Ubisoft and Steam profiles supported by the host. The current task establishes a working host/consumer structure. Its fix policies are developmental examples, not completed gameplay fixes; offline evidence is not live gameplay, save or multiplayer acceptance.
 
+Public sources: [this consumer](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeFixes), [NativeModBase SDK](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeModBase), and [fix contracts and open problems](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/reverse-engineering/native-fixes.md).
+
 ## Build and configuration
 
 NativeModBase does not build or require this module. The optional repository-level integration can build both; NativeFixes can also be built separately with MSVC x64 and CMake 3.24+, using NATIVE_MOD_BASE_SDK to point to the matching SDK headers. All build output belongs under the configured ignored Documentation output directory.

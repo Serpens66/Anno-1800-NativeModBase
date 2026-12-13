@@ -2,6 +2,8 @@
 
 These instructions apply to this directory and its descendants, including future native fix and observer modules.
 
+- First read the repository-root [required host/consumer boundaries and verification rules](../AGENTS.md#required-host-and-consumer-boundaries). They apply to every provider, SDK change, fixture, build and package; a successful NativeFixes integration cannot replace generic host acceptance.
+
 - Follow the [native reverse-engineering decision rules](../Documentation/reverse-engineering/AGENTS.md): prefer correcting verified root causes; use workarounds or post-load repairs only when a documented benefit/risk comparison establishes them as the most sensible solution. Verify user-provided causal explanations before implementation.
 
 - Before reviewing, planning or changing native code, read [native safety and release gates](../Documentation/reverse-engineering/native-safety.md) and the [native baseline](../Documentation/reverse-engineering/baseline/README.md). The safety chapter is the maintained checklist; do not copy it into a second handbook.
@@ -14,3 +16,7 @@ These instructions apply to this directory and its descendants, including future
 - Do not claim atomic installation, safe unload, save compatibility, multiplayer support or a completed fix from successful loading or model tests alone. Report the exact evidence tier and unresolved failure paths.
 - Keep initialization completion distinct from initialization started, publish shared state with synchronization, and define the lifetime/reset of every cache or cooldown. Match every native field's width, signedness and layout; exercise padding in layout tests.
 - Preserve existing encoding, CRLF, structure and useful comments. Keep build/research outputs under the configured ignored Documentation output directory. Do not install, commit or publish without authorization.
+
+## Optional local shared tools and guidance
+
+When useful, consult [AI Agent Tools](<D:/CDesktopLink/Unterlagen/AI Agent Tools/AGENTS.md>) for general guidance, program notes and existing tools. This optional reference applies only when that local directory is accessible; it is not a prerequisite for cloud/GitHub-only chats. The project-specific instructions in this file remain unchanged.

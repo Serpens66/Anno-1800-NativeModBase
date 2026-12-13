@@ -9,3 +9,5 @@ Generated databases, executable references, decompilations, logs and build outpu
 Exact mixed/contextual source bytes are archived under history/ as .source files. They are provenance, not active instructions. Their former paths and digests are recorded in reference/relocation-20261213.json. Current tools resolve historical source identities through explicit aliases, not by requiring another checkout.
 
 Run read-only documentation and native-tool checks, plus tests relevant to the change. Source checks, model tests, original-code execution and live game/save/MP evidence stay separate. No commit, publication, synchronization or game installation is implicit.
+
+When citing a sibling repository, include its verified public repository/file link so readers do not need the local workspace. Keep local paths where tools need them. Prefer pinned revisions for evidence; identify private/unpublished inputs explicitly and preserve historical receipts. Current public mappings are maintained in [the reference map](reference/public-repositories.md).

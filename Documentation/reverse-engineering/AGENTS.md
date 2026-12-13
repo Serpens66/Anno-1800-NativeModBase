@@ -6,3 +6,7 @@
 - For the DLC mine issue, the requested investigation is repeated DLC replacement during save loading despite the DLC already having been active. Inspect activation/load gating and saved state first. Do not replace this task with a post-load asset mutation or query fallback without the preceding comparison.
 - Keep provisional policies and their trade-offs explicit. Flak targeting is a provisional feature; preserve documentation of the mortar-item problem and alternatives while investigating a more precise fix.
 - These rules supplement, and do not weaken, the feature-specific Vanilla audit, native safety checklist and evidence requirements in the parent documentation instructions.
+
+## Optional local shared tools and guidance
+
+When useful, consult [AI Agent Tools](<D:/CDesktopLink/Unterlagen/AI Agent Tools/AGENTS.md>) for general guidance, program notes and existing tools. This optional reference applies only when that local directory is accessible; it is not a prerequisite for cloud/GitHub-only chats. The project-specific instructions in this file remain unchanged.

@@ -13,4 +13,4 @@ If the optional NativeFixes consumer is included, its options can be disabled in
 
 Host logs are written beside Anno1800.exe under NativeModBase/host.log. Registration, capability availability and complete activation are distinct. After incomplete activation a clean process restart is required; live unload/retry is not supported. Accepted modules/trampolines remain resident to avoid freeing reachable code.
 
-Source documentation: Native/Documentation/reverse-engineering/native-fixes.md and native-fixes-tests.md. Unknown executable hashes are rejected. Static Steam support is not a claim of a live Steam game test.
+Source documentation: [host/consumer contracts](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/reverse-engineering/native-fixes.md), [tests and open problems](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/reverse-engineering/native-fixes-tests.md), and [host/SDK source](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeModBase). Unknown executable hashes are rejected. Static Steam support is not a claim of a live Steam game test.

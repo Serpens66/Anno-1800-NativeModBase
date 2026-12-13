@@ -3,6 +3,7 @@
 /Documentation/local.json
 /Documentation/local.*.json
 !/Documentation/local.example.json
+/Others/
 **/__pycache__/
 *.pyc
 /.vs/

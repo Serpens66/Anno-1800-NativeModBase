@@ -36,13 +36,13 @@ A new engine boundary is a host provider extension: first complete its native au
 
 ## Repository and evidence migration
 
-Native is a separate local Git repository with no published remote assigned. Projects, the native chapter tree, native tools/tests/template and all existing local native output/reference directories moved from SharedMods. Output and personal configuration are ignored. Old CMake caches retain historical paths and are not reused; new builds live under Native's ignored output directory.
+Native was separated as a local Git repository. It is now available as the [public Native repository](https://github.com/Serpens66/Anno-1800-NativeModBase); see the [public reference map](../reference/public-repositories.md). Projects, the native chapter tree, native tools/tests/template and all existing local native output/reference directories moved from SharedMods. Output and personal configuration are ignored. Old CMake caches retain historical paths and are not reused; new builds live under Native's ignored output directory.
 
 The [byte-preserving relocation manifest](../reference/relocation-20261213.json) records initial moved files and exact mixed/contextual page hashes. Original mixed pages are retained as history/sharedmods-documentation/*.source and contextual pages as history/context-source/*.source. These are provenance, not another active modding handbook. Current Native contextual pages are small independent prerequisites. Historical SharedMods source identities resolve through explicit local aliases; a sibling checkout is not needed.
 
 The curated catalogue pins native chapter hashes. A pre-existing appended attack-audit correction was separated only after its original prefix matched the pinned digest exactly. The full former file and restoration receipt are retained under history/source-corrections; the current [follow-up](attack-notification-followup.md) preserves the correction. No historical expected digest was silently changed.
 
-SharedMods retains ordinary XML/Lua/resource documentation and one short related-project link. That local link must be replaced with the verified public repository URL after authorized publication; no URL or remote is invented now. Workspace entry-point rules and the separate automation note point to the appropriate owner. Git history in the old repository is not rewritten, and neither repository is committed or published by this migration.
+[SharedMods](https://github.com/Serpens66/Anno-1800-SharedMods-for-Modders-) retains ordinary XML/Lua/resource documentation and one short public related-project link to Native. Workspace entry-point rules and the separate automation note point to the appropriate owner. The migration itself did not rewrite Git history or publish either repository; the earlier receipts retain that historical state. Public availability was verified separately on 2026-12-13.
 
 ## Remaining gates
 

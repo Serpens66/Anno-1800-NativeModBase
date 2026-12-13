@@ -2,6 +2,8 @@
 
 This independent knowledge base owns executable/DLL analysis, ABI/layout contracts, native hooks and native consumer modules. Read [instructions](AGENTS.md), [coverage](reference/coverage.md), [discrepancies](reference/discrepancies.md) and [maintenance](maintenance.md). Repository prose is English; user-facing replies follow the user's language.
 
+Public entry points: [repository](https://github.com/Serpens66/Anno-1800-NativeModBase), [this documentation on GitHub](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/README.md), and [public repository/reference map](reference/public-repositories.md). Relative links within this checkout remain usable offline.
+
 ## Start here
 
 1. Configure your own [local sources and tools](setup.md), then follow the [native workflow](workflow.md).

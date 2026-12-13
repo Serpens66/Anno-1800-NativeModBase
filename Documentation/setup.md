@@ -1,5 +1,7 @@
 # Native setup
 
+Get the source from the [public repository](https://github.com/Serpens66/Anno-1800-NativeModBase) or clone it with `git clone https://github.com/Serpens66/Anno-1800-NativeModBase.git`. No surrounding workspace checkout is required. See the [public reference map](reference/public-repositories.md) for related sources.
+
 Copy local.example.json to ignored local.json. Supply your own gamePath and extracted vanillaPath, outputPath and the existing Python/tool paths. Relative values resolve against that configuration file. Never commit game binaries, personal configuration, saves or databases.
 
 Keep outputPath at out/ unless a separate safe directory is deliberately configured. Retained Steam EXE/DLL entries live in nativeReferences; see [reference identities](reverse-engineering/local-references.md). Unknown images do not inherit another profile's addresses. The Ubisoft baseline and Steam comparison have separate evidence scopes.

@@ -7,3 +7,7 @@
 - NativeModBase is independent of NativeFixes. Separate physical hook ownership from consumer decisions, and test multiple unrelated consumers, incomplete capabilities and unsupported profiles. No consumer gets arbitrary native pointers/trampolines or memory writes.
 - Keep new text UTF-8/CRLF and preserve existing encoding. Generated references/builds/databases stay under ignored out/. Historical .source files are exact, non-rendered snapshots, not active instructions.
 - Validation must be read-only. Document reusable corrections in the relevant chapter plus coverage/discrepancies. No game installation, commits/publication, downloads or external messages are implied by local research.
+
+## Optional local shared tools and guidance
+
+When useful, consult [AI Agent Tools](<D:/CDesktopLink/Unterlagen/AI Agent Tools/AGENTS.md>) for general guidance, program notes and existing tools. This optional reference applies only when that local directory is accessible; it is not a prerequisite for cloud/GitHub-only chats. The project-specific instructions in this file remain unchanged.

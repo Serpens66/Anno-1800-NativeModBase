@@ -9,7 +9,15 @@ Native is the dedicated repository for Anno 1800 executable research, shared nat
 
 Only exact recorded Ubisoft/Steam executable profiles are recognized. Static profile support and offline tests do not establish live gameplay, save or multiplayer acceptance. Developmental fix policies remain unfinished where documented.
 
-This directory is a local repository prepared for separate publication. No public remote URL has been assigned or invented. After authorized publication, replace the short local related-project link in the former modding repository with the verified public repository URL.
+Public source: [Anno-1800-NativeModBase](https://github.com/Serpens66/Anno-1800-NativeModBase). The [public repository and reference map](Documentation/reference/public-repositories.md) helps readers resolve workspace references without a sibling checkout. Ordinary XML/Lua/resource guides are maintained in [SharedMods](https://github.com/Serpens66/Anno-1800-SharedMods-for-Modders-/blob/main/Documentation/README.md).
+
+## Starting a new development chat
+
+Read [AGENTS.md](AGENTS.md) first, especially its required host/consumer boundaries and applicable regression checks. NativeModBase stays independent of every consumer; one host owns shared hooks, capabilities fail independently, and subscriber data/decisions follow explicit isolation and composition contracts. The [architecture review](Documentation/reverse-engineering/native-host-independence.md) explains the defects these rules prevent and their remaining limits.
+
+Suggested opening instruction:
+
+> Read the repository-root AGENTS.md, Documentation/README.md, coverage/discrepancy registers and affected directory instructions before changing code. Preserve the host/consumer boundaries for all consumers, including unrelated mods. Use existing relevant architecture tests and report evidence separately from game/save/multiplayer acceptance. Complete exact-build feature audits before game-dependent decisions.
 
 ## Build choices
 
