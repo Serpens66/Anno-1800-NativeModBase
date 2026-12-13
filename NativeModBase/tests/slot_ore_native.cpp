@@ -171,6 +171,62 @@ template<class Fn> bool InstallTestThunk(const nmb_test::OfflineImage& image,siz
         FlushInstructionCache(GetCurrentProcess(),address,sizeof jump);
 }
 
+struct LoadHandoff {
+    void* node{};
+    uint32_t descriptor{};
+    uint32_t calls{};
+};
+LoadHandoff observedHandoff;
+
+void ObserveInitAfterLoad(void* node, uint32_t descriptor) {
+    observedHandoff = {node, descriptor, observedHandoff.calls + 1};
+}
+
+void LoaderHandoffAudit(const nmb_test::OfflineImage& image, bool steam) {
+    const size_t finish = steam ? 0x731270 : 0x72d9b0;
+    const size_t init = steam ? 0x731470 : 0x72dbb0;
+    const size_t logFlag = steam ? 0x62bc2b0 : 0x62b6fc8;
+    const bool ready = image.Contains(finish, init - finish) &&
+        image.Contains(logFlag, 1) && image.base[logFlag] == 0 &&
+        InstallTestThunk(image, init, ObserveInitAfterLoad);
+    CHECK(ready);
+    if (!ready) return;
+
+    const auto finishLoading = reinterpret_cast<void(*)(void*)>(image.base + finish);
+    alignas(8) std::array<unsigned char, 0x80> loader{};
+    std::array<unsigned char, 0x10> descriptorRecord{};
+    constexpr uint32_t descriptor = 0xff012345;
+    Put(descriptorRecord.data(), 8, descriptor);
+    void* entryA = descriptorRecord.data();
+    void* entryB = descriptorRecord.data();
+    void* entries[4]{&entryA, nullptr, nullptr, &entryB};
+    Put(loader.data(), 0x4c, uint32_t{13});
+    observedHandoff = {};
+
+    // Failed worker must not attempt to read an empty queue.
+    CHECK(Guard(finishLoading, loader.data()));
+    CHECK(observedHandoff.calls == 0);
+    CHECK(Get<uint32_t>(loader.data(), 0x4c) == 13);
+
+    Put(loader.data(), 0x68, entries + 0);
+    Put(loader.data(), 0x78, uint64_t{3});
+    Put(loader.data(), 0x48, uint8_t{1});
+    Put(loader.data(), 0x70, uint64_t{4});
+    CHECK(Guard(finishLoading, loader.data()));
+    CHECK(observedHandoff.calls == 1);
+    CHECK(observedHandoff.node == &entryB);
+    CHECK(observedHandoff.descriptor == descriptor);
+    // A no-effect Init still advances the loader. State 14 is not a world-success test.
+    CHECK(Get<uint32_t>(loader.data(), 0x4c) == 14);
+
+    Put(loader.data(), 0x4c, uint32_t{13});
+    Put(loader.data(), 0x70, uint64_t{5}); // wraps to the next node with the same descriptor
+    CHECK(Guard(finishLoading, loader.data()));
+    CHECK(observedHandoff.calls == 2);
+    CHECK(observedHandoff.node == &entryA);
+    CHECK(observedHandoff.descriptor == descriptor);
+}
+
 using MapInit = void*(*)(void*);
 using MapFree = void(*)(void*);
 using DictInit = void*(*)(void*,uint16_t);
@@ -434,6 +490,7 @@ int wmain(int argc,wchar_t**argv) {
     if(!image.Load(argv[1],nmb::Profiles[steam?1:0].hash,true)) { std::puts("Could not map source image");return 2; }
     Audit(image);
     if (!failed) WrapperAudit(image,steam);
-    std::printf("Native FileDB named-map and blob round trip (%s): %d passed, %d failed\n",steam?"steam":"ubisoft",checks-failed,failed);
+    if (!failed) LoaderHandoffAudit(image,steam);
+    std::printf("Native FileDB and loader handoff (%s): %d passed, %d failed\n",steam?"steam":"ubisoft",checks-failed,failed);
     return failed?1:0;
 }
