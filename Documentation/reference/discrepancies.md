@@ -12,3 +12,11 @@ Read each original audit's unknown/fallback/error/lifetime sections. Historical 
 ## Host generality review
 
 The earlier build dependency, provider-family failure coupling, duplicate-host race and shallow/global callback isolation were real architectural limits. The [independent-host follow-up](../reverse-engineering/native-host-independence.md) records the corrections and remaining semantic/native-safety limits. Shared typed hooks do not make contradictory gameplay policies or private foreign detours universally compatible.
+
+## Vanilla bug follow-up
+
+See the [current issue register](../reverse-engineering/vanilla-bug-research-register.md) for what remains unknown at the owning transition. The historical Blake fixture has reachable stored waypoints at the designated firing distance within a hostile tower envelope, leaving runtime abandonment and reacquisition open. Both native firing paths use a candidate-to-shooter visibility query. The current primary-fire policy checks the opposite direction. Through-terrain damage and stalled retargeting remain open. The grouped-chain save witness confirms duplicated entries, with current restore and multiplayer outcomes pending.
+
+## External graphics package compatibility
+
+[Frame Generation 1.1.4](../reverse-engineering/frame-generation-compatibility.md) has no established combined runtime compatibility with NativeModBase/NativeFixes. Distinct proxy filenames and observed graphics hooks are not complete non-overlap/lifecycle proof. Optional OptiScaler as version.dll conflicts with the documented Base bootstrap filename; foreign asynchronous hooks remain outside SDK coordination.

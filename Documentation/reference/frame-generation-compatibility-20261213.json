@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-13",
+  "package": "Anno 1800 Frame Generation",
+  "author_as_declared": "xGERxSpiderx",
+  "declared_version": "1.1.4",
+  "source_location": "sources.frameGeneration in ignored Documentation/local.json",
+  "evidence": "read-only local README/config/XML/PE inspection; no DLL execution, installation or live game",
+  "package_files": [
+    {
+      "path": "Bin/Win64/amd_fidelityfx_framegeneration_dx12.dll",
+      "bytes": 29679376,
+      "sha256": "e6843252f58b0341a0d80f6a20bc0d840643ee95bc48c22cac08745344577bb6"
+    },
+    {
+      "path": "Bin/Win64/amd_fidelityfx_loader_dx12.dll",
+      "bytes": 39184,
+      "sha256": "e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021ecb"
+    },
+    {
+      "path": "Bin/Win64/amd_fidelityfx_upscaler_dx12.dll",
+      "bytes": 57664272,
+      "sha256": "aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace"
+    },
+    {
+      "path": "Bin/Win64/anno_fg.addon64",
+      "bytes": 595968,
+      "sha256": "8f3ef179faa8de59397fbd01e134b1633cfca45044a18eb413e6c9cadd672e7a"
+    },
+    {
+      "path": "Bin/Win64/anno_fg.ini",
+      "bytes": 222,
+      "sha256": "0d2d7a1d2fabf4f8ba95e958eed61dd826b17cd8a81ddc7067ab50e10ad4fbeb"
+    },
+    {
+      "path": "Bin/Win64/dxgi.dll",
+      "bytes": 411648,
+      "sha256": "b7bbf362fe1bca3ec6e3154a95d97f8813e8f8d061763c5ce4390defd46647e1"
+    },
+    {
+      "path": "Licenses/AMD_FidelityFX_LICENSE.md",
+      "bytes": 65681,
+      "sha256": "410f9c138e766e846acf2dc93db768198def0293a017d7e3296815b451688dbe"
+    },
+    {
+      "path": "Licenses/DirectX-Headers_LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "903df5512f7d02609fed0c780a9b704f5a3eeb6e4d84ebe42a29845c81899a3c"
+    },
+    {
+      "path": "Licenses/ReShade_LICENSE.md",
+      "bytes": 1481,
+      "sha256": "237ded5b8344f820113efab1e65e91e1f159d9202c5b4856606a0590d3ffdab0"
+    },
+    {
+      "path": "LIESMICH.txt",
+      "bytes": 4865,
+      "sha256": "41ebb7939a09fffa35659d64ce20ccc4cfd1a9e2b85325efb3c37da6f958a006"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/export/main/asset/assets.xml",
+      "bytes": 1409,
+      "sha256": "006e30ee232cca987699a4bf7bbf069905aaa68a26124909cf8c2e8824893b46"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_chinese.xml",
+      "bytes": 1077,
+      "sha256": "4e2dce30229587c5eebee8474fb7f32b3c40e4faf06ae28acaa51a9f2fa954e5"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_english.xml",
+      "bytes": 1086,
+      "sha256": "397576a125f9894a5f7ce7d5d2266e39756df29993a383a1609fff1660dcd3b5"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_french.xml",
+      "bytes": 1091,
+      "sha256": "a9886a67dd2cf99732cc7749fc79dcd097d1ee0ba3df482d3d2cc7a41d20caf4"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_german.xml",
+      "bytes": 1099,
+      "sha256": "0284cca5316f7c6e3da39c727a9cac1d0f7ea57ef9eccc9737293edaebf302c1"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_italian.xml",
+      "bytes": 1090,
+      "sha256": "f80f016eb74e3c2a4274852e393bd3aac1a4ae8cab8f9f9f957d6bf422c9bb5b"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_japanese.xml",
+      "bytes": 1098,
+      "sha256": "63bf7f19b109999c0d71b1731479d21e2c09ce39410217dc41dc428174ec251e"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_korean.xml",
+      "bytes": 1081,
+      "sha256": "6f9f008113609f339f9b405b7486c6e8943e6a040a6a0142db44fa64778822d2"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_polish.xml",
+      "bytes": 1094,
+      "sha256": "04361e7150e9f1640f2cec9f49b22f647851d4c90c952ea818881e3aa61b9b65"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_russian.xml",
+      "bytes": 1140,
+      "sha256": "dae03f11c278aa5840efa37fbbdd2e7399a33dc521dafe06f23b34a1646cb813"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_spanish.xml",
+      "bytes": 1089,
+      "sha256": "7e02ac998eca851195658468dde9908656519e595ecad697b571b440d76318a6"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/data/config/gui/texts_taiwanese.xml",
+      "bytes": 1077,
+      "sha256": "3d2c3e96d4a15b966a84badd8aeb399040530ae7d13a17f5b34b401a0a9cb901"
+    },
+    {
+      "path": "mods/[Grafik] Frame Generation/modinfo.json",
+      "bytes": 1033,
+      "sha256": "d8769f822b9106a04deecf86c6dd74383c8a8626910cd9de80ddd0a81efabc1b"
+    },
+    {
+      "path": "README.txt",
+      "bytes": 4456,
+      "sha256": "f0f2f06e9e2e0d3213df2aff07c703e9e076006816c324296560fb960c62a5e3"
+    }
+  ],
+  "host_source_inputs": [
+    {
+      "path": "Native/NativeModBase/host.cpp",
+      "sha256": "478e8ef76e66321f7a9a6662ec37c552918db79ae834814d822ffc9e015538dd"
+    },
+    {
+      "path": "Native/NativeModBase/profiles.h",
+      "sha256": "9d3172be40d143c991462efca92ae8f25a890980144b426dead02d1312d15be7"
+    },
+    {
+      "path": "Native/NativeModBase/blueprint_hooks.cpp",
+      "sha256": "6b00520d28b52782a61c16140e7ad5546532e356a6d7c00357ea57e9f92bba3c"
+    },
+    {
+      "path": "Native/NativeModBase/combat_hooks.cpp",
+      "sha256": "44804754e70040ffe21bd9d3f65633a91ceef1bb97eb35b84f1dc93699c0ade3"
+    },
+    {
+      "path": "Native/NativeModBase/notify_hooks.cpp",
+      "sha256": "526e2ea976fd4d3faef84b67cd16db1e5c8f3540791fcafd053b5e52befcad8d"
+    },
+    {
+      "path": "Native/NativeModBase/README.md",
+      "sha256": "c54a800df55a11fe1d5a6765ff97b5548f232237928c3e987fa8a5b105af9c6d"
+    }
+  ],
+  "status": "Loader filenames differ; runtime compatibility remains unverified",
+  "remaining": [
+    "Complete foreign native patch/vtable/lifecycle inventory",
+    "Exact-build foreign support verification",
+    "Combined initialization and gameplay tests on Ubisoft and Steam",
+    "Frame-generation on/off, reload, resize/fullscreen and shutdown acceptance",
+    "Third-party overlays/OptiScaler combinations require separate tests"
+  ],
+  "bounded_static_findings": {
+    "dxgi_d3d12_export_interception": {
+      "attach_entry_rva": "0xB0C0",
+      "module": "d3d12.dll",
+      "export": "D3D12CreateDevice",
+      "selected_eat_cell_rva": "0xB240",
+      "gateway_write_rva": "0xB2B3",
+      "protection_call_rvas": [
+        "0xB2F8",
+        "0xB315"
+      ],
+      "eat_publish_rva": "0xB305"
+    },
+    "direct_VirtualProtect_calls": {
+      "dxgi.dll": 20,
+      "anno_fg.addon64": 14
+    },
+    "dxgi_vtable_example": {
+      "slot_offset": "0x48",
+      "protection_call_rva": "0x6223",
+      "replacement_write_rva": "0x624E",
+      "restore_call_rva": "0x6252"
+    },
+    "addon_vectored_exception_handler": {
+      "registration_rva": "0x30572",
+      "handler_rva": "0x118C0",
+      "purpose": "not audited"
+    },
+    "limits": "Direct-import-call inventory only; indirect writers, exception-handler semantics, AMD DLL internals and complete graphics lifecycle remain unaudited."
+  }
+}
