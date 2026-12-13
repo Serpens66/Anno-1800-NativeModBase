@@ -350,7 +350,7 @@ void Initialize() {
         {NMB_CAP_ORDERED_TARGET,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Native ordered targeting; live acceptance pending"},
         {NMB_CAP_MOVING_NOTIFICATION_TARGET,prepareNotify,notifyHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Native notification comparison; live outcome pending"}
     };
-    capabilities.clear(); capabilities.reserve(std::size(providers) + 2);
+    capabilities.clear(); capabilities.reserve(std::size(providers) + 3);
     for(const auto& provider:providers) {
         const bool available=provider.prepare(provider.id,steam,base);
         capabilities.push_back({sizeof(NmbCapability),available ? uint32_t(NMB_CAP_PREPARED) : uint32_t(NMB_CAP_UNAVAILABLE),
@@ -362,6 +362,9 @@ void Initialize() {
     capabilities.push_back({sizeof(NmbCapability),NMB_CAP_UNAVAILABLE,
         NMB_CAP_SAVE_DATA,NMB_SAVE_DATA_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,0,
         "Native save-data capture and load publication are pending"});
+    capabilities.push_back({sizeof(NmbCapability),NMB_CAP_UNAVAILABLE,
+        NMB_CAP_BEFORE_SAVE_JOBS,NMB_BEFORE_SAVE_JOBS_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_STATIC,0,
+        "Native save origin and world ownership are pending"});
     nmb::SetBlueprintDispatch(DispatchPolicy);
     nmb::SetCombatDispatch(DispatchPolicy);
     nmb::SetNotifyDispatch(DispatchPolicy);

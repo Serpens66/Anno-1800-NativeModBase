@@ -1,4 +1,5 @@
 #include "policies.h"
+#include "save_data_api.h"
 #include <cstdio>
 #include <stdexcept>
 
@@ -13,6 +14,49 @@ uint32_t __cdecl allow(const NmbEvent*, void*) { calls += 'a'; return 0; }
 uint32_t __cdecl deny(const NmbEvent*, void*) { calls += 'd'; return NMB_VOTE_DENY; }
 uint32_t __cdecl invalid(const NmbEvent*, void*) { return 0x80; }
 uint32_t __cdecl throws(const NmbEvent*, void*) { throw std::runtime_error("test"); }
+
+uint32_t __cdecl changeSaveSnapshot(const NmbEvent* event, void*) {
+    auto* snapshot = const_cast<NmbBeforeSaveJobs*>(static_cast<const NmbBeforeSaveJobs*>(event->payload));
+    snapshot->snapshot_id = 99;
+    return NMB_VOTE_DENY;
+}
+
+uint32_t __cdecl observeSaveSnapshot(const NmbEvent* event, void* seen) {
+    check(event->payload_size == sizeof(NmbBeforeSaveJobs), "before-save payload size");
+    const auto& snapshot = *static_cast<const NmbBeforeSaveJobs*>(event->payload);
+    check(snapshot.size == sizeof snapshot && snapshot.reserved == 0 && snapshot.world_generation == 9,
+        "before-save world generation and reserved bytes");
+    *static_cast<uint64_t*>(seen) = snapshot.snapshot_id;
+    return NMB_VOTE_NONE;
+}
+
+void checkSaveObservers() {
+    static_assert(sizeof(NmbBeforeSaveJobs) == 24);
+    static_assert(offsetof(NmbBeforeSaveJobs, world_generation) == 8);
+    static_assert(offsetof(NmbBeforeSaveJobs, snapshot_id) == 16);
+    static_assert(offsetof(NmbSaveDataRecord, snapshot_id) == 32);
+    const std::vector<NmbCapability> active{{sizeof(NmbCapability), NMB_CAP_ACTIVE,
+        NMB_CAP_BEFORE_SAVE_JOBS, NMB_BEFORE_SAVE_JOBS_VERSION, NMB_VOTE_NONE, 0, 0, "synthetic"}};
+    for (bool reverse : {false, true}) {
+        uint64_t seen = 0;
+        nmb::Policies policies(active);
+        const auto first = [&] { return policies.begin("a.mutator") &&
+            policies.subscribe(NMB_CAP_BEFORE_SAVE_JOBS, changeSaveSnapshot, nullptr) && policies.finish(true); };
+        const auto second = [&] { return policies.begin("b.observer") &&
+            policies.subscribe(NMB_CAP_BEFORE_SAVE_JOBS, observeSaveSnapshot, &seen) && policies.finish(true); };
+        check(reverse ? second() && first() : first() && second(), "independent before-save observer registration");
+        policies.publish();
+        const NmbBeforeSaveJobs snapshot{sizeof snapshot, 0, 9, 47};
+        const NmbEvent event{sizeof event, sizeof snapshot, NMB_CAP_BEFORE_SAVE_JOBS, 1, &snapshot};
+        check(policies.dispatch(event) == NMB_VOTE_NONE && seen == 47 && snapshot.snapshot_id == 47 &&
+            policies.faults() == 1, "before-save observations are isolated and cannot veto the save");
+    }
+    auto unavailable = active;
+    unavailable.front().state = NMB_CAP_UNAVAILABLE;
+    nmb::Policies disabled(unavailable);
+    check(disabled.begin("observer") && !disabled.subscribe(NMB_CAP_BEFORE_SAVE_JOBS, observeSaveSnapshot, nullptr) &&
+        !disabled.finish(true), "before-save capability fails closed until the native provider is available");
+}
 }
 int main() {
     const std::vector<NmbCapability> caps{
@@ -39,6 +83,7 @@ int main() {
     check(p.faults() == 2, "invalid and throwing contributions isolated and counted");
     event.capability = "unknown";
     check(p.dispatch(event) == 0, "unknown capability preserves original behavior");
+    checkSaveObservers();
     std::printf("%d failure(s)\n", failures);
     return failures ? 1 : 0;
 }

@@ -2,7 +2,7 @@
 // finalization/read on fixture-owned storage. The whole-game archive is outside scope.
 #include "offline_image.h"
 #include "../profiles.h"
-#include "../save_data_codec.h"
+#include "../save_data_filedb.h"
 #include <Windows.h>
 #include <array>
 #include <cstddef>
@@ -243,21 +243,25 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
             const auto namedId = lookup(attrDict, &key);
             if (extension) {
                 CHECK(namedId >= 0x8000 && namedId < 0xffff);
-                const auto* record = static_cast<const uint8_t*>(find(reader.data(), static_cast<uint16_t>(namedId)));
-                frame->cursor = cursor;
-                const auto offset = reinterpret_cast<uintptr_t>(record) - reinterpret_cast<uintptr_t>(stream->begin);
-                const bool bounded = offset <= fileSize && fileSize - offset >= 8 + bytes.size();
-                CHECK(bounded);
-                if (bounded) {
-                    CHECK(Get<uint32_t>(record, 0) == bytes.size());
+                const auto offset = reinterpret_cast<uintptr_t>(frame->parent->atom) - reinterpret_cast<uintptr_t>(stream->begin);
+                const auto rawRecords = nmb::save_data::CurrentFileDbRecords({stream->begin, fileSize});
+                CHECK(offset < rawRecords.size());
+                if (offset < rawRecords.size()) {
+                    const auto region = rawRecords.subspan(offset);
+                    std::span<const uint8_t> payload;
+                    const auto groupId = static_cast<uint16_t>(lookup(groupDict, &manager));
+                    const auto status = nmb::save_data::ReadFileDbField(region, groupId, static_cast<uint16_t>(namedId), payload);
+                    CHECK(status == nmb::save_data::FieldStatus::Present);
+                    CHECK(payload.size() == bytes.size());
                     nmb::save_data::Records decoded;
-                    const bool recognized = nmb::save_data::Decode({record + 8, bytes.size()}, decoded);
+                    const bool recognized = nmb::save_data::Decode(payload, decoded);
                     CHECK(recognized == (extension == &envelope));
                     CHECK(recognized ? decoded == records : decoded.empty());
                 }
             } else {
                 CHECK(namedId == 0xffffffffu);
             }
+            CHECK(frame->cursor == cursor);
             CHECK(open(reader.data(), static_cast<uint16_t>(lookup(groupDict, &sessions))));
             const auto* observed = static_cast<const uint8_t*>(find(reader.data(), static_cast<uint16_t>(lookup(attrDict, &binary))));
             CHECK(observed && Get<uint32_t>(observed, 0) == sizeof vanillaBytes);

@@ -4,6 +4,17 @@
 
 #define NMB_CAP_SAVE_DATA "save_data"
 #define NMB_SAVE_DATA_VERSION 1u
+#define NMB_CAP_BEFORE_SAVE_JOBS "save.before_session_jobs.v1"
+#define NMB_BEFORE_SAVE_JOBS_VERSION 1u
+
+/* NmbEvent payload for a new snapshot on a supported route.
+   Delivered once before any session save job for that snapshot is queued.
+   Both IDs are process-local. Return NMB_VOTE_NONE. Observers may capture
+   their own data synchronously. The event grants no gameplay access. */
+typedef struct NmbBeforeSaveJobs {
+    uint32_t size, reserved;
+    uint64_t world_generation, snapshot_id;
+} NmbBeforeSaveJobs;
 
 enum {
     NMB_SAVE_DATA_MAX_MODULE_BYTES = 64 * 1024,
@@ -23,6 +34,8 @@ typedef struct NmbSaveDataRecord {
     uint64_t world_generation;
     uint32_t payload_version, payload_size;
     const void* payload;
+    /* Capture uses the matching before-save snapshot ID. Load reports zero. */
+    uint64_t snapshot_id;
 } NmbSaveDataRecord;
 
 /* Called at a host-coordinated load boundary with this module's record.

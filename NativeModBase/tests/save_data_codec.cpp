@@ -1,4 +1,4 @@
-#include "../save_data_codec.h"
+#include "../save_data_filedb.h"
 
 #include <cstddef>
 #include <cstdio>
@@ -14,10 +14,61 @@ void Check(bool ok, const char* description) {
 }
 
 int __cdecl Register(NmbSaveDataLoad, NmbSaveDataCapture, void*) { return 1; }
+
+void CheckFileDbRead() {
+    using namespace nmb::save_data;
+    constexpr uint16_t meta = 4, sessions = 7, field = 0x8002;
+    std::vector<uint8_t> region;
+    const auto emit = [&](uint32_t length, uint32_t id) {
+        AppendWord(region, length);
+        AppendWord(region, id);
+    };
+    const auto data = [&] {
+        emit(2, field);
+        region.insert(region.end(), {0x50, 0x42, 0, 0, 0, 0, 0, 0});
+    };
+    emit(0, meta);
+    emit(0, sessions);
+    data();
+    emit(0, 0);
+    const size_t directChild = region.size();
+    emit(0, 0);
+    std::span<const uint8_t> payload;
+    Check(ReadFileDbField(region, meta, field, payload) == FieldStatus::Missing && payload.empty(),
+        "nested record with same name is outside owning scope");
+    region.resize(directChild);
+    data();
+    emit(0, 0);
+    Check(ReadFileDbField(region, meta, field, payload) == FieldStatus::Present &&
+        payload.size() == 2 && payload[0] == 0x50 && payload[1] == 0x42,
+        "unique direct child returns exact unpadded bytes");
+    Check(ReadFileDbField(std::span(region).first(region.size() - 1), meta, field, payload) ==
+        FieldStatus::Unreadable && payload.empty(), "truncated group does not publish an earlier field");
+    region.resize(region.size() - 8);
+    data();
+    emit(0, 0);
+    Check(ReadFileDbField(region, meta, field, payload) == FieldStatus::Unreadable && payload.empty(),
+        "duplicate direct attribute does not publish either value");
+    region.resize(directChild);
+    emit(0xffffffffu, field);
+    emit(0, 0);
+    Check(ReadFileDbField(region, meta, field, payload) == FieldStatus::Unreadable && payload.empty(),
+        "oversized DWORD length cannot wrap the padding calculation");
+
+    std::vector<uint8_t> member(24);
+    for (uint32_t word : {0u, 3u, 16u, 20u, 8u, 0xfffffffdu}) AppendWord(member, word);
+    Check(CurrentFileDbRecords(member).size() == 16, "current FileDB footer bounds the record region");
+    member[member.size() - 12] = 15;
+    Check(CurrentFileDbRecords(member).empty(), "footer rejects reversed dictionary ranges");
+    member[member.size() - 12] = 20;
+    member[member.size() - 4] = 0xfe;
+    Check(CurrentFileDbRecords(member).empty(), "older footer version does not expose a raw record span");
+}
 }
 
 int main() {
     using namespace nmb::save_data;
+    CheckFileDbRead();
     const Records source{{"a.mod", {7, {0, 0x80, 0xff}}}, {"b.mod", {1, {}}}};
     std::vector<uint8_t> encoded;
     Check(Encode(source, encoded), "encode two independent module records");

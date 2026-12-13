@@ -18,6 +18,8 @@ The [source and findings register](../reverse-engineering/vanilla-bug-research-r
 
 The [native mod save-data audit](../reverse-engineering/native-save-data.md) maps a shared carrier under `MetaGameManager`, tests the named native FileDB byte attribute in both exact builds, and documents the reserved NativeModBase consumer API. Runtime capture, publication and module callback delivery remain gated.
 
+The [DLC slot lifecycle audit](../reverse-engineering/dlc-slot-vanilla-lifecycle-audit.md) adds both-build Binary Ninja and instruction witnesses for registry lifetime, pre-publication OID remap, scoped worker results and post-join role reacquisition. It traces the existing-slot reconstruction operand separately from original allocation and quota bookkeeping.
+
 ## External graphics coexistence
 
 The [Frame Generation 1.1.4 review](../reverse-engineering/frame-generation-compatibility.md) records package identities, distinct proxy names, observed graphics write sites and the host comparison. It is bounded static evidence; external patch-range closure and combined Ubisoft/Steam runtime acceptance remain open.
