@@ -1,0 +1,440 @@
+{
+  "date": "2026-12-13",
+  "scope": "Independent host/consumer architecture and dedicated repository relocation",
+  "host_version": "0.3.0",
+  "sdk_abi": 1,
+  "max_payload_bytes": 512,
+  "cpp_reports": [
+    {
+      "build": "architecture-build",
+      "suite_count": 11,
+      "tests": [
+        {
+          "name": "independent_hook_architecture",
+          "passed": true
+        },
+        {
+          "name": "process_host_ownership",
+          "passed": true
+        },
+        {
+          "name": "policy_composition",
+          "passed": true
+        },
+        {
+          "name": "blueprint_adapters",
+          "passed": true
+        },
+        {
+          "name": "combat_ownership",
+          "passed": true
+        },
+        {
+          "name": "minhook_failure_paths",
+          "passed": true
+        },
+        {
+          "name": "notify_layout",
+          "passed": true
+        },
+        {
+          "name": "module_loading_and_composition",
+          "passed": true
+        },
+        {
+          "name": "notify_original_ubisoft",
+          "passed": true
+        },
+        {
+          "name": "notify_original_steam",
+          "passed": true
+        },
+        {
+          "name": "both_profile_preflights",
+          "passed": true
+        }
+      ],
+      "log_sha256": "2eb3efb8ed32ede5e5f23b6b0f5424469b6d8b90ed0bdf322d2b476d986e6ec2"
+    },
+    {
+      "build": "architecture-standalone/build",
+      "suite_count": 11,
+      "tests": [
+        {
+          "name": "independent_hook_architecture",
+          "passed": true
+        },
+        {
+          "name": "process_host_ownership",
+          "passed": true
+        },
+        {
+          "name": "policy_composition",
+          "passed": true
+        },
+        {
+          "name": "blueprint_adapters",
+          "passed": true
+        },
+        {
+          "name": "combat_ownership",
+          "passed": true
+        },
+        {
+          "name": "minhook_failure_paths",
+          "passed": true
+        },
+        {
+          "name": "notify_layout",
+          "passed": true
+        },
+        {
+          "name": "module_loading_and_composition",
+          "passed": true
+        },
+        {
+          "name": "notify_original_ubisoft",
+          "passed": true
+        },
+        {
+          "name": "notify_original_steam",
+          "passed": true
+        },
+        {
+          "name": "both_profile_preflights",
+          "passed": true
+        }
+      ],
+      "log_sha256": "660368a8f926fa3c43e42218d3c2d38a4351453302f6cff3c1415dca5f78014e"
+    },
+    {
+      "build": "architecture-integration",
+      "suite_count": 13,
+      "tests": [
+        {
+          "name": "independent_hook_architecture",
+          "passed": true
+        },
+        {
+          "name": "process_host_ownership",
+          "passed": true
+        },
+        {
+          "name": "policy_composition",
+          "passed": true
+        },
+        {
+          "name": "blueprint_adapters",
+          "passed": true
+        },
+        {
+          "name": "combat_ownership",
+          "passed": true
+        },
+        {
+          "name": "minhook_failure_paths",
+          "passed": true
+        },
+        {
+          "name": "notify_layout",
+          "passed": true
+        },
+        {
+          "name": "module_loading_and_composition",
+          "passed": true
+        },
+        {
+          "name": "notify_original_ubisoft",
+          "passed": true
+        },
+        {
+          "name": "notify_original_steam",
+          "passed": true
+        },
+        {
+          "name": "both_profile_preflights",
+          "passed": true
+        },
+        {
+          "name": "native_fixes_policies",
+          "passed": true
+        },
+        {
+          "name": "native_fixes_sdk_only_module",
+          "passed": true
+        }
+      ],
+      "log_sha256": "7901f8a1d85bbadbc952b0d3cecbea74cd79fefb68288956849ce0a957fa6eca"
+    }
+  ],
+  "python_checks": {
+    "native_suite": 50,
+    "ordinary_modding_suite": 22,
+    "isolated_source_resolution_cases": 3,
+    "curated_receipts": 20,
+    "recorded_byte_assertions": 2159,
+    "note": "Passed by migration tool work; final documentation checks recorded separately in this turn"
+  },
+  "source_code_sha256": {
+    "NativeModBase/api.h": "da30708119e92e236260b4cb0999a1b8aefc1fda8345ec7fc8bed8bd67cd82c8",
+    "NativeModBase/blueprint_api.h": "007ce16c6f6dda404416b78b11ba02b64ae1b5a20f23c986755cf36fbde829e7",
+    "NativeModBase/blueprint_hooks.cpp": "6b00520d28b52782a61c16140e7ad5546532e356a6d7c00357ea57e9f92bba3c",
+    "NativeModBase/blueprint_hooks.h": "0a02fdfeefae5dbe7ce0a9dba721dcb2d75f6900da3e555b9bdea5a2bac66996",
+    "NativeModBase/CMakeLists.txt": "a28e36498a494801cacc3e5cd826141c8657ab1f911555db153fbf51ba28a21e",
+    "NativeModBase/combat_api.h": "e06e0d9bad442353348e9bf30d78ac910264d7313824a690713195a318e38df5",
+    "NativeModBase/combat_hooks.cpp": "44804754e70040ffe21bd9d3f65633a91ceef1bb97eb35b84f1dc93699c0ade3",
+    "NativeModBase/combat_hooks.h": "596c0c4fc8c635bd1f7450f52ba6847e07b6f4572d4b148e4fcbd24bea8233ac",
+    "NativeModBase/delivery.h": "42630a24026b0032a8318ae1422bb3f37b0912faf5e3812c286b085d2a3ba964",
+    "NativeModBase/event_scope.h": "211c67821132d6dec24e67edeed38456d07a360f858066ee863a552a20ebd6fd",
+    "NativeModBase/hooks.asm": "8a00ef09b440395dfdd650774fb00f76965b35d0f4b8ab6e2cd2aa778e5d39aa",
+    "NativeModBase/hook_registry.h": "9ad7bfc6a0801f5fdbba108cb620b58c2e6504b764e092bfda11466c50f9dd9d",
+    "NativeModBase/host.cpp": "478e8ef76e66321f7a9a6662ec37c552918db79ae834814d822ffc9e015538dd",
+    "NativeModBase/host_claim.h": "39e7a37ae4918e45ea1e886e1b996622c153202fa09d91776a05a72d49215094",
+    "NativeModBase/module_api.h": "183dedc0b5aa9787fc1cb23ca2534a05fed7c5a3427677e27135c67ce69e6f71",
+    "NativeModBase/notify_api.h": "e937ac008107392615efb0e6934620f7e5d70b87554a481d1683d216705966b1",
+    "NativeModBase/notify_hooks.cpp": "526e2ea976fd4d3faef84b67cd16db1e5c8f3540791fcafd053b5e52befcad8d",
+    "NativeModBase/notify_hooks.h": "ff852ee061494ab3efe6c8900312cb1e9114ec9b1acebcaace2d7887c23164ae",
+    "NativeModBase/policies.h": "38aba3da8729c9b91de244574cc749c1a535dd9142b55d9125b27a229274ec9d",
+    "NativeModBase/profiles.h": "9d3172be40d143c991462efca92ae8f25a890980144b426dead02d1312d15be7",
+    "NativeModBase/cmake/harden_minhook.py": "1ef36a09e165acb8fa68ea19e99e755b74fd71a55ce3559d2d54b88509ecbc68",
+    "NativeModBase/cmake/stage_package.cmake": "47e405e463aa62d975b784d8ef53e8f717e135d54ed03d43cc6a046f4c69b0a1",
+    "NativeModBase/tests/architecture.cpp": "8b39a662e774ac1e75dbeaf8ed9636e68769ca384ab1943bc841a1581e08d46f",
+    "NativeModBase/tests/blueprint_adapters.cpp": "72371d31bbb45796259b046dbef1cf54fd4342761a51a3490765c0523dab4861",
+    "NativeModBase/tests/combat.cpp": "e4824890754e11f8cedfcc4eddeab1cbe0e6b87af08d6ab8d1fc14fd20c4a2cd",
+    "NativeModBase/tests/host_claim.cpp": "7dc79cadb81682f76e70c13c833cc9470c6463d9f35601ffe0e7f57cff7b57a1",
+    "NativeModBase/tests/host_modules.cpp": "e5c04f3ad12626f71a228abe68ac4b36fd6e476dc6993e3af91d4884c55b979a",
+    "NativeModBase/tests/minhook_failures.c": "0f83af21d91cf00b868202f238fccf46c03889d752902b05e313975dc6bc1469",
+    "NativeModBase/tests/notify_native.cpp": "c68ca9137ef6a76fb6bf01a61c57c653547e7fd55f48cf0a3863baf66502bb5b",
+    "NativeModBase/tests/notify_policy.cpp": "6374e46c6db1a3c9bc272ecb2bb51867c5f2d7a1aa7d3e6c87ca8ad555504b95",
+    "NativeModBase/tests/policies.cpp": "178aa157bde465bf5d914186c6deee588e25a8dad652142b55d3f474a7519fa1",
+    "NativeModBase/tests/profile_preflight.cpp": "83d4ef5f8a5921011ec497e29c783f76a6ddfc97ea2a5b5dd2061b74bf9e366c",
+    "NativeModBase/tests/source_identity.h": "67c38dd965bb760e7905522f17689b9956c8fbddb837db9e71a62e69fd6c133a",
+    "NativeModBase/tests/fixtures/allow.cpp": "a89fa93682af0d4bf4ff6c9d60263914fe33980eb7665c8a8dcd5bca1780bfa2",
+    "NativeModBase/tests/fixtures/claim.cpp": "be61f197567de818538187a8f74029d0fcbc386fa095235064525ac5d90f8db4",
+    "NativeModBase/tests/fixtures/deny.cpp": "f0ae9b3f2fae4ca582161d8384af907b2ee278eb04bb70887863a1b5e34b306a",
+    "NativeModBase/tests/fixtures/duplicate_id.cpp": "36920c9a1f53b755182a03c9f248a50555d99077df543bfc37642f09ae702dda",
+    "NativeModBase/tests/fixtures/duplicate_registration.cpp": "2e43c38ff07af8444b3bd4ae60c80655c4a57a4c159cff25bf3be1007a0c2879",
+    "NativeModBase/tests/fixtures/invalid_vote.cpp": "154807ed7bb81cca58675376f9f9ae1aae88126e40c2a3c629d0a5e8cb98f6ca",
+    "NativeModBase/tests/fixtures/legacy_collision.cpp": "3d1593ef422aefe4cfd8903c2fba7994e56f2bb59ceaae4440229dfd8e1033bb",
+    "NativeModBase/tests/fixtures/legacy_observer.cpp": "fa66de880e02fcbfc4326621d43f5e3a55622f2383bba0b3a0af86d4e859fed7",
+    "NativeModBase/tests/fixtures/missing_export.cpp": "389b0a597680f5a2ef3945cd086096a697563fb008b6e6938a68aa0c2711308f",
+    "NativeModBase/tests/fixtures/partial.cpp": "a8876ab6a827b010c5f27f1a0f556fb6a5bb2acd5e0bd55da9b6d137505fdc17",
+    "NativeModBase/tests/fixtures/retry.cpp": "11e1e6ff3a0ab63dc662c26e7fe62583a7284bc856958bab964fead0b37be4dd",
+    "NativeModBase/tests/fixtures/throw_init.cpp": "0fee9105344c179b049fb5597048fc52dc4e7b3f8f171d9c932f0eb5dc341fc4",
+    "NativeModBase/tests/fixtures/throw_policy.cpp": "684a56d8aa28635566a701e589d16985a6a7df738a5625878ced14fe654dce0b",
+    "NativeModBase/tests/fixtures/wrong_abi.cpp": "6f8678566ce8d6c627bd7f193efe7eec8c3008b27af0a390d145ee277bc5f0ea",
+    "NativeFixes/CMakeLists.txt": "4d1edf936fb85f43bdedc5bf0944c6c5f7575383182fb5723ee71127ec87a1e3",
+    "NativeFixes/fixes.h": "a9bf56bfce807ef5685d13478bc25a2e193ceaae177d26c6a7ded56cf3d08c69",
+    "NativeFixes/NativeFixes.cpp": "7c60403d202a4fac18310b775111580f2fc00612b95f859a9ad5c2f26a3d4a56",
+    "NativeFixes/tests/fixes.cpp": "2e18ba8863d6710984e1618c5b12232e08ff371847cdff662f9da1cd1d808e92",
+    "NativeFixes/tests/module.cpp": "8cebfda2a5fc285beba139226b74222b58cfc2e1eb17f9674e4b297ffb7bd524",
+    "CMakeLists.txt": "e39022fd0d02cba9c9eb517176006bf7dbc55112dc33e3344d875748614b2fde"
+  },
+  "initial_relocation_manifest_sha256": "c591facf99697a6bdaf4a6fa9cc99eaab3a964c63bd2d8f33ba2ba50c42f6636",
+  "historical_source_archives": [
+    {
+      "path": "history/sharedmods-documentation/AGENTS.md.source",
+      "sha256": "cab34b2ac962d24b2eb947273f97405088cb74c83e96b04e7626f340aeb584da"
+    },
+    {
+      "path": "history/sharedmods-documentation/maintenance.md.source",
+      "sha256": "3fc8701f3c756b8d5eafe57510d11c3f643fbe3a6017ed44f64c1686ace9f1b8"
+    },
+    {
+      "path": "history/sharedmods-documentation/README.md.source",
+      "sha256": "de17482df7d3e73605d1627dcd814d71eef653e23c7f9101af9ad2428a27b193"
+    },
+    {
+      "path": "history/sharedmods-documentation/setup.md.source",
+      "sha256": "69eebd4c4411a73cb5975e548088ec2269e21d2768095851d98a09b633d5ab86"
+    },
+    {
+      "path": "history/sharedmods-documentation/Trigger_Guide.md.source",
+      "sha256": "fa88b8b98eb9eb2d0773e984a43ded4a2158006d5b4650e8365d1d211fd6db36"
+    },
+    {
+      "path": "history/sharedmods-documentation/workflow.md.source",
+      "sha256": "ad2e3aa5a464621e7bf33b8895e17218af4e8daa3ae1a6c849320f2710d019ba"
+    },
+    {
+      "path": "history/sharedmods-documentation/foundations/structure-and-loading.md.source",
+      "sha256": "342360caee09b7a5878990de385e661452a62e73ab6cb8e2964d84044ca6af86"
+    },
+    {
+      "path": "history/sharedmods-documentation/foundations/vanilla-research.md.source",
+      "sha256": "c48b68f4d7da3bebc2570464ead0bc3ffd04cd087c634a1147009952fff0dc7a"
+    },
+    {
+      "path": "history/sharedmods-documentation/gameplay/trigger-conditions.md.source",
+      "sha256": "e866d86dcb0196b34706a0100d7eca28690dc2829ae6e4837ff015a07828f8fd"
+    },
+    {
+      "path": "history/sharedmods-documentation/lua/api-and-timing.md.source",
+      "sha256": "f39b086d648b9966a5bc148f5a4f0a438bb6cafe0e7d548a317aaa637a7f0eb5"
+    },
+    {
+      "path": "history/sharedmods-documentation/multiplayer/synchronization.md.source",
+      "sha256": "ddf85496b68f790e37fab0b7f434bcc4c9b7c69f040878f61ee8ea3efb259e18"
+    },
+    {
+      "path": "history/sharedmods-documentation/reference/coverage.md.source",
+      "sha256": "bd1a9ccc437e27ff47f959e324354b1f20e54b165b882a34d137e078c17e7b49"
+    },
+    {
+      "path": "history/sharedmods-documentation/reference/discrepancies.md.source",
+      "sha256": "09e3cba1b4f90832c1a3ff5baea8eace20098f364d6d8f10659aa342d4113f22"
+    },
+    {
+      "path": "history/sharedmods-documentation/reference/sources.md.source",
+      "sha256": "4649525c667f3b54c5cd8c5d1a4bafc678c61086907fd9da6f0215e9f8ad846d"
+    },
+    {
+      "path": "history/sharedmods-documentation/templates/native-contract.md.source",
+      "sha256": "552f95d760762309bd176016974f5a4ba734189a6064ec16d4ea90e5abed9af8"
+    },
+    {
+      "path": "history/sharedmods-documentation/tools/README.md.source",
+      "sha256": "7568bd9f0e6c215acd9b0f3a9d3cbe910bf4bc04d052c125ed4f4cadec3ae046"
+    },
+    {
+      "path": "history/sharedmods-documentation/ui-and-resources/infotips-and-text.md.source",
+      "sha256": "fe2e94a93d06b3076f084eccb5f304373a1f4d0005cd00e9edb2b3a45c6f6cc8"
+    },
+    {
+      "path": "history/context-source/AGENTS.md.source",
+      "sha256": "cab34b2ac962d24b2eb947273f97405088cb74c83e96b04e7626f340aeb584da"
+    },
+    {
+      "path": "history/context-source/foundations/identifiers-and-tools.md.source",
+      "sha256": "fb30ba6948b00a7fa17699701d2c20973b57d2dec2b4eb65fe8456e4c19665c9"
+    },
+    {
+      "path": "history/context-source/foundations/structure-and-loading.md.source",
+      "sha256": "342360caee09b7a5878990de385e661452a62e73ab6cb8e2964d84044ca6af86"
+    },
+    {
+      "path": "history/context-source/foundations/vanilla-research.md.source",
+      "sha256": "c48b68f4d7da3bebc2570464ead0bc3ffd04cd087c634a1147009952fff0dc7a"
+    },
+    {
+      "path": "history/context-source/gameplay/savegames.md.source",
+      "sha256": "67a5bb8e7f1133cffe9cb060dd1327855bd79c6eba93e608a37e9bde55fa2e9c"
+    },
+    {
+      "path": "history/context-source/gameplay/trigger-condition-reference.md.source",
+      "sha256": "83c726886dfe10c40098a77fc3b542ab7173ab39d7bd4c2be4b2d57edecacec3"
+    },
+    {
+      "path": "history/context-source/gameplay/trigger-conditions.md.source",
+      "sha256": "e866d86dcb0196b34706a0100d7eca28690dc2829ae6e4837ff015a07828f8fd"
+    },
+    {
+      "path": "history/context-source/gameplay/triggers.md.source",
+      "sha256": "c47ed9e864913b9c14cdf00b6eaf72cb18f40a23eee508d04ddd5f59498f803c"
+    },
+    {
+      "path": "history/context-source/lua/api-and-timing.md.source",
+      "sha256": "f39b086d648b9966a5bc148f5a4f0a438bb6cafe0e7d548a317aaa637a7f0eb5"
+    },
+    {
+      "path": "history/context-source/lua/execution-and-lifecycle.md.source",
+      "sha256": "e49fe50ca3b9a4a8a3733d60d6ea86a38837abd6a0ceab11320aa05f7acdf02e"
+    },
+    {
+      "path": "history/context-source/maintenance.md.source",
+      "sha256": "3fc8701f3c756b8d5eafe57510d11c3f643fbe3a6017ed44f64c1686ace9f1b8"
+    },
+    {
+      "path": "history/context-source/multiplayer/synchronization.md.source",
+      "sha256": "ddf85496b68f790e37fab0b7f434bcc4c9b7c69f040878f61ee8ea3efb259e18"
+    },
+    {
+      "path": "history/context-source/README.md.source",
+      "sha256": "de17482df7d3e73605d1627dcd814d71eef653e23c7f9101af9ad2428a27b193"
+    },
+    {
+      "path": "history/context-source/reference/coverage.md.source",
+      "sha256": "bd1a9ccc437e27ff47f959e324354b1f20e54b165b882a34d137e078c17e7b49"
+    },
+    {
+      "path": "history/context-source/reference/discrepancies.md.source",
+      "sha256": "09e3cba1b4f90832c1a3ff5baea8eace20098f364d6d8f10659aa342d4113f22"
+    },
+    {
+      "path": "history/context-source/reference/loader-history-and-tests.md.source",
+      "sha256": "bd3fa72e195254378c3c35c624545189769e703762daeb00c5505af62fdb42dc"
+    },
+    {
+      "path": "history/context-source/reference/personal-test-evidence.md.source",
+      "sha256": "6e7109b8c298b522a9723a94e2e24bf977bf0fe64c593c5be2c7625cbacf7e46"
+    },
+    {
+      "path": "history/context-source/setup.md.source",
+      "sha256": "69eebd4c4411a73cb5975e548088ec2269e21d2768095851d98a09b633d5ab86"
+    },
+    {
+      "path": "history/context-source/templates/finding.md.source",
+      "sha256": "5efa7f55c5a22fcd27bb79763efa5871c3cb21e96a87b04c32b1a642b9f47826"
+    },
+    {
+      "path": "history/context-source/templates/native-contract.md.source",
+      "sha256": "552f95d760762309bd176016974f5a4ba734189a6064ec16d4ea90e5abed9af8"
+    },
+    {
+      "path": "history/context-source/ui-and-resources/binary-formats.md.source",
+      "sha256": "6d193683841517093d227159789f75b5e8240f1706518b8b175a75e48445d76a"
+    },
+    {
+      "path": "history/context-source/ui-and-resources/graphics-toolchain.md.source",
+      "sha256": "e3b02baf1eac539f0f352a0b8cea1fd731fa7cad5380fd0deee4ba2ac57f670a"
+    },
+    {
+      "path": "history/context-source/workflow.md.source",
+      "sha256": "ad2e3aa5a464621e7bf33b8895e17218af4e8daa3ae1a6c849320f2710d019ba"
+    }
+  ],
+  "sharedmods_topic_references": [
+    {
+      "path": "README.md",
+      "line": 16,
+      "text": "Reverse engineering and native patching are maintained separately in [Native](../Native/README.md)."
+    }
+  ],
+  "retained_steam_hashes": {
+    "Anno1800.exe": "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7",
+    "steam_api64.dll": "01663b41a79de1143bdde75dc77e36b4caf9c36480775100ea9ab2d7824f2bbd"
+  },
+  "integration_package_sha256": {
+    "README.md": "0c714104f317a770224ea816585fc50bd835c0b8844f23999d69989dce412eb1",
+    "licenses/MinHook.txt": "d5c2224982b0b95a16b098a561335fa93f3eaf4d0aa964b7843edb986df78dc8",
+    "scripts/NativeModBase.asi": "635af48a125a45aa5c2edd02b9d68f0e28b687dcbf37765ea6695e6ee3c8115b",
+    "NativeModBase/modules/NativeFixes.dll": "f006da947bfc694f060f8667f59d6b15c3d0d376060f36eda00f941b3a88b232",
+    "NativeModBase/modules/NativeFixes.ini": "d65f7031f166b4a9048628da9e52a283819aacbeda86f36ef5154b204a761996",
+    "sdk/NativeModBase/api.h": "da30708119e92e236260b4cb0999a1b8aefc1fda8345ec7fc8bed8bd67cd82c8",
+    "sdk/NativeModBase/blueprint_api.h": "007ce16c6f6dda404416b78b11ba02b64ae1b5a20f23c986755cf36fbde829e7",
+    "sdk/NativeModBase/combat_api.h": "e06e0d9bad442353348e9bf30d78ac910264d7313824a690713195a318e38df5",
+    "sdk/NativeModBase/module_api.h": "183dedc0b5aa9787fc1cb23ca2534a05fed7c5a3427677e27135c67ce69e6f71",
+    "sdk/NativeModBase/notify_api.h": "e937ac008107392615efb0e6934620f7e5d70b87554a481d1683d216705966b1"
+  },
+  "proofs": [
+    "Standalone source copy has no sibling consumer and matches current Base code modulo CRLF",
+    "Base physical hooks are requested/dependency-specific and centrally deduplicated",
+    "Duplicate host copies arbitrate one process claim",
+    "Payload mutation cannot change later subscribers or host facts",
+    "Different capabilities may nest, same capability recursion rejected",
+    "Generic host DLL fixtures do not load or require NativeFixes",
+    "Actual NativeFixes DLL tested separately with SDK-only mock C host"
+  ],
+  "public_repository_url": null,
+  "repository_state": "Local Git initialized; no commit/remote/publication",
+  "limits": [
+    "No live game deployment or startup",
+    "No completed gameplay fix or multiplayer compatibility certification",
+    "Generic loaded native code is trusted, not sandboxed",
+    "Partial activation retains reachable code; no verified complete rollback",
+    "Historical build caches moved unchanged and not reused",
+    "No rewrite of old repository Git history",
+    "Pinned source correction preserved separately rather than repinning hashes",
+    "Contradictory gameplay policies and private foreign detours need separate semantic/ownership decisions"
+  ]
+}

@@ -1,0 +1,885 @@
+{
+  "date": "2026-12-13",
+  "scope": "Byte-preserving move before deliberate adaptation; no commits/publication",
+  "moved_files": [
+    {
+      "old": "NativeModBase/AGENTS.md",
+      "new": "NativeModBase/AGENTS.md",
+      "sha256": "22b0fe0ccf5de90297cf166d038d07b0164b7eae86db14128205aa0f90ce5fc8"
+    },
+    {
+      "old": "NativeModBase/api.h",
+      "new": "NativeModBase/api.h",
+      "sha256": "da30708119e92e236260b4cb0999a1b8aefc1fda8345ec7fc8bed8bd67cd82c8"
+    },
+    {
+      "old": "NativeModBase/blueprint_api.h",
+      "new": "NativeModBase/blueprint_api.h",
+      "sha256": "007ce16c6f6dda404416b78b11ba02b64ae1b5a20f23c986755cf36fbde829e7"
+    },
+    {
+      "old": "NativeModBase/blueprint_hooks.cpp",
+      "new": "NativeModBase/blueprint_hooks.cpp",
+      "sha256": "2c63c043f91332c553f00227fb04559c6c28cd85cfde9d7ae38fac035ea5ee6b"
+    },
+    {
+      "old": "NativeModBase/blueprint_hooks.h",
+      "new": "NativeModBase/blueprint_hooks.h",
+      "sha256": "f8f839888d8ce3bbd19d1f955826ebc38b394e079d13ea7d082a2e0d6434611f"
+    },
+    {
+      "old": "NativeModBase/CMakeLists.txt",
+      "new": "NativeModBase/CMakeLists.txt",
+      "sha256": "f6f2df8d8f499dd4023a8c02e7dbdc6f13bb1432403e37536e614e32e4a65ef7"
+    },
+    {
+      "old": "NativeModBase/combat_api.h",
+      "new": "NativeModBase/combat_api.h",
+      "sha256": "e06e0d9bad442353348e9bf30d78ac910264d7313824a690713195a318e38df5"
+    },
+    {
+      "old": "NativeModBase/combat_hooks.cpp",
+      "new": "NativeModBase/combat_hooks.cpp",
+      "sha256": "14d2c84254f93eaaccf494354ddfa80182f4684cb6be5145a3a8a68f5dc90bd7"
+    },
+    {
+      "old": "NativeModBase/combat_hooks.h",
+      "new": "NativeModBase/combat_hooks.h",
+      "sha256": "96563b4263eb21139ee1bf1a8e19e340021952e090afc567ef1f0bd9497b0d40"
+    },
+    {
+      "old": "NativeModBase/delivery.h",
+      "new": "NativeModBase/delivery.h",
+      "sha256": "42630a24026b0032a8318ae1422bb3f37b0912faf5e3812c286b085d2a3ba964"
+    },
+    {
+      "old": "NativeModBase/hooks.asm",
+      "new": "NativeModBase/hooks.asm",
+      "sha256": "8a00ef09b440395dfdd650774fb00f76965b35d0f4b8ab6e2cd2aa778e5d39aa"
+    },
+    {
+      "old": "NativeModBase/host.cpp",
+      "new": "NativeModBase/host.cpp",
+      "sha256": "3fefc90e797571bf9602c892453c4b0ddba873602212fbcccc798650fadb0dc5"
+    },
+    {
+      "old": "NativeModBase/module_api.h",
+      "new": "NativeModBase/module_api.h",
+      "sha256": "ad9208c43a5a1a2f264b64ba27fb1b4d04dbccd866a9ccfb8400a87f381e13f8"
+    },
+    {
+      "old": "NativeModBase/notify_api.h",
+      "new": "NativeModBase/notify_api.h",
+      "sha256": "e937ac008107392615efb0e6934620f7e5d70b87554a481d1683d216705966b1"
+    },
+    {
+      "old": "NativeModBase/notify_hooks.cpp",
+      "new": "NativeModBase/notify_hooks.cpp",
+      "sha256": "bbfdb83e2e504cdd3b2b65578267de1182a375e97ac7f1086799619f33fdbb13"
+    },
+    {
+      "old": "NativeModBase/notify_hooks.h",
+      "new": "NativeModBase/notify_hooks.h",
+      "sha256": "bf5addcd88ee5f32bfe51d84baea7f7bdda33fd3c08c73d2194aedd89684d05e"
+    },
+    {
+      "old": "NativeModBase/package-readme.md",
+      "new": "NativeModBase/package-readme.md",
+      "sha256": "8b4a67dd603d01b1d2807ad7e3870686a9884fc40accd009be86aa1f8a70fef1"
+    },
+    {
+      "old": "NativeModBase/policies.h",
+      "new": "NativeModBase/policies.h",
+      "sha256": "37ca7066d35f3b8d30c366de84bbe86685a5a322088a8ac67bbc001f3056f9e7"
+    },
+    {
+      "old": "NativeModBase/profiles.h",
+      "new": "NativeModBase/profiles.h",
+      "sha256": "9d3172be40d143c991462efca92ae8f25a890980144b426dead02d1312d15be7"
+    },
+    {
+      "old": "NativeModBase/README.md",
+      "new": "NativeModBase/README.md",
+      "sha256": "3165fe39415986862b9b4c185491b11fd05b9fda56a10fb30d56c3ea48c10717"
+    },
+    {
+      "old": "NativeModBase/cmake/harden_minhook.py",
+      "new": "NativeModBase/cmake/harden_minhook.py",
+      "sha256": "1ef36a09e165acb8fa68ea19e99e755b74fd71a55ce3559d2d54b88509ecbc68"
+    },
+    {
+      "old": "NativeModBase/cmake/stage_package.cmake",
+      "new": "NativeModBase/cmake/stage_package.cmake",
+      "sha256": "47e405e463aa62d975b784d8ef53e8f717e135d54ed03d43cc6a046f4c69b0a1"
+    },
+    {
+      "old": "NativeModBase/tests/blueprint_adapters.cpp",
+      "new": "NativeModBase/tests/blueprint_adapters.cpp",
+      "sha256": "72371d31bbb45796259b046dbef1cf54fd4342761a51a3490765c0523dab4861"
+    },
+    {
+      "old": "NativeModBase/tests/combat.cpp",
+      "new": "NativeModBase/tests/combat.cpp",
+      "sha256": "e4824890754e11f8cedfcc4eddeab1cbe0e6b87af08d6ab8d1fc14fd20c4a2cd"
+    },
+    {
+      "old": "NativeModBase/tests/host_modules.cpp",
+      "new": "NativeModBase/tests/host_modules.cpp",
+      "sha256": "e5eb18f9d2999ef9c6bf75617e8272908850e6b39d41ba729667651ba80bdbaa"
+    },
+    {
+      "old": "NativeModBase/tests/minhook_failures.c",
+      "new": "NativeModBase/tests/minhook_failures.c",
+      "sha256": "0f83af21d91cf00b868202f238fccf46c03889d752902b05e313975dc6bc1469"
+    },
+    {
+      "old": "NativeModBase/tests/notify_native.cpp",
+      "new": "NativeModBase/tests/notify_native.cpp",
+      "sha256": "c68ca9137ef6a76fb6bf01a61c57c653547e7fd55f48cf0a3863baf66502bb5b"
+    },
+    {
+      "old": "NativeModBase/tests/notify_policy.cpp",
+      "new": "NativeModBase/tests/notify_policy.cpp",
+      "sha256": "6374e46c6db1a3c9bc272ecb2bb51867c5f2d7a1aa7d3e6c87ca8ad555504b95"
+    },
+    {
+      "old": "NativeModBase/tests/policies.cpp",
+      "new": "NativeModBase/tests/policies.cpp",
+      "sha256": "178aa157bde465bf5d914186c6deee588e25a8dad652142b55d3f474a7519fa1"
+    },
+    {
+      "old": "NativeModBase/tests/profile_preflight.cpp",
+      "new": "NativeModBase/tests/profile_preflight.cpp",
+      "sha256": "79292c86ec28175509a7d2d837833f99144fbfce7b2d0e95e05b83834ff33d5e"
+    },
+    {
+      "old": "NativeModBase/tests/source_identity.h",
+      "new": "NativeModBase/tests/source_identity.h",
+      "sha256": "67c38dd965bb760e7905522f17689b9956c8fbddb837db9e71a62e69fd6c133a"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/allow.cpp",
+      "new": "NativeModBase/tests/fixtures/allow.cpp",
+      "sha256": "a89fa93682af0d4bf4ff6c9d60263914fe33980eb7665c8a8dcd5bca1780bfa2"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/deny.cpp",
+      "new": "NativeModBase/tests/fixtures/deny.cpp",
+      "sha256": "f0ae9b3f2fae4ca582161d8384af907b2ee278eb04bb70887863a1b5e34b306a"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/duplicate_id.cpp",
+      "new": "NativeModBase/tests/fixtures/duplicate_id.cpp",
+      "sha256": "36920c9a1f53b755182a03c9f248a50555d99077df543bfc37642f09ae702dda"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/duplicate_registration.cpp",
+      "new": "NativeModBase/tests/fixtures/duplicate_registration.cpp",
+      "sha256": "2e43c38ff07af8444b3bd4ae60c80655c4a57a4c159cff25bf3be1007a0c2879"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/invalid_vote.cpp",
+      "new": "NativeModBase/tests/fixtures/invalid_vote.cpp",
+      "sha256": "154807ed7bb81cca58675376f9f9ae1aae88126e40c2a3c629d0a5e8cb98f6ca"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/legacy_collision.cpp",
+      "new": "NativeModBase/tests/fixtures/legacy_collision.cpp",
+      "sha256": "3d1593ef422aefe4cfd8903c2fba7994e56f2bb59ceaae4440229dfd8e1033bb"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/legacy_observer.cpp",
+      "new": "NativeModBase/tests/fixtures/legacy_observer.cpp",
+      "sha256": "fa66de880e02fcbfc4326621d43f5e3a55622f2383bba0b3a0af86d4e859fed7"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/missing_export.cpp",
+      "new": "NativeModBase/tests/fixtures/missing_export.cpp",
+      "sha256": "389b0a597680f5a2ef3945cd086096a697563fb008b6e6938a68aa0c2711308f"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/partial.cpp",
+      "new": "NativeModBase/tests/fixtures/partial.cpp",
+      "sha256": "a8876ab6a827b010c5f27f1a0f556fb6a5bb2acd5e0bd55da9b6d137505fdc17"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/retry.cpp",
+      "new": "NativeModBase/tests/fixtures/retry.cpp",
+      "sha256": "11e1e6ff3a0ab63dc662c26e7fe62583a7284bc856958bab964fead0b37be4dd"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/throw_init.cpp",
+      "new": "NativeModBase/tests/fixtures/throw_init.cpp",
+      "sha256": "0fee9105344c179b049fb5597048fc52dc4e7b3f8f171d9c932f0eb5dc341fc4"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/throw_policy.cpp",
+      "new": "NativeModBase/tests/fixtures/throw_policy.cpp",
+      "sha256": "684a56d8aa28635566a701e589d16985a6a7df738a5625878ced14fe654dce0b"
+    },
+    {
+      "old": "NativeModBase/tests/fixtures/wrong_abi.cpp",
+      "new": "NativeModBase/tests/fixtures/wrong_abi.cpp",
+      "sha256": "6f8678566ce8d6c627bd7f193efe7eec8c3008b27af0a390d145ee277bc5f0ea"
+    },
+    {
+      "old": "NativeFixes/AGENTS.md",
+      "new": "NativeFixes/AGENTS.md",
+      "sha256": "4d80d0fbbd6c8d415ded0799f3b141ac2f5d90a8dbb3a11732b72eebb3944156"
+    },
+    {
+      "old": "NativeFixes/CMakeLists.txt",
+      "new": "NativeFixes/CMakeLists.txt",
+      "sha256": "e0059c12c4f0920d845f25a7e5194631c29e9a48e0c12c92ab118516c2fc4c19"
+    },
+    {
+      "old": "NativeFixes/fixes.h",
+      "new": "NativeFixes/fixes.h",
+      "sha256": "a9bf56bfce807ef5685d13478bc25a2e193ceaae177d26c6a7ded56cf3d08c69"
+    },
+    {
+      "old": "NativeFixes/NativeFixes.cpp",
+      "new": "NativeFixes/NativeFixes.cpp",
+      "sha256": "7c60403d202a4fac18310b775111580f2fc00612b95f859a9ad5c2f26a3d4a56"
+    },
+    {
+      "old": "NativeFixes/NativeFixes.ini",
+      "new": "NativeFixes/NativeFixes.ini",
+      "sha256": "d65f7031f166b4a9048628da9e52a283819aacbeda86f36ef5154b204a761996"
+    },
+    {
+      "old": "NativeFixes/README.md",
+      "new": "NativeFixes/README.md",
+      "sha256": "d274bc93922d89cd5ed3116401f68c3c70082dfe3856590f0409521b35559409"
+    },
+    {
+      "old": "NativeFixes/tests/fixes.cpp",
+      "new": "NativeFixes/tests/fixes.cpp",
+      "sha256": "2e18ba8863d6710984e1618c5b12232e08ff371847cdff662f9da1cd1d808e92"
+    },
+    {
+      "old": "Documentation/reverse-engineering/AGENTS.md",
+      "new": "Documentation/reverse-engineering/AGENTS.md",
+      "sha256": "c559e481465cccf2908fc964adb94777390a14cda8cb36de71f0bbbd5047b2b7"
+    },
+    {
+      "old": "Documentation/reverse-engineering/attack-notification-audit.md",
+      "new": "Documentation/reverse-engineering/attack-notification-audit.md",
+      "sha256": "ab81631fc0e908e402360328ae12f28c3b07b408d9bab20deaefc1181618f7e8"
+    },
+    {
+      "old": "Documentation/reverse-engineering/build-comparison.md",
+      "new": "Documentation/reverse-engineering/build-comparison.md",
+      "sha256": "ae5bc1089cc1427ba985d1a3d52f00e00b3f482bfacf0ddc773c5f7eda372117"
+    },
+    {
+      "old": "Documentation/reverse-engineering/condition-evaluate-textsource.md",
+      "new": "Documentation/reverse-engineering/condition-evaluate-textsource.md",
+      "sha256": "ac8e3a7748a1613a2a1fe2bf0fc2e5b91540fab57ccdf48fe0e9d55cf72e87b2"
+    },
+    {
+      "old": "Documentation/reverse-engineering/dump-lua-bindings.lua",
+      "new": "Documentation/reverse-engineering/dump-lua-bindings.lua",
+      "sha256": "352102e9893f9db5a78e27521738923ab9f5f80d820b80d450fcb6d257b367ce"
+    },
+    {
+      "old": "Documentation/reverse-engineering/economy-auxiliary-consumer.md",
+      "new": "Documentation/reverse-engineering/economy-auxiliary-consumer.md",
+      "sha256": "fcae10438f2b11dc9a3253959cbfefd142e25b94e309efb279ce5659ec74dbc1"
+    },
+    {
+      "old": "Documentation/reverse-engineering/economy-storage-lifecycle.md",
+      "new": "Documentation/reverse-engineering/economy-storage-lifecycle.md",
+      "sha256": "0f95c115143291626c8f60a683aa47469922f95905bff46ec4b37babf98cf732"
+    },
+    {
+      "old": "Documentation/reverse-engineering/economy-storage.md",
+      "new": "Documentation/reverse-engineering/economy-storage.md",
+      "sha256": "57c12060998bd0337c632110d4acb7ea3ca304cb766e1a79e48910f9fd0c1115"
+    },
+    {
+      "old": "Documentation/reverse-engineering/event-update-foundations.md",
+      "new": "Documentation/reverse-engineering/event-update-foundations.md",
+      "sha256": "62a4ab61c945095150486587899875a075f8b5454147eaed2cb285c871e65522"
+    },
+    {
+      "old": "Documentation/reverse-engineering/game-clock-integration.md",
+      "new": "Documentation/reverse-engineering/game-clock-integration.md",
+      "sha256": "beca6dc6c8e3c796104b679caeb2250bb52ff29f84aff8042f5cf07925af8721"
+    },
+    {
+      "old": "Documentation/reverse-engineering/local-references.md",
+      "new": "Documentation/reverse-engineering/local-references.md",
+      "sha256": "f3674680578c45a937e1cfa6f0309aa9e471135befbf7a7d5e55ef17b57a2840"
+    },
+    {
+      "old": "Documentation/reverse-engineering/lua-binding-catalogue.md",
+      "new": "Documentation/reverse-engineering/lua-binding-catalogue.md",
+      "sha256": "89dc44aaa2249776e3d61afe0a0a563f9645ee0d6e01312beccb200c225c7bf9"
+    },
+    {
+      "old": "Documentation/reverse-engineering/lua-multiplayer-audit.md",
+      "new": "Documentation/reverse-engineering/lua-multiplayer-audit.md",
+      "sha256": "906b5c77aae3d5b819581fa095789fd8ea4eb207c856e47c53dee3110c4248a1"
+    },
+    {
+      "old": "Documentation/reverse-engineering/lua-multiplayer-evidence.tsv",
+      "new": "Documentation/reverse-engineering/lua-multiplayer-evidence.tsv",
+      "sha256": "18f35e6c46978536493cc707aa9524fd503f5d0e97ba9d2e24799b1cddf7ad0a"
+    },
+    {
+      "old": "Documentation/reverse-engineering/lua-multiplayer-synced.tsv",
+      "new": "Documentation/reverse-engineering/lua-multiplayer-synced.tsv",
+      "sha256": "2886472b1fca4d9971856a267354c9e5d02e4f2bc524aa2c572c075d370ac632"
+    },
+    {
+      "old": "Documentation/reverse-engineering/meta-message-pipeline.md",
+      "new": "Documentation/reverse-engineering/meta-message-pipeline.md",
+      "sha256": "1da29e3648cec0cfd731645f913dc8b92168e4022e25965d5f851dcc9f2d26be"
+    },
+    {
+      "old": "Documentation/reverse-engineering/modifier-effect-foundations.md",
+      "new": "Documentation/reverse-engineering/modifier-effect-foundations.md",
+      "sha256": "84c70749842fe46da1fc56ffb4cb964249f822942e9c62b3e9991532dcc921e6"
+    },
+    {
+      "old": "Documentation/reverse-engineering/modloader-startup.md",
+      "new": "Documentation/reverse-engineering/modloader-startup.md",
+      "sha256": "cad7aea23be6bf43be491e54568e381a915c8fb15d7d9dd44f3385c244a616fe"
+    },
+    {
+      "old": "Documentation/reverse-engineering/native-call-logging.md",
+      "new": "Documentation/reverse-engineering/native-call-logging.md",
+      "sha256": "a07ae6d406b66dc7c93a22c2d5b48ce82cb3e76c54b80be270f1adceac30145d"
+    },
+    {
+      "old": "Documentation/reverse-engineering/native-fixes-tests.md",
+      "new": "Documentation/reverse-engineering/native-fixes-tests.md",
+      "sha256": "9349c53524c99e9abb3c7ce1a6cc718a14d0b750556a33cc41b018959c1ce87f"
+    },
+    {
+      "old": "Documentation/reverse-engineering/native-fixes-validation.json",
+      "new": "Documentation/reverse-engineering/native-fixes-validation.json",
+      "sha256": "e81b762db8dbf384cc1cde3e4345dcdd048995dafd652ea863c8a170d45a9f20"
+    },
+    {
+      "old": "Documentation/reverse-engineering/native-fixes.md",
+      "new": "Documentation/reverse-engineering/native-fixes.md",
+      "sha256": "6df3f3f7303caa02a73433d3aeea829b9940b427bd0dadcc81b8cb531f1c545a"
+    },
+    {
+      "old": "Documentation/reverse-engineering/native-safety.md",
+      "new": "Documentation/reverse-engineering/native-safety.md",
+      "sha256": "a0bd12401921022b656a1741e08c0e09888ef66fe5e792b2e66aa28482cb605a"
+    },
+    {
+      "old": "Documentation/reverse-engineering/object-component-foundations.md",
+      "new": "Documentation/reverse-engineering/object-component-foundations.md",
+      "sha256": "445ac2eba2633e4aa4eec5c8d339653f6df1f1fb564528da0b659cbf85046ba7"
+    },
+    {
+      "old": "Documentation/reverse-engineering/object-use-parent-condition-objects.md",
+      "new": "Documentation/reverse-engineering/object-use-parent-condition-objects.md",
+      "sha256": "d10638f9f8971e680e42de1e7cf51fd2da1293b80106fc96403f02237628705a"
+    },
+    {
+      "old": "Documentation/reverse-engineering/public-projects.md",
+      "new": "Documentation/reverse-engineering/public-projects.md",
+      "sha256": "65ec423a9d93e14326737680ba84e4f657ec5a54a7d5e33d7d1b93bb03494dd5"
+    },
+    {
+      "old": "Documentation/reverse-engineering/python-event-payloads.md",
+      "new": "Documentation/reverse-engineering/python-event-payloads.md",
+      "sha256": "ec88761c30b6df14fcf77ef7b4a2f5f710a91948407026b16ed890021a24ccac"
+    },
+    {
+      "old": "Documentation/reverse-engineering/python-function-surface.md",
+      "new": "Documentation/reverse-engineering/python-function-surface.md",
+      "sha256": "254c6e50d3466ebb7ba564060a10b94c3a1dd1c0c9d5e27f62e9df99ff36d366"
+    },
+    {
+      "old": "Documentation/reverse-engineering/README.md",
+      "new": "Documentation/reverse-engineering/README.md",
+      "sha256": "43e9e9864e795adf4203600afd0b6aa1f18a96f71b3791c834bd12592d91b691"
+    },
+    {
+      "old": "Documentation/reverse-engineering/script-binding-extension.md",
+      "new": "Documentation/reverse-engineering/script-binding-extension.md",
+      "sha256": "0bd5459836912ab7387e33e4f473aee2f6c99ca035799302ea742f1c6bd0d1ae"
+    },
+    {
+      "old": "Documentation/reverse-engineering/script-entry-routing.md",
+      "new": "Documentation/reverse-engineering/script-entry-routing.md",
+      "sha256": "359f46abe281418c31338083c2d85af1d4e95929438442e1103c000cdba95d43"
+    },
+    {
+      "old": "Documentation/reverse-engineering/script-runtime-bridges.md",
+      "new": "Documentation/reverse-engineering/script-runtime-bridges.md",
+      "sha256": "9e6331c6f114b8208efd91c91b18d41d641b269770a0153ebc1ae4505e8263ae"
+    },
+    {
+      "old": "Documentation/reverse-engineering/season-and-ecosystem-sandbox.md",
+      "new": "Documentation/reverse-engineering/season-and-ecosystem-sandbox.md",
+      "sha256": "6ee16ab5c1941a98fbf8d17d484b34335f9436808175944f7c1e74b7fe3d00e6"
+    },
+    {
+      "old": "Documentation/reverse-engineering/simulation-clock.md",
+      "new": "Documentation/reverse-engineering/simulation-clock.md",
+      "sha256": "dbeae6da95ab7dd98e0d2c2d634d42bd1b2db83432b0a1769bb71efac2206edb"
+    },
+    {
+      "old": "Documentation/reverse-engineering/tools.md",
+      "new": "Documentation/reverse-engineering/tools.md",
+      "sha256": "3e6925272553ceff9ab6c18aab5c239b1fdef8babbf17fd793c776eea5caebbf"
+    },
+    {
+      "old": "Documentation/reverse-engineering/trigger-registration.md",
+      "new": "Documentation/reverse-engineering/trigger-registration.md",
+      "sha256": "febdb35df55e5efcb41c0459216510ac170ab7a29ed4e7f354f0f510c51fd866"
+    },
+    {
+      "old": "Documentation/reverse-engineering/trigger-runtime-lifecycle.md",
+      "new": "Documentation/reverse-engineering/trigger-runtime-lifecycle.md",
+      "sha256": "160f95364df9adb9f336fc6fc3a915c60c35be535ae5ca6dff896185e0ec77fb"
+    },
+    {
+      "old": "Documentation/reverse-engineering/unlock-bootstrap-persistence.md",
+      "new": "Documentation/reverse-engineering/unlock-bootstrap-persistence.md",
+      "sha256": "e018f52a9c52eb2404353bd86d67bc3d9fd3817741bc39eb1f057927bc4279b4"
+    },
+    {
+      "old": "Documentation/reverse-engineering/unlock-lifecycle.md",
+      "new": "Documentation/reverse-engineering/unlock-lifecycle.md",
+      "sha256": "3ffe30d8d75d871bfec0f53014bc21df0d43d8233307f2ae7c8929fc86ba0b29"
+    },
+    {
+      "old": "Documentation/reverse-engineering/unlock-state.md",
+      "new": "Documentation/reverse-engineering/unlock-state.md",
+      "sha256": "b857a0cd7e39231aeea68e7968e0bb97da798975691ffc4bb5bf046bd78901b0"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/build-comparison-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/build-comparison-20261213.json",
+      "sha256": "77ce4019fc54b6a103f5fac7c75a9f31df77c3e83cf90c270a61d0bb2ea4e511"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/build-comparison-followup-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/build-comparison-followup-20261213.json",
+      "sha256": "cf5223e51a456246fd877ccb09dc91301d74c48bded300b0412e9882036ffa95"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/contracts.json",
+      "new": "Documentation/reverse-engineering/baseline/contracts.json",
+      "sha256": "3746f5d76a7c2395621d817a0ac8dbc69e5e92be9f35f81a916cc071df52b0cc"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/game-systems.md",
+      "new": "Documentation/reverse-engineering/baseline/game-systems.md",
+      "sha256": "af0573fe165d1a35558b2c9d9b79cf966997b654f4a85a3a354a5cd51572e989"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/platform-coverage.json",
+      "new": "Documentation/reverse-engineering/baseline/platform-coverage.json",
+      "sha256": "f2d29cd89d1c7b4df76c50c186b25edee068db99e022f01735d4854a120dd424"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/platform-overview.md",
+      "new": "Documentation/reverse-engineering/baseline/platform-overview.md",
+      "sha256": "1db776a577edf60bbca0a3944e1958f95cdb7d560ca67d7630360f7a144ac501"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/property-families.json",
+      "new": "Documentation/reverse-engineering/baseline/property-families.json",
+      "sha256": "a12a888b8f1c4c803e767aedb701fc389cac4e787caf84c043c724f326ba8fe4"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/python-lua-surface.json",
+      "new": "Documentation/reverse-engineering/baseline/python-lua-surface.json",
+      "sha256": "99c833c09584dc2ca1bf6a717ba308ac8f40b309caeef532f414d6072449f3fd"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/README.md",
+      "new": "Documentation/reverse-engineering/baseline/README.md",
+      "sha256": "13f9fe01b1120027afc6c6db5558292127d311e0d2875274f6ffa86350217c1c"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/semantic-validation.json",
+      "new": "Documentation/reverse-engineering/baseline/semantic-validation.json",
+      "sha256": "aa0a08de4e0809dd42aa264cafcc3c24bae178a0ca365c77a979d0863de074f6"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/state-chains.md",
+      "new": "Documentation/reverse-engineering/baseline/state-chains.md",
+      "sha256": "501a01c40e7cfbcf7890a52eb60be41a83c93c0b2a50775c3375f75bcf0c428a"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/stronghold-methodology.md",
+      "new": "Documentation/reverse-engineering/baseline/stronghold-methodology.md",
+      "sha256": "829018eabef4b7676346d4ce56b777881849d5d78ad121e9f633e230039ab3bf"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/stronghold-transfer.json",
+      "new": "Documentation/reverse-engineering/baseline/stronghold-transfer.json",
+      "sha256": "74ff6dee50e9a16fcbca77929d8936e9dbc4d36593761cf5bc6f68ceb9b9244c"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/validation-closure-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/validation-closure-20261213.json",
+      "sha256": "632f060198002d1023c311480bbff5fbca839ea9efe9e9b714c53ec09187bdb1"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/validation-extension-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/validation-extension-20261213.json",
+      "sha256": "f8d48c14f82a2c5fa14e0f17a71055a58118dc9930ea5fd8ed9d65b47a635c3a"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/validation-frontiers-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/validation-frontiers-20261213.json",
+      "sha256": "21e65f90b11d96d53a7ae3ddd44f40b4a1aa13a6a8860a664740ea782fa07696"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/validation-platform-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/validation-platform-20261213.json",
+      "sha256": "6ccbf233ec26085e57ca516ecb7dd662f0f37ab6862db1c3207346e1d5cdf19a"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/validation-python-api-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/validation-python-api-20261213.json",
+      "sha256": "8943d297dd7076032cdfe58c061d8139b6108874d7220781cc4284eac5a2d1b8"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/validation.json",
+      "new": "Documentation/reverse-engineering/baseline/validation.json",
+      "sha256": "d4901437d4051992445febfd93d3009219f6071b98e4bec54668cac197d22ff4"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/economy-auxiliary-consumer-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/economy-auxiliary-consumer-20261213.json",
+      "sha256": "a59f5ae67b6b43e849c9d173039161e40a017088073bb5bd91a6acee174a76a8"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/economy-storage-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/economy-storage-20261213.json",
+      "sha256": "7e8d530fc5fa1c73b49dbbe799c69354724c5f57e7ef7b9ca74ab102f6b3a73e"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/economy-storage-lifecycle-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/economy-storage-lifecycle-20261213.json",
+      "sha256": "3ac4e1cd237272ce429413c522829277ab5afe40dc84580e99731df66d7891d6"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/event-update-foundations-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/event-update-foundations-20261213.json",
+      "sha256": "2116220960956bc29932cf428e6b6f98d16e207ed2488fec1035fa4f633ff493"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/game-clock-integration-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/game-clock-integration-20261213.json",
+      "sha256": "4858b82b50099ba471f28ea4c4175e5db6f9c2ada55c616501e00ba3c42637cc"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/meta-message-pipeline-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/meta-message-pipeline-20261213.json",
+      "sha256": "6226622f892c767dcb126ae320f7e2befa2f244cd65f265e24489e7597916f7b"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/modifier-effect-foundations-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/modifier-effect-foundations-20261213.json",
+      "sha256": "91e9a70718c0dfa455016db16b1d3167d3665630cfa482cdc0664863de511e56"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/object-component-foundations-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/object-component-foundations-20261213.json",
+      "sha256": "4ebc02fe3daba0a7dd8e8d3fac56fbd4e9cc8076d7b3dee880c5a3e8a77b077c"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/python-event-payloads-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/python-event-payloads-20261213.json",
+      "sha256": "0de791a3b118d630d091dcd91b45e026b2fb0360d6c4ff882ae22da593ae6e84"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/python-function-surface-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/python-function-surface-20261213.json",
+      "sha256": "a0cad31804122abbbe7b6186accca4d71d0528cfe32b36fb6e77b8f524b60ad2"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/script-binding-extension-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/script-binding-extension-20261213.json",
+      "sha256": "0a2a9ddc5fed4b82f13990690d4c7721eb01877f144722b1b56a971efb61dc12"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/script-entry-routing-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/script-entry-routing-20261213.json",
+      "sha256": "68a798cca9eb57a963916e9e20e5269ef0c4a4999b711503b4339d71e20c1a5c"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/script-runtime-bridges-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/script-runtime-bridges-20261213.json",
+      "sha256": "0cfd9e3ea1c3a9dd66fc1fd48991fe7925af19bdb370cf1dab66fd4da26a627d"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/simulation-clock-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/simulation-clock-20261213.json",
+      "sha256": "6a7ded5796bb1e54eed804cc2675da3dd5d8547239c758a7d625f0307fd9a933"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/trigger-registration-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/trigger-registration-20261213.json",
+      "sha256": "f9b623a6ac125968bf8fe8aa1d62bf0ea3e8bd920a0838e113608d8e266b98f3"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/trigger-runtime-lifecycle-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/trigger-runtime-lifecycle-20261213.json",
+      "sha256": "2c6f849228429e7dbe5421d1a04cfb735d7e82a40a545680b06fc1d95208ff20"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/unlock-bootstrap-persistence-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/unlock-bootstrap-persistence-20261213.json",
+      "sha256": "65acd1626553a4cd8581d834545b5cbe769bc133220a5f1e9067381b4fddbe9b"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/unlock-lifecycle-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/unlock-lifecycle-20261213.json",
+      "sha256": "38ff1b874c1ad8c6faa1e7a832f8972ff882236f4e5d7c63850203eafdf02b10"
+    },
+    {
+      "old": "Documentation/reverse-engineering/baseline/evidence/unlock-state-20261213.json",
+      "new": "Documentation/reverse-engineering/baseline/evidence/unlock-state-20261213.json",
+      "sha256": "0621418172a71895a564abedb9696c9b442c4e09e693717c79fa4c8c38263ff8"
+    },
+    {
+      "old": "Documentation/tools/native_baseline.py",
+      "new": "Documentation/tools/native_baseline.py",
+      "sha256": "6c8709a595860d5709ad0589b09f995118abd7f91324bb922176d4a59699189c"
+    },
+    {
+      "old": "Documentation/tools/native_contracts.py",
+      "new": "Documentation/tools/native_contracts.py",
+      "sha256": "0706cb6be03929d4fa92b14d1e1b179510bd8921379456f5b2538c4c7cc5cf41"
+    },
+    {
+      "old": "Documentation/tools/decompile_native.py",
+      "new": "Documentation/tools/decompile_native.py",
+      "sha256": "dfe5e9718d2888e0bb72ce7228c11db0dbee163f1097fae33f0c8e2dd91812c6"
+    },
+    {
+      "old": "Documentation/tools/extract_lua_bindings.py",
+      "new": "Documentation/tools/extract_lua_bindings.py",
+      "sha256": "45432b0712a5e8dca9f8ef5b1a7fe070d6132446e0f41e18d2cd6338f93ba214"
+    },
+    {
+      "old": "Documentation/tools/compare_lua_bindings.py",
+      "new": "Documentation/tools/compare_lua_bindings.py",
+      "sha256": "3d0b519f334b09f46905ddfe86ebcde7ac913b87ad94c1ebfb8b706c4d9e469d"
+    },
+    {
+      "old": "Documentation/tools/inspect_script_bindings.py",
+      "new": "Documentation/tools/inspect_script_bindings.py",
+      "sha256": "b5992432370ccebabac58a2b03c80880df43c2c7c624b3cab4c5d7a4c56d7dee"
+    },
+    {
+      "old": "Documentation/tools/dump_python_bindings.py",
+      "new": "Documentation/tools/dump_python_bindings.py",
+      "sha256": "c279b483883af340608d8d14b0bb7d294ce9461b7a3dd0ff309f7c96a17c4898"
+    },
+    {
+      "old": "Documentation/tools/write_textsource_delta.py",
+      "new": "Documentation/tools/write_textsource_delta.py",
+      "sha256": "a6b2b25caa2e898b208060dc09dae989b059ad014e560c259e657ec0a76e8bfa"
+    },
+    {
+      "old": "Documentation/tests/test_native_baseline.py",
+      "new": "Documentation/tests/test_native_baseline.py",
+      "sha256": "8039f192ba7d2e0be9ea3b49a854fc0b3f774b4aa8e8ea4ae5f38342326ca77f"
+    },
+    {
+      "old": "Documentation/tests/test_native_contracts.py",
+      "new": "Documentation/tests/test_native_contracts.py",
+      "sha256": "02bbcfca5beb9ac35b9dd8b0ba01591de0434a9d66041b6ca3b72b98593bba33"
+    },
+    {
+      "old": "Documentation/tests/test_decompile_native.py",
+      "new": "Documentation/tests/test_decompile_native.py",
+      "sha256": "9b7a01140c69a5c5f12c821ca1aebd8fc2dffe9a13a2bb186de586fa61bc54ca"
+    },
+    {
+      "old": "Documentation/tests/test_python_inventory.py",
+      "new": "Documentation/tests/test_python_inventory.py",
+      "sha256": "03428de32df1c00544e0184ef8207c00b73d26895785afd6a0b26e128f7b9e83"
+    },
+    {
+      "old": "Documentation/tests/test_local_binary_links.py",
+      "new": "Documentation/tests/test_local_binary_links.py",
+      "sha256": "057521b52ebce2bf33514f6d2be374b5c9b467b2d97bb9f0fdc086e7a06b52ad"
+    },
+    {
+      "old": "Documentation/templates/native-contract.md",
+      "new": "Documentation/templates/native-contract.md",
+      "sha256": "552f95d760762309bd176016974f5a4ba734189a6064ec16d4ea90e5abed9af8"
+    }
+  ],
+  "preserved_mixed_pages": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "cab34b2ac962d24b2eb947273f97405088cb74c83e96b04e7626f340aeb584da"
+    },
+    {
+      "path": "maintenance.md",
+      "sha256": "3fc8701f3c756b8d5eafe57510d11c3f643fbe3a6017ed44f64c1686ace9f1b8"
+    },
+    {
+      "path": "README.md",
+      "sha256": "de17482df7d3e73605d1627dcd814d71eef653e23c7f9101af9ad2428a27b193"
+    },
+    {
+      "path": "setup.md",
+      "sha256": "69eebd4c4411a73cb5975e548088ec2269e21d2768095851d98a09b633d5ab86"
+    },
+    {
+      "path": "Trigger_Guide.md",
+      "sha256": "fa88b8b98eb9eb2d0773e984a43ded4a2158006d5b4650e8365d1d211fd6db36"
+    },
+    {
+      "path": "workflow.md",
+      "sha256": "ad2e3aa5a464621e7bf33b8895e17218af4e8daa3ae1a6c849320f2710d019ba"
+    },
+    {
+      "path": "foundations/structure-and-loading.md",
+      "sha256": "342360caee09b7a5878990de385e661452a62e73ab6cb8e2964d84044ca6af86"
+    },
+    {
+      "path": "foundations/vanilla-research.md",
+      "sha256": "c48b68f4d7da3bebc2570464ead0bc3ffd04cd087c634a1147009952fff0dc7a"
+    },
+    {
+      "path": "gameplay/trigger-conditions.md",
+      "sha256": "e866d86dcb0196b34706a0100d7eca28690dc2829ae6e4837ff015a07828f8fd"
+    },
+    {
+      "path": "lua/api-and-timing.md",
+      "sha256": "f39b086d648b9966a5bc148f5a4f0a438bb6cafe0e7d548a317aaa637a7f0eb5"
+    },
+    {
+      "path": "multiplayer/synchronization.md",
+      "sha256": "ddf85496b68f790e37fab0b7f434bcc4c9b7c69f040878f61ee8ea3efb259e18"
+    },
+    {
+      "path": "reference/coverage.md",
+      "sha256": "bd1a9ccc437e27ff47f959e324354b1f20e54b165b882a34d137e078c17e7b49"
+    },
+    {
+      "path": "reference/discrepancies.md",
+      "sha256": "09e3cba1b4f90832c1a3ff5baea8eace20098f364d6d8f10659aa342d4113f22"
+    },
+    {
+      "path": "reference/sources.md",
+      "sha256": "4649525c667f3b54c5cd8c5d1a4bafc678c61086907fd9da6f0215e9f8ad846d"
+    },
+    {
+      "path": "templates/native-contract.md",
+      "sha256": "552f95d760762309bd176016974f5a4ba734189a6064ec16d4ea90e5abed9af8"
+    },
+    {
+      "path": "tools/README.md",
+      "sha256": "7568bd9f0e6c215acd9b0f3a9d3cbe910bf4bc04d052c125ed4f4cadec3ae046"
+    },
+    {
+      "path": "ui-and-resources/infotips-and-text.md",
+      "sha256": "fe2e94a93d06b3076f084eccb5f304373a1f4d0005cd00e9edb2b3a45c6f6cc8"
+    }
+  ],
+  "context_snapshots": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "cab34b2ac962d24b2eb947273f97405088cb74c83e96b04e7626f340aeb584da"
+    },
+    {
+      "path": "foundations/identifiers-and-tools.md",
+      "sha256": "fb30ba6948b00a7fa17699701d2c20973b57d2dec2b4eb65fe8456e4c19665c9"
+    },
+    {
+      "path": "foundations/structure-and-loading.md",
+      "sha256": "342360caee09b7a5878990de385e661452a62e73ab6cb8e2964d84044ca6af86"
+    },
+    {
+      "path": "foundations/vanilla-research.md",
+      "sha256": "c48b68f4d7da3bebc2570464ead0bc3ffd04cd087c634a1147009952fff0dc7a"
+    },
+    {
+      "path": "gameplay/savegames.md",
+      "sha256": "67a5bb8e7f1133cffe9cb060dd1327855bd79c6eba93e608a37e9bde55fa2e9c"
+    },
+    {
+      "path": "gameplay/trigger-condition-reference.md",
+      "sha256": "83c726886dfe10c40098a77fc3b542ab7173ab39d7bd4c2be4b2d57edecacec3"
+    },
+    {
+      "path": "gameplay/trigger-conditions.md",
+      "sha256": "e866d86dcb0196b34706a0100d7eca28690dc2829ae6e4837ff015a07828f8fd"
+    },
+    {
+      "path": "gameplay/triggers.md",
+      "sha256": "c47ed9e864913b9c14cdf00b6eaf72cb18f40a23eee508d04ddd5f59498f803c"
+    },
+    {
+      "path": "lua/api-and-timing.md",
+      "sha256": "f39b086d648b9966a5bc148f5a4f0a438bb6cafe0e7d548a317aaa637a7f0eb5"
+    },
+    {
+      "path": "lua/execution-and-lifecycle.md",
+      "sha256": "e49fe50ca3b9a4a8a3733d60d6ea86a38837abd6a0ceab11320aa05f7acdf02e"
+    },
+    {
+      "path": "maintenance.md",
+      "sha256": "3fc8701f3c756b8d5eafe57510d11c3f643fbe3a6017ed44f64c1686ace9f1b8"
+    },
+    {
+      "path": "multiplayer/synchronization.md",
+      "sha256": "ddf85496b68f790e37fab0b7f434bcc4c9b7c69f040878f61ee8ea3efb259e18"
+    },
+    {
+      "path": "README.md",
+      "sha256": "de17482df7d3e73605d1627dcd814d71eef653e23c7f9101af9ad2428a27b193"
+    },
+    {
+      "path": "reference/coverage.md",
+      "sha256": "bd1a9ccc437e27ff47f959e324354b1f20e54b165b882a34d137e078c17e7b49"
+    },
+    {
+      "path": "reference/discrepancies.md",
+      "sha256": "09e3cba1b4f90832c1a3ff5baea8eace20098f364d6d8f10659aa342d4113f22"
+    },
+    {
+      "path": "reference/loader-history-and-tests.md",
+      "sha256": "bd3fa72e195254378c3c35c624545189769e703762daeb00c5505af62fdb42dc"
+    },
+    {
+      "path": "reference/personal-test-evidence.md",
+      "sha256": "6e7109b8c298b522a9723a94e2e24bf977bf0fe64c593c5be2c7625cbacf7e46"
+    },
+    {
+      "path": "setup.md",
+      "sha256": "69eebd4c4411a73cb5975e548088ec2269e21d2768095851d98a09b633d5ab86"
+    },
+    {
+      "path": "templates/finding.md",
+      "sha256": "5efa7f55c5a22fcd27bb79763efa5871c3cb21e96a87b04c32b1a642b9f47826"
+    },
+    {
+      "path": "templates/native-contract.md",
+      "sha256": "552f95d760762309bd176016974f5a4ba734189a6064ec16d4ea90e5abed9af8"
+    },
+    {
+      "path": "ui-and-resources/binary-formats.md",
+      "sha256": "6d193683841517093d227159789f75b5e8240f1706518b8b175a75e48445d76a"
+    },
+    {
+      "path": "ui-and-resources/graphics-toolchain.md",
+      "sha256": "e3b02baf1eac539f0f352a0b8cea1fd731fa7cad5380fd0deee4ba2ac57f670a"
+    },
+    {
+      "path": "workflow.md",
+      "sha256": "ad2e3aa5a464621e7bf33b8895e17218af4e8daa3ae1a6c849320f2710d019ba"
+    }
+  ]
+}

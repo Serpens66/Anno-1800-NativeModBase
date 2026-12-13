@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.24)
+project(Anno1800Native LANGUAGES C CXX ASM_MASM)
+include(CTest)
+# The host remains standalone. This repository-level integration is optional.
+add_subdirectory(NativeModBase)
+option(NATIVE_BUILD_FIXES "Build the optional NativeFixes consumer" ON)
+if(NATIVE_BUILD_FIXES)
+    add_subdirectory(NativeFixes)
+    add_dependencies(native_release NativeFixes)
+    if(BUILD_TESTING)
+        add_dependencies(native_release NativeFixesTests NativeFixesModuleTests)
+    endif()
+endif()

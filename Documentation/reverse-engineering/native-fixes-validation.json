@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-13",
+  "scope": "Host/consumer structure; developmental policies, not completed gameplay fixes",
+  "compiler": "MSVC 19.41.34123.0 x64 Release",
+  "sdk_abi": 1,
+  "host_version": "0.2.0",
+  "consumer_version": "0.1.0",
+  "builds": {
+    "ubisoft-34203": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "steam-34201": "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7"
+  },
+  "tests": [
+    {
+      "name": "policy_composition",
+      "passed": true
+    },
+    {
+      "name": "blueprint_adapters",
+      "passed": true
+    },
+    {
+      "name": "combat_ownership",
+      "passed": true
+    },
+    {
+      "name": "minhook_failure_paths",
+      "passed": true
+    },
+    {
+      "name": "notify_layout",
+      "passed": true
+    },
+    {
+      "name": "module_loading_and_composition",
+      "passed": true
+    },
+    {
+      "name": "notify_original_ubisoft",
+      "passed": true
+    },
+    {
+      "name": "notify_original_steam",
+      "passed": true
+    },
+    {
+      "name": "both_profile_preflights",
+      "passed": true
+    },
+    {
+      "name": "native_fixes_policies",
+      "passed": true
+    }
+  ],
+  "test_log_sha256": "cba25e3de7ba5fc9521f271fd24edf2e4b93cb7a5e51c900066ef69eaeae226d",
+  "aslr_span_check": [
+    {
+      "profile": "Ubisoft",
+      "checked_spans": 8,
+      "dir64_relocations_overlapping": []
+    },
+    {
+      "profile": "Steam",
+      "checked_spans": 8,
+      "dir64_relocations_overlapping": []
+    }
+  ],
+  "package_files": {
+    "licenses/MinHook.txt": "d5c2224982b0b95a16b098a561335fa93f3eaf4d0aa964b7843edb986df78dc8",
+    "NativeModBase/modules/NativeFixes.dll": "68bc71af29a6b96c5abea964104e8470284fb02c60d54ccbb9013738d1b8f60c",
+    "NativeModBase/modules/NativeFixes.ini": "d65f7031f166b4a9048628da9e52a283819aacbeda86f36ef5154b204a761996",
+    "README.md": "8b4a67dd603d01b1d2807ad7e3870686a9884fc40accd009be86aa1f8a70fef1",
+    "scripts/NativeModBase.asi": "f06c297bfbfde5f4fa94fe7c84e5085b3ad9729e8f181c57ffa78f16cf086c39",
+    "sdk/NativeModBase/api.h": "da30708119e92e236260b4cb0999a1b8aefc1fda8345ec7fc8bed8bd67cd82c8",
+    "sdk/NativeModBase/blueprint_api.h": "007ce16c6f6dda404416b78b11ba02b64ae1b5a20f23c986755cf36fbde829e7",
+    "sdk/NativeModBase/combat_api.h": "e06e0d9bad442353348e9bf30d78ac910264d7313824a690713195a318e38df5",
+    "sdk/NativeModBase/module_api.h": "ad9208c43a5a1a2f264b64ba27fb1b4d04dbccd866a9ccfb8400a87f381e13f8",
+    "sdk/NativeModBase/notify_api.h": "e937ac008107392615efb0e6934620f7e5d70b87554a481d1683d216705966b1"
+  },
+  "source_files": {
+    "NativeModBase/AGENTS.md": "22b0fe0ccf5de90297cf166d038d07b0164b7eae86db14128205aa0f90ce5fc8",
+    "NativeModBase/api.h": "da30708119e92e236260b4cb0999a1b8aefc1fda8345ec7fc8bed8bd67cd82c8",
+    "NativeModBase/blueprint_api.h": "007ce16c6f6dda404416b78b11ba02b64ae1b5a20f23c986755cf36fbde829e7",
+    "NativeModBase/blueprint_hooks.cpp": "2c63c043f91332c553f00227fb04559c6c28cd85cfde9d7ae38fac035ea5ee6b",
+    "NativeModBase/blueprint_hooks.h": "f8f839888d8ce3bbd19d1f955826ebc38b394e079d13ea7d082a2e0d6434611f",
+    "NativeModBase/CMakeLists.txt": "f6f2df8d8f499dd4023a8c02e7dbdc6f13bb1432403e37536e614e32e4a65ef7",
+    "NativeModBase/combat_api.h": "e06e0d9bad442353348e9bf30d78ac910264d7313824a690713195a318e38df5",
+    "NativeModBase/combat_hooks.cpp": "14d2c84254f93eaaccf494354ddfa80182f4684cb6be5145a3a8a68f5dc90bd7",
+    "NativeModBase/combat_hooks.h": "96563b4263eb21139ee1bf1a8e19e340021952e090afc567ef1f0bd9497b0d40",
+    "NativeModBase/delivery.h": "42630a24026b0032a8318ae1422bb3f37b0912faf5e3812c286b085d2a3ba964",
+    "NativeModBase/hooks.asm": "8a00ef09b440395dfdd650774fb00f76965b35d0f4b8ab6e2cd2aa778e5d39aa",
+    "NativeModBase/host.cpp": "3fefc90e797571bf9602c892453c4b0ddba873602212fbcccc798650fadb0dc5",
+    "NativeModBase/module_api.h": "ad9208c43a5a1a2f264b64ba27fb1b4d04dbccd866a9ccfb8400a87f381e13f8",
+    "NativeModBase/notify_api.h": "e937ac008107392615efb0e6934620f7e5d70b87554a481d1683d216705966b1",
+    "NativeModBase/notify_hooks.cpp": "bbfdb83e2e504cdd3b2b65578267de1182a375e97ac7f1086799619f33fdbb13",
+    "NativeModBase/notify_hooks.h": "bf5addcd88ee5f32bfe51d84baea7f7bdda33fd3c08c73d2194aedd89684d05e",
+    "NativeModBase/package-readme.md": "8b4a67dd603d01b1d2807ad7e3870686a9884fc40accd009be86aa1f8a70fef1",
+    "NativeModBase/policies.h": "37ca7066d35f3b8d30c366de84bbe86685a5a322088a8ac67bbc001f3056f9e7",
+    "NativeModBase/profiles.h": "9d3172be40d143c991462efca92ae8f25a890980144b426dead02d1312d15be7",
+    "NativeModBase/README.md": "3165fe39415986862b9b4c185491b11fd05b9fda56a10fb30d56c3ea48c10717",
+    "NativeModBase/cmake/harden_minhook.py": "1ef36a09e165acb8fa68ea19e99e755b74fd71a55ce3559d2d54b88509ecbc68",
+    "NativeModBase/cmake/stage_package.cmake": "47e405e463aa62d975b784d8ef53e8f717e135d54ed03d43cc6a046f4c69b0a1",
+    "NativeModBase/tests/blueprint_adapters.cpp": "72371d31bbb45796259b046dbef1cf54fd4342761a51a3490765c0523dab4861",
+    "NativeModBase/tests/combat.cpp": "e4824890754e11f8cedfcc4eddeab1cbe0e6b87af08d6ab8d1fc14fd20c4a2cd",
+    "NativeModBase/tests/host_modules.cpp": "e5eb18f9d2999ef9c6bf75617e8272908850e6b39d41ba729667651ba80bdbaa",
+    "NativeModBase/tests/minhook_failures.c": "0f83af21d91cf00b868202f238fccf46c03889d752902b05e313975dc6bc1469",
+    "NativeModBase/tests/notify_native.cpp": "c68ca9137ef6a76fb6bf01a61c57c653547e7fd55f48cf0a3863baf66502bb5b",
+    "NativeModBase/tests/notify_policy.cpp": "6374e46c6db1a3c9bc272ecb2bb51867c5f2d7a1aa7d3e6c87ca8ad555504b95",
+    "NativeModBase/tests/policies.cpp": "178aa157bde465bf5d914186c6deee588e25a8dad652142b55d3f474a7519fa1",
+    "NativeModBase/tests/profile_preflight.cpp": "79292c86ec28175509a7d2d837833f99144fbfce7b2d0e95e05b83834ff33d5e",
+    "NativeModBase/tests/source_identity.h": "67c38dd965bb760e7905522f17689b9956c8fbddb837db9e71a62e69fd6c133a",
+    "NativeModBase/tests/fixtures/allow.cpp": "a89fa93682af0d4bf4ff6c9d60263914fe33980eb7665c8a8dcd5bca1780bfa2",
+    "NativeModBase/tests/fixtures/deny.cpp": "f0ae9b3f2fae4ca582161d8384af907b2ee278eb04bb70887863a1b5e34b306a",
+    "NativeModBase/tests/fixtures/duplicate_id.cpp": "36920c9a1f53b755182a03c9f248a50555d99077df543bfc37642f09ae702dda",
+    "NativeModBase/tests/fixtures/duplicate_registration.cpp": "2e43c38ff07af8444b3bd4ae60c80655c4a57a4c159cff25bf3be1007a0c2879",
+    "NativeModBase/tests/fixtures/invalid_vote.cpp": "154807ed7bb81cca58675376f9f9ae1aae88126e40c2a3c629d0a5e8cb98f6ca",
+    "NativeModBase/tests/fixtures/legacy_collision.cpp": "3d1593ef422aefe4cfd8903c2fba7994e56f2bb59ceaae4440229dfd8e1033bb",
+    "NativeModBase/tests/fixtures/legacy_observer.cpp": "fa66de880e02fcbfc4326621d43f5e3a55622f2383bba0b3a0af86d4e859fed7",
+    "NativeModBase/tests/fixtures/missing_export.cpp": "389b0a597680f5a2ef3945cd086096a697563fb008b6e6938a68aa0c2711308f",
+    "NativeModBase/tests/fixtures/partial.cpp": "a8876ab6a827b010c5f27f1a0f556fb6a5bb2acd5e0bd55da9b6d137505fdc17",
+    "NativeModBase/tests/fixtures/retry.cpp": "11e1e6ff3a0ab63dc662c26e7fe62583a7284bc856958bab964fead0b37be4dd",
+    "NativeModBase/tests/fixtures/throw_init.cpp": "0fee9105344c179b049fb5597048fc52dc4e7b3f8f171d9c932f0eb5dc341fc4",
+    "NativeModBase/tests/fixtures/throw_policy.cpp": "684a56d8aa28635566a701e589d16985a6a7df738a5625878ced14fe654dce0b",
+    "NativeModBase/tests/fixtures/wrong_abi.cpp": "6f8678566ce8d6c627bd7f193efe7eec8c3008b27af0a390d145ee277bc5f0ea",
+    "NativeFixes/AGENTS.md": "4d80d0fbbd6c8d415ded0799f3b141ac2f5d90a8dbb3a11732b72eebb3944156",
+    "NativeFixes/CMakeLists.txt": "e0059c12c4f0920d845f25a7e5194631c29e9a48e0c12c92ab118516c2fc4c19",
+    "NativeFixes/fixes.h": "a9bf56bfce807ef5685d13478bc25a2e193ceaae177d26c6a7ded56cf3d08c69",
+    "NativeFixes/NativeFixes.cpp": "7c60403d202a4fac18310b775111580f2fc00612b95f859a9ad5c2f26a3d4a56",
+    "NativeFixes/NativeFixes.ini": "d65f7031f166b4a9048628da9e52a283819aacbeda86f36ef5154b204a761996",
+    "NativeFixes/README.md": "d274bc93922d89cd5ed3116401f68c3c70082dfe3856590f0409521b35559409",
+    "NativeFixes/tests/fixes.cpp": "2e18ba8863d6710984e1618c5b12232e08ff371847cdff662f9da1cd1d808e92"
+  },
+  "limits": [
+    "No installation into game; no live game/save/Coop/MP test",
+    "Native matcher tests execute only audited read-only native comparison on synthetic operands",
+    "Profile fixtures map images and create disabled hooks; no game startup or hook activation",
+    "Module tests execute actual consumer/fixture DLL registrations/callbacks against copied scalar facts",
+    "No verified complete rollback/unwind/thread-churn guarantee; reachable code retained on failure",
+    "Pirate-loop and DLC/ChangeMine are research-only; flak policy provisional and opt-in",
+    "No commit or publication"
+  ]
+}

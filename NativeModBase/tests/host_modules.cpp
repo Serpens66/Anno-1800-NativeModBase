@@ -1,0 +1,123 @@
+/* Actual production loader/registry integration, without InitializeASI,
+   executable patching or game code. Independent fixture DLLs execute only module registration and value-only callbacks. No particular consumer project is required. */
+#include "../host.cpp"
+#include <stdexcept>
+#include <cwchar>
+
+namespace {
+int testChecks=0, testFailures=0;
+void TestCheck(bool ok,const char* text) {
+    ++testChecks;
+    std::printf("%s %s\n",ok?"PASS":"FAIL",text);
+    if (!ok) ++testFailures;
+}
+std::filesystem::path TestDirectory() {
+    wchar_t file[32768];
+    const auto length=GetModuleFileNameW(nullptr,file,static_cast<DWORD>(std::size(file)));
+    if (!length || length>=std::size(file)) throw std::runtime_error("test executable path unavailable");
+    auto root=std::filesystem::path(file).parent_path() /
+        (L"module-fixtures-"+std::to_wstring(GetCurrentProcessId())+L"-"+std::to_wstring(GetTickCount64()));
+    if (!std::filesystem::create_directory(root)) throw std::runtime_error("fresh test directory unavailable");
+    return root;
+}
+struct FixtureFile { const wchar_t* source; const wchar_t* staged; bool accepted; };
+constexpr FixtureFile fixtures[]{
+    {L"allow.dll",L"010-allow.dll",true},
+    {L"deny.dll",L"020-deny.dll",true},
+    {L"partial.dll",L"060-partial.dll",false},
+    {L"retry.dll",L"070-retry.dll",true},
+    {L"duplicate_id.dll",L"080-duplicate-id.dll",false},
+    {L"duplicate_registration.dll",L"090-duplicate-registration.dll",false},
+    {L"wrong_abi.dll",L"100-wrong-abi.dll",false},
+    {L"missing_export.dll",L"110-missing-export.dll",false},
+    {L"throw_init.dll",L"120-throw-init.dll",false},
+    {L"invalid_vote.dll",L"130-invalid-vote.dll",true},
+    {L"throw_policy.dll",L"140-throw-policy.dll",true},
+    {L"legacy_collision.dll",L"150-legacy-collision.dll",false},
+};
+HMODULE FixtureHandle(const std::filesystem::path& path) { return GetModuleHandleW(path.c_str()); }
+template<class Result>
+Result Probe(const std::filesystem::path& path,const char* name) {
+    const auto module=FixtureHandle(path);
+    const auto proc=module?GetProcAddress(module,name):nullptr;
+    if (!proc) throw std::runtime_error("accepted fixture probe unavailable");
+    return reinterpret_cast<Result (__cdecl*)()>(proc)();
+}
+void PrepareFixtureCaps() {
+    capabilities.clear();
+    for (const char* id:{NMB_CAP_TARGET_ELIGIBILITY,NMB_CAP_OBJECT_STRENGTH,NMB_CAP_DANGER_ACTIVATION,NMB_CAP_CHAIN_REPLACEMENT,
+            NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET,NMB_CAP_MOVING_NOTIFICATION_TARGET}) {
+        capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,id,1,NMB_VOTE_DENY,NMB_EVIDENCE_OFFLINE,0,
+            "synthetic scalar integration fixture; no native hooks"});
+    }
+    hostInfo.profile_id="offline-fixture";
+    hostInfo.executable_sha256="not-a-game-process";
+    hostInfo.executable_version="test";
+    legacyAvailable={true,true};
+    activation.store(NMB_CAP_PREPARED,std::memory_order_release);
+}
+} // namespace
+int wmain(int argc,wchar_t** argv) {
+    if (argc!=2) { std::fprintf(stderr,"usage: host_modules <fixture DLL directory>\n"); return 2; }
+    try {
+        const auto sources=std::filesystem::absolute(argv[1]);
+        const auto root=TestDirectory();
+        const auto modules=root/L"modules", legacy=root/L"observers";
+        std::filesystem::create_directory(modules);
+        std::filesystem::create_directory(legacy);
+        for (const auto& fixture:fixtures)
+            std::filesystem::copy_file(sources/fixture.source,modules/fixture.staged);
+        const auto legacyDll=legacy/L"observer.dll";
+        std::filesystem::copy_file(sources/L"legacy_observer.dll",legacyDll);
+        logFile=CreateFileW((root/L"host-fixture.log").c_str(),FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,
+            nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+        if (logFile==INVALID_HANDLE_VALUE) throw std::runtime_error("cannot create integration log");
+        PrepareFixtureCaps();
+        LoadObservers(legacy);
+        TestCheck(observers.size()==1 && FixtureHandle(legacyDll),"actual legacy observer DLL registers and stays loaded");
+        LoadModules(modules);
+        TestCheck(policies.size()==5,"only complete accepted module transactions retain their subscriptions");
+        TestCheck(!moduleRegistration && registration==nullptr,"registration scope cleared after rejected/throwing init");
+        for (const auto& fixture:fixtures)
+            TestCheck((FixtureHandle(modules/fixture.staged)!=nullptr)==fixture.accepted,
+                fixture.accepted?"accepted module retained":"rejected module unloaded after provisional callbacks removed");
+        TestCheck(policies.begin("fixture.dupreg") && !policies.finish(false),
+            "rejected duplicate-registration module did not reserve its identity");
+        TestCheck(policies.size()==5,"rejected registration retry leaves accepted registry unchanged");
+        const auto allow=modules/L"010-allow.dll", deny=modules/L"020-deny.dll", retry=modules/L"070-retry.dll";
+        NmbFireTarget fire{sizeof fire,1,1,0};
+        TestCheck(DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire)==0
+            && Probe<uint32_t>(allow,"FixtureCalls")==0,"no policy delivery before publication/activation");
+        Observe(ANNO_HOOK_MOD_LOADER_PASS,0);
+        TestCheck(Probe<uint32_t>(legacyDll,"FixtureCalls")==0,"legacy observers also remain inactive before activation");
+        policies.publish();
+        activation.store(NMB_CAP_ACTIVE,std::memory_order_release);
+        const auto faults=policies.faults();
+        SetLastError(0x123456);
+        const auto vote=DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire);
+        TestCheck(GetLastError()==0x123456,"production dispatcher restores caller last-error after DLL callbacks");
+        TestCheck(vote==NMB_VOTE_DENY,"independent deny survives a later independent allow");
+        TestCheck(Probe<uint32_t>(allow,"FixtureCalls")==1 && Probe<uint32_t>(deny,"FixtureCalls")==1
+            && Probe<uint32_t>(retry,"FixtureCalls")==1,"all accepted subscribers execute once despite early denial");
+        TestCheck(Probe<uint32_t>(allow,"FixtureSawLos")==1 && Probe<uint32_t>(deny,"FixtureSawLos")==1
+            && Probe<uint32_t>(retry,"FixtureSawLos")==1 && fire.native_has_los==1,
+            "independent DLLs receive unchanged original fact snapshots");
+        const auto sequence=Probe<uint64_t>(allow,"FixtureSequence");
+        TestCheck(sequence && Probe<uint64_t>(deny,"FixtureSequence")==sequence
+            && Probe<uint64_t>(retry,"FixtureSequence")==sequence,"all modules share one event sequence");
+        TestCheck(policies.faults()==faults+2,"actual throwing/invalid-vote DLL callbacks isolated and counted");
+        Observe(ANNO_HOOK_MOD_LOADER_PASS,0);
+        TestCheck(Probe<uint32_t>(legacyDll,"FixtureCalls")==1,"legacy observer delivers once when active");
+        activation.store(NMB_CAP_UNAVAILABLE,std::memory_order_release);
+        TestCheck(DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire)==0
+            && Probe<uint32_t>(allow,"FixtureCalls")==1,"failed activation gate prevents future policy calls");
+        Observe(ANNO_HOOK_MOD_LOADER_PASS,0);
+        TestCheck(Probe<uint32_t>(legacyDll,"FixtureCalls")==1,"failed activation gate also prevents legacy observer calls");
+        CloseHandle(logFile); logFile=INVALID_HANDLE_VALUE;
+        std::wprintf(L"Preserved isolated fixture/log directory: %ls\n",root.c_str());
+        // Accepted DLLs intentionally remain resident until process exit, as in
+        // production. Their copied fixtures are retained under the ignored build.
+    } catch (const std::exception& error) { std::fprintf(stderr,"ERROR %s\n",error.what()); return 2; }
+    std::printf("module integration: %d checks, %d failures; no game hooks activated\n",testChecks,testFailures);
+    return testFailures?1:0;
+}

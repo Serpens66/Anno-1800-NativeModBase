@@ -1,0 +1,16 @@
+# NativeModBase development instructions
+
+These instructions apply to this directory and its descendants, including future native fix and observer modules.
+
+- Follow the [native reverse-engineering decision rules](../Documentation/reverse-engineering/AGENTS.md): prefer correcting verified root causes; use workarounds or post-load repairs only when a documented benefit/risk comparison establishes them as the most sensible solution. Verify user-provided causal explanations before implementation.
+
+- Before reviewing, planning or changing native code, read [native safety and release gates](../Documentation/reverse-engineering/native-safety.md) and the [native baseline](../Documentation/reverse-engineering/baseline/README.md). The safety chapter is the maintained checklist; do not copy it into a second handbook.
+- Complete the existing feature-specific Vanilla audit before game-dependent decisions. A signature hit, simulation or historical dossier does not replace the target-build parameter/state/consumer audit.
+- Preserve the exact executable identity gate and loaded-byte checks. Supporting another build requires its own audited profile; never relax the gate because signatures match.
+- Use the existing hook library and review its pinned implementation and failure behavior. Do not introduce a handwritten trampoline, thread-suspension loop or memory writer without an explicit design review and user approval for a broad replacement.
+- Preserve the legacy observer API as observational. The separate module API supports only its audited typed reductions and once-only operations. Adding another mutation, original-call suppression or gameplay feature requires explicit feature authorization plus its own native contract and API design; consumers never receive arbitrary memory/trampoline access.
+- NativeModBase must configure/build/test/package with no NativeFixes checkout. Keep optional integration at repository level. Prepare only each capability's own dependencies, register physical hooks explicitly and create only requested hooks. Deduplicate identical ownership and reject conflicts before writes; claim process-wide ownership before registration. Test independent consumers and isolated payload mutation/re-entry handling.
+- Every native change must address the applicable safety checklist and retain a review record of evidence, tests, unsupported cases and open gates. Mark a gate not applicable only with a reason; unavailable evidence is pending, never passed.
+- Do not claim atomic installation, safe unload, save compatibility, multiplayer support or a completed fix from successful loading or model tests alone. Report the exact evidence tier and unresolved failure paths.
+- Keep initialization completion distinct from initialization started, publish shared state with synchronization, and define the lifetime/reset of every cache or cooldown. Match every native field's width, signedness and layout; exercise padding in layout tests.
+- Preserve existing encoding, CRLF, structure and useful comments. Keep build/research outputs under the configured ignored Documentation output directory. Do not install, commit or publish without authorization.

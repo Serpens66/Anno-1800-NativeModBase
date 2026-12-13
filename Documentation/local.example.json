@@ -1,0 +1,23 @@
+{
+  "configVersion": 1,
+  "gamePath": "",
+  "vanillaPath": "",
+  "modsPath": "",
+  "workPath": "work",
+  "outputPath": "out",
+  "tools": {
+    "python": "",
+    "lua": "",
+    "rizin": "",
+    "sleigh": ""
+  },
+  "workspacePath": "",
+  "researchPath": "",
+  "sources": {},
+  "pathAliases": {},
+  "nativeReferences": {
+    "steamExe": "",
+    "steamApi64": "",
+    "manifest": ""
+  }
+}

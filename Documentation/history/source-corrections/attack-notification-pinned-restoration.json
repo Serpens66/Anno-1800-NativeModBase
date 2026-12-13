@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-13",
+  "purpose": "Restore the exact historical source revision pinned by existing native contracts without changing any pin or receipt",
+  "source": "reverse-engineering/attack-notification-audit.md",
+  "expectedPinnedSha256": "314060e9df14a532ab07d072130ce854af921fd3b36a781c372b4c327f85733d",
+  "restoredSha256": "314060e9df14a532ab07d072130ce854af921fd3b36a781c372b4c327f85733d",
+  "originalFullSnapshot": "history/source-corrections/attack-notification-audit-before-pinned-restoration.md.source",
+  "originalFullSha256": "ab81631fc0e908e402360328ae12f28c3b07b408d9bab20deaefc1181618f7e8",
+  "correctionMovedVerbatimTo": "reverse-engineering/attack-notification-followup.md",
+  "correctionBytesSha256": "bff91062fd4b0f322cac2f14ee5444cb9b35d8b12e69f5cdb8838f1a14a08957"
+}

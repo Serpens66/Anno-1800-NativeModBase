@@ -1,0 +1,59 @@
+#pragma once
+#include "module_api.h"
+#include "blueprint_api.h"
+#include "combat_api.h"
+#include "notify_api.h"
+#include <cstring>
+
+namespace nativefixes {
+struct Options {
+    bool blueprint = true;
+    bool status_chains = true;
+    bool line_of_sight = true;
+    bool flak_targeting = false;
+    bool notification_identity = true;
+};
+
+template<class T> const T* payload(const NmbEvent* event) noexcept {
+    if (!event || event->size < sizeof(NmbEvent) || !event->payload || event->payload_size < sizeof(T)) return nullptr;
+    const auto* value = static_cast<const T*>(event->payload);
+    return value->size >= sizeof(T) ? value : nullptr;
+}
+
+/* Decisions use only the public SDK's audited values. The base owns every
+   original call, native helper, field access and once-only state operation. */
+inline uint32_t evaluate(const NmbEvent* event, const Options& options) noexcept {
+    if (!event || !event->capability) return NMB_VOTE_NONE;
+    if (options.blueprint && std::strcmp(event->capability, NMB_CAP_TARGET_ELIGIBILITY) == 0) {
+        const auto* p = payload<NmbTargetEligibility>(event);
+        return p && p->state_known && (p->state_flags & NMB_OBJECT_STATE_BLUEPRINT) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    if (options.blueprint && std::strcmp(event->capability, NMB_CAP_OBJECT_STRENGTH) == 0) {
+        const auto* p = payload<NmbObjectStrength>(event);
+        return p && p->state_known && (p->state_flags & NMB_OBJECT_STATE_BLUEPRINT) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    if (options.blueprint && std::strcmp(event->capability, NMB_CAP_DANGER_ACTIVATION) == 0) {
+        const auto* p = payload<NmbDangerActivation>(event);
+        return p && p->state_known && (p->state_flags & NMB_OBJECT_STATE_BLUEPRINT) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    if (options.status_chains && std::strcmp(event->capability, NMB_CAP_CHAIN_REPLACEMENT) == 0) {
+        const auto* p = payload<NmbChainReplacement>(event);
+        return p && p->exclusive_group != 0 ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    if (options.line_of_sight && std::strcmp(event->capability, NMB_CAP_FIRE_TARGET) == 0) {
+        const auto* p = payload<NmbFireTarget>(event);
+        return p && !p->native_has_los ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    if (options.flak_targeting && std::strcmp(event->capability, NMB_CAP_ORDERED_TARGET) == 0) {
+        const auto* p = payload<NmbOrderedTarget>(event);
+        return p && p->attack_type_valid && (p->attack_type == NMB_ATTACK_HUNTER_AIRSHIP || p->attack_type == NMB_ATTACK_FLAK)
+            && !p->native_can_attack ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    if (options.notification_identity && std::strcmp(event->capability, NMB_CAP_MOVING_NOTIFICATION_TARGET) == 0) {
+        const auto* p = payload<NmbMovingNotificationTarget>(event);
+        return p && p->object_id && (p->notification_guid == 500694 || p->notification_guid == 501653)
+            ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    return NMB_VOTE_NONE;
+}
+} // namespace nativefixes

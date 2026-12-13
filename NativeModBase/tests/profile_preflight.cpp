@@ -1,0 +1,168 @@
+/* Offline profile/preflight integration. Maps audited image sections but never
+   executes game startup, imports, TLS initializers or a native game function.
+   MinHook only creates DISABLED hooks, exercising decoding/relocation without
+   modifying target instructions or suspending application threads. */
+#include "../profiles.h"
+#include "source_identity.h"
+#include "../blueprint_hooks.h"
+#include "../blueprint_api.h"
+#include "../combat_api.h"
+#include "../combat_hooks.h"
+#include "../notify_hooks.h"
+#include <Windows.h>
+#include <bcrypt.h>
+#include <MinHook.h>
+#include <array>
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace {
+int checks = 0, failures = 0;
+void Check(bool ok, const char* text) {
+    ++checks;
+    if (!ok) { ++failures; std::printf("FAIL %s\n", text); }
+    else std::printf("PASS %s\n", text);
+}
+using nmb_test::ReadAll;
+using nmb_test::Sha256;
+class MappedImage {
+public:
+    unsigned char* base = nullptr;
+    size_t size = 0;
+    MappedImage(const std::vector<unsigned char>& bytes, const nmb::Profile* verified) {
+        // Identity is checked before interpreting headers or allocating image memory.
+        if (!verified || Sha256(bytes) != verified->hash) throw std::runtime_error("identity gate rejected fixture");
+        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(bytes.data());
+        if (bytes.size() < sizeof(*dos) || dos->e_magic != IMAGE_DOS_SIGNATURE || dos->e_lfanew < 0
+            || static_cast<size_t>(dos->e_lfanew) > bytes.size()-sizeof(IMAGE_NT_HEADERS64))
+            throw std::runtime_error("invalid fixture DOS header");
+        const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(bytes.data()+dos->e_lfanew);
+        if (nt->Signature != IMAGE_NT_SIGNATURE || nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC)
+            throw std::runtime_error("fixture is not PE64");
+        size = nt->OptionalHeader.SizeOfImage;
+        if (!size || nt->OptionalHeader.SizeOfHeaders > bytes.size() || nt->OptionalHeader.SizeOfHeaders > size)
+            throw std::runtime_error("invalid fixture image size");
+        base = static_cast<unsigned char*>(VirtualAlloc(nullptr,size,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE));
+        if (!base) throw std::runtime_error("image allocation failed");
+        try {
+            std::memcpy(base,bytes.data(),nt->OptionalHeader.SizeOfHeaders);
+            const auto* section = IMAGE_FIRST_SECTION(nt);
+            const auto tableOffset = reinterpret_cast<const unsigned char*>(section)-bytes.data();
+            if (static_cast<size_t>(tableOffset) > bytes.size()
+                || size_t(nt->FileHeader.NumberOfSections)*sizeof(IMAGE_SECTION_HEADER) > bytes.size()-static_cast<size_t>(tableOffset))
+                throw std::runtime_error("section table outside fixture");
+            for (unsigned index=0; index<nt->FileHeader.NumberOfSections; ++index) {
+                const auto& s = section[index];
+                if (s.VirtualAddress > size || s.Misc.VirtualSize > size-s.VirtualAddress
+                    || s.PointerToRawData > bytes.size() || s.SizeOfRawData > bytes.size()-s.PointerToRawData)
+                    throw std::runtime_error("fixture section bounds invalid");
+                const size_t count = (std::min)(s.SizeOfRawData,s.Misc.VirtualSize);
+                std::memcpy(base+s.VirtualAddress,bytes.data()+s.PointerToRawData,count);
+            }
+            for (unsigned index=0; index<nt->FileHeader.NumberOfSections; ++index) {
+                const auto& s=section[index];
+                if (s.Characteristics & IMAGE_SCN_MEM_EXECUTE) {
+                    DWORD old=0;
+                    if (!VirtualProtect(base+s.VirtualAddress,s.Misc.VirtualSize,PAGE_EXECUTE_READ,&old))
+                        throw std::runtime_error("cannot protect mapped executable section");
+                }
+            }
+        } catch (...) { VirtualFree(base,0,MEM_RELEASE); base=nullptr; throw; }
+    }
+    ~MappedImage() { if (base) VirtualFree(base,0,MEM_RELEASE); }
+    MappedImage(const MappedImage&)=delete;
+    MappedImage& operator=(const MappedImage&)=delete;
+    void ToggleByte(size_t rva) {
+        if (rva>=size) throw std::runtime_error("mutation outside mapped image");
+        DWORD old=0, ignored=0;
+        if (!VirtualProtect(base+rva,1,PAGE_READWRITE,&old)) throw std::runtime_error("mutation protection failed");
+        base[rva] ^= 0x80;
+        if (!VirtualProtect(base+rva,1,old,&ignored) || !FlushInstructionCache(GetCurrentProcess(),base+rva,1))
+            throw std::runtime_error("mutation protection/cache restoration failed");
+    }
+};
+void DecoderOnly() {
+    std::vector<void*> targets;
+    for (auto list : {nmb::BlueprintTargets(),nmb::CombatTargets(),nmb::NotifyTargets()})
+        targets.insert(targets.end(),list.begin(),list.end());
+    Check(targets.size()==8,"all eight native service targets are inventoried");
+    std::vector<std::array<unsigned char,32>> original(targets.size());
+    for (size_t i=0;i<targets.size();++i) std::memcpy(original[i].data(),targets[i],original[i].size());
+    const auto initialized=MH_Initialize();
+    Check(initialized==MH_OK,"initialize decoder-only MinHook fixture");
+    if (initialized!=MH_OK) return;
+    Check(nmb::CreateBlueprintHooks(),"decode/relocate all three blueprint entries, disabled");
+    Check(nmb::CreateCombatHooks(),"decode/relocate all three combat entries, disabled");
+    Check(nmb::CreateNotifyHooks(),"decode/relocate both notification entries, disabled");
+    for (size_t i=0;i<targets.size();++i) {
+        Check(std::memcmp(original[i].data(),targets[i],original[i].size())==0,"disabled hook creation preserves native target bytes");
+        const auto removed=MH_RemoveHook(targets[i]);
+        Check(removed==MH_OK,"remove prepared, never-enabled native hook");
+    }
+    Check(MH_Uninitialize()==MH_OK,"release decoder-only hook allocator");
+}
+void TestProfile(const std::filesystem::path& path, size_t profileIndex) {
+    const auto bytes=ReadAll(path);
+    const auto hash=Sha256(bytes);
+    const auto* profile=nmb::select_profile(hash.c_str());
+    Check(profile==&nmb::Profiles[profileIndex],"exact source SHA-256 selects the required profile before mapping");
+    if (profile!=&nmb::Profiles[profileIndex]) throw std::runtime_error("wrong or unavailable audited executable");
+    std::printf("fixture %s SHA256 %s\n",profile->id,hash.c_str());
+    MappedImage image(bytes,profile);
+    const bool steam=profileIndex==1;
+    Check(nmb::PrepareBlueprint(steam,image.base),"correct profile validates complete blueprint spans");
+    Check(nmb::PrepareCombat(steam,image.base),"correct profile validates combat entries/helpers/call contexts");
+    Check(nmb::PrepareNotify(steam,image.base),"correct profile validates notification consumer/comparer/caller");
+    DecoderOnly();
+    const auto orderRva=steam ? 0xd2c0f0u : 0xd28750u;
+    image.ToggleByte(orderRva);
+    Check(!nmb::PrepareCombatCapability(NMB_CAP_ORDERED_TARGET,steam,image.base),"changed order hook disables its capability");
+    Check(nmb::PrepareCombatCapability(NMB_CAP_FIRE_TARGET,steam,image.base)
+        && nmb::CombatHooks(NMB_CAP_FIRE_TARGET).size()==1,"unrelated fire capability remains independently usable");
+    image.ToggleByte(orderRva);
+    const auto dangerRva=steam ? 0xcfed70u : 0xcfb3d0u;
+    image.ToggleByte(dangerRva);
+    Check(!nmb::PrepareBlueprintCapability(NMB_CAP_DANGER_ACTIVATION,steam,image.base),"changed danger producer disables only its capability");
+    Check(nmb::PrepareBlueprintCapability(NMB_CAP_TARGET_ELIGIBILITY,steam,image.base)
+        && nmb::BlueprintHooks(NMB_CAP_TARGET_ELIGIBILITY).size()==1,"unrelated eligibility remains independently usable");
+    image.ToggleByte(dangerRva);
+    Check(!nmb::PrepareBlueprint(!steam,image.base),"wrong blueprint profile rejected");
+    Check(!nmb::PrepareCombat(!steam,image.base),"wrong combat profile rejected");
+    Check(!nmb::PrepareNotify(!steam,image.base),"wrong notification profile rejected");
+    const std::array<size_t,4> blueprintMutations{steam?0xcf2bd0u:0xcef230u,steam?0x10896e0u:0x1085d40u,steam?0xb20e70u:0xb1d4d0u,steam?0xcfed70u:0xcfb3d0u};
+    for (const auto rva:blueprintMutations) {
+        image.ToggleByte(rva); Check(!nmb::PrepareBlueprint(steam,image.base),"modified blueprint target/body/state writer rejected");
+        image.ToggleByte(rva); Check(nmb::PrepareBlueprint(steam,image.base),"restored blueprint fixture accepted");
+    }
+    const std::array<size_t,4> combatMutations{steam?0xcf28c0u:0xceef20u,steam?0xd2c0f0u:0xd28750u,steam?0xd8f1f6u:0xd8b856u,steam?0xcf9a14u:0xcf6074u};
+    for (const auto rva:combatMutations) {
+        image.ToggleByte(rva); Check(!nmb::PrepareCombat(steam,image.base),"modified combat entry/call/argument context rejected");
+        image.ToggleByte(rva); Check(nmb::PrepareCombat(steam,image.base),"restored combat fixture accepted");
+    }
+    const std::array<size_t,3> notifyMutations{steam?0x96ef10u:0x96b5c0u,steam?0xb9df10u:0xb9a570u,steam?0xba38b4u:0xb9ff14u};
+    for (const auto rva:notifyMutations) {
+        image.ToggleByte(rva); Check(!nmb::PrepareNotify(steam,image.base),"modified notification consumer/thunk/call context rejected");
+        image.ToggleByte(rva); Check(nmb::PrepareNotify(steam,image.base),"restored notification fixture accepted");
+    }
+}
+} // namespace
+int wmain(int argc,wchar_t** argv) {
+    if (argc!=3) { std::fprintf(stderr,"usage: profile_preflight <audited Ubisoft.exe> <audited Steam.exe>\n"); return 2; }
+    try {
+        Check(!nmb::select_profile(nullptr) && !nmb::select_profile("")
+            && !nmb::select_profile("0000000000000000000000000000000000000000000000000000000000000000"),
+            "unknown identities never select a supported profile");
+        Check(!nmb::PrepareBlueprint(false,nullptr) && !nmb::PrepareCombat(false,nullptr) && !nmb::PrepareNotify(false,nullptr),
+            "null image cannot prepare native services");
+        TestProfile(argv[1],0); TestProfile(argv[2],1);
+    } catch (const std::exception& error) { std::fprintf(stderr,"ERROR %s\n",error.what()); return 2; }
+    std::printf("profile integration: %d checks, %d failures; no game code executed\n",checks,failures);
+    return failures?1:0;
+}

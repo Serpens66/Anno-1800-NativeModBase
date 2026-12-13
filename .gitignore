@@ -1,0 +1,11 @@
+/Documentation/out/
+/Documentation/work/
+/Documentation/local.json
+/Documentation/local.*.json
+!/Documentation/local.example.json
+**/__pycache__/
+*.pyc
+/.vs/
+/build/
+/Documentation/.cache/
+**/.vs/

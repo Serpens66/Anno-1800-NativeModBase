@@ -1,0 +1,9 @@
+# Native documentation instructions
+
+- Read README.md, reference/coverage.md and reference/discrepancies.md before relying on a topic. This documentation is the maintained owner of native research and patching; it is independently usable without a modding repository checkout.
+- Read reverse-engineering/AGENTS.md, reverse-engineering/native-safety.md and reverse-engineering/baseline/README.md for native work. Audit the exact feature/build before proposals, edits or dependent tests; retain unknown native contracts as unknown.
+- Use setup.md and workflow.md. Source binaries/game data are user supplied. Resolve local paths through ignored local.json and tools/workspace_paths.py; no personal paths in active portable commands.
+- Preserve evidence qualifications, raw receipts, historical source bytes, KIT IDs and timestamps. Do not silently repin old source hashes after moving files. Native ownership and activation are not gameplay, persistence or multiplayer certification.
+- NativeModBase is independent of NativeFixes. Separate physical hook ownership from consumer decisions, and test multiple unrelated consumers, incomplete capabilities and unsupported profiles. No consumer gets arbitrary native pointers/trampolines or memory writes.
+- Keep new text UTF-8/CRLF and preserve existing encoding. Generated references/builds/databases stay under ignored out/. Historical .source files are exact, non-rendered snapshots, not active instructions.
+- Validation must be read-only. Document reusable corrections in the relevant chapter plus coverage/discrepancies. No game installation, commits/publication, downloads or external messages are implied by local research.

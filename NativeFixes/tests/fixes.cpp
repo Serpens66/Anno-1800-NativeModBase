@@ -1,0 +1,72 @@
+#include "fixes.h"
+#include <cstdio>
+
+namespace {
+unsigned checks = 0, failures = 0;
+void check(bool value, const char* text) {
+    ++checks;
+    if (!value) { ++failures; std::printf("FAIL %s\n", text); }
+}
+template<class T> NmbEvent event(const char* id, const T& value) {
+    return {sizeof(NmbEvent), sizeof(T), id, 42, &value};
+}
+}
+int main() {
+    using nativefixes::evaluate;
+    nativefixes::Options options;
+    NmbTargetEligibility target{sizeof target, 1, NMB_OBJECT_STATE_BLUEPRINT, 1, 0, 0};
+    auto e = event(NMB_CAP_TARGET_ELIGIBILITY, target);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "blueprint is not an eligible target");
+    target.state_known = 0;
+    check(evaluate(&e, options) == 0, "unknown state preserves native result");
+    target.state_known = 1; target.state_flags = 1;
+    check(evaluate(&e, options) == 0, "real building remains eligible");
+    target.state_flags = 0x21;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "combined blueprint state still excluded without danger-grid edits");
+    NmbDangerActivation danger{sizeof danger, 1, 0x21, 1, 7, 1, 0};
+    e = event(NMB_CAP_DANGER_ACTIVATION, danger);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "blueprint danger activation reduced at native producer");
+    danger.state_flags = 1;
+    check(evaluate(&e, options) == 0, "completed building uses native danger registration");
+    NmbObjectStrength strength{sizeof strength, 1, NMB_OBJECT_STATE_BLUEPRINT, 3, 10.f};
+    e = event(NMB_CAP_OBJECT_STRENGTH, strength);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "blueprint contributes zero native strength");
+    options.blueprint = false;
+    check(evaluate(&e, options) == 0, "blueprint option can be disabled");
+    NmbChainReplacement chain{sizeof chain, 7, 1, 3, 1049, 0};
+    e = event(NMB_CAP_CHAIN_REPLACEMENT, chain);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "already-ended grouped chain retires");
+    chain.exclusive_group = 0;
+    check(evaluate(&e, options) == 0, "ungrouped chains retain native stacking");
+    NmbFireTarget fire{sizeof fire, 0, 1, 0};
+    e = event(NMB_CAP_FIRE_TARGET, fire);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "native LOS rejection holds shot");
+    fire.native_has_los = 1; fire.stationary = 0;
+    check(evaluate(&e, options) == 0, "native Walking shortcut is preserved");
+    NmbOrderedTarget order{sizeof order, 4, 1, 0};
+    e = event(NMB_CAP_ORDERED_TARGET, order);
+    check(evaluate(&e, options) == 0, "provisional flak restriction is opt-in");
+    options.flak_targeting = true;
+    for (int type = -1; type <= 6; ++type) {
+        order.attack_type = type;
+        check(evaluate(&e, options) == ((type == 1 || type == 4) ? uint32_t(NMB_VOTE_DENY) : 0u), "air-only type scope");
+    }
+    order.attack_type = 4; order.attack_type_valid = 0;
+    check(evaluate(&e, options) == 0, "invalid native type does not index a table");
+    order.attack_type_valid = 1; order.native_can_attack = 1;
+    check(evaluate(&e, options) == 0, "native/data-mod CanAttack decision respected");
+    NmbMovingNotificationTarget notification{sizeof notification, 500694, 123, 180023, 0, 0};
+    e = event(NMB_CAP_MOVING_NOTIFICATION_TARGET, notification);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "moving attack warning retains object identity");
+    notification.notification_guid = 42;
+    check(evaluate(&e, options) == 0, "other notification types unchanged");
+    notification.notification_guid = 501653; notification.object_id = 0;
+    check(evaluate(&e, options) == 0, "location-only notifications unchanged");
+    e.payload_size = 0;
+    check(evaluate(&e, options) == 0, "short payload rejected");
+    check(evaluate(nullptr, options) == 0, "missing event rejected");
+    e.capability = "unknown";
+    check(evaluate(&e, options) == 0, "unknown capability contributes nothing");
+    std::printf("NativeFixes: %u checks, %u failures\n", checks, failures);
+    return failures ? 1 : 0;
+}

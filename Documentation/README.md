@@ -1,0 +1,33 @@
+# Native Anno 1800 research and patching
+
+This independent knowledge base owns executable/DLL analysis, ABI/layout contracts, native hooks and native consumer modules. Read [instructions](AGENTS.md), [coverage](reference/coverage.md), [discrepancies](reference/discrepancies.md) and [maintenance](maintenance.md). Repository prose is English; user-facing replies follow the user's language.
+
+## Start here
+
+1. Configure your own [local sources and tools](setup.md), then follow the [native workflow](workflow.md).
+2. Match the executable identity and complete the [feature audit](foundations/vanilla-research.md) before choosing a native intervention.
+3. Use the [native baseline](reverse-engineering/baseline/README.md), [system dossiers](reverse-engineering/baseline/game-systems.md) and original topic audits. Structural indexes and signatures are discovery aids.
+4. Apply [root-cause decision rules](reverse-engineering/AGENTS.md) and [safety/release gates](reverse-engineering/native-safety.md). Distinguish source, offline, game, save and multiplayer observations.
+
+## Topics
+
+| Task | Entry |
+| --- | --- |
+| Host independence, composition and repository split | [Architecture review and corrections](reverse-engineering/native-host-independence.md) |
+| Shared hooks, typed consumers and unfinished fixes | [Host/consumer contracts](reverse-engineering/native-fixes.md), [tests and alternatives](reverse-engineering/native-fixes-tests.md) |
+| Exact Ubisoft/Steam profiles | [Comparison](reverse-engineering/build-comparison.md), [retained local sources](reverse-engineering/local-references.md) |
+| Native tools and repeatable queries | [Tools](tools/README.md), [baseline queries](reverse-engineering/baseline/README.md) |
+| Objects, clocks, storage, unlocks, commands and scripting | [Platform overview](reverse-engineering/baseline/platform-overview.md), [system dossiers](reverse-engineering/baseline/game-systems.md) |
+| Lua/Python registration and event contracts | [Function surface](reverse-engineering/python-function-surface.md), [binding extension](reverse-engineering/script-binding-extension.md) |
+| Evidence from earlier host versions | [Original workflow](reverse-engineering/README.md), [relocation manifest](reference/relocation-20261213.json) |
+
+[Attack-notification source correction](reverse-engineering/attack-notification-followup.md) and [script-manager interpreter audit](reverse-engineering/script-manager-interpreter.md) retain previously mixed findings under native ownership.
+
+## Evidence and retained context
+
+Full executables, generated indexes and old CMake outputs are local-only under ignored out/. Never reuse an old moved CMake cache as a new build. No compiled native binary is required in a source checkout. Exact historical native chapter/receipt bytes are retained; later corrections are additive and source identity must stay explicit.
+
+A small set of contextual pages preserves paths used by earlier audits. They summarize only the prerequisite needed here and link to independently maintained ordinary-mod guides. Exact original contextual and mixed-page bytes are archived as .source under history/; these snapshots are not another maintained modding handbook.
+
+<a id="ordinary-modding-topic-index"></a>
+Ordinary XML/Lua/resource modding is documented in the [separate modding knowledge base](https://github.com/Serpens66/Anno-1800-SharedMods-for-Modders-/blob/main/Documentation/README.md). It is not a local prerequisite for this repository's build or native queries.
