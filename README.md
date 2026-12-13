@@ -1,7 +1,7 @@
 # Native: Anno 1800 shared native development
 
 Native is the dedicated repository for Anno 1800 executable research, shared native hooks and native consumer modules.  
-Currently written with help of AI agents on based on my personal setup.  
+Currently written with help of AI agents and based on my personal setup.  
 
 - [NativeModBase](NativeModBase/README.md) owns audited interception and exposes a versioned C SDK. It is an independent host, not a component of NativeFixes.
 - [NativeFixes](NativeFixes/README.md) is one optional consumer of that SDK. Other modules use the same host and capabilities without importing this consumer.
