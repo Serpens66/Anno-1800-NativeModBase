@@ -24,14 +24,45 @@ int main() {
     unsigned creates=0;
     Check(registry.create_all([&](const nmb::HookSpec&){++creates;return true;}) && creates==1,"one physical creation for multiple requirements");
     Check(!registry.require(first),"frozen hook plan rejects mutation");
+    using nmb::HookRejectionReason;
     nmb::HookRegistry conflict;
-    auto other=first;other.detour=space+180;
-    Check(conflict.require(first) && !conflict.require(other),"different detours at same target rejected");
-    creates=0;
-    Check(!conflict.create_all([&](const nmb::HookSpec&){++creates;return true;}) && creates==0,"ownership conflicts rejected before any creation/write");
+    auto other = first;
+    other.id = "competing";
+    other.detour = space + 180;
+    Check(conflict.require(first) && !conflict.require(other), "different detours at same target rejected");
+    const auto& rejection = conflict.rejection();
+    Check(rejection && rejection->reason == HookRejectionReason::competing_target
+        && std::strcmp(rejection->requested.id, "competing") == 0 && rejection->existing
+        && std::strcmp(rejection->existing->id, "first") == 0,
+        "competing ownership identifies both hooks");
+    creates = 0;
+    Check(!conflict.create_all([&](const nmb::HookSpec&) { ++creates; return true; }) && creates == 0,
+        "ownership conflicts rejected before any creation/write");
+
     nmb::HookRegistry overlap;
-    other=first;other.id="overlap";other.target=space+40;
-    Check(overlap.require(first) && !overlap.require(other),"overlapping guarded ranges rejected");
+    other = first;
+    other.id = "overlap";
+    other.target = space + 40;
+    Check(overlap.require(first) && !overlap.require(other) && overlap.rejection()
+        && overlap.rejection()->reason == HookRejectionReason::overlapping_ranges,
+        "overlapping guarded ranges rejected and identified separately");
+    other.id = "adjacent";
+    other.target = space + 53; // The requested range starts at the end of the first.
+    nmb::HookRegistry adjacent;
+    Check(adjacent.require(first) && adjacent.require(other), "adjacent guarded ranges do not overlap");
+
+    nmb::HookRegistry duplicate;
+    other.id = first.id;
+    Check(duplicate.require(first) && !duplicate.require(other) && duplicate.rejection()
+        && duplicate.rejection()->reason == HookRejectionReason::duplicate_id
+        && duplicate.rejection()->existing && duplicate.rejection()->existing->target != other.target,
+        "duplicate ID on different targets has a separate diagnostic");
+    nmb::HookRegistry invalid;
+    other.target = nullptr;
+    Check(!invalid.require(other) && !invalid.require(first) && invalid.rejection()
+        && invalid.rejection()->reason == HookRejectionReason::invalid_spec
+        && !invalid.rejection()->requested.target && !invalid.rejection()->existing,
+        "invalid request remains the first rejection and has no competing owner");
     { nmb::EventScope a("cap.a"); nmb::EventScope b("cap.b"); nmb::EventScope cycle("cap.a");
       Check(a && b && !cycle,"another capability may nest while same-capability recursion is rejected"); }
     { nmb::EventScope restored("cap.a"); Check(bool(restored),"capability scope restored after nesting"); }

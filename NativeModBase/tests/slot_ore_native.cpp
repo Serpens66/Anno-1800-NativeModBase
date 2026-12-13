@@ -2,7 +2,10 @@
 // finalization/read on fixture-owned storage. The whole-game archive is outside scope.
 #include "offline_image.h"
 #include "../profiles.h"
+#include "../slot_ore_filedb.h"
+#include <intrin.h>
 #include "../save_data_filedb.h"
+#include "../save_data_provider.h"
 #include <Windows.h>
 #include <array>
 #include <cstddef>
@@ -254,9 +257,58 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
     const auto pop = reinterpret_cast<Close>(image.base + 0x09c440);
     const std::string key = "NativeModBase", manager = "MetaGameManager", sessions = "GameSessions", binary = "BinaryData";
     const nmb::save_data::Records records{{"first.mod", {3, {0, 0x80, 0xff}}}, {"second-mod", {7, {23, 24}}}};
-    std::vector<uint8_t> bytes;
-    CHECK(nmb::save_data::Encode(records, bytes));
+    // The host creates the actual opaque bytes. The lifecycle signals here
+    // are fixture inputs, independent of the original FileDB operations.
+    namespace save = nmb::save_data;
+    struct Module {
+        const save::Record* source;
+        uint32_t status = 0, calls = 0;
+        uint64_t generation = 0;
+        save::Record observed{};
+    };
+    const auto load = [](const NmbSaveDataRecord* view, void* user) {
+        auto& mod = *static_cast<Module*>(user);
+        ++mod.calls;
+        mod.generation = view->world_generation;
+        mod.status = view->status;
+        mod.observed = {view->payload_version, {}};
+        const auto* data = static_cast<const uint8_t*>(view->payload);
+        if (view->payload_size) mod.observed.bytes.assign(data, data + view->payload_size);
+    };
+    const auto capture = [](const NmbSaveDataRecord* view, void* to, uint32_t capacity,
+                            uint32_t* length, uint32_t* version, void* user) -> uint32_t {
+        const auto& mod = *static_cast<Module*>(user);
+        CHECK(view->snapshot_id && view->world_generation == mod.generation);
+        if (capacity < mod.source->bytes.size()) return NMB_SAVE_DATA_KEEP;
+        *length = static_cast<uint32_t>(mod.source->bytes.size());
+        *version = mod.source->version;
+        std::memcpy(to, mod.source->bytes.data(), *length);
+        return NMB_SAVE_DATA_REPLACE;
+    };
+    const std::vector<NmbCapability> caps{{sizeof(NmbCapability), NMB_CAP_ACTIVE,
+        NMB_CAP_SAVE_DATA, NMB_SAVE_DATA_VERSION, NMB_VOTE_NONE, NMB_EVIDENCE_OFFLINE, 0, "fixture"}};
+    nmb::Policies policies(caps);
+    std::map<std::string, Module> modules;
+    for (const auto& [id, source] : records) {
+        auto& mod = modules[id];
+        mod.source = &source;
+        CHECK(policies.begin(id.c_str()) && policies.subscribe_save_data(load, capture, &mod) && policies.finish(true));
+    }
+    policies.publish();
+    struct RestoreDelivery {
+        bool prior = nmb::deliveryEnabled.exchange(true);
+        ~RestoreDelivery() { nmb::deliveryEnabled.store(prior); }
+    } restoreDelivery;
+    save::Provider provider(policies, nullptr);
+    constexpr uint64_t ticket[]{1};
+    auto active = provider.accept_load();
+    CHECK(provider.stage(active, save::FieldStatus::Missing, {}, ticket) &&
+          provider.consumed(active, 1, true) && provider.commit(active));
+    auto request = provider.admit_save();
+    const auto snapshot = provider.before_jobs(request);
+    CHECK(snapshot && snapshot->field == save::FieldStatus::Present && snapshot->bytes.size() > 3);
     if (failed) return;
+    auto bytes = snapshot->bytes;
     auto unknownVersion = bytes;
     unknownVersion[3] = '2';
     const Vector envelope{bytes.data(), bytes.data() + bytes.size(), bytes.data() + bytes.size()};
@@ -266,6 +318,8 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
     const Vector vanilla{vanillaBytes, vanillaBytes + sizeof vanillaBytes, vanillaBytes + sizeof vanillaBytes};
 
     for (const Vector* extension : {static_cast<const Vector*>(nullptr), &envelope, &unreadable}) {
+        const auto token = provider.accept_load();
+        const auto oldCalls = modules.begin()->second.calls;
         alignas(16) std::array<unsigned char, 0xd8> writer{}, reader{};
         CHECK(Guard(init, writer.data()));
         CHECK(Guard(init, reader.data()));
@@ -308,6 +362,7 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
                     const auto groupId = static_cast<uint16_t>(lookup(groupDict, &manager));
                     const auto status = nmb::save_data::ReadFileDbField(region, groupId, static_cast<uint16_t>(namedId), payload);
                     CHECK(status == nmb::save_data::FieldStatus::Present);
+                    CHECK(provider.stage(token, status, payload, ticket));
                     CHECK(payload.size() == bytes.size());
                     nmb::save_data::Records decoded;
                     const bool recognized = nmb::save_data::Decode(payload, decoded);
@@ -316,6 +371,7 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
                 }
             } else {
                 CHECK(namedId == 0xffffffffu);
+                CHECK(provider.stage(token, save::FieldStatus::Missing, {}, ticket));
             }
             CHECK(frame->cursor == cursor);
             CHECK(open(reader.data(), static_cast<uint16_t>(lookup(groupDict, &sessions))));
@@ -327,8 +383,20 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
         }
         CHECK(Guard(freeStream, reader.data()));
         CHECK(Guard(freeStream, writer.data()));
+        CHECK(modules.begin()->second.calls == oldCalls);
+        CHECK(provider.retire(active) && provider.consumed(token, 1, true) && provider.commit(token));
+        active = token;
+        const uint32_t expected = !extension ? NMB_SAVE_DATA_MISSING :
+            extension == &envelope ? NMB_SAVE_DATA_PRESENT : NMB_SAVE_DATA_UNREADABLE;
+        for (const auto& [id, mod] : modules) {
+            CHECK(mod.calls == oldCalls + 1 && mod.generation == token && mod.status == expected);
+            CHECK(mod.observed == (extension == &envelope ? records.at(id) : save::Record{}));
+        }
     }
+    CHECK(!policies.faults());
 }
+
+#include "slot_ore_roundtrip.inl"
 
 void WrapperAudit(const nmb_test::OfflineImage& image,bool steam) {
     const ScratchArena arena;
@@ -475,6 +543,7 @@ void WrapperAudit(const nmb_test::OfflineImage& image,bool steam) {
     CHECK(Guard(dictFree,groups));
     CHECK(Guard(dictFree,fields));
     if (!failed) HostEnvelopeAudit(image);
+    if (!failed) SlotRoundTrip(image, steam);
     CHECK(allocCount==freeCount);
     std::printf("Wrapper heap calls: allocated %zu freed %zu, native fault %08x\n",allocCount,freeCount,fault==previousFault?0:fault);
 }

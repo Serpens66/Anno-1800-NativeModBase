@@ -86,6 +86,10 @@ if(BUILD_TESTING)
     target_compile_features(NmbSaveDataCodecTests PRIVATE cxx_std_20)
     target_compile_options(NmbSaveDataCodecTests PRIVATE /W4 /EHsc)
     add_test(NAME save_data_codec COMMAND NmbSaveDataCodecTests)
+    add_executable(NmbSaveDataProviderTests tests/save_data_provider.cpp)
+    target_compile_features(NmbSaveDataProviderTests PRIVATE cxx_std_20)
+    target_compile_options(NmbSaveDataProviderTests PRIVATE /W4 /EHsc)
+    add_test(NAME save_data_provider COMMAND NmbSaveDataProviderTests)
     add_executable(NmbNotifyPolicyTests tests/notify_policy.cpp)
     target_compile_features(NmbNotifyPolicyTests PRIVATE cxx_std_20)
     target_compile_options(NmbNotifyPolicyTests PRIVATE /W4 /EHsc)
@@ -143,7 +147,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
         DEPENDS NativeModBase NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
             NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests
-            NmbHostModuleTests ${NMB_FIXTURE_TARGETS}
+            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
 else()
     add_custom_target(native_release

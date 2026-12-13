@@ -15,6 +15,7 @@ Public entry points: [repository](https://github.com/Serpens66/Anno-1800-NativeM
 
 | Task | Entry |
 | --- | --- |
+| C++ host providers, native hook ownership and third-party modules | [NativeModBase development guide](reverse-engineering/native-modbase-development.md) |
 | Host independence, composition and repository split | [Architecture review and corrections](reverse-engineering/native-host-independence.md) |
 | Shared hooks, typed consumers and unfinished fixes | [Host/consumer contracts](reverse-engineering/native-fixes.md), [tests and alternatives](reverse-engineering/native-fixes-tests.md) |
 | Vanilla bug evidence and open causes | [Research and source register](reverse-engineering/vanilla-bug-research-register.md) |

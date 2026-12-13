@@ -1,6 +1,7 @@
 #pragma once
 #include "module_api.h"
 #include "module_id.h"
+#include "save_data_api.h"
 #include <algorithm>
 #include <atomic>
 #include <cstring>
@@ -22,22 +23,47 @@ public:
         return true;
     }
     bool subscribe(const char* id, NmbPolicy callback, void* user) {
+        return add(id, callback, user, nullptr, nullptr);
+    }
+    // These callbacks share the module's identity, rollback and dependency
+    // checks. There is no generic policy vote for a module's private record.
+    bool subscribe_save_data(NmbSaveDataLoad load, NmbSaveDataCapture capture, void* user) {
+        return add(NMB_CAP_SAVE_DATA, nullptr, user, load, capture);
+    }
+    template<class Visitor>
+    void visit_save_data(Visitor&& visit) noexcept {
+        if (!published_.load(std::memory_order_acquire)) return;
+        const auto* cap = find(NMB_CAP_SAVE_DATA);
+        if (!cap || cap->state == NMB_CAP_UNAVAILABLE) return;
+        for (const auto& entry : entries_) {
+            if (!entry.load) continue;
+            try {
+                if (const char* error = visit(entry.owner, entry.load, entry.capture, entry.user))
+                    fault(entry, error);
+            } catch (...) { fault(entry, "save data C++ exception"); }
+        }
+    }
+private:
+    bool add(const char* id, NmbPolicy callback, void* user, NmbSaveDataLoad load, NmbSaveDataCapture capture) {
         if (!registering_ || failed_) return false;
         const auto* cap = find(id);
-        if (!cap || cap->state == NMB_CAP_UNAVAILABLE || !callback || entries_.size() == 128) {
+        const bool valid = cap && (!std::strcmp(id, NMB_CAP_SAVE_DATA)
+            ? load && capture && cap->payload_version == NMB_SAVE_DATA_VERSION : callback != nullptr);
+        if (!valid || cap->state == NMB_CAP_UNAVAILABLE || entries_.size() == 128) {
             failed_ = true; return false;
         }
         if (std::any_of(entries_.begin() + first_, entries_.end(), [&](const Entry& e) { return e.capability == id; })) {
             failed_ = true; return false;
         }
         try {
-            entries_.push_back({owner_, id, callback, user});
+            entries_.push_back({owner_, id, callback, user, load, capture});
             return true;
         } catch (...) {
             failed_ = true;
             return false;
         }
     }
+public:
     bool finish(bool accepted) {
         if (!registering_) return false;
         const bool ok = accepted && !failed_ && entries_.size() != first_;
@@ -63,7 +89,7 @@ public:
         if (event.payload_size) std::memcpy(baseline.data(),event.payload,event.payload_size);
         uint32_t votes = 0;
         for (const auto& entry : entries_) {
-            if (entry.capability != event.capability) continue;
+            if (!entry.callback || entry.capability != event.capability) continue;
             try {
                 if (event.payload_size) std::memcpy(copy.data(),baseline.data(),event.payload_size);
                 NmbEvent snapshot{event.size,event.payload_size,event.capability,event.sequence,
@@ -110,7 +136,13 @@ public:
         if (!published_.load()) faultSink_ = sink;
     }
 private:
-    struct Entry { std::string owner, capability; NmbPolicy callback; void* user; };
+    struct Entry {
+        std::string owner, capability;
+        NmbPolicy callback;
+        void* user;
+        NmbSaveDataLoad load;
+        NmbSaveDataCapture capture;
+    };
     void fault(const Entry& entry, const char* reason) noexcept {
         // Bound hot-path logging; the aggregate counter retains every failure.
         if (faults_.fetch_add(1) < 16 && faultSink_) faultSink_(entry.owner.c_str(), entry.capability.c_str(), reason);

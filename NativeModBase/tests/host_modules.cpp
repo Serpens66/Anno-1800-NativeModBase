@@ -6,6 +6,17 @@
 
 namespace {
 int testChecks=0, testFailures=0;
+AnnoHookEvent beforeMutation{}, afterMutation{};
+
+void __cdecl MutateLegacySnapshot(const AnnoHookEvent* event) {
+    beforeMutation = *event;
+    // Simulate a consumer violating the read-only callback contract.
+    *const_cast<AnnoHookEvent*>(event) = {0, 0, 0};
+}
+
+void __cdecl InspectLegacySnapshot(const AnnoHookEvent* event) {
+    afterMutation = *event;
+}
 void TestCheck(bool ok,const char* text) {
     ++testChecks;
     std::printf("%s %s\n",ok?"PASS":"FAIL",text);
@@ -72,6 +83,21 @@ int wmain(int argc,wchar_t** argv) {
         logFile=CreateFileW((root/L"host-fixture.log").c_str(),FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,
             nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
         if (logFile==INVALID_HANDLE_VALUE) throw std::runtime_error("cannot create integration log");
+        unsigned char hookSpace[96]{};
+        void* original = nullptr;
+        nmb::HookRegistry hookPlan;
+        const nmb::HookSpec existing{"fixture.first", hookSpace + 24, hookSpace + 64, &original};
+        const nmb::HookSpec requested{"fixture.second", hookSpace + 32, hookSpace + 72, &original};
+        const bool rejected = hookPlan.require(existing) && !hookPlan.require(requested);
+        const auto& rejection = hookPlan.rejection();
+        const auto message = rejection ? HookRejectionMessage(*rejection) : std::string{};
+        const auto firstRange = std::format("[{:#x}, {:#x})", reinterpret_cast<uintptr_t>(hookSpace + 19),
+            reinterpret_cast<uintptr_t>(hookSpace + 40));
+        const auto secondRange = std::format("[{:#x}, {:#x})", reinterpret_cast<uintptr_t>(hookSpace + 27),
+            reinterpret_cast<uintptr_t>(hookSpace + 48));
+        TestCheck(rejected && message.find("fixture.first") != std::string::npos && message.find("fixture.second") != std::string::npos
+            && message.find(firstRange) != std::string::npos && message.find(secondRange) != std::string::npos,
+            "host rejection message identifies both hooks and their guarded ranges");
         PrepareFixtureCaps();
         LoadObservers(legacy);
         TestCheck(observers.size()==1 && FixtureHandle(legacyDll),"actual legacy observer DLL registers and stays loaded");
@@ -108,6 +134,12 @@ int wmain(int argc,wchar_t** argv) {
         TestCheck(policies.faults()==faults+2,"actual throwing/invalid-vote DLL callbacks isolated and counted");
         Observe(ANNO_HOOK_MOD_LOADER_PASS,0);
         TestCheck(Probe<uint32_t>(legacyDll,"FixtureCalls")==1,"legacy observer delivers once when active");
+        observers.push_back({"fixture.mutator", ANNO_HOOK_ATTACK_NOTIFICATION, MutateLegacySnapshot});
+        observers.push_back({"fixture.reader", ANNO_HOOK_ATTACK_NOTIFICATION, InspectLegacySnapshot});
+        Observe(ANNO_HOOK_ATTACK_NOTIFICATION, 42);
+        TestCheck(beforeMutation.sequence && afterMutation.sequence == beforeMutation.sequence
+            && afterMutation.hook == ANNO_HOOK_ATTACK_NOTIFICATION && afterMutation.notification_guid == 42,
+            "legacy observers get independent snapshots of the same original event");
         activation.store(NMB_CAP_UNAVAILABLE,std::memory_order_release);
         TestCheck(DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire)==0
             && Probe<uint32_t>(allow,"FixtureCalls")==1,"failed activation gate prevents future policy calls");

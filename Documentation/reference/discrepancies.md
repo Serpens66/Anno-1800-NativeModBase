@@ -19,6 +19,8 @@ Read each original audit's unknown/fallback/error/lifetime sections. Historical 
 
 The earlier build dependency, provider-family failure coupling, duplicate-host race and shallow/global callback isolation were real architectural limits. The [independent-host follow-up](../reverse-engineering/native-host-independence.md) records the corrections and remaining semantic/native-safety limits. Shared typed hooks do not make contradictory gameplay policies or private foreign detours universally compatible.
 
+The [development guide](../reverse-engineering/native-modbase-development.md#validate-patches-and-preserve-their-lifetime) distinguishes startup checks from detection of later foreign overwrites. A reliable recheck boundary and exact published-byte coverage still need an Anno audit.
+
 ## Vanilla bug follow-up
 
 See the [current issue register](../reverse-engineering/vanilla-bug-research-register.md) for what remains unknown at the owning transition. The historical Blake fixture has reachable stored waypoints at the designated firing distance within a hostile tower envelope, leaving runtime abandonment and reacquisition open. Both native firing paths use a candidate-to-shooter visibility query. The current primary-fire policy checks the opposite direction. Through-terrain damage and stalled retargeting remain open. The grouped-chain save witness confirms duplicated entries, with current restore and multiplayer outcomes pending.

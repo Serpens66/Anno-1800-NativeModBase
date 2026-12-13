@@ -10,6 +10,8 @@ The [relocation manifest](relocation-20261213.json) records exact moved source b
 
 The [host independence chapter](../reverse-engineering/native-host-independence.md) records standalone builds, explicit physical ownership, per-capability dependencies, process-wide host arbitration and isolated callback copies/recursion. Final checks are recorded in [the new receipt](native-separation-validation.json); old receipts retain their original scope.
 
+The [NativeModBase development guide](../reverse-engineering/native-modbase-development.md) covers site ownership, exact-build addresses, patching, SDK compatibility and hot paths. The host identifies rejected physical hook claims and legacy observers receive individual event copies. On 2026-12-14, the standalone Windows x64 `native_release` run with MSVC 19.41 and the pinned MinHook source passed all 15 CTest entries against the audited Ubisoft and Steam EXEs. The checks exercised rejected hook claims, legacy observer isolation, both profile preflights and the Save Data codec, then staged the host-only package and public headers. The run establishes host and offline behavior. In-game verification remains open.
+
 ## Vanilla bug research
 
 The [source and findings register](../reverse-engineering/vanilla-bug-research-register.md) covers the Community Bugfixes backlog and the NativeFixes cases. It links fresh exact-profile traces, historical fixtures and separate limits for current save and gameplay behavior. [Defense and status-chain evidence](../reverse-engineering/vanilla-defense-bug-followup.md) includes duplicated serialized exclusive groups and a correction to the native visibility call direction.

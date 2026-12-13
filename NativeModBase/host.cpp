@@ -25,6 +25,7 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <string>
 #include <string_view>
@@ -294,6 +295,27 @@ void LoadObservers(const fs::path& directory) {
     std::ranges::sort(observers, {}, &Observer::modId);
 }
 
+std::string DescribeHook(const nmb::HookSpec& spec) {
+    const char* id = spec.id && *spec.id ? spec.id : "<missing id>";
+    if (const auto range = nmb::guarded_range(spec))
+        return std::format("{} (guarded VA [{:#x}, {:#x}))", id, range->begin, range->end);
+    return std::format("{} (invalid guarded range)", id);
+}
+
+std::string HookRejectionMessage(const nmb::HookRejection& rejection) {
+    const char* reason = "invalid hook specification";
+    switch (rejection.reason) {
+    case nmb::HookRejectionReason::invalid_spec: break;
+    case nmb::HookRejectionReason::duplicate_id: reason = "duplicate hook ID"; break;
+    case nmb::HookRejectionReason::competing_target: reason = "competing ownership at the same target"; break;
+    case nmb::HookRejectionReason::overlapping_ranges: reason = "overlapping guarded ranges"; break;
+    }
+    auto message = std::format("physical hook registration rejected: {}; requested {}", reason,
+        DescribeHook(rejection.requested));
+    if (rejection.existing) message += "; existing " + DescribeHook(*rejection.existing);
+    return message + "; no writes\r\n";
+}
+
 void Initialize() {
     if (!processClaim.try_claim()) {
         OutputDebugStringW(L"NativeModBase: another host already owns this process");
@@ -398,7 +420,11 @@ void Initialize() {
     }
     for(const auto& provider:providers) if(policies.wants(provider.id))
         for(const auto& hook:provider.hooks(provider.id)) hooks.require(hook);
-    if(!hooks.valid()) { activation.store(NMB_CAP_UNAVAILABLE); Log("physical hook ownership conflict; no writes\r\n"); return; }
+    if (const auto& rejection = hooks.rejection()) {
+        activation.store(NMB_CAP_UNAVAILABLE);
+        Log(HookRejectionMessage(*rejection));
+        return;
+    }
     if(hooks.hooks().empty()) return;
     auto status=MH_Initialize();
     if(status==MH_OK && !hooks.create_all([&](const nmb::HookSpec& spec){
@@ -431,7 +457,8 @@ extern "C" void Observe(uint32_t hook, uint32_t guid) noexcept {
     for (const auto& observer : observers) {
         if (observer.hook == hook) {
             try {
-                observer.callback(&event);
+                auto snapshot = event;
+                observer.callback(&snapshot);
             } catch (...) {
                 Log(observer.modId);
                 Log(" observer threw\r\n");

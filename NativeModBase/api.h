@@ -14,7 +14,8 @@ typedef struct AnnoHookEvent {
     uint64_t sequence;          /* Shared by all subscribers to the same call. */
 } AnnoHookEvent;
 
-/* Called on the game's calling thread. Copy event data if it is needed later. */
+/* Called on the game's calling thread with a read-only, per-observer
+   snapshot. The pointer is valid only for the callback. */
 typedef void (__cdecl *AnnoHookObserver)(const AnnoHookEvent* event);
 
 typedef struct AnnoHookApi {

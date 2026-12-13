@@ -72,7 +72,7 @@ Put trusted x64 observer DLLs in NativeModBase/observers/ beside the executable.
 takes a pointer to AnnoHookApi from api.h, checks its version and uses subscribe during initialization. Return 1 after
 all required registrations succeed. Use one unique module ID per DLL and register each event at most once. A failed registration rejects
 the entire module. Rejections are recorded in host.log. Observers initialize at startup and run in module-ID order. They are expected to return promptly on the invoking game thread. Event values are
-read-only and valid only during the callback. The sequence identifies one original call across all observers.
+read-only, private to each observer and valid only during the callback. The sequence identifies one original call across all observers.
 The host suppresses nested observer delivery on the same thread while still passing the nested call to the original.
 
 An observer registers through the C ABI in [api.h](api.h):
@@ -108,4 +108,4 @@ experimental single-player software; no live unload or multiplayer support is cl
 
 ## Development and review requirements
 
-Read [AGENTS.md](AGENTS.md) and the maintained [native safety and release gates](../Documentation/reverse-engineering/native-safety.md) before extending this host or adding native modules. They cover build identity, ABI/layout, hook failure handling, initialization, lifecycle and evidence requirements. The checklist identifies pending checks; it is not a claim that the current host has passed them.
+Read the [development guide](../Documentation/reverse-engineering/native-modbase-development.md), [AGENTS.md](AGENTS.md) and the maintained [native safety and release gates](../Documentation/reverse-engineering/native-safety.md) before extending this host or adding native modules. They cover build identity, ABI/layout, hook failure handling, initialization, lifecycle and evidence requirements. The checklist identifies pending checks; it is not a claim that the current host has passed them.

@@ -4,6 +4,8 @@ These instructions apply to this directory and its descendants, including future
 
 - First read the repository-root [required host/consumer boundaries and verification rules](../AGENTS.md#required-host-and-consumer-boundaries). They apply to every provider, SDK change, fixture, build and package; a successful NativeFixes integration cannot replace generic host acceptance.
 
+- Use the [NativeModBase development guide](../Documentation/reverse-engineering/native-modbase-development.md) for hook ownership, build-specific addresses, patch conflicts and public SDK changes.
+
 - Follow the [native reverse-engineering decision rules](../Documentation/reverse-engineering/AGENTS.md): prefer correcting verified root causes; use workarounds or post-load repairs only when a documented benefit/risk comparison establishes them as the most sensible solution. Verify user-provided causal explanations before implementation.
 
 - Before reviewing, planning or changing native code, read [native safety and release gates](../Documentation/reverse-engineering/native-safety.md) and the [native baseline](../Documentation/reverse-engineering/baseline/README.md). The safety chapter is the maintained checklist; do not copy it into a second handbook.
