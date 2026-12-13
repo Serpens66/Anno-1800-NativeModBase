@@ -9,6 +9,7 @@
 #include "../combat_api.h"
 #include "../combat_hooks.h"
 #include "../notify_hooks.h"
+#include "../hook_diagnostics.h"
 #include <Windows.h>
 #include <bcrypt.h>
 #include <MinHook.h>
@@ -103,6 +104,13 @@ void DecoderOnly() {
     Check(nmb::CreateNotifyHooks(),"decode/relocate both notification entries, disabled");
     for (size_t i=0;i<targets.size();++i) {
         Check(std::memcmp(original[i].data(),targets[i],original[i].size())==0,"disabled hook creation preserves native target bytes");
+        nmb::PatchBytes patch{};
+        const void* address = nullptr;
+        size_t size = 0;
+        const auto* entry = static_cast<unsigned char*>(targets[i]);
+        Check(NmbMinHookGetPatch(targets[i], &address, patch.data(), patch.size(), &size)
+            && ((address == entry && size == 5) || (address == entry - 5 && size == 7)),
+            "backend describes an exact write range for each audited target");
         const auto removed=MH_RemoveHook(targets[i]);
         Check(removed==MH_OK,"remove prepared, never-enabled native hook");
     }

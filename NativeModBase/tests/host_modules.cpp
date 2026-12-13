@@ -1,5 +1,6 @@
 /* Actual production loader/registry integration, without InitializeASI,
    executable patching or game code. Independent fixture DLLs execute only module registration and value-only callbacks. No particular consumer project is required. */
+#include "../save_data_provider.h"
 #include "../host.cpp"
 #include <stdexcept>
 #include <cwchar>
@@ -87,7 +88,8 @@ int wmain(int argc,wchar_t** argv) {
         void* original = nullptr;
         nmb::HookRegistry hookPlan;
         const nmb::HookSpec existing{"fixture.first", hookSpace + 24, hookSpace + 64, &original};
-        const nmb::HookSpec requested{"fixture.second", hookSpace + 32, hookSpace + 72, &original};
+        void* secondOriginal = nullptr;
+        const nmb::HookSpec requested{"fixture.second", hookSpace + 32, hookSpace + 72, &secondOriginal};
         const bool rejected = hookPlan.require(existing) && !hookPlan.require(requested);
         const auto& rejection = hookPlan.rejection();
         const auto message = rejection ? HookRejectionMessage(*rejection) : std::string{};
@@ -116,8 +118,33 @@ int wmain(int argc,wchar_t** argv) {
             && Probe<uint32_t>(allow,"FixtureCalls")==0,"no policy delivery before publication/activation");
         Observe(ANNO_HOOK_MOD_LOADER_PASS,0);
         TestCheck(Probe<uint32_t>(legacyDll,"FixtureCalls")==0,"legacy observers also remain inactive before activation");
+        // The real loader must omit the optional tail when unavailable.
+        const auto extra = root/L"save";
+        std::filesystem::create_directory(extra);
+        const auto client = extra/L"save_client.dll";
+        std::filesystem::copy_file(sources/L"save_client.dll", client);
+        LoadModules(extra);
+        TestCheck(!FixtureHandle(client) && policies.size() == 5, "no save API without provider");
+        for (auto id : {NMB_CAP_SAVE_DATA, NMB_CAP_BEFORE_SAVE_JOBS})
+            capabilities.push_back({sizeof(NmbCapability), NMB_CAP_PREPARED, id, 1, NMB_VOTE_NONE,
+                NMB_EVIDENCE_OFFLINE, 0, "offline request provider"});
+        LoadModules(extra);
+        TestCheck(FixtureHandle(client) && policies.size() == 7, "typed save API and pre-job observer registered");
         policies.publish();
         activation.store(NMB_CAP_ACTIVE,std::memory_order_release);
+        nmb::deliveryEnabled.store(true);
+        nmb::save_data::Provider provider(policies, DispatchPolicy);
+        const auto token = provider.accept_load();
+        constexpr uint64_t tickets[]{11};
+        TestCheck(provider.stage(token, nmb::save_data::FieldStatus::Missing, {}, tickets) &&
+            provider.consumed(token, 11, true) && provider.commit(token), "committed world delivered to fixture DLL");
+        auto request = provider.admit_save();
+        const auto snapshot = provider.before_jobs(request);
+        nmb::save_data::Records records;
+        TestCheck(snapshot && nmb::save_data::Decode(snapshot->bytes, records) &&
+            records == nmb::save_data::Records{{"fixture.data",{3,{77}}}},
+            "host-assigned namespace and matching save snapshot reach the SDK DLL");
+        nmb::deliveryEnabled.store(false);
         const auto faults=policies.faults();
         SetLastError(0x123456);
         const auto vote=DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire);
@@ -140,7 +167,18 @@ int wmain(int argc,wchar_t** argv) {
         TestCheck(beforeMutation.sequence && afterMutation.sequence == beforeMutation.sequence
             && afterMutation.hook == ANNO_HOOK_ATTACK_NOTIFICATION && afterMutation.notification_guid == 42,
             "legacy observers get independent snapshots of the same original event");
+        TestCheck(NativeModBaseCheckHooksV1() == UINT32_MAX, "integrity query has no published fixture spans");
+        unsigned char patchBytes[]{0xe9, 0x01, 0x02, 0x03, 0x04};
+        installedPatches.push_back({existing, patchBytes, {0xe9, 0x01, 0x02, 0x03, 0x04}, sizeof(patchBytes)});
+        patchImageBase = reinterpret_cast<uintptr_t>(patchBytes);
+        SetLastError(0x123456);
+        TestCheck(NativeModBaseCheckHooksV1() == 0 && GetLastError() == 0x123456,
+            "explicit integrity query matches published bytes and preserves caller state");
+        patchBytes[3] = 0xfe;
+        TestCheck(NativeModBaseCheckHooksV1() == 1 && patchBytes[3] == 0xfe,
+            "explicit integrity query reports foreign bytes without restoring them");
         activation.store(NMB_CAP_UNAVAILABLE,std::memory_order_release);
+        TestCheck(NativeModBaseCheckHooksV1() == UINT32_MAX, "inactive host cannot report a successful integrity check");
         TestCheck(DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire)==0
             && Probe<uint32_t>(allow,"FixtureCalls")==1,"failed activation gate prevents future policy calls");
         Observe(ANNO_HOOK_MOD_LOADER_PASS,0);

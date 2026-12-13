@@ -3,6 +3,11 @@
 #include "offline_image.h"
 #include "../profiles.h"
 #include "../slot_ore_filedb.h"
+#include "../slot_ore_load.h"
+#include "../slot_ore_capture.h"
+#include "../slot_ore_archive.h"
+#include "../hook_diagnostics.h"
+#include <MinHook.h>
 #include <intrin.h>
 #include "../save_data_filedb.h"
 #include "../save_data_provider.h"

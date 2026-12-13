@@ -99,4 +99,40 @@ replace('''    VirtualProtect(pPatchTarget, patchSize, oldProtect, &oldProtect);
 if s.count('Unfreeze(&threads);') != 4:
     raise SystemExit('Unexpected number of thread cleanup call sites')
 s = s.replace('Unfreeze(&threads);', 'if (!Unfreeze(&threads)) status = MH_UNKNOWN;')
+# Describe the same bytes EnableHookLL writes using its internal relay and
+# patchAbove flag. Never use live bytes as the expected post-activation image.
+s += '''
+/* Private host helper. The backend still owns all code writes. */
+BOOL WINAPI NmbMinHookGetPatch(LPVOID target, LPCVOID* address, LPBYTE expected,
+    SIZE_T capacity, SIZE_T* size)
+{
+    BOOL ok = FALSE;
+    EnterSpinLock();
+    if (g_hHeap != NULL)
+    {
+        UINT pos = FindHookEntry(target);
+        if (pos != INVALID_HOOK_POS)
+        {
+            PHOOK_ENTRY hook = &g_hooks.pItems[pos];
+            SIZE_T length = sizeof(JMP_REL) + (hook->patchAbove ? sizeof(JMP_REL_SHORT) : 0);
+            if (capacity >= length)
+            {
+                const BYTE* start = (const BYTE*)hook->pTarget - (hook->patchAbove ? sizeof(JMP_REL) : 0);
+                JMP_REL jump = {0xE9, (UINT32)((ULONG_PTR)hook->pDetour - ((ULONG_PTR)start + sizeof(JMP_REL)))};
+                memcpy(expected, &jump, sizeof(jump));
+                if (hook->patchAbove)
+                {
+                    JMP_REL_SHORT entry = {0xEB, (UINT8)(0 - (sizeof(JMP_REL_SHORT) + sizeof(JMP_REL)))};
+                    memcpy(expected + sizeof(jump), &entry, sizeof(entry));
+                }
+                *address = start;
+                *size = length;
+                ok = TRUE;
+            }
+        }
+    }
+    LeaveSpinLock();
+    return ok;
+}
+'''
 Path(sys.argv[2]).write_bytes(s.replace('\n', '\r\n').encode('utf-8'))

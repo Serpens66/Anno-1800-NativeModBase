@@ -33,7 +33,7 @@ repository-level integration. No host configuration or policy depends on that co
 Read [module_api.h](module_api.h), the public blueprint/combat/notify payload headers and the maintained
 [shared native contracts](../Documentation/reverse-engineering/native-fixes.md).
 
-The optional [save-data SDK](save_data_api.h) defines namespaced, versioned data owned by a consumer and carried with a save. It also reserves a value-only `save.before_session_jobs.v1` event for a concrete snapshot. The current host reports both capabilities unavailable. The [save-data audit](../Documentation/reverse-engineering/native-save-data.md) records the FileDB carrier and the pending capture and callback boundaries.
+The optional [save-data SDK](save_data_api.h) defines namespaced, versioned data owned by a consumer and carried with a save. It also reserves a value-only `save.before_session_jobs.v1` event for a concrete snapshot. The current host reports both capabilities unavailable. The [save-data audit](../Documentation/reverse-engineering/native-save-data.md) records the FileDB carrier. The [transaction provider](../Documentation/reverse-engineering/save-provider.md) and [DLC allocation and restoration adapters](../Documentation/reverse-engineering/dlc-slot-ore-roundtrip.md) run in offline tests. Runtime request admission, object ownership and callback delivery remain unverified. Keep the DLC persistence option off.
 
 Modules declare ABI range, unique ID and version. Registration is transactional. Capability descriptor addresses
 remain stable, but availability can finalize after external module initialization; registration success is provisional
@@ -50,6 +50,10 @@ A partial activation failure disables delivery, retains potentially reachable co
 claim verified rollback. MinHook's snapshot cannot guarantee absence of later thread creation; live concurrency and
 unwind stress remain separate gates. Cooperating consumers compose through this API; arbitrary foreign memory patches
 are not promised compatibility.
+
+The startup log reports capability states and reasons, plus the guarded and actually written intervals for installed
+hooks. An explicit, read-only integrity check is available through the optional `NativeModBaseCheckHooksV1` export.
+See the [diagnostic contract](../Documentation/reverse-engineering/native-modbase-development.md#diagnose-the-installed-host).
 
 ## Offline verification and staging
 

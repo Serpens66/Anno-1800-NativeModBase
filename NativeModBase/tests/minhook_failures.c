@@ -114,6 +114,31 @@ int main(void) {
     check(EnableHookLL(0, TRUE) != MH_OK && hook.isEnabled, "restore failure reports failure and retains changed-byte ownership");
     reset(); failFlush = 1;
     check(EnableHookLL(0, TRUE) != MH_OK, "cache flush failure is reported");
+    {
+        const void* start = NULL;
+        unsigned char expected[7];
+        SIZE_T size = 0;
+        reset();
+        memset(target, 0x90, sizeof(target));
+        hook.pTarget = target + 5;
+        hook.pDetour = target + 13;
+        hook.patchAbove = FALSE;
+        check(NmbMinHookGetPatch(hook.pTarget, &start, expected, sizeof(expected), &size)
+            && start == target + 5 && size == 5 && target[5] == 0x90,
+            "backend describes ordinary write without changing target");
+        check(EnableHookLL(0, TRUE) == MH_OK && !memcmp(start, expected, size),
+            "ordinary described bytes match the backend write");
+
+        hook.patchAbove = TRUE;
+        check(NmbMinHookGetPatch(hook.pTarget, &start, expected, sizeof(expected), &size)
+            && start == target && size == 7 && target[0] == 0x90,
+            "patch-above includes the separate short jump at the entry");
+        check(EnableHookLL(0, TRUE) == MH_OK && !memcmp(start, expected, size),
+            "patch-above described bytes match the backend write");
+        check(!NmbMinHookGetPatch(hook.pTarget, &start, expected, 5, &size)
+            && !NmbMinHookGetPatch(target + 1, &start, expected, sizeof(expected), &size),
+            "undersized buffer and unknown target reject the metadata query");
+    }
     printf("%d failure(s)\n", failures);
     return failures ? 1 : 0;
 }

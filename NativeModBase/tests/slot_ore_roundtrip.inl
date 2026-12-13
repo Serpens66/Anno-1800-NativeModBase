@@ -3,37 +3,24 @@
 // The live world and asset/property machinery are supplied by fixtures.
 namespace ore_test {
 using namespace nmb::slot_ore;
-constexpr uint64_t oid = 0x80e0012312345678ull;
+constexpr uint64_t oid = 0x80a8208300000002ull;
 constexpr uint32_t original = 1372, modOre = 1900000000, latest = 1900000001;
-constexpr uint64_t partner = 0x8000012312345679ull;
+constexpr uint64_t partner = 0x8000208300000003ull;
 constexpr uint32_t variation = 7;
 
 struct Visitor {
-    Session* session;
+    std::shared_ptr<Session> session;
     Binding key;
     void* manager;
     void* object;
-    void* caller;
     bool available = true;
     unsigned changes = 0, partners = 0;
 };
 Visitor* visitor = nullptr;
 
-__declspec(noinline) void Change(void* object, uint32_t requested, uint32_t variant, uint8_t flag) {
-    auto& v = *visitor;
-    ++v.changes;
-    CHECK(_ReturnAddress() == v.caller);
-    CHECK(object == v.object && Get<uint64_t>(object, 0x28) == v.key.oid);
-    CHECK(requested == original && variant == variation && flag == 0);
-    const auto selected = v.session->materialize(v.key, requested, false,
-        Get<uint32_t>(object, 8), [&](uint32_t) { return v.available; });
-    CHECK(selected);
-    if (!selected) return;
-    // Simulate only the accepted setter write. The original visitor still
-    // owns the ledger hit, partner resolution, visited set and quota update.
-    Put(object, 8, selected->target);
-    CHECK(v.session->installed(*selected, Get<uint32_t>(object, 8)));
-}
+#include "slot_ore_registry.inl"
+#include "slot_ore_setter.inl"
+
 void RegisterPartner(void* manager, uint64_t id, uint64_t other) {
     ++visitor->partners;
     CHECK(manager == visitor->manager && id == oid && other == partner);
@@ -45,7 +32,7 @@ uint16_t* Area(void*, uint16_t* out) {
 
 struct Manager {
     alignas(16) std::array<unsigned char, 0xe0> data{};
-    void* allocate() { return data.data() + 0x60; }
+    void* ledgerMap() { return data.data() + 0x60; }
     void* processed() { return data.data() + 0xa0; }
     void init(MapInit initMap) {
         auto* head = HostAlloc(0x30);
@@ -54,15 +41,18 @@ struct Manager {
         Put(head, 0x10, head);
         Put(head, 0x18, uint16_t{0x101});
         Put(data.data(), 0x38, head);
-        initMap(allocate());
+        initMap(ledgerMap());
         initMap(processed());
     }
     void release(MapFree freeMap) {
         HostFree(Get<void*>(data.data(), 0x38));
-        freeMap(allocate());
+        freeMap(ledgerMap());
         freeMap(processed());
     }
 };
+
+#include "slot_ore_allocator.inl"
+#include "slot_ore_loader.inl"
 
 void ExerciseVisitor(const nmb_test::OfflineImage& image, bool steam, Manager& manager,
                      const Choices& loaded, MapInit init, MapFree release) {
@@ -71,7 +61,6 @@ void ExerciseVisitor(const nmb_test::OfflineImage& image, bool steam, Manager& m
     const auto call = image.base + (steam ? 0x2709ac : 0x26d6bc);
     CHECK(call[0] == 0xe8 && call + 5 + Get<int32_t>(call, 1) ==
         image.base + (steam ? 0xc19cb0 : 0xc16310));
-    CHECK(InstallTestThunk(image, steam ? 0xc19cb0 : 0xc16310, Change));
     CHECK(InstallTestThunk(image, steam ? 0x26d0e0 : 0x269df0, RegisterPartner));
     if (failed) return;
 
@@ -89,8 +78,10 @@ void ExerciseVisitor(const nmb_test::OfflineImage& image, bool steam, Manager& m
     void* wrapped[]{methods.data(), object.data()};
 
     const Owner next{4, 5, 6};
-    Session pending(next, loaded);
-    Visitor state{&pending, pending.bind(oid), manager.data.data(), object.data(), call + 5};
+    auto pending = std::make_shared<Session>(next, loaded);
+    Put(object.data(), 0, objectMethods.data());
+    events = 0;
+    Visitor state{pending, pending->bind(oid), manager.data.data(), object.data()};
     visitor = &state;
     for (unsigned pass = 0; pass < 4; ++pass) {
         alignas(16) std::array<unsigned char, 0x40> visited{}, quotas{}, closure{};
@@ -108,19 +99,26 @@ void ExerciseVisitor(const nmb_test::OfflineImage& image, bool steam, Manager& m
             Put(object.data(), 0xe, uint16_t{4});
         }
         if (pass == 1) {
-            CHECK(pending.publish(next));
-            Put(object.data(), 8, latest);
-            CHECK(pending.installed({state.key, latest}, latest));
+            CHECK(pending->publish(next));
+            missing = latest;
+            CHECK(Guard(changeEntry, object.data(), latest, variation, uint8_t{0}));
+            CHECK(Get<uint32_t>(object.data(), 8) == modOre && events == 1);
+            missing = 0;
+            nest = true;
+            CHECK(Guard(changeEntry, object.data(), original, variation, uint8_t{0}));
+            CHECK(events == 3 && !nest);
+            const auto saved = pending->snapshot(next, {{oid, original}});
+            CHECK(saved && saved->size() == 1 && saved->at(oid).current == latest);
         }
         const Owner missingOwner{7, 8, 9};
-        Session missing(missingOwner, loaded);
+        auto absent = std::make_shared<Session>(missingOwner, loaded);
         if (pass == 2) {
-            state.key = pending.bind(oid); // same pointer and key, different object
+            state.key = pending->bind(oid); // same pointer and key, different object
             Put(object.data(), 8, modOre);
         }
         if (pass == 3) {
-            state.session = &missing;
-            state.key = missing.bind(oid);
+            state.session = absent;
+            state.key = absent->bind(oid);
             state.available = false;
             Put(object.data(), 8, uint32_t{614});
         }
@@ -136,6 +134,8 @@ void ExerciseVisitor(const nmb_test::OfflineImage& image, bool steam, Manager& m
         release(visited.data());
         release(quotas.data());
     }
+    nmb::deliveryEnabled.store(false);
+    CHECK(events == 5); // second visit was an equal-GUID no-op
     visitor = nullptr;
     Put(head, 8, head);
 }
@@ -147,7 +147,7 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     using Lookup = uint32_t(*)(void*, const std::string*);
     const auto init = reinterpret_cast<MapInit>(image.base + 0x0d2d80);
     const auto release = reinterpret_cast<MapFree>(image.base + 0x073ac0);
-    const auto insert = reinterpret_cast<Insert>(image.base + (steam ? 0x2be210 : 0x2baf20));
+    const auto allocate = reinterpret_cast<Close>(image.base + (steam ? 0x26ffe0 : 0x26ccf0));
     const auto initStream = reinterpret_cast<MapInit>(image.base + 0x0982f0);
     const auto finish = reinterpret_cast<Close>(image.base + 0x0993e0);
     const auto freeStream = reinterpret_cast<Close>(image.base + 0x098580);
@@ -157,27 +157,72 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     const auto open = reinterpret_cast<Open>(image.base + 0x09c350);
     const auto pop = reinterpret_cast<Close>(image.base + 0x09c440);
     const auto lookup = reinterpret_cast<Lookup>(image.base + 0x0b1f40);
-    const auto blob = reinterpret_cast<BlobWriter>(image.base + 0x0b1840);
     const auto codec = reinterpret_cast<Component>(image.base + (steam ? 0x26ab60 : 0x267870));
 
     const Owner owner{1,2,3};
-    Session session(owner);
-    const auto key = session.bind(oid);
-    const auto assignment = session.materialize(key, original, true, 614, [](uint32_t) { return false; });
-    CHECK(assignment && assignment->target == original);
-    if (!assignment) return;
-    CHECK(session.installed(*assignment, original));
-    CHECK(session.publish(owner));
-    CHECK(session.installed({key, modOre}, modOre));
-
-    Manager source, loaded;
+    auto session = std::make_shared<Session>(owner);
+    alignas(16) std::array<unsigned char, 0x60> object{};
+    Put(object.data(), 0x28, oid);
+    Put(object.data(), 0x38, variation);
+    Put(object.data(), 0xe, uint16_t{4});
+    Put(object.data(), 8, uint32_t{614});
+    CHECK(SetupSetter(image, steam, object.data()));
+    if (failed) return;
+    CHECK(PrepareAllocator(image, steam));
+    if (failed) return;
+    Manager source, loaded, rejected;
     source.init(init);
     loaded.init(init);
-    InsertResult first{};
-    insert(source.allocate(), &first, &oid);
-    CHECK(first.node && first.inserted);
+    rejected.init(init);
+    Put(object.data(), 0x18, asset.data());
+    auto failure = std::make_shared<Session>(Owner{7,8,9});
+    Visitor refused{failure, failure->bind(oid), rejected.data.data(), object.data()};
+    visitor = &refused;
+    missing = original;
+    CHECK(Guard(allocate, rejected.data.data()));
+    if (failed) { std::printf("allocator fault %x\n", fault); return; }
+    CheckAllocation(rejected);
+    CHECK(!events && refused.changes == 1 && refused.partners == 1);
+    CHECK(Get<uint32_t>(object.data(), 8) == 614);
+    CHECK(failure->publish({7,8,9}) && failure->freeze({7,8,9}) == Choices{});
+    failure->retire();
+    rejected.release(release);
+    missing = 0;
+    Registry bindings(image, steam, init, release);
+    activeRegistry = &bindings;
+    CHECK(Guard(bindings.bind, bindings.storage.data(), object.data()));
+    CHECK(bindings.effective() == object.data());
+    Visitor initial{session, session->bind(oid), source.data.data(), object.data()};
+    visitor = &initial;
+    CHECK(Guard(allocate, source.data.data()));
     if (failed) return;
-    Put(first.node, 0x18, original);
+    CheckAllocation(source);
+    CHECK(initial.changes == 1 && initial.partners == 1);
+    CHECK(Get<uint32_t>(object.data(), 8) == original && events == 1);
+    CHECK(session->publish(owner));
+    // A non-research caller is sufficient. No command or permit is present.
+    CHECK(Guard(changeEntry, object.data(), modOre, variation, uint8_t{0}));
+    CHECK(Get<uint32_t>(object.data(), 8) == modOre && events == 2);
+    beforeStore = true;
+    CHECK(Guard(changeEntry, object.data(), original, variation, uint8_t{0}));
+    CHECK(!beforeStore && events == 4 && Get<uint32_t>(object.data(), 8) == original);
+    CHECK(session->freeze(owner) == Choices{});
+    beforePack = true;
+    CHECK(Guard(changeEntry, object.data(), modOre, variation, uint8_t{0}));
+    CHECK(!beforePack && events == 6 && Get<uint32_t>(object.data(), 8) == latest);
+    const Choices newest{{oid, {original, latest}}};
+    CHECK(session->freeze(owner) == newest);
+    CHECK(Guard(changeEntry, object.data(), modOre, variation, uint8_t{0}));
+    CHECK(events == 7 && Get<uint32_t>(object.data(), 8) == modOre);
+    if (failed) return;
+
+    // A second entitlement becomes active after an unsaved change.
+    Put(entitlement.data(), 0xe8, enabled + 2);
+    CHECK(Guard(allocate, source.data.data()));
+    if (failed) return;
+    CheckAllocation(source);
+    CHECK(initial.changes == 2 && initial.partners == 2);
+    CHECK(Get<uint32_t>(object.data(), 8) == modOre && events == 7);
 
     alignas(16) std::array<unsigned char, 0xd8> writer{}, reader{}, context{};
     initStream(writer.data());
@@ -189,7 +234,16 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     begin(writer.data(), group.c_str());
     const auto start = Get<uint32_t>(writer.data(), 0x70);
     Put(context.data(), 0x10, 11u);
-    CHECK(Guard(codec, source.data.data(), writer.data(), context.data()));
+    auto snapshot = session->freeze(owner);
+    CHECK(snapshot && snapshot->size() == 1);
+    if (!snapshot) return;
+    CHECK(Guard(changeEntry, object.data(), latest, variation, uint8_t{0}));
+    snapshot->emplace(oid + 1, Choice{original, latest}); // absent from actual ledger
+    {
+        archive::Scope job(source.data.data(), writer.data(), *snapshot);
+        CHECK(Guard(codec, source.data.data(), writer.data(), context.data()));
+        CHECK(job.seen && job.ok && !job.loaded);
+    }
     if (failed) { std::printf("component write fault %x\n", fault); return; }
     const auto* stream = Get<Vector*>(writer.data(), 0x58);
     const auto count = Get<uint32_t>(writer.data(), 0x70);
@@ -198,12 +252,6 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     const OreBySlot expected{{oid, original}};
     CHECK(emitted && *emitted == expected);
     if (!emitted) return;
-    auto snapshot = session.snapshot(owner, *emitted);
-    CHECK(snapshot && snapshot->size() == 1);
-    if (!snapshot) return;
-    CHECK(session.installed({key, latest}, latest)); // frozen bytes must keep modOre
-    snapshot->emplace(oid + 1, Choice{original, latest}); // absent from the actual output
-    CHECK(AppendChoices(blob, writer.data(), *snapshot, *emitted));
     end(writer.data());
     finish(writer.data());
     const uint32_t length = Get<uint32_t>(writer.data(), 0x70);
@@ -214,9 +262,12 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     CHECK(open(reader.data(), static_cast<uint16_t>(groupId)));
     if (failed) return;
     Put(context.data(), 0x10, 7u);
-    CHECK(Guard(codec, loaded.data.data(), reader.data(), context.data()));
+    PendingLoad handoff(restoredEntry);
+    ReadJob task{codec, loaded.data.data(), reader.data(), context.data(), {stream->begin, length}, {}};
+    ReadOnWorker(image, steam, task, handoff);
+    const auto& staged = task.rows;
     if (failed) { std::printf("component read fault %x\n", fault); return; }
-    const auto* row = Get<void*>(Get<void*>(loaded.allocate(), 8), 0);
+    const auto* row = Get<void*>(Get<void*>(loaded.ledgerMap(), 8), 0);
     CHECK(Get<uint64_t>(row, 0x10) == oid && Get<uint32_t>(row, 0x18) == original);
     const auto* frame = Get<Frame*>(reader.data(), 0x90) - 1;
     const auto* cursor = frame->cursor;
@@ -227,15 +278,24 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     auto restored = FindLedger(records.subspan(start), lookup(groups, &ledger), true);
     CHECK(restored && *restored == expected);
     if (!restored) return;
+    CHECK(!ReadChoices({stream->begin, length}, offset + 8, groupId,
+        lookup(Get<void*>(reader.data(), 0x50), &field), *restored));
     const auto choices = ReadChoices({stream->begin, length}, offset, groupId,
         lookup(Get<void*>(reader.data(), 0x50), &field), *restored);
     CHECK(choices && choices->size() == 1 && choices->at(oid).current == modOre);
+    CHECK(staged && staged == choices);
     CHECK(frame->cursor == cursor);
     pop(reader.data());
     freeStream(reader.data());
     freeStream(writer.data());
+    CheckAllocation(loaded);
+    if (!failed) RegistryTransitions(image, steam, initial, changeEntry, owner);
+    activeRegistry = nullptr;
+    session->retire();
+    visitor = nullptr;
     source.release(release);
-    if (!failed) ExerciseVisitor(image, steam, loaded, *choices, init, release);
+    if (!failed) WorldHandoff(image, steam, loaded, handoff);
+    if (!failed) ExerciseVisitor(image, steam, loaded, *staged, init, release);
     CHECK(Get<uint32_t>(row, 0x18) == original);
     loaded.release(release);
 }

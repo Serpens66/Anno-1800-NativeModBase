@@ -161,22 +161,25 @@ public:
         return true;
     }
 
-    // Join against the ledger actually emitted for this session. Nothing in
-    // this operation borrows game objects or publishes a successful save.
-    std::optional<Choices> snapshot(Owner owner, const OreBySlot& ledger) const {
+    // Freeze at admission. Join to the actual emitted allocation map
+    // later, on the worker, without retaining live objects.
+    std::optional<Choices> freeze(Owner owner) const {
         std::lock_guard lock(guard_);
         if (phase_ != Phase::Active || owner != owner_) return std::nullopt;
-        Choices result;
-        for (const auto& [id, original] : ledger) {
-            const auto slot = slots_.find(id);
-            if (slot != slots_.end() && slot->second.live) {
-                if (slot->second.original == original && slot->second.live != original)
-                    result.emplace(id, Choice{original, slot->second.live});
-            } else if (auto row = staged_.find(id);
-                       row != staged_.end() && row->second.original == original) {
-                result.insert(*row);
-            }
+        Choices result = staged_;
+        for (const auto& [id, slot] : slots_) {
+            if (slot.live && slot.live != slot.original)
+                result.insert_or_assign(id, Choice{slot.original, slot.live});
         }
+        return result;
+    }
+
+    std::optional<Choices> snapshot(Owner owner, const OreBySlot& ledger) const {
+        auto result = freeze(owner);
+        if (result) std::erase_if(*result, [&](const auto& item) {
+            const auto row = ledger.find(item.first);
+            return row == ledger.end() || row->second != item.second.original;
+        });
         return result;
     }
 };

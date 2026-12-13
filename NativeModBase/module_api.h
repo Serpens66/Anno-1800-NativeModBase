@@ -49,6 +49,12 @@ typedef struct NmbApi {
     uint32_t (__cdecl *activation_state)(void);
 } NmbApi;
 
+/* Optional export NativeModBaseCheckHooksV1. Explicit in-process diagnostics
+   outside the loader lock. Returns mismatches (including unreadable spans),
+   or UINT32_MAX when no complete check is available. The host checks only its
+   own published writes and reports disagreements without rewriting code. */
+typedef uint32_t (__cdecl *NmbCheckHooksV1)(void);
+
 typedef int (__cdecl *NmbInit)(const NmbApi*);
 typedef struct NmbModule {
     uint32_t size, min_abi, max_abi, reserved;

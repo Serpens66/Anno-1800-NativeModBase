@@ -12,6 +12,8 @@ The [host independence chapter](../reverse-engineering/native-host-independence.
 
 The [NativeModBase development guide](../reverse-engineering/native-modbase-development.md) covers site ownership, exact-build addresses, patching, SDK compatibility and hot paths. The host identifies rejected physical hook claims and legacy observers receive individual event copies. On 2026-12-14, the standalone Windows x64 `native_release` run with MSVC 19.41 and the pinned MinHook source passed all 15 CTest entries against the audited Ubisoft and Steam EXEs. The checks exercised rejected hook claims, legacy observer isolation, both profile preflights and the Save Data codec, then staged the host-only package and public headers. The run establishes host and offline behavior. In-game verification remains open.
 
+The RoN-inspired diagnostics were checked in a separate host-only Windows x64 `native_release` run on 2026-12-14 using MSVC 19.41 and the existing pinned MinHook revision. All 16 CTest entries passed. The registry test covered empty and unique trampoline slots; the instrumented backend compared both supported write shapes with its actual writes; the host fixture called the read-only export on unchanged and modified bytes. Both audited EXEs supplied the real provider targets for decoder-only write-range checks. This evidence covers synthetic hook activation and offline profile preparation. Automatic rechecks and in-game acceptance remain open. [Diagnostic contract](../reverse-engineering/native-modbase-development.md#diagnose-the-installed-host)
+
 ## Vanilla bug research
 
 The [source and findings register](../reverse-engineering/vanilla-bug-research-register.md) covers the Community Bugfixes backlog and the NativeFixes cases. It links fresh exact-profile traces, historical fixtures and separate limits for current save and gameplay behavior. [Defense and status-chain evidence](../reverse-engineering/vanilla-defense-bug-followup.md) includes duplicated serialized exclusive groups and a correction to the native visibility call direction.
@@ -21,6 +23,8 @@ The [source and findings register](../reverse-engineering/vanilla-bug-research-r
 The [native mod save-data audit](../reverse-engineering/native-save-data.md) maps a shared carrier under `MetaGameManager`, tests the named native FileDB byte attribute in both exact builds, and documents the reserved NativeModBase consumer API. Runtime capture, publication and module callback delivery remain gated.
 
 The [DLC slot lifecycle audit](../reverse-engineering/dlc-slot-vanilla-lifecycle-audit.md) adds both-build Binary Ninja and instruction witnesses for registry lifetime, pre-publication OID remap, scoped worker results and post-join role reacquisition. It traces the existing-slot reconstruction operand separately from original allocation and quota bookkeeping.
+
+The [offline DLC roundtrip](../reverse-engineering/dlc-slot-ore-roundtrip.md) exercises the actual weighted driver, GUID store and first subsequent call, FileDB component, registry promotion and post-load world dispatch on both builds. A separate historical archive control retains all 55 original rows. The [transaction provider](../reverse-engineering/save-provider.md) exercises typed namespace isolation and private publication. The [mode audit](../reverse-engineering/dlc-slot-mode-audit.md) and [publication audit](../reverse-engineering/save-publication-audit.md) identify positive observations and counterexamples. Live admission remains open.
 
 ## External graphics coexistence
 

@@ -1,4 +1,4 @@
-#include "../hook_registry.h"
+#include "../hook_diagnostics.h"
 #include "../event_scope.h"
 #include "../policies.h"
 #include <cstdio>
@@ -43,6 +43,8 @@ int main() {
     other = first;
     other.id = "overlap";
     other.target = space + 40;
+    void* otherOriginal = nullptr;
+    other.original = &otherOriginal;
     Check(overlap.require(first) && !overlap.require(other) && overlap.rejection()
         && overlap.rejection()->reason == HookRejectionReason::overlapping_ranges,
         "overlapping guarded ranges rejected and identified separately");
@@ -50,6 +52,23 @@ int main() {
     other.target = space + 53; // The requested range starts at the end of the first.
     nmb::HookRegistry adjacent;
     Check(adjacent.require(first) && adjacent.require(other), "adjacent guarded ranges do not overlap");
+
+    nmb::HookRegistry sharedSlot;
+    auto badSlot = other;
+    badSlot.original = first.original;
+    Check(sharedSlot.require(first) && !sharedSlot.require(badSlot) && sharedSlot.rejection()
+        && sharedSlot.rejection()->reason == HookRejectionReason::shared_original_slot
+        && sharedSlot.rejection()->existing && sharedSlot.rejection()->existing->target == first.target,
+        "distinct non-overlapping targets cannot share an original trampoline slot");
+    creates = 0;
+    Check(!sharedSlot.create_all([&](const nmb::HookSpec&) { ++creates; return true; }) && creates == 0,
+        "shared original slot is rejected before MinHook can overwrite it");
+    nmb::HookRegistry occupiedSlot;
+    otherOriginal = space + 160;
+    Check(!occupiedSlot.require(other) && occupiedSlot.rejection()
+        && occupiedSlot.rejection()->reason == HookRejectionReason::original_slot_in_use,
+        "new hooks require an initially empty original trampoline slot");
+    otherOriginal = nullptr;
 
     nmb::HookRegistry duplicate;
     other.id = first.id;
@@ -63,6 +82,17 @@ int main() {
         && invalid.rejection()->reason == HookRejectionReason::invalid_spec
         && !invalid.rejection()->requested.target && !invalid.rejection()->existing,
         "invalid request remains the first rejection and has no competing owner");
+    unsigned char published[]{0xe9, 0x01, 0x00, 0x00, 0x00, 0xab};
+    nmb::HookPatch patch{first, published, {0xe9, 0x01, 0x00, 0x00, 0x00}, 5};
+    nmb::PatchBytes live{};
+    Check(nmb::read_patch(patch, live) == nmb::PatchIntegrity::matching, "published jump bytes match");
+    published[5] = 0xcd;
+    Check(nmb::read_patch(patch, live) == nmb::PatchIntegrity::matching, "adjacent bytes are outside the write span");
+    published[1] = 0x02;
+    Check(nmb::read_patch(patch, live) == nmb::PatchIntegrity::changed
+        && live[1] == 0x02 && published[1] == 0x02, "integrity check detects and preserves a foreign write");
+    patch.address = nullptr;
+    Check(nmb::read_patch(patch, live) == nmb::PatchIntegrity::unreadable, "unreadable patch differs from a match");
     { nmb::EventScope a("cap.a"); nmb::EventScope b("cap.b"); nmb::EventScope cycle("cap.a");
       Check(a && b && !cycle,"another capability may nest while same-capability recursion is rejected"); }
     { nmb::EventScope restored("cap.a"); Check(bool(restored),"capability scope restored after nesting"); }

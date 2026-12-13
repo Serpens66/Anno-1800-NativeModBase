@@ -19,10 +19,10 @@ inline std::optional<OreBySlot> WrittenLedger(std::span<const uint8_t> bytes, ui
     while (bytes.size() > 8) {
         uint32_t lo, hi, guid, padding;
         if (!ConsumeWord(bytes, width) || !ConsumeWord(bytes, id) ||
-            width != 8 || id < 0x8000 || id >= 0xffff ||
+            width != 8 || id != 0x8000 ||
             !ConsumeWord(bytes, lo) || !ConsumeWord(bytes, hi) ||
             !ConsumeWord(bytes, width) || !ConsumeWord(bytes, id) ||
-            width != 4 || id < 0x8000 || id >= 0xffff ||
+            width != 4 || id != 0x8000 ||
             !ConsumeWord(bytes, guid) || !ConsumeWord(bytes, padding) || padding)
             return std::nullopt;
         const uint64_t oid = (uint64_t{hi} << 32) | lo;

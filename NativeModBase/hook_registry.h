@@ -28,7 +28,9 @@ inline std::optional<HookRange> guarded_range(const HookSpec& spec) noexcept {
     return HookRange{address - spec.guarded_before, address + spec.guarded_after};
 }
 
-enum class HookRejectionReason { invalid_spec, duplicate_id, competing_target, overlapping_ranges };
+enum class HookRejectionReason {
+    invalid_spec, original_slot_in_use, shared_original_slot, duplicate_id, competing_target, overlapping_ranges
+};
 
 struct HookRejection {
     HookRejectionReason reason;
@@ -43,12 +45,15 @@ public:
         const auto range = guarded_range(spec);
         if (!spec.id || !*spec.id || !spec.detour || !spec.original || !range)
             return reject(HookRejectionReason::invalid_spec, spec);
+        if (*spec.original) return reject(HookRejectionReason::original_slot_in_use, spec);
         for (const auto& existing : hooks_) {
             if (existing.target == spec.target) {
                 if (existing.detour == spec.detour && existing.original == spec.original
                     && existing.guarded_before == spec.guarded_before && existing.guarded_after == spec.guarded_after) return true;
                 return reject(HookRejectionReason::competing_target, spec, existing);
             }
+            if (existing.original == spec.original)
+                return reject(HookRejectionReason::shared_original_slot, spec, existing);
             if (std::strcmp(existing.id, spec.id) == 0)
                 return reject(HookRejectionReason::duplicate_id, spec, existing);
             const auto prior = *guarded_range(existing); // Validated before insertion.

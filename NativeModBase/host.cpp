@@ -13,7 +13,7 @@
 #include "delivery.h"
 #include "event_scope.h"
 #include "host_claim.h"
-#include "hook_registry.h"
+#include "hook_diagnostics.h"
 
 #include <Windows.h>
 #include <bcrypt.h>
@@ -29,6 +29,7 @@
 #include <fstream>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 extern "C" {
@@ -58,6 +59,9 @@ std::atomic<uint64_t> nextSequence{0};
 std::atomic<uint32_t> activation{NMB_CAP_UNAVAILABLE};
 NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.3.0", "unsupported", "", "", 0, 0};
 std::vector<NmbCapability> capabilities;
+// Written during startup and published by activation's release store.
+std::vector<nmb::HookPatch> installedPatches;
+uintptr_t patchImageBase = 0;
 nmb::Policies policies(capabilities);
 nmb::HostClaim processClaim;
 std::atomic<uint64_t> recursionFaults{0};
@@ -129,7 +133,14 @@ const NmbCapability* __cdecl CapabilityAt(uint32_t index) {
 }
 const NmbCapability* __cdecl FindCapability(const char* id) { return policies.find(id); }
 int __cdecl SubscribePolicy(const char* id, NmbPolicy callback, void* user) {
-    return moduleRegistration && policies.subscribe(id, callback, user);
+    if (!moduleRegistration) return 0;
+    const bool accepted = policies.subscribe(id, callback, user);
+    if (!accepted && !policies.find(id))
+        PolicyFault("module registration", id ? id : "<null>", "unknown capability");
+    return accepted;
+}
+int __cdecl RegisterSaveData(NmbSaveDataLoad load, NmbSaveDataCapture capture, void* user) {
+    return moduleRegistration && policies.subscribe_save_data(load, capture, user);
 }
 void __cdecl ModuleLog(const char* message) {
     if (message) { Log(message); Log("\r\n"); }
@@ -160,6 +171,15 @@ void LoadModules(const fs::path& directory) {
     std::ranges::sort(paths);
     static const NmbApi api{sizeof(NmbApi), NMB_ABI_VERSION, HostInfo, CapabilityCount,
         CapabilityAt, FindCapability, SubscribePolicy, ModuleLog, ActivationState};
+    static const NmbSaveDataApiV1 saveTable{sizeof(NmbSaveDataApiV1), NMB_SAVE_DATA_VERSION, RegisterSaveData};
+    static const NmbApiWithSaveData extended = [] {
+        NmbApiWithSaveData result{api, &saveTable};
+        result.base.size = sizeof(result);
+        return result;
+    }();
+    const auto* save = policies.find(NMB_CAP_SAVE_DATA);
+    const auto* offered = save && save->state == NMB_CAP_PREPARED &&
+        save->payload_version == NMB_SAVE_DATA_VERSION ? &extended.base : &api;
     for (const auto& path : paths) {
         HMODULE module = LoadLibraryExW(path.c_str(), nullptr,
             LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
@@ -177,7 +197,7 @@ void LoadModules(const fs::path& directory) {
                 transaction = true;
                 identity = info->id;
                 moduleRegistration = true;
-                const bool initialized = info->init(&api) == 1;
+                const bool initialized = info->init(offered) == 1;
                 moduleRegistration = false;
                 accepted = policies.finish(initialized);
                 transaction = false;
@@ -306,6 +326,8 @@ std::string HookRejectionMessage(const nmb::HookRejection& rejection) {
     const char* reason = "invalid hook specification";
     switch (rejection.reason) {
     case nmb::HookRejectionReason::invalid_spec: break;
+    case nmb::HookRejectionReason::original_slot_in_use: reason = "original trampoline slot is not empty"; break;
+    case nmb::HookRejectionReason::shared_original_slot: reason = "shared original trampoline slot"; break;
     case nmb::HookRejectionReason::duplicate_id: reason = "duplicate hook ID"; break;
     case nmb::HookRejectionReason::competing_target: reason = "competing ownership at the same target"; break;
     case nmb::HookRejectionReason::overlapping_ranges: reason = "overlapping guarded ranges"; break;
@@ -314,6 +336,31 @@ std::string HookRejectionMessage(const nmb::HookRejection& rejection) {
         DescribeHook(rejection.requested));
     if (rejection.existing) message += "; existing " + DescribeHook(*rejection.existing);
     return message + "; no writes\r\n";
+}
+
+void LogCapabilityStatus(const char* id, const char* state, const char* reason) {
+    Log(std::format("capability={} state={} reason={}\r\n", id, state, reason));
+}
+
+std::string PatchHex(std::span<const unsigned char> bytes) {
+    std::string hex;
+    for (const auto byte : bytes) hex += std::format("{:02x}", byte);
+    return hex;
+}
+
+uint32_t CheckHookIntegrity(std::span<const nmb::HookPatch> patches, uintptr_t imageBase) {
+    uint32_t mismatches = 0;
+    for (const auto& patch : patches) {
+        nmb::PatchBytes live{};
+        const auto integrity = nmb::read_patch(patch, live);
+        if (integrity == nmb::PatchIntegrity::matching) continue;
+        ++mismatches;
+        const auto rva = reinterpret_cast<uintptr_t>(patch.address) - imageBase;
+        Log(std::format("hook integrity mismatch: {} write_rva={:#x} expected={} observed={}\r\n",
+            patch.spec.id, rva, PatchHex(std::span(patch.expected).first(patch.size)),
+            integrity == nmb::PatchIntegrity::changed ? PatchHex(std::span(live).first(patch.size)) : "unreadable"));
+    }
+    return mismatches;
 }
 
 void Initialize() {
@@ -380,7 +427,7 @@ void Initialize() {
     }
     capabilities.push_back({sizeof(NmbCapability),NMB_CAP_UNAVAILABLE,
         NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,NMB_DLC_SLOT_ORE_PERSISTENCE_VERSION,
-        NMB_VOTE_NONE,NMB_EVIDENCE_STATIC,0,"Native save and slot-lifecycle contracts are pending"});
+        NMB_VOTE_NONE,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,0,"Native slot binding and world ownership are pending"});
     capabilities.push_back({sizeof(NmbCapability),NMB_CAP_UNAVAILABLE,
         NMB_CAP_SAVE_DATA,NMB_SAVE_DATA_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,0,
         "Native save-data capture and load publication are pending"});
@@ -391,8 +438,12 @@ void Initialize() {
     nmb::SetCombatDispatch(DispatchPolicy);
     nmb::SetNotifyDispatch(DispatchPolicy);
     policies.set_fault_sink(PolicyFault);
-    for(const auto& cap:capabilities)
-        Log(std::string("capability=")+cap.id+(cap.state==NMB_CAP_UNAVAILABLE ? " unavailable\r\n" : " prepared\r\n"));
+    for (size_t i = 0; i < capabilities.size(); ++i) {
+        const auto& cap = capabilities[i];
+        if (cap.state == NMB_CAP_UNAVAILABLE)
+            LogCapabilityStatus(cap.id, "unavailable",
+                i < std::size(providers) ? "native_preflight_failed" : "provider_pending");
+    }
     LoadObservers(directory/L"observers");
     activation.store(NMB_CAP_PREPARED,std::memory_order_release);
     LoadModules(directory/L"modules");
@@ -401,7 +452,7 @@ void Initialize() {
     for(size_t i=0;i<std::size(providers);++i) if(policies.wants(providers[i].id)
         && !providers[i].prepare(providers[i].id,steam,base)) {
         capabilities[i].state=NMB_CAP_UNAVAILABLE;
-        Log(std::string("requested dependency changed: ")+providers[i].id+"\r\n");
+        LogCapabilityStatus(providers[i].id, "unavailable", "native_preflight_failed_after_module_init");
     }
     policies.reject_unavailable();
     legacyAvailable={std::memcmp(loader,LoaderBytes,sizeof LoaderBytes)==0,
@@ -412,9 +463,25 @@ void Initialize() {
         return std::find(rejectedLegacy.begin(),rejectedLegacy.end(),observer.modId)!=rejectedLegacy.end();
     }),observers.end());
     const auto wantsObserver=[&](uint32_t hook){return std::any_of(observers.begin(),observers.end(),[&](const Observer& o){return o.hook==hook;});};
+    const bool wantsLoader = wantsObserver(ANNO_HOOK_MOD_LOADER_PASS);
+    const bool wantsAttack = wantsObserver(ANNO_HOOK_ATTACK_NOTIFICATION);
+    const auto reportCapabilities = [&](const char* reason) {
+        const auto report = [&](const char* id, bool wanted) {
+            if (!wanted) LogCapabilityStatus(id, "unused", "no_accepted_subscription");
+            else if (reason) LogCapabilityStatus(id, "unavailable", reason);
+            else LogCapabilityStatus(id, "active", "hooks_enabled");
+        };
+        for (const auto& cap : capabilities)
+            if (cap.state != NMB_CAP_UNAVAILABLE) report(cap.id, policies.wants(cap.id));
+        if (legacyAvailable[0]) report("legacy.loader", wantsLoader);
+        else LogCapabilityStatus("legacy.loader", "unavailable", "native_preflight_failed");
+        if (legacyAvailable[1]) report("legacy.attack", wantsAttack);
+        else LogCapabilityStatus("legacy.attack", "unavailable", "native_preflight_failed");
+    };
+
     nmb::HookRegistry hooks;
-    if(wantsObserver(ANNO_HOOK_MOD_LOADER_PASS)) hooks.require({"legacy.loader",loader,reinterpret_cast<void*>(&LoaderDetour),&LoaderOriginal});
-    if(wantsObserver(ANNO_HOOK_ATTACK_NOTIFICATION)) {
+    if(wantsLoader) hooks.require({"legacy.loader",loader,reinterpret_cast<void*>(&LoaderDetour),&LoaderOriginal});
+    if(wantsAttack) {
         AttackCallerReturn=attackCall+sizeof AttackCall;
         hooks.require({"legacy.attack",attack,reinterpret_cast<void*>(&AttackDetour),&AttackOriginal});
     }
@@ -423,29 +490,90 @@ void Initialize() {
     if (const auto& rejection = hooks.rejection()) {
         activation.store(NMB_CAP_UNAVAILABLE);
         Log(HookRejectionMessage(*rejection));
+        reportCapabilities("hook_ownership_rejected");
         return;
     }
-    if(hooks.hooks().empty()) return;
-    auto status=MH_Initialize();
-    if(status==MH_OK && !hooks.create_all([&](const nmb::HookSpec& spec){
-        status=MH_CreateHook(spec.target,spec.detour,spec.original); return status==MH_OK;
-    })) { if(status==MH_OK) status=MH_UNKNOWN; }
-    if(status==MH_OK) for(const auto& hook:hooks.hooks()) {
-        status=MH_QueueEnableHook(hook.target); if(status!=MH_OK) break;
+    if (hooks.hooks().empty()) {
+        reportCapabilities("no_physical_hook_requested");
+        return;
     }
-    if(status==MH_OK) status=MH_ApplyQueued();
-    if(status!=MH_OK) {
-        Log(std::string("hook setup failed: ")+MH_StatusToString(status)+"\r\n");
-        activation.store(NMB_CAP_UNAVAILABLE,std::memory_order_release);
+
+    const auto imageBase = reinterpret_cast<uintptr_t>(base);
+    std::vector<nmb::HookPatch> patches;
+    patches.reserve(hooks.hooks().size());
+    const char* phase = "backend_initialization_failed";
+    auto status = MH_Initialize();
+    if (status == MH_OK && !hooks.create_all([&](const nmb::HookSpec& spec) {
+        phase = "backend_hook_creation_failed";
+        status = MH_CreateHook(spec.target, spec.detour, spec.original);
+        if (status != MH_OK) return false;
+
+        phase = "backend_patch_metadata_rejected";
+        nmb::HookPatch patch{spec};
+        if (!NmbMinHookGetPatch(spec.target, &patch.address, patch.expected.data(), patch.expected.size(), &patch.size))
+            return false;
+        const auto guard = *nmb::guarded_range(spec);
+        const auto start = reinterpret_cast<uintptr_t>(patch.address);
+        if (guard.begin < imageBase || start < guard.begin || start >= guard.end
+            || !patch.size || patch.size > guard.end - start) return false;
+        patches.push_back(patch);
+        return true;
+    })) {
+        if (status == MH_OK) status = MH_UNKNOWN;
+    }
+    if (status == MH_OK) {
+        phase = "backend_hook_queue_failed";
+        for (const auto& hook : hooks.hooks()) {
+            status = MH_QueueEnableHook(hook.target);
+            if (status != MH_OK) break;
+        }
+    }
+    if (status == MH_OK) {
+        phase = "backend_activation_failed";
+        status = MH_ApplyQueued();
+    }
+    if (status == MH_OK && CheckHookIntegrity(patches, imageBase)) {
+        phase = "published_patch_mismatch";
+        status = MH_UNKNOWN;
+    }
+    if (status != MH_OK) {
+        activation.store(NMB_CAP_UNAVAILABLE, std::memory_order_release);
+        Log(std::format("hook setup failed: {} ({})\r\n", phase, MH_StatusToString(status)));
+        reportCapabilities(phase);
         Log("activation incomplete; policy delivery disabled; reachable code retained; restart required\r\n");
         return;
     }
+    for (const auto& patch : patches) {
+        const auto guard = *nmb::guarded_range(patch.spec);
+        const auto start = reinterpret_cast<uintptr_t>(patch.address) - imageBase;
+        Log(std::format("installed hook={} owner=NativeModBase image=main-executable target_rva={:#x} "
+            "guard_rva=[{:#x},{:#x}) write_rva=[{:#x},{:#x}) expected={}\r\n", patch.spec.id,
+            reinterpret_cast<uintptr_t>(patch.spec.target) - imageBase, guard.begin - imageBase, guard.end - imageBase,
+            start, start + patch.size, PatchHex(std::span(patch.expected).first(patch.size))));
+    }
+    installedPatches = std::move(patches);
+    patchImageBase = imageBase;
     policies.publish();
     activation.store(NMB_CAP_ACTIVE, std::memory_order_release);
     nmb::deliveryEnabled.store(true, std::memory_order_release);
+    reportCapabilities(nullptr);
     Log("requested physical hooks enabled="+std::to_string(hooks.hooks().size())+"\r\n");
 }
 } // namespace
+
+extern "C" __declspec(dllexport) uint32_t __cdecl NativeModBaseCheckHooksV1() noexcept {
+    const DWORD lastError = GetLastError();
+    uint32_t result = UINT32_MAX;
+    if (activation.load(std::memory_order_acquire) == NMB_CAP_ACTIVE && !installedPatches.empty()) {
+        try {
+            result = CheckHookIntegrity(installedPatches, patchImageBase);
+        } catch (...) {
+            Log("hook integrity check could not complete\r\n");
+        }
+    }
+    SetLastError(lastError);
+    return result;
+}
 
 extern "C" void Observe(uint32_t hook, uint32_t guid) noexcept {
     if (notifying || activation.load(std::memory_order_acquire) != NMB_CAP_ACTIVE) {

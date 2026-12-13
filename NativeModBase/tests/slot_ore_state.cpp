@@ -1,4 +1,5 @@
-#include "slot_ore_state.h"
+#include "slot_ore_filedb.h"
+#include "slot_ore_load.h"
 #include <cstdio>
 
 int main() {
@@ -70,5 +71,91 @@ int main() {
     check(MaterializationGuid(Materialization::Outside, original, mod_ore, renewed) == original,
           "unscoped call preserves original GUID");
     check(allocated == OreBySlot{{first, original}, {second, original}}, "quota ledger unchanged");
+    const Choices choices{{first, {original, mod_ore}}, {second, {original, renewed}}};
+    const auto bytes = EncodeChoices(choices);
+    check(bytes && DecodeChoices(*bytes, allocated) == choices, "bounded choice records");
+    if (!bytes) return 1;
+    auto malformed = *bytes;
+    for (size_t i = 0; i < bytes->size(); ++i)
+        check(!DecodeChoices(std::span(*bytes).first(i), allocated), "reject truncation");
+    malformed[3] = 2;
+    check(!DecodeChoices(malformed, allocated), "unknown version");
+    malformed = *bytes;
+    std::copy_n(malformed.begin() + 8, 8, malformed.begin() + 24);
+    check(!DecodeChoices(malformed, allocated), "duplicate OID");
+    check(DecodeChoices(*bytes, {{first, renewed}}) == Choices{}, "different allocation for same OID");
+    check(!EncodeChoices({{first, {original, original}}}), "reject redundant overrides");
+
+    std::vector<uint8_t> ledger;
+    for (const uint32_t word : {0u, 42u, 8u, 0x8000u, static_cast<uint32_t>(first),
+        static_cast<uint32_t>(first >> 32), 4u, 0x8000u, original, 0u, 0u, 0u})
+        nmb::save_data::AppendWord(ledger, word);
+    check(WrittenLedger(ledger, 42) == OreBySlot{{first, original}}, "exact anonymous map pair");
+    for (const auto offset : {12, 28, 36}) {
+        auto wrong = ledger;
+        wrong[offset] = 1;
+        check(!WrittenLedger(wrong, 42), "reject named columns or nonzero padding");
+    }
+    auto repeated = ledger;
+    repeated.insert(repeated.end(), ledger.begin(), ledger.end());
+    check(!FindLedger(repeated, 42, false), "ambiguous allocation group");
+    check(!FindLedger(ledger, 42, true), "missing parent terminator");
+    const Owner owner{3, 4, 5}, replaced{6, 4, 5};
+    Session pending(owner, choices);
+    const auto slot = pending.bind(first);
+    const auto initial = pending.materialize(slot, original, false, mod_ore, [](auto) { return true; });
+    check(initial && initial->target == mod_ore, "concrete placeholder matching a saved target");
+    check(!pending.publish(replaced) && !pending.snapshot(owner, allocated), "private before exact commit");
+    check(pending.publish(owner) && !pending.publish(owner), "single positive commit");
+    check(!pending.snapshot(replaced, allocated), "same node in different request");
+    check(pending.snapshot(owner, allocated) == choices, "unconfirmed restoration keeps private choice");
+    check(!pending.installed({slot, original}, renewed), "different effective result");
+    check(pending.installed({slot, mod_ore}, mod_ore), "confirmed same GUID");
+    const auto nested = pending.materialize(slot, original, false, mod_ore, [&](auto) {
+        pending.installed({slot, renewed}, renewed);
+        return true;
+    });
+    check(!nested, "nested change invalidates a decision in progress");
+    const auto rebound = pending.bind(first);
+    pending.unbind(slot);
+    check(!pending.installed({slot, renewed}, renewed), "late event after reuse");
+    const auto missing = pending.materialize(rebound, original, false, renewed, [](auto) { return true; });
+    check(missing && missing->target == original, "replacement cannot inherit retired ore");
+    check(pending.installed({rebound, original}, original), "new owner retained after old erase");
+    check(pending.snapshot(owner, {{first, original}}) == Choices{}, "reset to original");
+    pending.retire();
+    check(!pending.installed({rebound, renewed}, renewed) && !pending.snapshot(owner, allocated),
+          "no observation or export after teardown");
+    Session abort(owner, choices);
+    abort.retire();
+    check(!abort.publish(owner) && !abort.bind(first).incarnation, "aborted preparation is terminal");
+    const LoadKey request{owner, 91, 180025};
+    for (auto wrong : {LoadKey{replaced, 91, 180025}, LoadKey{{3, 5, 5}, 91, 180025},
+                       LoadKey{{3, 4, 6}, 91, 180025}, LoadKey{owner, 92, 180025},
+                       LoadKey{owner, 91, 180023}}) {
+        PendingLoad ticket(request);
+        check(ticket.complete(request, true, choices) && !ticket.enter(wrong) &&
+              !ticket.enter(request), "mismatched load join is terminal");
+    }
+    PendingLoad failedWorker(request), skipped(request), completed(request), duplicate(request);
+    check(!failedWorker.complete(request, false, choices) && !failedWorker.enter(request),
+          "no load after failed worker");
+    check(!skipped.complete(request, true, {}) && !skipped.enter(request), "no load after skipped parse");
+    check(duplicate.complete(request, true, choices), "first result");
+    auto held = duplicate.enter(request);
+    check(held && !duplicate.complete(request, true, choices) && !held->bind(first).incarnation,
+          "duplicate result retires outstanding private handoff");
+    {
+        PendingLoad cancelled(request);
+        check(cancelled.complete(request, true, choices), "stage before destruction");
+        held = cancelled.enter(request);
+    }
+    check(held && !held->bind(first).incarnation, "queue destruction revokes candidate");
+    check(completed.complete(request, true, Choices{}), "valid missing attribute");
+    held = completed.enter(request);
+    check(held && !held->freeze(owner) && completed.publish(request) && !completed.publish(request),
+          "private until matched publication");
+    completed.abort();
+    check(held && held->freeze(owner) == Choices{}, "published lifetime leaves the queue");
     return failures ? 1 : 0;
 }
