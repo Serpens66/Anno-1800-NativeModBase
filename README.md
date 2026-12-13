@@ -33,3 +33,7 @@ For optional consumer integration:
     cmake --build Documentation/out/integration-build --config Release
 
 Supply existing Python/MinHook source paths through the documented cache options when needed. Tests and staging are described in [NativeModBase's build guide](NativeModBase/README.md). Historical moved CMake caches are not new build directories.
+
+## Credits
+
+- Vad1m for sharing is AI Agent tools and current progress.

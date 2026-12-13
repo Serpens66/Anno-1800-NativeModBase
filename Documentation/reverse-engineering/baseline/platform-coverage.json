@@ -21,12 +21,13 @@
       "evidence": [
         "../event-update-foundations.md",
         "../game-clock-integration.md",
-        "../python-event-payloads.md"
+        "../python-event-payloads.md",
+        "../python-event-map.md"
       ],
-      "depth": "selected existing Python and Lua/native registration, dispatch and list lifetime",
+      "depth": "all20named selector-to-invoker forms and3timergetters; selected producer/copy/member/Luajoins",
       "remaining": [
-        "other payload fields/converters, exact session context mapping and timer contracts",
-        "live firing, teardown and authority"
+        "public converters/members and full selected/built/destroyed field origins",
+        "scalar ID domains, timer emission, callback errors/mutation/teardown and runtime/MP acceptance"
       ]
     },
     {
@@ -81,14 +82,22 @@
       "../python-function-surface.md",
       "../python-event-payloads.md",
       "../script-entry-routing.md",
-      "../script-binding-extension.md"
+      "../script-binding-extension.md",
+      "../python-integer-conversion.md",
+      "../binary-ninja-followup.md",
+      "../python-session-events.md",
+      "../python-object-events.md",
+      "../python-quest-unlock-events.md",
+      "../python-misc-events.md"
     ],
     "catalogue": "contracts.json",
     "query": "python tools/native_contracts.py access GameEvents",
     "metadataTool": "../../tools/dump_python_bindings.py",
     "interpretation": "Existing source/native-wired routes and explicit prerequisites. No new game/runtime/MP validation or installed custom host is claimed.",
     "surfaceRegister": "python-lua-surface.json",
-    "extensionDesign": "../script-binding-extension.md#proposed-extension-contract-separate-from-vanilla-facts"
+    "extensionDesign": "../script-binding-extension.md#proposed-extension-contract-separate-from-vanilla-facts",
+    "eventContracts": "python-event-contracts.json",
+    "eventOverview": "../python-event-map.md"
   },
   "prioritization": "platform-overview.md#effortvalue-decisions",
   "runtimeTested": false

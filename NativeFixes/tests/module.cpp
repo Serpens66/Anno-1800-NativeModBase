@@ -4,20 +4,36 @@
 #include "blueprint_api.h"
 #include "combat_api.h"
 #include "notify_api.h"
+#include "slot_api.h"
 #include <Windows.h>
 #include <filesystem>
 #include <fstream>
 #include <vector>
 #include <cstring>
 #include <cstdio>
+#include <cwchar>
 
 namespace {
 struct Subscription { const char* id; NmbPolicy policy; void* user; };
 std::vector<Subscription> subscriptions;
+enum class SlotSupport { Missing, Unavailable, WrongVersion, Ready };
+SlotSupport slotSupport = SlotSupport::Missing;
 const NmbHostInfo info{sizeof info,NMB_ABI_VERSION,"fixture","test","fixture-only","test",0,0};
 const NmbHostInfo* __cdecl Host() { return &info; }
 uint32_t __cdecl Count() { return 7; }
 const NmbCapability* __cdecl Cap(const char* id) {
+    if (id && !std::strcmp(id,NMB_CAP_DLC_SLOT_ORE_PERSISTENCE)) {
+        static NmbCapability slot{sizeof(NmbCapability),NMB_CAP_PREPARED,
+            NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,NMB_DLC_SLOT_ORE_PERSISTENCE_VERSION,
+            NMB_VOTE_NONE,0,0,"synthetic registration only"};
+        switch (slotSupport) {
+        case SlotSupport::Missing: return nullptr;
+        case SlotSupport::Unavailable: slot.state = NMB_CAP_UNAVAILABLE; break;
+        case SlotSupport::WrongVersion: slot.payload_version = 2; break;
+        case SlotSupport::Ready: break;
+        }
+        return &slot;
+    }
     static const char* ids[]{NMB_CAP_TARGET_ELIGIBILITY,NMB_CAP_OBJECT_STRENGTH,NMB_CAP_DANGER_ACTIVATION,
         NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET,NMB_CAP_MOVING_NOTIFICATION_TARGET};
     static NmbCapability caps[7]{};
@@ -37,7 +53,12 @@ void __cdecl Log(const char*) {}
 uint32_t __cdecl State() { return NMB_CAP_PREPARED; }
 }
 int wmain(int argc,wchar_t**argv) {
-    if(argc!=2) return 2;
+    if (argc != 3) return 2;
+    const bool slotRequested = std::wcscmp(argv[2], L"default") != 0;
+    if (std::wcscmp(argv[2], L"ready") == 0) slotSupport = SlotSupport::Ready;
+    else if (std::wcscmp(argv[2], L"wrong_version") == 0) slotSupport = SlotSupport::WrongVersion;
+    else if (std::wcscmp(argv[2], L"unavailable") == 0) slotSupport = SlotSupport::Unavailable;
+    else if (slotRequested && std::wcscmp(argv[2], L"missing") != 0) return 2;
     try {
         wchar_t image[32768];if(!GetModuleFileNameW(nullptr,image,32768)) return 2;
         const auto dir=std::filesystem::path(image).parent_path()/(L"consumer-sdk-"+std::to_wstring(GetCurrentProcessId()));
@@ -46,12 +67,22 @@ int wmain(int argc,wchar_t**argv) {
         std::filesystem::copy_file(argv[1],dll);
         std::ofstream config(dir/L"Consumer.ini",std::ios::binary);
         config<<"[Fixes]\r\nBlueprint=1\r\nStatusChains=1\r\nLineOfSight=1\r\nNotificationIdentity=1\r\nFlakTargeting=0\r\n";
+        if (slotRequested) config << "DlcSlotOrePersistence=1\r\n";
         config.close();if(!config) return 2;
         const auto library=LoadLibraryW(dll.c_str());if(!library) return 2;
         const auto describe=reinterpret_cast<NmbDescribe>(GetProcAddress(library,"NativeModDescribe"));
         const auto* module=describe?describe():nullptr;
         const NmbApi api{sizeof api,NMB_ABI_VERSION,Host,Count,At,Cap,Subscribe,Log,State};
-        if(!module || module->size<sizeof(NmbModule) || !module->init || module->init(&api)!=1 || subscriptions.size()!=6) return 1;
+        if (!module || module->size < sizeof(NmbModule) || !module->init) return 1;
+        const int initialized = module->init(&api);
+        if (slotRequested && slotSupport != SlotSupport::Ready)
+            return initialized == 0 && subscriptions.empty() ? 0 : 1;
+        if (initialized != 1 || subscriptions.size() != (slotRequested ? 7u : 6u)) return 1;
+        if (slotRequested) {
+            const auto& slot = subscriptions.front();
+            if (std::strcmp(slot.id,NMB_CAP_DLC_SLOT_ORE_PERSISTENCE) ||
+                slot.policy(nullptr,slot.user) != NMB_VOTE_NONE) return 1;
+        }
         NmbTargetEligibility facts{sizeof facts,1,NMB_OBJECT_STATE_BLUEPRINT,1,7,0};
         NmbEvent event{sizeof event,sizeof facts,NMB_CAP_TARGET_ELIGIBILITY,1,&facts};
         for(const auto& subscription:subscriptions) if(!std::strcmp(subscription.id,event.capability)) {

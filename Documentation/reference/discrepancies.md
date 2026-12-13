@@ -17,6 +17,23 @@ The earlier build dependency, provider-family failure coupling, duplicate-host r
 
 See the [current issue register](../reverse-engineering/vanilla-bug-research-register.md) for what remains unknown at the owning transition. The historical Blake fixture has reachable stored waypoints at the designated firing distance within a hostile tower envelope, leaving runtime abandonment and reacquisition open. Both native firing paths use a candidate-to-shooter visibility query. The current primary-fire policy checks the opposite direction. Through-terrain damage and stalled retargeting remain open. The grouped-chain save witness confirms duplicated entries, with current restore and multiplayer outcomes pending.
 
+[ChangeMine](../reverse-engineering/changemine-persistence.md) uses the generic object-swapping message and a separate permit-consumption command. The first-activation allocator and saved-entry restoration are distinct, and the original stored GUID also feeds a conditional quota count. No existing durable research choice or checked same-OID successful-change/reload pair is established. The [DLC slot storage audit](../reverse-engineering/dlc-slot-persistence-design.md) finds no safe save-only promotion to ordinary object ownership. Load ordering for an early persistent ore source and the alternate allocator flag owner remain open. The SDK now reserves the persistence capability and the consumer can request it. Exact-profile runtime availability remains disabled pending the [implementation gates](../reverse-engineering/dlc-slot-persistence-design.md#implementation-gates).
+
 ## External graphics package compatibility
 
 [Frame Generation 1.1.4](../reverse-engineering/frame-generation-compatibility.md) has no established combined runtime compatibility with NativeModBase/NativeFixes. Distinct proxy filenames and observed graphics hooks are not complete non-overlap/lifecycle proof. Optional OptiScaler as version.dll conflicts with the documented Base bootstrap filename; foreign asynchronous hooks remain outside SDK coordination.
+
+## Binary Ninja and Python conversion boundaries
+
+[The new conversion audit](../reverse-engineering/python-integer-conversion.md) clarifies that invoker policy bit0 means the least-significant input bit, not constantfalse. The selected int32 converter can execute custom numeric conversion, clears rejected CPython errors and preserves valid-1; a final Python-visible exception still depends on the outer overload/error consumer.
+
+[Actual Binary Ninja output](../reverse-engineering/binary-ninja-followup.md) contains inferred wide returns and unresolved original import calls. These do not override the signed32 instruction contract or establish bad game calls. Its complete selected function output also does not mean background whole-file analysis completed. Retained donor names/types belong to another exact file identity and remain unverified candidates; the imported Personal/automatic-plugin instructions do not describe the configured local Free MCP service.
+
+## Event representation and language-bridge refinements
+
+- [The event map](../reverse-engineering/python-event-map.md) supersedes the earlier blanket open-payload inventory with event-specific static argument forms. QuestStarted/Resolved, three asset callbacks and SessionLoad/Unloaded/Leave deliver one signed32 Python integer; DataUnload/Reload deliver one Unicode string. They do not require a separate event-class RTTI converter.
+- [Session mappings](../reverse-engineering/python-session-events.md) now close the exact loaded/entered Python class join and separate Lua adapters on common native keys. Lua LoadedContext fields do not become Python properties. Python's selected invoker shares one converted object across its handler list; the loaded-session Lua adapter copies within each iteration.
+- [GUID-change native fields](../reverse-engineering/python-object-events.md) are closed independently of public Python member/converter availability. Emission follows the GUID write and precedes later updates; equal GUIDs can still occur on a variant-change route. No attempted-call-to-event or event-to-complete-success equivalence is assumed.
+- [Selection conversion](../reverse-engineering/python-misc-events.md) attempts a set of typed native records, not a proved set of integer OIDs. Element callbacks allocate32 but copy28 defined bytes; inferred qword Pseudo C does not override the final DWORD transfer. The three timer getters only return existing list storage and do not themselves subscribe a native event.
+
+Historical source/receipt bytes remain unchanged. Actual event firing, public unresolved converters, handler mutation/error containment, teardown and multiplayer authority remain separate acceptance work.

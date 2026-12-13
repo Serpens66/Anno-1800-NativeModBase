@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "extensionId": "native-binary-ninja-int-20261213",
+  "scope": "Selected actual Binary Ninja MCP static cross-checks, bounded donor identity/annotations and Python signed32 conversion contracts; not runtime/game acceptance.",
+  "binaryHash": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "previous": {
+    "catalogueSha256": "3746f5d76a7c2395621d817a0ac8dbc69e5e92be9f35f81a916cc071df52b0cc",
+    "functions": 363,
+    "fields": 225,
+    "edges": 285,
+    "sources": [
+      {
+        "path": "../modloader-startup.md",
+        "sha256": "cad7aea23be6bf43be491e54568e381a915c8fb15d7d9dd44f3385c244a616fe",
+        "reviewScope": "read relevant chapter; selected instruction anchors independently rechecked; original runtime qualifications retained"
+      },
+      {
+        "path": "../condition-evaluate-textsource.md",
+        "sha256": "ac8e3a7748a1613a2a1fe2bf0fc2e5b91540fab57ccdf48fe0e9d55cf72e87b2",
+        "reviewScope": "read relevant chapter; selected instruction anchors independently rechecked; original runtime qualifications retained"
+      },
+      {
+        "path": "../object-use-parent-condition-objects.md",
+        "sha256": "d10638f9f8971e680e42de1e7cf51fd2da1293b80106fc96403f02237628705a",
+        "reviewScope": "read relevant chapter; selected instruction anchors independently rechecked; original runtime qualifications retained"
+      },
+      {
+        "path": "../attack-notification-audit.md",
+        "sha256": "314060e9df14a532ab07d072130ce854af921fd3b36a781c372b4c327f85733d",
+        "reviewScope": "read relevant chapter; selected instruction anchors independently rechecked; original runtime qualifications retained"
+      },
+      {
+        "path": "../season-and-ecosystem-sandbox.md",
+        "sha256": "6ee16ab5c1941a98fbf8d17d484b34335f9436808175944f7c1e74b7fe3d00e6",
+        "reviewScope": "read relevant chapter; selected instruction anchors independently rechecked; original runtime qualifications retained"
+      },
+      {
+        "path": "../lua-multiplayer-audit.md",
+        "sha256": "906b5c77aae3d5b819581fa095789fd8ea4eb207c856e47c53dee3110c4248a1",
+        "reviewScope": "read relevant chapter; selected instruction anchors independently rechecked; original runtime qualifications retained"
+      },
+      {
+        "path": "../lua-binding-catalogue.md",
+        "sha256": "89dc44aaa2249776e3d61afe0a0a563f9645ee0d6e01312beccb200c225c7bf9",
+        "reviewScope": "read relevant chapter; selected instruction anchors independently rechecked; original runtime qualifications retained"
+      },
+      {
+        "path": "../native-call-logging.md",
+        "sha256": "a07ae6d406b66dc7c93a22c2d5b48ce82cb3e76c54b80be270f1adceac30145d",
+        "reviewScope": "read relevant chapter; selected instruction anchors independently rechecked; original runtime qualifications retained"
+      },
+      {
+        "path": "../unlock-state.md",
+        "sha256": "b857a0cd7e39231aeea68e7968e0bb97da798975691ffc4bb5bf046bd78901b0",
+        "reviewScope": "New original scoped instruction/decompiler/schema audit; frontiers explicit"
+      },
+      {
+        "path": "../simulation-clock.md",
+        "sha256": "dbeae6da95ab7dd98e0d2c2d634d42bd1b2db83432b0a1769bb71efac2206edb",
+        "reviewScope": "New scoped CPauseManager instruction/dataflow audit; parameter and state consumers independently read."
+      },
+      {
+        "path": "../economy-storage.md",
+        "sha256": "57c12060998bd0337c632110d4acb7ea3ca304cb766e1a79e48910f9fd0c1115",
+        "reviewScope": "new bounded native instruction/control/dataflow plus XML Product audit; see chapter limits"
+      },
+      {
+        "path": "../meta-message-pipeline.md",
+        "sha256": "1da29e3648cec0cfd731645f913dc8b92168e4022e25965d5f851dcc9f2d26be",
+        "reviewScope": "new bounded static frame producer/stage/drain/dispatcher audit; network and gameplay receivers outside scope"
+      },
+      {
+        "path": "../game-clock-integration.md",
+        "sha256": "beca6dc6c8e3c796104b679caeb2250bb52ff29f84aff8042f5cf07925af8721",
+        "reviewScope": "New bounded timer/delta/interpolation/step/getter and separate direct-level audit; complete scheduler/persistence excluded."
+      },
+      {
+        "path": "../economy-storage-lifecycle.md",
+        "sha256": "0f95c115143291626c8f60a683aa47469922f95905bff46ec4b37babf98cf732",
+        "reviewScope": "original bounded configuration/initializer/serializer and capacity reset/provider/delta/clamp audit; auxiliary map reader explicit frontier"
+      },
+      {
+        "path": "../unlock-lifecycle.md",
+        "sha256": "3ffe30d8d75d871bfec0f53014bc21df0d43d8233307f2ae7c8929fc86ba0b29",
+        "reviewScope": "Complete scoped native producers/consumers; typed restoration and telemetry owner/drain closure; runtime limits retained"
+      },
+      {
+        "path": "../trigger-registration.md",
+        "sha256": "febdb35df55e5efcb41c0459216510ac170ab7a29ed4e7f354f0f510c51fd866",
+        "reviewScope": "new bounded fresh registration handoff and qualified XML restart-route audit"
+      },
+      {
+        "path": "../economy-auxiliary-consumer.md",
+        "sha256": "fcae10438f2b11dc9a3253959cbfefd142e25b94e309efb279ce5659ec74dbc1",
+        "reviewScope": "Full bounded pending-map consumer/flush and resolved callback/virtual enumeration audit; excluded lifetimes/runtime remain explicit."
+      },
+      {
+        "path": "../unlock-bootstrap-persistence.md",
+        "sha256": "e018f52a9c52eb2404353bd86d67bc3d9fd3817741bc39eb1f057927bc4279b4",
+        "reviewScope": "Bounded native/XML audit; original chain semantic boundaries preserved with explicit bootstrap and disk/reset frontiers."
+      },
+      {
+        "path": "../trigger-runtime-lifecycle.md",
+        "sha256": "160f95364df9adb9f336fc6fc3a915c60c35be535ae5ca6dff896185e0ec77fb",
+        "reviewScope": "bounded key/index/common-state/action/serialization and selector-table audit"
+      },
+      {
+        "path": "../object-component-foundations.md",
+        "sha256": "445ac2eba2633e4aa4eec5c8d339653f6df1f1fb564528da0b659cbf85046ba7",
+        "reviewScope": "broad identity/lifecycle/serializationnavigation plus new complete bounded lookup/reference/pathcompiler/parallelidentitywrapper audit; remainingglobalcontracts explicit"
+      },
+      {
+        "path": "../script-runtime-bridges.md",
+        "sha256": "9e6331c6f114b8208efd91c91b18d41d641b269770a0153ebc1ae4505e8263ae",
+        "reviewScope": "Current interpreter initialization, selected namespace publication/input flag/execution and owner release; complete live/MP/teardown excluded."
+      },
+      {
+        "path": "../event-update-foundations.md",
+        "sha256": "62a4ab61c945095150486587899875a075f8b5454147eaed2cb285c871e65522",
+        "reviewScope": "Broad event surfaces plus selected Python native lazy-list bridge, Lua adapters and phase map; live/thread/MP/teardown frontiers explicit"
+      },
+      {
+        "path": "../modifier-effect-foundations.md",
+        "sha256": "84c70749842fe46da1fc56ffb4cb964249f822942e9c62b3e9991532dcc921e6",
+        "reviewScope": "broad schema map plus selected parameter/configuration getter/binder native chain"
+      },
+      {
+        "path": "../script-entry-routing.md",
+        "sha256": "359f46abe281418c31338083c2d85af1d4e95929438442e1103c000cdba95d43",
+        "reviewScope": "XML ActionExecuteScript schema/default/template/current owning asset, native extension dispatcher and selected source readers; runtime acceptance excluded."
+      },
+      {
+        "path": "../script-binding-extension.md",
+        "sha256": "0bd5459836912ab7387e33e4f473aee2f6c99ca035799302ea742f1c6bd0d1ae",
+        "reviewScope": "Original current registration/conversion/error/ownership audit; proposed host design explicitly separate from Vanilla facts."
+      },
+      {
+        "path": "../python-function-surface.md",
+        "sha256": "254c6e50d3466ebb7ba564060a10b94c3a1dd1c0c9d5e27f62e9df99ff36d366",
+        "reviewScope": "new bounded current Python registration inventory and six native bridge plus two upgrade state/frame routines and one tail-thunk audits; source/runtime limits explicit"
+      },
+      {
+        "path": "../python-event-payloads.md",
+        "sha256": "ec88761c30b6df14fcf77ef7b4a2f5f710a91948407026b16ed890021a24ccac",
+        "reviewScope": "New camera payload public properties, signed widths, copied snapshot; session class publication and converter registration prerequisite. No game execution."
+      }
+    ],
+    "receipts": [
+      {
+        "path": "evidence/unlock-state-20261213.json",
+        "sha256": "0621418172a71895a564abedb9696c9b442c4e09e693717c79fa4c8c38263ff8"
+      },
+      {
+        "path": "evidence/simulation-clock-20261213.json",
+        "sha256": "6a7ded5796bb1e54eed804cc2675da3dd5d8547239c758a7d625f0307fd9a933"
+      },
+      {
+        "path": "evidence/economy-storage-20261213.json",
+        "sha256": "7e8d530fc5fa1c73b49dbbe799c69354724c5f57e7ef7b9ca74ab102f6b3a73e"
+      },
+      {
+        "path": "evidence/meta-message-pipeline-20261213.json",
+        "sha256": "6226622f892c767dcb126ae320f7e2befa2f244cd65f265e24489e7597916f7b"
+      },
+      {
+        "path": "evidence/game-clock-integration-20261213.json",
+        "sha256": "4858b82b50099ba471f28ea4c4175e5db6f9c2ada55c616501e00ba3c42637cc"
+      },
+      {
+        "path": "evidence/economy-storage-lifecycle-20261213.json",
+        "sha256": "3ac4e1cd237272ce429413c522829277ab5afe40dc84580e99731df66d7891d6"
+      },
+      {
+        "path": "evidence/unlock-lifecycle-20261213.json",
+        "sha256": "38ff1b874c1ad8c6faa1e7a832f8972ff882236f4e5d7c63850203eafdf02b10"
+      },
+      {
+        "path": "evidence/trigger-registration-20261213.json",
+        "sha256": "f9b623a6ac125968bf8fe8aa1d62bf0ea3e8bd920a0838e113608d8e266b98f3"
+      },
+      {
+        "path": "evidence/economy-auxiliary-consumer-20261213.json",
+        "sha256": "a59f5ae67b6b43e849c9d173039161e40a017088073bb5bd91a6acee174a76a8"
+      },
+      {
+        "path": "evidence/unlock-bootstrap-persistence-20261213.json",
+        "sha256": "65acd1626553a4cd8581d834545b5cbe769bc133220a5f1e9067381b4fddbe9b"
+      },
+      {
+        "path": "evidence/trigger-runtime-lifecycle-20261213.json",
+        "sha256": "2c6f849228429e7dbe5421d1a04cfb735d7e82a40a545680b06fc1d95208ff20"
+      },
+      {
+        "path": "evidence/object-component-foundations-20261213.json",
+        "sha256": "4ebc02fe3daba0a7dd8e8d3fac56fbd4e9cc8076d7b3dee880c5a3e8a77b077c"
+      },
+      {
+        "path": "evidence/script-runtime-bridges-20261213.json",
+        "sha256": "0cfd9e3ea1c3a9dd66fc1fd48991fe7925af19bdb370cf1dab66fd4da26a627d"
+      },
+      {
+        "path": "evidence/event-update-foundations-20261213.json",
+        "sha256": "2116220960956bc29932cf428e6b6f98d16e207ed2488fec1035fa4f633ff493"
+      },
+      {
+        "path": "evidence/modifier-effect-foundations-20261213.json",
+        "sha256": "91e9a70718c0dfa455016db16b1d3167d3665630cfa482cdc0664863de511e56"
+      },
+      {
+        "path": "evidence/script-entry-routing-20261213.json",
+        "sha256": "68a798cca9eb57a963916e9e20e5269ef0c4a4999b711503b4339d71e20c1a5c"
+      },
+      {
+        "path": "evidence/script-binding-extension-20261213.json",
+        "sha256": "0a2a9ddc5fed4b82f13990690d4c7721eb01877f144722b1b56a971efb61dc12"
+      },
+      {
+        "path": "evidence/python-function-surface-20261213.json",
+        "sha256": "a0cad31804122abbbe7b6186accca4d71d0528cfe32b36fb6e77b8f524b60ad2"
+      },
+      {
+        "path": "evidence/python-event-payloads-20261213.json",
+        "sha256": "0de791a3b118d630d091dcd91b45e026b2fb0360d6c4ff882ae22da593ae6e84"
+      }
+    ],
+    "validation": {
+      "validation-closure-20261213.json": "632f060198002d1023c311480bbff5fbca839ea9efe9e9b714c53ec09187bdb1",
+      "validation-extension-20261213.json": "f8d48c14f82a2c5fa14e0f17a71055a58118dc9930ea5fd8ed9d65b47a635c3a",
+      "validation-frontiers-20261213.json": "21e65f90b11d96d53a7ae3ddd44f40b4a1aa13a6a8860a664740ea782fa07696",
+      "validation-platform-20261213.json": "6ccbf233ec26085e57ca516ecb7dd662f0f37ab6862db1c3207346e1d5cdf19a",
+      "validation-python-api-20261213.json": "8943d297dd7076032cdfe58c061d8139b6108874d7220781cc4284eac5a2d1b8",
+      "validation.json": "d4901437d4051992445febfd93d3009219f6071b98e4bec54668cac197d22ff4"
+    },
+    "currentPointer": {
+      "binary_sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+      "directory": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535/generations/3fb1d18225b87e7cee04",
+      "generation": "3fb1d18225b87e7cee04",
+      "manifest_sha256": "f24000cfa52d0dbeb4dbc2c0fd7e0be2deb1b94eacb128523e82a4595a01cdda",
+      "schema_version": 1
+    }
+  },
+  "current": {
+    "catalogueSha256": "fcb4b31f1c7b0dc01d90d5ba2a07adaf446c0e5bc2cb9fed30d85501719883c6",
+    "functions": 365,
+    "fields": 225,
+    "typedRelationships": 288,
+    "accessPoints": 40,
+    "generation": "b1618888ede197396f4e",
+    "manifestSha256": "1d387df5918838693a6f02f71ed247c00e563c1c9e4644c7bcb9cf5e7b1573b0",
+    "recordFiles": {
+      "contracts.jsonl": {
+        "records": 4318,
+        "sha256": "fba4b9c9ff32f6271890b5b43711a10da2f2d8f9292651ab70b472bc12d75b37"
+      },
+      "edges.jsonl": {
+        "records": 1630702,
+        "sha256": "fc6b224487b71333cda1518e531d070581082063e08d2d3c527cf1f86bb505d4"
+      },
+      "imports.jsonl": {
+        "records": 745,
+        "sha256": "7b75372892dab9b216fa537c0b7c1219ad5b58eeafd0138e0e512c87bd7e4413"
+      },
+      "ranges.jsonl": {
+        "records": 279487,
+        "sha256": "1861aacba2fc1580951b136454896245c88ccecc3b84093f079c75809ba7991f"
+      },
+      "references.jsonl": {
+        "records": 921222,
+        "sha256": "1d89b2337ef92274f0df2eb34d0469fa2433c39ec03cf68d9823941cefab9838"
+      }
+    }
+  },
+  "newSources": [
+    {
+      "path": "../python-integer-conversion.md",
+      "sha256": "3dd2a0f09a48aeb2bc3e6ecf16ee8a2af2ed9f5e1ba48225cd66dd6ccb9661eb",
+      "reviewScope": "Selected signed Python int32 conversion including EXE branches, caller gating and independent installed CPython DLL range proof; no live invocation."
+    },
+    {
+      "path": "../binary-ninja-followup.md",
+      "sha256": "c3e612b261656225ad3dad2b471f05cd20bfd03af6b38fcd16dd2ef3ae5dfbd9",
+      "reviewScope": "Actual MCP cross-check and bounded retained donor discovery; exact current/DLL/donor namespaces kept distinct."
+    }
+  ],
+  "newReceipt": {
+    "path": "evidence/python-integer-conversion-20261213.json",
+    "sha256": "241c805492a6dff0e3faf7429ad2e5561a2d41cd19c5e3cf8da301100a832f2d"
+  },
+  "binaryNinjaReceipt": {
+    "path": "../../reference/binary-ninja-session-20261213.json",
+    "sha256": "99dd8eeeaaf5b762c9ef3baa40d4831c0c7d879d92abe2e6cc07588fe77fb5fb",
+    "completeSelectedExports": 9,
+    "originalByteComparisons": [
+      {
+        "module": "Anno1800.exe",
+        "rva": "0x13a5c70",
+        "bytes": 272,
+        "sha256": "ded3671b21114b78fe1c154fdb6d107cd77c9298dba85c0eee24a355e1280963",
+        "passed": true,
+        "exportFile": "bn-exe-int-bytes.json",
+        "exportSha256": "b36e14412d201facb2150823f97e02398941d8f29fc11f854a39bc6beea13168"
+      },
+      {
+        "module": "python35.dll",
+        "rva": "0x100180",
+        "bytes": 320,
+        "sha256": "8e328b2c670a2d81e14183ad453b527e312b59a04a268a6850c9652e2ab914dd",
+        "passed": true,
+        "exportFile": "bn-dll-overflow-bytes.json",
+        "exportSha256": "34fd7072f02e61bc7585a596fdb799c3bb8317a1a7a60c0c33db188d4723984b"
+      }
+    ],
+    "ownViewsClosed": true
+  },
+  "curatedVerification": {
+    "passed": true,
+    "errors": [],
+    "runtimeTested": false,
+    "executableChecked": true,
+    "vanillaChecked": true,
+    "reviewedCodeRangesRecorded": 64,
+    "evidenceReceiptsChecked": 21,
+    "byteAssertionsRecorded": 2300,
+    "instructionAssertionsRecorded": 2101,
+    "limitations": [
+      "Integrity checks preserve historical evidence; they do not complete a feature audit.",
+      "Exact byte comparison does not execute instructions or repeat a runtime test."
+    ]
+  },
+  "curatedChecks": 6454,
+  "pythonDllVerification": {
+    "moduleHashMatched": true,
+    "instructionBytesMatched": 440,
+    "reviewedRangesMatched": 5,
+    "namespace": "python35.dll, checked separately from EXE"
+  },
+  "rawVerification": {
+    "status": "verified",
+    "binary_sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "module_compared": true
+  },
+  "structuralChecks": {
+    "contractTests": 23,
+    "contractTestsPassed": true,
+    "documentation": {
+      "text_files_checked": 140,
+      "internal_links_checked": 489,
+      "unavailable_optional_local_binaries": 0,
+      "xml_blocks_checked": 1,
+      "findings": [
+        {
+          "file": "AGENTS.md",
+          "error": "personal path in active instructions/code"
+        },
+        {
+          "file": "reverse-engineering/AGENTS.md",
+          "error": "personal path in active instructions/code"
+        }
+      ],
+      "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+    },
+    "newDocumentationFindings": [],
+    "existingFindingsUnchangedInstructions": true,
+    "diffCheckPassed": true
+  },
+  "historicalPinsPreserved": true,
+  "queryChecks": {
+    "nativeIndex": true,
+    "invokerFollowup": true
+  },
+  "runtimeTested": false,
+  "saveTested": false,
+  "multiplayerTested": false,
+  "limitations": [
+    "Two pre-existing absolute optional-tool links in unchanged AGENTS files remain flagged by the document validator; no validator rule or instruction was weakened.",
+    "Background global Binary Ninja analysis was not awaited; only complete selected exports were accepted.",
+    "Donor names/types remain candidates for another executable identity.",
+    "Final overload/exception consumer and live conversion/reentrancy remain open."
+  ]
+}

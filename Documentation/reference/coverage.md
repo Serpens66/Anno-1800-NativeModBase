@@ -1,6 +1,6 @@
 # Native coverage and current work
 
-The curated catalogue currently contains 363 function dossiers, 225 field records and 285 typed relationships. Counts are inventory/curation scope, not whole-game understanding. Read the [baseline](../reverse-engineering/baseline/README.md) and original dossiers for exact closure and limits.
+The curated catalogue currently contains 435 function dossiers, 240 field records and 377 typed relationships. Counts are inventory/curation scope, not whole-game understanding. Read the [baseline](../reverse-engineering/baseline/README.md) and original dossiers for exact closure and limits.
 
 NativeModBase owns audited hooks; NativeFixes is one optional consumer. Shared-hook composition, independent build/activation, profile rejection and module error handling are being critically separated from consumer policy. Source/runtime acceptance will be recorded after the relocated build's checks; earlier [validation](../reverse-engineering/native-fixes-validation.json) remains historical.
 
@@ -14,6 +14,20 @@ The [host independence chapter](../reverse-engineering/native-host-independence.
 
 The [source and findings register](../reverse-engineering/vanilla-bug-research-register.md) covers the Community Bugfixes backlog and the NativeFixes cases. It links fresh exact-profile traces, historical fixtures and separate limits for current save and gameplay behavior. [Defense and status-chain evidence](../reverse-engineering/vanilla-defense-bug-followup.md) includes duplicated serialized exclusive groups and a correction to the native visibility call direction.
 
+[ChangeMine persistence](../reverse-engineering/changemine-persistence.md) now anchors both exact UI command paths, the saved per-OID DLC assignment that wins on load, ordinary object persistence and the separate role of the original GUID in later allocation accounting. The [DLC slot storage audit](../reverse-engineering/dlc-slot-persistence-design.md) compares the ordinary codec, source ownership and five-session save evidence. Its follow-up executes the named slot-map codec in both isolated native profiles and traces the save-worker ownership boundary.
+
 ## External graphics coexistence
 
 The [Frame Generation 1.1.4 review](../reverse-engineering/frame-generation-compatibility.md) records package identities, distinct proxy names, observed graphics write sites and the host comparison. It is bounded static evidence; external patch-range closure and combined Ubisoft/Steam runtime acceptance remain open.
+
+## Binary Ninja and scripting argument contracts
+
+[The actual MCP session](../reverse-engineering/binary-ninja-followup.md) adds complete selected Pseudo C, MLIL SSA and disassembly outputs for current Anno/Python-DLL functions, validated against original PE bytes. The retained donor database's embedded file hash matches the separate Steam reference;45,632 persisted symbol records and eight user type records are discovery scope only. Current native layouts and addresses are not inherited from those annotations.
+
+[The integer converter](../reverse-engineering/python-integer-conversion.md) now records signed32 limits, float rejection, error clearing, a one-retry numeric fallback and custom-code execution during conversion. Two new functions and three relationships extend the curated baseline; outer overload/error handling and game/save/MP acceptance remain open. See [the dated validation](../reverse-engineering/baseline/validation-binary-ninja-20261213.json).
+
+## Python events and parallel Lua paths
+
+The [current event map](../reverse-engineering/python-event-map.md) accounts for all20 named selector-backed Python attributes plus three separate timer lists. Actual Binary Ninja Pseudo C/SSA, independently decoded instructions and selected view-byte joins now distinguish eight integer arguments, two Unicode arguments, nine typed-object conversion paths and one typed-element set path. Timer getter storage is closed; their firing/arity/time bases remain open.
+
+Selected native producers/consumers establish GUID-change previous/current GUID32 and fullOID64 with post-write/pre-refresh timing, collection/unlock native field sources, runtime quest integer origin, and scenario data-string emission before clearing. Session callbacks share actual native keys with separate Lua/Python adapters; Lua LoadedContext has four named fields while Python contexts remain opaque in the inspected registration. Successful public converters for several object/collection/selection/unlock types and runtime/error/teardown/MP behavior remain unclosed. See [the dated validation](../reverse-engineering/baseline/validation-python-events-bn-20261213.json).

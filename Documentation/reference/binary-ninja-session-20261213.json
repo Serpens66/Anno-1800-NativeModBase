@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "scope": "Actual local Binary Ninja MCP Pseudo C/MLIL SSA/disassembly cross-checks, selected original-byte joins and bounded retained donor metadata inventory. No native game invocation.",
+  "binaryNinja": {
+    "version": "6.0.10905.0",
+    "edition": "Free; central configured service identity",
+    "sha256": "a42d2a2513f8f6d6ddd4d2e95b2a3c47d90adac0221e86748ab937ed3e928b11",
+    "server": {
+      "name": "binaryninja_session_gateway",
+      "version": "0.1.0"
+    },
+    "toolCount": 75,
+    "toolSchemaSha256": "6ee7922c5184544b059d942dd1fce138ebe40dd6732c11c0402a83b74fe9d51f",
+    "clientSha256": "05b0683b935272884baea2208de91d63323a04c197ab8baa21f10d252bd21411",
+    "gatewaySha256": "715de6cded3ef1465be43e5fc88108705a54eda0845ff7fc36c1465134f9122d"
+  },
+  "modules": [
+    {
+      "name": "Anno1800.exe",
+      "sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+      "imageBase": "0x140000000"
+    },
+    {
+      "name": "python35.dll",
+      "sha256": "77f7c39786ac5112d553afb3f31551cfc1a1c26e4b0425fff1c8c951e96ea82a",
+      "imageBase": "0x1e000000"
+    }
+  ],
+  "exports": [
+    {
+      "file": "bn-exe-int-c.json",
+      "sha256": "f786125e750529a8a36897d7c0ae4d1dd3dffe24ea644ec2a337245f710c05e4",
+      "module": "Anno1800.exe",
+      "rva": "0x13a5c70",
+      "completeSelectedOutput": true
+    },
+    {
+      "file": "bn-exe-invoker-c.json",
+      "sha256": "5bfcf43b604bdf68f68886ee2d8eabdcc64a9c2cc248f1f50bf347bdc3cb282b",
+      "module": "Anno1800.exe",
+      "rva": "0x13317f0",
+      "completeSelectedOutput": true
+    },
+    {
+      "file": "bn-exe-int-ssa.json",
+      "sha256": "58e07342f9ca2ff25786d06e418cbed0a62a25534562d19e271acdeaf517f0ab",
+      "module": "Anno1800.exe",
+      "rva": "0x13a5c70",
+      "completeSelectedOutput": true
+    },
+    {
+      "file": "bn-dll-long-c.json",
+      "sha256": "3d1dffcedbcac3f7ab110c0acbe99f5b7743cd34e83939e5561e635216ad3972",
+      "module": "python35.dll",
+      "rva": "0x1002c0",
+      "completeSelectedOutput": true
+    },
+    {
+      "file": "bn-dll-overflow-c.json",
+      "sha256": "3fc7d8b1e7f464feaf4bad46dc5fa9607987708adbbaa262bd28e52b63734132",
+      "module": "python35.dll",
+      "rva": "0x100180",
+      "completeSelectedOutput": true
+    },
+    {
+      "file": "bn-dll-overflow-ssa.json",
+      "sha256": "7889f5cc4faeba53ba0ec05df09b0f7ef79eedbac64ab3c6d0aef74327dd6d92",
+      "module": "python35.dll",
+      "rva": "0x100180",
+      "completeSelectedOutput": true
+    },
+    {
+      "file": "bn-dll-nbint-c.json",
+      "sha256": "6f3abb1e8631fe2032071f85601d61aaf1c7ae993bd4e66b02b67ca636dc84ec",
+      "module": "python35.dll",
+      "rva": "0xffc10",
+      "completeSelectedOutput": true
+    },
+    {
+      "file": "bn-exe-int-asm.json",
+      "sha256": "8462f239d3cb50bce1329f7603ed1f57ed367041d10b3f3f251bf65bda47acf1",
+      "module": "Anno1800.exe",
+      "rva": "0x13a5c70",
+      "completeSelectedOutput": true
+    },
+    {
+      "file": "bn-dll-overflow-asm.json",
+      "sha256": "612739fde1a9846cd9db01464e96e790a22fc22b010c9fb8b2429f104180c790",
+      "module": "python35.dll",
+      "rva": "0x100180",
+      "completeSelectedOutput": true
+    }
+  ],
+  "byteComparisons": [
+    {
+      "module": "Anno1800.exe",
+      "rva": "0x13a5c70",
+      "bytes": 272,
+      "sha256": "ded3671b21114b78fe1c154fdb6d107cd77c9298dba85c0eee24a355e1280963",
+      "passed": true,
+      "exportFile": "bn-exe-int-bytes.json",
+      "exportSha256": "b36e14412d201facb2150823f97e02398941d8f29fc11f854a39bc6beea13168"
+    },
+    {
+      "module": "python35.dll",
+      "rva": "0x100180",
+      "bytes": 320,
+      "sha256": "8e328b2c670a2d81e14183ad453b527e312b59a04a268a6850c9652e2ab914dd",
+      "passed": true,
+      "exportFile": "bn-dll-overflow-bytes.json",
+      "exportSha256": "34fd7072f02e61bc7585a596fdb799c3bb8317a1a7a60c0c33db188d4723984b"
+    }
+  ],
+  "donor": {
+    "databaseSha256": "3a5f0e52bb848eb791a1f24856e30f464d0948893b7877a2ee0fbd890d030198",
+    "databaseBytes": 3927109632,
+    "snapshot": [
+      26,
+      "Snapshot Sat Dec  5 13:16:50 2026 Central Standard Time",
+      24,
+      26
+    ],
+    "embeddedFileSha256": "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7",
+    "embeddedFileBytes": 430808600,
+    "matchesRetainedSteamExe": true,
+    "symbolRecords": 45632,
+    "userTypes": [
+      {
+        "name": "AnnoTrackElementAnimation",
+        "declaredBytes": 24,
+        "status": "unverified donor annotation"
+      },
+      {
+        "name": "AnnoAnimationConfig",
+        "declaredBytes": 64,
+        "status": "unverified donor annotation"
+      },
+      {
+        "name": "AnnoPropDescriptor",
+        "declaredBytes": 612,
+        "status": "unverified donor annotation"
+      },
+      {
+        "name": "AnnoSequenceConfig",
+        "declaredBytes": 42,
+        "status": "unverified donor annotation"
+      },
+      {
+        "name": "AnnoFeedbackActor",
+        "declaredBytes": 116,
+        "status": "unverified donor annotation"
+      },
+      {
+        "name": "AnnoGraphicNode",
+        "declaredBytes": 56,
+        "status": "unverified donor annotation"
+      },
+      {
+        "name": "AnnoMaterialTemplate",
+        "declaredBytes": 113,
+        "status": "unverified donor annotation"
+      },
+      {
+        "name": "AnnoTrackElementAttached",
+        "declaredBytes": 36,
+        "status": "unverified donor annotation"
+      }
+    ],
+    "selectedFieldEvidence": {
+      "PE/comments": {
+        "chunkId": 4,
+        "offset": 0,
+        "packedSha256": "3082269e7d45dfd13273e8599da8134de579ff42fcc0135c36f31556e150cdc0",
+        "expandedSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "records": 0
+      },
+      "PE/symbols": {
+        "chunkId": 439226,
+        "offset": 0,
+        "packedSha256": "3bb2fe0cc2ec598328e93fcd5467c80cb263123f48f30de1669d0298088b165c",
+        "expandedSha256": "e8dc48d39d9c4956476fb9cede888c62a10d2207e299a5311b7d4b1f096d6793",
+        "records": 45632
+      },
+      "PE/types_by_id": {
+        "chunkId": 410657,
+        "offset": 0,
+        "packedSha256": "6a4e4c15d1453993a6d59310d70f6aa127d498c38335c8a9f524f97c614a7abf",
+        "expandedSha256": "b282967319a7aeb7ac7818c5b6fdac314bb3e5c2002af157f9945d1d3416af97",
+        "records": 8
+      }
+    },
+    "inputSizeAndMtimeUnchanged": true,
+    "method": "SQLite immutable read-only selected fields; bounded size-checked LZF reconstruction and strict JSON decode, not Binary Ninja execution or supported SDK."
+  },
+  "runtimeTested": false,
+  "limitations": [
+    "Binary Ninja static output is not original-code execution, a safe callable ABI or a game/save/MP test.",
+    "Original import cells in the EXE are unresolved without the separately audited name/cell mapping; warning calls are not native game faults.",
+    "The donor database was read through SQLite, not opened or decompiled by Binary Ninja in this audit. Its types and names are candidates only.",
+    "No automatic native analysis save or edits to original executables/databases."
+  ],
+  "cleanup": {
+    "ownOpenedItemsClosedWithoutSave": true,
+    "closeResults": [
+      "bn-dll-close.json",
+      "bn-exe-close.json"
+    ],
+    "sharedServiceRestarted": false
+  }
+}

@@ -1,10 +1,12 @@
 #include "fixes.h"
+#include "slot_api.h"
 #include <Windows.h>
 #include <filesystem>
 
 namespace {
 nativefixes::Options options;
 uint32_t __cdecl Decide(const NmbEvent* event, void*) { return nativefixes::evaluate(event, options); }
+uint32_t __cdecl RequestSlotPersistence(const NmbEvent*, void*) { return NMB_VOTE_NONE; }
 
 std::filesystem::path ConfigPath() {
     HMODULE module = nullptr;
@@ -32,6 +34,18 @@ int __cdecl Initialize(const NmbApi* api) {
     options.line_of_sight = enabled(L"LineOfSight", true, path);
     options.flak_targeting = enabled(L"FlakTargeting", false, path);
     options.notification_identity = enabled(L"NotificationIdentity", true, path);
+    const bool slot_persistence = enabled(L"DlcSlotOrePersistence", false, path);
+    if (slot_persistence) {
+        const auto* cap = api->find_capability(NMB_CAP_DLC_SLOT_ORE_PERSISTENCE);
+        if (!cap || cap->size < sizeof(NmbCapability) ||
+            (cap->state != NMB_CAP_PREPARED && cap->state != NMB_CAP_ACTIVE) ||
+            cap->payload_version != NMB_DLC_SLOT_ORE_PERSISTENCE_VERSION ||
+            cap->allowed_votes != NMB_VOTE_NONE ||
+            !api->subscribe(NMB_CAP_DLC_SLOT_ORE_PERSISTENCE, RequestSlotPersistence, nullptr)) {
+            api->log("serp.nativefixes: DlcSlotOrePersistence unavailable or incompatible; rejecting whole module");
+            return 0;
+        }
+    }
     struct Request { const char* id; bool enabled; };
     const Request requests[]{
         {NMB_CAP_TARGET_ELIGIBILITY, options.blueprint}, {NMB_CAP_OBJECT_STRENGTH, options.blueprint},
@@ -39,7 +53,7 @@ int __cdecl Initialize(const NmbApi* api) {
         {NMB_CAP_CHAIN_REPLACEMENT, options.status_chains}, {NMB_CAP_FIRE_TARGET, options.line_of_sight},
         {NMB_CAP_ORDERED_TARGET, options.flak_targeting},
         {NMB_CAP_MOVING_NOTIFICATION_TARGET, options.notification_identity}};
-    bool subscribed = false;
+    bool subscribed = slot_persistence;
     for (const auto& request : requests) {
         if (!request.enabled) continue;
         const auto* cap = api->find_capability(request.id);

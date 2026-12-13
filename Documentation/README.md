@@ -22,6 +22,8 @@ Public entry points: [repository](https://github.com/Serpens66/Anno-1800-NativeM
 | External graphics injectors and loader coexistence | [Frame-generation compatibility review](reverse-engineering/frame-generation-compatibility.md) |
 | Native tools and repeatable queries | [Tools](tools/README.md), [baseline queries](reverse-engineering/baseline/README.md) |
 | Objects, clocks, storage, unlocks, commands and scripting | [Platform overview](reverse-engineering/baseline/platform-overview.md), [system dossiers](reverse-engineering/baseline/game-systems.md) |
+| Binary Ninja MCP, donor database and script conversion follow-up | [Verified analysis workflow](reverse-engineering/binary-ninja-followup.md), [Python integer contracts](reverse-engineering/python-integer-conversion.md) |
+| Python event parameters and Lua/native connections | [23-attribute event map](reverse-engineering/python-event-map.md), [sessions](reverse-engineering/python-session-events.md), [objects](reverse-engineering/python-object-events.md), [quests/unlocks](reverse-engineering/python-quest-unlock-events.md), [assets/data/selection/timers](reverse-engineering/python-misc-events.md) |
 | Lua/Python registration and event contracts | [Function surface](reverse-engineering/python-function-surface.md), [binding extension](reverse-engineering/script-binding-extension.md) |
 | Evidence from earlier host versions | [Original workflow](reverse-engineering/README.md), [relocation manifest](reference/relocation-20261213.json) |
 

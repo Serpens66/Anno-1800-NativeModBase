@@ -8,6 +8,7 @@
 #include "combat_hooks.h"
 #include "notify_api.h"
 #include "notify_hooks.h"
+#include "slot_api.h"
 #include "delivery.h"
 #include "event_scope.h"
 #include "host_claim.h"
@@ -348,12 +349,15 @@ void Initialize() {
         {NMB_CAP_ORDERED_TARGET,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Native ordered targeting; live acceptance pending"},
         {NMB_CAP_MOVING_NOTIFICATION_TARGET,prepareNotify,notifyHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Native notification comparison; live outcome pending"}
     };
-    capabilities.clear(); capabilities.reserve(std::size(providers));
+    capabilities.clear(); capabilities.reserve(std::size(providers) + 1);
     for(const auto& provider:providers) {
         const bool available=provider.prepare(provider.id,steam,base);
         capabilities.push_back({sizeof(NmbCapability),available ? uint32_t(NMB_CAP_PREPARED) : uint32_t(NMB_CAP_UNAVAILABLE),
             provider.id,1,NMB_VOTE_DENY,provider.evidence,0,provider.limitation});
     }
+    capabilities.push_back({sizeof(NmbCapability),NMB_CAP_UNAVAILABLE,
+        NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,NMB_DLC_SLOT_ORE_PERSISTENCE_VERSION,
+        NMB_VOTE_NONE,NMB_EVIDENCE_STATIC,0,"Native save and slot-lifecycle contracts are pending"});
     nmb::SetBlueprintDispatch(DispatchPolicy);
     nmb::SetCombatDispatch(DispatchPolicy);
     nmb::SetNotifyDispatch(DispatchPolicy);
@@ -365,7 +369,7 @@ void Initialize() {
     LoadModules(directory/L"modules");
     // Recheck only requested dependencies after external initialization. A
     // failed dependency rejects its whole module, not unrelated consumers.
-    for(size_t i=0;i<capabilities.size();++i) if(policies.wants(providers[i].id)
+    for(size_t i=0;i<std::size(providers);++i) if(policies.wants(providers[i].id)
         && !providers[i].prepare(providers[i].id,steam,base)) {
         capabilities[i].state=NMB_CAP_UNAVAILABLE;
         Log(std::string("requested dependency changed: ")+providers[i].id+"\r\n");

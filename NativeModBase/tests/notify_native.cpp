@@ -2,12 +2,10 @@
 // startup, PEB changes, import initialization or loading any mod DLL.
 #include "../notify_hooks.h"
 #include "../profiles.h"
-#include "source_identity.h"
+#include "offline_image.h"
 #include <Windows.h>
 #include <cstdio>
 #include <cstring>
-#include <fstream>
-#include <vector>
 
 namespace {
 unsigned checks=0, failures=0;
@@ -17,38 +15,6 @@ bool Guard(Compare fn,const void* a,const void* b,bool* result) {
     __try { *result=fn(a,b); return true; }
     __except(EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
-struct Image {
-    unsigned char* base=nullptr;
-    ~Image() { if(base) VirtualFree(base,0,MEM_RELEASE); }
-    bool Load(const wchar_t* path,const char* expectedHash) {
-        std::vector<unsigned char> data;
-        try {
-            data=nmb_test::ReadAll(path);
-            if(nmb_test::Sha256(data)!=expectedHash) return false;
-        } catch(const std::exception&) { return false; }
-        if(data.size()<0x1000) return false;
-        const auto* dos=reinterpret_cast<const IMAGE_DOS_HEADER*>(data.data());
-        if(dos->e_magic!=IMAGE_DOS_SIGNATURE || dos->e_lfanew<0
-            || static_cast<size_t>(dos->e_lfanew)>data.size()-sizeof(IMAGE_NT_HEADERS64)) return false;
-        const auto* nt=reinterpret_cast<const IMAGE_NT_HEADERS64*>(data.data()+dos->e_lfanew);
-        if(nt->Signature!=IMAGE_NT_SIGNATURE || nt->OptionalHeader.Magic!=IMAGE_NT_OPTIONAL_HDR64_MAGIC) return false;
-        const size_t imageSize=nt->OptionalHeader.SizeOfImage;
-        if(imageSize<0x1000 || imageSize>0x40000000 || nt->OptionalHeader.SizeOfHeaders>data.size()) return false;
-        const auto* sections=IMAGE_FIRST_SECTION(nt);
-        const size_t secOffset=reinterpret_cast<const unsigned char*>(sections)-data.data();
-        if(secOffset>data.size() || nt->FileHeader.NumberOfSections>(data.size()-secOffset)/sizeof(*sections)) return false;
-        base=static_cast<unsigned char*>(VirtualAlloc(nullptr,imageSize,MEM_COMMIT|MEM_RESERVE,PAGE_EXECUTE_READWRITE));
-        if(!base) return false;
-        std::memcpy(base,data.data(),nt->OptionalHeader.SizeOfHeaders);
-        for(unsigned n=0;n<nt->FileHeader.NumberOfSections;++n) {
-            const auto& sec=sections[n];
-            if(sec.PointerToRawData>data.size() || sec.SizeOfRawData>data.size()-sec.PointerToRawData
-                || sec.VirtualAddress>imageSize || sec.SizeOfRawData>imageSize-sec.VirtualAddress) return false;
-            if(sec.SizeOfRawData) std::memcpy(base+sec.VirtualAddress,data.data()+sec.PointerToRawData,sec.SizeOfRawData);
-        }
-        return FlushInstructionCache(GetCurrentProcess(),base,imageSize)!=0;
-    }
-};
 using Target=std::array<unsigned char,nmb::notify_detail::JumpTargetSize>;
 Target TargetAt(float x) {
     Target t{};
@@ -72,7 +38,7 @@ int wmain(int argc,wchar_t**argv) {
     if(argc!=3) { std::puts("Usage: notify_native.exe <audited Anno1800.exe> <ubisoft|steam>");return 2; }
     const bool steam=std::wcscmp(argv[2],L"steam")==0;
     if(!steam && std::wcscmp(argv[2],L"ubisoft")) return 2;
-    Image image;
+    nmb_test::OfflineImage image;
     if(!image.Load(argv[1],nmb::Profiles[steam?1:0].hash)) { std::puts("Could not map source image");return 2; }
     const size_t rva=steam?0xf516540:0x6a53370;
     const unsigned char expected[]{0x48,0x89,0x5c,0x24,0x08,0x57,0x48,0x83,0xec,0x20,0x80,0x79,0x44,0x00};

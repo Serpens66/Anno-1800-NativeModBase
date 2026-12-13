@@ -200,3 +200,7 @@ These refinements are additive provenance, not retroactive changes to the earlie
 ## Python interfaces and future extension foundation
 
 The [function surface](../python-function-surface.md) provides current names and signature evidence with scoped Lua comparison; [event payloads](../python-event-payloads.md) closes selected signed fields and ownership while registering unresolved converters. [File routing](../script-entry-routing.md) connects ActionExecuteScript schema/storage to extension dispatch and bounded native file readers. [Binding architecture](../script-binding-extension.md) follows actual per-language publication/invocation and a shared native query, then defines a separate proposed host contract. Use these chapters before interpreting a missing Lua dump entry as a new engine capability or treating a getter as a usable event.
+
+## Event payload and language-boundary follow-up
+
+[The current event map](../python-event-map.md) joins all named Python event/timer attributes to owning audits and [portable metadata](python-event-contracts.json). The new native producer/consumer traces include GUID replacement phase/identities, quest runtime scalars, collection/unlock records, scenario data-string conversion and Lua/Python session-key joins. Native field widths/copy ownership do not prove public Python members or callback acceptance. Follow the event-specific source before defining a new host payload or assuming a corresponding Lua table exists.

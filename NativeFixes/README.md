@@ -17,6 +17,7 @@ Place NativeFixes.dll and NativeFixes.ini together in NativeModBase/modules/ bes
 | LineOfSight | 1 | Respect the native LOS result when obtaining the primary fire target. No target deletion or forced retargeting. The native Walking shortcut remains intact. |
 | NotificationIdentity | 1 | Prevent changed jump coordinates of the same moving object/session from splitting attack-notification identity. Keep native configured duration and remaining matching. No global cooldown cache. |
 | FlakTargeting | 0 | Provisional restriction using native targeted CanAttack for Flak/HunterAirship. See the trade-off below. |
+| DlcSlotOrePersistence | 0 | Reserved for the host-owned DLC slot persistence operation. The host currently reports it unavailable. Enabling it rejects the NativeFixes module transaction. |
 
 The host rejects the entire module transaction if an enabled feature lacks the required payload version or capability. Disabled options do not request their hooks. Host logs identify the executable profile, supported capabilities, registration and activation failure; successful registration does not mean activation completed.
 
@@ -35,3 +36,8 @@ The old pirate target-danger veto is not carried over: positive danger at a targ
 The old DLC slot walker is not carried over. The requested investigation is repeated replacement during save loading, and the intended fix belongs at the verified faulty load/activation decision. A traced activation route already rejects saved active DLC IDs; a separate post-load tail jump into replacement is now confirmed. The pass also materializes saved replacements. Its repeated call alone does not establish a reroll or justify skipping reconstruction; the ChangeMine/save/materialization contract remains open. No post-load object conversion or query fallback substitutes for that investigation.
 
 Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. NativeModBase remains experimental single-player software; this work has not established multiplayer/Coop or live Steam acceptance.
+
+
+## Credits
+
+- Vad1m for creating first drafts of possible fixes
