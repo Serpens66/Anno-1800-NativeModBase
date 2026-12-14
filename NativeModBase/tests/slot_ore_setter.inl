@@ -3,6 +3,10 @@
 __declspec(thread) unsigned char reservedTls[0x2000]{};
 std::array<unsigned char, 0x120> scope{};
 std::array<unsigned char, 0x600> area{};
+void SelectArea(Registry* bucket) {
+    activeRegistry = bucket;
+    Put(scope.data(), 0xe8, bucket ? bucket->prefix.data() : area.data());
+}
 std::array<unsigned char, 0x60> asset{};
 std::array<void*, 8> names{};
 std::array<void*, 4> assetMethods{}, objectMethods{};
@@ -58,13 +62,18 @@ alignas(16) std::array<uint8_t, 0x20> changeSubscriber{};
 capture::Selection Select(void* object, capture::Origin origin, uint32_t guid,
                           uint32_t variant, uint8_t flag) noexcept {
     auto& v = *visitor;
-    if (v.object != object || Get<uint64_t>(object, 0x28) != v.key.oid ||
-        Get<uint16_t>(object, 0xe) != 4) return {};
-    if (activeRegistry && activeRegistry->effective() != object) return {};
-    if (origin == capture::Origin::Other) return {v.session, {v.key, guid}};
+    if (v.object != object || Get<uint16_t>(object, 0xe) != 4) return {};
+    const auto id = Get<uint64_t>(object, 0x28);
+    if (activeRegistry) {
+        const auto key = registry::bindingFor(v.session.get(), object);
+        if (!key.incarnation) return {};
+        v.key = key;
+    }
+    if (id != v.key.oid) return {};
+    if (origin == capture::Origin::Other) return {v.session, {v.key, guid}, v.verifiedEdit};
     ++v.changes;
     CHECK(origin == capture::Origin::Existing || origin == capture::Origin::First);
-    CHECK(guid == original && variant == variation && flag == 0);
+    CHECK(guid == v.allocation && variant == variation && flag == 0);
     const auto selected = v.session->materialize(v.key, guid, origin == capture::Origin::First,
         Get<uint32_t>(object, 8), [&](uint32_t id) { return v.available && id != missing; });
     CHECK(selected);
@@ -97,7 +106,10 @@ bool SetupSetterEnvironment(const nmb_test::OfflineImage& image, bool steam, voi
     constexpr size_t noWorld[][2]{
         {0xc19bb0,0xc1d550}, {0xca3620,0xca6fc0}, {0x22c67e0,0x22ca190},
         {0x20091e0,0x200cb90}, {0xc0bd60,0xc0f700}, {0xc08cf0,0xc0c690},
-        {0xe549d0,0xe58370}, {0xc0ac00,0xc0e5a0},
+        {0xe549d0,0xe58370},
+        // Run the real bucket locator. Downstream property indexes are
+        // still fixture services and receive the selected bucket.
+        {0xc21080,0xc24a20}, {0xc20e00,0xc247a0},
         {0xc0bed0,0xc0f870}, {0xc08c20,0xc0c5c0},
         {0x1279f0,0x128970}
     };
@@ -125,15 +137,19 @@ bool SetupSetter(const nmb_test::OfflineImage& image, bool steam, void* object) 
     nmb::HookRegistry shortImage;
     CHECK(!capture::Prepare({image.base, sites.store + 19}, steam, Select, shortImage));
     CHECK(!archive::Prepare({image.base, 0x100}, steam, shortImage));
+    CHECK(!registry::Prepare({image.base, 0x100}, steam, shortImage));
+    CHECK(!registry::Prepare({image.base, image.size}, !steam, shortImage));
     CHECK(shortImage.hooks().empty());
     changeEntry = reinterpret_cast<capture::Change>(image.base + sites.change);
     if (!capture::Prepare({image.base, image.size}, steam, Select, registry) ||
         !archive::Prepare({image.base, image.size}, steam, registry) ||
-        registry.hooks().size() != 3 || MH_Initialize() != MH_OK ||
+        !registry::Prepare({image.base, image.size}, steam, registry) ||
+        registry.hooks().size() != 8 || MH_Initialize() != MH_OK ||
         !registry.create_all([](const nmb::HookSpec& spec) {
             if (MH_CreateHook(spec.target, spec.detour, spec.original) != MH_OK) return false;
             const auto code = static_cast<unsigned char*>(*spec.original);
-            const size_t n = !std::strcmp(spec.id, "slot.serializer") ? 7 : 5;
+            const size_t n = !std::strcmp(spec.id, "slot.serializer") ? 7 :
+                !std::strcmp(spec.id, "slot.bind") ? 6 : !std::strcmp(spec.id, "slot.flush") ? 8 : 5;
             return !std::memcmp(code, spec.target, n) && code[n] == 0xff && code[n + 1] == 0x25 &&
                 Get<void*>(code, n + 6) == static_cast<unsigned char*>(spec.target) + n;
         })) return false;

@@ -15,6 +15,8 @@ struct Visitor {
     void* object;
     bool available = true;
     unsigned changes = 0, partners = 0;
+    uint32_t allocation = original;
+    bool verifiedEdit = false;
 };
 Visitor* visitor = nullptr;
 
@@ -53,6 +55,7 @@ struct Manager {
 
 #include "slot_ore_allocator.inl"
 #include "slot_ore_loader.inl"
+#include "slot_ore_population.inl"
 
 void ExerciseVisitor(const nmb_test::OfflineImage& image, bool steam, Manager& manager,
                      const Choices& loaded, MapInit init, MapFree release) {
@@ -189,10 +192,33 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     rejected.release(release);
     missing = 0;
     Registry bindings(image, steam, init, release);
-    activeRegistry = &bindings;
+    SelectArea(&bindings);
+    registry::Scope sourceScope(bindings.storage.data(), session);
+    CHECK(sourceScope);
     CHECK(Guard(bindings.bind, bindings.storage.data(), object.data()));
     CHECK(bindings.effective() == object.data());
-    Visitor initial{session, session->bind(oid), source.data.data(), object.data()};
+    CHECK(registry::bindingFor(session.get(), object.data()).incarnation);
+    SelectArea(nullptr);
+    CHECK(!registry::bindingFor(session.get(), object.data()).incarnation);
+    {
+        Registry parallel(image, steam, init, release);
+        auto alternate = std::make_shared<Session>(Owner{71,72,73});
+        registry::Scope secondArea(parallel.storage.data(), alternate);
+        CHECK(secondArea);
+        auto copy = object;
+        parallel.bind(parallel.storage.data(), copy.data());
+        SelectArea(&parallel);
+        CHECK(registry::bindingFor(alternate.get(), copy.data()).incarnation);
+        CHECK(!registry::bindingFor(session.get(), copy.data()).incarnation);
+        CHECK(!registry::bindingFor(alternate.get(), object.data()).incarnation);
+        SelectArea(&bindings);
+        CHECK(!registry::bindingFor(alternate.get(), copy.data()).incarnation);
+        CHECK(registry::bindingFor(session.get(), object.data()).incarnation);
+    }
+    Put(object.data(), 0xe, uint16_t{3});
+    CHECK(!registry::bindingFor(session.get(), object.data()).incarnation);
+    Put(object.data(), 0xe, uint16_t{4});
+    Visitor initial{session, {}, source.data.data(), object.data()};
     visitor = &initial;
     CHECK(Guard(allocate, source.data.data()));
     if (failed) return;
@@ -289,12 +315,14 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     freeStream(reader.data());
     freeStream(writer.data());
     CheckAllocation(loaded);
-    if (!failed) RegistryTransitions(image, steam, initial, changeEntry, owner);
-    activeRegistry = nullptr;
+    if (!failed) RegistryTransitions(image, steam, initial, changeEntry, owner, sourceScope);
+    SelectArea(nullptr);
     session->retire();
     visitor = nullptr;
     source.release(release);
     if (!failed) WorldHandoff(image, steam, loaded, handoff);
+    if (!failed) RegistryHandoff(image, steam, init, release);
+    if (!failed) MixedPopulation(image, steam, init, release);
     if (!failed) ExerciseVisitor(image, steam, loaded, *staged, init, release);
     CHECK(Get<uint32_t>(row, 0x18) == original);
     loaded.release(release);

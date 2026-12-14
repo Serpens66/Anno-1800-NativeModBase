@@ -74,10 +74,12 @@ class Session {
         uint64_t incarnation;
         uint32_t original, live;
         uint64_t revision;
+        uint32_t earlyEdit = 0;
     };
     const Owner owner_;
     mutable std::mutex guard_;
     Phase phase_ = Phase::Pending;
+    bool registryChanging_ = false;
     Choices staged_;
     std::map<uint64_t, Slot> slots_;
     uint64_t next_ = 0;
@@ -93,7 +95,7 @@ public:
     }
     bool publish(Owner success) {
         std::lock_guard lock(guard_);
-        if (phase_ != Phase::Pending || success != owner_) return false;
+        if (phase_ != Phase::Pending || registryChanging_ || success != owner_) return false;
         phase_ = Phase::Active;
         return true;
     }
@@ -102,6 +104,19 @@ public:
         phase_ = Phase::Retired;
         slots_.clear();
         staged_.clear();
+    }
+
+    // Keep an incomplete promotion out of save snapshots, including
+    // callbacks during destruction. Never hold the mutex across game code.
+    bool beginRegistryChange() {
+        std::lock_guard lock(guard_);
+        if (phase_ == Phase::Retired || registryChanging_) return false;
+        registryChanging_ = true;
+        return true;
+    }
+    void endRegistryChange() {
+        std::lock_guard lock(guard_);
+        registryChanging_ = false;
     }
 
     // Call only on effective publication. Deferred candidates do not
@@ -127,12 +142,25 @@ public:
                                         uint32_t observed, Compatible compatible) {
         std::unique_lock lock(guard_);
         auto* slot = find(key);
-        if (!slot || !original || !observed) return std::nullopt;
+        if (registryChanging_ || !slot || !original || !observed) return std::nullopt;
         if (slot->original && (slot->original != original || first)) return std::nullopt;
         slot->original = original;
         uint32_t candidate = original;
-        if (first) staged_.erase(key.oid);
-        else if (slot->live) {
+        // A confirmed edit can precede this manager's first replay. A raw
+        // GUID on a map object is never sufficient evidence of such an edit.
+        const bool early = !first && slot->earlyEdit;
+        if (early && slot->earlyEdit != observed) {
+            // A newer unobserved write invalidates both prior sources.
+            slot->earlyEdit = 0;
+            staged_.erase(key.oid);
+            return std::nullopt;
+        }
+        if (first) {
+            staged_.erase(key.oid);
+            slot->earlyEdit = 0;
+        } else if (early) {
+            candidate = observed;
+        } else if (slot->live) {
             if (slot->live != observed) return std::nullopt;
             candidate = observed;
         } else if (auto row = staged_.find(key.oid);
@@ -144,18 +172,32 @@ public:
         const bool valid = candidate == original || compatible(candidate);
         lock.lock();
         slot = find(key);
-        if (!slot || slot->revision != revision) return std::nullopt;
+        if (registryChanging_ || !slot || slot->revision != revision) return std::nullopt;
+        if (early) {
+            // The earlier store already happened. An equal-GUID replay may
+            // return without a second write, so it cannot confirm this later.
+            if (valid) slot->live = candidate;
+            staged_.erase(key.oid);
+        }
+        slot->earlyEdit = 0;
         return Mutation{key, valid ? candidate : original};
     }
 
     // Supply a validated slot at the first post-store call, before listeners.
     // Equal-GUID realization requires independent confirmation of readiness.
     // Never reapply the target on setter return.
-    bool installed(Mutation change, uint32_t actual) {
+    bool installed(Mutation change, uint32_t actual, bool verifiedEdit = false) {
         std::lock_guard lock(guard_);
         auto* slot = find(change.slot);
-        if (!slot || !slot->original || !actual || actual != change.target) return false;
+        if (registryChanging_ || !slot || !actual || actual != change.target) return false;
+        if (!slot->original) {
+            if (!verifiedEdit) return false;
+            ++slot->revision;
+            slot->earlyEdit = actual;
+            return true;
+        }
         ++slot->revision;
+        slot->earlyEdit = 0;
         slot->live = actual;
         staged_.erase(change.slot.oid);
         return true;
@@ -165,9 +207,11 @@ public:
     // later, on the worker, without retaining live objects.
     std::optional<Choices> freeze(Owner owner) const {
         std::lock_guard lock(guard_);
-        if (phase_ != Phase::Active || owner != owner_) return std::nullopt;
+        if (phase_ != Phase::Active || registryChanging_ || owner != owner_) return std::nullopt;
         Choices result = staged_;
         for (const auto& [id, slot] : slots_) {
+            // An unjoined edit must never export an older staged decision.
+            if (slot.earlyEdit) return std::nullopt;
             if (slot.live && slot.live != slot.original)
                 result.insert_or_assign(id, Choice{slot.original, slot.live});
         }

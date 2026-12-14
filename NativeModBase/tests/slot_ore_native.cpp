@@ -5,6 +5,7 @@
 #include "../slot_ore_filedb.h"
 #include "../slot_ore_load.h"
 #include "../slot_ore_capture.h"
+#include "../slot_ore_registry.h"
 #include "../slot_ore_archive.h"
 #include "../hook_diagnostics.h"
 #include <MinHook.h>
@@ -18,6 +19,7 @@
 #include <cstring>
 #include <cwchar>
 #include <utility>
+#include <thread>
 
 namespace {
 int checks=0, failed=0;

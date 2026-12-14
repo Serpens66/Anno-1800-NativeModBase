@@ -12,6 +12,9 @@ enum class Origin { Other, First, Existing };
 struct Selection {
     std::shared_ptr<Session> session;
     Mutation change;
+    // Explicit owner and asset evidence from the resolver. A generic
+    // setter caller alone cannot distinguish a real edit from setup.
+    bool verifiedEdit = false;
 };
 // Host-only resolver. It must qualify the manager, effective binding and
 // current assets. No object address is stored in this transaction.
@@ -43,6 +46,7 @@ __declspec(noinline) inline void ChangeHook(void* object, uint32_t guid, uint32_
     if (depth <= 32) local = resolve(object, origin, guid, variation, flag);
     if (local.session && local.change.target && guid &&
         (origin == Origin::Existing || local.change.target == guid)) {
+        local.verifiedEdit = local.verifiedEdit && origin == Origin::Other;
         current = &local;
         guid = local.change.target;
     }
@@ -61,7 +65,7 @@ __declspec(noinline) inline uint32_t VariantHook(uint32_t oldGuid, uint32_t inde
         auto* selection = current;
         current = nullptr;
         const auto error = GetLastError();
-        try { selection->session->installed(selection->change, selection->change.target); }
+        try { selection->session->installed(selection->change, selection->change.target, selection->verifiedEdit); }
         catch (...) { /* Never suppress the original lookup. */ }
         SetLastError(error);
     }

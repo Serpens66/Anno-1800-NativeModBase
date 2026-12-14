@@ -20,7 +20,7 @@ void OneCandidate(void*, uint32_t property, uint8_t* callback) {
     CHECK(visitOne(callback + 8, wrapped));
 }
 void AllocatedPartner(void* manager, uint64_t id, uint64_t) {
-    CHECK(manager == visitor->manager && id == oid);
+    CHECK(manager == visitor->manager && id == Get<uint64_t>(visitor->object, 0x28));
     ++visitor->partners;
 }
 bool PrepareAllocator(const nmb_test::OfflineImage& image, bool steam) {

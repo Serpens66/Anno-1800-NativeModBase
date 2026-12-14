@@ -101,6 +101,36 @@ int main() {
     check(!FindLedger(repeated, 42, false), "ambiguous allocation group");
     check(!FindLedger(ledger, 42, true), "missing parent terminator");
     const Owner owner{3, 4, 5}, replaced{6, 4, 5};
+    Session early(owner, choices);
+    const auto earlyKey = early.bind(first);
+    check(!early.installed({earlyKey, renewed}, renewed), "unqualified pre-replay store ignored");
+    check(early.installed({earlyKey, renewed}, renewed, true), "qualified pre-replay edit");
+    check(early.publish(owner) && !early.freeze(owner), "unjoined edit cannot export stale data");
+    auto selected = early.materialize(earlyKey, original, false, renewed, [](auto) { return true; });
+    const auto joined = early.freeze(owner);
+    check(selected && selected->target == renewed && joined &&
+          joined->contains(first) && joined->at(first).current == renewed,
+          "confirmed edit precedes equal-GUID replay");
+    Session firstGrant(owner, choices);
+    auto grantKey = firstGrant.bind(first);
+    check(firstGrant.installed({grantKey, renewed}, renewed, true), "early input before first allocation");
+    selected = firstGrant.materialize(grantKey, original, true, renewed, [](auto) { return true; });
+    check(selected && selected->target == original && firstGrant.publish(owner) &&
+          firstGrant.freeze(owner) == Choices({{second, {original, renewed}}}),
+          "weighted first allocation wins even without a store");
+    Session rejected(owner, choices);
+    auto rejectedKey = rejected.bind(first);
+    check(rejected.installed({rejectedKey, renewed}, renewed, true), "early input for invalid target");
+    selected = rejected.materialize(rejectedKey, original, false, renewed, [](auto) { return false; });
+    check(selected && selected->target == original, "early edit still requires asset compatibility");
+    check(rejected.publish(owner) && rejected.freeze(owner) == Choices({{second, {original, renewed}}}),
+          "incompatible edit cannot resurrect older staged data");
+    Session changed(owner, choices);
+    const auto changedKey = changed.bind(first);
+    check(changed.installed({changedKey, renewed}, renewed, true) &&
+          !changed.materialize(changedKey, original, false, mod_ore, [](auto) { return true; }) &&
+          changed.publish(owner) && changed.freeze(owner) == Choices({{second, {original, renewed}}}),
+          "unobserved overwrite cannot replay a stale edit");
     Session pending(owner, choices);
     const auto slot = pending.bind(first);
     const auto initial = pending.materialize(slot, original, false, mod_ore, [](auto) { return true; });
@@ -111,6 +141,12 @@ int main() {
     check(pending.snapshot(owner, allocated) == choices, "unconfirmed restoration keeps private choice");
     check(!pending.installed({slot, original}, renewed), "different effective result");
     check(pending.installed({slot, mod_ore}, mod_ore), "confirmed same GUID");
+    check(pending.beginRegistryChange() && !pending.beginRegistryChange(), "one registry transition at a time");
+    check(!pending.freeze(owner) && !pending.installed({slot, renewed}, renewed) &&
+          !pending.materialize(slot, original, false, mod_ore, [](auto) { return true; }),
+          "no export, capture or replay during native promotion");
+    pending.endRegistryChange();
+    check(pending.freeze(owner) == choices, "completed barrier preserves unrelated choices");
     const auto nested = pending.materialize(slot, original, false, mod_ore, [&](auto) {
         pending.installed({slot, renewed}, renewed);
         return true;

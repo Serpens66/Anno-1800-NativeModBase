@@ -9,6 +9,7 @@ bool NoRoleTest(void*) { return false; }
 constexpr LoadKey restoredEntry{{22, 23, 24}, 25, descriptorId};
 PendingLoad* pendingLoad{};
 unsigned enumerations = 0;
+std::optional<registry::Scope> restoredScope;
 #include "slot_ore_publication.inl"
 #include "slot_ore_worker.inl"
 void EnumerateManager(void* selected, void* closure) {
@@ -18,7 +19,17 @@ void EnumerateManager(void* selected, void* closure) {
     visitor->session = pendingLoad->enter(restoredEntry);
     CHECK(visitor->session);
     if (!visitor->session) return;
-    visitor->key = visitor->session->bind(oid);
+    if (activeRegistry) {
+        auto* storage = activeRegistry->storage.data();
+        restoredScope.emplace(storage, visitor->session);
+        CHECK(*restoredScope);
+        std::thread worker([&] { activeRegistry->bind(storage, visitor->object); });
+        worker.join();
+        CHECK(activeRegistry->effective() == visitor->object);
+        CHECK(!visitor->key.incarnation); // Resolved only at the setter.
+    } else {
+        visitor->key = visitor->session->bind(oid); // Observation-only fixture.
+    }
     auto* functions = Get<void*>(closure, 0);
     using Invoke = void(*)(void*, void**);
     const auto invoke = Get<Invoke>(functions, 0x10);
@@ -69,6 +80,18 @@ void WorldHandoff(const nmb_test::OfflineImage& image, bool steam, Manager& mana
     Put(object.data(), 0x28, oid);
     Put(object.data(), 0x38, variation);
     Put(entitlement.data(), 0xe8, enabled + 1);
+    std::optional<Registry> restored;
+    struct ResetRegistry {
+        ~ResetRegistry() {
+            restoredScope.reset();
+            SelectArea(nullptr);
+        }
+    } resetRegistry;
+    if (!observeOnly) {
+        restored.emplace(image, steam, reinterpret_cast<MapInit>(image.base + 0x0d2d80),
+                         reinterpret_cast<MapFree>(image.base + 0x073ac0));
+        SelectArea(&*restored);
+    }
     pendingLoad = &handoff;
     Visitor state{{}, {}, manager.data.data(), object.data()};
     visitor = &state;
@@ -85,6 +108,7 @@ void WorldHandoff(const nmb_test::OfflineImage& image, bool steam, Manager& mana
         CHECK(Get<uint32_t>(object.data(), 8) == (pass == 3 ? (observeOnly ? original : modOre) : 614u));
         CHECK(!state.session || !state.session->freeze(restoredEntry.owner));
     }
+    CHECK(state.key.incarnation);
     CHECK(state.changes == (observeOnly ? 0u : 1u) && state.partners == 1);
     CheckAllocation(manager);
     if (failed || !state.session) return;

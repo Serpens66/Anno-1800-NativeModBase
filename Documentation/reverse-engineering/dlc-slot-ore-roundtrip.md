@@ -1,6 +1,6 @@
 # DLC ore from allocation to reconstruction
 
-The original allocation and the installed ore have different lifetimes. The offline implementation keeps both. On the two audited images it restores a different ore through the original setter inside the existing allocation visitor, leaves the quota operand intact and retains a newer unsaved edit on another pass. The game host still reports the capability unavailable. The test owns the world, queue admission, registry notifications and asset validation. No game installation, gameplay save or live hook was involved.
+The original allocation and the installed ore have different lifetimes. The offline implementation keeps both. On the two audited images it restores a different ore through the original setter inside the existing allocation visitor, leaves the quota operand intact and retains a newer unsaved edit on another pass. The game host still reports the capability unavailable. The test owns the world, queue admission, registry scope and asset validation. The [registry follow-up](#registry-ownership-and-mixed-allocations-2026-12-14) observes original binding operations inside that scope. No game installation, gameplay save or live hook was involved.
 
 This supplements the [Vanilla lifecycle audit](dlc-slot-vanilla-lifecycle-audit.md), [placement and mutation audit](dlc-slot-persistence-design.md) and [request publication tests](save-publication-audit.md). All RVAs are hexadecimal in Ubisoft / Steam order. Inputs were the exact Ubisoft 21.35902.2.34203 SHA-256 `b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535` and Steam 21.35902.2.34201 SHA-256 `c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7`. Capstone decoding and independent PE checks supplement the earlier Binary Ninja audit.
 
@@ -65,6 +65,55 @@ The local `run.py` and `legacy.cpp` check used the unmodified Africa control, SH
 
 This tests compatibility of the member with both native readers. The additional choice was constructed independently. It is not evidence that the game captured a historical player edit or can use that synthetic asset. The in-memory RDA was never installed as a save.
 
+## Registry ownership and mixed allocations, 2026-12-14
+
+This follow-up uses the two exact images above. The [live diagnostic](dlc-slot-ingame-diagnostic.md) established the two distinct resets and the 9, 14 and 36 allocation populations. The following tests run in private images. The game has not run the replacement logic.
+
+### Observing effective registry changes
+
+The private host adapter in `NativeModBase/slot_ore_registry.h` adds five entries to the three-hook fixture. It checks 16 bytes at each function and at the native lookup before registration. The original slot, trampoline copy, continuation and installed five-byte patch are checked independently. The offline executable-section E8/E9 survey found the following counts on each image and no direct interior destination in the listed spans. Indirect control flow, runtime conflicts and exception unwinding are outside that scan.
+
+| Entry | Ubisoft / Steam | Displaced bytes | Direct matches | Inputs |
+| --- | --- | ---: | ---: | --- |
+| Bind | C21E40 / C257E0 | 6 | 1 | RCX bucket, RDX object, full OID at object +28 |
+| Owning erase | C21A70 / C25410 | 5 | 3 | RCX bucket, RDX full OID |
+| Unlink | C21EA0 / C25840 | 5 | 1 | RCX bucket, RDX full OID |
+| Flush | C22CC0 / C26660 | 8 | 7 | RCX bucket |
+| Bulk clear | C20D60 / C24700 | 5 | 2 | RCX bucket |
+| Lookup | C21C50 / C255F0 | No detour | 2 | RCX bucket, RDX full OID, RAX borrowed for equality only |
+
+An explicitly owned empty bucket with an empty erase queue admits a private tracker. The bucket address selects a retained host tracker during that scope. The session, full OID and incrementing binding generation identify the mutation. An address alone never authenticates an object. The directory permits a serial handoff across threads. No object address is stored in the binding map. A save reads only session values.
+
+A completed direct bind renews the generation even at the same address. During +B1/+B2 deferral, the current primary remains authoritative. The adapter records affected keys and waits for the full flush, including its queued erases. A deferred-only candidate cannot supply a choice before promotion. Owning erase revokes the key before destruction and recycling, even while lookup still returns the old pointer. Unlink also handles a tombstone independently. Bulk clear retires the admitted session before the first destroy call. The native registry routines run with the tracker mutex released. The additional lookup under the tracker mutex is a leaf on these images.
+
+Admission of a save snapshot and publication are blocked during mutation. Flush can call erase and erase can call unlink on the same thread. An unexpected overlapping registry transition retires the candidate. A retained tracker from a closed scope cannot affect a new owner at the same bucket address. The overlap test injects contention into the tracker only. Serial worker binding, promotion, tombstone masking, queued erase, direct overwrite, same-address reuse and bulk clear use the original registry functions. The fixture supplies destruction and recycle services and tests revocation from inside both callbacks.
+
+### Editing before or after reconstruction
+
+An explicit resolver qualification now allows an early committed edit on a bound incarnation. Only the matching generic setter frame can carry that qualification. The post-store lookup records the candidate before callbacks. The first existing-allocation visit must still observe the same GUID and approve compatibility. Matching a placeholder without such a store cannot seed this path. An eligible equal-GUID call needs no second store. A genuine weighted first assignment discards the early candidate. A newer unobserved write or failed compatibility check cannot revive an older staged decision. A still unjoined early edit prevents the session from supplying a snapshot. The fixture provides the qualification and compatibility decision.
+
+`tests/slot_ore_population.inl` uses synthetic keys sharing the low DWORD and area WORD. The population sizes and first allocation counts follow the observed run. The first results are supplied to this test, while the separate single-object test executes the weighted driver. The native visitor, setter, partner callback boundary, quota map and registry run on both images. The visitor inserts the wrapper's area WORD through +10, producing one visited area for these keys. Its +18 map counts every original GUID. A first version of the test mistakenly counted visited objects there. Checking the area key, per-object calls, full ledger and independent quota counts resolved that discrepancy.
+
+1. Six 1372 and three 1375 entries receive one edit to 1375. Reload, revert to 1372 and change again. Reverting removes the override.
+2. With nine existing entries, make a distinct unsaved edit to 1386 before the next visit. Preserve that value and accept five additional first results. These synthetic edits exercise precedence independently of the actual gameplay script.
+3. Restore the 14 rows. A second key receives a qualified 1387 edit before replay. Append the 22 additional first results and revisit all 36. Only the two edited keys differ. The exact native original ledger and the per-GUID quota counts still match. The population test roundtrips the choice bytes between passes. The separate single-key test covers the original FileDB component and queue handoff.
+
+### Verification and remaining boundary
+
+The combined harness passed 1,627 checks on each image with 612 wrapper allocations and frees per image. All 25 integrated Release tests passed. A separate copy of the host without NativeFixes passed all 19 tests and packaged only the ordinary ASI plus its support files. Serial MSBuild runs supplied these results after parallel builds stalled. Local output under `dlc-slot-diagnostic/binding` includes the two disassembly surveys, source hashes, build logs and test receipts. The adapter SHA-256 was `af18c375d0217b267052719b48e0012b8dcef9aba0ca91d84df7b04152c9223b`.
+
+### Selecting the actual bucket
+
+A further two-image check removed the direct test-bucket argument from the registry-backed resolver. Create at `C099A9/C0D349` and ChangeGUID at `C16B8A/C1A52A` both call `C0AC00/C0E5A0` with the object in RCX. Create uses a non-null result for bind. ChangeGUID passes the selected bucket in RCX and the object in RDX to `C21080/C24A20` before the GUID store and `C20E00/C247A0` after it. These calls are distinct from the initial registry bind.
+
+The locator passes object +2C as a zero-extended WORD to the context helper `25CA40/25FD30`. It reads TLS +15A8 and then +E8. A missing scope or base yields null. Otherwise the bucket is base +40 plus the signed category WORD at object +0E times B8. For category 4 this is +320. The locator also saves and restores the +1570 byte and can restore previous context pointers. The helper is the only relative call in the compared EE-byte body. The two bodies match apart from its displacement.
+
+`bindingFor` rejects a different category, resolves the bucket through the original locator, checks the session and compares the effective object for the full OID. Two simultaneous synthetic areas and sessions held the same full key on distinct objects. The negative tests crossed the session, object and selected area independently. The harness supplies the context helper, TLS area selection and downstream index services. Calling the selector early on an arbitrary live thread could have side effects. These tests establish the lookup under the controlled scope, without certifying a live borrow or real context switching.
+
+After the locator change, both images passed 1,636 checks each with 617 wrapper allocations and frees. All 25 integrated and 19 isolated tests passed again. The local receipts are `inspect_owner.py`, `ubi-owner.json`, `steam-owner.json`, `owner-sources.json` and the owner-final build logs in the same directory. The updated adapter SHA-256 is `f50b155dcb80b1960bddd9467e0b306ae1a11cd6d9837e90eff42fae30aa2fea`.
+
+The fixture admits a bucket before binding and owns its entire lifetime. In the restored fixture the synthetic binding occurs during component enumeration. The real game may already have populated a bucket by then. The live adapter must establish ownership from the actual area creation or an equally reliable earlier point, cover all relevant buckets through teardown and qualify access across workers. An unrelated area retirement must not silently invalidate decisions in a surviving session. A same-address bind is conservatively considered a new incarnation. A live rekey or rebinding of an unchanged incarnation needs separate evidence. The host tracker does not synchronize native writers or guarantee safe borrowing in a concurrently mutating registry. The API remains unavailable.
+
 ## Alternatives and release boundary
 
 | Approach | Decision and residual risk |
@@ -76,6 +125,6 @@ This tests compatibility of the member with both native readers. The additional 
 | External file | Requires a positive association with the exact committed archive and selected load, including failed writes and replacements. Equal Vanilla bytes can represent different choices. It would still need reliable capture and early restoration. |
 | Value capture and adjacent FileDB field | Avoids borrowing a live object at save time. Three host-owned function hooks suffice for the isolated store, replay and codec operations. They cannot supply the live ownership signals below. |
 
-The most useful remaining observation is to correlate the actual selected archive, queue append and worker component owner with the concrete context +208 world and manager reached at +C0, including cancellation and reuse. This requires an independently verified [single-player admission](dlc-slot-mode-audit.md), a host-controlled live observation route and lifetime invalidation. Do not equate state 14, a native event, a ready byte or a zero setup flag with success.
+The live diagnostic correlated worker and Init observations for successful loads. The specific accepted archive, concrete context +208 world and manager reached at +C0 still need a reliable identity across cancellation and reuse. This requires an independently verified [single-player admission](dlc-slot-mode-audit.md), a host-controlled live observation route and lifetime invalidation. Do not equate state 14, a native event, a ready byte or a zero setup flag with success.
 
-A live provider must cover effective binding including replacement and teardown, pre-materialization edits, no-op readiness, target property compatibility for current assets, concurrent writes, all supported save origins and request replacement. The test resolver handles one owned candidate. It cannot certify every mod asset, other valid mutation routes or game-side lifetime. Recursion beyond 32 setter frames or an observation failure currently falls through without reliable capture. Those paths require explicit invalidation before release. Multiplayer and co-op are unqualified. The separate [SDK transaction provider](save-provider.md) needs positive request publication and an authorized dispatch thread. Neither provider is registered for game delivery.
+A live provider must cover effective binding including replacement and teardown, pre-materialization edits, no-op readiness, target property compatibility for current assets, concurrent writes, all supported save origins and request replacement. The test resolver receives an owned candidate and synthetic asset evidence. It cannot certify every mod asset, other valid mutation routes or game-side lifetime. Recursion beyond 32 setter frames or an observation failure currently falls through without reliable capture. Those paths require explicit invalidation before release. Multiplayer and co-op are unqualified. The separate [SDK transaction provider](save-provider.md) needs positive request publication and an authorized dispatch thread. Neither provider is registered for game delivery.
