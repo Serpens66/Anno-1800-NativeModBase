@@ -379,8 +379,14 @@ def _build(executable, contracts_path=None, lua_catalogue_path=None):
         raise
 
 
-def resolve_baseline(path=None):
-    path = Path(path) if path else output_path("native/CURRENT.json")
+def resolve_baseline(path=None, *, allow_retained=True):
+    if path:
+        path = Path(path)
+    else:
+        path = output_path("native/CURRENT.json")
+        retained = DOC / "out/native/CURRENT.json"
+        if allow_retained and not path.exists() and retained.is_file():
+            path = retained
     if path.is_dir():
         return path.resolve()
     pointer = json.loads(path.read_text("utf-8"))
@@ -511,7 +517,7 @@ def main(argv=None):
     build_parser.add_argument("--lua-catalogue", type=Path, help="Optional static Lua catalogue; defaults to outputPath/lua/lua-bindings-static.json when present.")
     for command in ("stats", "search", "function", "callers", "callees", "verify", "restore"):
         item = subparsers.add_parser(command)
-        item.add_argument("--baseline", type=Path, help="Generation directory or CURRENT.json; defaults to outputPath/native/CURRENT.json.")
+        item.add_argument("--baseline", type=Path, help="Generation directory or CURRENT.json; defaults to outputPath/native/CURRENT.json (read-only commands can use the retained baseline).")
         if command in ("search", "function", "callers", "callees"):
             item.add_argument("token")
             item.add_argument("--limit", type=int, default=50)
@@ -523,10 +529,13 @@ def main(argv=None):
             executable = args.exe or configured_path("gamePath") / "Bin/Win64/Anno1800.exe"
             contracts = args.contracts or DOC / "reverse-engineering/baseline/contracts.json"
             lua_catalogue = args.lua_catalogue or output_path("lua/lua-bindings-static.json")
+            retained_catalogue = DOC / "out/lua/lua-bindings-static.json"
+            if args.lua_catalogue is None and not lua_catalogue.exists() and retained_catalogue.is_file():
+                lua_catalogue = retained_catalogue
             directory, manifest = build(executable, contracts, lua_catalogue)
             print(json.dumps({"baseline": str(directory), "binary_sha256": manifest["binary_sha256"], "records": manifest["record_files"]}, indent=2))
         else:
-            directory = resolve_baseline(args.baseline)
+            directory = resolve_baseline(args.baseline, allow_retained=args.command != "restore")
             if args.command == "verify":
                 manifest = validate_manifest(directory)
                 if args.exe and sha256(args.exe) != manifest["binary_sha256"]:

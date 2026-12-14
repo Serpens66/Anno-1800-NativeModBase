@@ -28,7 +28,7 @@ void EnumerateManager(void* selected, void* closure) {
 
 
 void WorldHandoff(const nmb_test::OfflineImage& image, bool steam, Manager& manager,
-                  PendingLoad& handoff) {
+                  PendingLoad& handoff, bool observeOnly = false) {
     const auto finish = reinterpret_cast<Close>(image.base + (steam ? 0x731270 : 0x72d9b0));
     const auto tls = *reinterpret_cast<uintptr_t*>(__readgsqword(0x58));
     const auto start = reinterpret_cast<uintptr_t>(reservedTls);
@@ -82,23 +82,23 @@ void WorldHandoff(const nmb_test::OfflineImage& image, bool steam, Manager& mana
         CHECK(Get<uint32_t>(loader.data(), 0x4c) == 14);
         CHECK(!Get<void*>(local, 0x18) && !Get<void*>(local, 0));
         CHECK(enumerations == (pass == 3 ? 1u : 0u));
-        CHECK(Get<uint32_t>(object.data(), 8) == (pass == 3 ? modOre : 614u));
+        CHECK(Get<uint32_t>(object.data(), 8) == (pass == 3 ? (observeOnly ? original : modOre) : 614u));
         CHECK(!state.session || !state.session->freeze(restoredEntry.owner));
     }
-    CHECK(state.changes == 1 && state.partners == 1);
+    CHECK(state.changes == (observeOnly ? 0u : 1u) && state.partners == 1);
     CheckAllocation(manager);
     if (failed || !state.session) return;
     PublishWorld(image, steam, handoff, meta.data(), sessionContext.data(), world.data(),
                  loader.data(), descriptor.data(), entry.data());
     if (failed) return;
-    CHECK(state.session->freeze(restoredEntry.owner) == Choices({{oid, {original, modOre}}}));
+    CHECK(state.session->freeze(restoredEntry.owner) == (observeOnly ? Choices{} : Choices({{oid, {original, modOre}}})));
     CHECK(Guard(changeEntry, object.data(), latest, variation, uint8_t{0}));
     const auto allocate = reinterpret_cast<Close>(image.base + (steam ? 0x26ffe0 : 0x26ccf0));
     Put(entitlement.data(), 0xe8, enabled + 2);
     CHECK(Guard(allocate, manager.data.data()));
-    CHECK(state.changes == 2 && state.partners == 2);
-    CHECK(Get<uint32_t>(object.data(), 8) == latest);
-    CHECK(state.session->freeze(restoredEntry.owner) == Choices({{oid, {original, latest}}}));
+    CHECK(state.changes == (observeOnly ? 0u : 2u) && state.partners == 2);
+    CHECK(Get<uint32_t>(object.data(), 8) == (observeOnly ? original : latest));
+    CHECK(state.session->freeze(restoredEntry.owner) == (observeOnly ? Choices{} : Choices({{oid, {original, latest}}})));
     CheckAllocation(manager);
     state.session->retire();
     pendingLoad = nullptr;

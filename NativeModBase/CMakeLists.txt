@@ -36,6 +36,15 @@ target_compile_options(NativeModBase PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
 target_compile_definitions(NativeModBase PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(NativeModBase PRIVATE minhook bcrypt)
 set_target_properties(NativeModBase PROPERTIES SUFFIX ".asi")
+
+# Built only by explicit request. Never install this in the normal package.
+add_library(NativeModBaseOreTrace MODULE EXCLUDE_FROM_ALL host.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp)
+target_compile_features(NativeModBaseOreTrace PRIVATE cxx_std_20)
+target_compile_options(NativeModBaseOreTrace PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
+target_compile_definitions(NativeModBaseOreTrace PRIVATE NMB_ORE_TRACE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_link_libraries(NativeModBaseOreTrace PRIVATE minhook bcrypt)
+set_target_properties(NativeModBaseOreTrace PROPERTIES SUFFIX ".asi")
+
 install(TARGETS NativeModBase RUNTIME DESTINATION scripts COMPONENT NativeMods LIBRARY DESTINATION scripts COMPONENT NativeMods)
 install(FILES "${minhook_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME MinHook.txt COMPONENT NativeMods)
 install(FILES package-readme.md DESTINATION . RENAME README.md COMPONENT NativeMods)
@@ -103,6 +112,11 @@ if(BUILD_TESTING)
     target_compile_options(NmbSlotOreNativeTests PRIVATE /W4 /EHsc)
     target_link_libraries(NmbSlotOreNativeTests PRIVATE bcrypt minhook)
     target_compile_definitions(NmbSlotOreNativeTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    add_executable(NmbSlotTraceTests tests/slot_ore_native.cpp)
+    target_compile_features(NmbSlotTraceTests PRIVATE cxx_std_20)
+    target_compile_options(NmbSlotTraceTests PRIVATE /W4 /EHsc)
+    target_link_libraries(NmbSlotTraceTests PRIVATE bcrypt minhook)
+    target_compile_definitions(NmbSlotTraceTests PRIVATE NMB_TRACE_TEST WIN32_LEAN_AND_MEAN NOMINMAX)
     add_executable(NmbProfilePreflight tests/profile_preflight.cpp blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp)
     target_compile_features(NmbProfilePreflight PRIVATE cxx_std_20)
     target_compile_options(NmbProfilePreflight PRIVATE /W4 /EHsc)
@@ -135,6 +149,13 @@ if(BUILD_TESTING)
         add_test(NAME notify_original_steam COMMAND NmbNotifyNativeTests "${NMB_STEAM_EXE}" steam)
         add_test(NAME dlc_slot_codec_ubisoft COMMAND NmbSlotOreNativeTests "${NMB_UBISOFT_EXE}" ubisoft)
         add_test(NAME dlc_slot_codec_steam COMMAND NmbSlotOreNativeTests "${NMB_STEAM_EXE}" steam)
+        foreach(profile IN ITEMS ubisoft steam)
+            string(TOUPPER "${profile}" store)
+            add_test(NAME dlc_trace_${profile} COMMAND "${Python3_EXECUTABLE}" -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_ore_trace.py" "$<TARGET_FILE:NmbSlotTraceTests>"
+                "${NMB_${store}_EXE}" "${profile}" "${CMAKE_CURRENT_BINARY_DIR}")
+        endforeach()
+        add_test(NAME dlc_trace_pump COMMAND NmbSlotTraceTests --pump "${CMAKE_CURRENT_BINARY_DIR}")
         add_test(NAME both_profile_preflights COMMAND NmbProfilePreflight "${NMB_UBISOFT_EXE}" "${NMB_STEAM_EXE}")
     endif()
 endif()
@@ -147,7 +168,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
         COMMAND "${CMAKE_COMMAND}" "-DNMB_BUILD_DIR=${CMAKE_BINARY_DIR}" "-DNMB_CONFIG=$<CONFIG>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
         DEPENDS NativeModBase NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
-            NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests
+            NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests
             NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
 else()

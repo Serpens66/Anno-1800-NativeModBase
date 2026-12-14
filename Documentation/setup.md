@@ -4,7 +4,7 @@ Get the source from the [public repository](https://github.com/Serpens66/Anno-18
 
 Copy local.example.json to ignored local.json. Supply your own gamePath and extracted vanillaPath, outputPath and the existing Python/tool paths. Relative values resolve against that configuration file. Never commit game binaries, personal configuration, saves or databases.
 
-Keep outputPath at out/ unless a separate safe directory is deliberately configured. Retained Steam EXE/DLL entries live in nativeReferences; see [reference identities](reverse-engineering/local-references.md). Unknown images do not inherit another profile's addresses. The Ubisoft baseline and Steam comparison have separate evidence scopes.
+Use a separate safe `outputPath` for fresh binaries, indexes and reports. The configured workspace can have a dedicated `ModDrafts/` directory for these outputs. Retained Steam EXE/DLL entries live in nativeReferences; see [reference identities](reverse-engineering/local-references.md). Unknown images do not inherit another profile's addresses. The Ubisoft baseline and Steam comparison have separate evidence scopes.
 
 Native Python queries use the standard library; PE/disassembly operations additionally need existing pefile and Capstone. Optional decompiler commands use an installed compatible Rizin/Sleigh toolchain. Consult the user's central tool catalogue before downloading or installing anything. Reuse an existing verified MinHook source via FETCHCONTENT_SOURCE_DIR_MINHOOK for offline CMake builds.
 

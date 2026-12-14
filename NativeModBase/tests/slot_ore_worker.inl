@@ -42,7 +42,8 @@ bool ReadMember(void* job, void* node, void** retained) {
     return task && task->rows.has_value() && !failed;
 }
 
-void ReadOnWorker(const nmb_test::OfflineImage& image, bool steam, ReadJob& task, PendingLoad& handoff) {
+void ReadOnWorker(const nmb_test::OfflineImage& image, bool steam, ReadJob& task, PendingLoad& handoff,
+                  decltype(&ReadMember) readMember = ReadMember) {
     static std::array<void*, 4> contextMethods{};
     contextMethods[1] = reinterpret_cast<void*>(ContextId);
     contextMethods[3] = reinterpret_cast<void*>(NoRoleTest);
@@ -72,7 +73,7 @@ void ReadOnWorker(const nmb_test::OfflineImage& image, bool steam, ReadJob& task
     // The selected outer pair is independent from the per-session pair.
     Put(selection.data(), 0x198 + 0x110, selection.data());
     CHECK(InstallFixtureGlobal(image, steam ? 0x62bc250 : 0x62b6f70, selection.data() + 8));
-    CHECK(InstallTestThunk(image, steam ? 0x72dc00 : 0x72a340, ReadMember));
+    CHECK(InstallTestThunk(image, steam ? 0x72dc00 : 0x72a340, readMember));
     CHECK(InstallTestThunk(image, 0xd2230, None));
     if (failed) return;
     const auto execute = reinterpret_cast<Close>(image.base + (steam ? 0x731c40 : 0x72e380));

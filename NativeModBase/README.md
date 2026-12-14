@@ -9,6 +9,8 @@ This is a development build with offline evidence; live gameplay, save and multi
 
 Public sources: [host and SDK](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeModBase), [research and contracts](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/Documentation), and [repository reference map](../Documentation/reference/public-repositories.md).
 
+The separate [DLC mine diagnostic](../Documentation/reverse-engineering/dlc-slot-ingame-diagnostic.md) requires the explicit NativeModBaseOreTrace target. It loads no observer or consumer modules and stays outside the normal package. Its offline tests deliberately preserve the original game behavior.
+
 ## Build and installation
 
 Build with Visual Studio 2022 C++ Build Tools, the Windows SDK, Python 3 and CMake 3.24 or newer. From this directory:

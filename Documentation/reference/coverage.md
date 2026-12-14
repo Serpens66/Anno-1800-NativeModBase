@@ -22,6 +22,8 @@ The [source and findings register](../reverse-engineering/vanilla-bug-research-r
 
 The [native mod save-data audit](../reverse-engineering/native-save-data.md) maps a shared carrier under `MetaGameManager`, tests the named native FileDB byte attribute in both exact builds, and documents the reserved NativeModBase consumer API. Runtime capture, publication and module callback delivery remain gated.
 
+The [DLC mine diagnostic](../reverse-engineering/dlc-slot-ingame-diagnostic.md) adds an isolated observation build, twelve guarded entries per profile, the original vanilla reset as a control, a trace reader and separate reload and late activation cases. Offline checks passed. Gameplay evidence is pending.
+
 The [DLC slot lifecycle audit](../reverse-engineering/dlc-slot-vanilla-lifecycle-audit.md) adds both-build Binary Ninja and instruction witnesses for registry lifetime, pre-publication OID remap, scoped worker results and post-join role reacquisition. It traces the existing-slot reconstruction operand separately from original allocation and quota bookkeeping.
 
 The [offline DLC roundtrip](../reverse-engineering/dlc-slot-ore-roundtrip.md) exercises the actual weighted driver, GUID store and first subsequent call, FileDB component, registry promotion and post-load world dispatch on both builds. A separate historical archive control retains all 55 original rows. The [transaction provider](../reverse-engineering/save-provider.md) exercises typed namespace isolation and private publication. The [mode audit](../reverse-engineering/dlc-slot-mode-audit.md) and [publication audit](../reverse-engineering/save-publication-audit.md) identify positive observations and counterexamples. Live admission remains open.

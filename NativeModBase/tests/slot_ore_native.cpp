@@ -403,17 +403,7 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
 
 #include "slot_ore_roundtrip.inl"
 
-void WrapperAudit(const nmb_test::OfflineImage& image,bool steam) {
-    const ScratchArena arena;
-    CHECK(scratchHeap != nullptr);
-    if (!scratchHeap) return;
-    const auto mapInit=reinterpret_cast<MapInit>(image.base + 0x0d2d80);
-    const auto mapFree=reinterpret_cast<MapFree>(image.base + 0x073ac0);
-    const auto dictInit=reinterpret_cast<DictInit>(image.base + 0x0b18b0);
-    const auto dictFree=reinterpret_cast<MapFree>(image.base + 0x09c160);
-    const auto insert=reinterpret_cast<Insert>(image.base + (steam?0x2be210:0x2baf20));
-    const auto write=reinterpret_cast<Codec>(image.base + (steam?0x2c9e80:0x2c6b90));
-    const auto read=reinterpret_cast<Codec>(image.base + (steam?0x2c9520:0x2c6230));
+void RedirectHeap(const nmb_test::OfflineImage& image, bool steam) {
     // The audited free entry is a tail jump immediately before allocation.
     // Replace its destination and the allocation entry in this private image.
     const size_t newAddress=steam?0x43d5968:0x43d2088;
@@ -426,8 +416,21 @@ void WrapperAudit(const nmb_test::OfflineImage& image,bool steam) {
         InstallTestThunk(image,static_cast<size_t>(freeAddress),HostFree) &&
         InstallTestThunk(image,newAddress,HostAlloc);
     CHECK(redirected);
-    if (!redirected) return;
+}
 
+void WrapperAudit(const nmb_test::OfflineImage& image,bool steam) {
+    const ScratchArena arena;
+    CHECK(scratchHeap != nullptr);
+    if (!scratchHeap) return;
+    const auto mapInit=reinterpret_cast<MapInit>(image.base + 0x0d2d80);
+    const auto mapFree=reinterpret_cast<MapFree>(image.base + 0x073ac0);
+    const auto dictInit=reinterpret_cast<DictInit>(image.base + 0x0b18b0);
+    const auto dictFree=reinterpret_cast<MapFree>(image.base + 0x09c160);
+    const auto insert=reinterpret_cast<Insert>(image.base + (steam?0x2be210:0x2baf20));
+    const auto write=reinterpret_cast<Codec>(image.base + (steam?0x2c9e80:0x2c6b90));
+    const auto read=reinterpret_cast<Codec>(image.base + (steam?0x2c9520:0x2c6230));
+    RedirectHeap(image,steam);
+    if (failed) return;
     auto* const groups=HostAlloc(0x98);
     auto* const fields=HostAlloc(0x98);
     CHECK(groups && fields);
@@ -553,6 +556,9 @@ void WrapperAudit(const nmb_test::OfflineImage& image,bool steam) {
     std::printf("Wrapper heap calls: allocated %zu freed %zu, native fault %08x\n",allocCount,freeCount,fault==previousFault?0:fault);
 }
 }
+#ifdef NMB_TRACE_TEST
+#include "slot_trace_native.inl"
+#else
 int wmain(int argc,wchar_t**argv) {
     if(argc!=3) {
         std::puts("Usage: slot_ore_native.exe <audited Anno1800.exe> <ubisoft|steam>");
@@ -568,3 +574,4 @@ int wmain(int argc,wchar_t**argv) {
     std::printf("Native FileDB and loader handoff (%s): %d passed, %d failed\n",steam?"steam":"ubisoft",checks-failed,failed);
     return failed?1:0;
 }
+#endif

@@ -18,6 +18,10 @@
 #include <Windows.h>
 #include <bcrypt.h>
 #include <MinHook.h>
+#ifdef NMB_ORE_TRACE
+#include <Psapi.h>
+#include "slot_trace.h"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -444,9 +448,15 @@ void Initialize() {
             LogCapabilityStatus(cap.id, "unavailable",
                 i < std::size(providers) ? "native_preflight_failed" : "provider_pending");
     }
+#ifndef NMB_ORE_TRACE
     LoadObservers(directory/L"observers");
+#endif
     activation.store(NMB_CAP_PREPARED,std::memory_order_release);
+#ifndef NMB_ORE_TRACE
     LoadModules(directory/L"modules");
+#else
+    Log("ore trace diagnostic only, observer and module loading disabled\r\n");
+#endif
     // Recheck only requested dependencies after external initialization. A
     // failed dependency rejects its whole module, not unrelated consumers.
     for(size_t i=0;i<std::size(providers);++i) if(policies.wants(providers[i].id)
@@ -480,6 +490,22 @@ void Initialize() {
     };
 
     nmb::HookRegistry hooks;
+#ifdef NMB_ORE_TRACE
+    MODULEINFO info{};
+    if (!K32GetModuleInformation(GetCurrentProcess(),GetModuleHandleW(nullptr),&info,sizeof info)
+        || info.lpBaseOfDll != base || info.SizeOfImage != nmb::trace::expectedSize(steam)) {
+        activation.store(NMB_CAP_UNAVAILABLE);
+        Log("ore trace image bounds rejected\r\n");
+        return;
+    }
+    const std::span<unsigned char> traceImage{base,info.SizeOfImage};
+    if (!nmb::trace::prepare(traceImage,steam,hooks)
+        || !nmb::trace::openLog(directory,profile->id,profile->hash,true)) {
+        activation.store(NMB_CAP_UNAVAILABLE);
+        Log("ore trace preflight or output failed\r\n");
+        return;
+    }
+#endif
     if(wantsLoader) hooks.require({"legacy.loader",loader,reinterpret_cast<void*>(&LoaderDetour),&LoaderOriginal});
     if(wantsAttack) {
         AttackCallerReturn=attackCall+sizeof AttackCall;
@@ -516,6 +542,9 @@ void Initialize() {
         const auto start = reinterpret_cast<uintptr_t>(patch.address);
         if (guard.begin < imageBase || start < guard.begin || start >= guard.end
             || !patch.size || patch.size > guard.end - start) return false;
+#ifdef NMB_ORE_TRACE
+        if (patch.address != spec.target || patch.size != 5 || !nmb::trace::trampoline(spec)) return false;
+#endif
         patches.push_back(patch);
         return true;
     })) {
@@ -528,6 +557,12 @@ void Initialize() {
             if (status != MH_OK) break;
         }
     }
+#ifdef NMB_ORE_TRACE
+    if (status == MH_OK && !nmb::trace::verified(traceImage,steam)) {
+        phase = "ore_trace_preflight_changed";
+        status = MH_UNKNOWN;
+    }
+#endif
     if (status == MH_OK) {
         phase = "backend_activation_failed";
         status = MH_ApplyQueued();
@@ -555,6 +590,9 @@ void Initialize() {
     patchImageBase = imageBase;
     policies.publish();
     activation.store(NMB_CAP_ACTIVE, std::memory_order_release);
+#ifdef NMB_ORE_TRACE
+    nmb::trace::Probe{}.emit("active",{hooks.hooks().size()});
+#endif
     nmb::deliveryEnabled.store(true, std::memory_order_release);
     reportCapabilities(nullptr);
     Log("requested physical hooks enabled="+std::to_string(hooks.hooks().size())+"\r\n");

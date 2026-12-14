@@ -72,7 +72,7 @@ capture::Selection Select(void* object, capture::Origin origin, uint32_t guid,
     return {v.session, *selected};
 }
 
-bool SetupSetter(const nmb_test::OfflineImage& image, bool steam, void* object) {
+bool SetupSetterEnvironment(const nmb_test::OfflineImage& image, bool steam, void* object) {
     const auto tls = *reinterpret_cast<uintptr_t*>(__readgsqword(0x58));
     const auto start = reinterpret_cast<uintptr_t>(reservedTls);
     if (tls + 0x1570 < start || tls + 0x15b0 > start + sizeof reservedTls) return false;
@@ -115,6 +115,11 @@ bool SetupSetter(const nmb_test::OfflineImage& image, bool steam, void* object) 
     const size_t list = steam ? 0x62c2a48 : 0x62bd778;
     if (!InstallFixtureGlobal(image, list, changeSubscriber.data()) ||
         !InstallFixtureGlobal(image, list + 8, changeSubscriber.data() + changeSubscriber.size())) return false;
+    return true;
+}
+
+bool SetupSetter(const nmb_test::OfflineImage& image, bool steam, void* object) {
+    if (!SetupSetterEnvironment(image, steam, object)) return false;
     nmb::HookRegistry registry;
     const auto sites = steam ? capture::Steam : capture::Ubisoft;
     nmb::HookRegistry shortImage;
