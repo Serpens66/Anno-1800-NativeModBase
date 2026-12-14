@@ -33,7 +33,7 @@ Alternative: alter the impact producer's replacement transaction directly. A sha
 
 ## Line of sight
 
-Problem: locked primary fire targets bypass a native LOS check used during acquisition. Current policy respects native HasLOS at the fire-source lookup and holds a shot when false, leaving queue/target state alone.
+The reported symptom is a retained obstructed target. Both native firing routes already check candidate-owned LOS. Compare the default Vanilla path against the optional reverse query at the primary getter. Record both owners, cache changes, primary result, scheduled fallback and actual launch independently. A null result leaves the stored target and orders intact. See [offline controls](nativefixes-los-controls.md).
 
 Tests: static pirate gun/tower versus a target moving behind terrain, visible alternative target, explicit commanded target, return to visibility, open sea and stationary/mobile shooters. Preserve the native Walking shortcut; do not replace it in a fake model with terrain-only rejection. Test data mods/items with ranges beyond the native visibility-cache radius, including upgraded effective ranges, so lack of cache coverage is not mistaken for a proven mountain block.
 
@@ -41,7 +41,7 @@ Possible later extension: retarget to another visible unit. This requires a sepa
 
 ## Flak and item attacks (provisional)
 
-Problem: group orders can bypass native targeted CanAttack. Current optional policy checks native Flak/HunterAirship type and table-driven eligibility before queue mutation. Its known drawback is preventing useful ship attacks enabled by mortar items. Keep this explicit and opt-in.
+Problem: group orders can bypass native targeted CanAttack. Current optional policy checks native Flak/HunterAirship type and table-driven eligibility before queue mutation. It can prevent useful orders involving mortar items. The effect on separate special actions remains unverified. Keep this explicit and opt-in.
 
 Tests: individual/group/AI orders; Flak, HunterAirship and ordinary ships; air/ground/harbour/mine targets; valid/invalid/empty handles and clear-target commands; invalid type/validity padding; modified CanAttack table; diplomacy/ruins/deleted targets; mortar and other attack-providing items. Verify rejected orders preserve earlier native order/target state and original accepted calls occur once.
 

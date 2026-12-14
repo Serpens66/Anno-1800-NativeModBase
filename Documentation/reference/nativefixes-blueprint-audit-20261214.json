@@ -1,0 +1,502 @@
+{
+  "schema": "nativefixes-blueprint-audit/1",
+  "date": "2026-12-14",
+  "scope": "Read-only Vanilla audit for NativeFixes blueprint decisions; no gameplay, persistence or multiplayer certification.",
+  "modules": {
+    "ubisoft": {
+      "sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+      "bytes": 430828056
+    },
+    "steam": {
+      "sha256": "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7",
+      "bytes": 430808600
+    }
+  },
+  "source_files": {
+    "NativeFixes/fixes.h": {
+      "sha256": "a9bf56bfce807ef5685d13478bc25a2e193ceaae177d26c6a7ded56cf3d08c69",
+      "bytes": 3061
+    },
+    "NativeModBase/blueprint_hooks.cpp": {
+      "sha256": "6b00520d28b52782a61c16140e7ad5546532e356a6d7c00357ea57e9f92bba3c",
+      "bytes": 19036
+    },
+    "NativeModBase/blueprint_hooks.h": {
+      "sha256": "0a02fdfeefae5dbe7ce0a9dba721dcb2d75f6900da3e555b9bdea5a2bac66996",
+      "bytes": 904
+    },
+    "NativeModBase/profiles.h": {
+      "sha256": "9d3172be40d143c991462efca92ae8f25a890980144b426dead02d1312d15be7",
+      "bytes": 885
+    },
+    "assets.xml": {
+      "sha256": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+      "bytes": 289292488
+    },
+    "templates.xml": {
+      "sha256": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+      "bytes": 1446449
+    },
+    "properties-toolone.xml": {
+      "sha256": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+      "bytes": 3060022
+    },
+    "properties.xml": {
+      "sha256": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200",
+      "bytes": 629867
+    },
+    "datasets.xml": {
+      "sha256": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+      "bytes": 562617
+    },
+    "export.xml": {
+      "status": "not present at main/asset; not used as evidence"
+    },
+    "root/export.xml": {
+      "sha256": "3ab707e64bf59b3ff7415d56f1371b525ed3f3e5105833240250bc789a61f5d6",
+      "bytes": 4223932,
+      "purpose": "infotip export; not native state schema"
+    }
+  },
+  "cross_build_spans": [
+    {
+      "name": "danger",
+      "length": 1630,
+      "ubisoft": {
+        "rva": "0xcfb3d0",
+        "sha256": "ca3a31a4c7493d1f2d8de29b98715e7e284b190f85a172e6dbc526f67a92a794",
+        "decoded_bytes": 1630,
+        "instruction_count": 430
+      },
+      "steam": {
+        "rva": "0xcfed70",
+        "sha256": "4bcc5892ae8445bd4a00d7faca388ff6e5dc58e04f5d3218663dd44272ab801e",
+        "decoded_bytes": 1630,
+        "instruction_count": 430
+      }
+    },
+    {
+      "name": "registrar",
+      "length": 1133,
+      "ubisoft": {
+        "rva": "0xcfba30",
+        "sha256": "93191380bb0858a4ae58d4a8fbaf9f71ff0e81a74127900631351fa32b2e3e58",
+        "decoded_bytes": 1133,
+        "instruction_count": 273
+      },
+      "steam": {
+        "rva": "0xcff3d0",
+        "sha256": "f7660e4e4b7f3b998b941c83fcfb9f018e77950c04f578bd8d7c3c3ce061021b",
+        "decoded_bytes": 1133,
+        "instruction_count": 273
+      }
+    },
+    {
+      "name": "event7",
+      "length": 254,
+      "ubisoft": {
+        "rva": "0xcfeaba",
+        "sha256": "e9be0b23170151305c9434a4fe4ddfdb53bf78ceefd20a313d25a027098f5465",
+        "decoded_bytes": 254,
+        "instruction_count": 77
+      },
+      "steam": {
+        "rva": "0xd0245a",
+        "sha256": "55e19155d09d9f497c70317c8f50ada0443a4d04caa2c21fef3e01939589c0fc",
+        "decoded_bytes": 254,
+        "instruction_count": 77
+      }
+    },
+    {
+      "name": "state-change",
+      "length": 1830,
+      "ubisoft": {
+        "rva": "0xc10570",
+        "sha256": "7b6fba5c91c14bb81f1846156716309d5bedf9d1f38a78283720b03bf8d666e1",
+        "decoded_bytes": 1830,
+        "instruction_count": 435
+      },
+      "steam": {
+        "rva": "0xc13f10",
+        "sha256": "7e4563c05230265914cf5b33f0b86a53824dcf0ec1d9ce5db02ee118fe3a65ff",
+        "decoded_bytes": 1830,
+        "instruction_count": 435
+      }
+    },
+    {
+      "name": "state-encoder",
+      "length": 140,
+      "ubisoft": {
+        "rva": "0xb1d4d0",
+        "sha256": "b4ca0d7120bb5435bc1bf81d861f8efb1e9f9b281274f857d99db080e08df2f3",
+        "decoded_bytes": 117,
+        "instruction_count": 33,
+        "limit": "code plus embedded switch table; decode count is not code coverage"
+      },
+      "steam": {
+        "rva": "0xb20e70",
+        "sha256": "7f655635b7270a1ada894f0d57d064832a9ae43c8321f5fa19188fa4ba72bb0b",
+        "decoded_bytes": 117,
+        "instruction_count": 33,
+        "limit": "code plus embedded switch table; decode count is not code coverage"
+      }
+    }
+  ],
+  "ubisoft_helper_spans": [
+    {
+      "name": "ceil-float",
+      "rva": "0x49988fc",
+      "length": 135,
+      "sha256": "48bd23126d43d4cffff346a8718310b83472639d74995a7eca6bb197fc03c1ab",
+      "decoded_bytes": 135
+    },
+    {
+      "name": "participant-bitset-write",
+      "rva": "0xd65010",
+      "length": 90,
+      "sha256": "7dfbdbb8239112176154dbcd6f3b4a6a4efdda454eee277aff7cee1e8b452e5b",
+      "decoded_bytes": 90
+    },
+    {
+      "name": "range-getter",
+      "rva": "0xcf7230",
+      "length": 107,
+      "sha256": "868a3c6da7f6b8ee237dd3e5556dd5e3ddc934dd96085a2a43c2c1e71974b8bb",
+      "decoded_bytes": 107
+    }
+  ],
+  "ceil_positive_increment_bits": "0000803f",
+  "claim_anchors": [
+    {
+      "claim": "Participant registration bitset, not three pointers",
+      "profile": "ubisoft",
+      "rvas": [
+        "0xcfb4f0",
+        "0xcfbe0b",
+        "0xcfbe1a",
+        "0xcfbe1f",
+        "0xcfbe2d",
+        "0xcfbe5e",
+        "0xcfbe6d",
+        "0xd65010"
+      ],
+      "facts": "Three qwords at Attacker+48..58 cover participant IDs0..168; delta +10/-10 is applied only on bit transition; D65010 writes the bit."
+    },
+    {
+      "claim": "Cached coordinates, freshly computed radius",
+      "profile": "ubisoft",
+      "rvas": [
+        "0xcfb6da",
+        "0xcfb71c",
+        "0xcfb773",
+        "0xcfb778",
+        "0xcfb780",
+        "0xcfb785",
+        "0xcfb790",
+        "0x499894a",
+        "0x499897a"
+      ],
+      "facts": "Read packed coordinate words +60/+62 when any participant bit exists; recompute radius every call with native getter, factor1/8, ceil, integer conversion, max30. Increment constant is float1."
+    },
+    {
+      "claim": "State encoder called on stack-local records",
+      "profile": "ubisoft",
+      "sites": [
+        "0xb231f3",
+        "0xb231f7",
+        "0xb2320a",
+        "0xb2320e",
+        "0x1b8efd1",
+        "0x1b8efd5"
+      ],
+      "facts": "LEA RCX,[RBP+70], [RBP-10], [RBP-39], respectively, before B1D4D0 calls. Does not establish live CGameObject setter ABI."
+    },
+    {
+      "claim": "Configuration ordinal input to state encoder",
+      "profile": "ubisoft",
+      "rvas": [
+        "0xb1d589",
+        "0xb1d5ba",
+        "0xb1d5be",
+        "0xb1d5e0",
+        "0xb1d5e8",
+        "0x2007ce0"
+      ],
+      "facts": "Configuration getter selector0x114; word+34 supplied as ordinal; fallback2. Public property name, constructor handoff and state5 creators remain unclosed."
+    },
+    {
+      "claim": "Runtime object state remains independently proven",
+      "profiles": [
+        "ubisoft",
+        "steam"
+      ],
+      "function_pairs": [
+        [
+          "0xc10570",
+          "0xc13f10"
+        ],
+        [
+          "0xcfeaba",
+          "0xd0245a"
+        ]
+      ],
+      "facts": "Store new Object+58, dispatch event7 for changed state; attacker handler uses current low bit; later old20/new-not20 branch identifies BlueprintStateChangedEvent."
+    }
+  ],
+  "xml_contract": {
+    "1010523": {
+      "name": "harbor_05 (Tower 02, Cannon Tower)",
+      "template": "HarborBuildingAttacker",
+      "base_asset_guid": null,
+      "Attackable.MaximumHitPoints": 4800,
+      "Attackable.DefenseByAIFactor": 301,
+      "Attackable.MilitaryDefensePoints": 3.5,
+      "Attacker.BasicAttackType": "HarbourTower",
+      "Attacker.BaseDamage": 150,
+      "Attacker.AttackRange": 92,
+      "Attacker.LineOfSightRange": 92,
+      "Constructable": "empty property; default ConstructionMode=Default"
+    },
+    "140999": {
+      "name": "MilitaryBalancing",
+      "template": "MilitaryFeature",
+      "HarbourTower.InfluencedLayer": "Ground through properties.xml DefaultContainerValues; no explicit row override",
+      "overrides": {
+        "HunterAirship": "Air",
+        "BombardierAirship": "[NONE]",
+        "Flak": "Air",
+        "Seamine": "[NONE]"
+      }
+    },
+    "GameObjectState": {
+      "dataset_id": 1719,
+      "items": {
+        "GameLogic": 0,
+        "Blueprint": 1,
+        "Visible": 2
+      },
+      "use": "Target.Matches.GameObjectState Flags; IDs are not runtime Object+58 bit masks or B1D4D0 state ordinals"
+    },
+    "DangerLayer": {
+      "dataset_id": 2089,
+      "items": {
+        "Ground": 0,
+        "Air": 1
+      },
+      "registrar_key_translation": {
+        "0": 2,
+        "1": 3
+      },
+      "limit": "XML IDs are not native grid row keys"
+    },
+    "defaults": "properties.xml DefaultValues and DefaultContainerValues plus HarborBuildingAttacker template inspected. Root export.xml is an infotip export; not a state encoder schema."
+  },
+  "caller_census": {
+    "b1d4d0": {
+      "count": 5,
+      "sites": [
+        "0xb1d5be",
+        "0xb1d5e8",
+        "0xb231f7",
+        "0xb2320e",
+        "0x1b8efd5"
+      ],
+      "limit": "Current Ubisoft raw baseline direct-call index only; not all indirect runtime callers",
+      "receipt_sha256": "3f392faf08b7086f6412a530969468b6bd3b27c5bc81145231b7ac6f7d3d22fa"
+    },
+    "cfb3d0": {
+      "count": 13,
+      "sites": [
+        "0xcfeaa8",
+        "0xcfeb8a",
+        "0xcff045",
+        "0xcff10a",
+        "0xcff2d1",
+        "0xcfffc3",
+        "0xdd63ac",
+        "0xdd6423",
+        "0xdd645f",
+        "0xdd6489",
+        "0xddab65",
+        "0xddd5d2",
+        "0x10b5393"
+      ],
+      "limit": "Current Ubisoft raw baseline direct-call index only; not all indirect runtime callers",
+      "receipt_sha256": "76f3e2f77c9dd96ab5bd810a535128b03e7c17dc8b3f3988972369320b5a36f2"
+    },
+    "cfba30": {
+      "count": 2,
+      "sites": [
+        "0xcfb7cd",
+        "0xcfb879"
+      ],
+      "limit": "Current Ubisoft raw baseline direct-call index only; not all indirect runtime callers",
+      "receipt_sha256": "3bbdcafa852ba43a70797ecb49ff8c7f8aabc02e65efbb8ca16ac19ff5a70d72"
+    },
+    "cef230": {
+      "count": 8,
+      "sites": [
+        "0x107949e",
+        "0x107a288",
+        "0x107ac0e",
+        "0x107b7d0",
+        "0x107bc27",
+        "0x107c792",
+        "0x107d77f",
+        "0x2f02456"
+      ],
+      "limit": "Current Ubisoft raw baseline direct-call index only; not all indirect runtime callers",
+      "receipt_sha256": "2ea5a4cf4f408e3cceee03479968e8c279da086e5aa807f0273903930ce6c08f"
+    },
+    "1085d00": {
+      "count": 9,
+      "sites": [
+        "0x862710",
+        "0x862720",
+        "0x106f0d7",
+        "0x10753da",
+        "0x107666c",
+        "0x107c241",
+        "0x107c81f",
+        "0x107d9ba",
+        "0x108240a"
+      ],
+      "limit": "Current Ubisoft raw baseline direct-call index only; not all indirect runtime callers",
+      "receipt_sha256": "ce30e8de097c5bb4bd207f0d6e9648602efd65d95f6b21a213b4d7e2b824d72a"
+    }
+  },
+  "retained_exports": [
+    {
+      "file": "bn-bn_function_callers-b1d560.json",
+      "sha256": "0bada7da214d1dc5c61c189d950f2429d6d0f01d3fe252f70420c8a8e3853e6d",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-bn_function_decompile-2007ce0.json",
+      "sha256": "ad4f231ed76aecd30214a1bb792a25b6057fcc5b7c3ac93a3d9a53407c2fa615",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-bn_function_decompile-b22b10.json",
+      "sha256": "7a8c0eed91f710c23764286f57276aa834893270c6c896effa65e5fd7021691b",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-bn_function_decompile-cfe560.json",
+      "sha256": "8f1c2e48eb0e5b754bc6a5469ba929c348edb7b737b186e1ca1920dbd3ed7855",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-c-49988fc.json",
+      "sha256": "74d343422f6eb630c942a21de68a8cb917529df23920924f9f841e34d756ac01",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-c-862030.json",
+      "sha256": "327d1a9b60789393f2e9782891a25cf4f2b67a7de145c3595f8658a88a795452",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": true,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-c-b1d560.json",
+      "sha256": "1d5a10db7da9512efa83c9428383ff2cbeabd65ee3f955477de427d89dceb2b2",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-c-c10570.json",
+      "sha256": "41024d471c5f9799a1b18888f2a0b235f44cb1882d26afcc48b27bd37bae81ab",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-c-cf7230.json",
+      "sha256": "54abf16e15cee7b2d66e90b1881f9f213f91a95e6b7a31c914f2bdbaea7fbc8d",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-c-cfb3d0.json",
+      "sha256": "94616a91ec7f0c8b1cb4f3031cf69f21212745e96bff43340d945772b44ade35",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-c-cfba30.json",
+      "sha256": "5859fbcf7e1922a652f8ce1edbf293e98d9c907a7a8325a7af5581056b271756",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    },
+    {
+      "file": "bn-c-d65010.json",
+      "sha256": "536863db799fed7041784800f23078f7a09e197dfd373313b0bfa83e2cec5a4d",
+      "is_error": false,
+      "truncated_false": true,
+      "guided_analysis": false,
+      "limit": "Pseudocode types require instruction validation; pagination completeness is not CFG completeness."
+    }
+  ],
+  "excluded_or_partial_evidence": [
+    {
+      "file": "bn-c-862030.json",
+      "reason": "Guided Analysis and unresolved jumps despite truncated=false; not complete strength consumer proof."
+    },
+    {
+      "file": "native-decompile/.../5099a7bd3f5e45c681b8c01c53b595ad",
+      "reason": "Requested B1D570 was a mid-instruction address; exclude that pseudocode. Correct start B1D560 is separately read in BN and raw. CFBA30 export recognizer false is not absence of native function."
+    },
+    {
+      "file": "fresh-state-encoder-*.txt",
+      "reason": "140-byte pin includes embedded switch table; linear117-byte decoding is not full instruction coverage. Table/state meanings are read separately."
+    }
+  ],
+  "limitations": [
+    "Static producer/lifecycle proof does not identify which of eligibility, strength, or danger causes a particular AI retreat in a save.",
+    "Participant manager selection (E2D010), force/TLS purposes, event names for teardown event IDs0/3/5 and all indirect callers are not fully assigned.",
+    "No proof that all runtime radius/layer changes are bracketed by native remove/add calls; no cached radius field established in producer.",
+    "Runtime construction handoff and all ordinal5 creators are not closed; do not infer them from XML enum names.",
+    "Only the four lifecycle spans were re-read across both profiles; supplemental helper semantics and selected caller instructions are Ubisoft evidence.",
+    "Source hashes pin the local checkout read on this date; public branch links do not certify publication of these exact bytes."
+  ],
+  "task_artifacts": {
+    "relative_workspace_root": "ModDrafts/NativeFixes-Vanilla-Audit-20261214/out/blueprint",
+    "fresh_input_audit_sha256": "84da192e85cf8745a61b9eabd452c4a860c196f65468432da4ad91783c2f9b23",
+    "raw_helper": "audit_inputs.py",
+    "raw_helper_sha256": "867fbdb9e808552d34538e90e07df14cc5d32506a06fd4e8de74a27835726c5e",
+    "binary_ninja": "Local existing Ubisoft view; read-only decompilation, no persistent names/types/save or game execution."
+  },
+  "caller_index": {
+    "binary_sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "directory": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535/generations/ed41b766afbe5fc3cbdb",
+    "generation": "ed41b766afbe5fc3cbdb",
+    "manifest_sha256": "8a3d7355481d42a1def9bd1c784ca6dc6eadaee8b26bf2525f71cb89d966083f",
+    "schema_version": 1
+  }
+}

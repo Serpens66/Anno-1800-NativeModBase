@@ -6,6 +6,10 @@
 #include "../slot_ore_load.h"
 #include "../slot_ore_capture.h"
 #include "../slot_ore_registry.h"
+#include "../slot_ore_world.h"
+#include "../slot_ore_mode.h"
+#include "../session_data.h"
+#include "../slot_ore_assets.h"
 #include "../slot_ore_archive.h"
 #include "../hook_diagnostics.h"
 #include <MinHook.h>
@@ -20,6 +24,7 @@
 #include <cwchar>
 #include <utility>
 #include <thread>
+#include <chrono>
 
 namespace {
 int checks=0, failed=0;

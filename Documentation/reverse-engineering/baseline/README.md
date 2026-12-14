@@ -52,6 +52,14 @@ Addresses are RVAs unless a preferred-image VA is supplied. Under live ASLR, com
 
 The build publishes an immutable generation under `outputPath/native/<full SHA-256>/generations/` and atomically selects it through `outputPath/native/CURRENT.json`. Generated JSONL, manifest and SQLite stay in ignored output storage. Query a deliberate historical generation using `--baseline`; never silently choose an older database when the current one is absent or invalid. `restore` reconstructs the disposable SQLite index from the selected generation's validated records. `verify` checks its evidence files; it is separate from checking the installed executable's identity.
 
+On the retained Windows workspace, byte-identical `edges.jsonl`, `imports.jsonl`, `ranges.jsonl` and `references.jsonl` exports share NTFS hardlinks across generations. Treat these records as immutable. Each generation keeps its own manifest and `contracts.jsonl`. Historical SQLite indexes are disposable. To query a historical generation whose index has been removed, run these commands from Documentation:
+
+    python -B tools/native_baseline.py restore --baseline <generation-directory>
+    python -B tools/native_baseline.py verify --baseline <generation-directory>
+    python -B tools/native_baseline.py search Season --baseline <generation-directory>
+
+Pass the explicit historical directory for both restore and subsequent queries so the default current generation stays selected. Once the historical query is finished, its `index.sqlite` can be removed again.
+
 When the existing static Lua registration export is present under outputPath/lua, build also imports its hash-matched wrapper/name associations as candidate search leads. Use --lua-catalogue to select an explicit export. Adjacent closure registrations remain weak leads, and every imported binding remains distinct from an audited callable signature or live public path. Missing optional input means no imported Lua leads, not complete binding coverage.
 
 The generation records the binary fingerprint, PE layout, extractor/tool provenance, input contracts and hashes of serialized exports. Changed semantic sources need a new generation even when game bytes have not changed. Do not copy the executable, complete disassembly or analysis database into tracked documentation. Preserve older raw evidence and manifests until a deliberate retention decision; do not silently replace a historical receipt.

@@ -1,0 +1,387 @@
+{
+  "schema": "nativefixes-combat-readonly-audit-v1",
+  "date": "2026-12-14",
+  "scope": [
+    "LineOfSight, default on",
+    "FlakTargeting, default off"
+  ],
+  "no_runtime_execution": true,
+  "tools": {
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7",
+    "binary_ninja": "read-only Pseudo C and MLIL SSA through selected Ubisoft view; no database saved or edited"
+  },
+  "images": [
+    {
+      "profile": "ubisoft",
+      "sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+      "jump_table": [
+        "0x13b15f8",
+        "0x13b1617",
+        "0x13b1636",
+        "0x13b15f8",
+        "0x13b15f8",
+        "0x13b1655"
+      ],
+      "ranges": {
+        "haslos": {
+          "start": "0xcf3550",
+          "end_exclusive": "0xcf3cb2",
+          "sha256": "77a44213a11cd561de28bd745c43cf3e33652f6b77786ca3e892a1f239dcc065",
+          "decoded_instructions": 450
+        },
+        "firetick": {
+          "start": "0xcf5fe0",
+          "end_exclusive": "0xcf69ba",
+          "sha256": "df4e9683df7ab844f0e3aab333d04a98de8a717c16be11215b93c2b581313c6f",
+          "decoded_instructions": 636
+        },
+        "primarycheck": {
+          "start": "0xcf69c0",
+          "end_exclusive": "0xcf6b78",
+          "sha256": "757b8165d436478499be1765f69f79068651e08d157a0f52ba785794270a0481",
+          "decoded_instructions": 130
+        },
+        "getprimary": {
+          "start": "0xcf6e80",
+          "end_exclusive": "0xcf6ec8",
+          "sha256": "a67eeb683f7d91dc3358f99c9e9d711538bed2cc9d2bf1648fa023a17ddfe5e6",
+          "decoded_instructions": 22
+        },
+        "canattack": {
+          "start": "0x13b14c0",
+          "end_exclusive": "0x13b1754",
+          "sha256": "b742507b3427d6c602b656e8f44f9d5d5b04e4ccdf9b12f1bd7e6eea244dca64",
+          "decoded_instructions": 187
+        },
+        "projectilegetter": {
+          "start": "0xcf7070",
+          "end_exclusive": "0xcf7113",
+          "sha256": "5828b8f7bee2432bd4b14a34fb4c13ef9d92a022e4ff7c74e067633a558f4700",
+          "decoded_instructions": 54
+        },
+        "launch": {
+          "start": "0xcf8510",
+          "end_exclusive": "0xcf9c38",
+          "sha256": "cd5533f79f277083e283fbc298ae45423fab1f3a2c04b813d89cd1d555396632",
+          "decoded_instructions": 1372
+        }
+      },
+      "size": 430828056,
+      "raw_version": "21.35902.2.34203"
+    },
+    {
+      "profile": "steam",
+      "sha256": "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7",
+      "jump_table": [
+        "0x13b4f98",
+        "0x13b4fb7",
+        "0x13b4fd6",
+        "0x13b4f98",
+        "0x13b4f98",
+        "0x13b4ff5"
+      ],
+      "ranges": {
+        "haslos": {
+          "start": "0xcf6ef0",
+          "end_exclusive": "0xcf7652",
+          "sha256": "25f897d21de3b5f8886ee702b6d622486662844fedc5003e7bc7104385d442d0",
+          "decoded_instructions": 450
+        },
+        "firetick": {
+          "start": "0xcf9980",
+          "end_exclusive": "0xcfa35a",
+          "sha256": "cf891f4785eb3a74a9185876f91c4f47df8f9deae8b742b94a134b00c0c665bd",
+          "decoded_instructions": 636
+        },
+        "primarycheck": {
+          "start": "0xcfa360",
+          "end_exclusive": "0xcfa518",
+          "sha256": "4cafcea870732e3ab34256eda99d6124fd6373faa9b6b25bc05d1c5995495f05",
+          "decoded_instructions": 130
+        },
+        "getprimary": {
+          "start": "0xcfa820",
+          "end_exclusive": "0xcfa868",
+          "sha256": "aafbc62812986be40f421febb688555bac83f28e705e365af263a391c6bc88f4",
+          "decoded_instructions": 22
+        },
+        "canattack": {
+          "start": "0x13b4e60",
+          "end_exclusive": "0x13b50f4",
+          "sha256": "40626be15ca385b1c3b1c3a0b20df5468ce07d501eec30f8a4779ed8fe9227df",
+          "decoded_instructions": 187
+        },
+        "projectilegetter": {
+          "start": "0xcfaa10",
+          "end_exclusive": "0xcfaab3",
+          "sha256": "af6c2b7513f31f1e85afb45025903dc866cd9f7130cdba5acc9541af0e8385a6",
+          "decoded_instructions": 54
+        },
+        "launch": {
+          "start": "0xcfbeb0",
+          "end_exclusive": "0xcfd5d8",
+          "sha256": "fbb7960f99e599a39fbc6bab62998d89a5f0378d6409a97533c255810b8c07c5",
+          "decoded_instructions": 1372
+        }
+      },
+      "size": 430808600,
+      "raw_version": "21.35902.2.34201"
+    }
+  ],
+  "source_sha256": {
+    "NativeFixes/fixes.h": "a9bf56bfce807ef5685d13478bc25a2e193ceaae177d26c6a7ded56cf3d08c69",
+    "NativeFixes/NativeFixes.ini": "aac69d53c3018476b7709abb8430149e149834a1c7c619de8d28d12406d2c094",
+    "NativeModBase/combat_hooks.cpp": "44804754e70040ffe21bd9d3f65633a91ceef1bb97eb35b84f1dc93699c0ade3",
+    "NativeModBase/combat_api.h": "e06e0d9bad442353348e9bf30d78ac910264d7313824a690713195a318e38df5",
+    "NativeModBase/profiles.h": "9d3172be40d143c991462efca92ae8f25a890980144b426dead02d1312d15be7"
+  },
+  "vanilla_sha256": {
+    "assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200",
+    "templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48"
+  },
+  "vanilla_assets_reviewed": [
+    140999,
+    720,
+    104017,
+    192164,
+    193242,
+    102494,
+    111144,
+    2037,
+    2001747
+  ],
+  "inheritance": {
+    "104017": 720
+  },
+  "template_defaults_schema_reviewed": [
+    "WarShip",
+    "Projectile",
+    "ExplodingProjectile",
+    "VehicleBuff",
+    "MilitaryFeature",
+    "ItemSpecialAction",
+    "Target",
+    "Attacker",
+    "Attackable",
+    "AttackerUpgrade",
+    "AttackType",
+    "AttackableType",
+    "ProjectileType"
+  ],
+  "bn_exports": [
+    {
+      "file": "bn-bn_function_decompile-cf3550.json",
+      "sha256": "d401373a7ceacdc9d9719696feea48993e8320575caa14e53c7b456dfae6b814",
+      "offset": "0",
+      "count": "342",
+      "total": "342",
+      "nextOffset": "null",
+      "truncated": "false",
+      "needsUpdate": "false"
+    },
+    {
+      "file": "bn-bn_function_il-cf3550.json",
+      "sha256": "24f519c370eabd5b9ccc4c69103e0f489024670085b25b226b71f377b3b6a624",
+      "offset": "0",
+      "count": "696",
+      "total": "696",
+      "nextOffset": "null",
+      "truncated": "false",
+      "needsUpdate": "false"
+    },
+    {
+      "file": "bn-bn_function_decompile-cf5fe0.json",
+      "sha256": "efd7375e3eb72b8ef07c93b1e206ca7cd40b3617b7e43ac2e86160c602754faa",
+      "offset": "0",
+      "count": "609",
+      "total": "609",
+      "nextOffset": "null",
+      "truncated": "false",
+      "needsUpdate": "false"
+    },
+    {
+      "file": "bn-bn_function_decompile-cf69c0.json",
+      "sha256": "6a5764a60c47f842cb1df9035869db4ce17592e574a069c0f82638c6d1c041cc",
+      "offset": "0",
+      "count": "146",
+      "total": "146",
+      "nextOffset": "null",
+      "truncated": "false",
+      "needsUpdate": "false"
+    },
+    {
+      "file": "bn-bn_function_decompile-13b14c0.json",
+      "sha256": "f438e0c62e41c771c81c3e91666d3950a4521d675d75268e6d3015aab491a9df",
+      "offset": "0",
+      "count": "205",
+      "total": "205",
+      "nextOffset": "null",
+      "truncated": "false",
+      "needsUpdate": "false"
+    },
+    {
+      "file": "bn-bn_function_decompile-d28750.json",
+      "sha256": "79d21f04c9d574cc1d60cca0ef0e6139dac19f0b1629681a635336ac9b4c1413",
+      "offset": "0",
+      "count": "162",
+      "total": "162",
+      "nextOffset": "null",
+      "truncated": "false",
+      "needsUpdate": "false"
+    },
+    {
+      "file": "bn-decompile-0x140cf7070.json",
+      "sha256": "3760b8c6a834fd49cbf8fa192b6942edd5360a261e7dda673a86f719c81323b9",
+      "offset": "0",
+      "count": "58",
+      "total": "58",
+      "nextOffset": "null",
+      "truncated": "false",
+      "needsUpdate": "false"
+    },
+    {
+      "file": "bn-decompile-0x140cf5cb0.json",
+      "sha256": "ab347e08e1f633f2ca605ba52d5658942898a2c8ab74e7309e6ece76b21ec99f",
+      "offset": "0",
+      "count": "147",
+      "total": "147",
+      "nextOffset": "null",
+      "truncated": "false",
+      "needsUpdate": "false"
+    },
+    {
+      "file": "bn-launch-final-0.json",
+      "sha256": "79615b2bf347eab7dabda7dedef51b9b91ef148c38719544bd1e2cdf53141f4e",
+      "offset": "0",
+      "count": "1000",
+      "total": "1197",
+      "nextOffset": "1000",
+      "truncated": "true",
+      "needsUpdate": "false"
+    },
+    {
+      "file": "bn-launch-final-1000.json",
+      "sha256": "6abb1dfc868aa5e002585465e58ca316d23b1568c0060a9d58d6e033cfb3a259",
+      "offset": "1000",
+      "count": "197",
+      "total": "1197",
+      "nextOffset": "null",
+      "truncated": "false",
+      "needsUpdate": "false"
+    }
+  ],
+  "evidence_directory": "workspace:ModDrafts/NativeFixes-Vanilla-Audit-20261214/out/combat",
+  "findings": {
+    "los_direction": {
+      "native": "candidate Attackable -> shooter XY/object",
+      "host": "shooter Attackable -> target XY/object",
+      "native_primary_calls": [
+        "CF6B38",
+        "CFA4D8"
+      ],
+      "native_secondary_calls": [
+        "CF68AD",
+        "CFA24D"
+      ],
+      "host_getter_return_guard": [
+        "CF608C",
+        "CF9A2C"
+      ]
+    },
+    "los_arg3": {
+      "incoming_home": [
+        "CF3557",
+        "CF6EF7"
+      ],
+      "aliased_stack_slot": "entry RSP+18 = RBP+210 = current RSP+310",
+      "overwrites_before_read": [
+        [
+          "CF36C3",
+          "CF7063"
+        ],
+        [
+          "CF3C46",
+          "CF75E6"
+        ]
+      ],
+      "later_read": [
+        "CF3C6A",
+        "CF760A"
+      ],
+      "status": "No demonstrated semantic read of incoming R8B in reviewed body. ABI preserved; no named flag mode inferred."
+    },
+    "fallback": {
+      "schedule_branch": [
+        "CF64A2..CF64EB",
+        "CF9E42..CF9E8B"
+      ],
+      "expression": "uint32(13 * low32(owner OID) + manager accessor result) % 12 == 0",
+      "other_requirements": "manager exists; derived weapon-record WORD+12 local nonzero; candidate container populated",
+      "units": "unknown; not certified ticks",
+      "primary_mutation": "none from substituted getter return",
+      "accessor_rva": [
+        "720EA0",
+        "724180"
+      ]
+    },
+    "canattack_modes": {
+      "0": "targeted +10",
+      "1": "targeted auto +14",
+      "2": "untargeted +18",
+      "3": "targeted +10",
+      "4": "targeted +10, not unrestricted",
+      "5": "union +10/+14/+18"
+    },
+    "mode1_special_case": {
+      "range": [
+        "13B157F..13B159F",
+        "13B4F1F..13B4F3F"
+      ],
+      "condition": "native target kind 2, resolved target record byte+230 set",
+      "effect": "mode becomes4; targeted mask selected",
+      "field_name": "unresolved"
+    },
+    "ordinary_launch_selector": {
+      "function": [
+        "CF7070..CF7113",
+        "CFAA10..CFAAB3"
+      ],
+      "call_sites": [
+        [
+          "CF89F1",
+          "CFC391"
+        ],
+        [
+          "CF8AB6",
+          "CFC456"
+        ]
+      ],
+      "base_resolver": [
+        "200A4E0",
+        "200DE90"
+      ],
+      "base_field": "DWORD+48",
+      "component": "34E, vector begin/end +10/+18, 8-byte entries",
+      "entry_resolver": [
+        "20297E0",
+        "202D190"
+      ],
+      "override": "first non-null record with nonzero DWORD+20 wins; otherwise base",
+      "xml_mapping": "Not yet loader-verified as ProjectileAsset/UseProjectile",
+      "resource_lookup": [
+        "233E3A0",
+        "2341D50"
+      ]
+    }
+  },
+  "limitations": [
+    "Static exact-build analysis only; no gameplay, save, multiplayer or in-flight-action certification.",
+    "XML extraction archive provenance not independently paired to either storefront.",
+    "Fleet order provenance, LOS symmetry, command-state retargeting and effective item lifecycle remain open.",
+    "Existing caller inventory and prior evidence are referenced, not repinned or replaced."
+  ]
+}

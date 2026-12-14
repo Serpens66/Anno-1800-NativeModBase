@@ -130,6 +130,7 @@ bool SetupSetterEnvironment(const nmb_test::OfflineImage& image, bool steam, voi
     return true;
 }
 
+uint64_t testEpoch{};
 bool SetupSetter(const nmb_test::OfflineImage& image, bool steam, void* object) {
     if (!SetupSetterEnvironment(image, steam, object)) return false;
     nmb::HookRegistry registry;
@@ -140,11 +141,17 @@ bool SetupSetter(const nmb_test::OfflineImage& image, bool steam, void* object) 
     CHECK(!registry::Prepare({image.base, 0x100}, steam, shortImage));
     CHECK(!registry::Prepare({image.base, image.size}, !steam, shortImage));
     CHECK(shortImage.hooks().empty());
+    nmb::HookRegistry stores;
+    CHECK(nmb::slot_ore::world::Prepare({image.base,image.size},steam,stores,
+        +[] { return testEpoch; }, nullptr, false));
+    CHECK(stores.hooks().size() == 3);
     changeEntry = reinterpret_cast<capture::Change>(image.base + sites.change);
-    if (!capture::Prepare({image.base, image.size}, steam, Select, registry) ||
-        !archive::Prepare({image.base, image.size}, steam, registry) ||
-        !registry::Prepare({image.base, image.size}, steam, registry) ||
-        registry.hooks().size() != 8 || MH_Initialize() != MH_OK ||
+    if (!nmb::slot_ore::world::Prepare({image.base,image.size},steam,registry,
+        +[] { return testEpoch; }, +[](uint32_t, uint32_t guid) { return guid && guid != missing; })) return false;
+    capture::resolve = Select;
+    archive::snapshot = nullptr;
+    archive::restore = nullptr;
+    if (registry.hooks().size() != 10 || MH_Initialize() != MH_OK ||
         !registry.create_all([](const nmb::HookSpec& spec) {
             if (MH_CreateHook(spec.target, spec.detour, spec.original) != MH_OK) return false;
             const auto code = static_cast<unsigned char*>(*spec.original);

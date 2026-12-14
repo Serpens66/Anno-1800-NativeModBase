@@ -1,7 +1,7 @@
 #pragma once
 #include "module_api.h"
 #include "module_id.h"
-#include "save_data_api.h"
+#include "session_data_api.h"
 #include <algorithm>
 #include <atomic>
 #include <cstring>
@@ -14,6 +14,13 @@ namespace nmb {
 /* Registration finishes before any hook is enabled. publish() freezes it. */
 class Policies {
 public:
+    // The executing policy supplies the namespace, including on nested delivery.
+    inline static thread_local const std::string* currentStore{};
+    struct StoreScope {
+        const std::string* outer = currentStore;
+        explicit StoreScope(const std::string* id) { currentStore = id; }
+        ~StoreScope() { currentStore = outer; }
+    };
     using FaultSink = void (*)(const char*, const char*, const char*) noexcept;
     explicit Policies(const std::vector<NmbCapability>& caps) : caps_(caps) {}
     bool begin(const char* id) {
@@ -75,6 +82,11 @@ public:
     void publish() {
         if (registering_) return;
         std::sort(entries_.begin(), entries_.end(), [](const Entry& a, const Entry& b) { return a.owner < b.owner; });
+        for (auto& entry : entries_) {
+            entry.hasStore = std::any_of(entries_.begin(), entries_.end(), [&](const Entry& e) {
+                return e.owner == entry.owner && e.capability == NMB_CAP_SESSION_DATA;
+            });
+        }
         published_.store(true, std::memory_order_release);
     }
     uint32_t dispatch(const NmbEvent& event) noexcept {
@@ -94,6 +106,7 @@ public:
                 if (event.payload_size) std::memcpy(copy.data(),baseline.data(),event.payload_size);
                 NmbEvent snapshot{event.size,event.payload_size,event.capability,event.sequence,
                     event.payload_size ? copy.data() : nullptr};
+                StoreScope scope(entry.hasStore ? &entry.owner : nullptr);
                 const auto vote = entry.callback(&snapshot, entry.user);
                 if (snapshot.size!=event.size || snapshot.payload_size!=event.payload_size
                     || snapshot.capability!=event.capability || snapshot.sequence!=event.sequence
@@ -142,6 +155,7 @@ private:
         void* user;
         NmbSaveDataLoad load;
         NmbSaveDataCapture capture;
+        bool hasStore{};
     };
     void fault(const Entry& entry, const char* reason) noexcept {
         // Bound hot-path logging; the aggregate counter retains every failure.

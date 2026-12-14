@@ -39,6 +39,7 @@ class Tracker {
     mutable std::mutex guard_;
     std::map<uint64_t, Binding> active_;
     std::set<uint64_t> pending_;
+    const bool attached_;
     bool closed_ = false;
     enum class Phase { Idle, Bind, Flush, Erase };
     Phase phase_ = Phase::Idle;
@@ -89,8 +90,25 @@ class Tracker {
         }
     }
 public:
-    Tracker(void* bucket, std::shared_ptr<Session> session)
-        : bucket_(bucket), session_(std::move(session)) {}
+    Tracker(void* bucket, std::shared_ptr<Session> session, bool attached)
+        : bucket_(bucket), session_(std::move(session)), attached_(attached) {}
+    void clearArea() {
+        std::lock_guard lock(guard_);
+        if (!attached_ || depth_) return invalidate();
+        // One area may disappear while others in the same world survive.
+        while (!active_.empty()) remove(active_.begin()->first);
+        pending_.clear();
+    }
+    Binding adopt(uint64_t id, void* object) {
+        std::lock_guard lock(guard_);
+        if (closed_ || depth_ || !id || !object || blocked(bucket_) ||
+            find(bucket_, id) != object) return {};
+        if (!active_.contains(id)) {
+            if (!attached_ || pending_.contains(id)) return {};
+            install(id);
+        }
+        return closed_ ? Binding{} : active_.at(id);
+    }
     void fail() {
         std::lock_guard lock(guard_);
         if (!closed_) invalidate();
@@ -149,13 +167,16 @@ class Scope {
     void* const bucket_;
     std::shared_ptr<Tracker> state_;
 public:
-    Scope(void* bucket, const std::shared_ptr<Session>& session) : bucket_(bucket) {
+    enum class Admission { Empty, AllocationVisit };
+    Scope(void* bucket, const std::shared_ptr<Session>& session,
+          Admission admission = Admission::Empty) : bucket_(bucket) {
+        const bool visiting = admission == Admission::AllocationVisit;
         std::lock_guard lock(directoryGuard_);
         if (!bucket || !session || !find || directory_.contains(bucket) ||
-            blocked(bucket) || deferred(bucket) || read<uint64_t>(bucket, 0x28) ||
+            blocked(bucket) || (!visiting && (deferred(bucket) || read<uint64_t>(bucket, 0x28))) ||
             read<uint64_t>(bucket, 0x68) ||
             read<uintptr_t>(bucket, 0x98) != read<uintptr_t>(bucket, 0xa0)) return;
-        state_ = std::make_shared<Tracker>(bucket, session);
+        state_ = std::make_shared<Tracker>(bucket, session, visiting);
         directory_.emplace(bucket, state_);
     }
     Scope(const Scope&) = delete;
@@ -165,6 +186,9 @@ public:
         std::lock_guard lock(directoryGuard_);
         state_->fail();
         directory_.erase(bucket_);
+    }
+    Binding adopt(uint64_t id, void* object) {
+        return state_ ? state_->adopt(id, object) : Binding{};
     }
     explicit operator bool() const noexcept { return !!state_; }
     static std::shared_ptr<Tracker> match(void* bucket) {
@@ -245,7 +269,7 @@ inline void DropHook(void* bucket, uint64_t id) {
 inline void ClearHook(void* bucket) {
     if (auto scope = owner(bucket)) {
         const auto before = GetLastError();
-        scope->fail();
+        scope->clearArea();
         SetLastError(before);
     }
     clearOriginal(bucket);
@@ -255,7 +279,7 @@ struct Sites { size_t bind, erase, drop, flush, clear, lookup; };
 inline constexpr Sites Ubisoft{0xc21e40,0xc21a70,0xc21ea0,0xc22cc0,0xc20d60,0xc21c50};
 inline constexpr Sites Steam{0xc257e0,0xc25410,0xc25840,0xc26660,0xc24700,0xc255f0};
 
-// Private adapter. The live host has no certified scope supplier yet.
+// Require exact-profile verification before registering any physical hook.
 inline bool Prepare(std::span<unsigned char> image, bool steam, HookRegistry& hooks) {
     const auto p = steam ? Steam : Ubisoft;
     auto* base = image.data();

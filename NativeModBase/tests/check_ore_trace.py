@@ -32,11 +32,11 @@ require(changes[-1]["entry_guid"] == 1900000001 and changes[-1]["requested_guid"
         and changes[-1]["driver"] == repeated["seq"] and changes[-1]["store"], "reset missing")
 
 
-def altered(event, field, value):
+def altered(event, field, value, seq=None):
     lines = data.splitlines()
     for i, line in enumerate(lines):
         parts = line.split(",")
-        if parts[3] == event:
+        if parts[3] == event and (seq is None or parts[0] == str(seq)):
             parts[field] = value
             lines[i] = ",".join(parts)
             return "\n".join(lines)+"\n"
@@ -53,9 +53,9 @@ for sample, fixture in [(data, False), (data[:-1], True), (data+"#status,1,67,68
     raise AssertionError("corrupt trace or wrong evidence class accepted")
 
 for event, field in [("start", 10), ("tail", 12), ("codec", 7), ("start", 13)]:
-    sample = altered(event, field, "0")
-    if event == "codec":  # Change the load context, leaving the save alone.
-        sample = data.replace(","+read["context"]+",", ",0,", 1)
+    # The report pads opaque values to 16 digits but the CSV omits leading
+    # zeroes. Target the read sequence so the negative case always mutates it.
+    sample = altered(event, field, "0", read["seq"] if event == "codec" else None)
     require(not analyze(sample, True)["drivers"][1]["load_candidate"], "false load association")
 require(not analyze(altered("worker", 9, "0"), True)["codecs"][0]["writer_candidate"],
         "false save association")

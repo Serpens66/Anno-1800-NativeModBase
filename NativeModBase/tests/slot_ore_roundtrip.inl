@@ -22,6 +22,7 @@ Visitor* visitor = nullptr;
 
 #include "slot_ore_registry.inl"
 #include "slot_ore_setter.inl"
+#include "slot_ore_assets.inl"
 
 void RegisterPartner(void* manager, uint64_t id, uint64_t other) {
     ++visitor->partners;
@@ -55,6 +56,8 @@ struct Manager {
 
 #include "slot_ore_allocator.inl"
 #include "slot_ore_loader.inl"
+#include "slot_ore_archive.inl"
+#include "slot_ore_world.inl"
 #include "slot_ore_population.inl"
 
 void ExerciseVisitor(const nmb_test::OfflineImage& image, bool steam, Manager& manager,
@@ -169,6 +172,8 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     Put(object.data(), 0x38, variation);
     Put(object.data(), 0xe, uint16_t{4});
     Put(object.data(), 8, uint32_t{614});
+    CheckOreAssets(image, steam);
+    if (failed) return;
     CHECK(SetupSetter(image, steam, object.data()));
     if (failed) return;
     CHECK(PrepareAllocator(image, steam));
@@ -315,6 +320,7 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     freeStream(reader.data());
     freeStream(writer.data());
     CheckAllocation(loaded);
+    if (!failed) AutomaticArchive(image, steam, source, init, release);
     if (!failed) RegistryTransitions(image, steam, initial, changeEntry, owner, sourceScope);
     SelectArea(nullptr);
     session->retire();
@@ -322,6 +328,7 @@ void SlotRoundTrip(const nmb_test::OfflineImage& image, bool steam) {
     source.release(release);
     if (!failed) WorldHandoff(image, steam, loaded, handoff);
     if (!failed) RegistryHandoff(image, steam, init, release);
+    if (!failed) WorldRoundTrip(image, steam, init, release);
     if (!failed) MixedPopulation(image, steam, init, release);
     if (!failed) ExerciseVisitor(image, steam, loaded, *staged, init, release);
     CHECK(Get<uint32_t>(row, 0x18) == original);

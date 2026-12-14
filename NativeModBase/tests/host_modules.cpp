@@ -62,6 +62,10 @@ void PrepareFixtureCaps() {
         capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,id,1,NMB_VOTE_DENY,NMB_EVIDENCE_OFFLINE,0,
             "synthetic scalar integration fixture; no native hooks"});
     }
+    capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,
+        NMB_DLC_SLOT_ORE_PERSISTENCE_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_OFFLINE,0,"fixture operation"});
+    capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_SESSION_DATA,
+        NMB_SESSION_DATA_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_OFFLINE,0,"fixture store"});
     hostInfo.profile_id="offline-fixture";
     hostInfo.executable_sha256="not-a-game-process";
     hostInfo.executable_version="test";
@@ -104,14 +108,16 @@ int wmain(int argc,wchar_t** argv) {
         LoadObservers(legacy);
         TestCheck(observers.size()==1 && FixtureHandle(legacyDll),"actual legacy observer DLL registers and stays loaded");
         LoadModules(modules);
-        TestCheck(policies.size()==5,"only complete accepted module transactions retain their subscriptions");
+        TestCheck(policies.wants(NMB_CAP_DLC_SLOT_ORE_PERSISTENCE),
+            "two independent SDK consumers request the same host operation");
+        TestCheck(policies.size()==9,"only complete accepted module transactions retain their subscriptions");
         TestCheck(!moduleRegistration && registration==nullptr,"registration scope cleared after rejected/throwing init");
         for (const auto& fixture:fixtures)
             TestCheck((FixtureHandle(modules/fixture.staged)!=nullptr)==fixture.accepted,
                 fixture.accepted?"accepted module retained":"rejected module unloaded after provisional callbacks removed");
         TestCheck(policies.begin("fixture.dupreg") && !policies.finish(false),
             "rejected duplicate-registration module did not reserve its identity");
-        TestCheck(policies.size()==5,"rejected registration retry leaves accepted registry unchanged");
+        TestCheck(policies.size()==9,"rejected registration retry leaves accepted registry unchanged");
         const auto allow=modules/L"010-allow.dll", deny=modules/L"020-deny.dll", retry=modules/L"070-retry.dll";
         NmbFireTarget fire{sizeof fire,1,1,0};
         TestCheck(DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire)==0
@@ -124,12 +130,12 @@ int wmain(int argc,wchar_t** argv) {
         const auto client = extra/L"save_client.dll";
         std::filesystem::copy_file(sources/L"save_client.dll", client);
         LoadModules(extra);
-        TestCheck(!FixtureHandle(client) && policies.size() == 5, "no save API without provider");
+        TestCheck(!FixtureHandle(client) && policies.size() == 9, "no save API without provider");
         for (auto id : {NMB_CAP_SAVE_DATA, NMB_CAP_BEFORE_SAVE_JOBS})
             capabilities.push_back({sizeof(NmbCapability), NMB_CAP_PREPARED, id, 1, NMB_VOTE_NONE,
                 NMB_EVIDENCE_OFFLINE, 0, "offline request provider"});
         LoadModules(extra);
-        TestCheck(FixtureHandle(client) && policies.size() == 7, "typed save API and pre-job observer registered");
+        TestCheck(FixtureHandle(client) && policies.size() == 11, "typed save API and pre-job observer registered");
         policies.publish();
         activation.store(NMB_CAP_ACTIVE,std::memory_order_release);
         nmb::deliveryEnabled.store(true);

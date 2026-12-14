@@ -6,7 +6,6 @@
 namespace {
 nativefixes::Options options;
 uint32_t __cdecl Decide(const NmbEvent* event, void*) { return nativefixes::evaluate(event, options); }
-uint32_t __cdecl RequestSlotPersistence(const NmbEvent*, void*) { return NMB_VOTE_NONE; }
 
 std::filesystem::path ConfigPath() {
     HMODULE module = nullptr;
@@ -31,20 +30,13 @@ int __cdecl Initialize(const NmbApi* api) {
     if (path.empty()) return 0;
     options.blueprint = enabled(L"Blueprint", true, path);
     options.status_chains = enabled(L"StatusChains", true, path);
-    options.line_of_sight = enabled(L"LineOfSight", true, path);
+    options.line_of_sight = enabled(L"LineOfSight", nativefixes::Options{}.line_of_sight, path);
     options.flak_targeting = enabled(L"FlakTargeting", false, path);
     options.notification_identity = enabled(L"NotificationIdentity", true, path);
     const bool slot_persistence = enabled(L"DlcSlotOrePersistence", false, path);
-    if (slot_persistence) {
-        const auto* cap = api->find_capability(NMB_CAP_DLC_SLOT_ORE_PERSISTENCE);
-        if (!cap || cap->size < sizeof(NmbCapability) ||
-            (cap->state != NMB_CAP_PREPARED && cap->state != NMB_CAP_ACTIVE) ||
-            cap->payload_version != NMB_DLC_SLOT_ORE_PERSISTENCE_VERSION ||
-            cap->allowed_votes != NMB_VOTE_NONE ||
-            !api->subscribe(NMB_CAP_DLC_SLOT_ORE_PERSISTENCE, RequestSlotPersistence, nullptr)) {
-            api->log("serp.nativefixes: DlcSlotOrePersistence unavailable or incompatible; rejecting whole module");
-            return 0;
-        }
+    if (slot_persistence && !NmbRequestDlcSlotOrePersistence(api)) {
+        api->log("serp.nativefixes: DlcSlotOrePersistence unavailable or incompatible; rejecting whole module");
+        return 0;
     }
     struct Request { const char* id; bool enabled; };
     const Request requests[]{
@@ -66,11 +58,12 @@ int __cdecl Initialize(const NmbApi* api) {
         subscribed = true;
     }
     api->log("serp.nativefixes: registered policies; activation is owned by NativeModBase");
+    if (options.line_of_sight) api->log("serp.nativefixes: extra shooter-side LOS check enabled; stored target and orders remain unchanged");
     if (options.flak_targeting) api->log("serp.nativefixes: provisional flak policy enabled; mortar-item trade-off applies");
     return subscribed ? 1 : 0;
 }
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-    "serp.nativefixes", "0.1.0", Initialize};
+    "serp.nativefixes", "0.1.1", Initialize};
 }
 
 extern "C" __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe() { return &module; }

@@ -54,7 +54,11 @@ uint32_t __cdecl State() { return NMB_CAP_PREPARED; }
 }
 int wmain(int argc,wchar_t**argv) {
     if (argc != 3) return 2;
-    const bool slotRequested = std::wcscmp(argv[2], L"default") != 0;
+    const bool shipped = !std::wcscmp(argv[2], L"shipped");
+    const bool losOn = !std::wcscmp(argv[2], L"los_on");
+    const bool losOff = !std::wcscmp(argv[2], L"los_off");
+    const bool slotRequested = !shipped && !losOn && !losOff && std::wcscmp(argv[2], L"default") != 0;
+    const bool los = losOn || slotRequested; // Preserve the combined feature fixture.
     if (std::wcscmp(argv[2], L"ready") == 0) slotSupport = SlotSupport::Ready;
     else if (std::wcscmp(argv[2], L"wrong_version") == 0) slotSupport = SlotSupport::WrongVersion;
     else if (std::wcscmp(argv[2], L"unavailable") == 0) slotSupport = SlotSupport::Unavailable;
@@ -65,10 +69,15 @@ int wmain(int argc,wchar_t**argv) {
         std::filesystem::create_directory(dir);
         const auto dll=dir/L"Consumer.dll";
         std::filesystem::copy_file(argv[1],dll);
-        std::ofstream config(dir/L"Consumer.ini",std::ios::binary);
-        config<<"[Fixes]\r\nBlueprint=1\r\nStatusChains=1\r\nLineOfSight=1\r\nNotificationIdentity=1\r\nFlakTargeting=0\r\n";
-        if (slotRequested) config << "DlcSlotOrePersistence=1\r\n";
-        config.close();if(!config) return 2;
+        if (shipped) {
+            std::filesystem::copy_file(std::filesystem::path(argv[1]).replace_extension(L".ini"),dir/L"Consumer.ini");
+        } else if (los || losOff) {
+            std::ofstream config(dir/L"Consumer.ini",std::ios::binary);
+            config << "[Fixes]\r\n";
+            config << "LineOfSight=" << int(los) << "\r\n";
+            if (slotRequested) config << "DlcSlotOrePersistence=1\r\n";
+            config.close();if(!config) return 2;
+        }
         const auto library=LoadLibraryW(dll.c_str());if(!library) return 2;
         const auto describe=reinterpret_cast<NmbDescribe>(GetProcAddress(library,"NativeModDescribe"));
         const auto* module=describe?describe():nullptr;
@@ -77,7 +86,19 @@ int wmain(int argc,wchar_t**argv) {
         const int initialized = module->init(&api);
         if (slotRequested && slotSupport != SlotSupport::Ready)
             return initialized == 0 && subscriptions.empty() ? 0 : 1;
-        if (initialized != 1 || subscriptions.size() != (slotRequested ? 7u : 6u)) return 1;
+        if (initialized != 1 || subscriptions.size() != 5u + unsigned(slotRequested) + unsigned(los)) return 1;
+        bool sawFire = false;
+        for (const auto& sub : subscriptions) {
+            if (!std::strcmp(sub.id,NMB_CAP_ORDERED_TARGET)) return 1;
+            if (std::strcmp(sub.id,NMB_CAP_FIRE_TARGET)) continue;
+            sawFire = true;
+            NmbFireTarget fire{sizeof fire,0,1,0};
+            NmbEvent lookup{sizeof lookup,sizeof fire,sub.id,1,&fire};
+            if (sub.policy(&lookup,sub.user) != NMB_VOTE_DENY) return 1;
+            fire.native_has_los = 1;
+            if (sub.policy(&lookup,sub.user) != NMB_VOTE_NONE) return 1;
+        }
+        if (sawFire != los) return 1;
         if (slotRequested) {
             const auto& slot = subscriptions.front();
             if (std::strcmp(slot.id,NMB_CAP_DLC_SLOT_ORE_PERSISTENCE) ||

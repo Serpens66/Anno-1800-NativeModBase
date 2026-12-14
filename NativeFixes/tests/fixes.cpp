@@ -26,6 +26,11 @@ int main() {
     NmbDangerActivation danger{sizeof danger, 1, 0x21, 1, 7, 1, 0};
     e = event(NMB_CAP_DANGER_ACTIVATION, danger);
     check(evaluate(&e, options) == NMB_VOTE_DENY, "blueprint danger activation reduced at native producer");
+    danger.requested_active = 0;
+    check(evaluate(&e, options) == NMB_VOTE_NONE, "forced inactive cleanup needs no veto");
+    danger.requested_active = 1;
+    danger.state_flags = 0x20;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "ordinary blueprint activation suppressed");
     danger.state_flags = 1;
     check(evaluate(&e, options) == 0, "completed building uses native danger registration");
     NmbObjectStrength strength{sizeof strength, 1, NMB_OBJECT_STATE_BLUEPRINT, 3, 10.f};
@@ -40,7 +45,11 @@ int main() {
     check(evaluate(&e, options) == 0, "ungrouped chains retain native stacking");
     NmbFireTarget fire{sizeof fire, 0, 1, 0};
     e = event(NMB_CAP_FIRE_TARGET, fire);
-    check(evaluate(&e, options) == NMB_VOTE_DENY, "native LOS rejection holds shot");
+    check(evaluate(&e, options) == NMB_VOTE_NONE, "extra LOS veto defaults off");
+    options.line_of_sight = true;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "opt-in shooter LOS failure hides primary");
+    fire.stationary = 0;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "Walking presence alone does not guarantee visibility");
     fire.native_has_los = 1; fire.stationary = 0;
     check(evaluate(&e, options) == 0, "native Walking shortcut is preserved");
     NmbOrderedTarget order{sizeof order, 4, 1, 0};
@@ -60,7 +69,9 @@ int main() {
     check(evaluate(&e, options) == NMB_VOTE_DENY, "moving attack warning retains object identity");
     notification.notification_guid = 42;
     check(evaluate(&e, options) == 0, "other notification types unchanged");
-    notification.notification_guid = 501653; notification.object_id = 0;
+    notification.notification_guid = 501653;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "second attack asset uses the same identity policy");
+    notification.object_id = 0;
     check(evaluate(&e, options) == 0, "location-only notifications unchanged");
     e.payload_size = 0;
     check(evaluate(&e, options) == 0, "short payload rejected");

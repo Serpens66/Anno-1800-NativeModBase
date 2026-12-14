@@ -35,7 +35,11 @@ repository-level integration. No host configuration or policy depends on that co
 Read [module_api.h](module_api.h), the public blueprint/combat/notify payload headers and the maintained
 [shared native contracts](../Documentation/reverse-engineering/native-fixes.md).
 
-The optional [save-data SDK](save_data_api.h) defines namespaced, versioned data owned by a consumer and carried with a save. It also reserves a value-only `save.before_session_jobs.v1` event for a concrete snapshot. The current host reports both capabilities unavailable. The [save-data audit](../Documentation/reverse-engineering/native-save-data.md) records the FileDB carrier. The [transaction provider](../Documentation/reverse-engineering/save-provider.md) and [DLC allocation and restoration adapters](../Documentation/reverse-engineering/dlc-slot-ore-roundtrip.md) run in offline tests. Runtime request admission, object ownership and callback delivery remain unverified. Keep the DLC persistence option off.
+The [session store](docs/session-data.md) offers other native mods a versioned per-region record in the session archive. Its [SDK](session_data_api.h) supports callback-scoped reads, replacement and deletion. It does not send live packets.
+
+The optional global [save-data SDK](save_data_api.h) defines namespaced, versioned data owned by a consumer and carried with a save. It also reserves a value-only `save.before_session_jobs.v1` event for a concrete snapshot. The current host reports both capabilities unavailable. The [save-data audit](../Documentation/reverse-engineering/native-save-data.md) records the FileDB carrier. The [transaction provider](../Documentation/reverse-engineering/save-provider.md) is tested offline. Consumer publication and callback delivery remain unavailable.
+
+The separate [DLC ore operation](docs/dlc-slot-ore.md) is opt-in with experimental multiplayer and co-op admission. It carries a private per-session field, requires no consumer callbacks and grants no direct archive access.
 
 Modules declare ABI range, unique ID and version. Registration is transactional. Capability descriptor addresses
 remain stable, but availability can finalize after external module initialization; registration success is provisional
@@ -107,7 +111,7 @@ Legacy observation stubs preserve register arguments and tail-jump to the origin
 semantic adapters support only their documented, typed reductions and once-only operations; they expose no generic
 native address/write/trampoline API. NativeModBase/host.log includes process/profile/capability information, module
 registration, bounded policy faults and activation outcome. Changes take effect after restart. The host remains
-experimental single-player software; no live unload or multiplayer support is claimed.
+experimental. The deposit and session storage paths admit multiplayer tests. Live unload and host-wide multiplayer compatibility remain unverified.
 
 [Anno startup audit](../Documentation/reverse-engineering/modloader-startup.md) ·
 [Attack notification audit](../Documentation/reverse-engineering/attack-notification-audit.md)

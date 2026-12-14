@@ -11,7 +11,7 @@
 #include <vector>
 
 namespace nmb::save_data {
-inline constexpr size_t MaxEnvelopeBytes = 1024 * 1024;
+inline constexpr size_t MaxEnvelopeBytes = NMB_SAVE_DATA_MAX_ENVELOPE_BYTES;
 inline constexpr size_t MaxRecords = 128;
 inline constexpr std::array<uint8_t, 4> EnvelopeMagic{'N', 'M', 'B', '1'};
 
@@ -34,18 +34,30 @@ inline bool ConsumeWord(std::span<const uint8_t>& input, uint32_t& word) {
     return true;
 }
 
+// Include the count, record headers and IDs. A put can check the projected
+// size without duplicating and serializing every other module's payload.
+inline size_t EncodedSize(const Records& records, std::string_view replacing = {}, size_t length = 0) {
+    if (records.size() > MaxRecords) return 0;
+    size_t size = EnvelopeMagic.size() + 4;
+    if (!replacing.empty()) {
+        if (!ValidModuleId(replacing) || length > NMB_SAVE_DATA_MAX_MODULE_BYTES ||
+            (records.size() == MaxRecords && !records.contains(replacing))) return 0;
+        size += 12 + replacing.size() + length;
+    }
+    for (const auto& [id, record] : records) {
+        if (!ValidModuleId(id) || !record.version || record.bytes.size() > NMB_SAVE_DATA_MAX_MODULE_BYTES)
+            return 0;
+        if (id != replacing) size += 12 + id.size() + record.bytes.size();
+        if (size > MaxEnvelopeBytes) return 0;
+    }
+    return size;
+}
+
 /* A canonical, bounded byte attribute independent of the native FileDB
    carrier. Failure leaves the previous output intact. */
 inline bool Encode(const Records& records, std::vector<uint8_t>& output) {
-    if (records.size() > MaxRecords) return false;
-    size_t size = EnvelopeMagic.size() + 4;
-    for (const auto& [id, record] : records) {
-        if (!ValidModuleId(id) || !record.version || record.bytes.size() > NMB_SAVE_DATA_MAX_MODULE_BYTES)
-            return false;
-        size += 12 + id.size() + record.bytes.size();
-        if (size > MaxEnvelopeBytes) return false;
-    }
-
+    const auto size = EncodedSize(records);
+    if (!size) return false;
     std::vector<uint8_t> encoded;
     encoded.reserve(size);
     encoded.insert(encoded.end(), EnvelopeMagic.begin(), EnvelopeMagic.end());

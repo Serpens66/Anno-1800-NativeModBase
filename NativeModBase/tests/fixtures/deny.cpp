@@ -1,4 +1,5 @@
-#include "module_api.h"
+#include "slot_api.h"
+#include "session_data_api.h"
 #include "combat_api.h"
 #include <Windows.h>
 #include <stdexcept>
@@ -15,7 +16,7 @@ uint32_t __cdecl Policy(const NmbEvent* event,void*) {
     SetLastError(0xBEEF);
     return NMB_VOTE_DENY;
 }
-int __cdecl Init(const NmbApi* api) { return api && api->subscribe(NMB_CAP_FIRE_TARGET,Policy,nullptr); }
+int __cdecl Init(const NmbApi* api) { return NmbRequestSessionData(api) && NmbRequestDlcSlotOrePersistence(api) && api->subscribe(NMB_CAP_FIRE_TARGET,Policy,nullptr); }
 const NmbModule module{sizeof(NmbModule),NMB_ABI_VERSION,NMB_ABI_VERSION,0,"a.fixture.deny","test",Init};
 }
 extern "C" __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe() { return &module; }

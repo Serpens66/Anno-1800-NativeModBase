@@ -1,0 +1,775 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "Read-only Ubisoft counterproposal price/recipient company-level contract. Steam full identity rechecked, no semantic/RVA transfer claimed. No mod/host changes or original-code/game/save/MP execution.",
+  "inputHashes": {
+    "ubisoft": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "steam": "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7",
+    "assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200",
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48"
+  },
+  "tools": {
+    "binaryNinja": "Free6.0.10905 native MCP",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "binaryNinjaExports": [
+    {
+      "file": "c-e258d0.json",
+      "sha256": "43543e61068c13ed6910d1c99e559d3c9c4771a52df43fc3a8bc587cb629c3f5",
+      "complete": true,
+      "lines": 584
+    },
+    {
+      "file": "c-e28750.json",
+      "sha256": "9d5990f4248076ae62a3f944a41a305d775472e799f095c95cbd2bdda369a6e1",
+      "complete": true,
+      "lines": 82
+    },
+    {
+      "file": "c-a711d0.json",
+      "sha256": "bfcecf7c99ff92f1a2d3ef129ec82008c436a5678f197a31e4b48d5153cc383b",
+      "complete": true,
+      "lines": 83
+    },
+    {
+      "file": "c-a71380.json",
+      "sha256": "f851584b2f829544ccb8386b1636982c86be64c9d18e79ce2ab3a37303053828",
+      "complete": true,
+      "lines": 42
+    },
+    {
+      "file": "c-e267a0.json",
+      "sha256": "afae1360b5088bcca468ec669bac1605a69c8256dfc026a90faed45be759822f",
+      "complete": true,
+      "lines": 52
+    },
+    {
+      "file": "c-e1a250.json",
+      "sha256": "42a7a72e81c810ce54ba375eddc9f3eccf1bd5402ac77e9523ecbd11c6c2c5df",
+      "complete": true,
+      "lines": 233
+    },
+    {
+      "file": "c-e1bad0.json",
+      "sha256": "d1ccf835bf6c8b93c1d7bd67be459880d9a34788504ac3f4b46b1c4637bc97a6",
+      "complete": true,
+      "lines": 280
+    },
+    {
+      "file": "c-e4d5d0.json",
+      "sha256": "33c052ef993e69c8ee7d2ce916fd66c37d4d580f8dbea690f81576bf4f29b518",
+      "complete": true,
+      "lines": 66
+    },
+    {
+      "file": "c-e4da70.json",
+      "sha256": "b1c5b4982ba04dd5aa9d69111f5319f55fec099029d2712f3355cf0336fa9365",
+      "complete": true,
+      "lines": 518
+    },
+    {
+      "file": "c-e505a0.json",
+      "sha256": "22fb6784725ead96e6ca36042df3330f23bfcd8b7af1dcfd722b7e53bd00af68",
+      "complete": true,
+      "lines": 118
+    },
+    {
+      "file": "c-e50840.json",
+      "sha256": "2a4fed79dd52964d39edbbb5a149d5809b3bd6c245db891be457f3d514ebec46",
+      "complete": true,
+      "lines": 292
+    },
+    {
+      "file": "c-e50f90.json",
+      "sha256": "b19010d0e203a18f016c7c6471971dbb39f164584ade41195b2f269475d7e91b",
+      "complete": true,
+      "lines": 41
+    },
+    {
+      "file": "c-21dcb20.json",
+      "sha256": "cefccfcf74ff030df1dbe72a84cd02da27eedaee5a2c6a216799a7b98894cb9f",
+      "complete": true,
+      "lines": 430
+    },
+    {
+      "file": "c-21d8580.json",
+      "sha256": "4140da61fa220041848747c618b90fd182149b5a1b579ac82cd5f7ed092e968f",
+      "complete": true,
+      "lines": 14
+    },
+    {
+      "file": "c-21df1e0.json",
+      "sha256": "91fe26a90de546a5e1ef27cf1e52fa8821a5d25f91fa8896ff871deaba14de41",
+      "complete": true,
+      "lines": 618
+    },
+    {
+      "file": "c-4408db4.json",
+      "sha256": "51cd53f934faa6ba2a63d8c8147bba6cbde7a498725715fe5c001301f5d90e5e",
+      "complete": true,
+      "lines": 73
+    },
+    {
+      "file": "c-6bd84b0.json",
+      "sha256": "9f4db98eeb1393bff530df7ad960047fffdb63726a79b63444a406b36d9d0121",
+      "complete": true,
+      "lines": 104
+    },
+    {
+      "file": "c-10cb900.json",
+      "sha256": "b3760b1dcf6ec60e7276e036402ffed0f4fe5c191d99aee20d2f8f8d2da111d9",
+      "complete": true,
+      "lines": 163
+    },
+    {
+      "file": "c-10cbbf0.json",
+      "sha256": "438f27f2c1e7ea1c31d14a7c2c0ff70f9db627096b1d49a663b2299bc15bbec6",
+      "complete": true,
+      "lines": 235
+    },
+    {
+      "file": "c-e2da80.json",
+      "sha256": "d2bc85e77e981291487c7269d4cb8e586c701336667ac3fcfde1f29972b213a9",
+      "complete": true,
+      "lines": 358
+    }
+  ],
+  "instructionSpans": [
+    {
+      "functionRva": "0xe258d0",
+      "endRvaExclusive": "0xe2639c",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "78e9a614bbe79ba5315ecd379c3ed343dabe4d72a1fd9551d11b94e6abb6a750",
+      "instructionCount": 668,
+      "decodedBytes": 2764,
+      "remainingBytes": 0,
+      "anchors": [
+        {
+          "rva": "0xe25963",
+          "bytes": "65488b0c2558000000",
+          "mnemonic": "mov",
+          "operands": "rcx, qword ptr gs:[0x58]"
+        },
+        {
+          "rva": "0xe25ab9",
+          "bytes": "65488b142558000000",
+          "mnemonic": "mov",
+          "operands": "rdx, qword ptr gs:[0x58]"
+        },
+        {
+          "rva": "0xe25cc2",
+          "bytes": "e8395c2a00",
+          "mnemonic": "call",
+          "operands": "0x10cb900"
+        },
+        {
+          "rva": "0xe25d13",
+          "bytes": "488d542458",
+          "mnemonic": "lea",
+          "operands": "rdx, [rsp + 0x58]"
+        },
+        {
+          "rva": "0xe25ea2",
+          "bytes": "4489742458",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rsp + 0x58], r14d"
+        },
+        {
+          "rva": "0xe25ee7",
+          "bytes": "4c8d4c2458",
+          "mnemonic": "lea",
+          "operands": "r9, [rsp + 0x58]"
+        },
+        {
+          "rva": "0xe25f22",
+          "bytes": "488d55a8",
+          "mnemonic": "lea",
+          "operands": "rdx, [rbp - 0x58]"
+        },
+        {
+          "rva": "0xe25f7c",
+          "bytes": "65488b042558000000",
+          "mnemonic": "mov",
+          "operands": "rax, qword ptr gs:[0x58]"
+        },
+        {
+          "rva": "0xe2625c",
+          "bytes": "e8ef240000",
+          "mnemonic": "call",
+          "operands": "0xe28750"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xe28750",
+      "endRvaExclusive": "0xe288e8",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "f16413b6fac2ddd52ea7fc4c012a80a7ac38aabf8e0abcfd9a9d07b2e0af50c8",
+      "instructionCount": 112,
+      "decodedBytes": 408,
+      "remainingBytes": 0,
+      "anchors": [
+        {
+          "rva": "0xe287c9",
+          "bytes": "0faf8898030000",
+          "mnemonic": "imul",
+          "operands": "ecx, dword ptr [rax + 0x398]"
+        },
+        {
+          "rva": "0xe2887d",
+          "bytes": "e84e89c4ff",
+          "mnemonic": "call",
+          "operands": "0xa711d0"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xa711d0",
+      "endRvaExclusive": "0xa7133c",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "1c2953a29d6f59f19566c481a2e29d9e540ad7f798e521db3a8df17c005f213b",
+      "instructionCount": 84,
+      "decodedBytes": 364,
+      "remainingBytes": 0,
+      "anchors": [
+        {
+          "rva": "0xa71257",
+          "bytes": "488d542458",
+          "mnemonic": "lea",
+          "operands": "rdx, [rsp + 0x58]"
+        },
+        {
+          "rva": "0xa71261",
+          "bytes": "4c8b442458",
+          "mnemonic": "mov",
+          "operands": "r8, qword ptr [rsp + 0x58]"
+        },
+        {
+          "rva": "0xa712a0",
+          "bytes": "8bbcf080010000",
+          "mnemonic": "mov",
+          "operands": "edi, dword ptr [rax + rsi*8 + 0x180]"
+        },
+        {
+          "rva": "0xa712a7",
+          "bytes": "f30f1084f084010000",
+          "mnemonic": "movss",
+          "operands": "xmm0, dword ptr [rax + rsi*8 + 0x184]"
+        },
+        {
+          "rva": "0xa712c9",
+          "bytes": "660f6e4858",
+          "mnemonic": "movd",
+          "operands": "xmm1, dword ptr [rax + 0x58]"
+        },
+        {
+          "rva": "0xa712e1",
+          "bytes": "e8fa989803",
+          "mnemonic": "call",
+          "operands": "0x43fabe0"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xa71380",
+      "endRvaExclusive": "0xa714bf",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "9761802fbda3265e5a0dc74caae6da902d139eb289ff367557d396eb87fb5489",
+      "instructionCount": 59,
+      "decodedBytes": 319,
+      "remainingBytes": 0,
+      "anchors": []
+    },
+    {
+      "functionRva": "0xe267a0",
+      "endRvaExclusive": "0xe2692a",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "6c7969ed9315ac274b0e3784b9e0c4e8fe07a404edce4ae83d13d94925006100",
+      "instructionCount": 94,
+      "decodedBytes": 394,
+      "remainingBytes": 0,
+      "anchors": [
+        {
+          "rva": "0xe26895",
+          "bytes": "e836a9c4ff",
+          "mnemonic": "call",
+          "operands": "0xa711d0"
+        },
+        {
+          "rva": "0xe26915",
+          "bytes": "488b5c2458",
+          "mnemonic": "mov",
+          "operands": "rbx, qword ptr [rsp + 0x58]"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xe1a250",
+      "endRvaExclusive": "0xe1a5fc",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "dbebf405ef82fd2e59cab764aa93599e12b78bc6b0e90613b72031084fe2ed28",
+      "instructionCount": 223,
+      "decodedBytes": 872,
+      "remainingBytes": 68,
+      "anchors": [
+        {
+          "rva": "0xe1a278",
+          "bytes": "65488b042558000000",
+          "mnemonic": "mov",
+          "operands": "rax, qword ptr gs:[0x58]"
+        },
+        {
+          "rva": "0xe1a295",
+          "bytes": "4c897c2458",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsp + 0x58], r15"
+        },
+        {
+          "rva": "0xe1a483",
+          "bytes": "e848160000",
+          "mnemonic": "call",
+          "operands": "0xe1bad0"
+        },
+        {
+          "rva": "0xe1a4c0",
+          "bytes": "4c8b7c2458",
+          "mnemonic": "mov",
+          "operands": "r15, qword ptr [rsp + 0x58]"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xe1bad0",
+      "endRvaExclusive": "0xe1c264",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "ac6137525e215c3a68c7e1a9d8e9dc73951e9091654e00c85e0fc09f7d5ba38f",
+      "instructionCount": 530,
+      "decodedBytes": 1932,
+      "remainingBytes": 8,
+      "anchors": [
+        {
+          "rva": "0xe1bb0d",
+          "bytes": "e8be1a0300",
+          "mnemonic": "call",
+          "operands": "0xe4d5d0"
+        },
+        {
+          "rva": "0xe1bce0",
+          "bytes": "c747580f000000",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rdi + 0x58], 0xf"
+        },
+        {
+          "rva": "0xe1bdf8",
+          "bytes": "488d4b58",
+          "mnemonic": "lea",
+          "operands": "rcx, [rbx + 0x58]"
+        },
+        {
+          "rva": "0xe1bf7b",
+          "bytes": "66897058",
+          "mnemonic": "mov",
+          "operands": "word ptr [rax + 0x58], si"
+        },
+        {
+          "rva": "0xe1c003",
+          "bytes": "488d4158",
+          "mnemonic": "lea",
+          "operands": "rax, [rcx + 0x58]"
+        },
+        {
+          "rva": "0xe1c08c",
+          "bytes": "488d4b58",
+          "mnemonic": "lea",
+          "operands": "rcx, [rbx + 0x58]"
+        },
+        {
+          "rva": "0xe1c110",
+          "bytes": "48897158",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rcx + 0x58], rsi"
+        },
+        {
+          "rva": "0xe1c1f8",
+          "bytes": "48897758",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rdi + 0x58], rsi"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xe4d5d0",
+      "endRvaExclusive": "0xe4d799",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "f39decdc8c049af7634c647292f1eb47de6f2e615de2d78e72efe1fc93a77ca3",
+      "instructionCount": 108,
+      "decodedBytes": 457,
+      "remainingBytes": 0,
+      "anchors": [
+        {
+          "rva": "0xe4d61a",
+          "bytes": "c7475801000000",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rdi + 0x58], 1"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xe4da70",
+      "endRvaExclusive": "0xe4e279",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "7178eebb158b1988fffe5648eba6a65742f0c4d424aad0df0e3dc5f8bc09e736",
+      "instructionCount": 525,
+      "decodedBytes": 2057,
+      "remainingBytes": 0,
+      "anchors": [
+        {
+          "rva": "0xe4dace",
+          "bytes": "4d8d4558",
+          "mnemonic": "lea",
+          "operands": "r8, [r13 + 0x58]"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xe505a0",
+      "endRvaExclusive": "0xe50838",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "0f71fecb901731ca3c4057c148537a07c8fb8c9f672f6b5e7ac938a4c3d4fa17",
+      "instructionCount": 162,
+      "decodedBytes": 664,
+      "remainingBytes": 0,
+      "anchors": [
+        {
+          "rva": "0xe505d0",
+          "bytes": "65488b042558000000",
+          "mnemonic": "mov",
+          "operands": "rax, qword ptr gs:[0x58]"
+        },
+        {
+          "rva": "0xe505f8",
+          "bytes": "6689442458",
+          "mnemonic": "mov",
+          "operands": "word ptr [rsp + 0x58], ax"
+        },
+        {
+          "rva": "0xe50620",
+          "bytes": "8b5758",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [rdi + 0x58]"
+        },
+        {
+          "rva": "0xe50628",
+          "bytes": "e863090000",
+          "mnemonic": "call",
+          "operands": "0xe50f90"
+        },
+        {
+          "rva": "0xe507f9",
+          "bytes": "8b5758",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [rdi + 0x58]"
+        },
+        {
+          "rva": "0xe50801",
+          "bytes": "e83a000000",
+          "mnemonic": "call",
+          "operands": "0xe50840"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xe50840",
+      "endRvaExclusive": "0xe50f8b",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "28832f6aa0402de96057efc4c9ea17f8b5ef99ce9704d1c6503643e9afccb41a",
+      "instructionCount": 400,
+      "decodedBytes": 1867,
+      "remainingBytes": 0,
+      "anchors": [
+        {
+          "rva": "0xe50869",
+          "bytes": "8b7958",
+          "mnemonic": "mov",
+          "operands": "edi, dword ptr [rcx + 0x58]"
+        },
+        {
+          "rva": "0xe50874",
+          "bytes": "895158",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rcx + 0x58], edx"
+        },
+        {
+          "rva": "0xe50957",
+          "bytes": "65488b042558000000",
+          "mnemonic": "mov",
+          "operands": "rax, qword ptr gs:[0x58]"
+        },
+        {
+          "rva": "0xe50ad7",
+          "bytes": "8b4658",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [rsi + 0x58]"
+        },
+        {
+          "rva": "0xe50ade",
+          "bytes": "897c2458",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rsp + 0x58], edi"
+        },
+        {
+          "rva": "0xe50ae2",
+          "bytes": "65488b042558000000",
+          "mnemonic": "mov",
+          "operands": "rax, qword ptr gs:[0x58]"
+        },
+        {
+          "rva": "0xe50b0b",
+          "bytes": "488d45a8",
+          "mnemonic": "lea",
+          "operands": "rax, [rbp - 0x58]"
+        },
+        {
+          "rva": "0xe50b4f",
+          "bytes": "c645a800",
+          "mnemonic": "mov",
+          "operands": "byte ptr [rbp - 0x58], 0"
+        },
+        {
+          "rva": "0xe50b6a",
+          "bytes": "488d4da8",
+          "mnemonic": "lea",
+          "operands": "rcx, [rbp - 0x58]"
+        },
+        {
+          "rva": "0xe50b74",
+          "bytes": "488d45a8",
+          "mnemonic": "lea",
+          "operands": "rax, [rbp - 0x58]"
+        },
+        {
+          "rva": "0xe50bd4",
+          "bytes": "488d55a8",
+          "mnemonic": "lea",
+          "operands": "rdx, [rbp - 0x58]"
+        },
+        {
+          "rva": "0xe50df6",
+          "bytes": "488d4da8",
+          "mnemonic": "lea",
+          "operands": "rcx, [rbp - 0x58]"
+        },
+        {
+          "rva": "0xe50e54",
+          "bytes": "488d542458",
+          "mnemonic": "lea",
+          "operands": "rdx, [rsp + 0x58]"
+        },
+        {
+          "rva": "0xe50e97",
+          "bytes": "8b5e58",
+          "mnemonic": "mov",
+          "operands": "ebx, dword ptr [rsi + 0x58]"
+        }
+      ]
+    },
+    {
+      "functionRva": "0xe50f90",
+      "endRvaExclusive": "0xe50fe4",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "0e4ad1e68e7a1d3988dc20a6df0e2ec18e68301e92419f82ccf1e59d25c38733",
+      "instructionCount": 21,
+      "decodedBytes": 84,
+      "remainingBytes": 0,
+      "anchors": []
+    },
+    {
+      "functionRva": "0x21dcb20",
+      "endRvaExclusive": "0x21dcb2f",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "52f3560317aa32335feb10afddd77bcf402b6dde799c5e05c8f87839e4461f2a",
+      "instructionCount": 6,
+      "decodedBytes": 15,
+      "remainingBytes": 0,
+      "anchors": []
+    },
+    {
+      "functionRva": "0x21d8580",
+      "endRvaExclusive": "0x21d861e",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "47b7e2de081bd21102607f0cfb2e4dd97d47531efeda9208d9efd74b73952ba7",
+      "instructionCount": 36,
+      "decodedBytes": 158,
+      "remainingBytes": 0,
+      "anchors": []
+    },
+    {
+      "functionRva": "0x21df1e0",
+      "endRvaExclusive": "0x21dfc11",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "8a886657371dbcfcb9c2e4cf46a0fa810bb948bbbd905e59a3f153d693c4df91",
+      "instructionCount": 665,
+      "decodedBytes": 2609,
+      "remainingBytes": 0,
+      "anchors": []
+    },
+    {
+      "functionRva": "0x4408db4",
+      "endRvaExclusive": "0x4408f3f",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "c6b0b3233eca2186e22760e1bac35fd8262dcb58953c46ceee53e2072772427d",
+      "instructionCount": 80,
+      "decodedBytes": 395,
+      "remainingBytes": 0,
+      "anchors": []
+    },
+    {
+      "functionRva": "0x6bd84b0",
+      "endRvaExclusive": "0x6bd8609",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "3e021e9017faddee71148ec94facfb2776e68738e548dc822b733757a2e463b6",
+      "instructionCount": 101,
+      "decodedBytes": 345,
+      "remainingBytes": 0,
+      "anchors": []
+    },
+    {
+      "functionRva": "0x10cb900",
+      "endRvaExclusive": "0x10cbb6c",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "10a7f44facbeb559b4db1c58a6d39fd3e7c08c62c930ea3408853508e86eadc8",
+      "instructionCount": 145,
+      "decodedBytes": 620,
+      "remainingBytes": 0,
+      "anchors": []
+    },
+    {
+      "functionRva": "0x10cbbf0",
+      "endRvaExclusive": "0x10cc050",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "c1d26aa236c1d99ed0dc48879a4e5e7a28add325b0071b14fe3763ea6b797acf",
+      "instructionCount": 267,
+      "decodedBytes": 1120,
+      "remainingBytes": 0,
+      "anchors": []
+    },
+    {
+      "functionRva": "0xe2da80",
+      "endRvaExclusive": "0xe2e20f",
+      "scope": "PE unwind extent at selected entry, not an assertion that split-function code ends here.",
+      "sha256": "4b661230b0ba4a2b825e4df9c621cca66672eb8c401cc057eea1dd4a6e909f03",
+      "instructionCount": 501,
+      "decodedBytes": 1935,
+      "remainingBytes": 0,
+      "anchors": [
+        {
+          "rva": "0xe2dbd5",
+          "bytes": "48c7442458ffff0000",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsp + 0x58], 0xffff"
+        },
+        {
+          "rva": "0xe2dc69",
+          "bytes": "e86235c4ff",
+          "mnemonic": "call",
+          "operands": "0xa711d0"
+        },
+        {
+          "rva": "0xe2de7f",
+          "bytes": "e84c33c4ff",
+          "mnemonic": "call",
+          "operands": "0xa711d0"
+        },
+        {
+          "rva": "0xe2dfb7",
+          "bytes": "0fb645a8",
+          "mnemonic": "movzx",
+          "operands": "eax, byte ptr [rbp - 0x58]"
+        },
+        {
+          "rva": "0xe2e06e",
+          "bytes": "e80d33c4ff",
+          "mnemonic": "call",
+          "operands": "0xa71380"
+        },
+        {
+          "rva": "0xe2e089",
+          "bytes": "0fb645a8",
+          "mnemonic": "movzx",
+          "operands": "eax, byte ptr [rbp - 0x58]"
+        }
+      ]
+    },
+    {
+      "functionOrFragmentRva": "0x43fabe0",
+      "endRvaExclusive": "0x43fbaa6",
+      "sha256": "fdfa5bdf1050f4e5fe77b9ab66e91b3910be442cde2885e3503bf29117e15bcd",
+      "instructionCount": 785
+    },
+    {
+      "functionOrFragmentRva": "0x21dcb3c",
+      "endRvaExclusive": "0x21dcee2",
+      "sha256": "cea7b33ac7f4ba8e653c5de2804cee2ad6dafb671434d861304904df17790508",
+      "instructionCount": 222
+    }
+  ],
+  "callerCensus": {
+    "getter": "0xa711d0",
+    "indexedDirectTransfers": 21,
+    "indexGeneration": "ed41b766afbe5fc3cbdb",
+    "coverage": "Static indexed transfers only; indirect callers not exhaustive."
+  },
+  "limitations": [
+    "The controlled human progress versus pirate level runtime comparison is not performed.",
+    "The price/currency helpers include finite-width, float and unsigned conversions; no safety promise for arbitrary modded extremes.",
+    "Neither initial counterproposal nor gift lookup alone certifies final quoted/charged payment or MP authority.",
+    "Profile progression enum and corporation Level are separate; no proved pirate-Level constancy."
+  ],
+  "excludedExports": {
+    "c-21db95a.json": "function_not_found: unwind fragment; complete owning parser21dcb20 queried separately for field joins.",
+    "c-21db890.json": "function_not_found; no claim promoted.",
+    "c-10a5270.json": "function_text_unavailable; no placeholder promoted."
+  },
+  "rawArtifacts": "ModDrafts/Vanilla-Backlog-Research-20261214/out/pirates/",
+  "dataJoins": {
+    "giftEnum": {
+      "dataset": "DiplomacyGiftSize",
+      "datasetId": 344,
+      "index": 8,
+      "name": "counterProposal"
+    },
+    "giftRow": {
+      "base": "Diplomacy property record+0x180+8*index",
+      "increasePercent": "float32 record+0x184+8*index",
+      "binder": "0x21dcb20"
+    },
+    "level": {
+      "objectComponentTable": "MetaObject+8,17 qwords; initializer0xe1a250",
+      "factoryCase0": "0xe1bad0 ->0xe4d5d0, allocation0x238",
+      "serializedField": "MetaProfile/Level DWORD+0x58, default1 at0xe4da70",
+      "writer": "0xe50840",
+      "update": "0xe505a0"
+    },
+    "selectedOperand": "negotiation WORD+2 -> participant MetaObject+8 -> Level+0x58",
+    "pirateAssets": {
+      "73": {
+        "baseValue": 300,
+        "increasePerLevelPercent": 7,
+        "counterProposalIncreaseModifierPercentage": 1000
+      },
+      "76": {
+        "baseValue": 300,
+        "increasePerLevelPercent": 7,
+        "counterProposalIncreaseModifierPercentage": 1000
+      }
+    },
+    "global140054": {
+      "CounterProposalMinIncreasePercentage": 10,
+      "defaultCeaseFireLength": 7200000
+    }
+  }
+}

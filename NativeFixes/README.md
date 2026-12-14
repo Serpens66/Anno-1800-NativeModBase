@@ -13,11 +13,11 @@ Place NativeFixes.dll and NativeFixes.ini together in NativeModBase/modules/ bes
 | INI switch | Default | Scope |
 | --- | --- | --- |
 | Blueprint | 1 | Exclude blueprint objects from native target eligibility/strength and reduce danger activation at its native producer. Native removal and re-registration remain owned by the base. |
-| StatusChains | 1 | Retire the already-ended old grouped chain at the audited replacement transition. Ungrouped chains retain native behavior. |
-| LineOfSight | 1 | Respect the native LOS result when obtaining the primary fire target. No target deletion or forced retargeting. The native Walking shortcut remains intact. |
-| NotificationIdentity | 1 | Prevent changed jump coordinates of the same moving object/session from splitting attack-notification identity. Keep native configured duration and remaining matching. No global cooldown cache. |
+| StatusChains | 1 | Retire the already-ended old grouped chain at the audited replacement transition. Matching current effects refresh the existing phase. Ungrouped chains retain native behavior. |
+| LineOfSight | 0 | Experimental extra visibility check from the shooter. A failure hides the primary target for one lookup. The order and stored target remain in place. |
+| NotificationIdentity | 1 | Prevent changed jump coordinates of the same moving object/session from splitting attack-notification identity. Keep native configured duration and remaining matching. The stock ship warning has a 15-minute block. Buildings have no timed block by default. |
 | FlakTargeting | 0 | Provisional restriction using native targeted CanAttack for Flak/HunterAirship. See the trade-off below. |
-| DlcSlotOrePersistence | 0 | Reserved for the host-owned DLC slot persistence operation. The host currently reports it unavailable. Enabling it rejects the NativeFixes module transaction. |
+| DlcSlotOrePersistence | 0 | Preserve edits to allocated DLC deposits across reloads and later activation. Single-player and experimental multiplayer tests require the [host operation](../NativeModBase/docs/dlc-slot-ore.md). |
 
 The host rejects the entire module transaction if an enabled feature lacks the required payload version or capability. Disabled options do not request their hooks. Host logs identify the executable profile, supported capabilities, registration and activation failure; successful registration does not mean activation completed.
 
@@ -29,13 +29,17 @@ This composes cooperating modules using these contracts. It cannot make arbitrar
 
 ## Provisional and unresolved behavior
 
-FlakTargeting remains opt-in: prohibiting direct non-air targeting also affects ships with mortar items that can damage ships. Native CanAttack additionally checks diplomacy, ruins and target state, so the policy is not merely a hardcoded air/ground whitelist. Better alternatives include validating the actual selected attack/item's capabilities at the appropriate command/attack producer, or fixing fleet-order distribution without forbidding every useful item attack. Neither alternative has a completed native contract; this provisional implementation is not declared the final fix.
+**Upgrading to 0.1.1** — The shipped configuration and the fallback for a missing LineOfSight key now use 0. Keeping an older INI with `LineOfSight=1` retains the additional check. Set it to 0 and restart to use Vanilla visibility alone with this module.
+
+Vanilla checks visibility from the candidate towards the shooter on both firing paths. The optional check runs earlier in the opposite direction. Walking shortcuts and visibility caches belong to the queried object, so the two results can differ. This may delay fire. An alternative shot still depends on Vanilla scheduling and eligibility. The option does not release a blocked order or fix pirate navigation.
+
+FlakTargeting remains opt-in. The order restriction may reject useful orders on ships equipped with mortar items. The effect on the separate mortar action is unverified. Native CanAttack additionally checks diplomacy, ruins and target state, so the policy is not merely a hardcoded air/ground whitelist. Better alternatives include validating the actual selected attack/item's capabilities at the appropriate command/attack producer, or fixing fleet-order distribution without forbidding every useful item attack. Neither alternative has a completed native contract; this provisional implementation is not declared the final fix.
 
 The old pirate target-danger veto is not carried over: positive danger at a target does not prove a squad cannot fire from outside it. Vanilla pirate profiles already enable a harbour exclusion. A reproducible failing case is needed to distinguish recognition, approach/path and retarget failures before a causal correction is selected.
 
-The old DLC slot walker is not carried over. The requested investigation is repeated replacement during save loading, and the intended fix belongs at the verified faulty load/activation decision. A traced activation route already rejects saved active DLC IDs; a separate post-load tail jump into replacement is now confirmed. The pass also materializes saved replacements. Its repeated call alone does not establish a reroll or justify skipping reconstruction; the ChangeMine/save/materialization contract remains open. No post-load object conversion or query fallback substitutes for that investigation.
+Set `DlcSlotOrePersistence=1` under `[Fixes]` before launching with a matching host. Keep a separate backup. The host tracks changes to the same allocated object and supplies the edited asset to the normal reconstruction call. Vanilla retains its original allocation for quotas. A save made after disabling the operation can lose the additional field. Older saves cannot recover changes already lost. See the [tested scope and limits](../NativeModBase/docs/dlc-slot-ore.md).
 
-Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. NativeModBase remains experimental single-player software; this work has not established multiplayer/Coop or live Steam acceptance.
+Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. Multiplayer and co-op tests require identical versions, assets and settings on every peer and a synchronized edit. Live multiplayer and Steam acceptance remain open.
 
 
 ## Credits

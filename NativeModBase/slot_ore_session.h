@@ -15,7 +15,9 @@ struct Choice {
 };
 using Choices = std::map<uint64_t, Choice>;
 inline constexpr uint32_t Magic = 0x0145524f; // ORE + binary version 1
-inline constexpr size_t MaxRows = (save_data::MaxEnvelopeBytes - 8) / 16;
+// Keep the private ORE v1 budget independent of the general SDK store.
+inline constexpr size_t MaxOreBytes = 1024 * 1024;
+inline constexpr size_t MaxRows = (MaxOreBytes - 8) / 16;
 
 inline std::optional<std::vector<uint8_t>> EncodeChoices(const Choices& rows) {
     if (rows.size() > MaxRows) return std::nullopt;

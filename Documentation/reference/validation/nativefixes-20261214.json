@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "Documentation-only audit; source and structure verification, no native code execution, build, game, save or MP tests.",
+  "validation": {
+    "text_files_checked": 169,
+    "internal_links_checked": 686,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "reviewedSourcePinsUnchanged": 16,
+  "newAuditFiles": {
+    "reverse-engineering/nativefixes-blueprint-audit-20261214.md": "84e5f5bdd5d27bfbe11d8cd03666d3c5c86d97fccf3a617fb3d24a97311db4c5",
+    "reverse-engineering/nativefixes-combat-audit-20261214.md": "20e9f2ee93245a63183cea75e7019e0b3ff0c5eee5a470f816a8543fd059a2fc",
+    "reverse-engineering/nativefixes-notification-dlc-audit-20261214.md": "9d5071f2e21901af1aee37d1ff3b9b3a5c0efc46483076e5c2a39a7bf0b7d5e1",
+    "reverse-engineering/nativefixes-statuschains-audit-20261214.md": "030ecbb9cd336b0a40e59898bb13c4961d38f99ca8b6d683ee77c608afd6c368",
+    "reverse-engineering/nativefixes-vanilla-review-20261214.md": "a654ae6c50287dd64d248c1e23f52a49cb3d9eda0e745ea219bc6f21cefc56d6",
+    "reference/nativefixes-blueprint-audit-20261214.json": "21b8c6d420023276570a03824a2fee129f1ba16aa2bfc4885e7a143bb6b48cac",
+    "reference/nativefixes-combat-audit-20261214.json": "fb842b24cbdc9969824b5422ca62982db3c2f383925f502026d3d573e15adf3f",
+    "reference/nativefixes-notification-dlc-audit-20261214.json": "a1484117ce440186b5d8faa3652ed05a2812cdd423d9dff600b5c9331eb5969c",
+    "reference/nativefixes-statuschains-audit-20261214.json": "4a82bd95aa26fb5773eb09acea61781c35d7b9d29d0226ffa03ba1b80ced3dfa"
+  },
+  "rawArtifacts": "ModDrafts/NativeFixes-Vanilla-Audit-20261214/out/",
+  "binaryNinjaItemClosedWithoutSaving": true
+}

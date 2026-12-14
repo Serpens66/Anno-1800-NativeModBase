@@ -9,7 +9,8 @@ namespace nativefixes {
 struct Options {
     bool blueprint = true;
     bool status_chains = true;
-    bool line_of_sight = true;
+    // Vanilla already checks the candidate. The extra shooter-side query can update its cache.
+    bool line_of_sight = false;
     bool flak_targeting = false;
     bool notification_identity = true;
 };
@@ -34,7 +35,7 @@ inline uint32_t evaluate(const NmbEvent* event, const Options& options) noexcept
     }
     if (options.blueprint && std::strcmp(event->capability, NMB_CAP_DANGER_ACTIVATION) == 0) {
         const auto* p = payload<NmbDangerActivation>(event);
-        return p && p->state_known && (p->state_flags & NMB_OBJECT_STATE_BLUEPRINT) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+        return p && p->requested_active && p->state_known && (p->state_flags & NMB_OBJECT_STATE_BLUEPRINT) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
     }
     if (options.status_chains && std::strcmp(event->capability, NMB_CAP_CHAIN_REPLACEMENT) == 0) {
         const auto* p = payload<NmbChainReplacement>(event);

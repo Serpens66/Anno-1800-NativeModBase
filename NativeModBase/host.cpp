@@ -9,6 +9,7 @@
 #include "notify_api.h"
 #include "notify_hooks.h"
 #include "save_data_api.h"
+#include "session_data.h"
 #include "slot_api.h"
 #include "delivery.h"
 #include "event_scope.h"
@@ -18,8 +19,11 @@
 #include <Windows.h>
 #include <bcrypt.h>
 #include <MinHook.h>
-#ifdef NMB_ORE_TRACE
 #include <Psapi.h>
+#include "slot_ore_assets.h"
+#include "slot_ore_world.h"
+#include "slot_ore_mode.h"
+#ifdef NMB_ORE_TRACE
 #include "slot_trace.h"
 #endif
 
@@ -46,6 +50,41 @@ const void* AttackCallerReturn = nullptr;
 
 namespace {
 namespace fs = std::filesystem;
+void Log(std::string_view message);
+namespace ore = nmb::slot_ore;
+std::vector<nmb::HookSpec> oreHooks, sessionHooks;
+bool PrepareOre(const char* id, bool steam, unsigned char* base) {
+    const bool deposits = std::strcmp(id,NMB_CAP_SESSION_DATA) != 0;
+    auto& plan = deposits ? oreHooks : sessionHooks;
+    plan.clear();
+    MODULEINFO info{};
+    if (!K32GetModuleInformation(GetCurrentProcess(),GetModuleHandleW(nullptr),&info,sizeof info)
+        || info.lpBaseOfDll != base || info.SizeOfImage != (steam ? 0x1a055000u : 0x1a057000u)) return false;
+    const std::span<unsigned char> image{base,info.SizeOfImage};
+    nmb::HookRegistry registry;
+    if ((deposits && !ore::assets::Prepare(image,steam)) || !ore::mode::Prepare(image,steam,registry) ||
+        !ore::world::Prepare(image,steam,registry,ore::mode::active,ore::assets::Compatible,deposits)) return false;
+    ore::world::departing = ore::mode::departing;
+    ore::world::report = [](const char* action,uint64_t request,uint64_t value) noexcept {
+        try { Log(std::format("ore {} request={} value={} mode={}\r\n",action,request,value,ore::mode::label(request))); } catch (...) {}
+    };
+    plan = registry.hooks();
+    return true;
+}
+std::span<const nmb::HookSpec> OreHooks(const char* id) {
+    return std::strcmp(id,NMB_CAP_SESSION_DATA) ? oreHooks : sessionHooks;
+}
+
+bool CheckOreTrampoline(const nmb::HookSpec& spec, const nmb::HookPatch& patch) {
+    const size_t n = !std::strcmp(spec.id,"slot.serializer") ? 7 :
+        !std::strcmp(spec.id,"slot.bind") ? 6 : !std::strcmp(spec.id,"slot.flush") ? 8 : 5;
+    const auto code = static_cast<unsigned char*>(*spec.original);
+    return patch.address == spec.target && patch.size == 5 && code &&
+        !std::memcmp(code,spec.target,n) && code[n] == 0xff && code[n+1] == 0x25 &&
+        !ore::registry::read<uint32_t>(code,n+2) &&
+        ore::registry::read<void*>(code,n+6) == static_cast<unsigned char*>(spec.target)+n;
+}
+
 
 constexpr unsigned char LoaderBytes[] = {0x48, 0x8b, 0xc4, 0x4c, 0x89, 0x40, 0x18};
 constexpr unsigned char AttackBytes[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x54, 0x24, 0x10};
@@ -176,14 +215,23 @@ void LoadModules(const fs::path& directory) {
     static const NmbApi api{sizeof(NmbApi), NMB_ABI_VERSION, HostInfo, CapabilityCount,
         CapabilityAt, FindCapability, SubscribePolicy, ModuleLog, ActivationState};
     static const NmbSaveDataApiV1 saveTable{sizeof(NmbSaveDataApiV1), NMB_SAVE_DATA_VERSION, RegisterSaveData};
-    static const NmbApiWithSaveData extended = [] {
-        NmbApiWithSaveData result{api, &saveTable};
-        result.base.size = sizeof(result);
+    static const NmbSessionDataApiV1 sessionTable{sizeof(NmbSessionDataApiV1), NMB_SESSION_DATA_VERSION,
+        nmb::session_data::get,nmb::session_data::put};
+    static const auto extend = [](const NmbSaveDataApiV1* save,const NmbSessionDataApiV1* store) {
+        NmbApiWithSessionData result{{api,save},store};
+        result.prefix.base.size = store ? sizeof(result) : sizeof(result.prefix);
         return result;
-    }();
-    const auto* save = policies.find(NMB_CAP_SAVE_DATA);
-    const auto* offered = save && save->state == NMB_CAP_PREPARED &&
-        save->payload_version == NMB_SAVE_DATA_VERSION ? &extended.base : &api;
+    };
+    static const auto both = extend(&saveTable,&sessionTable);
+    static const auto sessions = extend(nullptr,&sessionTable);
+    static const auto saves = extend(&saveTable,nullptr);
+    const auto prepared = [](const char* id,uint32_t version) {
+        const auto* cap = policies.find(id);
+        return cap && cap->state == NMB_CAP_PREPARED && cap->payload_version == version;
+    };
+    const bool save = prepared(NMB_CAP_SAVE_DATA,NMB_SAVE_DATA_VERSION);
+    const auto* offered = prepared(NMB_CAP_SESSION_DATA,NMB_SESSION_DATA_VERSION)
+        ? &(save ? both : sessions).prefix.base : save ? &saves.prefix.base : &api;
     for (const auto& path : paths) {
         HMODULE module = LoadLibraryExW(path.c_str(), nullptr,
             LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
@@ -411,6 +459,7 @@ void Initialize() {
         std::span<const nmb::HookSpec> (*hooks)(const char*);
         uint32_t evidence;
         const char* limitation;
+        uint32_t votes = NMB_VOTE_DENY;
     };
     const auto prepareNotify=+[](const char*,bool useSteam,unsigned char* image){return nmb::PrepareNotify(useSteam,image);};
     const auto notifyHooks=+[](const char*){return nmb::NotifyHooks();};
@@ -421,17 +470,18 @@ void Initialize() {
         {NMB_CAP_CHAIN_REPLACEMENT,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Bounded chain transition; live acceptance pending"},
         {NMB_CAP_FIRE_TARGET,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Native primary-fire LOS; live acceptance pending"},
         {NMB_CAP_ORDERED_TARGET,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Native ordered targeting; live acceptance pending"},
-        {NMB_CAP_MOVING_NOTIFICATION_TARGET,prepareNotify,notifyHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Native notification comparison; live outcome pending"}
+        {NMB_CAP_MOVING_NOTIFICATION_TARGET,prepareNotify,notifyHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Native notification comparison; live outcome pending"},
+        {NMB_CAP_SESSION_DATA,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Current session policy callbacks only. Save transfer only. No live replication.",NMB_VOTE_NONE},
+        {NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Experimental MP/coop requires identical providers, assets and synchronized edits on all peers.",NMB_VOTE_NONE}
     };
     capabilities.clear(); capabilities.reserve(std::size(providers) + 3);
     for(const auto& provider:providers) {
         const bool available=provider.prepare(provider.id,steam,base);
         capabilities.push_back({sizeof(NmbCapability),available ? uint32_t(NMB_CAP_PREPARED) : uint32_t(NMB_CAP_UNAVAILABLE),
-            provider.id,1,NMB_VOTE_DENY,provider.evidence,0,provider.limitation});
+            provider.id,1,provider.votes,provider.evidence,0,provider.limitation});
     }
-    capabilities.push_back({sizeof(NmbCapability),NMB_CAP_UNAVAILABLE,
-        NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,NMB_DLC_SLOT_ORE_PERSISTENCE_VERSION,
-        NMB_VOTE_NONE,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,0,"Native slot binding and world ownership are pending"});
     capabilities.push_back({sizeof(NmbCapability),NMB_CAP_UNAVAILABLE,
         NMB_CAP_SAVE_DATA,NMB_SAVE_DATA_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,0,
         "Native save-data capture and load publication are pending"});
@@ -511,6 +561,8 @@ void Initialize() {
         AttackCallerReturn=attackCall+sizeof AttackCall;
         hooks.require({"legacy.attack",attack,reinterpret_cast<void*>(&AttackDetour),&AttackOriginal});
     }
+    if (policies.wants(NMB_CAP_SESSION_DATA) || policies.wants(NMB_CAP_DLC_SLOT_ORE_PERSISTENCE))
+        nmb::session_data::enable();
     for(const auto& provider:providers) if(policies.wants(provider.id))
         for(const auto& hook:provider.hooks(provider.id)) hooks.require(hook);
     if (const auto& rejection = hooks.rejection()) {
@@ -545,6 +597,7 @@ void Initialize() {
 #ifdef NMB_ORE_TRACE
         if (patch.address != spec.target || patch.size != 5 || !nmb::trace::trampoline(spec)) return false;
 #endif
+        if (!std::strncmp(spec.id,"slot.",5) && !CheckOreTrampoline(spec,patch)) return false;
         patches.push_back(patch);
         return true;
     })) {
