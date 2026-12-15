@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "topic": "ParticipantID four classification readers and owner capacity",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "evidenceTier": "exact-input static native; no original-code/game/save/MP execution",
+  "rawArtifacts": "ModDrafts/Enum-Expansion-20261215/out/participants",
+  "binaryNinja": {
+    "version": "Free 6.0.10905",
+    "view": "view_17",
+    "mutations": false,
+    "exports": [
+      {
+        "file": "c-df030.json",
+        "sha256": "40d606021dd30418b4109db68a6b6d7906bcc5f465b90dc2b3de7a2eb69d2e0e",
+        "metadata": {
+          "offset": "0",
+          "count": "183",
+          "total": "183",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-20234e0.json",
+        "sha256": "fa7d535c8478cc1091862a51229ba2f80d2e4a55802f73ad763a19ba67491a3e",
+        "metadata": {
+          "offset": "0",
+          "count": "56",
+          "total": "56",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2322600.json",
+        "sha256": "65d33587fc8980a6ce734a0b163e2c81ea55ed4e335e67306805e8886735bada",
+        "metadata": {
+          "offset": "0",
+          "count": "159",
+          "total": "159",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-10a6cc0.json",
+        "sha256": "5f5a81dff9d655a6b64aef356d8e2498c2535ee52bfca06d914cb88f454031fe",
+        "metadata": {
+          "offset": "0",
+          "count": "44",
+          "total": "44",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-73c5c0.json",
+        "sha256": "a6fc92bd99f46f0c463be826d196e6530de725bd88f640e3092fd73b9a429a2d",
+        "metadata": {
+          "offset": "0",
+          "count": "28",
+          "total": "28",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-261150.json",
+        "sha256": "3d74d5ce2b16d1e0b000544639bf5db30087922d5c72aca49b83a49616c3f07c",
+        "metadata": {
+          "offset": "0",
+          "count": "466",
+          "total": "466",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-9d88d0.json",
+        "sha256": "d53792a6b430fa5adb7160423c6086b58bfce2f07662fcb1416c4811ea3222d6",
+        "metadata": {
+          "offset": "0",
+          "count": "28",
+          "total": "28",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-9d9460.json",
+        "sha256": "ad45356cbf84fe05683888c1139655bb38e763eff9d6212702c35961f6dc9b66",
+        "metadata": {
+          "offset": "0",
+          "count": "28",
+          "total": "28",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-e4fd30.json",
+        "sha256": "5efb4c1b01da8d3ab8641808a72dabde2954b3eda7b32b2565f18c2aa70f51fd",
+        "metadata": {
+          "offset": "0",
+          "count": "24",
+          "total": "24",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-cf4af0.json",
+        "sha256": "8d704adc5bae115dd490588ccb66e9bdb9b51e6d390e407402fe3b0f957e38f6",
+        "metadata": {
+          "offset": "0",
+          "count": "136",
+          "total": "136",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-b82d30.json",
+        "sha256": "5fccaca3b34494e74bae76110024815c1e1c37c22c96e8fe315419a9f413daf3",
+        "metadata": {
+          "offset": "0",
+          "count": "104",
+          "total": "104",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2f4980.json",
+        "sha256": "5945e14fa5688db46e3f6c7edc48893841e7c07dc5eed2e8ac3c10f817dede46",
+        "metadata": {
+          "offset": "0",
+          "count": "109",
+          "total": "109",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2f4910.json",
+        "sha256": "f0a5d8e80a49ee1ff41787c975f505fe48add28b668d5ecce967ea6ad0bd9f40",
+        "metadata": {
+          "offset": "0",
+          "count": "13",
+          "total": "13",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      }
+    ]
+  },
+  "originalPECapstone": [
+    {
+      "file": "asm-df030.json",
+      "artifactSha256": "297f6af7501748e25ce41d6542190c34fd529182a99a6eea7a3dca1a4422aebc",
+      "start": "0xdf030",
+      "end": "0xdf3f4",
+      "sha256": "8813d73703a55d743edf0d54474beda877756416c4f59cf6d7d16e70256c7f6d",
+      "decoded": 964,
+      "instructionCount": 238
+    },
+    {
+      "file": "asm-20234e0.json",
+      "artifactSha256": "1fa1f90bb58c581aba629d17849799aa6eaaec5171f2c1b047ce34dfc4365bb2",
+      "start": "0x20234e0",
+      "end": "0x20235dd",
+      "sha256": "e430ed2456faa839e4a4c19f605cf6d3b71d0d3bb93adb71fadc6f389e65cff6",
+      "decoded": 253,
+      "instructionCount": 68
+    },
+    {
+      "file": "asm-2322600.json",
+      "artifactSha256": "8ce7b4fe6727a9084470870070e49ae0687e11a619c7d57065574c8c718d6a00",
+      "start": "0x2322600",
+      "end": "0x2322947",
+      "sha256": "6d7f80c54a904b37982ab3a52b5c63f0c9356e23460d739b9f85a1203b5273af",
+      "decoded": 839,
+      "instructionCount": 218
+    },
+    {
+      "file": "asm-10a6cc0.json",
+      "artifactSha256": "69176d34cc31c70630a64e1c4694bedeb70ddefc1a8e46c8e93895d95e19c0e3",
+      "start": "0x10a6cc0",
+      "end": "0x10a6d6b",
+      "sha256": "96f049b0accfaf0c1eb6760dbb4716c164fbfd7579421305299189cbe24d7635",
+      "decoded": 171,
+      "instructionCount": 49
+    },
+    {
+      "file": "asm-73c5c0.json",
+      "artifactSha256": "fb4a900d0285878a939f68e975eb7b9a86fecaec833303771d4606eef8976a02",
+      "start": "0x73c5c0",
+      "end": "0x73c629",
+      "sha256": "f39fa2b5dbda1d57ec6252f5ae2ddd1c817cfbdd8a07326a5b03c8e855262e9b",
+      "decoded": 105,
+      "instructionCount": 25
+    },
+    {
+      "file": "asm-261150-261b3c.json",
+      "artifactSha256": "a00d525b23ed5937867ede51409093750ca2ad70b8566112483897dcca9a6b4c",
+      "start": "0x261150",
+      "end": "0x261b3c",
+      "sha256": "639269cbbe998931e30a67b401072011b6daddfdbd1ab1806292ab5a825d54c0",
+      "decoded": 2540,
+      "instructionCount": 555
+    },
+    {
+      "file": "asm-9d88d0.json",
+      "artifactSha256": "6d3b8769f6adec13979353650251fe8c44729d99cfefaf62cae65121a9029030",
+      "start": "0x9d88d0",
+      "end": "0x9d893d",
+      "sha256": "59d0c5abda52ce0c6707f175923789c8abfa6fbe3ed8e37287b60d8c86ca6b18",
+      "decoded": 109,
+      "instructionCount": 30
+    },
+    {
+      "file": "asm-9d9460.json",
+      "artifactSha256": "120e5a035a4eaf59cbdad04b7f64d1db22f2174f770289d47a51121c8e3f344d",
+      "start": "0x9d9460",
+      "end": "0x9d94cd",
+      "sha256": "8fedfe4d2bd6aa4416d263f00bd00a3fa6d4ed972c64eea6dcf302b56c5b62fd",
+      "decoded": 109,
+      "instructionCount": 30
+    },
+    {
+      "file": "asm-e4fd30-e4fd9d.json",
+      "artifactSha256": "ff6cad99645177df13b4ac81ca792c1bdb8c4a962e82e7ddcf8f835e48824ccd",
+      "start": "0xe4fd30",
+      "end": "0xe4fd9d",
+      "sha256": "734dcef47d3f8c726f82328ae67b8aed0cb8658c49d55e620d79b334e14652bc",
+      "decoded": 109,
+      "instructionCount": 28
+    },
+    {
+      "file": "asm-cf4af0.json",
+      "artifactSha256": "53ea7c4c5629da40f435abd11899fc4495c14f6ab3306f7d6e95f1dd7d4e7778",
+      "start": "0xcf4af0",
+      "end": "0xcf4d71",
+      "sha256": "1e9b7f0bd05d1297cea635996cd881127855d997f3ef7ecf683734a23b4eeff2",
+      "decoded": 641,
+      "instructionCount": 163
+    },
+    {
+      "file": "asm-b82d30.json",
+      "artifactSha256": "dd23a99b3718c9335a910a0fc14587c3ee737e75186ca8e9b09817f509e7f5a3",
+      "start": "0xb82d30",
+      "end": "0xb82f01",
+      "sha256": "2bf756158429debee5abd7094cdea876695f71c5ca201601611278672d10d0c4",
+      "decoded": 465,
+      "instructionCount": 118
+    },
+    {
+      "file": "asm-2f4980.json",
+      "artifactSha256": "be49c4456f28c4e44bd3110d9a7920fb32395fba1bd24b7ce30abb3f817d21f6",
+      "start": "0x2f4980",
+      "end": "0x2f4add",
+      "sha256": "40d92bf8c2142635055e5ce6da5d3280a6f1fc80cabd441c162eedfe37a370f4",
+      "decoded": 349,
+      "instructionCount": 96
+    },
+    {
+      "file": "asm-2f4910.json",
+      "artifactSha256": "ce8726abe0237ad96eeb586fbae5f9af2528a300429a974642533ad71d6bb861",
+      "start": "0x2f4910",
+      "end": "0x2f4972",
+      "sha256": "eefc50ded0a2e4ffbcaf6ace3a1b0f5bce8d25e0e1ab083c757f610fff57935e",
+      "decoded": 98,
+      "instructionCount": 27
+    },
+    {
+      "file": "asm-20236e0.json",
+      "artifactSha256": "2bca6aa3651f79e04e256f93cd939c3bcb4baeaa888d70634002d27db6d60916",
+      "start": "0x20236e0",
+      "end": "0x20237dd",
+      "sha256": "6e96e1a0ea682b221c31412c1627997c83938ee433084250c360931b6c280acc",
+      "decoded": 253,
+      "instructionCount": 68
+    }
+  ],
+  "spanQualifications": [
+    "E4FD30 joins split unwind body to verified RET ending E4FD9D, excludes trailing INT3 padding.",
+    "261150 witness ends261B3C before jump-table data; includes terminal failure-call instructions.",
+    "20236E0 decompilation unavailable; native getter and call/+10 test remain original-byte evidence, public property name unknown."
+  ],
+  "historicalPins": [
+    {
+      "file": "reverse-engineering/enum-participant-capacity-20261215.md",
+      "sha256": "acda7205cb8b025b438036cb02e2d9c28dc27cc16fd02459e0a87d3dac5241a2"
+    },
+    {
+      "file": "reference/enum-participant-capacity-20261215.json",
+      "sha256": "a380ca64c249799da7873a85f5b5dd74500d4d65b89e3b24d179154d7641bbd1"
+    },
+    {
+      "file": "reverse-engineering/enum-participant-statechains-20261215.md",
+      "sha256": "646af73b5d6637305592f68fb88772a99a5db5c9609b53fd1098eea6cfae7c77"
+    },
+    {
+      "file": "reference/enum-participant-statechains-20261215.json",
+      "sha256": "03e554ade015416141c8517fa38ad4826e354c5c0aa3af8e7f408cc4469ec320"
+    },
+    {
+      "file": "reverse-engineering/vanilla-pirate-comeback-20261214.md",
+      "sha256": "48696e3b24c1c838f4aab084b75e1c281eb3756322b91e74963a0919431f630c"
+    }
+  ],
+  "chapter": {
+    "file": "reverse-engineering/enum-participant-expansion-20261215.md",
+    "sha256": "d07f425e00dacf881042b0c074cb60f7b440de8dfad928f2fcaea34e0a1ce2df"
+  },
+  "closedContracts": {
+    "ownerAllocationBytes": 5640,
+    "flags": {
+      "0xFC0": "any admitted ProfileType1 SecondParty",
+      "0x1069": "any admitted ProfileType3 VirtualParticipant_NeverOwnsGameObjects",
+      "0x1112": "any admitted profile has Pirate property2CC",
+      "0x11BB": "any admitted ProfileType2 ThirdParty"
+    },
+    "selectedFlagFallbacks": {
+      "Neutral8": [
+        "73C5C0",
+        "261150",
+        "9D88D0",
+        "9D9460",
+        "E4FD30",
+        "CF4AF0",
+        "B82D30"
+      ],
+      "Human0": [
+        "2F4980"
+      ]
+    }
+  },
+  "limitations": [
+    "Bounded connected consumer census;303 raw discovery candidates are not303 semantic readers.",
+    "No signed-type inference used to override original unsigned comparison guards.",
+    "No universal lifecycle event4 name or unnamed property gameplay role assigned.",
+    "No implementation, slot/save/network extension certification.",
+    "8B81A0 truncated export and wrong adjacent16BA0D0 registration lead excluded."
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "status": "Static exact-build extension specification complete; implementation and live acceptance not performed",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "categories": {
+    "ItemAllocation": 6,
+    "ParticipantID": 65,
+    "Region": 55,
+    "UniqueType": 2
+  },
+  "schemaBindings": 128,
+  "propertySelectors": 926,
+  "curatedBaselineUnchanged": {
+    "binary_sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "directory": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535/generations/ed41b766afbe5fc3cbdb",
+    "generation": "ed41b766afbe5fc3cbdb",
+    "manifest_sha256": "8a3d7355481d42a1def9bd1c784ca6dc6eadaee8b26bf2525f71cb89d966083f",
+    "schema_version": 1
+  },
+  "checks": {
+    "recordedFilesResolvedAndHashed": 4210,
+    "originalSpansRehashed": 1805,
+    "originalByteWitnessesChecked": 17445,
+    "schemaSourceChecks": [
+      {
+        "file": "datasets.xml",
+        "sha256": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48"
+      },
+      {
+        "file": "assets.xml",
+        "sha256": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a"
+      },
+      {
+        "file": "properties-toolone.xml",
+        "sha256": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b"
+      },
+      {
+        "file": "templates.xml",
+        "sha256": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8"
+      },
+      {
+        "file": "properties.xml",
+        "sha256": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200"
+      },
+      {
+        "file": "propertiespc.xml",
+        "sha256": "8846f36dba523ac7dd2f34533b26ef6d25f54680a9e8df355304ee9178973bf3"
+      },
+      {
+        "file": "templatespc.xml",
+        "sha256": "234f266b542fedd0170c2c6cd3b7a6dc212d43f5ecca6839821f07e80de8f586"
+      }
+    ]
+  },
+  "evidenceFailures": [],
+  "unresolvedEvidenceArtifacts": [],
+  "structure": {
+    "text_files_checked": 281,
+    "internal_links_checked": 1014,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "structureDisposition": "Only two preexisting personal-path findings in owning AGENTS files; checks unchanged",
+  "files": [
+    {
+      "file": "reverse-engineering/enum-extension-specification-20261215.md",
+      "sha256": "57067734bb4170aa14e494122b6d04a4f9804f979014b6621f962eefd68cb108"
+    },
+    {
+      "file": "reverse-engineering/enum-toolone-initialization-20261215.md",
+      "sha256": "1572eb10b9c12a907bec6e08756eb0424346ef23e48d22ee0c1e232f34533c1e"
+    },
+    {
+      "file": "reference/enum-toolone-property-selectors-20261215.json",
+      "sha256": "c4d78efe1471bd5b34db717f09b16f09ca30297c2ccf8fab2eacb386c4a5d995"
+    },
+    {
+      "file": "reference/enum-participant-specification-ledger-20261215.json",
+      "sha256": "246070bffad47a4f73c1ee0bc6ea038d26b57cfadc02cf89fcd2f7d87db7822c"
+    },
+    {
+      "file": "README.md",
+      "sha256": "c30a7ee2f0b83ea7858a41fb986dbc68a8115bcf06b556a6704489f5253d9588"
+    },
+    {
+      "file": "reference/coverage.md",
+      "sha256": "d52da3f69c6a2f3f5e405fe73143aa0ff6239cd2af54feb2746278ff0286df1a"
+    },
+    {
+      "file": "reference/discrepancies.md",
+      "sha256": "3e69f541e19212400c35902e9d0f57b59013e198f9b26c3bf77652685d36eca8"
+    },
+    {
+      "file": "reverse-engineering/enum-itemallocation-specification-20261215.md",
+      "sha256": "a4ff37d5989a474be5b9c075b771a3d1bca7c952e608badaaba2f9101ca5e304"
+    },
+    {
+      "file": "reference/enum-itemallocation-specification-20261215.json",
+      "sha256": "b22ea77c9aed6e10454226c508208326a2fc317c85ab32cba1b42c9fdb7fa6db"
+    },
+    {
+      "file": "reverse-engineering/enum-participant-specification-20261215.md",
+      "sha256": "5d7f4780b40d77c1c620045ebd23b5945e66f983bafb17c2ab36ba85a4b2357c"
+    },
+    {
+      "file": "reference/enum-participant-specification-20261215.json",
+      "sha256": "4462fcf721374a70cc09c6aac1337b18500bb2dba1e9aa6a863f05d8e65875d2"
+    },
+    {
+      "file": "reverse-engineering/enum-region-specification-20261215.md",
+      "sha256": "509abd4ed534ebdb78e5e973c4368f9dd35429f92d6e0db36300e4f54b9ba603"
+    },
+    {
+      "file": "reference/enum-region-specification-20261215.json",
+      "sha256": "f586f7219fecf68ece6ce496446de5d5f65d03867b4d36f0a7b96e89ae449877"
+    },
+    {
+      "file": "reverse-engineering/enum-uniquetype-specification-20261215.md",
+      "sha256": "79b89a2ec45927602370bae198da7d648293524143e0cbac066cb7266b9abd8a"
+    },
+    {
+      "file": "reference/enum-uniquetype-specification-20261215.json",
+      "sha256": "2feb835b305b76aaa5886c6ea8b0c88eb4cfa43ee8c7f67f7e51dd1b67854743"
+    },
+    {
+      "file": "reverse-engineering/enum-itemallocation-mask-width-20261215.md",
+      "sha256": "49664b73e7184118bfda451bf7d448eb84f2684f10b9dfe5589e56f95ef2f896"
+    },
+    {
+      "file": "reference/enum-itemallocation-mask-width-20261215.json",
+      "sha256": "909531aa4ac269c227feb9b137b5820b3d4ed0eecbb389a2c06453d3e0c6601d"
+    },
+    {
+      "file": "reverse-engineering/enum-participant-mask-width-20261215.md",
+      "sha256": "f8ccaa145150ee20dac3a5b163a0bf2fd36c3a3dc8f109a5c0999531b4133996"
+    },
+    {
+      "file": "reference/enum-participant-mask-width-20261215.json",
+      "sha256": "cf977bc29a87370f1ab353e755e90ef1eda5a765f2cd84dabb3223e4d3c66ab5"
+    },
+    {
+      "file": "reverse-engineering/enum-region-mask-width-20261215.md",
+      "sha256": "037e62c1a90bbd2d22ec4289dd0729ef1a2c246e7185ef8d6b61569fbd57769d"
+    },
+    {
+      "file": "reference/enum-region-mask-width-20261215.json",
+      "sha256": "a3df20fd3667ea5487578acb6fcba7fa24929a723a9e0371fcdbe4133af914da"
+    },
+    {
+      "file": "reference/enum-toolone-initialization-20261215.json",
+      "sha256": "56af6a157f2e5916629c55a5e2c2f2b70da1f8f05bd17b40f46d0cfae85a24a3"
+    }
+  ],
+  "historicalEvidence": {
+    "file": "reference/validation/enum-expansion-20261215.json",
+    "sha256": "c0b42c275f1039c8003deab3029e97de602c1aed063ea20a0d63e62dff212bca",
+    "scope": "historical pins preserved"
+  },
+  "readOnlyAnalysisCleanup": {
+    "openItemsClosedByThisTask": [
+      "item_10",
+      "item_11"
+    ],
+    "lastItemModifiedBeforeClose": false,
+    "lastItemAnalysisModifiedBeforeClose": false,
+    "lastItemClosedWith": "discard",
+    "freeRAMGiBAfterClose": 88.92
+  },
+  "localValidationArtifacts": [
+    {
+      "file": "ModDrafts/Enum-Specification-20261215/out/evidence-validation.json",
+      "sha256": "301217f128a57463ecee63f42d2e96b16a6a34d41d53028769fa4fd1e4c58734"
+    },
+    {
+      "file": "ModDrafts/Enum-Specification-20261215/out/structure-validation.json",
+      "sha256": "68832083befdce310703b9ca6349f53c2992af84e6bfd2f95e8d434543239a1d"
+    },
+    {
+      "file": "ModDrafts/Enum-Specification-20261215/out/masks-closed-own-item.json",
+      "sha256": "82eb450b87b821a37452649a49acbeed5c6baad82d81b700ad39c0eeb8069576"
+    },
+    {
+      "file": "ModDrafts/Enum-Specification-20261215/out/masks-cleanup-resources.json",
+      "sha256": "fc6ba1390b6ecd6238d513a9c40e7516f66805190d90e6e058ce3b2a4831e8bf"
+    },
+    {
+      "file": "ModDrafts/Enum-Specification-20261215/out/validate_spec.py",
+      "sha256": "ef5492ad51daa07868d91f81a515fa9028014e3be23224b6cfc98ccc013bc710"
+    },
+    {
+      "file": "ModDrafts/Enum-Specification-20261215/out/finalize_spec.py",
+      "sha256": "c7e959359167ddf93a44d0e2b791a10293e78850dc836e6b65452396315b9867"
+    },
+    {
+      "file": "ModDrafts/Enum-Specification-20261215/out/root_evidence.py",
+      "sha256": "7f679cf9825ee2f47abd3f5f0e22a79cd3b9514cb72b481be02bd2a6157c23dc"
+    },
+    {
+      "file": "ModDrafts/Enum-Specification-20261215/out/bn_query.py",
+      "sha256": "94da2fe2a20a54371c681100d09139ad5483ca24a55079ff2ea5e2562f0cd7b7"
+    },
+    {
+      "file": "ModDrafts/Enum-Specification-20261215/out/cleanup_resources.py",
+      "sha256": "b43d301b90f17e46f66ee26a671f2c48ba2c33a6a5612131bd28eaae3444f87f"
+    }
+  ],
+  "notPerformed": [
+    "Enum/host/mod/game-file changes",
+    "Game or original native body execution",
+    "New or legacy save acceptance",
+    "Multiplayer acceptance",
+    "Steam semantic transfer",
+    "Commit, publication or installation"
+  ],
+  "limits": [
+    "Finite original-byte, schema, direct/encoded-reference and selected CFG/alias evidence; no mathematical indirect whole-program absence proof.",
+    "A chosen finite capacity, stable IDs, coherent native layouts, early host installation and physical conflict manifest remain implementation artifacts.",
+    "The category receipts retain positive joins, exclusions and the producer-only derived-map disposition."
+  ]
+}

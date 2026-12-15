@@ -1,0 +1,704 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "topic": "UniqueType handler component creation/archive/reconciliation/lifetime and actual object add/remove/GUID-change requests",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "evidenceTier": "original-byte checked Ubisoft static native/data; no original-body, game/save/MP acceptance",
+  "rawArtifacts": "ModDrafts/Enum-Expansion-20261215/out/",
+  "tools": {
+    "binaryNinja": "Free 6.0.10905 native MCP",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "binaryNinja": {
+    "view": "view_17",
+    "openItem": "item_9",
+    "mutations": false,
+    "exports": [
+      {
+        "file": "unique-c-e53160.json",
+        "sha256": "eba5235393d3f95d8ee0fbdb0ddf0fe3f174a20ab9170d56cef9ed775496f151",
+        "metadata": {
+          "offset": "0",
+          "count": "11",
+          "total": "11",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e1a250.json",
+        "sha256": "c6c536f8ad876a7a488ea0d04b56235a2036f59ce11651f7dd11714680443c32",
+        "metadata": {
+          "offset": "0",
+          "count": "233",
+          "total": "233",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e1aed0.json",
+        "sha256": "0c5f8a8e8df257b5c4a619a4aea1b47ece789f95c2c5b79a4eb3f0f7b7aceb7e",
+        "metadata": {
+          "offset": "0",
+          "count": "104",
+          "total": "104",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-6c105e0.json",
+        "sha256": "c9c1c69ee640df8af8ece3c09acba6d60b22f46f284db7bd833061460b51db2a",
+        "metadata": {
+          "offset": "0",
+          "count": "109",
+          "total": "109",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e8aaf0.json",
+        "sha256": "3904d3c3c17822e30c2ee5b47301dfe171a651520aff6747c48c7e43d0f28f4f",
+        "metadata": {
+          "offset": "0",
+          "count": "60",
+          "total": "60",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e8ac00.json",
+        "sha256": "92f9e40fc08982db2fc948cf675087eb8d367abd7d2d65b713b23b52f017df35",
+        "metadata": {
+          "offset": "0",
+          "count": "20",
+          "total": "20",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e549d0.json",
+        "sha256": "c10c8f558a074d282660aabb769d34a97fe1ce0f39e7192814f7b54dc2e724f4",
+        "metadata": {
+          "offset": "0",
+          "count": "97",
+          "total": "97",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e1c300.json",
+        "sha256": "b94b2b96b458dd838c34050ce1268b899b62e27a7ffed2112ad5cc076d74ebc9",
+        "metadata": {
+          "offset": "0",
+          "count": "56",
+          "total": "56",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e869e0.json",
+        "sha256": "e12571c9ee35121d2aa28f03ac5c5881199e77e9d4e801b8eea50e6f1ea51e57",
+        "metadata": {
+          "offset": "0",
+          "count": "84",
+          "total": "84",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-c0a520.json",
+        "sha256": "7dd33053083f614fdbfad4a232ec2e6a5c1d9846cd8263612f7661508d448149",
+        "metadata": {
+          "offset": "0",
+          "count": "137",
+          "total": "137",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-c0b910.json",
+        "sha256": "27a0137f070a5cab0651966e66d841d398fbbf794bf5c91f4676b01de84205a0",
+        "metadata": {
+          "offset": "0",
+          "count": "169",
+          "total": "169",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e1abe0.json",
+        "sha256": "fdd3fa0606a3c07cf31486361c602aec2dc523c22451769667fc77f5d8ddc333",
+        "metadata": {
+          "offset": "0",
+          "count": "42",
+          "total": "42",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-c16310.json",
+        "sha256": "b8f1d4595c4a199ce9d8faf3417b264af895e14b9796953d89307e5e31d17de9",
+        "metadata": {
+          "offset": "0",
+          "count": "918",
+          "total": "918",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e1b140.json",
+        "sha256": "f7ec2fefccbfbc2de4c87cce9de7e426ac8d35c028279ed67e45ace191a955ca",
+        "metadata": {
+          "offset": "0",
+          "count": "45",
+          "total": "45",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e1ae00.json",
+        "sha256": "aac45183b149f72ed760987833f76f71e2d3b88b57e21a48f29a3310194725db",
+        "metadata": {
+          "offset": "0",
+          "count": "22",
+          "total": "22",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e1a720.json",
+        "sha256": "03e9538a60efe4076dea57bc17ab7862a0dd593ce92d9488c000ce413461527e",
+        "metadata": {
+          "offset": "0",
+          "count": "448",
+          "total": "448",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      }
+    ]
+  },
+  "originalCode": [
+    {
+      "file": "asm-e1bad0-e1bafc.json",
+      "sha256": "ddeec750e065d097fbd9e6410f7acf8581c0ae49af67bec2b8fe8028def19779",
+      "start": "0xe1bad0",
+      "end": "0xe1bafc",
+      "bytesSha256": "3cc10b540e7ace28297fa2e4190db874bcbdaceb9c7b0dc790591ac74aa14979",
+      "instructionCount": 13,
+      "scope": "explicit selected code body/case/leaf"
+    },
+    {
+      "file": "asm-e1bf8b-e1c022.json",
+      "sha256": "4ccbdc276d99665f348540a05c46b43951b987bdcfb43f3143efe7e2eaca93d2",
+      "start": "0xe1bf8b",
+      "end": "0xe1c022",
+      "bytesSha256": "b524c9ee2135b8432bf59297ba8e74139ac14b0eadca3fdc236c49e60a1f8f80",
+      "instructionCount": 43,
+      "scope": "explicit selected code body/case/leaf"
+    },
+    {
+      "file": "asm-6c105e0-6c107f6.json",
+      "sha256": "760cc77cdc0bb11ae8ec1cac5c67b178c46157413c1d723b0e3b0f56ecc66e6a",
+      "start": "0x6c105e0",
+      "end": "0x6c107f6",
+      "bytesSha256": "a27d8630bbc77fcec18705db79a0578435c140387e8ffe0362aa6dbec1725bf4",
+      "instructionCount": 125,
+      "scope": "explicit selected code body/case/leaf"
+    },
+    {
+      "file": "asm-e549d0.json",
+      "sha256": "79b3cd3b8dc8a6be25107fd765bc8e1620fc7f6bd9c0cf6dcb6ff34577bef8ec",
+      "start": "0xe549d0",
+      "end": "0xe54b84",
+      "bytesSha256": "dc2a184eaf7c7b62544b6970dc6e771b81f9c44d6eb5c003b14aea37fa72144a",
+      "instructionCount": 113,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e8aaf0.json",
+      "sha256": "a8482623f395092581125451490c25eb0641b60f1a01770396a41a34cc58671b",
+      "start": "0xe8aaf0",
+      "end": "0xe8abf7",
+      "bytesSha256": "737b65e975bac246303144ee7a2a7109a4bf94297096678923d84533e547384f",
+      "instructionCount": 69,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e8ac00.json",
+      "sha256": "1a77a4d8acfda9b05075fd7469c4a990e5ff8024e467056fb920dde9b90cec44",
+      "start": "0xe8ac00",
+      "end": "0xe8ac42",
+      "bytesSha256": "20f49c18a828016df8a2668c88520a35530422696d32e6f1c00bd0e0a02d4392",
+      "instructionCount": 21,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e869e0.json",
+      "sha256": "d6c2a3ba47ba9242639a0b78a1e45ff043ad798f861d8ef263b30e88807d4cae",
+      "start": "0xe869e0",
+      "end": "0xe86ba3",
+      "bytesSha256": "22383f5de66d7810e74278900b68a264da8c1b27f7b16347adb290e7ee9fe488",
+      "instructionCount": 124,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e1c300.json",
+      "sha256": "c249834a971f8025f12c4555cad4677f165c8445f403adef9164ea9bb7eea0cd",
+      "start": "0xe1c300",
+      "end": "0xe1c3fd",
+      "bytesSha256": "10450de124b5cdf679862612dbb6de3fc5a01dc8922787e12fa72d6ee47395d5",
+      "instructionCount": 73,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-c0a520.json",
+      "sha256": "847c725e1192a0ea11dc7dd1a96b68990e95483afbceaef78ab9706e69546fb8",
+      "start": "0xc0a520",
+      "end": "0xc0a85f",
+      "bytesSha256": "dccf92fd92d24010cd351c140d3abe96ef3f4783606899c7bb7e54445111eea1",
+      "instructionCount": 216,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-c0b910.json",
+      "sha256": "388983781d7002613ea3b35a850aa77245f0349d385eb7b27f24c49e9e3dd43b",
+      "start": "0xc0b910",
+      "end": "0xc0bd5e",
+      "bytesSha256": "2275c010da4cce39319254d524ad817782fac0e4f3063955e8a2eedba1d1d4f6",
+      "instructionCount": 289,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-c16310.json",
+      "sha256": "d0e9e325d6eb2ecbe8b122e80b9cf4629985909a5e9ff76b1f7242e3b7af582f",
+      "start": "0xc16310",
+      "end": "0xc175b6",
+      "bytesSha256": "e605225739f22b528d204463b1aac956138d6d50b202a8498def097bfb134793",
+      "instructionCount": 1129,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e1a250-e1a5b6.json",
+      "sha256": "e6e6dcaa23fe549569c8efc4fa300bdcd505468b42db1d99cd9f68d485cf7bfb",
+      "start": "0xe1a250",
+      "end": "0xe1a5b6",
+      "bytesSha256": "741f8d45803b92ef8400581bb3f193cb54199f760ec14589742faeba75109859",
+      "instructionCount": 222,
+      "scope": "explicit selected code body/case/leaf"
+    },
+    {
+      "file": "asm-e1abe0.json",
+      "sha256": "6ecf00156d7d281f6dac0168cc6d324805f357871b7071ce068e49ca6d9d973b",
+      "start": "0xe1abe0",
+      "end": "0xe1acb1",
+      "bytesSha256": "00f94ae03a71858084c0f6e7d807c4d9934fb5149bf1b510a5ca6c1f233ffd4b",
+      "instructionCount": 58,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e1b140.json",
+      "sha256": "c3f838e3b951ab884d1d783530acae25bd3f264982a90ba18b987659b8227dd6",
+      "start": "0xe1b140",
+      "end": "0xe1b229",
+      "bytesSha256": "ace54580c7c357984f59de61046895341dfb61f0fbe190d76144f4d80ae75740",
+      "instructionCount": 62,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e1aed0.json",
+      "sha256": "88ece02f5051ac984ad9d75ef51b15ed3d2fd9cc846eda513de133090092bdef",
+      "start": "0xe1aed0",
+      "end": "0xe1b13a",
+      "bytesSha256": "7d42fcc676d6cebccf26eec147a80a13420192cc77e4353635796ad8462cb716",
+      "instructionCount": 133,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e1ae00.json",
+      "sha256": "276e18f8853a3d9ab75bd34ff4cd01dd27f5c81c406ea8621f97ace2116674ca",
+      "start": "0xe1ae00",
+      "end": "0xe1ae5c",
+      "bytesSha256": "80f3e586059721b804129458a86dc49cf91b394f06750620e76333c77a24f090",
+      "instructionCount": 21,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e1a720.json",
+      "sha256": "2cf4fa82d44c1f0664cf35a7ba791b9b1f942be3b436e0816f4041213f41676a",
+      "start": "0xe1a720",
+      "end": "0xe1abde",
+      "bytesSha256": "cd693b2f6c160489f56737e6d2766c9554d87f83f9e8f74d815ed65a7fc4656f",
+      "instructionCount": 321,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-c2ef50-c2ef61.json",
+      "sha256": "137619fb74e789766247bbe41ed42cc6f280f55be67035d2b21c87d31f347cf6",
+      "start": "0xc2ef50",
+      "end": "0xc2ef61",
+      "bytesSha256": "613421dede2d1c7bb6a392388aab102f450d8b5a2bb22b19982b1a3f720d61f1",
+      "instructionCount": 5,
+      "scope": "explicit selected code body/case/leaf"
+    },
+    {
+      "file": "asm-e1c640-e1c657.json",
+      "sha256": "c20940daa8441cc3367d0e3bd4e51c222e4da97df06a51ecbe75d0ce9fc0cd71",
+      "start": "0xe1c640",
+      "end": "0xe1c657",
+      "bytesSha256": "7242f83d1bf04c80ec15116ec7b02ba690cc327fb14e2a30056aff2451c5b1de",
+      "instructionCount": 9,
+      "scope": "explicit selected code body/case/leaf"
+    },
+    {
+      "file": "asm-e1c660-e1c682.json",
+      "sha256": "a37a243c660e1c69657e0d929f6fc6dbc325d9a5d649668260b544d3361087d1",
+      "start": "0xe1c660",
+      "end": "0xe1c682",
+      "bytesSha256": "9000b898008e8583996e9d09325bd6d0132fe4406384123200a2472bfaf07dc6",
+      "instructionCount": 12,
+      "scope": "explicit selected code body/case/leaf"
+    },
+    {
+      "file": "asm-4ee00-4ee03.json",
+      "sha256": "d5958b8f63a2ff5f7b91800a01d22d2b3853c3889f80f80b2827993fdec11081",
+      "start": "0x4ee00",
+      "end": "0x4ee03",
+      "bytesSha256": "b6cbececf1b07e74f37d57710c68c31f0b92cb08d51093252b321b07542e177b",
+      "instructionCount": 1,
+      "scope": "explicit selected code body/case/leaf"
+    }
+  ],
+  "selectedInstructions": [
+    {
+      "rva": "0xe1bf8b",
+      "bytes": "b978000000",
+      "op": "mov",
+      "args": "ecx, 0x78"
+    },
+    {
+      "rva": "0xe1bfd3",
+      "bytes": "488d05ae173104",
+      "op": "lea",
+      "args": "rax, [rip + 0x43117ae]"
+    },
+    {
+      "rva": "0xe1bfe5",
+      "bytes": "488930",
+      "op": "mov",
+      "args": "qword ptr [rax], rsi"
+    },
+    {
+      "rva": "0xe1bff8",
+      "bytes": "488930",
+      "op": "mov",
+      "args": "qword ptr [rax], rsi"
+    },
+    {
+      "rva": "0xe1c00b",
+      "bytes": "488930",
+      "op": "mov",
+      "args": "qword ptr [rax], rsi"
+    },
+    {
+      "rva": "0x6c10758",
+      "bytes": "6641895910",
+      "op": "mov",
+      "args": "word ptr [r9 + 0x10], bx"
+    },
+    {
+      "rva": "0x6c107b6",
+      "bytes": "e8556625fa",
+      "op": "call",
+      "args": "0xe66e10"
+    },
+    {
+      "rva": "0xe54a39",
+      "bytes": "f6475821",
+      "op": "test",
+      "args": "byte ptr [rdi + 0x58], 0x21"
+    },
+    {
+      "rva": "0xe54a53",
+      "bytes": "e8c8a71e01",
+      "op": "call",
+      "args": "0x203f220"
+    },
+    {
+      "rva": "0xe54a72",
+      "bytes": "663bea",
+      "op": "cmp",
+      "args": "bp, dx"
+    },
+    {
+      "rva": "0xe54a75",
+      "bytes": "660f46c5",
+      "op": "cmovbe",
+      "args": "ax, bp"
+    },
+    {
+      "rva": "0xe54a7d",
+      "bytes": "80bc08c00f000000",
+      "op": "cmp",
+      "args": "byte ptr [rax + rcx + 0xfc0], 0"
+    },
+    {
+      "rva": "0xe54ac7",
+      "bytes": "4088742440",
+      "op": "mov",
+      "args": "byte ptr [rsp + 0x40], sil"
+    },
+    {
+      "rva": "0xe86a53",
+      "bytes": "e830b65403",
+      "op": "call",
+      "args": "0x43d2088"
+    },
+    {
+      "rva": "0xe86a80",
+      "bytes": "0f1001",
+      "op": "movups",
+      "args": "xmm0, xmmword ptr [rcx]"
+    },
+    {
+      "rva": "0xe86a83",
+      "bytes": "410f114618",
+      "op": "movups",
+      "args": "xmmword ptr [r14 + 0x18], xmm0"
+    },
+    {
+      "rva": "0xe86a8b",
+      "bytes": "41894628",
+      "op": "mov",
+      "args": "dword ptr [r14 + 0x28], eax"
+    },
+    {
+      "rva": "0xe86a99",
+      "bytes": "6641895e30",
+      "op": "mov",
+      "args": "word ptr [r14 + 0x30], bx"
+    },
+    {
+      "rva": "0xe86a9e",
+      "bytes": "49897e38",
+      "op": "mov",
+      "args": "qword ptr [r14 + 0x38], rdi"
+    },
+    {
+      "rva": "0xc16b82",
+      "bytes": "e849de2300",
+      "op": "call",
+      "args": "0xe549d0"
+    },
+    {
+      "rva": "0xc16eb2",
+      "bytes": "e81950ffff",
+      "op": "call",
+      "args": "0xc0bed0"
+    },
+    {
+      "rva": "0xc16ef5",
+      "bytes": "e8d6da2300",
+      "op": "call",
+      "args": "0xe549d0"
+    },
+    {
+      "rva": "0xc2ef5d",
+      "bytes": "48ff6020",
+      "op": "jmp",
+      "args": "qword ptr [rax + 0x20]"
+    },
+    {
+      "rva": "0xe1c64d",
+      "bytes": "c6411000",
+      "op": "mov",
+      "args": "byte ptr [rcx + 0x10], 0"
+    },
+    {
+      "rva": "0xe1c678",
+      "bytes": "c6411001",
+      "op": "mov",
+      "args": "byte ptr [rcx + 0x10], 1"
+    }
+  ],
+  "tables": [
+    {
+      "rva": "0xe1c220",
+      "bytes": "fcbae1001cbbe1003cbbe100d1bbe1002cbce10013c2e1002bbde100bfbde1003ebee10089bee100a9bee100c9bee1002fbfe1008bbfe10022c0e100a2c0e1004fc1e100",
+      "sha256": "621de510cad1d352c25b5b8e07339b9d62d7dd61f39d271beaf4007611f3b8c2",
+      "values": [
+        "0xe1bafc",
+        "0xe1bb1c",
+        "0xe1bb3c",
+        "0xe1bbd1",
+        "0xe1bc2c",
+        "0xe1c213",
+        "0xe1bd2b",
+        "0xe1bdbf",
+        "0xe1be3e",
+        "0xe1be89",
+        "0xe1bea9",
+        "0xe1bec9",
+        "0xe1bf2f",
+        "0xe1bf8b",
+        "0xe1c022",
+        "0xe1c0a2",
+        "0xe1c14f"
+      ]
+    },
+    {
+      "rva": "0x512d788",
+      "bytes": "00c3e1400100000000ee04400100000010b006400100000000ee0440010000002032e5400100000010b006400100000000ee04400100000000ee04400100000000ee0440010000006031e5400100000000ee044001000000a031e5400100000030fd7c400100000060c6e1400100000040c6e14001000000a0ca5f4501000000",
+      "sha256": "2ce2befcadd3691ae8cddb05b8ce252a0c9560680c9a2580e6055e7bd9596f4b",
+      "values": [
+        "0xe1c300",
+        "0x4ee00",
+        "0x6b010",
+        "0x4ee00",
+        "0xe53220",
+        "0x6b010",
+        "0x4ee00",
+        "0x4ee00",
+        "0x4ee00",
+        "0xe53160",
+        "0x4ee00",
+        "0xe531a0",
+        "0x7cfd30",
+        "0xe1c660",
+        "0xe1c640",
+        "0x55fcaa0"
+      ]
+    },
+    {
+      "rva": "0x512cbe8",
+      "bytes": "6013e740010000006013e7400100000050efc240010000005013e7400100000000620540010000001062054001000000",
+      "sha256": "5b51241a3dccce0eae6fcf4cb6fde4326b4fcc016c689d40567fa1afeb5fc20e",
+      "values": [
+        "0xe71360",
+        "0xe71360",
+        "0xc2ef50",
+        "0xe71350",
+        "0x56200",
+        "0x56210"
+      ]
+    }
+  ],
+  "sources": {
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b"
+  },
+  "contracts": {
+    "profileComponentIndex": 13,
+    "profilePropertySelector": "0x2dd",
+    "ownerComponentPointerOffset": "0x70",
+    "handlerBytes": "0x78",
+    "registryHeaders": [
+      "0x18",
+      "0x38",
+      "0x58"
+    ],
+    "componentCountIsNotUniqueTypeCount": 17,
+    "handlerVtableRva": "0x512d788",
+    "vtableSlots": {
+      "0x0": "0xe1c300",
+      "0x20": "0xe53220",
+      "0x48": "0xe53160",
+      "0x58": "0xe531a0",
+      "0x68": "0xe1c660",
+      "0x70": "0xe1c640"
+    },
+    "queuedCommand": {
+      "sizeBytes": 64,
+      "participantWORD": "0x18",
+      "oidQWORD": "0x1c",
+      "assetGuidDWORD": "0x24",
+      "removeBYTE": "0x28",
+      "savedParticipantWORD": "0x30",
+      "savedContextPointer": "0x38",
+      "containsUniqueType": false
+    }
+  },
+  "historicalPins": [
+    {
+      "path": "reverse-engineering/enum-uniquetype-statechains-20261215.md",
+      "sha256": "396eb2d77a4c5bf5de03b9a6c5eed33c6bb360f5e621436d75ef7dc117a2a488"
+    },
+    {
+      "path": "reference/enum-uniquetype-statechains-20261215.json",
+      "sha256": "4ad7876bea728d241962e18a4e21814e51221cb570179798828d76e430d26d59"
+    },
+    {
+      "path": "reverse-engineering/enum-uniquetype-capacity-20261215.md",
+      "sha256": "40984387ef0f9316642f115cff44de5825123f63c593848a94431020f966769d"
+    },
+    {
+      "path": "reverse-engineering/module-parent-unique-registry-20261215.md",
+      "sha256": "3300e828abc48312274b29753ec6b91e5463ab70546fb58de77fda532374ffd3"
+    }
+  ],
+  "chapter": {
+    "file": "reverse-engineering/enum-uniquetype-expansion-20261215.md",
+    "sha256": "11c0d2190e64915211769b72b3edc0e11c1f08545c5c6e52cc3158249377b31b"
+  },
+  "excludedArtifacts": [
+    {
+      "file": "unique-c-e1bad0.json",
+      "reason": "failed function query; no promoted semantics"
+    },
+    {
+      "file": "unique-c-e1c640.json",
+      "reason": "failed function query; no promoted semantics"
+    },
+    {
+      "file": "unique-c-e1c660.json",
+      "reason": "failed function query; no promoted semantics"
+    },
+    {
+      "file": "unique-c-e54cd0.json",
+      "reason": "failed function query; no promoted semantics"
+    },
+    {
+      "file": "unique-c-e9a5f0.json",
+      "reason": "failed function query; no promoted semantics"
+    },
+    {
+      "file": "unique-c-e9a700.json",
+      "reason": "failed function query; no promoted semantics"
+    },
+    {
+      "file": "asm-e1bad0.json",
+      "reason": "full unwind extent includes jump-table data; only explicit case/prefix code and original table promoted"
+    },
+    {
+      "file": "asm-e1a250.json",
+      "reason": "full unwind extent includes switch-table data; checked code body endsE1A5B6"
+    },
+    {
+      "file": "asm-4ee00-4ee01.json",
+      "reason": "incomplete RET imm16 instruction; corrected three-byte leaf pinned"
+    }
+  ],
+  "limitations": [
+    "Full virtual table extents are not inferred from selected table windows; only named slots are promoted.",
+    "E53220 component dispatch is established; periodic clock/frequency and all outer scheduler callers remain unknown.",
+    "Native immediate/queued routing predicate and complete queue ordering/error/lifetime/MP are not closed.",
+    "No complete world bootstrap, exhaustive Type reader/codec/consumer census, arbitrary callable native API or accepted Mod21 implementation.",
+    "Original protected body has unrelated global operations; no pure-helper/instrumentation-safety claim."
+  ]
+}

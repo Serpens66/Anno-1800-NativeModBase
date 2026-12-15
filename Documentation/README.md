@@ -15,6 +15,8 @@ Public entry points: [repository](https://github.com/Serpens66/Anno-1800-NativeM
 
 | Task | Entry |
 | --- | --- |
+| Additional Mod enum entries: ItemAllocation, ParticipantID, Region, UniqueType | [Extension specification, category contracts and evidence](reverse-engineering/enum-extension-specification-20261215.md) |
+| Earlier Mod-enum discovery coverage | [Historical extension worklists](reverse-engineering/enum-mod-extension-worklist-20261215.md) |
 | Enum initialization, restore and migration boundaries | [Four connected state-chain audits](reverse-engineering/enum-statechains-followup-20261215.md) |
 | ItemAllocation, ParticipantID, Region and UniqueType capacity | [Four native consumer/storage/persistence chains](reverse-engineering/enum-capacity-followup-20261215.md) |
 | ModuleParentType ignores existing Mod UniqueType values | [Automatic parent whitelist and separate uniqueness registry](reverse-engineering/module-parent-mod-values-20261215.md) |

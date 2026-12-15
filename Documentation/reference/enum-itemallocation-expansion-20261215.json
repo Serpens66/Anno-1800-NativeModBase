@@ -1,0 +1,746 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Ubisoft-only static ItemBalancing AllocationText owner, allocation/destruction, default/inheritance/copy and selected real presentation consumers; documentation only.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "tools": {
+    "binaryNinja": "Free6.0.10905 native MCP read-only",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "rawRoot": "ModDrafts/Enum-Expansion-20261215/out/items (local-only)",
+  "sources": {
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200"
+  },
+  "ranges": [
+    {
+      "file": "asm-15d0430.json",
+      "startRva": "0x15d0430",
+      "endRvaExclusive": "0x15d051a",
+      "sha256": "ccefeaf657aed26b38be296f4152768fa2e7a90680c514c26bcea51b59321296",
+      "instructionCount": 64,
+      "anchors": [
+        {
+          "rva": "0x15d04a8",
+          "bytes": "480fbf4010",
+          "op": "movsx",
+          "args": "rax, word ptr [rax + 0x10]"
+        },
+        {
+          "rva": "0x15d04ad",
+          "bytes": "8b94c770010000",
+          "op": "mov",
+          "args": "edx, dword ptr [rdi + rax*8 + 0x170]"
+        }
+      ]
+    },
+    {
+      "file": "asm-1fedfde-1fedfff.json",
+      "startRva": "0x1fedfde",
+      "endRvaExclusive": "0x1fedfff",
+      "sha256": "1a33e10f6e076611a473e1fdb5ffc99ed30275943557feecd7c6a16a065b432f",
+      "instructionCount": 8,
+      "anchors": [
+        {
+          "rva": "0x1fedfde",
+          "bytes": "b910030000",
+          "op": "mov",
+          "args": "ecx, 0x310"
+        },
+        {
+          "rva": "0x1fedff2",
+          "bytes": "e809562a00",
+          "op": "call",
+          "args": "0x2293600"
+        }
+      ]
+    },
+    {
+      "file": "asm-2293600.json",
+      "startRva": "0x2293600",
+      "endRvaExclusive": "0x229370a",
+      "sha256": "14aeed6a9149cf610d8882ea61466f3de3f7d92d265176821c9d8b08f951c681",
+      "instructionCount": 57,
+      "anchors": [
+        {
+          "rva": "0x2293671",
+          "bytes": "488d8b70010000",
+          "op": "lea",
+          "args": "rcx, [rbx + 0x170]"
+        },
+        {
+          "rva": "0x229369c",
+          "bytes": "488983c8020000",
+          "op": "mov",
+          "args": "qword ptr [rbx + 0x2c8], rax"
+        },
+        {
+          "rva": "0x22936a3",
+          "bytes": "488983d0020000",
+          "op": "mov",
+          "args": "qword ptr [rbx + 0x2d0], rax"
+        }
+      ]
+    },
+    {
+      "file": "asm-2293710.json",
+      "startRva": "0x2293710",
+      "endRvaExclusive": "0x2293744",
+      "sha256": "ed1acb028ccd995f1e05e6fd16a79f20c547069339b14573f58a2e8ef2bd8f91",
+      "instructionCount": 16,
+      "anchors": [
+        {
+          "rva": "0x229371f",
+          "bytes": "e82c000000",
+          "op": "call",
+          "args": "0x2293750"
+        },
+        {
+          "rva": "0x2293729",
+          "bytes": "ba10030000",
+          "op": "mov",
+          "args": "edx, 0x310"
+        }
+      ]
+    },
+    {
+      "file": "asm-2293750.json",
+      "startRva": "0x2293750",
+      "endRvaExclusive": "0x229380d",
+      "sha256": "1b167c3b6164f14259f02a6f01f7ed1d6c384d67360a2310c18ea48a95947683",
+      "instructionCount": 44,
+      "anchors": [
+        {
+          "rva": "0x229379f",
+          "bytes": "488d8bc8020000",
+          "op": "lea",
+          "args": "rcx, [rbx + 0x2c8]"
+        },
+        {
+          "rva": "0x22937ac",
+          "bytes": "488d8b70010000",
+          "op": "lea",
+          "args": "rcx, [rbx + 0x170]"
+        }
+      ]
+    },
+    {
+      "file": "asm-2293810.json",
+      "startRva": "0x2293810",
+      "endRvaExclusive": "0x2293eeb",
+      "sha256": "8133dc28acb31fbd586d54531ed2e14e776cb093524062cab3934df9b707936c",
+      "instructionCount": 376,
+      "anchors": [
+        {
+          "rva": "0x229382b",
+          "bytes": "e890130000",
+          "op": "call",
+          "args": "0x2294bc0"
+        },
+        {
+          "rva": "0x2293c03",
+          "bytes": "488d8d74010000",
+          "op": "lea",
+          "args": "rcx, [rbp + 0x174]"
+        },
+        {
+          "rva": "0x2293c22",
+          "bytes": "83fa2b",
+          "op": "cmp",
+          "args": "edx, 0x2b"
+        },
+        {
+          "rva": "0x2293c27",
+          "bytes": "498d96c8020000",
+          "op": "lea",
+          "args": "rdx, [r14 + 0x2c8]"
+        },
+        {
+          "rva": "0x2293c2e",
+          "bytes": "488d8dc8020000",
+          "op": "lea",
+          "args": "rcx, [rbp + 0x2c8]"
+        },
+        {
+          "rva": "0x2293c41",
+          "bytes": "e89aac0500",
+          "op": "call",
+          "args": "0x22ee8e0"
+        },
+        {
+          "rva": "0x2293d37",
+          "bytes": "488d9d70010000",
+          "op": "lea",
+          "args": "rbx, [rbp + 0x170]"
+        },
+        {
+          "rva": "0x2293d68",
+          "bytes": "4183fe2b",
+          "op": "cmp",
+          "args": "r14d, 0x2b"
+        },
+        {
+          "rva": "0x2293d6e",
+          "bytes": "488d8dc8020000",
+          "op": "lea",
+          "args": "rcx, [rbp + 0x2c8]"
+        }
+      ]
+    },
+    {
+      "file": "asm-2293ef0.json",
+      "startRva": "0x2293ef0",
+      "endRvaExclusive": "0x2294bb9",
+      "sha256": "e491840c316aa533ce0713120a6dd443871e368337a8417237e7267b64f23ba1",
+      "instructionCount": 789,
+      "anchors": [
+        {
+          "rva": "0x2293f27",
+          "bytes": "e8940c0000",
+          "op": "call",
+          "args": "0x2294bc0"
+        },
+        {
+          "rva": "0x22941ad",
+          "bytes": "4d8da570010000",
+          "op": "lea",
+          "args": "r12, [r13 + 0x170]"
+        },
+        {
+          "rva": "0x22941c4",
+          "bytes": "41898670010000",
+          "op": "mov",
+          "args": "dword ptr [r14 + 0x170], eax"
+        },
+        {
+          "rva": "0x22941d0",
+          "bytes": "41898674010000",
+          "op": "mov",
+          "args": "dword ptr [r14 + 0x174], eax"
+        },
+        {
+          "rva": "0x2294208",
+          "bytes": "4d8d8670010000",
+          "op": "lea",
+          "args": "r8, [r14 + 0x170]"
+        },
+        {
+          "rva": "0x229421e",
+          "bytes": "4d8d8674010000",
+          "op": "lea",
+          "args": "r8, [r14 + 0x174]"
+        },
+        {
+          "rva": "0x229427e",
+          "bytes": "83fb2b",
+          "op": "cmp",
+          "args": "ebx, 0x2b"
+        },
+        {
+          "rva": "0x2294343",
+          "bytes": "498d8c24c8020000",
+          "op": "lea",
+          "args": "rcx, [r12 + 0x2c8]"
+        },
+        {
+          "rva": "0x22946c7",
+          "bytes": "488b88c8020000",
+          "op": "mov",
+          "args": "rcx, qword ptr [rax + 0x2c8]"
+        },
+        {
+          "rva": "0x22946d1",
+          "bytes": "488b80d0020000",
+          "op": "mov",
+          "args": "rax, qword ptr [rax + 0x2d0]"
+        },
+        {
+          "rva": "0x22946f9",
+          "bytes": "488b86d0020000",
+          "op": "mov",
+          "args": "rax, qword ptr [rsi + 0x2d0]"
+        },
+        {
+          "rva": "0x2294714",
+          "bytes": "488386d002000010",
+          "op": "add",
+          "args": "qword ptr [rsi + 0x2d0], 0x10"
+        },
+        {
+          "rva": "0x2294721",
+          "bytes": "488d8ec8020000",
+          "op": "lea",
+          "args": "rcx, [rsi + 0x2c8]"
+        },
+        {
+          "rva": "0x229472d",
+          "bytes": "488b8ed0020000",
+          "op": "mov",
+          "args": "rcx, qword ptr [rsi + 0x2d0]"
+        }
+      ]
+    },
+    {
+      "file": "asm-2294bc0-2294bc5.json",
+      "startRva": "0x2294bc0",
+      "endRvaExclusive": "0x2294bc5",
+      "sha256": "a31804b314b4638a9c3121419663359089d7e5a51f42de7354ac7c020267e886",
+      "instructionCount": 1,
+      "anchors": []
+    },
+    {
+      "file": "asm-2294c40.json",
+      "startRva": "0x2294c40",
+      "endRvaExclusive": "0x2294c86",
+      "sha256": "ee0682050fa3199afa8cef291e4c6ce5e6684acca09060969da32836670ab745",
+      "instructionCount": 20,
+      "anchors": [
+        {
+          "rva": "0x2294c50",
+          "bytes": "b910030000",
+          "op": "mov",
+          "args": "ecx, 0x310"
+        },
+        {
+          "rva": "0x2294c65",
+          "bytes": "e896e9ffff",
+          "op": "call",
+          "args": "0x2293600"
+        },
+        {
+          "rva": "0x2294c73",
+          "bytes": "e818000000",
+          "op": "call",
+          "args": "0x2294c90"
+        }
+      ]
+    },
+    {
+      "file": "asm-2294c90.json",
+      "startRva": "0x2294c90",
+      "endRvaExclusive": "0x229516b",
+      "sha256": "017eb4c29a6c410f00f8c8882aa0127fd3df5e5631f365cd8e7010014b312eda",
+      "instructionCount": 259,
+      "anchors": [
+        {
+          "rva": "0x2295083",
+          "bytes": "488d8e74010000",
+          "op": "lea",
+          "args": "rcx, [rsi + 0x174]"
+        },
+        {
+          "rva": "0x22950a2",
+          "bytes": "83fa2b",
+          "op": "cmp",
+          "args": "edx, 0x2b"
+        },
+        {
+          "rva": "0x22950a7",
+          "bytes": "488d95c8020000",
+          "op": "lea",
+          "args": "rdx, [rbp + 0x2c8]"
+        },
+        {
+          "rva": "0x22950ae",
+          "bytes": "488d8ec8020000",
+          "op": "lea",
+          "args": "rcx, [rsi + 0x2c8]"
+        },
+        {
+          "rva": "0x22950c1",
+          "bytes": "e81a980500",
+          "op": "call",
+          "args": "0x22ee8e0"
+        }
+      ]
+    },
+    {
+      "file": "asm-2405ec0.json",
+      "startRva": "0x2405ec0",
+      "endRvaExclusive": "0x240603d",
+      "sha256": "572b51e4c88231a48770c0d4938811b401c936bb58c697a65c70f73a1a6fa034",
+      "instructionCount": 103,
+      "anchors": [
+        {
+          "rva": "0x2405f0a",
+          "bytes": "4c8b88d0020000",
+          "op": "mov",
+          "args": "r9, qword ptr [rax + 0x2d0]"
+        },
+        {
+          "rva": "0x2405f11",
+          "bytes": "488b90c8020000",
+          "op": "mov",
+          "args": "rdx, qword ptr [rax + 0x2c8]"
+        },
+        {
+          "rva": "0x2405f20",
+          "bytes": "4c0fbf02",
+          "op": "movsx",
+          "args": "r8, word ptr [rdx]"
+        },
+        {
+          "rva": "0x2405f24",
+          "bytes": "4983f82b",
+          "op": "cmp",
+          "args": "r8, 0x2b"
+        },
+        {
+          "rva": "0x2405f56",
+          "bytes": "480fbf02",
+          "op": "movsx",
+          "args": "rax, word ptr [rdx]"
+        },
+        {
+          "rva": "0x2405f5a",
+          "bytes": "418bbcc270010000",
+          "op": "mov",
+          "args": "edi, dword ptr [r10 + rax*8 + 0x170]"
+        },
+        {
+          "rva": "0x2406037",
+          "bytes": "e8749de2fd",
+          "op": "call",
+          "args": "0x22fdb0"
+        }
+      ]
+    },
+    {
+      "file": "asm-acdae0.json",
+      "startRva": "0xacdae0",
+      "endRvaExclusive": "0xacdbc9",
+      "sha256": "4ecdb10cf33f8294483b53ce25652ef7aeff3a9a453fb93738a2b23cb2d83d1e",
+      "instructionCount": 64,
+      "anchors": [
+        {
+          "rva": "0xacdb6b",
+          "bytes": "480fbf4010",
+          "op": "movsx",
+          "args": "rax, word ptr [rax + 0x10]"
+        },
+        {
+          "rva": "0xacdb73",
+          "bytes": "8b94c670010000",
+          "op": "mov",
+          "args": "edx, dword ptr [rsi + rax*8 + 0x170]"
+        }
+      ]
+    }
+  ],
+  "vtable": {
+    "rva": "0x52e4fc8",
+    "bytes": 72,
+    "sha256": "3d24cece57ae8a8c4e1446e8d710e4b4727986121db08b01b447bc57d79122f1",
+    "slots": [
+      {
+        "offset": "0x0",
+        "targetRva": "0x2293710"
+      },
+      {
+        "offset": "0x8",
+        "targetRva": "0x2293ef0"
+      },
+      {
+        "offset": "0x18",
+        "targetRva": "0x2293810"
+      },
+      {
+        "offset": "0x40",
+        "targetRva": "0x2294c40"
+      }
+    ]
+  },
+  "exports": [
+    {
+      "file": "c-1055b50.json",
+      "sha256": "b6602b352b82a84dda0006964dc288ee7fc738520334fe026fcbd422c44cea26",
+      "offset": 0,
+      "count": 229,
+      "total": 229,
+      "truncated": false
+    },
+    {
+      "file": "c-1056040.json",
+      "sha256": "259759fdbc7ee26f425a909099026c94c9f8eb768d4ca39fee1a29d75ebe757f",
+      "offset": 0,
+      "count": 605,
+      "total": 605,
+      "truncated": false
+    },
+    {
+      "file": "c-15d0430.json",
+      "sha256": "6e0fa9c3fad6f45e5005709b2e3bc68a3f0b4daff59b9712db18c95fd605d063",
+      "offset": 0,
+      "count": 49,
+      "total": 49,
+      "truncated": false
+    },
+    {
+      "file": "c-15d22f0.json",
+      "sha256": "a9849380f410ebba876a160d9b975884f79059efe730bb5cf8e4bd33c72e2957",
+      "offset": 0,
+      "count": 94,
+      "total": 94,
+      "truncated": false
+    },
+    {
+      "file": "c-170aa10-page1000.json",
+      "sha256": "2f48ece617b14df8eadf3f314454c7e2557db4442caf2cff65a3d25e5c360fb9",
+      "offset": 1000,
+      "count": 1000,
+      "total": 2602,
+      "truncated": true
+    },
+    {
+      "file": "c-170aa10-page2000.json",
+      "sha256": "9e4203f38b66a2e53a4803a36b82216b2f6ae36934ec6095ad62d00b3a792365",
+      "offset": 2000,
+      "count": 602,
+      "total": 2602,
+      "truncated": false
+    },
+    {
+      "file": "c-170aa10.json",
+      "sha256": "0ca84199d589b1c60b02fa258fca571b4b43446a65ef668cccd73d551d2a565e",
+      "offset": 0,
+      "count": 1000,
+      "total": 2602,
+      "truncated": true
+    },
+    {
+      "file": "c-1729ab0.json",
+      "sha256": "202eab3a66540b71f539437f438f10f6700b43df348a92b0a653ffa4b01e0d7d",
+      "offset": 0,
+      "count": 219,
+      "total": 219,
+      "truncated": false
+    },
+    {
+      "file": "c-2024be0.json",
+      "sha256": "76aaf993df31cdc1695f71790532876f5b6519c2104ad9a93340c7da5d0170d6",
+      "offset": 0,
+      "count": 8,
+      "total": 8,
+      "truncated": false
+    },
+    {
+      "file": "c-2293600.json",
+      "sha256": "5a08d61b2706512595de38653412edaf76f1682fe5af52e4534fa6b0003b78ec",
+      "offset": 0,
+      "count": 22,
+      "total": 22,
+      "truncated": false
+    },
+    {
+      "file": "c-2293710.json",
+      "sha256": "bb1c9ed99b94bef24ce14cb0cf24b76bdf35238eebe8ccefeba8313f8815564a",
+      "offset": 0,
+      "count": 12,
+      "total": 12,
+      "truncated": false
+    },
+    {
+      "file": "c-2293750.json",
+      "sha256": "a77dceca609b36b13edaaa9f55f1c1dc71fd6916e9390aaafd510124ade0bf3e",
+      "offset": 0,
+      "count": 16,
+      "total": 16,
+      "truncated": false
+    },
+    {
+      "file": "c-2293810.json",
+      "sha256": "37b4cba46f8f381e11e8617bafe1b4ea66a128fed27ed3aba76a679fc337c806",
+      "offset": 0,
+      "count": 268,
+      "total": 268,
+      "truncated": false
+    },
+    {
+      "file": "c-2293ef0.json",
+      "sha256": "3208b891d989a930d3bf8b86936f305d8623114540855bedf87f19b3e88a8a27",
+      "offset": 0,
+      "count": 760,
+      "total": 760,
+      "truncated": false
+    },
+    {
+      "file": "c-2294bc0.json",
+      "sha256": "3539e151ff780f63f88cc71c9c5001c7c6b74c982be8c51e8211050064c6565e",
+      "offset": 0,
+      "count": 8,
+      "total": 8,
+      "truncated": false
+    },
+    {
+      "file": "c-2294c40.json",
+      "sha256": "28cbd96d798555a56597cc42e5c759cc33bc6fd14c70e68c16adf6961577f120",
+      "offset": 0,
+      "count": 11,
+      "total": 11,
+      "truncated": false
+    },
+    {
+      "file": "c-2294c90.json",
+      "sha256": "16cc999e69b00e84cc37197921f629eb7d904eae0df6f02cc33213efd0dbe517",
+      "offset": 0,
+      "count": 159,
+      "total": 159,
+      "truncated": false
+    },
+    {
+      "file": "c-2405ec0.json",
+      "sha256": "790712725802be1881213d2f50cb07759b293f3603afc04f0f8cf96c3f4e613e",
+      "offset": 0,
+      "count": 91,
+      "total": 91,
+      "truncated": false
+    },
+    {
+      "file": "c-72c3550.json",
+      "sha256": "3f4b519796fc88d3c92282b27c29c467881bd3578b7ab9b449ffb3f6c8747480",
+      "offset": 0,
+      "count": 57,
+      "total": 57,
+      "truncated": false
+    },
+    {
+      "file": "c-76e6120.json",
+      "sha256": "d06055e828c89705007714d0b41a334ab1af00faa573924d3f41b939d22a05d6",
+      "offset": 0,
+      "count": 45,
+      "total": 45,
+      "truncated": false
+    },
+    {
+      "file": "c-a5f580.json",
+      "sha256": "7265ca8c80dafb445a12a05f3700e29b38d75d594c69b64cb473970ca403a751",
+      "offset": 0,
+      "count": 387,
+      "total": 387,
+      "truncated": false
+    },
+    {
+      "file": "c-acd790.json",
+      "sha256": "673b32d95ae2e62501f1c27006d55442f6b7ad7e0fc125d7f0b5ee30df224004",
+      "offset": 0,
+      "count": 49,
+      "total": 49,
+      "truncated": false
+    },
+    {
+      "file": "c-acd9b0.json",
+      "sha256": "bce02684c90a9c7185b3807b7df064626d9b7fc862317f31b2e5bda9365f2aa1",
+      "offset": 0,
+      "count": 54,
+      "total": 54,
+      "truncated": false
+    },
+    {
+      "file": "c-acdae0.json",
+      "sha256": "86eed6d2f33258459f5d13236f99945f9761bfd36dec86ce364035b4e354864f",
+      "offset": 0,
+      "count": 49,
+      "total": 49,
+      "truncated": false
+    }
+  ],
+  "contracts": {
+    "owner": {
+      "ctorRva": "0x2293600",
+      "dtorRva": "0x2293750",
+      "deletingDtorRva": "0x2293710",
+      "cloneRva": "0x2294c40",
+      "copyRva": "0x2294c90",
+      "factoryCaseStartRva": "0x1fedfde",
+      "factoryCaseEndRvaExclusive": "0x1fedfff",
+      "allocationBytes": 784,
+      "ownerOffset": "0x8"
+    },
+    "allocationText": {
+      "offset": "0x170",
+      "count": 43,
+      "strideBytes": 8,
+      "fields": [
+        {
+          "name": "Text",
+          "offset": 0,
+          "bytes": 4
+        },
+        {
+          "name": "ItemSearchText",
+          "offset": 4,
+          "bytes": 4
+        }
+      ],
+      "nextAllocationIconsVectorOffset": "0x2c8",
+      "firstNewOrdinal": 43,
+      "firstNewRowOffset": "0x2c8"
+    },
+    "defaultInheritance": {
+      "resetRva": "0x2293810",
+      "resolverThunkRva": "0x2294bc0",
+      "resolverRva": "0x76e6120",
+      "getterThunkRva": "0x2024be0",
+      "getterRva": "0x72c3550",
+      "zeroPairRva": "0x6425a18",
+      "binderRva": "0x2293ef0",
+      "copyRva": "0x2294c90",
+      "independentCount43Loops": [
+        "2293810 default",
+        "2293810 inherited",
+        "2293EF0 AllocationText",
+        "2294C90 copy"
+      ],
+      "vectorCopyRva": "0x22ee8e0"
+    },
+    "textReaders": [
+      {
+        "functionRva": "0xacdae0",
+        "input": "itemGUID third ABI argument",
+        "allocationBytes": 2,
+        "allocationSigned": true,
+        "textBytes": 4,
+        "indexFormula": "balancing+0x170+8*ordinal",
+        "localCountCheck": false
+      },
+      {
+        "functionRva": "0x15d0430",
+        "input": "view GUID DWORD+8",
+        "allocationBytes": 2,
+        "allocationSigned": true,
+        "textBytes": 4,
+        "indexFormula": "balancing+0x170+8*ordinal",
+        "localCountCheck": false
+      },
+      {
+        "functionRva": "0x170aa10",
+        "input": "presentation dispatcher branch; complete2602-line export",
+        "indexFormula": "balancing+0x170+8*ordinal"
+      }
+    ],
+    "iconMaskReader": {
+      "functionRva": "0x2405ec0",
+      "iconVectorOffset": "0x2c8",
+      "iconVectorEndOffset": "0x2d0",
+      "strideBytes": 16,
+      "allocationWORDOffset": 0,
+      "exclusiveUpperBound": 43,
+      "failureRva": "0x22fdb0",
+      "containerMaskOffset": "0x18",
+      "policy": "first matching icon row chooses AllocationText Text"
+    },
+    "balancingAssetGUID": 6000017
+  },
+  "limitations": [
+    "ItemSearchText runtime reader not located; binding/default/copy of secondDWORD verified.",
+    "Direct indexed callers and selected protected thunk targets are discovery scope, not whole-game reader closure.",
+    "Factory case bounded instruction witness only; full dispatcher and every allocation/copy site not audited.",
+    "No replacement layout, patch plan or implementation acceptance follows.",
+    "No modified XML/native/game/save/network/MP execution.",
+    "Early getter protected key/variant machinery remains opaque; no numeric ItemBalancing propertyID assigned."
+  ]
+}

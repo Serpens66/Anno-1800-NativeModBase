@@ -1,0 +1,5586 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "scope": "original ToolOne name/factory table join for indexed selectors0..39D; no automatic owner/vtable/function semantics inferred",
+  "indexBoundSource": "ToolOne property-name index1FF06E0, loop bound39E; table positions are property selectors, not gameplay enum ordinals",
+  "tables": [
+    {
+      "startRva": "0x5f05130",
+      "endRvaExclusive": "0x5f06e20",
+      "sha256": "224e032ab04b9635f1d29b469cc0b0040a62ca188e14b5e204b79a771ab813ea",
+      "entryBytes": 8,
+      "count": 926
+    },
+    {
+      "startRva": "0x1fef868",
+      "endRvaExclusive": "0x1ff06e0",
+      "sha256": "9ad42f6b00484c7efb9105ffa85fc2d666d6d795be6aa0bbce4dc5470f43ba5a",
+      "entryBytes": 4,
+      "count": 926
+    }
+  ],
+  "entries": [
+    {
+      "propertyID": "0x0",
+      "name": "AudioTextPool",
+      "nameRva": "0x52a7978",
+      "factoryCaseRva": "0x1fe809b"
+    },
+    {
+      "propertyID": "0x1",
+      "name": "DevTestProp",
+      "nameRva": "0x52a7958",
+      "factoryCaseRva": "0x1fe80bc"
+    },
+    {
+      "propertyID": "0x2",
+      "name": "Position",
+      "nameRva": "0x504df28",
+      "factoryCaseRva": "0x1fe80dd"
+    },
+    {
+      "propertyID": "0x3",
+      "name": "Standard",
+      "nameRva": "0x5062310",
+      "factoryCaseRva": "0x1fe80fe"
+    },
+    {
+      "propertyID": "0x4",
+      "name": "Text",
+      "nameRva": "0x50632dc",
+      "factoryCaseRva": "0x1fe811f"
+    },
+    {
+      "propertyID": "0x5",
+      "name": "TextPool",
+      "nameRva": "0x52a7968",
+      "factoryCaseRva": "0x1fe8140"
+    },
+    {
+      "propertyID": "0x6",
+      "name": "ObjectFilter",
+      "nameRva": "0x50faf80",
+      "factoryCaseRva": "0x1fe8161"
+    },
+    {
+      "propertyID": "0x7",
+      "name": "ObjectiveScaling",
+      "nameRva": "0x52a7930",
+      "factoryCaseRva": "0x1fe8182"
+    },
+    {
+      "propertyID": "0x8",
+      "name": "ObjectList",
+      "nameRva": "0x52a7948",
+      "factoryCaseRva": "0x1fe81a3"
+    },
+    {
+      "propertyID": "0x9",
+      "name": "ObjectTargetFilter",
+      "nameRva": "0x52a7908",
+      "factoryCaseRva": "0x1fe81c4"
+    },
+    {
+      "propertyID": "0xa",
+      "name": "ParticipantRelation",
+      "nameRva": "0x51cd108",
+      "factoryCaseRva": "0x1fe81e5"
+    },
+    {
+      "propertyID": "0xb",
+      "name": "SessionFilter",
+      "nameRva": "0x50fd7e8",
+      "factoryCaseRva": "0x1fe8206"
+    },
+    {
+      "propertyID": "0xc",
+      "name": "SpawnArea",
+      "nameRva": "0x52a7920",
+      "factoryCaseRva": "0x1fe8227"
+    },
+    {
+      "propertyID": "0xd",
+      "name": "TradingStation",
+      "nameRva": "0x52a7dd0",
+      "factoryCaseRva": "0x1fe8248"
+    },
+    {
+      "propertyID": "0xe",
+      "name": "ConditionObjectAnywhere",
+      "nameRva": "0x52a7de0",
+      "factoryCaseRva": "0x1fe8269"
+    },
+    {
+      "propertyID": "0xf",
+      "name": "ConditionObjectClientQuestObject",
+      "nameRva": "0x52a7d80",
+      "factoryCaseRva": "0x1fe828a"
+    },
+    {
+      "propertyID": "0x10",
+      "name": "ConditionObjectiveSignsAndFeedback",
+      "nameRva": "0x52a7da8",
+      "factoryCaseRva": "0x1fe82ab"
+    },
+    {
+      "propertyID": "0x11",
+      "name": "ConditionObjectPlayerKontor",
+      "nameRva": "0x52a7d40",
+      "factoryCaseRva": "0x1fe82cc"
+    },
+    {
+      "propertyID": "0x12",
+      "name": "ConditionObjectPrebuiltObject",
+      "nameRva": "0x52a7d60",
+      "factoryCaseRva": "0x1fe82ed"
+    },
+    {
+      "propertyID": "0x13",
+      "name": "ConditionObjectSpawnedObject",
+      "nameRva": "0x52a7d00",
+      "factoryCaseRva": "0x1fe830e"
+    },
+    {
+      "propertyID": "0x14",
+      "name": "ConditionObjectStarterObject",
+      "nameRva": "0x52a7d20",
+      "factoryCaseRva": "0x1fe832f"
+    },
+    {
+      "propertyID": "0x15",
+      "name": "ConditionObjectUseDefaultSettings",
+      "nameRva": "0x52a7e88",
+      "factoryCaseRva": "0x1fe8350"
+    },
+    {
+      "propertyID": "0x16",
+      "name": "ConditionScanner",
+      "nameRva": "0x52a7eb0",
+      "factoryCaseRva": "0x1fe8371"
+    },
+    {
+      "propertyID": "0x17",
+      "name": "ConditionActiveRegion",
+      "nameRva": "0x52a7e58",
+      "factoryCaseRva": "0x1fe8392"
+    },
+    {
+      "propertyID": "0x18",
+      "name": "ConditionActiveSession",
+      "nameRva": "0x52a7e70",
+      "factoryCaseRva": "0x1fe83b3"
+    },
+    {
+      "propertyID": "0x19",
+      "name": "ConditionAlwaysFalse",
+      "nameRva": "0x52a7e28",
+      "factoryCaseRva": "0x1fe83d4"
+    },
+    {
+      "propertyID": "0x1a",
+      "name": "ConditionAlwaysTrue",
+      "nameRva": "0x52a7e40",
+      "factoryCaseRva": "0x1fe83f5"
+    },
+    {
+      "propertyID": "0x1b",
+      "name": "ConditionAreaClaimed",
+      "nameRva": "0x52a7df8",
+      "factoryCaseRva": "0x1fe8416"
+    },
+    {
+      "propertyID": "0x1c",
+      "name": "ConditionAttractiveness",
+      "nameRva": "0x52a7e10",
+      "factoryCaseRva": "0x1fe8437"
+    },
+    {
+      "propertyID": "0x1d",
+      "name": "ConditionBuildingsInBlueprintmode",
+      "nameRva": "0x52a7f78",
+      "factoryCaseRva": "0x1fe8458"
+    },
+    {
+      "propertyID": "0x1e",
+      "name": "ConditionBurningObject",
+      "nameRva": "0x52a7fa0",
+      "factoryCaseRva": "0x1fe8479"
+    },
+    {
+      "propertyID": "0x1f",
+      "name": "ConditionBusActivationNeedSaturation",
+      "nameRva": "0x52a7f38",
+      "factoryCaseRva": "0x1fe849a"
+    },
+    {
+      "propertyID": "0x20",
+      "name": "ConditionCameraMovement",
+      "nameRva": "0x52a7f60",
+      "factoryCaseRva": "0x1fe84bb"
+    },
+    {
+      "propertyID": "0x21",
+      "name": "ConditionCorporationDifficulty",
+      "nameRva": "0x52a7f00",
+      "factoryCaseRva": "0x1fe84dc"
+    },
+    {
+      "propertyID": "0x22",
+      "name": "ConditionDecision",
+      "nameRva": "0x52a7f20",
+      "factoryCaseRva": "0x1fe84fd"
+    },
+    {
+      "propertyID": "0x23",
+      "name": "ConditionDecisionOption",
+      "nameRva": "0x52a7ec8",
+      "factoryCaseRva": "0x1fe851e"
+    },
+    {
+      "propertyID": "0x24",
+      "name": "ConditionDiplomaticState",
+      "nameRva": "0x52a7ee0",
+      "factoryCaseRva": "0x1fe853f"
+    },
+    {
+      "propertyID": "0x25",
+      "name": "ConditionDiplomaticStateChanged",
+      "nameRva": "0x52a8068",
+      "factoryCaseRva": "0x1fe8560"
+    },
+    {
+      "propertyID": "0x26",
+      "name": "ConditionEvaluateTextSource",
+      "nameRva": "0x52a8088",
+      "factoryCaseRva": "0x1fe8581"
+    },
+    {
+      "propertyID": "0x27",
+      "name": "ConditionEvent",
+      "nameRva": "0x51b81b8",
+      "factoryCaseRva": "0x1fe85a2"
+    },
+    {
+      "propertyID": "0x28",
+      "name": "ConditionExpeditionFinished",
+      "nameRva": "0x52a8028",
+      "factoryCaseRva": "0x1fe85c3"
+    },
+    {
+      "propertyID": "0x29",
+      "name": "ConditionExportGoodsLeveled",
+      "nameRva": "0x52a8048",
+      "factoryCaseRva": "0x1fe85e4"
+    },
+    {
+      "propertyID": "0x2a",
+      "name": "ConditionFactoryProductivity",
+      "nameRva": "0x52a7ff0",
+      "factoryCaseRva": "0x1fe8605"
+    },
+    {
+      "propertyID": "0x2b",
+      "name": "ConditionFestival",
+      "nameRva": "0x52a8010",
+      "factoryCaseRva": "0x1fe8626"
+    },
+    {
+      "propertyID": "0x2c",
+      "name": "ConditionFiniteResource",
+      "nameRva": "0x52a7fb8",
+      "factoryCaseRva": "0x1fe8647"
+    },
+    {
+      "propertyID": "0x2d",
+      "name": "ConditionFirstTimeEventHappened",
+      "nameRva": "0x52a7fd0",
+      "factoryCaseRva": "0x1fe8668"
+    },
+    {
+      "propertyID": "0x2e",
+      "name": "ConditionGameEnded",
+      "nameRva": "0x52a7a28",
+      "factoryCaseRva": "0x1fe8689"
+    },
+    {
+      "propertyID": "0x2f",
+      "name": "ConditionGamePadAction",
+      "nameRva": "0x52a7a40",
+      "factoryCaseRva": "0x1fe86aa"
+    },
+    {
+      "propertyID": "0x30",
+      "name": "ConditionGoodsInRange",
+      "nameRva": "0x52a79f8",
+      "factoryCaseRva": "0x1fe86cb"
+    },
+    {
+      "propertyID": "0x31",
+      "name": "ConditionGUIEvent",
+      "nameRva": "0x52a7a10",
+      "factoryCaseRva": "0x1fe86ec"
+    },
+    {
+      "propertyID": "0x32",
+      "name": "ConditionHaciendaDecreesActive",
+      "nameRva": "0x52a79b8",
+      "factoryCaseRva": "0x1fe870d"
+    },
+    {
+      "propertyID": "0x33",
+      "name": "ConditionHaciendaModuleCount",
+      "nameRva": "0x52a79d8",
+      "factoryCaseRva": "0x1fe872e"
+    },
+    {
+      "propertyID": "0x34",
+      "name": "ConditionHappinessMood",
+      "nameRva": "0x52a7988",
+      "factoryCaseRva": "0x1fe874f"
+    },
+    {
+      "propertyID": "0x35",
+      "name": "ConditionInPalaceRange",
+      "nameRva": "0x52a79a0",
+      "factoryCaseRva": "0x1fe8770"
+    },
+    {
+      "propertyID": "0x36",
+      "name": "ConditionInStorage",
+      "nameRva": "0x52a7b00",
+      "factoryCaseRva": "0x1fe8791"
+    },
+    {
+      "propertyID": "0x37",
+      "name": "ConditionIrrigatedModules",
+      "nameRva": "0x52a7b18",
+      "factoryCaseRva": "0x1fe87b2"
+    },
+    {
+      "propertyID": "0x38",
+      "name": "ConditionIrrigationCapacityExceeded",
+      "nameRva": "0x52a7ac0",
+      "factoryCaseRva": "0x1fe87d3"
+    },
+    {
+      "propertyID": "0x39",
+      "name": "ConditionIsBuffed",
+      "nameRva": "0x52a7ae8",
+      "factoryCaseRva": "0x1fe87f4"
+    },
+    {
+      "propertyID": "0x3a",
+      "name": "ConditionIsCampaign",
+      "nameRva": "0x52a7a88",
+      "factoryCaseRva": "0x1fe8815"
+    },
+    {
+      "propertyID": "0x3b",
+      "name": "ConditionIsCraftingInProgress",
+      "nameRva": "0x52a7aa0",
+      "factoryCaseRva": "0x1fe8836"
+    },
+    {
+      "propertyID": "0x3c",
+      "name": "ConditionIsCreativeMode",
+      "nameRva": "0x52a7a58",
+      "factoryCaseRva": "0x1fe8857"
+    },
+    {
+      "propertyID": "0x3d",
+      "name": "ConditionIsDiscovered",
+      "nameRva": "0x52a7a70",
+      "factoryCaseRva": "0x1fe8878"
+    },
+    {
+      "propertyID": "0x3e",
+      "name": "ConditionIsDLCActive",
+      "nameRva": "0x52a7be8",
+      "factoryCaseRva": "0x1fe8899"
+    },
+    {
+      "propertyID": "0x3f",
+      "name": "ConditionIsDocklandsExportPyramidFull",
+      "nameRva": "0x52a7c00",
+      "factoryCaseRva": "0x1fe88ba"
+    },
+    {
+      "propertyID": "0x40",
+      "name": "ConditionIsGamepadMode",
+      "nameRva": "0x52a7bb0",
+      "factoryCaseRva": "0x1fe88db"
+    },
+    {
+      "propertyID": "0x41",
+      "name": "ConditionIsIndustrialized",
+      "nameRva": "0x52a7bc8",
+      "factoryCaseRva": "0x1fe88fc"
+    },
+    {
+      "propertyID": "0x42",
+      "name": "ConditionIslandsDiscovered",
+      "nameRva": "0x52a7b70",
+      "factoryCaseRva": "0x1fe891d"
+    },
+    {
+      "propertyID": "0x43",
+      "name": "ConditionIslandsWithFertility",
+      "nameRva": "0x52a7b90",
+      "factoryCaseRva": "0x1fe893e"
+    },
+    {
+      "propertyID": "0x44",
+      "name": "ConditionIsMultiplayer",
+      "nameRva": "0x52a7b38",
+      "factoryCaseRva": "0x1fe895f"
+    },
+    {
+      "propertyID": "0x45",
+      "name": "ConditionIsParticipantInGame",
+      "nameRva": "0x52a7b50",
+      "factoryCaseRva": "0x1fe8980"
+    },
+    {
+      "propertyID": "0x46",
+      "name": "ConditionIsPaused",
+      "nameRva": "0x52a7cd0",
+      "factoryCaseRva": "0x1fe89a1"
+    },
+    {
+      "propertyID": "0x47",
+      "name": "ConditionIsTutorial",
+      "nameRva": "0x52a7ce8",
+      "factoryCaseRva": "0x1fe89c2"
+    },
+    {
+      "propertyID": "0x48",
+      "name": "ConditionItemActionCompleted",
+      "nameRva": "0x52a7c98",
+      "factoryCaseRva": "0x1fe89e3"
+    },
+    {
+      "propertyID": "0x49",
+      "name": "ConditionItemUsed",
+      "nameRva": "0x52a7cb8",
+      "factoryCaseRva": "0x1fe8a04"
+    },
+    {
+      "propertyID": "0x4a",
+      "name": "ConditionMetagameLoaded",
+      "nameRva": "0x52a7c58",
+      "factoryCaseRva": "0x1fe8a25"
+    },
+    {
+      "propertyID": "0x4b",
+      "name": "ConditionModuleBuildingEfficiency",
+      "nameRva": "0x52a7c70",
+      "factoryCaseRva": "0x1fe8a46"
+    },
+    {
+      "propertyID": "0x4c",
+      "name": "ConditionModuleCount",
+      "nameRva": "0x52a7c28",
+      "factoryCaseRva": "0x1fe8a67"
+    },
+    {
+      "propertyID": "0x4d",
+      "name": "ConditionMonoCulture",
+      "nameRva": "0x52a7c40",
+      "factoryCaseRva": "0x1fe8a88"
+    },
+    {
+      "propertyID": "0x4e",
+      "name": "ConditionMonumentEventsActive",
+      "nameRva": "0x52a84f8",
+      "factoryCaseRva": "0x1fe8aa9"
+    },
+    {
+      "propertyID": "0x4f",
+      "name": "ConditionMonumentProgress",
+      "nameRva": "0x52a8518",
+      "factoryCaseRva": "0x1fe8aca"
+    },
+    {
+      "propertyID": "0x50",
+      "name": "ConditionMutualAreaInSubconditions",
+      "nameRva": "0x52a84b0",
+      "factoryCaseRva": "0x1fe8aeb"
+    },
+    {
+      "propertyID": "0x51",
+      "name": "ConditionNewspaperPossible",
+      "nameRva": "0x52a84d8",
+      "factoryCaseRva": "0x1fe8b0c"
+    },
+    {
+      "propertyID": "0x52",
+      "name": "ConditionNewspaperPublished",
+      "nameRva": "0x52a8478",
+      "factoryCaseRva": "0x1fe8b2d"
+    },
+    {
+      "propertyID": "0x53",
+      "name": "ConditionObjectPosition",
+      "nameRva": "0x52a8498",
+      "factoryCaseRva": "0x1fe8b4e"
+    },
+    {
+      "propertyID": "0x54",
+      "name": "ConditionObjectSelected",
+      "nameRva": "0x52a8448",
+      "factoryCaseRva": "0x1fe8b6f"
+    },
+    {
+      "propertyID": "0x55",
+      "name": "ConditionObjHPCheck",
+      "nameRva": "0x52a8460",
+      "factoryCaseRva": "0x1fe8b90"
+    },
+    {
+      "propertyID": "0x56",
+      "name": "ConditionOverlapsAABB",
+      "nameRva": "0x52a85e0",
+      "factoryCaseRva": "0x1fe8bb1"
+    },
+    {
+      "propertyID": "0x57",
+      "name": "ConditionPalaceItemEquipBonusActive",
+      "nameRva": "0x52a85f8",
+      "factoryCaseRva": "0x1fe8bd2"
+    },
+    {
+      "propertyID": "0x58",
+      "name": "ConditionPalaceUnlocks",
+      "nameRva": "0x52a85a8",
+      "factoryCaseRva": "0x1fe8bf3"
+    },
+    {
+      "propertyID": "0x59",
+      "name": "ConditionPhotographObject",
+      "nameRva": "0x52a85c0",
+      "factoryCaseRva": "0x1fe8c14"
+    },
+    {
+      "propertyID": "0x5a",
+      "name": "ConditionPlayerCounter",
+      "nameRva": "0x52a8570",
+      "factoryCaseRva": "0x1fe8c35"
+    },
+    {
+      "propertyID": "0x5b",
+      "name": "ConditionProductCapacityReached",
+      "nameRva": "0x52a8588",
+      "factoryCaseRva": "0x1fe8c56"
+    },
+    {
+      "propertyID": "0x5c",
+      "name": "ConditionProductivity",
+      "nameRva": "0x52a8538",
+      "factoryCaseRva": "0x1fe8c77"
+    },
+    {
+      "propertyID": "0x5d",
+      "name": "ConditionQuestPoolQuestRunning",
+      "nameRva": "0x52a8550",
+      "factoryCaseRva": "0x1fe8c98"
+    },
+    {
+      "propertyID": "0x5e",
+      "name": "ConditionQuestState",
+      "nameRva": "0x52a86d8",
+      "factoryCaseRva": "0x1fe8cb9"
+    },
+    {
+      "propertyID": "0x5f",
+      "name": "ConditionRecipeResearchCompleted",
+      "nameRva": "0x52a86f0",
+      "factoryCaseRva": "0x1fe8cda"
+    },
+    {
+      "propertyID": "0x60",
+      "name": "ConditionReminderMessage",
+      "nameRva": "0x52a86a0",
+      "factoryCaseRva": "0x1fe8cfb"
+    },
+    {
+      "propertyID": "0x61",
+      "name": "ConditionReputation",
+      "nameRva": "0x52a86c0",
+      "factoryCaseRva": "0x1fe8d1c"
+    },
+    {
+      "propertyID": "0x62",
+      "name": "ConditionResearchPointLimitReached",
+      "nameRva": "0x52a8658",
+      "factoryCaseRva": "0x1fe8d3d"
+    },
+    {
+      "propertyID": "0x63",
+      "name": "ConditionResidentsInBuilding",
+      "nameRva": "0x52a8680",
+      "factoryCaseRva": "0x1fe8d5e"
+    },
+    {
+      "propertyID": "0x64",
+      "name": "ConditionSeason",
+      "nameRva": "0x52a8620",
+      "factoryCaseRva": "0x1fe8d7f"
+    },
+    {
+      "propertyID": "0x65",
+      "name": "ConditionSelectionHappinessDebuffActive",
+      "nameRva": "0x52a8630",
+      "factoryCaseRva": "0x1fe8da0"
+    },
+    {
+      "propertyID": "0x66",
+      "name": "ConditionSessionLoading",
+      "nameRva": "0x52a87c0",
+      "factoryCaseRva": "0x1fe8dc1"
+    },
+    {
+      "propertyID": "0x67",
+      "name": "ConditionShipsInRange",
+      "nameRva": "0x52a87d8",
+      "factoryCaseRva": "0x1fe8de2"
+    },
+    {
+      "propertyID": "0x68",
+      "name": "ConditionShipsOwnedInSession",
+      "nameRva": "0x52a8788",
+      "factoryCaseRva": "0x1fe8e03"
+    },
+    {
+      "propertyID": "0x69",
+      "name": "ConditionShipyardState",
+      "nameRva": "0x52a87a8",
+      "factoryCaseRva": "0x1fe8e24"
+    },
+    {
+      "propertyID": "0x6a",
+      "name": "ConditionStaticResult",
+      "nameRva": "0x52a8750",
+      "factoryCaseRva": "0x1fe8e45"
+    },
+    {
+      "propertyID": "0x6b",
+      "name": "ConditionTextPopupClosed",
+      "nameRva": "0x52a8768",
+      "factoryCaseRva": "0x1fe8e66"
+    },
+    {
+      "propertyID": "0x6c",
+      "name": "ConditionTextPopupPagesViewed",
+      "nameRva": "0x52a8718",
+      "factoryCaseRva": "0x1fe8e87"
+    },
+    {
+      "propertyID": "0x6d",
+      "name": "ConditionThreshold",
+      "nameRva": "0x52a8738",
+      "factoryCaseRva": "0x1fe8ea8"
+    },
+    {
+      "propertyID": "0x6e",
+      "name": "ConditionTimePassed",
+      "nameRva": "0x52a8158",
+      "factoryCaseRva": "0x1fe8ec9"
+    },
+    {
+      "propertyID": "0x6f",
+      "name": "ConditionTimer",
+      "nameRva": "0x52a8170",
+      "factoryCaseRva": "0x1fe8eea"
+    },
+    {
+      "propertyID": "0x70",
+      "name": "ConditionTradeRouteCount",
+      "nameRva": "0x52a8118",
+      "factoryCaseRva": "0x1fe8f0b"
+    },
+    {
+      "propertyID": "0x71",
+      "name": "ConditionTutorialInteraction",
+      "nameRva": "0x52a8138",
+      "factoryCaseRva": "0x1fe8f2c"
+    },
+    {
+      "propertyID": "0x72",
+      "name": "ConditionUnlocked",
+      "nameRva": "0x52a80e8",
+      "factoryCaseRva": "0x1fe8f4d"
+    },
+    {
+      "propertyID": "0x73",
+      "name": "ConditionUnlockList",
+      "nameRva": "0x52a8100",
+      "factoryCaseRva": "0x1fe8f6e"
+    },
+    {
+      "propertyID": "0x74",
+      "name": "Condition",
+      "nameRva": "0x50620f0",
+      "factoryCaseRva": "0x1fe8f8f"
+    },
+    {
+      "propertyID": "0x75",
+      "name": "ConditionPropsExecutionPlaceSettings",
+      "nameRva": "0x52a80a8",
+      "factoryCaseRva": "0x1fe8fb0"
+    },
+    {
+      "propertyID": "0x76",
+      "name": "ConditionPropsNegatable",
+      "nameRva": "0x52a80d0",
+      "factoryCaseRva": "0x1fe8fd1"
+    },
+    {
+      "propertyID": "0x77",
+      "name": "ConditionPropsSessionSettings",
+      "nameRva": "0x52a8220",
+      "factoryCaseRva": "0x1fe8ff2"
+    },
+    {
+      "propertyID": "0x78",
+      "name": "PreConditionList",
+      "nameRva": "0x52a8240",
+      "factoryCaseRva": "0x1fe9013"
+    },
+    {
+      "propertyID": "0x79",
+      "name": "Trigger",
+      "nameRva": "0x5078980",
+      "factoryCaseRva": "0x1fe9034"
+    },
+    {
+      "propertyID": "0x7a",
+      "name": "TriggerSequence",
+      "nameRva": "0x52a8200",
+      "factoryCaseRva": "0x1fe9055"
+    },
+    {
+      "propertyID": "0x7b",
+      "name": "TriggerSetup",
+      "nameRva": "0x52a8210",
+      "factoryCaseRva": "0x1fe9076"
+    },
+    {
+      "propertyID": "0x7c",
+      "name": "TriggerProgress",
+      "nameRva": "0x52a81d8",
+      "factoryCaseRva": "0x1fe9097"
+    },
+    {
+      "propertyID": "0x7d",
+      "name": "ConditionMoveVehicle",
+      "nameRva": "0x52a81e8",
+      "factoryCaseRva": "0x1fe90b8"
+    },
+    {
+      "propertyID": "0x7e",
+      "name": "ConditionQuestBringVehicleToObject",
+      "nameRva": "0x52a8180",
+      "factoryCaseRva": "0x1fe90d9"
+    },
+    {
+      "propertyID": "0x7f",
+      "name": "ConditionQuestBusActivationNeedSaturation",
+      "nameRva": "0x52a81a8",
+      "factoryCaseRva": "0x1fe90fa"
+    },
+    {
+      "propertyID": "0x80",
+      "name": "ConditionQuestCameraMovement",
+      "nameRva": "0x52a8308",
+      "factoryCaseRva": "0x1fe911b"
+    },
+    {
+      "propertyID": "0x81",
+      "name": "ConditionQuestDecision",
+      "nameRva": "0x52a8328",
+      "factoryCaseRva": "0x1fe913c"
+    },
+    {
+      "propertyID": "0x82",
+      "name": "ConditionQuestDelivery",
+      "nameRva": "0x52a82d8",
+      "factoryCaseRva": "0x1fe915d"
+    },
+    {
+      "propertyID": "0x83",
+      "name": "ConditionQuestDestroy",
+      "nameRva": "0x52a82f0",
+      "factoryCaseRva": "0x1fe917e"
+    },
+    {
+      "propertyID": "0x84",
+      "name": "ConditionQuestDivingBell",
+      "nameRva": "0x52a82a0",
+      "factoryCaseRva": "0x1fe919f"
+    },
+    {
+      "propertyID": "0x85",
+      "name": "ConditionQuestEscort",
+      "nameRva": "0x52a82c0",
+      "factoryCaseRva": "0x1fe91c0"
+    },
+    {
+      "propertyID": "0x86",
+      "name": "ConditionQuestExpedition",
+      "nameRva": "0x52a8258",
+      "factoryCaseRva": "0x1fe91e1"
+    },
+    {
+      "propertyID": "0x87",
+      "name": "ConditionQuestFactoryProductivity",
+      "nameRva": "0x52a8278",
+      "factoryCaseRva": "0x1fe9202"
+    },
+    {
+      "propertyID": "0x88",
+      "name": "ConditionQuestFakeObjective",
+      "nameRva": "0x52a8408",
+      "factoryCaseRva": "0x1fe9223"
+    },
+    {
+      "propertyID": "0x89",
+      "name": "ConditionQuestFollowShip",
+      "nameRva": "0x52a8428",
+      "factoryCaseRva": "0x1fe9244"
+    },
+    {
+      "propertyID": "0x8a",
+      "name": "ConditionQuestGamePadAction",
+      "nameRva": "0x52a83c8",
+      "factoryCaseRva": "0x1fe9265"
+    },
+    {
+      "propertyID": "0x8b",
+      "name": "ConditionQuestHitMovingTarget",
+      "nameRva": "0x52a83e8",
+      "factoryCaseRva": "0x1fe9286"
+    },
+    {
+      "propertyID": "0x8c",
+      "name": "ConditionQuestIslandsWithFertility",
+      "nameRva": "0x52a8388",
+      "factoryCaseRva": "0x1fe92a7"
+    },
+    {
+      "propertyID": "0x8d",
+      "name": "ConditionQuestItemUsed",
+      "nameRva": "0x52a83b0",
+      "factoryCaseRva": "0x1fe92c8"
+    },
+    {
+      "propertyID": "0x8e",
+      "name": "ConditionQuestModuleBuildingEfficiency",
+      "nameRva": "0x52a8340",
+      "factoryCaseRva": "0x1fe92e9"
+    },
+    {
+      "propertyID": "0x8f",
+      "name": "ConditionQuestMonumentDestroyed",
+      "nameRva": "0x52a8368",
+      "factoryCaseRva": "0x1fe930a"
+    },
+    {
+      "propertyID": "0x90",
+      "name": "ConditionQuestPhotography",
+      "nameRva": "0x52a8bd8",
+      "factoryCaseRva": "0x1fe932b"
+    },
+    {
+      "propertyID": "0x91",
+      "name": "ConditionQuestPickup",
+      "nameRva": "0x52a8bf8",
+      "factoryCaseRva": "0x1fe934c"
+    },
+    {
+      "propertyID": "0x92",
+      "name": "ConditionQuestPicturePuzzle",
+      "nameRva": "0x52a8b90",
+      "factoryCaseRva": "0x1fe936d"
+    },
+    {
+      "propertyID": "0x93",
+      "name": "ConditionQuestRecipeResearchCompleted",
+      "nameRva": "0x52a8bb0",
+      "factoryCaseRva": "0x1fe938e"
+    },
+    {
+      "propertyID": "0x94",
+      "name": "ConditionQuestResolveConfirmation",
+      "nameRva": "0x52a8b48",
+      "factoryCaseRva": "0x1fe93af"
+    },
+    {
+      "propertyID": "0x95",
+      "name": "ConditionQuestSelectObject",
+      "nameRva": "0x52a8b70",
+      "factoryCaseRva": "0x1fe93d0"
+    },
+    {
+      "propertyID": "0x96",
+      "name": "ConditionQuestSellObjectToParticipant",
+      "nameRva": "0x52a8b08",
+      "factoryCaseRva": "0x1fe93f1"
+    },
+    {
+      "propertyID": "0x97",
+      "name": "ConditionQuestSmuggler",
+      "nameRva": "0x52a8b30",
+      "factoryCaseRva": "0x1fe9412"
+    },
+    {
+      "propertyID": "0x98",
+      "name": "ConditionQuestStatusQuo",
+      "nameRva": "0x52a8ca8",
+      "factoryCaseRva": "0x1fe9433"
+    },
+    {
+      "propertyID": "0x99",
+      "name": "ConditionQuestSubQuest",
+      "nameRva": "0x52a8cc0",
+      "factoryCaseRva": "0x1fe9454"
+    },
+    {
+      "propertyID": "0x9a",
+      "name": "ConditionQuestSustain",
+      "nameRva": "0x52a8c78",
+      "factoryCaseRva": "0x1fe9475"
+    },
+    {
+      "propertyID": "0x9b",
+      "name": "ConditionQuestTutorial",
+      "nameRva": "0x52a8c90",
+      "factoryCaseRva": "0x1fe9496"
+    },
+    {
+      "propertyID": "0x9c",
+      "name": "ConditionQuestUseItemInArea",
+      "nameRva": "0x52a8c40",
+      "factoryCaseRva": "0x1fe94b7"
+    },
+    {
+      "propertyID": "0x9d",
+      "name": "ConditionStarterObject",
+      "nameRva": "0x52a8c60",
+      "factoryCaseRva": "0x1fe94d8"
+    },
+    {
+      "propertyID": "0x9e",
+      "name": "ConditionQuestAirdrop",
+      "nameRva": "0x52a8c10",
+      "factoryCaseRva": "0x1fe94f9"
+    },
+    {
+      "propertyID": "0x9f",
+      "name": "ConditionQuestObjective",
+      "nameRva": "0x52a8c28",
+      "factoryCaseRva": "0x1fe951a"
+    },
+    {
+      "propertyID": "0xa0",
+      "name": "ActionAddGoodsToItemContainer",
+      "nameRva": "0x52a8d58",
+      "factoryCaseRva": "0x1fe953b"
+    },
+    {
+      "propertyID": "0xa1",
+      "name": "ActionAddReputation",
+      "nameRva": "0x52a8d78",
+      "factoryCaseRva": "0x1fe955c"
+    },
+    {
+      "propertyID": "0xa2",
+      "name": "ActionAddResource",
+      "nameRva": "0x52a8d28",
+      "factoryCaseRva": "0x1fe957d"
+    },
+    {
+      "propertyID": "0xa3",
+      "name": "ActionApplyMemorization",
+      "nameRva": "0x52a8d40",
+      "factoryCaseRva": "0x1fe959e"
+    },
+    {
+      "propertyID": "0xa4",
+      "name": "ActionBankrupt",
+      "nameRva": "0x52a8d00",
+      "factoryCaseRva": "0x1fe95bf"
+    },
+    {
+      "propertyID": "0xa5",
+      "name": "ActionBindItemToQuest",
+      "nameRva": "0x52a8d10",
+      "factoryCaseRva": "0x1fe95e0"
+    },
+    {
+      "propertyID": "0xa6",
+      "name": "ActionBuff",
+      "nameRva": "0x52a8cd8",
+      "factoryCaseRva": "0x1fe9601"
+    },
+    {
+      "propertyID": "0xa7",
+      "name": "ActionBuildObject",
+      "nameRva": "0x52a8ce8",
+      "factoryCaseRva": "0x1fe9622"
+    },
+    {
+      "propertyID": "0xa8",
+      "name": "ActionChangeIncident",
+      "nameRva": "0x52a8e20",
+      "factoryCaseRva": "0x1fe9643"
+    },
+    {
+      "propertyID": "0xa9",
+      "name": "ActionChangeParticipant",
+      "nameRva": "0x52a8e38",
+      "factoryCaseRva": "0x1fe9664"
+    },
+    {
+      "propertyID": "0xaa",
+      "name": "ActionChangeSkin",
+      "nameRva": "0x52a8df0",
+      "factoryCaseRva": "0x1fe9685"
+    },
+    {
+      "propertyID": "0xab",
+      "name": "ActionDelayedActions",
+      "nameRva": "0x52a8e08",
+      "factoryCaseRva": "0x1fe96a6"
+    },
+    {
+      "propertyID": "0xac",
+      "name": "ActionDeleteItem",
+      "nameRva": "0x52a8dc0",
+      "factoryCaseRva": "0x1fe96c7"
+    },
+    {
+      "propertyID": "0xad",
+      "name": "ActionDeleteObjects",
+      "nameRva": "0x52a8dd8",
+      "factoryCaseRva": "0x1fe96e8"
+    },
+    {
+      "propertyID": "0xae",
+      "name": "ActionDeleteStreets",
+      "nameRva": "0x52a8d90",
+      "factoryCaseRva": "0x1fe9709"
+    },
+    {
+      "propertyID": "0xaf",
+      "name": "ActionDiscoverIsland",
+      "nameRva": "0x52a8da8",
+      "factoryCaseRva": "0x1fe972a"
+    },
+    {
+      "propertyID": "0xb0",
+      "name": "ActionDiscoverParticipant",
+      "nameRva": "0x52a8888",
+      "factoryCaseRva": "0x1fe974b"
+    },
+    {
+      "propertyID": "0xb1",
+      "name": "ActionEmptyFiniteResource",
+      "nameRva": "0x52a88a8",
+      "factoryCaseRva": "0x1fe976c"
+    },
+    {
+      "propertyID": "0xb2",
+      "name": "ActionEnableQuest",
+      "nameRva": "0x52a8858",
+      "factoryCaseRva": "0x1fe978d"
+    },
+    {
+      "propertyID": "0xb3",
+      "name": "ActionEnableTicks",
+      "nameRva": "0x52a8870",
+      "factoryCaseRva": "0x1fe97ae"
+    },
+    {
+      "propertyID": "0xb4",
+      "name": "ActionEndQuest",
+      "nameRva": "0x52a8830",
+      "factoryCaseRva": "0x1fe97cf"
+    },
+    {
+      "propertyID": "0xb5",
+      "name": "ActionEnterSession",
+      "nameRva": "0x52a8840",
+      "factoryCaseRva": "0x1fe97f0"
+    },
+    {
+      "propertyID": "0xb6",
+      "name": "ActionExecuteActionByChance",
+      "nameRva": "0x52a87f0",
+      "factoryCaseRva": "0x1fe9811"
+    },
+    {
+      "propertyID": "0xb7",
+      "name": "ActionExecuteDiplomaticAction",
+      "nameRva": "0x52a8810",
+      "factoryCaseRva": "0x1fe9832"
+    },
+    {
+      "propertyID": "0xb8",
+      "name": "ActionExecuteScript",
+      "nameRva": "0x52a8950",
+      "factoryCaseRva": "0x1fe9853"
+    },
+    {
+      "propertyID": "0xb9",
+      "name": "ActionFinishMemorization",
+      "nameRva": "0x52a8968",
+      "factoryCaseRva": "0x1fe9874"
+    },
+    {
+      "propertyID": "0xba",
+      "name": "ActionForceDiplomaticRelation",
+      "nameRva": "0x52a8918",
+      "factoryCaseRva": "0x1fe9895"
+    },
+    {
+      "propertyID": "0xbb",
+      "name": "ActionForceNewspaper",
+      "nameRva": "0x52a8938",
+      "factoryCaseRva": "0x1fe98b6"
+    },
+    {
+      "propertyID": "0xbc",
+      "name": "ActionHostileTakeover",
+      "nameRva": "0x52a88e8",
+      "factoryCaseRva": "0x1fe98d7"
+    },
+    {
+      "propertyID": "0xbd",
+      "name": "ActionLoadSession",
+      "nameRva": "0x52a8900",
+      "factoryCaseRva": "0x1fe98f8"
+    },
+    {
+      "propertyID": "0xbe",
+      "name": "ActionLockAsset",
+      "nameRva": "0x52a88c8",
+      "factoryCaseRva": "0x1fe9919"
+    },
+    {
+      "propertyID": "0xbf",
+      "name": "ActionLoseGame",
+      "nameRva": "0x52a88d8",
+      "factoryCaseRva": "0x1fe993a"
+    },
+    {
+      "propertyID": "0xc0",
+      "name": "ActionMenuVisibility",
+      "nameRva": "0x52a8a18",
+      "factoryCaseRva": "0x1fe995b"
+    },
+    {
+      "propertyID": "0xc1",
+      "name": "ActionModifyVariable",
+      "nameRva": "0x52a8a30",
+      "factoryCaseRva": "0x1fe997c"
+    },
+    {
+      "propertyID": "0xc2",
+      "name": "ActionMoveObject",
+      "nameRva": "0x52a89e8",
+      "factoryCaseRva": "0x1fe999d"
+    },
+    {
+      "propertyID": "0xc3",
+      "name": "ActionMoveRiverLevel",
+      "nameRva": "0x52a8a00",
+      "factoryCaseRva": "0x1fe99be"
+    },
+    {
+      "propertyID": "0xc4",
+      "name": "ActionNotification",
+      "nameRva": "0x52a89b8",
+      "factoryCaseRva": "0x1fe99df"
+    },
+    {
+      "propertyID": "0xc5",
+      "name": "ActionPauseBuilding",
+      "nameRva": "0x52a89d0",
+      "factoryCaseRva": "0x1fe9a00"
+    },
+    {
+      "propertyID": "0xc6",
+      "name": "ActionPlayCameraSequence",
+      "nameRva": "0x52a8988",
+      "factoryCaseRva": "0x1fe9a21"
+    },
+    {
+      "propertyID": "0xc7",
+      "name": "ActionPlayMovie",
+      "nameRva": "0x52a89a8",
+      "factoryCaseRva": "0x1fe9a42"
+    },
+    {
+      "propertyID": "0xc8",
+      "name": "ActionPlaySound",
+      "nameRva": "0x52a8ad8",
+      "factoryCaseRva": "0x1fe9a63"
+    },
+    {
+      "propertyID": "0xc9",
+      "name": "ActionQueueNewspaperArticle",
+      "nameRva": "0x52a8ae8",
+      "factoryCaseRva": "0x1fe9a84"
+    },
+    {
+      "propertyID": "0xca",
+      "name": "ActionRegisterTrigger",
+      "nameRva": "0x52a8aa8",
+      "factoryCaseRva": "0x1fe9aa5"
+    },
+    {
+      "propertyID": "0xcb",
+      "name": "ActionRemoveFertility",
+      "nameRva": "0x52a8ac0",
+      "factoryCaseRva": "0x1fe9ac6"
+    },
+    {
+      "propertyID": "0xcc",
+      "name": "ActionRemoveTrees",
+      "nameRva": "0x52a8a78",
+      "factoryCaseRva": "0x1fe9ae7"
+    },
+    {
+      "propertyID": "0xcd",
+      "name": "ActionReplaceItem",
+      "nameRva": "0x52a8a90",
+      "factoryCaseRva": "0x1fe9b08"
+    },
+    {
+      "propertyID": "0xce",
+      "name": "ActionResetBasin",
+      "nameRva": "0x52a8a48",
+      "factoryCaseRva": "0x1fe9b29"
+    },
+    {
+      "propertyID": "0xcf",
+      "name": "ActionResetTrigger",
+      "nameRva": "0x52a8a60",
+      "factoryCaseRva": "0x1fe9b4a"
+    },
+    {
+      "propertyID": "0xd0",
+      "name": "ActionSetAudioState",
+      "nameRva": "0x52a9208",
+      "factoryCaseRva": "0x1fe9b6b"
+    },
+    {
+      "propertyID": "0xd1",
+      "name": "ActionSetCamera",
+      "nameRva": "0x52a9220",
+      "factoryCaseRva": "0x1fe9b8c"
+    },
+    {
+      "propertyID": "0xd2",
+      "name": "ActionSetIslandName",
+      "nameRva": "0x52a91d0",
+      "factoryCaseRva": "0x1fe9bad"
+    },
+    {
+      "propertyID": "0xd3",
+      "name": "ActionSetIslandReservation",
+      "nameRva": "0x52a91e8",
+      "factoryCaseRva": "0x1fe9bce"
+    },
+    {
+      "propertyID": "0xd4",
+      "name": "ActionSetObjectGUID",
+      "nameRva": "0x52a9198",
+      "factoryCaseRva": "0x1fe9bef"
+    },
+    {
+      "propertyID": "0xd5",
+      "name": "ActionSetObjectHitpoints",
+      "nameRva": "0x52a91b0",
+      "factoryCaseRva": "0x1fe9c10"
+    },
+    {
+      "propertyID": "0xd6",
+      "name": "ActionSetObjectPosition",
+      "nameRva": "0x52a9160",
+      "factoryCaseRva": "0x1fe9c31"
+    },
+    {
+      "propertyID": "0xd7",
+      "name": "ActionSetObjectVariation",
+      "nameRva": "0x52a9178",
+      "factoryCaseRva": "0x1fe9c52"
+    },
+    {
+      "propertyID": "0xd8",
+      "name": "ActionSetObjectVisibility",
+      "nameRva": "0x52a92c8",
+      "factoryCaseRva": "0x1fe9c73"
+    },
+    {
+      "propertyID": "0xd9",
+      "name": "ActionSetObjectVisualDamage",
+      "nameRva": "0x52a92e8",
+      "factoryCaseRva": "0x1fe9c94"
+    },
+    {
+      "propertyID": "0xda",
+      "name": "ActionSetQuestPoolEnablement",
+      "nameRva": "0x52a9290",
+      "factoryCaseRva": "0x1fe9cb5"
+    },
+    {
+      "propertyID": "0xdb",
+      "name": "ActionSetSelection",
+      "nameRva": "0x52a92b0",
+      "factoryCaseRva": "0x1fe9cd6"
+    },
+    {
+      "propertyID": "0xdc",
+      "name": "ActionSetWeather",
+      "nameRva": "0x52a9260",
+      "factoryCaseRva": "0x1fe9cf7"
+    },
+    {
+      "propertyID": "0xdd",
+      "name": "ActionSpawnObjects",
+      "nameRva": "0x52a9278",
+      "factoryCaseRva": "0x1fe9d18"
+    },
+    {
+      "propertyID": "0xde",
+      "name": "ActionSpeechBubble",
+      "nameRva": "0x52a9230",
+      "factoryCaseRva": "0x1fe9d39"
+    },
+    {
+      "propertyID": "0xdf",
+      "name": "ActionStartFestival",
+      "nameRva": "0x52a9248",
+      "factoryCaseRva": "0x1fe9d5a"
+    },
+    {
+      "propertyID": "0xe0",
+      "name": "ActionStartIncident",
+      "nameRva": "0x52a93a8",
+      "factoryCaseRva": "0x1fe9d7b"
+    },
+    {
+      "propertyID": "0xe1",
+      "name": "ActionStartObjectSequence",
+      "nameRva": "0x52a93c0",
+      "factoryCaseRva": "0x1fe9d9c"
+    },
+    {
+      "propertyID": "0xe2",
+      "name": "ActionStartQuest",
+      "nameRva": "0x52a9370",
+      "factoryCaseRva": "0x1fe9dbd"
+    },
+    {
+      "propertyID": "0xe3",
+      "name": "ActionStartTreasureMapQuest",
+      "nameRva": "0x52a9388",
+      "factoryCaseRva": "0x1fe9dde"
+    },
+    {
+      "propertyID": "0xe4",
+      "name": "ActionStopIncident",
+      "nameRva": "0x52a9338",
+      "factoryCaseRva": "0x1fe9dff"
+    },
+    {
+      "propertyID": "0xe5",
+      "name": "ActionStopObjectMovement",
+      "nameRva": "0x52a9350",
+      "factoryCaseRva": "0x1fe9e20"
+    },
+    {
+      "propertyID": "0xe6",
+      "name": "ActionTimerAddTime",
+      "nameRva": "0x52a9308",
+      "factoryCaseRva": "0x1fe9e41"
+    },
+    {
+      "propertyID": "0xe7",
+      "name": "ActionTimerPause",
+      "nameRva": "0x52a9320",
+      "factoryCaseRva": "0x1fe9e62"
+    },
+    {
+      "propertyID": "0xe8",
+      "name": "ActionTriggerMinimapPing",
+      "nameRva": "0x52a9478",
+      "factoryCaseRva": "0x1fe9e83"
+    },
+    {
+      "propertyID": "0xe9",
+      "name": "ActionTriggerPopup",
+      "nameRva": "0x52a9498",
+      "factoryCaseRva": "0x1fe9ea4"
+    },
+    {
+      "propertyID": "0xea",
+      "name": "ActionTriggerTextBook",
+      "nameRva": "0x52a9448",
+      "factoryCaseRva": "0x1fe9ec5"
+    },
+    {
+      "propertyID": "0xeb",
+      "name": "ActionTriggerTextPopup",
+      "nameRva": "0x52a9460",
+      "factoryCaseRva": "0x1fe9ee6"
+    },
+    {
+      "propertyID": "0xec",
+      "name": "ActionUnloadSession",
+      "nameRva": "0x52a9418",
+      "factoryCaseRva": "0x1fe9f07"
+    },
+    {
+      "propertyID": "0xed",
+      "name": "ActionUnlockAsset",
+      "nameRva": "0x52a9430",
+      "factoryCaseRva": "0x1fe9f28"
+    },
+    {
+      "propertyID": "0xee",
+      "name": "ActionUnlockIrrigationTypeForIsland",
+      "nameRva": "0x52a93e0",
+      "factoryCaseRva": "0x1fe9f49"
+    },
+    {
+      "propertyID": "0xef",
+      "name": "ActionWinGame",
+      "nameRva": "0x52a9408",
+      "factoryCaseRva": "0x1fe9f6a"
+    },
+    {
+      "propertyID": "0xf0",
+      "name": "ActionSendUbisoftEvent",
+      "nameRva": "0x52a8ed0",
+      "factoryCaseRva": "0x1fe9f8b"
+    },
+    {
+      "propertyID": "0xf1",
+      "name": "ActionOverwriteSeason",
+      "nameRva": "0x52a8ee8",
+      "factoryCaseRva": "0x1fe9fac"
+    },
+    {
+      "propertyID": "0xf2",
+      "name": "ActionSetNewSeasonPool",
+      "nameRva": "0x52a8e98",
+      "factoryCaseRva": "0x1fe9fcd"
+    },
+    {
+      "propertyID": "0xf3",
+      "name": "ActionMoveCameraSequence",
+      "nameRva": "0x52a8eb0",
+      "factoryCaseRva": "0x1fe9fee"
+    },
+    {
+      "propertyID": "0xf4",
+      "name": "Action",
+      "nameRva": "0x506c0b8",
+      "factoryCaseRva": "0x1fea00f"
+    },
+    {
+      "propertyID": "0xf5",
+      "name": "ActionLink",
+      "nameRva": "0x52a8e78",
+      "factoryCaseRva": "0x1fea030"
+    },
+    {
+      "propertyID": "0xf6",
+      "name": "ActionList",
+      "nameRva": "0x52a8e88",
+      "factoryCaseRva": "0x1fea051"
+    },
+    {
+      "propertyID": "0xf7",
+      "name": "OptionAudioSlider",
+      "nameRva": "0x52a8e50",
+      "factoryCaseRva": "0x1fea072"
+    },
+    {
+      "propertyID": "0xf8",
+      "name": "OptionCombobox",
+      "nameRva": "0x52a8e68",
+      "factoryCaseRva": "0x1fea093"
+    },
+    {
+      "propertyID": "0xf9",
+      "name": "OptionGrid",
+      "nameRva": "0x52a8f70",
+      "factoryCaseRva": "0x1fea0b4"
+    },
+    {
+      "propertyID": "0xfa",
+      "name": "OptionSeparator",
+      "nameRva": "0x52a8f80",
+      "factoryCaseRva": "0x1fea0d5"
+    },
+    {
+      "propertyID": "0xfb",
+      "name": "OptionSlider",
+      "nameRva": "0x52a8f50",
+      "factoryCaseRva": "0x1fea0f6"
+    },
+    {
+      "propertyID": "0xfc",
+      "name": "OptionToggle",
+      "nameRva": "0x52a8f60",
+      "factoryCaseRva": "0x1fea117"
+    },
+    {
+      "propertyID": "0xfd",
+      "name": "OptionHeadline",
+      "nameRva": "0x52a8f20",
+      "factoryCaseRva": "0x1fea138"
+    },
+    {
+      "propertyID": "0xfe",
+      "name": "OptionGamepadButtonMapping",
+      "nameRva": "0x52a8f30",
+      "factoryCaseRva": "0x1fea159"
+    },
+    {
+      "propertyID": "0xff",
+      "name": "Matcher",
+      "nameRva": "0x52a8f00",
+      "factoryCaseRva": "0x1fea17a"
+    },
+    {
+      "propertyID": "0x100",
+      "name": "MatcherCriterion",
+      "nameRva": "0x52a8f08",
+      "factoryCaseRva": "0x1fea19b"
+    },
+    {
+      "propertyID": "0x101",
+      "name": "MatcherCriterionAnd",
+      "nameRva": "0x52a9040",
+      "factoryCaseRva": "0x1fea1bc"
+    },
+    {
+      "propertyID": "0x102",
+      "name": "MatcherCriterionDiplomacyState",
+      "nameRva": "0x52a9058",
+      "factoryCaseRva": "0x1fea1dd"
+    },
+    {
+      "propertyID": "0x103",
+      "name": "MatcherCriterionDropTarget",
+      "nameRva": "0x52a9000",
+      "factoryCaseRva": "0x1fea1fe"
+    },
+    {
+      "propertyID": "0x104",
+      "name": "MatcherCriterionGuardable",
+      "nameRva": "0x52a9020",
+      "factoryCaseRva": "0x1fea21f"
+    },
+    {
+      "propertyID": "0x105",
+      "name": "MatcherCriterionGUID",
+      "nameRva": "0x52a8fc8",
+      "factoryCaseRva": "0x1fea240"
+    },
+    {
+      "propertyID": "0x106",
+      "name": "MatcherCriterionHappinessMood",
+      "nameRva": "0x52a8fe0",
+      "factoryCaseRva": "0x1fea261"
+    },
+    {
+      "propertyID": "0x107",
+      "name": "MatcherCriterionInteractable",
+      "nameRva": "0x52a8f90",
+      "factoryCaseRva": "0x1fea282"
+    },
+    {
+      "propertyID": "0x108",
+      "name": "MatcherCriterionIsland",
+      "nameRva": "0x52a8fb0",
+      "factoryCaseRva": "0x1fea2a3"
+    },
+    {
+      "propertyID": "0x109",
+      "name": "MatcherCriterionMoveable",
+      "nameRva": "0x52a9120",
+      "factoryCaseRva": "0x1fea2c4"
+    },
+    {
+      "propertyID": "0x10a",
+      "name": "MatcherCriterionObjectState",
+      "nameRva": "0x52a9140",
+      "factoryCaseRva": "0x1fea2e5"
+    },
+    {
+      "propertyID": "0x10b",
+      "name": "MatcherCriterionObjectType",
+      "nameRva": "0x52a90e8",
+      "factoryCaseRva": "0x1fea306"
+    },
+    {
+      "propertyID": "0x10c",
+      "name": "MatcherCriterionOr",
+      "nameRva": "0x52a9108",
+      "factoryCaseRva": "0x1fea327"
+    },
+    {
+      "propertyID": "0x10d",
+      "name": "MatcherCriterionOwner",
+      "nameRva": "0x52a90b0",
+      "factoryCaseRva": "0x1fea348"
+    },
+    {
+      "propertyID": "0x10e",
+      "name": "MatcherCriterionProperty",
+      "nameRva": "0x52a90c8",
+      "factoryCaseRva": "0x1fea369"
+    },
+    {
+      "propertyID": "0x10f",
+      "name": "CorporationScalingValue",
+      "nameRva": "0x52a9078",
+      "factoryCaseRva": "0x1fea38a"
+    },
+    {
+      "propertyID": "0x110",
+      "name": "CustomizableButtonConfig",
+      "nameRva": "0x52a9090",
+      "factoryCaseRva": "0x1fea3ab"
+    },
+    {
+      "propertyID": "0x111",
+      "name": "EmptyAutoCreateValue",
+      "nameRva": "0x52a97f0",
+      "factoryCaseRva": "0x1fea3cc"
+    },
+    {
+      "propertyID": "0x112",
+      "name": "Blocking",
+      "nameRva": "0x5118f80",
+      "factoryCaseRva": "0x1fea3ed"
+    },
+    {
+      "propertyID": "0x113",
+      "name": "Bridge",
+      "nameRva": "0x5119adc",
+      "factoryCaseRva": "0x1fea40e"
+    },
+    {
+      "propertyID": "0x114",
+      "name": "Building",
+      "nameRva": "0x5118b88",
+      "factoryCaseRva": "0x1fea42f"
+    },
+    {
+      "propertyID": "0x115",
+      "name": "BuildingModule",
+      "nameRva": "0x5119f80",
+      "factoryCaseRva": "0x1fea450"
+    },
+    {
+      "propertyID": "0x116",
+      "name": "BuildingUnique",
+      "nameRva": "0x52a9808",
+      "factoryCaseRva": "0x1fea471"
+    },
+    {
+      "propertyID": "0x117",
+      "name": "BusActivation",
+      "nameRva": "0x52a97d0",
+      "factoryCaseRva": "0x1fea492"
+    },
+    {
+      "propertyID": "0x118",
+      "name": "BusStop",
+      "nameRva": "0x5119f60",
+      "factoryCaseRva": "0x1fea4b3"
+    },
+    {
+      "propertyID": "0x119",
+      "name": "Constructable",
+      "nameRva": "0x52a97e0",
+      "factoryCaseRva": "0x1fea4d4"
+    },
+    {
+      "propertyID": "0x11a",
+      "name": "Culture",
+      "nameRva": "0x50c1020",
+      "factoryCaseRva": "0x1fea4f5"
+    },
+    {
+      "propertyID": "0x11b",
+      "name": "DistributionCenter",
+      "nameRva": "0x511f868",
+      "factoryCaseRva": "0x1fea516"
+    },
+    {
+      "propertyID": "0x11c",
+      "name": "Dockland",
+      "nameRva": "0x5117dd0",
+      "factoryCaseRva": "0x1fea537"
+    },
+    {
+      "propertyID": "0x11d",
+      "name": "FloorStackOwner",
+      "nameRva": "0x511cd10",
+      "factoryCaseRva": "0x1fea558"
+    },
+    {
+      "propertyID": "0x11e",
+      "name": "Hacienda",
+      "nameRva": "0x5128ae0",
+      "factoryCaseRva": "0x1fea579"
+    },
+    {
+      "propertyID": "0x11f",
+      "name": "InfluenceSource",
+      "nameRva": "0x51541b0",
+      "factoryCaseRva": "0x1fea59a"
+    },
+    {
+      "propertyID": "0x120",
+      "name": "ItemCrafterBuilding",
+      "nameRva": "0x513ff18",
+      "factoryCaseRva": "0x1fea5bb"
+    },
+    {
+      "propertyID": "0x121",
+      "name": "LoadingPier",
+      "nameRva": "0x5140480",
+      "factoryCaseRva": "0x1fea5dc"
+    },
+    {
+      "propertyID": "0x122",
+      "name": "MetaItemStorageAccess",
+      "nameRva": "0x5140b90",
+      "factoryCaseRva": "0x1fea5fd"
+    },
+    {
+      "propertyID": "0x123",
+      "name": "ModuleOwner",
+      "nameRva": "0x50b5948",
+      "factoryCaseRva": "0x1fea61e"
+    },
+    {
+      "propertyID": "0x124",
+      "name": "Monument",
+      "nameRva": "0x51466e8",
+      "factoryCaseRva": "0x1fea63f"
+    },
+    {
+      "propertyID": "0x125",
+      "name": "Ornament",
+      "nameRva": "0x52a97a8",
+      "factoryCaseRva": "0x1fea660"
+    },
+    {
+      "propertyID": "0x126",
+      "name": "PalaceMonumentTracker",
+      "nameRva": "0x52a97b8",
+      "factoryCaseRva": "0x1fea681"
+    },
+    {
+      "propertyID": "0x127",
+      "name": "RepairCrane",
+      "nameRva": "0x5124930",
+      "factoryCaseRva": "0x1fea6a2"
+    },
+    {
+      "propertyID": "0x128",
+      "name": "Shipyard",
+      "nameRva": "0x5125e90",
+      "factoryCaseRva": "0x1fea6c3"
+    },
+    {
+      "propertyID": "0x129",
+      "name": "Slot",
+      "nameRva": "0x5170e94",
+      "factoryCaseRva": "0x1fea6e4"
+    },
+    {
+      "propertyID": "0x12a",
+      "name": "StreetActivation",
+      "nameRva": "0x5125f30",
+      "factoryCaseRva": "0x1fea705"
+    },
+    {
+      "propertyID": "0x12b",
+      "name": "ThirdPartyObject",
+      "nameRva": "0x52a9780",
+      "factoryCaseRva": "0x1fea726"
+    },
+    {
+      "propertyID": "0x12c",
+      "name": "Upgradable",
+      "nameRva": "0x52a9798",
+      "factoryCaseRva": "0x1fea747"
+    },
+    {
+      "propertyID": "0x12d",
+      "name": "VisitorHarbor",
+      "nameRva": "0x5124208",
+      "factoryCaseRva": "0x1fea768"
+    },
+    {
+      "propertyID": "0x12e",
+      "name": "WorkforceConnector",
+      "nameRva": "0x51241f0",
+      "factoryCaseRva": "0x1fea789"
+    },
+    {
+      "propertyID": "0x12f",
+      "name": "AnimalBase",
+      "nameRva": "0x52a9880",
+      "factoryCaseRva": "0x1fea7aa"
+    },
+    {
+      "propertyID": "0x130",
+      "name": "AnimalFlock",
+      "nameRva": "0x52a9890",
+      "factoryCaseRva": "0x1fea7cb"
+    },
+    {
+      "propertyID": "0x131",
+      "name": "FishShoal",
+      "nameRva": "0x511cce0",
+      "factoryCaseRva": "0x1fea7ec"
+    },
+    {
+      "propertyID": "0x132",
+      "name": "Herd",
+      "nameRva": "0x513e488",
+      "factoryCaseRva": "0x1fea80d"
+    },
+    {
+      "propertyID": "0x133",
+      "name": "ChannelTarget",
+      "nameRva": "0x52a9860",
+      "factoryCaseRva": "0x1fea82e"
+    },
+    {
+      "propertyID": "0x134",
+      "name": "DivingBellObject",
+      "nameRva": "0x511bf28",
+      "factoryCaseRva": "0x1fea84f"
+    },
+    {
+      "propertyID": "0x135",
+      "name": "FollowSpline",
+      "nameRva": "0x511cbc8",
+      "factoryCaseRva": "0x1fea870"
+    },
+    {
+      "propertyID": "0x136",
+      "name": "QuestObject",
+      "nameRva": "0x5124580",
+      "factoryCaseRva": "0x1fea891"
+    },
+    {
+      "propertyID": "0x137",
+      "name": "QuestTracker",
+      "nameRva": "0x51245d8",
+      "factoryCaseRva": "0x1fea8b2"
+    },
+    {
+      "propertyID": "0x138",
+      "name": "Scanner",
+      "nameRva": "0x5125370",
+      "factoryCaseRva": "0x1fea8d3"
+    },
+    {
+      "propertyID": "0x139",
+      "name": "VisibilityRange",
+      "nameRva": "0x51274b0",
+      "factoryCaseRva": "0x1fea8f4"
+    },
+    {
+      "propertyID": "0x13a",
+      "name": "AssetPool",
+      "nameRva": "0x506dbd0",
+      "factoryCaseRva": "0x1fea915"
+    },
+    {
+      "propertyID": "0x13b",
+      "name": "Attackable",
+      "nameRva": "0x50d8b40",
+      "factoryCaseRva": "0x1fea936"
+    },
+    {
+      "propertyID": "0x13c",
+      "name": "Attacker",
+      "nameRva": "0x50d8bb0",
+      "factoryCaseRva": "0x1fea957"
+    },
+    {
+      "propertyID": "0x13d",
+      "name": "Bombarder",
+      "nameRva": "0x50dc9b8",
+      "factoryCaseRva": "0x1fea978"
+    },
+    {
+      "propertyID": "0x13e",
+      "name": "CampaignBehaviour",
+      "nameRva": "0x511a0f8",
+      "factoryCaseRva": "0x1fea999"
+    },
+    {
+      "propertyID": "0x13f",
+      "name": "Collectable",
+      "nameRva": "0x511a1d8",
+      "factoryCaseRva": "0x1fea9ba"
+    },
+    {
+      "propertyID": "0x140",
+      "name": "Collector",
+      "nameRva": "0x511a248",
+      "factoryCaseRva": "0x1fea9db"
+    },
+    {
+      "propertyID": "0x141",
+      "name": "CommandQueue",
+      "nameRva": "0x511a6b8",
+      "factoryCaseRva": "0x1fea9fc"
+    },
+    {
+      "propertyID": "0x142",
+      "name": "Craftable",
+      "nameRva": "0x52a9870",
+      "factoryCaseRva": "0x1feaa1d"
+    },
+    {
+      "propertyID": "0x143",
+      "name": "DayNightReaction",
+      "nameRva": "0x52a9838",
+      "factoryCaseRva": "0x1feaa3e"
+    },
+    {
+      "propertyID": "0x144",
+      "name": "DelayedConstruction",
+      "nameRva": "0x51572e0",
+      "factoryCaseRva": "0x1feaa5f"
+    },
+    {
+      "propertyID": "0x145",
+      "name": "DivingBell",
+      "nameRva": "0x511fbf0",
+      "factoryCaseRva": "0x1feaa80"
+    },
+    {
+      "propertyID": "0x146",
+      "name": "Draggable",
+      "nameRva": "0x511c188",
+      "factoryCaseRva": "0x1feaaa1"
+    },
+    {
+      "propertyID": "0x147",
+      "name": "Drifting",
+      "nameRva": "0x52a9850",
+      "factoryCaseRva": "0x1feaac2"
+    },
+    {
+      "propertyID": "0x148",
+      "name": "Dying",
+      "nameRva": "0x511c194",
+      "factoryCaseRva": "0x1feaae3"
+    },
+    {
+      "propertyID": "0x149",
+      "name": "EcoSystemProvider",
+      "nameRva": "0x511c348",
+      "factoryCaseRva": "0x1feab04"
+    },
+    {
+      "propertyID": "0x14a",
+      "name": "Exploder",
+      "nameRva": "0x52a9818",
+      "factoryCaseRva": "0x1feab25"
+    },
+    {
+      "propertyID": "0x14b",
+      "name": "FeedbackController",
+      "nameRva": "0x511caa0",
+      "factoryCaseRva": "0x1feab46"
+    },
+    {
+      "propertyID": "0x14c",
+      "name": "IceFloe",
+      "nameRva": "0x513e4c0",
+      "factoryCaseRva": "0x1feab67"
+    },
+    {
+      "propertyID": "0x14d",
+      "name": "IceFloeDestroyer",
+      "nameRva": "0x513e490",
+      "factoryCaseRva": "0x1feab88"
+    },
+    {
+      "propertyID": "0x14e",
+      "name": "Infolayer",
+      "nameRva": "0x506d0b0",
+      "factoryCaseRva": "0x1feaba9"
+    },
+    {
+      "propertyID": "0x14f",
+      "name": "InfotipObject",
+      "nameRva": "0x513f2e8",
+      "factoryCaseRva": "0x1feabca"
+    },
+    {
+      "propertyID": "0x150",
+      "name": "ItemReplacer",
+      "nameRva": "0x52a9828",
+      "factoryCaseRva": "0x1feabeb"
+    },
+    {
+      "propertyID": "0x151",
+      "name": "Lifetime",
+      "nameRva": "0x5140670",
+      "factoryCaseRva": "0x1feac0c"
+    },
+    {
+      "propertyID": "0x152",
+      "name": "Mesh",
+      "nameRva": "0x5140b2c",
+      "factoryCaseRva": "0x1feac2d"
+    },
+    {
+      "propertyID": "0x153",
+      "name": "MetaGameObjectReference",
+      "nameRva": "0x512ae18",
+      "factoryCaseRva": "0x1feac4e"
+    },
+    {
+      "propertyID": "0x154",
+      "name": "MetaPersistent",
+      "nameRva": "0x5140b80",
+      "factoryCaseRva": "0x1feac6f"
+    },
+    {
+      "propertyID": "0x155",
+      "name": "MinimapToken",
+      "nameRva": "0x50fa648",
+      "factoryCaseRva": "0x1feac90"
+    },
+    {
+      "propertyID": "0x156",
+      "name": "MinimapTokenReplacement",
+      "nameRva": "0x52a98f0",
+      "factoryCaseRva": "0x1feacb1"
+    },
+    {
+      "propertyID": "0x157",
+      "name": "MinimapTokenSettings",
+      "nameRva": "0x52a9908",
+      "factoryCaseRva": "0x1feacd2"
+    },
+    {
+      "propertyID": "0x158",
+      "name": "Nameable",
+      "nameRva": "0x51429a0",
+      "factoryCaseRva": "0x1feacf3"
+    },
+    {
+      "propertyID": "0x159",
+      "name": "Object",
+      "nameRva": "0x50e6a00",
+      "factoryCaseRva": "0x1fead14"
+    },
+    {
+      "propertyID": "0x15a",
+      "name": "Painter",
+      "nameRva": "0x51429b0",
+      "factoryCaseRva": "0x1fead35"
+    },
+    {
+      "propertyID": "0x15b",
+      "name": "Pausable",
+      "nameRva": "0x5142aa8",
+      "factoryCaseRva": "0x1fead56"
+    },
+    {
+      "propertyID": "0x15c",
+      "name": "PositionMarker",
+      "nameRva": "0x51d7e40",
+      "factoryCaseRva": "0x1fead77"
+    },
+    {
+      "propertyID": "0x15d",
+      "name": "Projectile",
+      "nameRva": "0x51242a8",
+      "factoryCaseRva": "0x1fead98"
+    },
+    {
+      "propertyID": "0x15e",
+      "name": "ProjectileIncident",
+      "nameRva": "0x52a98c0",
+      "factoryCaseRva": "0x1feadb9"
+    },
+    {
+      "propertyID": "0x15f",
+      "name": "Prop",
+      "nameRva": "0x50d2b80",
+      "factoryCaseRva": "0x1feadda"
+    },
+    {
+      "propertyID": "0x160",
+      "name": "RandomDummySpawner",
+      "nameRva": "0x52a98d8",
+      "factoryCaseRva": "0x1feadfb"
+    },
+    {
+      "propertyID": "0x161",
+      "name": "RandomMapObject",
+      "nameRva": "0x5124730",
+      "factoryCaseRva": "0x1feae1c"
+    },
+    {
+      "propertyID": "0x162",
+      "name": "Rentable",
+      "nameRva": "0x5124650",
+      "factoryCaseRva": "0x1feae3d"
+    },
+    {
+      "propertyID": "0x163",
+      "name": "ResearchCenter",
+      "nameRva": "0x51241e0",
+      "factoryCaseRva": "0x1feae5e"
+    },
+    {
+      "propertyID": "0x164",
+      "name": "Seamine",
+      "nameRva": "0x52a98b0",
+      "factoryCaseRva": "0x1feae7f"
+    },
+    {
+      "propertyID": "0x165",
+      "name": "Selection",
+      "nameRva": "0x50c2228",
+      "factoryCaseRva": "0x1feaea0"
+    },
+    {
+      "propertyID": "0x166",
+      "name": "Sellable",
+      "nameRva": "0x5125760",
+      "factoryCaseRva": "0x1feaec1"
+    },
+    {
+      "propertyID": "0x167",
+      "name": "ShipIncident",
+      "nameRva": "0x51255e0",
+      "factoryCaseRva": "0x1feaee2"
+    },
+    {
+      "propertyID": "0x168",
+      "name": "ShipMaintenance",
+      "nameRva": "0x5075530",
+      "factoryCaseRva": "0x1feaf03"
+    },
+    {
+      "propertyID": "0x169",
+      "name": "Skin",
+      "nameRva": "0x5104d34",
+      "factoryCaseRva": "0x1feaf24"
+    },
+    {
+      "propertyID": "0x16a",
+      "name": "Stance",
+      "nameRva": "0x50d8bd8",
+      "factoryCaseRva": "0x1feaf45"
+    },
+    {
+      "propertyID": "0x16b",
+      "name": "Street",
+      "nameRva": "0x50c0fb0",
+      "factoryCaseRva": "0x1feaf66"
+    },
+    {
+      "propertyID": "0x16c",
+      "name": "TradeRouteVehicle",
+      "nameRva": "0x51575a8",
+      "factoryCaseRva": "0x1feaf87"
+    },
+    {
+      "propertyID": "0x16d",
+      "name": "Trailer",
+      "nameRva": "0x52a98b8",
+      "factoryCaseRva": "0x1feafa8"
+    },
+    {
+      "propertyID": "0x16e",
+      "name": "Tree",
+      "nameRva": "0x52a989c",
+      "factoryCaseRva": "0x1feafc9"
+    },
+    {
+      "propertyID": "0x16f",
+      "name": "Walking",
+      "nameRva": "0x50d8b90",
+      "factoryCaseRva": "0x1feafea"
+    },
+    {
+      "propertyID": "0x170",
+      "name": "MusicInfluencer",
+      "nameRva": "0x5142868",
+      "factoryCaseRva": "0x1feb00b"
+    },
+    {
+      "propertyID": "0x171",
+      "name": "Notes",
+      "nameRva": "0x52a98a4",
+      "factoryCaseRva": "0x1feb02c"
+    },
+    {
+      "propertyID": "0x172",
+      "name": "CriticalError",
+      "nameRva": "0x50bbd18",
+      "factoryCaseRva": "0x1feb04d"
+    },
+    {
+      "propertyID": "0x173",
+      "name": "DynamicVariation",
+      "nameRva": "0x511c0c8",
+      "factoryCaseRva": "0x1feb06e"
+    },
+    {
+      "propertyID": "0x174",
+      "name": "NonCriticalError",
+      "nameRva": "0x50bbd00",
+      "factoryCaseRva": "0x1feb08f"
+    },
+    {
+      "propertyID": "0x175",
+      "name": "Target",
+      "nameRva": "0x504d2b4",
+      "factoryCaseRva": "0x1feb0b0"
+    },
+    {
+      "propertyID": "0x176",
+      "name": "TargetGroup",
+      "nameRva": "0x52a99d0",
+      "factoryCaseRva": "0x1feb0d1"
+    },
+    {
+      "propertyID": "0x177",
+      "name": "ValueAssetMap",
+      "nameRva": "0x52a99e0",
+      "factoryCaseRva": "0x1feb0f2"
+    },
+    {
+      "propertyID": "0x178",
+      "name": "VariableValue",
+      "nameRva": "0x50fd810",
+      "factoryCaseRva": "0x1feb113"
+    },
+    {
+      "propertyID": "0x179",
+      "name": "AmbientArea",
+      "nameRva": "0x506db90",
+      "factoryCaseRva": "0x1feb134"
+    },
+    {
+      "propertyID": "0x17a",
+      "name": "BezierPath",
+      "nameRva": "0x5119048",
+      "factoryCaseRva": "0x1feb155"
+    },
+    {
+      "propertyID": "0x17b",
+      "name": "Coastline",
+      "nameRva": "0x51ba930",
+      "factoryCaseRva": "0x1feb176"
+    },
+    {
+      "propertyID": "0x17c",
+      "name": "CommentBox",
+      "nameRva": "0x511bc80",
+      "factoryCaseRva": "0x1feb197"
+    },
+    {
+      "propertyID": "0x17d",
+      "name": "DistributionCenterMarker",
+      "nameRva": "0x511bde0",
+      "factoryCaseRva": "0x1feb1b8"
+    },
+    {
+      "propertyID": "0x17e",
+      "name": "FogBank",
+      "nameRva": "0x511cb98",
+      "factoryCaseRva": "0x1feb1d9"
+    },
+    {
+      "propertyID": "0x17f",
+      "name": "IslandUndiscover",
+      "nameRva": "0x513f2f8",
+      "factoryCaseRva": "0x1feb1fa"
+    },
+    {
+      "propertyID": "0x180",
+      "name": "Lake",
+      "nameRva": "0x510e64c",
+      "factoryCaseRva": "0x1feb21b"
+    },
+    {
+      "propertyID": "0x181",
+      "name": "MusicArea",
+      "nameRva": "0x5142838",
+      "factoryCaseRva": "0x1feb23c"
+    },
+    {
+      "propertyID": "0x182",
+      "name": "River",
+      "nameRva": "0x51239b8",
+      "factoryCaseRva": "0x1feb25d"
+    },
+    {
+      "propertyID": "0x183",
+      "name": "WorkAreaPath",
+      "nameRva": "0x5127ff8",
+      "factoryCaseRva": "0x1feb27e"
+    },
+    {
+      "propertyID": "0x184",
+      "name": "FeedbackBuildingGroup",
+      "nameRva": "0x52a9998",
+      "factoryCaseRva": "0x1feb29f"
+    },
+    {
+      "propertyID": "0x185",
+      "name": "FeedbackParametersGlobal",
+      "nameRva": "0x52a99b0",
+      "factoryCaseRva": "0x1feb2c0"
+    },
+    {
+      "propertyID": "0x186",
+      "name": "FeedbackSessionDescription",
+      "nameRva": "0x52a9950",
+      "factoryCaseRva": "0x1feb2e1"
+    },
+    {
+      "propertyID": "0x187",
+      "name": "FeedbackSessionDescriptionOverwritable",
+      "nameRva": "0x52a9970",
+      "factoryCaseRva": "0x1feb302"
+    },
+    {
+      "propertyID": "0x188",
+      "name": "TrafficFeedbackClass",
+      "nameRva": "0x52a9920",
+      "factoryCaseRva": "0x1feb323"
+    },
+    {
+      "propertyID": "0x189",
+      "name": "TrafficFeedbackUnit",
+      "nameRva": "0x52a9938",
+      "factoryCaseRva": "0x1feb344"
+    },
+    {
+      "propertyID": "0x18a",
+      "name": "AnimalParametersGlobal",
+      "nameRva": "0x52a9528",
+      "factoryCaseRva": "0x1feb365"
+    },
+    {
+      "propertyID": "0x18b",
+      "name": "AnimalSessionDescription",
+      "nameRva": "0x52a9540",
+      "factoryCaseRva": "0x1feb386"
+    },
+    {
+      "propertyID": "0x18c",
+      "name": "SeasonFeature",
+      "nameRva": "0x52a9508",
+      "factoryCaseRva": "0x1feb3a7"
+    },
+    {
+      "propertyID": "0x18d",
+      "name": "Season",
+      "nameRva": "0x516336c",
+      "factoryCaseRva": "0x1feb3c8"
+    },
+    {
+      "propertyID": "0x18e",
+      "name": "SeasonPool",
+      "nameRva": "0x52a9518",
+      "factoryCaseRva": "0x1feb3e9"
+    },
+    {
+      "propertyID": "0x18f",
+      "name": "RiverFeature",
+      "nameRva": "0x52a94e0",
+      "factoryCaseRva": "0x1feb40a"
+    },
+    {
+      "propertyID": "0x190",
+      "name": "ActiveTradeFeature",
+      "nameRva": "0x52a94f0",
+      "factoryCaseRva": "0x1feb42b"
+    },
+    {
+      "propertyID": "0x191",
+      "name": "AttractivenessFeature",
+      "nameRva": "0x52a94b0",
+      "factoryCaseRva": "0x1feb44c"
+    },
+    {
+      "propertyID": "0x192",
+      "name": "BlacklistFeature",
+      "nameRva": "0x52a94c8",
+      "factoryCaseRva": "0x1feb46d"
+    },
+    {
+      "propertyID": "0x193",
+      "name": "BuildModeFeature",
+      "nameRva": "0x52a95e0",
+      "factoryCaseRva": "0x1feb48e"
+    },
+    {
+      "propertyID": "0x194",
+      "name": "ConstructionAIFeature",
+      "nameRva": "0x52a95f8",
+      "factoryCaseRva": "0x1feb4af"
+    },
+    {
+      "propertyID": "0x195",
+      "name": "CoopFeature",
+      "nameRva": "0x52a95c0",
+      "factoryCaseRva": "0x1feb4d0"
+    },
+    {
+      "propertyID": "0x196",
+      "name": "DayNightFeature",
+      "nameRva": "0x52a95d0",
+      "factoryCaseRva": "0x1feb4f1"
+    },
+    {
+      "propertyID": "0x197",
+      "name": "DiscoveryFeature",
+      "nameRva": "0x52a9590",
+      "factoryCaseRva": "0x1feb512"
+    },
+    {
+      "propertyID": "0x198",
+      "name": "EconomyStatisticFeature",
+      "nameRva": "0x52a95a8",
+      "factoryCaseRva": "0x1feb533"
+    },
+    {
+      "propertyID": "0x199",
+      "name": "EcoSystemFeature",
+      "nameRva": "0x52a9560",
+      "factoryCaseRva": "0x1feb554"
+    },
+    {
+      "propertyID": "0x19a",
+      "name": "ElectricityFeature",
+      "nameRva": "0x52a9578",
+      "factoryCaseRva": "0x1feb575"
+    },
+    {
+      "propertyID": "0x19b",
+      "name": "FirstPersonFeature",
+      "nameRva": "0x52a9698",
+      "factoryCaseRva": "0x1feb596"
+    },
+    {
+      "propertyID": "0x19c",
+      "name": "GameSpeedFeature",
+      "nameRva": "0x52a96b0",
+      "factoryCaseRva": "0x1feb5b7"
+    },
+    {
+      "propertyID": "0x19d",
+      "name": "GameUpdateFeature",
+      "nameRva": "0x52a9668",
+      "factoryCaseRva": "0x1feb5d8"
+    },
+    {
+      "propertyID": "0x19e",
+      "name": "HappinessFeature",
+      "nameRva": "0x52a9680",
+      "factoryCaseRva": "0x1feb5f9"
+    },
+    {
+      "propertyID": "0x19f",
+      "name": "HarborPropFeature",
+      "nameRva": "0x52a9638",
+      "factoryCaseRva": "0x1feb61a"
+    },
+    {
+      "propertyID": "0x1a0",
+      "name": "HardFarmsFeature",
+      "nameRva": "0x52a9650",
+      "factoryCaseRva": "0x1feb63b"
+    },
+    {
+      "propertyID": "0x1a1",
+      "name": "HeatFeature",
+      "nameRva": "0x52a9610",
+      "factoryCaseRva": "0x1feb65c"
+    },
+    {
+      "propertyID": "0x1a2",
+      "name": "HighscoreFeature",
+      "nameRva": "0x52a9620",
+      "factoryCaseRva": "0x1feb67d"
+    },
+    {
+      "propertyID": "0x1a3",
+      "name": "HostileTakeoverFeature",
+      "nameRva": "0x52a9750",
+      "factoryCaseRva": "0x1feb69e"
+    },
+    {
+      "propertyID": "0x1a4",
+      "name": "InfluenceFeature",
+      "nameRva": "0x52a9768",
+      "factoryCaseRva": "0x1feb6bf"
+    },
+    {
+      "propertyID": "0x1a5",
+      "name": "IrrigationConfig",
+      "nameRva": "0x52a9720",
+      "factoryCaseRva": "0x1feb6e0"
+    },
+    {
+      "propertyID": "0x1a6",
+      "name": "ItemTransferFeature",
+      "nameRva": "0x52a9738",
+      "factoryCaseRva": "0x1feb701"
+    },
+    {
+      "propertyID": "0x1a7",
+      "name": "KontorFeature",
+      "nameRva": "0x52a9700",
+      "factoryCaseRva": "0x1feb722"
+    },
+    {
+      "propertyID": "0x1a8",
+      "name": "MilitaryFeature",
+      "nameRva": "0x52a9710",
+      "factoryCaseRva": "0x1feb743"
+    },
+    {
+      "propertyID": "0x1a9",
+      "name": "MovementFeature",
+      "nameRva": "0x52a96c8",
+      "factoryCaseRva": "0x1feb764"
+    },
+    {
+      "propertyID": "0x1aa",
+      "name": "ParticipantRepresentationFeature",
+      "nameRva": "0x52a96d8",
+      "factoryCaseRva": "0x1feb785"
+    },
+    {
+      "propertyID": "0x1ab",
+      "name": "PassiveTradeFeature",
+      "nameRva": "0x52a9cf0",
+      "factoryCaseRva": "0x1feb7a6"
+    },
+    {
+      "propertyID": "0x1ac",
+      "name": "PlayerCounterConfig",
+      "nameRva": "0x52a9d08",
+      "factoryCaseRva": "0x1feb7c7"
+    },
+    {
+      "propertyID": "0x1ad",
+      "name": "RailwayFeature",
+      "nameRva": "0x52a9cd0",
+      "factoryCaseRva": "0x1feb7e8"
+    },
+    {
+      "propertyID": "0x1ae",
+      "name": "RealWindFeature",
+      "nameRva": "0x52a9ce0",
+      "factoryCaseRva": "0x1feb809"
+    },
+    {
+      "propertyID": "0x1af",
+      "name": "ResearchFeature",
+      "nameRva": "0x52a9ca8",
+      "factoryCaseRva": "0x1feb82a"
+    },
+    {
+      "propertyID": "0x1b0",
+      "name": "RiverSlotFeature",
+      "nameRva": "0x52a9cb8",
+      "factoryCaseRva": "0x1feb84b"
+    },
+    {
+      "propertyID": "0x1b1",
+      "name": "RuinNotificationFeature",
+      "nameRva": "0x52a9c78",
+      "factoryCaseRva": "0x1feb86c"
+    },
+    {
+      "propertyID": "0x1b2",
+      "name": "SelectionFeature",
+      "nameRva": "0x52a9c90",
+      "factoryCaseRva": "0x1feb88d"
+    },
+    {
+      "propertyID": "0x1b3",
+      "name": "SessionTransferFeature",
+      "nameRva": "0x52a9d98",
+      "factoryCaseRva": "0x1feb8ae"
+    },
+    {
+      "propertyID": "0x1b4",
+      "name": "SettlementRights",
+      "nameRva": "0x52a9db0",
+      "factoryCaseRva": "0x1feb8cf"
+    },
+    {
+      "propertyID": "0x1b5",
+      "name": "SkinDescriptionFeature",
+      "nameRva": "0x52a9d70",
+      "factoryCaseRva": "0x1feb8f0"
+    },
+    {
+      "propertyID": "0x1b6",
+      "name": "StreetFeature",
+      "nameRva": "0x52a9d88",
+      "factoryCaseRva": "0x1feb911"
+    },
+    {
+      "propertyID": "0x1b7",
+      "name": "StreetOverlayFeature",
+      "nameRva": "0x52a9d48",
+      "factoryCaseRva": "0x1feb932"
+    },
+    {
+      "propertyID": "0x1b8",
+      "name": "TourismFeature",
+      "nameRva": "0x52a9d60",
+      "factoryCaseRva": "0x1feb953"
+    },
+    {
+      "propertyID": "0x1b9",
+      "name": "TrackingFeature",
+      "nameRva": "0x52a9d20",
+      "factoryCaseRva": "0x1feb974"
+    },
+    {
+      "propertyID": "0x1ba",
+      "name": "TradeContractFeature",
+      "nameRva": "0x52a9d30",
+      "factoryCaseRva": "0x1feb995"
+    },
+    {
+      "propertyID": "0x1bb",
+      "name": "TradeRouteFeature",
+      "nameRva": "0x52a9e60",
+      "factoryCaseRva": "0x1feb9b6"
+    },
+    {
+      "propertyID": "0x1bc",
+      "name": "WeatherFeature",
+      "nameRva": "0x52a9e78",
+      "factoryCaseRva": "0x1feb9d7"
+    },
+    {
+      "propertyID": "0x1bd",
+      "name": "WinLoseFeature",
+      "nameRva": "0x52a9e30",
+      "factoryCaseRva": "0x1feb9f8"
+    },
+    {
+      "propertyID": "0x1be",
+      "name": "WorkforceTransferFeature",
+      "nameRva": "0x52a9e40",
+      "factoryCaseRva": "0x1feba19"
+    },
+    {
+      "propertyID": "0x1bf",
+      "name": "WorldMarketFeature",
+      "nameRva": "0x52a9df8",
+      "factoryCaseRva": "0x1feba3a"
+    },
+    {
+      "propertyID": "0x1c0",
+      "name": "ScenarioItemTradeFeature",
+      "nameRva": "0x52a9e10",
+      "factoryCaseRva": "0x1feba5b"
+    },
+    {
+      "propertyID": "0x1c1",
+      "name": "FlotsamFeature",
+      "nameRva": "0x52a9dc8",
+      "factoryCaseRva": "0x1feba7c"
+    },
+    {
+      "propertyID": "0x1c2",
+      "name": "PlaystationActivitiesFeature",
+      "nameRva": "0x52a9dd8",
+      "factoryCaseRva": "0x1feba9d"
+    },
+    {
+      "propertyID": "0x1c3",
+      "name": "FertilitySet",
+      "nameRva": "0x52a9f10",
+      "factoryCaseRva": "0x1febabe"
+    },
+    {
+      "propertyID": "0x1c4",
+      "name": "MapGeneratorInput",
+      "nameRva": "0x52a9f20",
+      "factoryCaseRva": "0x1febadf"
+    },
+    {
+      "propertyID": "0x1c5",
+      "name": "MapTemplate",
+      "nameRva": "0x50da3a8",
+      "factoryCaseRva": "0x1febb00"
+    },
+    {
+      "propertyID": "0x1c6",
+      "name": "MineSlotResourceSet",
+      "nameRva": "0x52a9ee8",
+      "factoryCaseRva": "0x1febb21"
+    },
+    {
+      "propertyID": "0x1c7",
+      "name": "RandomIsland",
+      "nameRva": "0x52a9f00",
+      "factoryCaseRva": "0x1febb42"
+    },
+    {
+      "propertyID": "0x1c8",
+      "name": "ResourceSetCondition",
+      "nameRva": "0x52a9eb0",
+      "factoryCaseRva": "0x1febb63"
+    },
+    {
+      "propertyID": "0x1c9",
+      "name": "CharacterInteractionConfig",
+      "nameRva": "0x52a9ec8",
+      "factoryCaseRva": "0x1febb84"
+    },
+    {
+      "propertyID": "0x1ca",
+      "name": "DiplomacyConfig",
+      "nameRva": "0x52a9e88",
+      "factoryCaseRva": "0x1febba5"
+    },
+    {
+      "propertyID": "0x1cb",
+      "name": "CityAttractivenessNewsTracker",
+      "nameRva": "0x5107630",
+      "factoryCaseRva": "0x1febbc6"
+    },
+    {
+      "propertyID": "0x1cc",
+      "name": "DiplomacyNewsTracker",
+      "nameRva": "0x51075c8",
+      "factoryCaseRva": "0x1febbe7"
+    },
+    {
+      "propertyID": "0x1cd",
+      "name": "HostileTakeoverNewsTracker",
+      "nameRva": "0x5107650",
+      "factoryCaseRva": "0x1febc08"
+    },
+    {
+      "propertyID": "0x1ce",
+      "name": "IncidentNewsTracker",
+      "nameRva": "0x5107540",
+      "factoryCaseRva": "0x1febc29"
+    },
+    {
+      "propertyID": "0x1cf",
+      "name": "IncomeBalanceNewsTracker",
+      "nameRva": "0x5107558",
+      "factoryCaseRva": "0x1febc4a"
+    },
+    {
+      "propertyID": "0x1d0",
+      "name": "IslandSettledNewsTracker",
+      "nameRva": "0x5107578",
+      "factoryCaseRva": "0x1febc6b"
+    },
+    {
+      "propertyID": "0x1d1",
+      "name": "MilitaryNewsTracker",
+      "nameRva": "0x5107600",
+      "factoryCaseRva": "0x1febc8c"
+    },
+    {
+      "propertyID": "0x1d2",
+      "name": "MonumentNewsTracker",
+      "nameRva": "0x52a9e98",
+      "factoryCaseRva": "0x1febcad"
+    },
+    {
+      "propertyID": "0x1d3",
+      "name": "NeedsSatisfactionNews",
+      "nameRva": "0x52a9a80",
+      "factoryCaseRva": "0x1febcce"
+    },
+    {
+      "propertyID": "0x1d4",
+      "name": "NeedsSatisfactionNewsTracker",
+      "nameRva": "0x5107520",
+      "factoryCaseRva": "0x1febcef"
+    },
+    {
+      "propertyID": "0x1d5",
+      "name": "NewsTrackerBase",
+      "nameRva": "0x52a9a98",
+      "factoryCaseRva": "0x1febd10"
+    },
+    {
+      "propertyID": "0x1d6",
+      "name": "ObjectBuildNewsTracker",
+      "nameRva": "0x5107508",
+      "factoryCaseRva": "0x1febd31"
+    },
+    {
+      "propertyID": "0x1d7",
+      "name": "OverallSatisfactionNewsTracker",
+      "nameRva": "0x52a9a50",
+      "factoryCaseRva": "0x1febd52"
+    },
+    {
+      "propertyID": "0x1d8",
+      "name": "QuestNewsTracker",
+      "nameRva": "0x5107618",
+      "factoryCaseRva": "0x1febd73"
+    },
+    {
+      "propertyID": "0x1d9",
+      "name": "ShipBuiltNewsTracker",
+      "nameRva": "0x51075b0",
+      "factoryCaseRva": "0x1febd94"
+    },
+    {
+      "propertyID": "0x1da",
+      "name": "UnlockNewsTracker",
+      "nameRva": "0x5108218",
+      "factoryCaseRva": "0x1febdb5"
+    },
+    {
+      "propertyID": "0x1db",
+      "name": "WorkforceNewsTracker",
+      "nameRva": "0x5107598",
+      "factoryCaseRva": "0x1febdd6"
+    },
+    {
+      "propertyID": "0x1dc",
+      "name": "WorkforceSliderNewsTracker",
+      "nameRva": "0x51075e0",
+      "factoryCaseRva": "0x1febdf7"
+    },
+    {
+      "propertyID": "0x1dd",
+      "name": "NewsArticleList",
+      "nameRva": "0x52a9a70",
+      "factoryCaseRva": "0x1febe18"
+    },
+    {
+      "propertyID": "0x1de",
+      "name": "NewspaperArticle",
+      "nameRva": "0x52a9a20",
+      "factoryCaseRva": "0x1febe39"
+    },
+    {
+      "propertyID": "0x1df",
+      "name": "NewspaperBalancing",
+      "nameRva": "0x52a9a38",
+      "factoryCaseRva": "0x1febe5a"
+    },
+    {
+      "propertyID": "0x1e0",
+      "name": "NewspaperImage",
+      "nameRva": "0x52a99f0",
+      "factoryCaseRva": "0x1febe7b"
+    },
+    {
+      "propertyID": "0x1e1",
+      "name": "NewspaperSpecialEditionArticle",
+      "nameRva": "0x52a9a00",
+      "factoryCaseRva": "0x1febe9c"
+    },
+    {
+      "propertyID": "0x1e2",
+      "name": "OnlineMarketBalancing",
+      "nameRva": "0x52a9b20",
+      "factoryCaseRva": "0x1febebd"
+    },
+    {
+      "propertyID": "0x1e3",
+      "name": "OnlineMarketVisual",
+      "nameRva": "0x52a9b38",
+      "factoryCaseRva": "0x1febede"
+    },
+    {
+      "propertyID": "0x1e4",
+      "name": "FirstPartyConfig",
+      "nameRva": "0x52a9af0",
+      "factoryCaseRva": "0x1febeff"
+    },
+    {
+      "propertyID": "0x1e5",
+      "name": "OnlineConfig",
+      "nameRva": "0x5099460",
+      "factoryCaseRva": "0x1febf20"
+    },
+    {
+      "propertyID": "0x1e6",
+      "name": "PlatformServicesConfig",
+      "nameRva": "0x52a9b08",
+      "factoryCaseRva": "0x1febf41"
+    },
+    {
+      "propertyID": "0x1e7",
+      "name": "Available",
+      "nameRva": "0x5091488",
+      "factoryCaseRva": "0x1febf62"
+    },
+    {
+      "propertyID": "0x1e8",
+      "name": "Computer",
+      "nameRva": "0x5091458",
+      "factoryCaseRva": "0x1febf83"
+    },
+    {
+      "propertyID": "0x1e9",
+      "name": "DifficultySetup",
+      "nameRva": "0x50918d8",
+      "factoryCaseRva": "0x1febfa4"
+    },
+    {
+      "propertyID": "0x1ea",
+      "name": "GameSetup",
+      "nameRva": "0x50685d0",
+      "factoryCaseRva": "0x1febfc5"
+    },
+    {
+      "propertyID": "0x1eb",
+      "name": "Human",
+      "nameRva": "0x5091494",
+      "factoryCaseRva": "0x1febfe6"
+    },
+    {
+      "propertyID": "0x1ec",
+      "name": "Map",
+      "nameRva": "0x5091344",
+      "factoryCaseRva": "0x1fec007"
+    },
+    {
+      "propertyID": "0x1ed",
+      "name": "RandomMap",
+      "nameRva": "0x52a9ad0",
+      "factoryCaseRva": "0x1fec028"
+    },
+    {
+      "propertyID": "0x1ee",
+      "name": "BannerConfig",
+      "nameRva": "0x52a9ae0",
+      "factoryCaseRva": "0x1fec049"
+    },
+    {
+      "propertyID": "0x1ef",
+      "name": "CampaignSetupUnlocks",
+      "nameRva": "0x52a9aa8",
+      "factoryCaseRva": "0x1fec06a"
+    },
+    {
+      "propertyID": "0x1f0",
+      "name": "Chat",
+      "nameRva": "0x50c5a5c",
+      "factoryCaseRva": "0x1fec08b"
+    },
+    {
+      "propertyID": "0x1f1",
+      "name": "Quickmatch",
+      "nameRva": "0x52a9ac0",
+      "factoryCaseRva": "0x1fec0ac"
+    },
+    {
+      "propertyID": "0x1f2",
+      "name": "MultiplayerConfig",
+      "nameRva": "0x52a9bc8",
+      "factoryCaseRva": "0x1fec0cd"
+    },
+    {
+      "propertyID": "0x1f3",
+      "name": "Godlike",
+      "nameRva": "0x52a9be0",
+      "factoryCaseRva": "0x1fec0ee"
+    },
+    {
+      "propertyID": "0x1f4",
+      "name": "ResearchSubcategory",
+      "nameRva": "0x52a9b98",
+      "factoryCaseRva": "0x1fec10f"
+    },
+    {
+      "propertyID": "0x1f5",
+      "name": "BuildingBaseTiles",
+      "nameRva": "0x52a9bb0",
+      "factoryCaseRva": "0x1fec130"
+    },
+    {
+      "propertyID": "0x1f6",
+      "name": "BuildPermit",
+      "nameRva": "0x52a9b70",
+      "factoryCaseRva": "0x1fec151"
+    },
+    {
+      "propertyID": "0x1f7",
+      "name": "BuildPermitGroup",
+      "nameRva": "0x52a9b80",
+      "factoryCaseRva": "0x1fec172"
+    },
+    {
+      "propertyID": "0x1f8",
+      "name": "CameraSettings",
+      "nameRva": "0x52a9b50",
+      "factoryCaseRva": "0x1fec193"
+    },
+    {
+      "propertyID": "0x1f9",
+      "name": "ColorConfig",
+      "nameRva": "0x52a9b60",
+      "factoryCaseRva": "0x1fec1b4"
+    },
+    {
+      "propertyID": "0x1fa",
+      "name": "Cost",
+      "nameRva": "0x52a9c54",
+      "factoryCaseRva": "0x1fec1d5"
+    },
+    {
+      "propertyID": "0x1fb",
+      "name": "DifficultySettings",
+      "nameRva": "0x52a9c60",
+      "factoryCaseRva": "0x1fec1f6"
+    },
+    {
+      "propertyID": "0x1fc",
+      "name": "GlobalConfig",
+      "nameRva": "0x52a9c30",
+      "factoryCaseRva": "0x1fec217"
+    },
+    {
+      "propertyID": "0x1fd",
+      "name": "GoodValueBalancing",
+      "nameRva": "0x52a9c40",
+      "factoryCaseRva": "0x1fec238"
+    },
+    {
+      "propertyID": "0x1fe",
+      "name": "GUIConfig",
+      "nameRva": "0x52a9c10",
+      "factoryCaseRva": "0x1fec259"
+    },
+    {
+      "propertyID": "0x1ff",
+      "name": "InputConfig",
+      "nameRva": "0x52a9c20",
+      "factoryCaseRva": "0x1fec27a"
+    },
+    {
+      "propertyID": "0x200",
+      "name": "ItemInfotipTextFeature",
+      "nameRva": "0x52a9be8",
+      "factoryCaseRva": "0x1fec29b"
+    },
+    {
+      "propertyID": "0x201",
+      "name": "Locked",
+      "nameRva": "0x5067f98",
+      "factoryCaseRva": "0x1fec2bc"
+    },
+    {
+      "propertyID": "0x202",
+      "name": "ObjectPool",
+      "nameRva": "0x52a9c00",
+      "factoryCaseRva": "0x1fec2dd"
+    },
+    {
+      "propertyID": "0x203",
+      "name": "ProgressBalancing",
+      "nameRva": "0x52aa270",
+      "factoryCaseRva": "0x1fec2fe"
+    },
+    {
+      "propertyID": "0x204",
+      "name": "ProgressLevel",
+      "nameRva": "0x512d160",
+      "factoryCaseRva": "0x1fec31f"
+    },
+    {
+      "propertyID": "0x205",
+      "name": "QuestConfig",
+      "nameRva": "0x52aa288",
+      "factoryCaseRva": "0x1fec340"
+    },
+    {
+      "propertyID": "0x206",
+      "name": "RewardConfig",
+      "nameRva": "0x52aa248",
+      "factoryCaseRva": "0x1fec361"
+    },
+    {
+      "propertyID": "0x207",
+      "name": "CreativeModeBalancing",
+      "nameRva": "0x52aa258",
+      "factoryCaseRva": "0x1fec382"
+    },
+    {
+      "propertyID": "0x208",
+      "name": "AttractivenessNotification",
+      "nameRva": "0x52aa210",
+      "factoryCaseRva": "0x1fec3a3"
+    },
+    {
+      "propertyID": "0x209",
+      "name": "AudioNotification",
+      "nameRva": "0x52aa230",
+      "factoryCaseRva": "0x1fec3c4"
+    },
+    {
+      "propertyID": "0x20a",
+      "name": "BaseNotification",
+      "nameRva": "0x52aa1e0",
+      "factoryCaseRva": "0x1fec3e5"
+    },
+    {
+      "propertyID": "0x20b",
+      "name": "CampaignNotification",
+      "nameRva": "0x52aa1f8",
+      "factoryCaseRva": "0x1fec406"
+    },
+    {
+      "propertyID": "0x20c",
+      "name": "CharacterNotification",
+      "nameRva": "0x5107e50",
+      "factoryCaseRva": "0x1fec427"
+    },
+    {
+      "propertyID": "0x20d",
+      "name": "MainNotification",
+      "nameRva": "0x52aa330",
+      "factoryCaseRva": "0x1fec448"
+    },
+    {
+      "propertyID": "0x20e",
+      "name": "NotificationSubtitle",
+      "nameRva": "0x52aa348",
+      "factoryCaseRva": "0x1fec469"
+    },
+    {
+      "propertyID": "0x20f",
+      "name": "OnScreenNotification",
+      "nameRva": "0x52aa300",
+      "factoryCaseRva": "0x1fec48a"
+    },
+    {
+      "propertyID": "0x210",
+      "name": "PalaceNotification",
+      "nameRva": "0x52aa318",
+      "factoryCaseRva": "0x1fec4ab"
+    },
+    {
+      "propertyID": "0x211",
+      "name": "SideNotification",
+      "nameRva": "0x52aa2c8",
+      "factoryCaseRva": "0x1fec4cc"
+    },
+    {
+      "propertyID": "0x212",
+      "name": "Notification",
+      "nameRva": "0x5108aa0",
+      "factoryCaseRva": "0x1fec4ed"
+    },
+    {
+      "propertyID": "0x213",
+      "name": "NotificationConfiguration",
+      "nameRva": "0x52aa2e0",
+      "factoryCaseRva": "0x1fec50e"
+    },
+    {
+      "propertyID": "0x214",
+      "name": "IncidentBuffConfig",
+      "nameRva": "0x52aa298",
+      "factoryCaseRva": "0x1fec52f"
+    },
+    {
+      "propertyID": "0x215",
+      "name": "IncidentOverlayConfig",
+      "nameRva": "0x52aa2b0",
+      "factoryCaseRva": "0x1fec550"
+    },
+    {
+      "propertyID": "0x216",
+      "name": "MaintenanceBarConfig",
+      "nameRva": "0x52aa408",
+      "factoryCaseRva": "0x1fec571"
+    },
+    {
+      "propertyID": "0x217",
+      "name": "ObjectMenuBlueprintScene",
+      "nameRva": "0x52aa420",
+      "factoryCaseRva": "0x1fec592"
+    },
+    {
+      "propertyID": "0x218",
+      "name": "ObjectmenuCityInstitutionScene",
+      "nameRva": "0x52aa3c8",
+      "factoryCaseRva": "0x1fec5b3"
+    },
+    {
+      "propertyID": "0x219",
+      "name": "ObjectmenuCommuterHarbourScene",
+      "nameRva": "0x52aa3e8",
+      "factoryCaseRva": "0x1fec5d4"
+    },
+    {
+      "propertyID": "0x21a",
+      "name": "ObjectMenuGuildHouseScene",
+      "nameRva": "0x52aa390",
+      "factoryCaseRva": "0x1fec5f5"
+    },
+    {
+      "propertyID": "0x21b",
+      "name": "ObjectmenuHeader",
+      "nameRva": "0x52aa3b0",
+      "factoryCaseRva": "0x1fec616"
+    },
+    {
+      "propertyID": "0x21c",
+      "name": "ObjectmenuKontorScene",
+      "nameRva": "0x52aa360",
+      "factoryCaseRva": "0x1fec637"
+    },
+    {
+      "propertyID": "0x21d",
+      "name": "ObjectmenuPalace",
+      "nameRva": "0x52aa378",
+      "factoryCaseRva": "0x1fec658"
+    },
+    {
+      "propertyID": "0x21e",
+      "name": "ObjectmenuPierScene",
+      "nameRva": "0x52aa4f8",
+      "factoryCaseRva": "0x1fec679"
+    },
+    {
+      "propertyID": "0x21f",
+      "name": "ObjectmenuProductionScene",
+      "nameRva": "0x52aa510",
+      "factoryCaseRva": "0x1fec69a"
+    },
+    {
+      "propertyID": "0x220",
+      "name": "ObjectmenuResearchCentreScene",
+      "nameRva": "0x52aa4b0",
+      "factoryCaseRva": "0x1fec6bb"
+    },
+    {
+      "propertyID": "0x221",
+      "name": "ObjectMenuResidenceHappinessSceneConfig",
+      "nameRva": "0x52aa4d0",
+      "factoryCaseRva": "0x1fec6dc"
+    },
+    {
+      "propertyID": "0x222",
+      "name": "ObjectmenuResidenceScene",
+      "nameRva": "0x52aa470",
+      "factoryCaseRva": "0x1fec6fd"
+    },
+    {
+      "propertyID": "0x223",
+      "name": "ObjectMenuScenarioRuinScene",
+      "nameRva": "0x52aa490",
+      "factoryCaseRva": "0x1fec71e"
+    },
+    {
+      "propertyID": "0x224",
+      "name": "ObjectmenuShipScene",
+      "nameRva": "0x52aa440",
+      "factoryCaseRva": "0x1fec73f"
+    },
+    {
+      "propertyID": "0x225",
+      "name": "ObjectMenuShipYardScene",
+      "nameRva": "0x52aa458",
+      "factoryCaseRva": "0x1fec760"
+    },
+    {
+      "propertyID": "0x226",
+      "name": "ObjectmenuVisitorHarborScene",
+      "nameRva": "0x52a9fb8",
+      "factoryCaseRva": "0x1fec781"
+    },
+    {
+      "propertyID": "0x227",
+      "name": "DropGoodPopup",
+      "nameRva": "0x52a9fd8",
+      "factoryCaseRva": "0x1fec7a2"
+    },
+    {
+      "propertyID": "0x228",
+      "name": "ObjectMenuCoalOilHarbour",
+      "nameRva": "0x52a9f80",
+      "factoryCaseRva": "0x1fec7c3"
+    },
+    {
+      "propertyID": "0x229",
+      "name": "ConstructionMenu",
+      "nameRva": "0x52a9fa0",
+      "factoryCaseRva": "0x1fec7e4"
+    },
+    {
+      "propertyID": "0x22a",
+      "name": "ShipListConfig",
+      "nameRva": "0x52a9f60",
+      "factoryCaseRva": "0x1fec805"
+    },
+    {
+      "propertyID": "0x22b",
+      "name": "ItemCategory",
+      "nameRva": "0x5158c20",
+      "factoryCaseRva": "0x1fec826"
+    },
+    {
+      "propertyID": "0x22c",
+      "name": "ItemFilter",
+      "nameRva": "0x52a9f70",
+      "factoryCaseRva": "0x1fec847"
+    },
+    {
+      "propertyID": "0x22d",
+      "name": "ItemKeywords",
+      "nameRva": "0x52a9f38",
+      "factoryCaseRva": "0x1fec868"
+    },
+    {
+      "propertyID": "0x22e",
+      "name": "ItemSearchConfig",
+      "nameRva": "0x52a9f48",
+      "factoryCaseRva": "0x1fec889"
+    },
+    {
+      "propertyID": "0x22f",
+      "name": "KeywordFilter",
+      "nameRva": "0x52aa068",
+      "factoryCaseRva": "0x1fec8aa"
+    },
+    {
+      "propertyID": "0x230",
+      "name": "ProductFilter",
+      "nameRva": "0x52aa078",
+      "factoryCaseRva": "0x1fec8cb"
+    },
+    {
+      "propertyID": "0x231",
+      "name": "ProductList",
+      "nameRva": "0x52aa040",
+      "factoryCaseRva": "0x1fec8ec"
+    },
+    {
+      "propertyID": "0x232",
+      "name": "ScenarioGameOverScene",
+      "nameRva": "0x52aa050",
+      "factoryCaseRva": "0x1fec90d"
+    },
+    {
+      "propertyID": "0x233",
+      "name": "ScenarioLoadingScene",
+      "nameRva": "0x52aa018",
+      "factoryCaseRva": "0x1fec92e"
+    },
+    {
+      "propertyID": "0x234",
+      "name": "RightClickMenu",
+      "nameRva": "0x52aa030",
+      "factoryCaseRva": "0x1fec94f"
+    },
+    {
+      "propertyID": "0x235",
+      "name": "ActiveTradeScene",
+      "nameRva": "0x52a9fe8",
+      "factoryCaseRva": "0x1fec970"
+    },
+    {
+      "propertyID": "0x236",
+      "name": "AttractivenessPopup",
+      "nameRva": "0x52aa000",
+      "factoryCaseRva": "0x1fec991"
+    },
+    {
+      "propertyID": "0x237",
+      "name": "CharacterNotificationScene",
+      "nameRva": "0x52aa100",
+      "factoryCaseRva": "0x1fec9b2"
+    },
+    {
+      "propertyID": "0x238",
+      "name": "ChatNotificationScene",
+      "nameRva": "0x52aa120",
+      "factoryCaseRva": "0x1fec9d3"
+    },
+    {
+      "propertyID": "0x239",
+      "name": "ConstructionRadialScene",
+      "nameRva": "0x52aa0d8",
+      "factoryCaseRva": "0x1fec9f4"
+    },
+    {
+      "propertyID": "0x23a",
+      "name": "CraftingPopup",
+      "nameRva": "0x52aa0f0",
+      "factoryCaseRva": "0x1feca15"
+    },
+    {
+      "propertyID": "0x23b",
+      "name": "CreateGameScene",
+      "nameRva": "0x52aa0b8",
+      "factoryCaseRva": "0x1feca36"
+    },
+    {
+      "propertyID": "0x23c",
+      "name": "CreditsScene",
+      "nameRva": "0x52aa0c8",
+      "factoryCaseRva": "0x1feca57"
+    },
+    {
+      "propertyID": "0x23d",
+      "name": "CursorScene",
+      "nameRva": "0x52aa088",
+      "factoryCaseRva": "0x1feca78"
+    },
+    {
+      "propertyID": "0x23e",
+      "name": "DecisionQuestNarrativeBook",
+      "nameRva": "0x52aa098",
+      "factoryCaseRva": "0x1feca99"
+    },
+    {
+      "propertyID": "0x23f",
+      "name": "DLCPromotionScene",
+      "nameRva": "0x52aa1b0",
+      "factoryCaseRva": "0x1fecaba"
+    },
+    {
+      "propertyID": "0x240",
+      "name": "DifficultySettingsScene",
+      "nameRva": "0x52aa1c8",
+      "factoryCaseRva": "0x1fecadb"
+    },
+    {
+      "propertyID": "0x241",
+      "name": "DiplomacyScene",
+      "nameRva": "0x52aa190",
+      "factoryCaseRva": "0x1fecafc"
+    },
+    {
+      "propertyID": "0x242",
+      "name": "DocklandsScene",
+      "nameRva": "0x52aa1a0",
+      "factoryCaseRva": "0x1fecb1d"
+    },
+    {
+      "propertyID": "0x243",
+      "name": "ExpeditionOverviewScene",
+      "nameRva": "0x52aa160",
+      "factoryCaseRva": "0x1fecb3e"
+    },
+    {
+      "propertyID": "0x244",
+      "name": "IconInfolayerScene",
+      "nameRva": "0x52aa178",
+      "factoryCaseRva": "0x1fecb5f"
+    },
+    {
+      "propertyID": "0x245",
+      "name": "InfluencePopup",
+      "nameRva": "0x52aa138",
+      "factoryCaseRva": "0x1fecb80"
+    },
+    {
+      "propertyID": "0x246",
+      "name": "IslandBarPollutionScene",
+      "nameRva": "0x52aa148",
+      "factoryCaseRva": "0x1fecba1"
+    },
+    {
+      "propertyID": "0x247",
+      "name": "IslandBarScene",
+      "nameRva": "0x52aa840",
+      "factoryCaseRva": "0x1fecbc2"
+    },
+    {
+      "propertyID": "0x248",
+      "name": "IslandStorage",
+      "nameRva": "0x52aa850",
+      "factoryCaseRva": "0x1fecbe3"
+    },
+    {
+      "propertyID": "0x249",
+      "name": "ItemFiltersScene",
+      "nameRva": "0x52aa818",
+      "factoryCaseRva": "0x1fecc04"
+    },
+    {
+      "propertyID": "0x24a",
+      "name": "LoadingScene",
+      "nameRva": "0x52aa830",
+      "factoryCaseRva": "0x1fecc25"
+    },
+    {
+      "propertyID": "0x24b",
+      "name": "MinimapScene",
+      "nameRva": "0x52aa7f8",
+      "factoryCaseRva": "0x1fecc46"
+    },
+    {
+      "propertyID": "0x24c",
+      "name": "MonumentScene",
+      "nameRva": "0x52aa808",
+      "factoryCaseRva": "0x1fecc67"
+    },
+    {
+      "propertyID": "0x24d",
+      "name": "MPLobbyScene",
+      "nameRva": "0x52aa7d0",
+      "factoryCaseRva": "0x1fecc88"
+    },
+    {
+      "propertyID": "0x24e",
+      "name": "MPQuickMatchLobbyScene",
+      "nameRva": "0x52aa7e0",
+      "factoryCaseRva": "0x1fecca9"
+    },
+    {
+      "propertyID": "0x24f",
+      "name": "NavigationMenuScene",
+      "nameRva": "0x52aa8e0",
+      "factoryCaseRva": "0x1feccca"
+    },
+    {
+      "propertyID": "0x250",
+      "name": "NewspaperScene",
+      "nameRva": "0x52aa8f8",
+      "factoryCaseRva": "0x1fecceb"
+    },
+    {
+      "propertyID": "0x251",
+      "name": "OnlineMarketScene",
+      "nameRva": "0x52aa8a8",
+      "factoryCaseRva": "0x1fecd0c"
+    },
+    {
+      "propertyID": "0x252",
+      "name": "OnScreenNotificationScene",
+      "nameRva": "0x52aa8c0",
+      "factoryCaseRva": "0x1fecd2d"
+    },
+    {
+      "propertyID": "0x253",
+      "name": "OptionsScene",
+      "nameRva": "0x52aa888",
+      "factoryCaseRva": "0x1fecd4e"
+    },
+    {
+      "propertyID": "0x254",
+      "name": "PauseMenuScene",
+      "nameRva": "0x52aa898",
+      "factoryCaseRva": "0x1fecd6f"
+    },
+    {
+      "propertyID": "0x255",
+      "name": "ProfileSelectionScene",
+      "nameRva": "0x52aa860",
+      "factoryCaseRva": "0x1fecd90"
+    },
+    {
+      "propertyID": "0x256",
+      "name": "QuestBookScene",
+      "nameRva": "0x52aa878",
+      "factoryCaseRva": "0x1fecdb1"
+    },
+    {
+      "propertyID": "0x257",
+      "name": "QuestTrackerScene",
+      "nameRva": "0x52aa998",
+      "factoryCaseRva": "0x1fecdd2"
+    },
+    {
+      "propertyID": "0x258",
+      "name": "RecipeBuildingScene",
+      "nameRva": "0x52aa9b0",
+      "factoryCaseRva": "0x1fecdf3"
+    },
+    {
+      "propertyID": "0x259",
+      "name": "ResearchCentreScene",
+      "nameRva": "0x52aa968",
+      "factoryCaseRva": "0x1fece14"
+    },
+    {
+      "propertyID": "0x25a",
+      "name": "ResourceBarScene",
+      "nameRva": "0x52aa980",
+      "factoryCaseRva": "0x1fece35"
+    },
+    {
+      "propertyID": "0x25b",
+      "name": "SessionScene",
+      "nameRva": "0x52aa938",
+      "factoryCaseRva": "0x1fece56"
+    },
+    {
+      "propertyID": "0x25c",
+      "name": "SessionTradeRouteOverviewScene",
+      "nameRva": "0x52aa948",
+      "factoryCaseRva": "0x1fece77"
+    },
+    {
+      "propertyID": "0x25d",
+      "name": "SessionTradeRoutesScene",
+      "nameRva": "0x52aa908",
+      "factoryCaseRva": "0x1fece98"
+    },
+    {
+      "propertyID": "0x25e",
+      "name": "SessionTradeTransfer",
+      "nameRva": "0x52aa920",
+      "factoryCaseRva": "0x1feceb9"
+    },
+    {
+      "propertyID": "0x25f",
+      "name": "ShipMenuRadial",
+      "nameRva": "0x52aaa48",
+      "factoryCaseRva": "0x1feceda"
+    },
+    {
+      "propertyID": "0x260",
+      "name": "SideNotificationsArchive",
+      "nameRva": "0x52aaa58",
+      "factoryCaseRva": "0x1fecefb"
+    },
+    {
+      "propertyID": "0x261",
+      "name": "SideNotificationScene",
+      "nameRva": "0x52aaa20",
+      "factoryCaseRva": "0x1fecf1c"
+    },
+    {
+      "propertyID": "0x262",
+      "name": "StatisticMenu",
+      "nameRva": "0x52aaa38",
+      "factoryCaseRva": "0x1fecf3d"
+    },
+    {
+      "propertyID": "0x263",
+      "name": "StrategicMapScene",
+      "nameRva": "0x52aa9f0",
+      "factoryCaseRva": "0x1fecf5e"
+    },
+    {
+      "propertyID": "0x264",
+      "name": "TreasureMapScene",
+      "nameRva": "0x52aaa08",
+      "factoryCaseRva": "0x1fecf7f"
+    },
+    {
+      "propertyID": "0x265",
+      "name": "WorkforceMenu",
+      "nameRva": "0x52aa9c8",
+      "factoryCaseRva": "0x1fecfa0"
+    },
+    {
+      "propertyID": "0x266",
+      "name": "OnScreenIconScene",
+      "nameRva": "0x52aa9d8",
+      "factoryCaseRva": "0x1fecfc1"
+    },
+    {
+      "propertyID": "0x267",
+      "name": "ItemTransferScene",
+      "nameRva": "0x52aa5b8",
+      "factoryCaseRva": "0x1fecfe2"
+    },
+    {
+      "propertyID": "0x268",
+      "name": "RubberDotsIcon",
+      "nameRva": "0x52aa5d0",
+      "factoryCaseRva": "0x1fed003"
+    },
+    {
+      "propertyID": "0x269",
+      "name": "ScenarioWorkshopScene",
+      "nameRva": "0x52aa588",
+      "factoryCaseRva": "0x1fed024"
+    },
+    {
+      "propertyID": "0x26a",
+      "name": "MonumentEventScene",
+      "nameRva": "0x52aa5a0",
+      "factoryCaseRva": "0x1fed045"
+    },
+    {
+      "propertyID": "0x26b",
+      "name": "HostileTakeoverScene",
+      "nameRva": "0x52aa558",
+      "factoryCaseRva": "0x1fed066"
+    },
+    {
+      "propertyID": "0x26c",
+      "name": "ScreenCaptureScene",
+      "nameRva": "0x52aa570",
+      "factoryCaseRva": "0x1fed087"
+    },
+    {
+      "propertyID": "0x26d",
+      "name": "CustomizeModeScene",
+      "nameRva": "0x52aa530",
+      "factoryCaseRva": "0x1fed0a8"
+    },
+    {
+      "propertyID": "0x26e",
+      "name": "TitleScene",
+      "nameRva": "0x52aa548",
+      "factoryCaseRva": "0x1fed0c9"
+    },
+    {
+      "propertyID": "0x26f",
+      "name": "DesyncScene",
+      "nameRva": "0x52aa658",
+      "factoryCaseRva": "0x1fed0ea"
+    },
+    {
+      "propertyID": "0x270",
+      "name": "FilteredSelectionPopup",
+      "nameRva": "0x52aa668",
+      "factoryCaseRva": "0x1fed10b"
+    },
+    {
+      "propertyID": "0x271",
+      "name": "GenericPopup",
+      "nameRva": "0x51d7fe8",
+      "factoryCaseRva": "0x1fed12c"
+    },
+    {
+      "propertyID": "0x272",
+      "name": "NegotiationPopup",
+      "nameRva": "0x52aa630",
+      "factoryCaseRva": "0x1fed14d"
+    },
+    {
+      "propertyID": "0x273",
+      "name": "TextPopup",
+      "nameRva": "0x52aa648",
+      "factoryCaseRva": "0x1fed16e"
+    },
+    {
+      "propertyID": "0x274",
+      "name": "TextPopupLayoutData",
+      "nameRva": "0x52aa608",
+      "factoryCaseRva": "0x1fed18f"
+    },
+    {
+      "propertyID": "0x275",
+      "name": "ModPopup",
+      "nameRva": "0x52aa620",
+      "factoryCaseRva": "0x1fed1b0"
+    },
+    {
+      "propertyID": "0x276",
+      "name": "SettingsMenu",
+      "nameRva": "0x52aa5e0",
+      "factoryCaseRva": "0x1fed1d1"
+    },
+    {
+      "propertyID": "0x277",
+      "name": "StaticHelpConfig",
+      "nameRva": "0x52aa5f0",
+      "factoryCaseRva": "0x1fed1f2"
+    },
+    {
+      "propertyID": "0x278",
+      "name": "StaticHelpTopic",
+      "nameRva": "0x52aa6f0",
+      "factoryCaseRva": "0x1fed213"
+    },
+    {
+      "propertyID": "0x279",
+      "name": "TutorialUiElement",
+      "nameRva": "0x52aa700",
+      "factoryCaseRva": "0x1fed234"
+    },
+    {
+      "propertyID": "0x27a",
+      "name": "TutorialUiBalancing",
+      "nameRva": "0x52aa6c0",
+      "factoryCaseRva": "0x1fed255"
+    },
+    {
+      "propertyID": "0x27b",
+      "name": "ConstructionCategory",
+      "nameRva": "0x52aa6d8",
+      "factoryCaseRva": "0x1fed276"
+    },
+    {
+      "propertyID": "0x27c",
+      "name": "FontRendering",
+      "nameRva": "0x52aa6a0",
+      "factoryCaseRva": "0x1fed297"
+    },
+    {
+      "propertyID": "0x27d",
+      "name": "GamepadCursor",
+      "nameRva": "0x52aa6b0",
+      "factoryCaseRva": "0x1fed2b8"
+    },
+    {
+      "propertyID": "0x27e",
+      "name": "InfolayerConfig",
+      "nameRva": "0x52aa680",
+      "factoryCaseRva": "0x1fed2d9"
+    },
+    {
+      "propertyID": "0x27f",
+      "name": "InfoLayerIcon",
+      "nameRva": "0x52aa690",
+      "factoryCaseRva": "0x1fed2fa"
+    },
+    {
+      "propertyID": "0x280",
+      "name": "InfoTip",
+      "nameRva": "0x5154928",
+      "factoryCaseRva": "0x1fed31b"
+    },
+    {
+      "propertyID": "0x281",
+      "name": "InfoTipBalancing",
+      "nameRva": "0x52aa7a0",
+      "factoryCaseRva": "0x1fed33c"
+    },
+    {
+      "propertyID": "0x282",
+      "name": "InteractionFeedback",
+      "nameRva": "0x52aa7b8",
+      "factoryCaseRva": "0x1fed35d"
+    },
+    {
+      "propertyID": "0x283",
+      "name": "MainMenuNavigationConfig",
+      "nameRva": "0x52aa770",
+      "factoryCaseRva": "0x1fed37e"
+    },
+    {
+      "propertyID": "0x284",
+      "name": "MouseCursor",
+      "nameRva": "0x52aa790",
+      "factoryCaseRva": "0x1fed39f"
+    },
+    {
+      "propertyID": "0x285",
+      "name": "NewspaperEffectIcon",
+      "nameRva": "0x52aa740",
+      "factoryCaseRva": "0x1fed3c0"
+    },
+    {
+      "propertyID": "0x286",
+      "name": "PassiveTradeWindow",
+      "nameRva": "0x52aa758",
+      "factoryCaseRva": "0x1fed3e1"
+    },
+    {
+      "propertyID": "0x287",
+      "name": "ProductionChain",
+      "nameRva": "0x52aa718",
+      "factoryCaseRva": "0x1fed402"
+    },
+    {
+      "propertyID": "0x288",
+      "name": "ShipList",
+      "nameRva": "0x51419d8",
+      "factoryCaseRva": "0x1fed423"
+    },
+    {
+      "propertyID": "0x289",
+      "name": "Startup",
+      "nameRva": "0x5090320",
+      "factoryCaseRva": "0x1fed444"
+    },
+    {
+      "propertyID": "0x28a",
+      "name": "WorldMapCardConfig",
+      "nameRva": "0x52aa728",
+      "factoryCaseRva": "0x1fed465"
+    },
+    {
+      "propertyID": "0x28b",
+      "name": "WorldMapConfig",
+      "nameRva": "0x52aad58",
+      "factoryCaseRva": "0x1fed486"
+    },
+    {
+      "propertyID": "0x28c",
+      "name": "AmbientMoodProvider",
+      "nameRva": "0x506db68",
+      "factoryCaseRva": "0x1fed4a7"
+    },
+    {
+      "propertyID": "0x28d",
+      "name": "Audio",
+      "nameRva": "0x52aad68",
+      "factoryCaseRva": "0x1fed4c8"
+    },
+    {
+      "propertyID": "0x28e",
+      "name": "AudioLink",
+      "nameRva": "0x52aad38",
+      "factoryCaseRva": "0x1fed4e9"
+    },
+    {
+      "propertyID": "0x28f",
+      "name": "AudioText",
+      "nameRva": "0x52aad48",
+      "factoryCaseRva": "0x1fed50a"
+    },
+    {
+      "propertyID": "0x290",
+      "name": "GameParameter",
+      "nameRva": "0x52aad10",
+      "factoryCaseRva": "0x1fed52b"
+    },
+    {
+      "propertyID": "0x291",
+      "name": "GlobalSoundEventConfig",
+      "nameRva": "0x52aad20",
+      "factoryCaseRva": "0x1fed54c"
+    },
+    {
+      "propertyID": "0x292",
+      "name": "MetaSoundConfig",
+      "nameRva": "0x52aace8",
+      "factoryCaseRva": "0x1fed56d"
+    },
+    {
+      "propertyID": "0x293",
+      "name": "MusicSoundConfig",
+      "nameRva": "0x52aacf8",
+      "factoryCaseRva": "0x1fed58e"
+    },
+    {
+      "propertyID": "0x294",
+      "name": "RequiredSoundBanks",
+      "nameRva": "0x52aade8",
+      "factoryCaseRva": "0x1fed5af"
+    },
+    {
+      "propertyID": "0x295",
+      "name": "RFX",
+      "nameRva": "0x510e3e0",
+      "factoryCaseRva": "0x1fed5d0"
+    },
+    {
+      "propertyID": "0x296",
+      "name": "RFXList",
+      "nameRva": "0x52aae00",
+      "factoryCaseRva": "0x1fed5f1"
+    },
+    {
+      "propertyID": "0x297",
+      "name": "SessionSoundConfig",
+      "nameRva": "0x52aadc0",
+      "factoryCaseRva": "0x1fed612"
+    },
+    {
+      "propertyID": "0x298",
+      "name": "SoundBank",
+      "nameRva": "0x52aadd8",
+      "factoryCaseRva": "0x1fed633"
+    },
+    {
+      "propertyID": "0x299",
+      "name": "SoundEmitter",
+      "nameRva": "0x5125e80",
+      "factoryCaseRva": "0x1fed654"
+    },
+    {
+      "propertyID": "0x29a",
+      "name": "SoundEmitterCommandBarks",
+      "nameRva": "0x52aad90",
+      "factoryCaseRva": "0x1fed675"
+    },
+    {
+      "propertyID": "0x29b",
+      "name": "StateChoice",
+      "nameRva": "0x52aadb0",
+      "factoryCaseRva": "0x1fed696"
+    },
+    {
+      "propertyID": "0x29c",
+      "name": "StateGroup",
+      "nameRva": "0x52aad70",
+      "factoryCaseRva": "0x1fed6b7"
+    },
+    {
+      "propertyID": "0x29d",
+      "name": "SwitchChoice",
+      "nameRva": "0x52aad80",
+      "factoryCaseRva": "0x1fed6d8"
+    },
+    {
+      "propertyID": "0x29e",
+      "name": "SwitchGroup",
+      "nameRva": "0x52aae88",
+      "factoryCaseRva": "0x1fed6f9"
+    },
+    {
+      "propertyID": "0x29f",
+      "name": "UISoundConfig",
+      "nameRva": "0x52aae98",
+      "factoryCaseRva": "0x1fed71a"
+    },
+    {
+      "propertyID": "0x2a0",
+      "name": "WorldMapDynamicSoundEmitter",
+      "nameRva": "0x52aae58",
+      "factoryCaseRva": "0x1fed73b"
+    },
+    {
+      "propertyID": "0x2a1",
+      "name": "WorldMapSound",
+      "nameRva": "0x50736b8",
+      "factoryCaseRva": "0x1fed75c"
+    },
+    {
+      "propertyID": "0x2a2",
+      "name": "WwiseStandard",
+      "nameRva": "0x52aae78",
+      "factoryCaseRva": "0x1fed77d"
+    },
+    {
+      "propertyID": "0x2a3",
+      "name": "WwiseTrigger",
+      "nameRva": "0x52aae30",
+      "factoryCaseRva": "0x1fed79e"
+    },
+    {
+      "propertyID": "0x2a4",
+      "name": "Expedition",
+      "nameRva": "0x50c1028",
+      "factoryCaseRva": "0x1fed7bf"
+    },
+    {
+      "propertyID": "0x2a5",
+      "name": "ExpeditionAttribute",
+      "nameRva": "0x52aae40",
+      "factoryCaseRva": "0x1fed7e0"
+    },
+    {
+      "propertyID": "0x2a6",
+      "name": "ExpeditionDecision",
+      "nameRva": "0x52aae08",
+      "factoryCaseRva": "0x1fed801"
+    },
+    {
+      "propertyID": "0x2a7",
+      "name": "ExpeditionEvent",
+      "nameRva": "0x52aae20",
+      "factoryCaseRva": "0x1fed822"
+    },
+    {
+      "propertyID": "0x2a8",
+      "name": "ExpeditionEventPool",
+      "nameRva": "0x52aaf28",
+      "factoryCaseRva": "0x1fed843"
+    },
+    {
+      "propertyID": "0x2a9",
+      "name": "ExpeditionFeature",
+      "nameRva": "0x52aaf40",
+      "factoryCaseRva": "0x1fed864"
+    },
+    {
+      "propertyID": "0x2aa",
+      "name": "ExpeditionMapOption",
+      "nameRva": "0x52aaef8",
+      "factoryCaseRva": "0x1fed885"
+    },
+    {
+      "propertyID": "0x2ab",
+      "name": "ExpeditionOption",
+      "nameRva": "0x52aaf10",
+      "factoryCaseRva": "0x1fed8a6"
+    },
+    {
+      "propertyID": "0x2ac",
+      "name": "ExpeditionSlot",
+      "nameRva": "0x52aaed0",
+      "factoryCaseRva": "0x1fed8c7"
+    },
+    {
+      "propertyID": "0x2ad",
+      "name": "ExpeditionThreat",
+      "nameRva": "0x52aaee0",
+      "factoryCaseRva": "0x1fed8e8"
+    },
+    {
+      "propertyID": "0x2ae",
+      "name": "ExpeditionTrade",
+      "nameRva": "0x52aaea8",
+      "factoryCaseRva": "0x1fed909"
+    },
+    {
+      "propertyID": "0x2af",
+      "name": "QPCDMultiplerHappiness",
+      "nameRva": "0x52aaeb8",
+      "factoryCaseRva": "0x1fed92a"
+    },
+    {
+      "propertyID": "0x2b0",
+      "name": "QPCDMultiplierBase",
+      "nameRva": "0x52aaaf0",
+      "factoryCaseRva": "0x1fed94b"
+    },
+    {
+      "propertyID": "0x2b1",
+      "name": "DecisionQuestFixer",
+      "nameRva": "0x52aab08",
+      "factoryCaseRva": "0x1fed96c"
+    },
+    {
+      "propertyID": "0x2b2",
+      "name": "Objectives",
+      "nameRva": "0x52aaac0",
+      "factoryCaseRva": "0x1fed98d"
+    },
+    {
+      "propertyID": "0x2b3",
+      "name": "PlayerCounterContextPool",
+      "nameRva": "0x52aaad0",
+      "factoryCaseRva": "0x1fed9ae"
+    },
+    {
+      "propertyID": "0x2b4",
+      "name": "Quest",
+      "nameRva": "0x50751d0",
+      "factoryCaseRva": "0x1fed9cf"
+    },
+    {
+      "propertyID": "0x2b5",
+      "name": "QuestDynamicPriority",
+      "nameRva": "0x52aaa98",
+      "factoryCaseRva": "0x1fed9f0"
+    },
+    {
+      "propertyID": "0x2b6",
+      "name": "QuestLine",
+      "nameRva": "0x52aaab0",
+      "factoryCaseRva": "0x1feda11"
+    },
+    {
+      "propertyID": "0x2b7",
+      "name": "QuestMain",
+      "nameRva": "0x52aaa78",
+      "factoryCaseRva": "0x1feda32"
+    },
+    {
+      "propertyID": "0x2b8",
+      "name": "QuestOptional",
+      "nameRva": "0x52aaa88",
+      "factoryCaseRva": "0x1feda53"
+    },
+    {
+      "propertyID": "0x2b9",
+      "name": "QuestPool",
+      "nameRva": "0x52aab88",
+      "factoryCaseRva": "0x1feda74"
+    },
+    {
+      "propertyID": "0x2ba",
+      "name": "RegionRewardPool",
+      "nameRva": "0x52aab98",
+      "factoryCaseRva": "0x1feda95"
+    },
+    {
+      "propertyID": "0x2bb",
+      "name": "ResourceRewardPool",
+      "nameRva": "0x52aab68",
+      "factoryCaseRva": "0x1fedab6"
+    },
+    {
+      "propertyID": "0x2bc",
+      "name": "Reward",
+      "nameRva": "0x52aab7c",
+      "factoryCaseRva": "0x1fedad7"
+    },
+    {
+      "propertyID": "0x2bd",
+      "name": "RewardPool",
+      "nameRva": "0x52aab40",
+      "factoryCaseRva": "0x1fedaf8"
+    },
+    {
+      "propertyID": "0x2be",
+      "name": "Island",
+      "nameRva": "0x51b7de8",
+      "factoryCaseRva": "0x1fedb19"
+    },
+    {
+      "propertyID": "0x2bf",
+      "name": "Region",
+      "nameRva": "0x5101918",
+      "factoryCaseRva": "0x1fedb3a"
+    },
+    {
+      "propertyID": "0x2c0",
+      "name": "Session",
+      "nameRva": "0x50baff0",
+      "factoryCaseRva": "0x1fedb5b"
+    },
+    {
+      "propertyID": "0x2c1",
+      "name": "TransitionConfig",
+      "nameRva": "0x52aab50",
+      "factoryCaseRva": "0x1fedb7c"
+    },
+    {
+      "propertyID": "0x2c2",
+      "name": "WorldMap",
+      "nameRva": "0x5091118",
+      "factoryCaseRva": "0x1fedb9d"
+    },
+    {
+      "propertyID": "0x2c3",
+      "name": "Video",
+      "nameRva": "0x50910f4",
+      "factoryCaseRva": "0x1fedbbe"
+    },
+    {
+      "propertyID": "0x2c4",
+      "name": "VideoSubtitle",
+      "nameRva": "0x52aab20",
+      "factoryCaseRva": "0x1fedbdf"
+    },
+    {
+      "propertyID": "0x2c5",
+      "name": "CorporationProfile",
+      "nameRva": "0x50f5868",
+      "factoryCaseRva": "0x1fedc00"
+    },
+    {
+      "propertyID": "0x2c6",
+      "name": "PlayerLogo",
+      "nameRva": "0x52aab30",
+      "factoryCaseRva": "0x1fedc21"
+    },
+    {
+      "propertyID": "0x2c7",
+      "name": "Portrait",
+      "nameRva": "0x52aac38",
+      "factoryCaseRva": "0x1fedc42"
+    },
+    {
+      "propertyID": "0x2c8",
+      "name": "ConstructionAI",
+      "nameRva": "0x50b54c8",
+      "factoryCaseRva": "0x1fedc63"
+    },
+    {
+      "propertyID": "0x2c9",
+      "name": "EventTrader",
+      "nameRva": "0x52aac48",
+      "factoryCaseRva": "0x1fedc84"
+    },
+    {
+      "propertyID": "0x2ca",
+      "name": "ItemCrafter",
+      "nameRva": "0x513ff40",
+      "factoryCaseRva": "0x1fedca5"
+    },
+    {
+      "propertyID": "0x2cb",
+      "name": "MilitaryAI",
+      "nameRva": "0x5140d48",
+      "factoryCaseRva": "0x1fedcc6"
+    },
+    {
+      "propertyID": "0x2cc",
+      "name": "Pirate",
+      "nameRva": "0x514172c",
+      "factoryCaseRva": "0x1fedce7"
+    },
+    {
+      "propertyID": "0x2cd",
+      "name": "ThirdParty",
+      "nameRva": "0x5125500",
+      "factoryCaseRva": "0x1fedd08"
+    },
+    {
+      "propertyID": "0x2ce",
+      "name": "Trader",
+      "nameRva": "0x512611c",
+      "factoryCaseRva": "0x1fedd29"
+    },
+    {
+      "propertyID": "0x2cf",
+      "name": "BuyShares",
+      "nameRva": "0x5128cb0",
+      "factoryCaseRva": "0x1fedd4a"
+    },
+    {
+      "propertyID": "0x2d0",
+      "name": "Diplomacy",
+      "nameRva": "0x50ba340",
+      "factoryCaseRva": "0x1fedd6b"
+    },
+    {
+      "propertyID": "0x2d1",
+      "name": "ExpeditionUser",
+      "nameRva": "0x52aac10",
+      "factoryCaseRva": "0x1fedd8c"
+    },
+    {
+      "propertyID": "0x2d2",
+      "name": "Highscore",
+      "nameRva": "0x512a420",
+      "factoryCaseRva": "0x1feddad"
+    },
+    {
+      "propertyID": "0x2d3",
+      "name": "Interaction",
+      "nameRva": "0x5108ab0",
+      "factoryCaseRva": "0x1feddce"
+    },
+    {
+      "propertyID": "0x2d4",
+      "name": "ItemTransferHandler",
+      "nameRva": "0x52aac20",
+      "factoryCaseRva": "0x1feddef"
+    },
+    {
+      "propertyID": "0x2d5",
+      "name": "KontorOwner",
+      "nameRva": "0x515a800",
+      "factoryCaseRva": "0x1fede10"
+    },
+    {
+      "propertyID": "0x2d6",
+      "name": "MetaBuffHandler",
+      "nameRva": "0x5128b10",
+      "factoryCaseRva": "0x1fede31"
+    },
+    {
+      "propertyID": "0x2d7",
+      "name": "MetaBuildPermits",
+      "nameRva": "0x5128c88",
+      "factoryCaseRva": "0x1fede52"
+    },
+    {
+      "propertyID": "0x2d8",
+      "name": "MetaInfluence",
+      "nameRva": "0x512a7a8",
+      "factoryCaseRva": "0x1fede73"
+    },
+    {
+      "propertyID": "0x2d9",
+      "name": "ParticipantMessageObject",
+      "nameRva": "0x52aabd8",
+      "factoryCaseRva": "0x1fede94"
+    },
+    {
+      "propertyID": "0x2da",
+      "name": "ParticipantMessages",
+      "nameRva": "0x52aabf8",
+      "factoryCaseRva": "0x1fedeb5"
+    },
+    {
+      "propertyID": "0x2db",
+      "name": "Profile",
+      "nameRva": "0x5095bc8",
+      "factoryCaseRva": "0x1feded6"
+    },
+    {
+      "propertyID": "0x2dc",
+      "name": "ProfileCounter",
+      "nameRva": "0x515a968",
+      "factoryCaseRva": "0x1fedef7"
+    },
+    {
+      "propertyID": "0x2dd",
+      "name": "UniqueBuildingHandler",
+      "nameRva": "0x52aabb0",
+      "factoryCaseRva": "0x1fedf18"
+    },
+    {
+      "propertyID": "0x2de",
+      "name": "CraftableItem",
+      "nameRva": "0x52aabc8",
+      "factoryCaseRva": "0x1fedf39"
+    },
+    {
+      "propertyID": "0x2df",
+      "name": "EffectContainer",
+      "nameRva": "0x52aacc8",
+      "factoryCaseRva": "0x1fedf5a"
+    },
+    {
+      "propertyID": "0x2e0",
+      "name": "EffectForward",
+      "nameRva": "0x52aacd8",
+      "factoryCaseRva": "0x1fedf7b"
+    },
+    {
+      "propertyID": "0x2e1",
+      "name": "Item",
+      "nameRva": "0x513cf1c",
+      "factoryCaseRva": "0x1fedf9c"
+    },
+    {
+      "propertyID": "0x2e2",
+      "name": "ItemAction",
+      "nameRva": "0x52aaca8",
+      "factoryCaseRva": "0x1fedfbd"
+    },
+    {
+      "propertyID": "0x2e3",
+      "name": "ItemConfig",
+      "nameRva": "0x52aacb8",
+      "factoryCaseRva": "0x1fedfde"
+    },
+    {
+      "propertyID": "0x2e4",
+      "name": "ItemContainer",
+      "nameRva": "0x513f5a0",
+      "factoryCaseRva": "0x1fedfff"
+    },
+    {
+      "propertyID": "0x2e5",
+      "name": "ItemEffect",
+      "nameRva": "0x52aac80",
+      "factoryCaseRva": "0x1fee020"
+    },
+    {
+      "propertyID": "0x2e6",
+      "name": "ItemEffectTargetPool",
+      "nameRva": "0x52aac90",
+      "factoryCaseRva": "0x1fee041"
+    },
+    {
+      "propertyID": "0x2e7",
+      "name": "ItemReplacementPool",
+      "nameRva": "0x52aac58",
+      "factoryCaseRva": "0x1fee062"
+    },
+    {
+      "propertyID": "0x2e8",
+      "name": "ItemSocketSet",
+      "nameRva": "0x52aac70",
+      "factoryCaseRva": "0x1fee083"
+    },
+    {
+      "propertyID": "0x2e9",
+      "name": "ItemStartExpedition",
+      "nameRva": "0x52ab298",
+      "factoryCaseRva": "0x1fee0a4"
+    },
+    {
+      "propertyID": "0x2ea",
+      "name": "ItemWithUI",
+      "nameRva": "0x52ab2b0",
+      "factoryCaseRva": "0x1fee0c5"
+    },
+    {
+      "propertyID": "0x2eb",
+      "name": "SpecialAction",
+      "nameRva": "0x52ab270",
+      "factoryCaseRva": "0x1fee0e6"
+    },
+    {
+      "propertyID": "0x2ec",
+      "name": "VisualEffectWhenActive",
+      "nameRva": "0x52ab280",
+      "factoryCaseRva": "0x1fee107"
+    },
+    {
+      "propertyID": "0x2ed",
+      "name": "CameraSequence",
+      "nameRva": "0x51d7d40",
+      "factoryCaseRva": "0x1fee128"
+    },
+    {
+      "propertyID": "0x2ee",
+      "name": "Achievement",
+      "nameRva": "0x52ab248",
+      "factoryCaseRva": "0x1fee149"
+    },
+    {
+      "propertyID": "0x2ef",
+      "name": "AchievementBalancing",
+      "nameRva": "0x52ab258",
+      "factoryCaseRva": "0x1fee16a"
+    },
+    {
+      "propertyID": "0x2f0",
+      "name": "AchievementReward",
+      "nameRva": "0x52ab220",
+      "factoryCaseRva": "0x1fee18b"
+    },
+    {
+      "propertyID": "0x2f1",
+      "name": "UplayAction",
+      "nameRva": "0x52ab238",
+      "factoryCaseRva": "0x1fee1ac"
+    },
+    {
+      "propertyID": "0x2f2",
+      "name": "UbisoftChallenge",
+      "nameRva": "0x52ab320",
+      "factoryCaseRva": "0x1fee1cd"
+    },
+    {
+      "propertyID": "0x2f3",
+      "name": "DlcController",
+      "nameRva": "0x52ab338",
+      "factoryCaseRva": "0x1fee1ee"
+    },
+    {
+      "propertyID": "0x2f4",
+      "name": "UplayProduct",
+      "nameRva": "0x52ab2f8",
+      "factoryCaseRva": "0x1fee20f"
+    },
+    {
+      "propertyID": "0x2f5",
+      "name": "UplayProductPromotion",
+      "nameRva": "0x52ab308",
+      "factoryCaseRva": "0x1fee230"
+    },
+    {
+      "propertyID": "0x2f6",
+      "name": "UplayReward",
+      "nameRva": "0x52ab2d8",
+      "factoryCaseRva": "0x1fee251"
+    },
+    {
+      "propertyID": "0x2f7",
+      "name": "MapGenerator",
+      "nameRva": "0x52ab2e8",
+      "factoryCaseRva": "0x1fee272"
+    },
+    {
+      "propertyID": "0x2f8",
+      "name": "JiraManager",
+      "nameRva": "0x52ab2c0",
+      "factoryCaseRva": "0x1fee293"
+    },
+    {
+      "propertyID": "0x2f9",
+      "name": "Recipe",
+      "nameRva": "0x52ab2cc",
+      "factoryCaseRva": "0x1fee2b4"
+    },
+    {
+      "propertyID": "0x2fa",
+      "name": "RecipeBuilding",
+      "nameRva": "0x51246f8",
+      "factoryCaseRva": "0x1fee2d5"
+    },
+    {
+      "propertyID": "0x2fb",
+      "name": "RecipeList",
+      "nameRva": "0x52ab3b8",
+      "factoryCaseRva": "0x1fee2f6"
+    },
+    {
+      "propertyID": "0x2fc",
+      "name": "BombardmentAmmo",
+      "nameRva": "0x52ab3c8",
+      "factoryCaseRva": "0x1fee317"
+    },
+    {
+      "propertyID": "0x2fd",
+      "name": "BuffFactory",
+      "nameRva": "0x5119f50",
+      "factoryCaseRva": "0x1fee338"
+    },
+    {
+      "propertyID": "0x2fe",
+      "name": "Distribution",
+      "nameRva": "0x511c028",
+      "factoryCaseRva": "0x1fee359"
+    },
+    {
+      "propertyID": "0x2ff",
+      "name": "EconomyFeature7",
+      "nameRva": "0x52ab398",
+      "factoryCaseRva": "0x1fee37a"
+    },
+    {
+      "propertyID": "0x300",
+      "name": "Electrifiable",
+      "nameRva": "0x52ab3a8",
+      "factoryCaseRva": "0x1fee39b"
+    },
+    {
+      "propertyID": "0x301",
+      "name": "Factory7",
+      "nameRva": "0x511c258",
+      "factoryCaseRva": "0x1fee3bc"
+    },
+    {
+      "propertyID": "0x302",
+      "name": "FactoryBase",
+      "nameRva": "0x52ab370",
+      "factoryCaseRva": "0x1fee3dd"
+    },
+    {
+      "propertyID": "0x303",
+      "name": "Fertility",
+      "nameRva": "0x51040e8",
+      "factoryCaseRva": "0x1fee3fe"
+    },
+    {
+      "propertyID": "0x304",
+      "name": "FreeAreaProductivity",
+      "nameRva": "0x5154190",
+      "factoryCaseRva": "0x1fee41f"
+    },
+    {
+      "propertyID": "0x305",
+      "name": "Heated",
+      "nameRva": "0x507980c",
+      "factoryCaseRva": "0x1fee440"
+    },
+    {
+      "propertyID": "0x306",
+      "name": "HeatProvider",
+      "nameRva": "0x5078a08",
+      "factoryCaseRva": "0x1fee461"
+    },
+    {
+      "propertyID": "0x307",
+      "name": "Industrializable",
+      "nameRva": "0x52ab380",
+      "factoryCaseRva": "0x1fee482"
+    },
+    {
+      "propertyID": "0x308",
+      "name": "IrrigationSource",
+      "nameRva": "0x513f330",
+      "factoryCaseRva": "0x1fee4a3"
+    },
+    {
+      "propertyID": "0x309",
+      "name": "ItemTransfer",
+      "nameRva": "0x52ab348",
+      "factoryCaseRva": "0x1fee4c4"
+    },
+    {
+      "propertyID": "0x30a",
+      "name": "LogisticNode",
+      "nameRva": "0x5140938",
+      "factoryCaseRva": "0x1fee4e5"
+    },
+    {
+      "propertyID": "0x30b",
+      "name": "Maintenance",
+      "nameRva": "0x50f2348",
+      "factoryCaseRva": "0x1fee506"
+    },
+    {
+      "propertyID": "0x30c",
+      "name": "Market",
+      "nameRva": "0x514067c",
+      "factoryCaseRva": "0x1fee527"
+    },
+    {
+      "propertyID": "0x30d",
+      "name": "ModuleIrrigation",
+      "nameRva": "0x52ab358",
+      "factoryCaseRva": "0x1fee548"
+    },
+    {
+      "propertyID": "0x30e",
+      "name": "MonoCulture",
+      "nameRva": "0x52ab450",
+      "factoryCaseRva": "0x1fee569"
+    },
+    {
+      "propertyID": "0x30f",
+      "name": "Motorizable",
+      "nameRva": "0x51425d0",
+      "factoryCaseRva": "0x1fee58a"
+    },
+    {
+      "propertyID": "0x310",
+      "name": "Palace",
+      "nameRva": "0x5146458",
+      "factoryCaseRva": "0x1fee5ab"
+    },
+    {
+      "propertyID": "0x311",
+      "name": "PalaceMinistry",
+      "nameRva": "0x51540e8",
+      "factoryCaseRva": "0x1fee5cc"
+    },
+    {
+      "propertyID": "0x312",
+      "name": "PopulationGroup7",
+      "nameRva": "0x52ab460",
+      "factoryCaseRva": "0x1fee5ed"
+    },
+    {
+      "propertyID": "0x313",
+      "name": "PopulationLevel7",
+      "nameRva": "0x52ab430",
+      "factoryCaseRva": "0x1fee60e"
+    },
+    {
+      "propertyID": "0x314",
+      "name": "Postbox",
+      "nameRva": "0x52ab448",
+      "factoryCaseRva": "0x1fee62f"
+    },
+    {
+      "propertyID": "0x315",
+      "name": "Powerplant",
+      "nameRva": "0x513f250",
+      "factoryCaseRva": "0x1fee650"
+    },
+    {
+      "propertyID": "0x316",
+      "name": "Product",
+      "nameRva": "0x50f2310",
+      "factoryCaseRva": "0x1fee671"
+    },
+    {
+      "propertyID": "0x317",
+      "name": "ProductStorageList",
+      "nameRva": "0x52ab408",
+      "factoryCaseRva": "0x1fee692"
+    },
+    {
+      "propertyID": "0x318",
+      "name": "PublicService",
+      "nameRva": "0x5124558",
+      "factoryCaseRva": "0x1fee6b3"
+    },
+    {
+      "propertyID": "0x319",
+      "name": "Residence7",
+      "nameRva": "0x5124e48",
+      "factoryCaseRva": "0x1fee6d4"
+    },
+    {
+      "propertyID": "0x31a",
+      "name": "StorageBase",
+      "nameRva": "0x52ab420",
+      "factoryCaseRva": "0x1fee6f5"
+    },
+    {
+      "propertyID": "0x31b",
+      "name": "TrainStation",
+      "nameRva": "0x51273b8",
+      "factoryCaseRva": "0x1fee716"
+    },
+    {
+      "propertyID": "0x31c",
+      "name": "Transporter7",
+      "nameRva": "0x52ab3d8",
+      "factoryCaseRva": "0x1fee737"
+    },
+    {
+      "propertyID": "0x31d",
+      "name": "Warehouse",
+      "nameRva": "0x5126430",
+      "factoryCaseRva": "0x1fee758"
+    },
+    {
+      "propertyID": "0x31e",
+      "name": "Watered",
+      "nameRva": "0x5128298",
+      "factoryCaseRva": "0x1fee779"
+    },
+    {
+      "propertyID": "0x31f",
+      "name": "GeneralIncidentConfiguration",
+      "nameRva": "0x52ab3e8",
+      "factoryCaseRva": "0x1fee79a"
+    },
+    {
+      "propertyID": "0x320",
+      "name": "Incident",
+      "nameRva": "0x52aafe0",
+      "factoryCaseRva": "0x1fee7bb"
+    },
+    {
+      "propertyID": "0x321",
+      "name": "IncidentArcticIllness",
+      "nameRva": "0x52aaff0",
+      "factoryCaseRva": "0x1fee7dc"
+    },
+    {
+      "propertyID": "0x322",
+      "name": "IncidentCommunication",
+      "nameRva": "0x512f498",
+      "factoryCaseRva": "0x1fee7fd"
+    },
+    {
+      "propertyID": "0x323",
+      "name": "IncidentEffectConfiguration",
+      "nameRva": "0x52aafa8",
+      "factoryCaseRva": "0x1fee81e"
+    },
+    {
+      "propertyID": "0x324",
+      "name": "IncidentExplosion",
+      "nameRva": "0x52aafc8",
+      "factoryCaseRva": "0x1fee83f"
+    },
+    {
+      "propertyID": "0x325",
+      "name": "IncidentFestival",
+      "nameRva": "0x52aaf80",
+      "factoryCaseRva": "0x1fee860"
+    },
+    {
+      "propertyID": "0x326",
+      "name": "IncidentFire",
+      "nameRva": "0x52aaf98",
+      "factoryCaseRva": "0x1fee881"
+    },
+    {
+      "propertyID": "0x327",
+      "name": "IncidentIllness",
+      "nameRva": "0x52aaf58",
+      "factoryCaseRva": "0x1fee8a2"
+    },
+    {
+      "propertyID": "0x328",
+      "name": "IncidentInfectable",
+      "nameRva": "0x513e608",
+      "factoryCaseRva": "0x1fee8c3"
+    },
+    {
+      "propertyID": "0x329",
+      "name": "IncidentInfluencer",
+      "nameRva": "0x513ea30",
+      "factoryCaseRva": "0x1fee8e4"
+    },
+    {
+      "propertyID": "0x32a",
+      "name": "IncidentResolver",
+      "nameRva": "0x513edd0",
+      "factoryCaseRva": "0x1fee905"
+    },
+    {
+      "propertyID": "0x32b",
+      "name": "IncidentResolverUnit",
+      "nameRva": "0x52aaf68",
+      "factoryCaseRva": "0x1fee926"
+    },
+    {
+      "propertyID": "0x32c",
+      "name": "IncidentResolverUpkeep",
+      "nameRva": "0x52ab078",
+      "factoryCaseRva": "0x1fee947"
+    },
+    {
+      "propertyID": "0x32d",
+      "name": "IncidentRiot",
+      "nameRva": "0x52ab090",
+      "factoryCaseRva": "0x1fee968"
+    },
+    {
+      "propertyID": "0x32e",
+      "name": "AttackableUpgrade",
+      "nameRva": "0x52ab050",
+      "factoryCaseRva": "0x1fee989"
+    },
+    {
+      "propertyID": "0x32f",
+      "name": "AttackerUpgrade",
+      "nameRva": "0x52ab068",
+      "factoryCaseRva": "0x1fee9aa"
+    },
+    {
+      "propertyID": "0x330",
+      "name": "Buff",
+      "nameRva": "0x51da208",
+      "factoryCaseRva": "0x1fee9cb"
+    },
+    {
+      "propertyID": "0x331",
+      "name": "BuildingUpgrade",
+      "nameRva": "0x52ab030",
+      "factoryCaseRva": "0x1fee9ec"
+    },
+    {
+      "propertyID": "0x332",
+      "name": "CultureSet",
+      "nameRva": "0x52ab040",
+      "factoryCaseRva": "0x1feea0d"
+    },
+    {
+      "propertyID": "0x333",
+      "name": "CultureUpgrade",
+      "nameRva": "0x52ab008",
+      "factoryCaseRva": "0x1feea2e"
+    },
+    {
+      "propertyID": "0x334",
+      "name": "DistributionUpgrade",
+      "nameRva": "0x52ab018",
+      "factoryCaseRva": "0x1feea4f"
+    },
+    {
+      "propertyID": "0x335",
+      "name": "DivingBellUpgrade",
+      "nameRva": "0x52ab130",
+      "factoryCaseRva": "0x1feea70"
+    },
+    {
+      "propertyID": "0x336",
+      "name": "EcoSystemProviderUpgrade",
+      "nameRva": "0x52ab148",
+      "factoryCaseRva": "0x1feea91"
+    },
+    {
+      "propertyID": "0x337",
+      "name": "EcoSystemUpgrade",
+      "nameRva": "0x52ab108",
+      "factoryCaseRva": "0x1feeab2"
+    },
+    {
+      "propertyID": "0x338",
+      "name": "FactoryUpgrade",
+      "nameRva": "0x52ab120",
+      "factoryCaseRva": "0x1feead3"
+    },
+    {
+      "propertyID": "0x339",
+      "name": "HeaterUpgrade",
+      "nameRva": "0x52ab0d8",
+      "factoryCaseRva": "0x1feeaf4"
+    },
+    {
+      "propertyID": "0x33a",
+      "name": "IncidentInfectableUpgrade",
+      "nameRva": "0x52ab0e8",
+      "factoryCaseRva": "0x1feeb15"
+    },
+    {
+      "propertyID": "0x33b",
+      "name": "IncidentInfluencerUpgrade",
+      "nameRva": "0x52ab0a0",
+      "factoryCaseRva": "0x1feeb36"
+    },
+    {
+      "propertyID": "0x33c",
+      "name": "IndustrializableUpgrade",
+      "nameRva": "0x52ab0c0",
+      "factoryCaseRva": "0x1feeb57"
+    },
+    {
+      "propertyID": "0x33d",
+      "name": "InfluenceSourceUpgrade",
+      "nameRva": "0x52ab1f0",
+      "factoryCaseRva": "0x1feeb78"
+    },
+    {
+      "propertyID": "0x33e",
+      "name": "IrrigationUpgrade",
+      "nameRva": "0x52ab208",
+      "factoryCaseRva": "0x1feeb99"
+    },
+    {
+      "propertyID": "0x33f",
+      "name": "ItemContainerUpgrade",
+      "nameRva": "0x52ab1c8",
+      "factoryCaseRva": "0x1feebba"
+    },
+    {
+      "propertyID": "0x340",
+      "name": "KontorUpgrade",
+      "nameRva": "0x52ab1e0",
+      "factoryCaseRva": "0x1feebdb"
+    },
+    {
+      "propertyID": "0x341",
+      "name": "ModuleOwnerUpgrade",
+      "nameRva": "0x52ab1a0",
+      "factoryCaseRva": "0x1feebfc"
+    },
+    {
+      "propertyID": "0x342",
+      "name": "MonumentUpgrade",
+      "nameRva": "0x52ab1b8",
+      "factoryCaseRva": "0x1feec1d"
+    },
+    {
+      "propertyID": "0x343",
+      "name": "NewspaperUpgrade",
+      "nameRva": "0x52ab168",
+      "factoryCaseRva": "0x1feec3e"
+    },
+    {
+      "propertyID": "0x344",
+      "name": "PassiveTradeGoodGenUpgrade",
+      "nameRva": "0x52ab180",
+      "factoryCaseRva": "0x1feec5f"
+    },
+    {
+      "propertyID": "0x345",
+      "name": "PierUpgrade",
+      "nameRva": "0x52ab830",
+      "factoryCaseRva": "0x1feec80"
+    },
+    {
+      "propertyID": "0x346",
+      "name": "PopulationUpgrade",
+      "nameRva": "0x52ab840",
+      "factoryCaseRva": "0x1feeca1"
+    },
+    {
+      "propertyID": "0x347",
+      "name": "PowerplantUpgrade",
+      "nameRva": "0x52ab800",
+      "factoryCaseRva": "0x1feecc2"
+    },
+    {
+      "propertyID": "0x348",
+      "name": "ProjectileUpgrade",
+      "nameRva": "0x52ab818",
+      "factoryCaseRva": "0x1feece3"
+    },
+    {
+      "propertyID": "0x349",
+      "name": "RepairCraneUpgrade",
+      "nameRva": "0x52ab7d0",
+      "factoryCaseRva": "0x1feed04"
+    },
+    {
+      "propertyID": "0x34a",
+      "name": "ResidenceUpgrade",
+      "nameRva": "0x52ab7e8",
+      "factoryCaseRva": "0x1feed25"
+    },
+    {
+      "propertyID": "0x34b",
+      "name": "ResourceUpgrade",
+      "nameRva": "0x52ab7b0",
+      "factoryCaseRva": "0x1feed46"
+    },
+    {
+      "propertyID": "0x34c",
+      "name": "ShipyardUpgrade",
+      "nameRva": "0x52ab7c0",
+      "factoryCaseRva": "0x1feed67"
+    },
+    {
+      "propertyID": "0x34d",
+      "name": "TradeShipUpgrade",
+      "nameRva": "0x52ab8e8",
+      "factoryCaseRva": "0x1feed88"
+    },
+    {
+      "propertyID": "0x34e",
+      "name": "UpgradeList",
+      "nameRva": "0x5127460",
+      "factoryCaseRva": "0x1feeda9"
+    },
+    {
+      "propertyID": "0x34f",
+      "name": "VehicleUpgrade",
+      "nameRva": "0x52ab900",
+      "factoryCaseRva": "0x1feedca"
+    },
+    {
+      "propertyID": "0x350",
+      "name": "VisitorHarborUpgrade",
+      "nameRva": "0x52ab8c0",
+      "factoryCaseRva": "0x1feedeb"
+    },
+    {
+      "propertyID": "0x351",
+      "name": "VisitorUpgrade",
+      "nameRva": "0x52ab8d8",
+      "factoryCaseRva": "0x1feee0c"
+    },
+    {
+      "propertyID": "0x352",
+      "name": "WarehouseUpgrade",
+      "nameRva": "0x5170ec8",
+      "factoryCaseRva": "0x1feee2d"
+    },
+    {
+      "propertyID": "0x353",
+      "name": "TextSourceFormatting",
+      "nameRva": "0x52ab890",
+      "factoryCaseRva": "0x1feee4e"
+    },
+    {
+      "propertyID": "0x354",
+      "name": "RatingAdjacentBlocks",
+      "nameRva": "0x52ab8a8",
+      "factoryCaseRva": "0x1feee6f"
+    },
+    {
+      "propertyID": "0x355",
+      "name": "RatingBlockRegularity",
+      "nameRva": "0x52ab858",
+      "factoryCaseRva": "0x1feee90"
+    },
+    {
+      "propertyID": "0x356",
+      "name": "RatingBuildableWithinRadius",
+      "nameRva": "0x52ab870",
+      "factoryCaseRva": "0x1feeeb1"
+    },
+    {
+      "propertyID": "0x357",
+      "name": "RatingCityBlockOverride",
+      "nameRva": "0x52ab9a8",
+      "factoryCaseRva": "0x1feeed2"
+    },
+    {
+      "propertyID": "0x358",
+      "name": "RatingCompactness",
+      "nameRva": "0x52ab9c0",
+      "factoryCaseRva": "0x1feeef3"
+    },
+    {
+      "propertyID": "0x359",
+      "name": "RatingConnectorDistanceToPipe",
+      "nameRva": "0x52ab978",
+      "factoryCaseRva": "0x1feef14"
+    },
+    {
+      "propertyID": "0x35a",
+      "name": "RatingDistance",
+      "nameRva": "0x52ab998",
+      "factoryCaseRva": "0x1feef35"
+    },
+    {
+      "propertyID": "0x35b",
+      "name": "RatingFragmentation",
+      "nameRva": "0x52ab940",
+      "factoryCaseRva": "0x1feef56"
+    },
+    {
+      "propertyID": "0x35c",
+      "name": "RatingFreeformInnerRatio",
+      "nameRva": "0x52ab958",
+      "factoryCaseRva": "0x1feef77"
+    },
+    {
+      "propertyID": "0x35d",
+      "name": "RatingFreeStanding",
+      "nameRva": "0x52ab910",
+      "factoryCaseRva": "0x1feef98"
+    },
+    {
+      "propertyID": "0x35e",
+      "name": "RatingHarborConnected",
+      "nameRva": "0x52ab928",
+      "factoryCaseRva": "0x1feefb9"
+    },
+    {
+      "propertyID": "0x35f",
+      "name": "RatingHarborDefense",
+      "nameRva": "0x52aba70",
+      "factoryCaseRva": "0x1feefda"
+    },
+    {
+      "propertyID": "0x360",
+      "name": "RatingHarborOffice",
+      "nameRva": "0x52aba88",
+      "factoryCaseRva": "0x1feeffb"
+    },
+    {
+      "propertyID": "0x361",
+      "name": "RatingHindersBlockExpansions",
+      "nameRva": "0x52aba38",
+      "factoryCaseRva": "0x1fef01c"
+    },
+    {
+      "propertyID": "0x362",
+      "name": "RatingInsideTiles",
+      "nameRva": "0x52aba58",
+      "factoryCaseRva": "0x1fef03d"
+    },
+    {
+      "propertyID": "0x363",
+      "name": "RatingNearestBuilding",
+      "nameRva": "0x52aba08",
+      "factoryCaseRva": "0x1fef05e"
+    },
+    {
+      "propertyID": "0x364",
+      "name": "RatingNeighborTiles",
+      "nameRva": "0x52aba20",
+      "factoryCaseRva": "0x1fef07f"
+    },
+    {
+      "propertyID": "0x365",
+      "name": "RatingNotIrrigatedTiles",
+      "nameRva": "0x52ab9d8",
+      "factoryCaseRva": "0x1fef0a0"
+    },
+    {
+      "propertyID": "0x366",
+      "name": "RatingOverwrittenBlocks",
+      "nameRva": "0x52ab9f0",
+      "factoryCaseRva": "0x1fef0c1"
+    },
+    {
+      "propertyID": "0x367",
+      "name": "RatingProductionChainProximity",
+      "nameRva": "0x52ab518",
+      "factoryCaseRva": "0x1fef0e2"
+    },
+    {
+      "propertyID": "0x368",
+      "name": "RatingProvideBoosterCoverage",
+      "nameRva": "0x52ab538",
+      "factoryCaseRva": "0x1fef103"
+    },
+    {
+      "propertyID": "0x369",
+      "name": "RatingProvideLogisticCoverage",
+      "nameRva": "0x52ab4d8",
+      "factoryCaseRva": "0x1fef124"
+    },
+    {
+      "propertyID": "0x36a",
+      "name": "RatingProvidePublicCoverage",
+      "nameRva": "0x52ab4f8",
+      "factoryCaseRva": "0x1fef145"
+    },
+    {
+      "propertyID": "0x36b",
+      "name": "RatingPublicCoverage",
+      "nameRva": "0x52ab4a8",
+      "factoryCaseRva": "0x1fef166"
+    },
+    {
+      "propertyID": "0x36c",
+      "name": "RatingPublicOverlap",
+      "nameRva": "0x52ab4c0",
+      "factoryCaseRva": "0x1fef187"
+    },
+    {
+      "propertyID": "0x36d",
+      "name": "RatingStreetPointsToWarehouse",
+      "nameRva": "0x52ab478",
+      "factoryCaseRva": "0x1fef1a8"
+    },
+    {
+      "propertyID": "0x36e",
+      "name": "RatingSubRect",
+      "nameRva": "0x52ab498",
+      "factoryCaseRva": "0x1fef1c9"
+    },
+    {
+      "propertyID": "0x36f",
+      "name": "GlobalConstructionAIBalancing",
+      "nameRva": "0x52ab5a8",
+      "factoryCaseRva": "0x1fef1ea"
+    },
+    {
+      "propertyID": "0x370",
+      "name": "PlacementScore",
+      "nameRva": "0x52ab5c8",
+      "factoryCaseRva": "0x1fef20b"
+    },
+    {
+      "propertyID": "0x371",
+      "name": "OnlineEvent",
+      "nameRva": "0x52ab580",
+      "factoryCaseRva": "0x1fef22c"
+    },
+    {
+      "propertyID": "0x372",
+      "name": "MonumentEvent",
+      "nameRva": "0x5128a38",
+      "factoryCaseRva": "0x1fef24d"
+    },
+    {
+      "propertyID": "0x373",
+      "name": "MonumentEventCategory",
+      "nameRva": "0x52ab590",
+      "factoryCaseRva": "0x1fef26e"
+    },
+    {
+      "propertyID": "0x374",
+      "name": "Test234",
+      "nameRva": "0x52ab570",
+      "factoryCaseRva": "0x1fef28f"
+    },
+    {
+      "propertyID": "0x375",
+      "name": "Test345",
+      "nameRva": "0x52ab578",
+      "factoryCaseRva": "0x1fef2b0"
+    },
+    {
+      "propertyID": "0x376",
+      "name": "Test456",
+      "nameRva": "0x52ab558",
+      "factoryCaseRva": "0x1fef2d1"
+    },
+    {
+      "propertyID": "0x377",
+      "name": "TestVisibility",
+      "nameRva": "0x52ab560",
+      "factoryCaseRva": "0x1fef2f2"
+    },
+    {
+      "propertyID": "0x378",
+      "name": "TestVisibilityACA",
+      "nameRva": "0x52ab678",
+      "factoryCaseRva": "0x1fef313"
+    },
+    {
+      "propertyID": "0x379",
+      "name": "AttractivenessConsoleScene",
+      "nameRva": "0x52ab690",
+      "factoryCaseRva": "0x1fef334"
+    },
+    {
+      "propertyID": "0x37a",
+      "name": "NewspaperConsoleScene",
+      "nameRva": "0x52ab640",
+      "factoryCaseRva": "0x1fef355"
+    },
+    {
+      "propertyID": "0x37b",
+      "name": "SessionTradeRouteConsoleScene",
+      "nameRva": "0x52ab658",
+      "factoryCaseRva": "0x1fef376"
+    },
+    {
+      "propertyID": "0x37c",
+      "name": "StrategicMapConsoleScene",
+      "nameRva": "0x52ab608",
+      "factoryCaseRva": "0x1fef397"
+    },
+    {
+      "propertyID": "0x37d",
+      "name": "SystemPopupConsoleScene",
+      "nameRva": "0x52ab628",
+      "factoryCaseRva": "0x1fef3b8"
+    },
+    {
+      "propertyID": "0x37e",
+      "name": "MonumentConsoleScene",
+      "nameRva": "0x52ab5d8",
+      "factoryCaseRva": "0x1fef3d9"
+    },
+    {
+      "propertyID": "0x37f",
+      "name": "RuinedStateBalancing",
+      "nameRva": "0x52ab5f0",
+      "factoryCaseRva": "0x1fef3fa"
+    },
+    {
+      "propertyID": "0x380",
+      "name": "TransferGoodsConsoleScene",
+      "nameRva": "0x52ab770",
+      "factoryCaseRva": "0x1fef41b"
+    },
+    {
+      "propertyID": "0x381",
+      "name": "IslandDetailConsoleScene",
+      "nameRva": "0x52ab790",
+      "factoryCaseRva": "0x1fef43c"
+    },
+    {
+      "propertyID": "0x382",
+      "name": "GamepadButtonPromptScene",
+      "nameRva": "0x52ab738",
+      "factoryCaseRva": "0x1fef45d"
+    },
+    {
+      "propertyID": "0x383",
+      "name": "WorkforceConsoleScene",
+      "nameRva": "0x52ab758",
+      "factoryCaseRva": "0x1fef47e"
+    },
+    {
+      "propertyID": "0x384",
+      "name": "CulturalBuildingPopupConsoleScene",
+      "nameRva": "0x52ab6f0",
+      "factoryCaseRva": "0x1fef49f"
+    },
+    {
+      "propertyID": "0x385",
+      "name": "ObjectMenuShipYardConsoleScene",
+      "nameRva": "0x52ab718",
+      "factoryCaseRva": "0x1fef4c0"
+    },
+    {
+      "propertyID": "0x386",
+      "name": "ConsoleOptionScene",
+      "nameRva": "0x52ab6b0",
+      "factoryCaseRva": "0x1fef4e1"
+    },
+    {
+      "propertyID": "0x387",
+      "name": "AdvancedDifficultiesConsoleScene",
+      "nameRva": "0x52ab6c8",
+      "factoryCaseRva": "0x1fef502"
+    },
+    {
+      "propertyID": "0x388",
+      "name": "MPLobbyConsoleScene",
+      "nameRva": "0x52abb48",
+      "factoryCaseRva": "0x1fef523"
+    },
+    {
+      "propertyID": "0x389",
+      "name": "DLCOverviewConsoleScene",
+      "nameRva": "0x52abb60",
+      "factoryCaseRva": "0x1fef544"
+    },
+    {
+      "propertyID": "0x38a",
+      "name": "DLCPromotionPopupConsoleScene",
+      "nameRva": "0x52abb10",
+      "factoryCaseRva": "0x1fef565"
+    },
+    {
+      "propertyID": "0x38b",
+      "name": "ResidenceUpgradeFeature",
+      "nameRva": "0x52abb30",
+      "factoryCaseRva": "0x1fef586"
+    },
+    {
+      "propertyID": "0x38c",
+      "name": "BuildModeBalancing",
+      "nameRva": "0x52abae0",
+      "factoryCaseRva": "0x1fef5a7"
+    },
+    {
+      "propertyID": "0x38d",
+      "name": "ErrorMessageBalancing",
+      "nameRva": "0x52abaf8",
+      "factoryCaseRva": "0x1fef5c8"
+    },
+    {
+      "propertyID": "0x38e",
+      "name": "SelectionsBalancing",
+      "nameRva": "0x52abab8",
+      "factoryCaseRva": "0x1fef5e9"
+    },
+    {
+      "propertyID": "0x38f",
+      "name": "TargetBalancing",
+      "nameRva": "0x52abad0",
+      "factoryCaseRva": "0x1fef60a"
+    },
+    {
+      "propertyID": "0x390",
+      "name": "GamepadWorldmapConfig",
+      "nameRva": "0x52abc08",
+      "factoryCaseRva": "0x1fef62b"
+    },
+    {
+      "propertyID": "0x391",
+      "name": "VirtualKeyboardBalancing",
+      "nameRva": "0x52abc20",
+      "factoryCaseRva": "0x1fef64c"
+    },
+    {
+      "propertyID": "0x392",
+      "name": "PlatformBalancing",
+      "nameRva": "0x52abbd0",
+      "factoryCaseRva": "0x1fef66d"
+    },
+    {
+      "propertyID": "0x393",
+      "name": "ButtonPromptAppearanceConfig",
+      "nameRva": "0x52abbe8",
+      "factoryCaseRva": "0x1fef68e"
+    },
+    {
+      "propertyID": "0x394",
+      "name": "GamepadButtonMapping",
+      "nameRva": "0x52abba8",
+      "factoryCaseRva": "0x1fef6af"
+    },
+    {
+      "propertyID": "0x395",
+      "name": "GamepadConfig",
+      "nameRva": "0x52abbc0",
+      "factoryCaseRva": "0x1fef6d0"
+    },
+    {
+      "propertyID": "0x396",
+      "name": "GamepadVibrationEffect",
+      "nameRva": "0x52abb78",
+      "factoryCaseRva": "0x1fef6f1"
+    },
+    {
+      "propertyID": "0x397",
+      "name": "ScenarioBalancing",
+      "nameRva": "0x52abb90",
+      "factoryCaseRva": "0x1fef712"
+    },
+    {
+      "propertyID": "0x398",
+      "name": "ScenarioMetaInfo",
+      "nameRva": "0x52abcb0",
+      "factoryCaseRva": "0x1fef733"
+    },
+    {
+      "propertyID": "0x399",
+      "name": "ScenarioMetaInfoInternal",
+      "nameRva": "0x52abcc8",
+      "factoryCaseRva": "0x1fef754"
+    },
+    {
+      "propertyID": "0x39a",
+      "name": "ScenarioSelectionMarker",
+      "nameRva": "0x52abc80",
+      "factoryCaseRva": "0x1fef772"
+    },
+    {
+      "propertyID": "0x39b",
+      "name": "ScenarioCurrencyFixer",
+      "nameRva": "0x52abc98",
+      "factoryCaseRva": "0x1fef790"
+    },
+    {
+      "propertyID": "0x39c",
+      "name": "ScenarioWorkshopItem",
+      "nameRva": "0x52abc50",
+      "factoryCaseRva": "0x1fef7ae"
+    },
+    {
+      "propertyID": "0x39d",
+      "name": "ScenarioWorkshopPackage",
+      "nameRva": "0x52abc68",
+      "factoryCaseRva": "0x1fef7cc"
+    }
+  ],
+  "limits": [
+    "A factory case target is not a class constructor or function name without original control-flow inspection.",
+    "The table does not by itself prove a field offset, vtable, native owner size, caller or dynamic cache type.",
+    "No game/native-body execution or cross-build address portability."
+  ]
+}

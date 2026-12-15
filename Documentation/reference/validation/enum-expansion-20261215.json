@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Documentation-only exact Ubisoft native/data owner/consumer continuation and concrete worklists for additional Mod enum values; no new entry/ID, implementation or native-body/game/save/MP acceptance.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "pinnedFiles": {
+    "reverse-engineering/enum-mod-extension-worklist-20261215.md": "a9f3918b07dc354e70ad57ae28dc34d7d7042b47a34f1766f1e08292ea7c39bc",
+    "reverse-engineering/enum-itemallocation-expansion-20261215.md": "5245cf98628df48ba618d6646113aaa7d1388973902513ab6ac209623606ad3b",
+    "reverse-engineering/enum-participant-expansion-20261215.md": "d07f425e00dacf881042b0c074cb60f7b440de8dfad928f2fcaea34e0a1ce2df",
+    "reverse-engineering/enum-region-expansion-20261215.md": "bf1b226aa2aa2ae5bb6c095d7b6dfaec0d83032827b89dc0b49e065fc2d28dc3",
+    "reverse-engineering/enum-uniquetype-expansion-20261215.md": "11c0d2190e64915211769b72b3edc0e11c1f08545c5c6e52cc3158249377b31b",
+    "reference/enum-itemallocation-expansion-20261215.json": "5ebde76dae1d43508f3eb0265ea2b127cb1f2d7dbeed333b0d70f9b58608d349",
+    "reference/enum-participant-expansion-20261215.json": "6b4f5e92ff1916127c55a01721bb11d2bc82a5b104302edb057c9fd620496030",
+    "reference/enum-region-expansion-20261215.json": "8f3a8e4dbec4d7df6f7ae7179cab0b46e0c151f395236bcd4929bec7d29b9a9b",
+    "reference/enum-uniquetype-expansion-20261215.json": "512f3959cf696008d620415f0677811fd26c8195461807667f537d9f4b2956cc"
+  },
+  "evidenceChecks": {
+    "itemallocation": {
+      "rangeRecords": 12,
+      "instructionsInRangeRecords": 1801,
+      "byteWitnesses": 51,
+      "artifactHashes": 24,
+      "sourceHashes": 5,
+      "instructionArtifactsChecked": 12
+    },
+    "participant": {
+      "rangeRecords": 14,
+      "instructionsInRangeRecords": 1713,
+      "byteWitnesses": 0,
+      "artifactHashes": 33,
+      "sourceHashes": 0
+    },
+    "region": {
+      "rangeRecords": 23,
+      "instructionsInRangeRecords": 1512,
+      "byteWitnesses": 418,
+      "artifactHashes": 26,
+      "sourceHashes": 2,
+      "schemaBindingsIndependentlyMatched": 55
+    },
+    "uniquetype": {
+      "rangeRecords": 21,
+      "instructionsInRangeRecords": 3059,
+      "byteWitnesses": 28,
+      "artifactHashes": 42,
+      "sourceHashes": 2
+    }
+  },
+  "limits": [
+    "Bounded connected contracts and discovery maps, not exhaustive category-wide implementation closure.",
+    "No Steam semantics transfer or new entry runtime acceptance.",
+    "Remaining50 Region schema bindings have explicitly unreviewed native coverage.",
+    "Historical chapters/receipts are preserved; timing/key/reader refinements are additive."
+  ],
+  "analysisCleanup": {
+    "closedOwnItem": "item_9",
+    "save": "discard",
+    "beforeModified": false,
+    "beforeAnalysisModified": false,
+    "receiptSha256": "8c57de37f104ef63e2749744cef70fffefc401b39d93c9a3908e2319127b88f8"
+  },
+  "memoryAfterOwnViewCloseGiB": 97.28,
+  "documentationChecks": {
+    "text_files_checked": 261,
+    "internal_links_checked": 948,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "taskFindings": [],
+  "outsideTaskFindings": [
+    {
+      "file": "AGENTS.md",
+      "error": "personal path in active instructions/code"
+    },
+    {
+      "file": "reverse-engineering/AGENTS.md",
+      "error": "personal path in active instructions/code"
+    }
+  ]
+}
