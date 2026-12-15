@@ -73,3 +73,13 @@ The full supplied XML inventory records472 categories,5037 entries and1218 schem
 ## ModuleParentType Mod values, 2026-12-15
 
 The new audit joins38-name enum parsers, Building fields, a four-value automatic-parent whitelist, build-entry selection and the separate scope-aware uniqueness registry. Mod9 parses as26 but is excluded before automatic lookup; the generic Area registry can still count/search it. Exact Ubisoft static cause is established; no live reproduction, safe patch design or Steam/save/MP acceptance is claimed. See the [cause, exact contracts and fix handoff](../reverse-engineering/module-parent-mod-values-20261215.md). Curated function inventory is unchanged.
+
+The [implementation follow-up](../reverse-engineering/module-parent-build-contract.md) independently checks the exact Steam profile and joins the `ModuleOwner` construction options with the manual entry and the automatic-selection handoff. The opt-in host provider has isolated original-code tests on both profiles. Live gameplay, blueprint, save/reload and multiplayer are pending.
+
+## Four enum capacity chains, 2026-12-15
+
+The new Ubisoft-only static follow-up joins ItemAllocation asset choice to actual socket eligibility, fixed masks/text and socket persistence; ParticipantID profiles/save IDs to dynamic Meta/Session registries, callback scope and cleanup; Region to the eight-slot TourismFeature lifecycle and live pool consumer; UniqueType scoped records to compiled name/ID codecs and restricted read-time repair. The first additional ordinals43/169/8/38 encounter independent storage, bounds, sentinel or persistence contracts. These are bounded connected chains, not a complete consumer census or accepted extension. Curated function inventory and earlier dated evidence remain unchanged. See the [category dossiers, contracts and remaining gates](../reverse-engineering/enum-capacity-followup-20261215.md).
+
+## Enum initialization and restore chains, 2026-12-15
+
+The additive Ubisoft-only audit follows ItemReference ID/GUID repair and conditional socket-count relocation; Participant profile-map production/reload plus four fixed169-byte arrays and TLS consumers; SessionDesc identity allocation, fresh/reused generation settings and numeric/named Region codecs; and UniqueType zero-key replacement, compound hashing, scope retention and scope-specific removal. It adds concrete writers/restore branches around the earlier capacity limits. Source, static, game/save and MP evidence remain separate; no enum or implementation was changed. See the [new state-chain dossiers and remaining extension gates](../reverse-engineering/enum-statechains-followup-20261215.md). Historical pins and the curated function inventory remain unchanged.

@@ -1,0 +1,517 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "topic": "ParticipantID profile producer/reload/cleanup and current scope state chains",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "evidenceTier": "exact-input static native/data; no original-code/game/save/MP execution",
+  "rawArtifacts": "ModDrafts/Enum-StateChains-20261215/out/participants/",
+  "binaryNinja": {
+    "version": "Free 6.0.10905",
+    "view": "view_15",
+    "mutations": false,
+    "exports": [
+      {
+        "file": "c-20365b0.json",
+        "sha256": "7a6dfcb5b8dc1b10e539f60c5c5e97e2cae2f3e31edb77861f4291cb33d4ec24",
+        "metadata": {
+          "offset": "0",
+          "count": "363",
+          "total": "363",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2037450.json",
+        "sha256": "52810836805343a90f7079265d4326e1e3494192758b744bbbbf971b2a8a6796",
+        "metadata": {
+          "offset": "0",
+          "count": "267",
+          "total": "267",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2038250.json",
+        "sha256": "6ef9387583d910d7b32bc66307d9723e9bbb117b11455c22f863253b42b2854a",
+        "metadata": {
+          "offset": "0",
+          "count": "53",
+          "total": "53",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-203ea90.json",
+        "sha256": "f45c17f060e9a093fc92791b22d030146430b4450cd861fa27602a4235a67ca7",
+        "metadata": {
+          "offset": "0",
+          "count": "216",
+          "total": "216",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2040c60.json",
+        "sha256": "c28522c4cfc982a728109e45c1f899cd0f66b3fdd955e057f3910bc8587d1c4e",
+        "metadata": {
+          "offset": "0",
+          "count": "1000",
+          "total": "1703",
+          "truncated": "true",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2040c60-page1.json",
+        "sha256": "efc37a6c04a629c061f619d17771db16637f141ba2182bde7382537fde3b0033",
+        "metadata": {
+          "offset": "1000",
+          "count": "703",
+          "total": "1703",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-20a5950.json",
+        "sha256": "a135c7849cdd22c794a256dfe5a4c1d65ec5934b87ef5549fbb9c1221c246325",
+        "metadata": {
+          "offset": "0",
+          "count": "30",
+          "total": "30",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2037db0.json",
+        "sha256": "fd9e764dbae5413a5b793256cd0e56b8a9a31f0c4d09ce5785517eee06a03d25",
+        "metadata": {
+          "offset": "0",
+          "count": "18",
+          "total": "18",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2037e40.json",
+        "sha256": "d513626b4b7a8bc1ac19f7152f36a23548de2509b92e42b5cca6fe6a578c1ffe",
+        "metadata": {
+          "offset": "0",
+          "count": "39",
+          "total": "39",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-a64140.json",
+        "sha256": "e5005eb09e3283c487e085f4c911e3ccd9870fe46851bea70c83246185830ca9",
+        "metadata": {
+          "offset": "0",
+          "count": "344",
+          "total": "344",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-ec7f0.json",
+        "sha256": "05d00136b9cac10ed198a725fa2944535a4dbf90addc1ee606e3df94f492a36f",
+        "metadata": {
+          "offset": "0",
+          "count": "19",
+          "total": "19",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-ec870.json",
+        "sha256": "0ddf5fedec07913cc4a15ad267762114675078ecc04696e410fd809d98a85b0e",
+        "metadata": {
+          "offset": "0",
+          "count": "18",
+          "total": "18",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-ec770.json",
+        "sha256": "0c8b5b4b359d9c8acd97a5b6944d0d3636c12e8263b3e6b3a28955780fd077ea",
+        "metadata": {
+          "offset": "0",
+          "count": "21",
+          "total": "21",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-ecc90.json",
+        "sha256": "51dcd1c5d3de30d89c50a0b4593365fbf94fdc156f690cfa9708567dd8c27816",
+        "metadata": {
+          "offset": "0",
+          "count": "31",
+          "total": "31",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-21af80.json",
+        "sha256": "37d29bb4d99a80d83536be0290b9e2ed0dc23806a8b8bff90f3cfcbb3ee52a4b",
+        "metadata": {
+          "offset": "0",
+          "count": "50",
+          "total": "50",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-21b0b0.json",
+        "sha256": "4a0f7beee803cb0abb2d370dcd6f53ae5e0fa93cded6fd1773989fe8132ebd2f",
+        "metadata": {
+          "offset": "0",
+          "count": "14",
+          "total": "14",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-26a800.json",
+        "sha256": "53d0831f6b8ded8eb7d7d815d19d112b553e1653c7285d16aa238ef112a2e646",
+        "metadata": {
+          "offset": "0",
+          "count": "86",
+          "total": "86",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      }
+    ],
+    "pagination": {
+      "2040c60": {
+        "offsets": [
+          0,
+          1000
+        ],
+        "total": 1703,
+        "complete": true
+      }
+    }
+  },
+  "originalCode": [
+    {
+      "file": "asm-20365b0.json",
+      "sha256": "b88401020e8e21f7b2f082f392070f778de493a189fc647be084c3b00ff44cdd",
+      "start": "0x20365b0",
+      "end": "0x20371b6",
+      "bytesSha256": "1ed992374441891d1c7c1cf6c8a71e1c4075bdad500d1f33ee1710a0748628f3",
+      "decodedBytes": 3078,
+      "instructionCount": 687
+    },
+    {
+      "file": "asm-2037450.json",
+      "sha256": "4551adf38127264f85ad9502e37227f79c1b6e405c2fd0386fc78f59605e550d",
+      "start": "0x2037450",
+      "end": "0x2037da9",
+      "bytesSha256": "71717fccf72a171e8e86181a61ddea1cf3b00115e7653d2216b1277595b07f89",
+      "decodedBytes": 2393,
+      "instructionCount": 568
+    },
+    {
+      "file": "asm-2037db0.json",
+      "sha256": "53643f6611d73d116daf1fd632889fc905e43b4327a4201655b62423cbcc8954",
+      "start": "0x2037db0",
+      "end": "0x2037e3c",
+      "bytesSha256": "71f3eda01fee4f7d60cedb39752532a2718faa3a5cf989e6837850c5114d1c32",
+      "decodedBytes": 140,
+      "instructionCount": 32
+    },
+    {
+      "file": "asm-2037e40-2037ef0.json",
+      "sha256": "ce3819747abfdd0e09ad425438a4ea555daed8918811c457800b18e0c6fa0278",
+      "start": "0x2037e40",
+      "end": "0x2037ef0",
+      "bytesSha256": "b870cbfd5ab55ef36fa8b447200d0b15dce5af02367bb0157891c1c934005e1e",
+      "decodedBytes": 176,
+      "instructionCount": 47
+    },
+    {
+      "file": "asm-2038250.json",
+      "sha256": "25b1c2f174241c0d128b26e474cbfbaffe473ad9042e3a56e22192565fe2fd98",
+      "start": "0x2038250",
+      "end": "0x20383d7",
+      "bytesSha256": "1c31a835784ea87ecac4ef8d0402d81836f8ac51fc7f5f0afb1301b1632e7448",
+      "decodedBytes": 391,
+      "instructionCount": 77
+    },
+    {
+      "file": "asm-203ea90.json",
+      "sha256": "30e95efa4aa1e9aad94cda78190af1c5ec52d4bd7a54ced5c45db18b1bc64829",
+      "start": "0x203ea90",
+      "end": "0x203ee25",
+      "bytesSha256": "72ccdf5fafd6240eebe5da1ae73392e329531a7eae377501cf444b86991a1a9c",
+      "decodedBytes": 917,
+      "instructionCount": 262
+    },
+    {
+      "file": "asm-2040c60.json",
+      "sha256": "6135ecdd17808a759b0f1252cb00942ff9ec088fffd5203319309d3633b2a40a",
+      "start": "0x2040c60",
+      "end": "0x2042bef",
+      "bytesSha256": "8cfcad34bc10dcc1279a25c329ebfb178b030ffa08f52b4984cc09e97c9ac2f6",
+      "decodedBytes": 8079,
+      "instructionCount": 2084
+    },
+    {
+      "file": "asm-20a5950.json",
+      "sha256": "9e5bdb8d52f01ff9202ea618867f08095ac00c6918a4a36616e1a9df41963b41",
+      "start": "0x20a5950",
+      "end": "0x20a59ad",
+      "bytesSha256": "3316f582132303dbf03252118dc2d51f9ba4f457827b3f0e5554459d420a5490",
+      "decodedBytes": 93,
+      "instructionCount": 28
+    },
+    {
+      "file": "asm-21af80-21b044.json",
+      "sha256": "20f61c69784f0872e9aacd162e120e7b3d40632b0d7dbac5091237b941f65b52",
+      "start": "0x21af80",
+      "end": "0x21b044",
+      "bytesSha256": "c6a6224ec5a25a312c03330bfa49c37102e1f48764a4d231a3d34d00b1580470",
+      "decodedBytes": 196,
+      "instructionCount": 50
+    },
+    {
+      "file": "asm-21b0b0.json",
+      "sha256": "f073aa63b92d57db4fae4013c65a4cdfdb81fec940061f8112e8d7cdfa14d3e0",
+      "start": "0x21b0b0",
+      "end": "0x21b0f4",
+      "bytesSha256": "ba48c61aef09ae2c7b9e1978d40b25dfb29f487fc6a8a8938bdebd5ee2407034",
+      "decodedBytes": 68,
+      "instructionCount": 15
+    },
+    {
+      "file": "asm-26a800.json",
+      "sha256": "ef127f865387803a7ee59291968e0d095d5772444deb97f3fd3c2498292259a4",
+      "start": "0x26a800",
+      "end": "0x26a9d8",
+      "bytesSha256": "a4d11af2b58e9a3892e23bb0a7a8c1bd38509dee0ce4e3633f0c5bc624d89023",
+      "decodedBytes": 472,
+      "instructionCount": 122
+    },
+    {
+      "file": "asm-a64140.json",
+      "sha256": "682a665e58a6d8b7931fe570c4f94717dbe93e4f5c9859af29af00854c57b773",
+      "start": "0xa64140",
+      "end": "0xa64a37",
+      "bytesSha256": "aec1f4aabb688d738384115e002733a9e218ef4d6fe3bfbbcf0915704b92b86f",
+      "decodedBytes": 2295,
+      "instructionCount": 489
+    },
+    {
+      "file": "asm-ec770.json",
+      "sha256": "a558c1d63fbae0909f9c0dff150f0f1686b6fea1b5f02fa6e4bd2b3c244c7f85",
+      "start": "0xec770",
+      "end": "0xec7bb",
+      "bytesSha256": "e82e67c8d3b70975978f9d32ac5b27579c0ee957bb854efa3bea4136b8742963",
+      "decodedBytes": 75,
+      "instructionCount": 20
+    },
+    {
+      "file": "asm-ec7f0.json",
+      "sha256": "e70e7beeaff11a55d3fa76ee48253e079210cb94abfe54242f2979ca621ddd41",
+      "start": "0xec7f0",
+      "end": "0xec81f",
+      "bytesSha256": "93c84bdbac525a1b4465a4b5aa905a9d60c0ced2d6a3653afc114a2762bf0a39",
+      "decodedBytes": 47,
+      "instructionCount": 11
+    },
+    {
+      "file": "asm-ec870.json",
+      "sha256": "d1998e2593f184cde3ad5a724820888c8d7232944b7fd8ea5d9e7da0d1ba48de",
+      "start": "0xec870",
+      "end": "0xec89a",
+      "bytesSha256": "989a543d3290f9efd4ac55aad5074b40b0bb20e131accc23ab4c1aac550f0441",
+      "decodedBytes": 42,
+      "instructionCount": 10
+    },
+    {
+      "file": "asm-ecc90.json",
+      "sha256": "074e2dbff85af965f894d7af5ee928099ebe8fdb8b329cc253b00a2996fb745c",
+      "start": "0xecc90",
+      "end": "0xecd29",
+      "bytesSha256": "6f39600d965f7fb640b385d34a32304bfca9cd847afabae9620e3802aa0a6f88",
+      "decodedBytes": 153,
+      "instructionCount": 41
+    }
+  ],
+  "dataJoin": {
+    "datasetsSha256": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "ProfileType": {
+      "id": "350",
+      "tableRva": "0x52c1450",
+      "rows": [
+        {
+          "ordinal": 0,
+          "name": "Human",
+          "xmlId": 0
+        },
+        {
+          "ordinal": 1,
+          "name": "SecondParty",
+          "xmlId": 1
+        },
+        {
+          "ordinal": 2,
+          "name": "ThirdParty",
+          "xmlId": 2
+        },
+        {
+          "ordinal": 3,
+          "name": "VirtualParticipant_NeverOwnsGameObjects",
+          "xmlId": 3
+        }
+      ]
+    },
+    "tlsTemplate": {
+      "rawStartRva": "0x5831ee0",
+      "rawEndRva": "0x5834278",
+      "rawSize": 9112,
+      "zeroFill": 0,
+      "participantAt1574": "ffff"
+    }
+  },
+  "contracts": {
+    "defaultProfileMap": {
+      "constructor": "0x20365b0",
+      "producer": "0x203ea90",
+      "clear": "0x2038250",
+      "destructor": "0x2037450",
+      "valueDestructor": "0x20a5950",
+      "headerOffsets": [
+        "0xf60",
+        "0xf68",
+        "0xf70"
+      ],
+      "recordStride": 32,
+      "inlineGuids": 4,
+      "admittedProfile": "participant != FFFF and (participant !=0 or profileType == Human0)",
+      "readSelection": "first GUID in selected nonempty list",
+      "producerClearsMapItself": false
+    },
+    "reloadRoute": {
+      "owner": "0xa64140",
+      "calls": [
+        "0x2038250",
+        "0x2037db0",
+        "0x2037e40",
+        "0x2040c60",
+        "0x203ea90"
+      ],
+      "bound": "selected successful downstream route, not every lifecycle caller"
+    },
+    "fixedParticipantFlags": {
+      "producer": "0x203ea90",
+      "arrayCount": 4,
+      "lengthEach": 169,
+      "elementBytes": 1,
+      "offsets": [
+        "0xfc0",
+        "0x1069",
+        "0x1112",
+        "0x11bb"
+      ],
+      "localParticipantUpperBoundEstablished": false,
+      "writes": "OR aggregation across profiles",
+      "newOrdinal169Aliases": [
+        "0xfc0[169] == 0x1069[0]",
+        "0x1069[169] == 0x1112[0]",
+        "0x1112[169] == 0x11bb[0]"
+      ]
+    },
+    "tls": {
+      "offset": "0x1574",
+      "templateDataRva": "0x5833454",
+      "templateBytes": "ffff",
+      "explicitInvalidator": "0x21b0b0",
+      "scopeConstructor": "0xecc90",
+      "restoreHelpers": [
+        "0xec7f0",
+        "0xec870",
+        "0xec770"
+      ],
+      "restoreSkippedSavedWORD": 169,
+      "ordinaryWriterOfLiteral169IntoTlsEstablished": false
+    },
+    "currentParticipantResolver": {
+      "rva": "0x21af80",
+      "acceptedUnsignedMaximum": 168,
+      "laterLookup": "participant key -> MetaOID -> live meta object, reject status+AA"
+    },
+    "additionalScopedUser": "0x26a800"
+  },
+  "discoveryArtifacts": [
+    {
+      "file": "profile-field-candidates.json",
+      "sha256": "9f0cfa26d7a7bb898db6ab81bfc92b91e7ae9ac7a1ebf2f579601346d3c9a7a0",
+      "meaning": "bounded candidates, not global semantic writer closure"
+    },
+    {
+      "file": "profile-immediate-candidates.json",
+      "sha256": "b8ef700e1657b9c5ce86bcc0fab7c60573a042f9b11110d5c6fc08391d2440fc",
+      "meaning": "bounded candidates, not global semantic writer closure"
+    },
+    {
+      "file": "bounded-neighborhood-fields.json",
+      "sha256": "9f209f9fff42a86ffd5908f5187e509f5578dbb76e43e7f3d45037d2692706e5",
+      "meaning": "bounded candidates, not global semantic writer closure"
+    },
+    {
+      "file": "bounded-tls-small-candidates.json",
+      "sha256": "1b117bdee13fc83a2877b5d2a7314f33032574270e82843c033a3096410aa3be",
+      "meaning": "bounded candidates, not global semantic writer closure"
+    }
+  ],
+  "historicalPins": [
+    {
+      "path": "reverse-engineering/enum-participant-capacity-20261215.md",
+      "sha256": "acda7205cb8b025b438036cb02e2d9c28dc27cc16fd02459e0a87d3dac5241a2"
+    },
+    {
+      "path": "reference/enum-participant-capacity-20261215.json",
+      "sha256": "a380ca64c249799da7873a85f5b5dd74500d4d65b89e3b24d179154d7641bbd1"
+    },
+    {
+      "path": "reverse-engineering/enum-codecs-20261215.md",
+      "sha256": "996730c657a220f4fef54de2c778ee2a2856d12233ad7a146180d7d5b5ddca5a"
+    },
+    {
+      "path": "reference/enum-codecs-20261215.json",
+      "sha256": "c6b51b6ced407b853ace2078dee4d7c1511d3c1f30534f025b2dd01ed66f8e43"
+    }
+  ],
+  "chapter": {
+    "path": "reverse-engineering/enum-participant-statechains-20261215.md",
+    "sha256": "646af73b5d6637305592f68fb88772a99a5db5c9609b53fd1098eea6cfae7c77"
+  },
+  "limitations": [
+    "No full flag-reader / profile-entry / sentinel-producer census",
+    "Current parser normally constrains producer input; no vanilla corruption reproduced",
+    "TLS template is static PE data, not a live thread observation",
+    "Predicate helper20234E0 body not established; third classification flag meaning unassigned",
+    "Cross-category unique-handler bound owned by separate UniqueType state-chain chapter",
+    "No implementation or safe extension certification",
+    "Exploratory bad-address/unavailable function exports and overlong manual span are excluded"
+  ]
+}

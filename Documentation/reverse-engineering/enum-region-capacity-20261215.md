@@ -52,9 +52,9 @@ The successful consumer chain is:
 
 `890B20`, identified by the native `CGameSessionManager::GetRegionGUID` diagnostic, obtains the Session asset GUID through manager virtual `+1E8`, resolves that asset through the registry and reads DWORD `+10` from the Session property returned by `202228E0`. The returned number is a **Region asset GUID**, not the Region enum ordinal. Missing/invalid Session asset paths report the failure and return zero. The internal Session-property getter body was not successfully decompiled; the caller's actual load and registry joins are verified.
 
-`1005420` loads TourismFeature from asset literal **0x1E8915 = 2001173**. It scopes the area from WORD `visitorState+8` through `25CA40`, reads the area's attractiveness-manager level WORD `+1EC`, obtains the current session through `E9320`, calls `890B20`, resolves that Region asset and obtains its Region property through `20227E0` (property selector `2BF`). At **10054D7** it sign-extends **Region property WORD+18**; at `10054DC/10054E0` it forms `(region+15)*3`; the header loads at `10054E6/10054EA` use that value times8. Thus the effective header address is exactly:
+`1005420` loads TourismFeature from asset literal **0x1E8915 = 2001173**. It scopes the area from WORD `visitorState+8` through `25CA40`, reads the area's attractiveness-manager level WORD `+1EC`, obtains the current session through `E9320`, calls `890B20`, resolves that Region asset and obtains its Region property through `20227E0` (property selector `2BF`). At **10054D7** it sign-extends **Region property WORD+18**; at `10054DC/10054E0` it forms `(region+0x15)*3`; the header loads at `10054E6/10054EA` use that value times8. Thus the effective header address is exactly:
 
-    TourismFeature + 1F8 + signed16(region) * 18
+    TourismFeature + 0x1F8 + signed16(region) * 0x18
 
 The complete original body and MLIL SSA show **no independent 0..7 range guard before these header loads**. The function subtracts vector end minus begin, divides by8, scans rows for exact CityLevel equality and returns the matching Pool DWORD `+4`. Missing feature, area/component, Region asset/property, an empty vector or no matching level returns zero. This does not make an invalid header safe: header loads precede those empty-vector/row checks.
 

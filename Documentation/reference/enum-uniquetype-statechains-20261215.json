@@ -1,0 +1,546 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "topic": "UniqueType zero repair, scope reconciliation, compound-key identity/removal, ParticipantID accessor bound and bounded reader census",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "evidenceTier": "original-byte checked Ubisoft static native/data; no original-body/game/save/MP execution",
+  "rawArtifacts": "ModDrafts/Enum-StateChains-20261215/out/",
+  "tools": {
+    "binaryNinja": "Free 6.0.10905 native MCP",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "binaryNinja": {
+    "view": "view_15",
+    "openItem": "item_8",
+    "mutations": false,
+    "exports": [
+      {
+        "file": "unique-c-e55100.json",
+        "sha256": "fd4df06f13dec32868d338399c8d68f9d8059059ffe236cf252b1e41f445c2df",
+        "metadata": {
+          "offset": "0",
+          "count": "684",
+          "total": "684",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e53220.json",
+        "sha256": "e4cb090525f44278563f7dece90a3414622621465a3d98f6d04396d063c64cef",
+        "metadata": {
+          "offset": "0",
+          "count": "864",
+          "total": "864",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e66d50.json",
+        "sha256": "8fed1d673cf3e1d04f6472c33446ef8910c9869cd6f3c149fd365fc9c8879483",
+        "metadata": {
+          "offset": "0",
+          "count": "37",
+          "total": "37",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e66e10.json",
+        "sha256": "b945bf4fd10c118ed242903dd29159a71bea7dda811c4dbb3458d34be8bbdc95",
+        "metadata": {
+          "offset": "0",
+          "count": "150",
+          "total": "150",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e657d0.json",
+        "sha256": "67b7d04d875173fd1b602ad7dc43e7f99475418c68797858ac5fbe60b451cb75",
+        "metadata": {
+          "offset": "0",
+          "count": "8",
+          "total": "8",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-6c1d4f0.json",
+        "sha256": "e9cd670e27cc08d1e87e7fa4e06553b2fa89480e963563fa8a13a66a71e358dd",
+        "metadata": {
+          "offset": "0",
+          "count": "21",
+          "total": "21",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e6b0d0.json",
+        "sha256": "f1539765c7f4d7a15599e745a2474dfcdc133a49b5988e367bcce7deb8f744f8",
+        "metadata": {
+          "offset": "0",
+          "count": "68",
+          "total": "68",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-ship-parser.json",
+        "sha256": "0399a6b777b94fb2936c2c304026257187b97e834094fa63e331bf872ec8d942",
+        "metadata": {
+          "offset": "0",
+          "count": "137",
+          "total": "137",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-c-e542e0-refreshed.json",
+        "sha256": "2f5e74148ceb4a5eb73fdbcfe4cee60ff5e7a84dfa5ddc0103aeac922e00205f",
+        "metadata": {
+          "offset": "0",
+          "count": "187",
+          "total": "187",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "unique-dis-e55e40.json",
+        "sha256": "8e8a922d120e0e03faddca1fa05a9b05778debcb8d8ea9e9be85fe7c111edb4b",
+        "kind": "complete disassembly"
+      }
+    ]
+  },
+  "originalCode": [
+    {
+      "file": "asm-e55100.json",
+      "sha256": "a514fc73ddbbe8792f38b1dd20e8431d5f5ef8cf53c77e813f4881c9ad69aea3",
+      "start": "0xe55100",
+      "end": "0xe55e3a",
+      "bytesSha256": "cd5dd018cb1e9717990cebf808569c449df460f86bef5d1ba5d2f8d03512f4e8",
+      "instructionCount": 851,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e53220.json",
+      "sha256": "98522791019d42dcd009ca0dcc6d5a9b48e937d08d6032874dd1720c0af080f2",
+      "start": "0xe53220",
+      "end": "0xe540c3",
+      "bytesSha256": "34e9d70cf95ce8e5dcc2c4f0e229b87de231b5a3a21bfbdd102fdfbb06145a1d",
+      "instructionCount": 976,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e66d50.json",
+      "sha256": "84a0ef354bd65e097ed1f29a8adfbfa35092e6f8b281c95df1d4be7fa2394a00",
+      "start": "0xe66d50",
+      "end": "0xe66e08",
+      "bytesSha256": "61521d3cc42b6d765e32d0a229cd1af8e97b1ecceb5f5d32112cf60351284486",
+      "instructionCount": 53,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e66e10.json",
+      "sha256": "25513989b1eed7a0fdb123e6ffd1355de568d2cf5b640b48da71a907379ee6e7",
+      "start": "0xe66e10",
+      "end": "0xe670bc",
+      "bytesSha256": "df8cd9846545147707926d2abae627ed15c6fdf4bd4c993933400504f8cf86c5",
+      "instructionCount": 183,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-6c1d4f0.json",
+      "sha256": "f439029e2133c832daaea566676ecea8800729ac6526fc67a671909cd4364841",
+      "start": "0x6c1d4f0",
+      "end": "0x6c1d650",
+      "bytesSha256": "035766278e598b880f8f2c54d75bd37a030d44f6d8412d148b971d7e9c5e950f",
+      "instructionCount": 91,
+      "scope": "selected original unwind extent"
+    },
+    {
+      "file": "asm-e55e40-e55f08.json",
+      "sha256": "a4dafda02ab5cbd8f10aa4b01a66c947941cc865d12de2427d45ccb25b446e09",
+      "start": "0xe55e40",
+      "end": "0xe55f08",
+      "bytesSha256": "99b1f91ee4f5832515e0a26d5046b097007f618c1068dae1165001685f23b608",
+      "instructionCount": 56,
+      "scope": "explicit combined function body"
+    },
+    {
+      "file": "asm-e542e0-e54663.json",
+      "sha256": "fe1df2114000bc494e823fc27e04d96e5cfd13addaa9cc6dcd883df66d11f5fb",
+      "start": "0xe542e0",
+      "end": "0xe54663",
+      "bytesSha256": "e5d7ab6a70d43981debacc91709c7fd57adcccd842f2e639944c77380500a21a",
+      "instructionCount": 221,
+      "scope": "explicit combined function body"
+    },
+    {
+      "file": "asm-e6b0d0-e6b255.json",
+      "sha256": "2ae5545bbbbf0e8c4c02de90e0b00106b53fd5a894340c1118910611b66ec7f8",
+      "start": "0xe6b0d0",
+      "end": "0xe6b255",
+      "bytesSha256": "d4001c98d2cda337eca9654f5c153e90dfa10a918791c879520a1d55cd5aa07d",
+      "instructionCount": 112,
+      "scope": "explicit combined function body"
+    },
+    {
+      "file": "asm-208e480.json",
+      "sha256": "876b1b44066fff0383a5a683c5d78d485edb6f7039cadfea90a9fa7a4be32481",
+      "start": "0x208e480",
+      "end": "0x208e752",
+      "bytesSha256": "111df7780bc9ff92aabf9c4fb7a50268223c5c7584d636f1f258c3b38ce8fcb8",
+      "instructionCount": 176,
+      "scope": "selected original unwind extent"
+    }
+  ],
+  "selectedInstructions": [
+    {
+      "rva": "0xe551e0",
+      "bytes": "66837b1400",
+      "op": "cmp",
+      "args": "word ptr [rbx + 0x14], 0"
+    },
+    {
+      "rva": "0xe553b5",
+      "bytes": "8b4b10",
+      "op": "mov",
+      "args": "ecx, dword ptr [rbx + 0x10]"
+    },
+    {
+      "rva": "0xe553b8",
+      "bytes": "410fb706",
+      "op": "movzx",
+      "args": "eax, word ptr [r14]"
+    },
+    {
+      "rva": "0xe553c0",
+      "bytes": "488b4318",
+      "op": "mov",
+      "args": "rax, qword ptr [rbx + 0x18]"
+    },
+    {
+      "rva": "0xe55528",
+      "bytes": "e823180100",
+      "op": "call",
+      "args": "0xe66d50"
+    },
+    {
+      "rva": "0xe5557d",
+      "bytes": "48ff4e10",
+      "op": "dec",
+      "args": "qword ptr [rsi + 0x10]"
+    },
+    {
+      "rva": "0xe55595",
+      "bytes": "e8e6ca5703",
+      "op": "call",
+      "args": "0x43d2080"
+    },
+    {
+      "rva": "0xe55712",
+      "bytes": "e8f9160100",
+      "op": "call",
+      "args": "0xe66e10"
+    },
+    {
+      "rva": "0xe55794",
+      "bytes": "6641837f0400",
+      "op": "cmp",
+      "args": "word ptr [r15 + 4], 0"
+    },
+    {
+      "rva": "0xe55d82",
+      "bytes": "e889100100",
+      "op": "call",
+      "args": "0xe66e10"
+    },
+    {
+      "rva": "0xe532c5",
+      "bytes": "6683fa03",
+      "op": "cmp",
+      "args": "dx, 3"
+    },
+    {
+      "rva": "0xe532cc",
+      "bytes": "440ae8",
+      "op": "or",
+      "args": "r13b, al"
+    },
+    {
+      "rva": "0xe5375b",
+      "bytes": "4584ed",
+      "op": "test",
+      "args": "r13b, r13b"
+    },
+    {
+      "rva": "0xe5375e",
+      "bytes": "7562",
+      "op": "jne",
+      "args": "0xe537c2"
+    },
+    {
+      "rva": "0xe53c5f",
+      "bytes": "e8ac310100",
+      "op": "call",
+      "args": "0xe66e10"
+    },
+    {
+      "rva": "0xe53fe8",
+      "bytes": "e8232e0100",
+      "op": "call",
+      "args": "0xe66e10"
+    },
+    {
+      "rva": "0xe66d8b",
+      "bytes": "450fb75004",
+      "op": "movzx",
+      "args": "r10d, word ptr [r8 + 4]"
+    },
+    {
+      "rva": "0xe66d90",
+      "bytes": "66443b5014",
+      "op": "cmp",
+      "args": "r10w, word ptr [rax + 0x14]"
+    },
+    {
+      "rva": "0xe66dca",
+      "bytes": "493bd0",
+      "op": "cmp",
+      "args": "rdx, r8"
+    },
+    {
+      "rva": "0xe66dd2",
+      "bytes": "390b",
+      "op": "cmp",
+      "args": "dword ptr [rbx], ecx"
+    },
+    {
+      "rva": "0xe55e63",
+      "bytes": "b8a8000000",
+      "op": "mov",
+      "args": "eax, 0xa8"
+    },
+    {
+      "rva": "0xe55e72",
+      "bytes": "663bc8",
+      "op": "cmp",
+      "args": "cx, ax"
+    },
+    {
+      "rva": "0xe55e75",
+      "bytes": "777a",
+      "op": "ja",
+      "args": "0xe55ef1"
+    },
+    {
+      "rva": "0xe55ed4",
+      "bytes": "80b8aa00000000",
+      "op": "cmp",
+      "args": "byte ptr [rax + 0xaa], 0"
+    },
+    {
+      "rva": "0xe55ee2",
+      "bytes": "488b4070",
+      "op": "mov",
+      "args": "rax, qword ptr [rax + 0x70]"
+    },
+    {
+      "rva": "0xe54378",
+      "bytes": "0f84c0020000",
+      "op": "je",
+      "args": "0xe5463e"
+    },
+    {
+      "rva": "0xe54387",
+      "bytes": "0f84b1020000",
+      "op": "je",
+      "args": "0xe5463e"
+    },
+    {
+      "rva": "0xe5444b",
+      "bytes": "e8d0ed0000",
+      "op": "call",
+      "args": "0xe63220"
+    },
+    {
+      "rva": "0xe6b15a",
+      "bytes": "45391c81",
+      "op": "cmp",
+      "args": "dword ptr [r9 + rax*4], r11d"
+    },
+    {
+      "rva": "0xe6b17f",
+      "bytes": "4d3bca",
+      "op": "cmp",
+      "args": "r9, r10"
+    },
+    {
+      "rva": "0xe6b184",
+      "bytes": "453b19",
+      "op": "cmp",
+      "args": "r11d, dword ptr [r9]"
+    },
+    {
+      "rva": "0xe6b187",
+      "bytes": "7d52",
+      "op": "jge",
+      "args": "0xe6b1db"
+    },
+    {
+      "rva": "0xe6b1db",
+      "bytes": "488b742450",
+      "op": "mov",
+      "args": "rsi, qword ptr [rsp + 0x50]"
+    }
+  ],
+  "sources": {
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b"
+  },
+  "readerCensus": {
+    "scope": "five RIP references into two exact tables plus independently instruction-checked encoded table-RVA displacements; not global consumer/pointer census",
+    "ripWitnesses": [
+      {
+        "rva": "0xe19a74",
+        "bytes": "488d05b5564a04",
+        "op": "lea",
+        "args": "rax, [rip + 0x44a56b5]",
+        "targetRva": "0x52bf130",
+        "ownerRva": "0xe191f0"
+      },
+      {
+        "rva": "0xe19b1d",
+        "bytes": "488d0dfc3f3104",
+        "op": "lea",
+        "args": "rcx, [rip + 0x4313ffc]",
+        "targetRva": "0x512db20",
+        "ownerRva": "0xe19ae0"
+      },
+      {
+        "rva": "0xe19daa",
+        "bytes": "488d0d6f3d3104",
+        "op": "lea",
+        "args": "rcx, [rip + 0x4313d6f]",
+        "targetRva": "0x512db20",
+        "ownerRva": "0xe19ae0"
+      },
+      {
+        "rva": "0x213e002",
+        "bytes": "4c8d3527111803",
+        "op": "lea",
+        "args": "r14, [rip + 0x3181127]",
+        "targetRva": "0x52bf130",
+        "ownerRva": "0x213dfa0"
+      },
+      {
+        "rva": "0x213e06f",
+        "bytes": "488d05ba101803",
+        "op": "lea",
+        "args": "rax, [rip + 0x31810ba]",
+        "targetRva": "0x52bf130",
+        "ownerRva": "0x213e050"
+      }
+    ],
+    "encodedDisplacementWitnesses": [
+      {
+        "tableRva": "0x52bf130",
+        "ownerRva": "0x207a460",
+        "rva": "0x207a523",
+        "bytes": "488bb4c630f12b05",
+        "op": "mov",
+        "args": "rsi, qword ptr [rsi + rax*8 + 0x52bf130]",
+        "startRva": "0x207a460",
+        "endRvaExclusive": "0x207a79d",
+        "sha256": "759f7f70aad63cfcb57e0f5de65bf8c362ca4111c901451b55c1babfee59f496"
+      }
+    ],
+    "encodedExcluded": [],
+    "pointerSha256": "534345627016002c5f7220649e989e60049353caaa612e069001c509162ec8ea",
+    "artifacts": [
+      {
+        "file": "unique-exact-table-refs.json",
+        "sha256": "e4641fadb6a39cfa23d084986bd55e0d2be5089a1773f6ed3b88d861414b8fb1"
+      },
+      {
+        "file": "unique-encoded-table-refs.json",
+        "sha256": "bb9f03086dd7d5561fba20304d438eaf6dc1ef1ca1119b669ab8b995013994c6"
+      }
+    ]
+  },
+  "distinctShipDomain": {
+    "tableRva": "0x52bf0e0",
+    "names": [
+      "None",
+      "Flagship",
+      "DivingBellShip",
+      "GreatEastern"
+    ],
+    "matchingDatasetNames": [
+      "UniqueShipType"
+    ],
+    "tableSha256": "f7750fa874f37bb1b3c68e19a372c2c7a11c8952399e4361bd6a9fd2e4913831"
+  },
+  "historicalPins": [
+    {
+      "path": "reverse-engineering/enum-uniquetype-capacity-20261215.md",
+      "sha256": "40984387ef0f9316642f115cff44de5825123f63c593848a94431020f966769d"
+    },
+    {
+      "path": "reference/enum-uniquetype-capacity-20261215.json",
+      "sha256": "19842752393d87d718894db99ce7bbdab38c315e56462e1417e65cbc375ff260"
+    },
+    {
+      "path": "reverse-engineering/module-parent-unique-registry-20261215.md",
+      "sha256": "3300e828abc48312274b29753ec6b91e5463ab70546fb58de77fda532374ffd3"
+    },
+    {
+      "path": "reference/module-parent-unique-registry-20261215.json",
+      "sha256": "8bd21ab9cc0c0a36d7539c6fcf9855699cfe86655d18af89bbf9a46bfd8cf888"
+    }
+  ],
+  "chapter": {
+    "file": "reverse-engineering/enum-uniquetype-statechains-20261215.md",
+    "sha256": "396eb2d77a4c5bf5de03b9a6c5eed33c6bb360f5e621436d75ef7dc117a2a488"
+  },
+  "excludedArtifacts": [
+    {
+      "file": "unique-c-e54325.json",
+      "reason": "interior fragment address; function_not_found"
+    },
+    {
+      "file": "unique-c-e55e40.json",
+      "reason": "function_text_unavailable; original bytes and complete BN disassembly used instead"
+    },
+    {
+      "file": "unique-c-208e480.json",
+      "reason": "incorrect ImageBase/RVA concatenation; corrected query saved separately"
+    },
+    {
+      "file": "unique-c-e542e0.json",
+      "reason": "earlier export superseded after helper analysis; final refreshed export pinned above"
+    },
+    {
+      "file": "unique-table-xrefs.json",
+      "reason": "zero data-variable xrefs do not establish absence of code references"
+    }
+  ],
+  "limitations": [
+    "No full scheduler/bootstrap/registration closure or complete original save-load execution.",
+    "Full selected Pseudo C can misinfer WORDs as DWORDs; original instruction widths govern.",
+    "Scope presence retention is not a universal Type normalizer; conditional input example is not a reproduced live bug.",
+    "Game GUID-keyed erase differs from complete Area/Session tuple match.",
+    "No complete parser/codec/consumer census, arbitrary native callable API, expansion implementation, Steam or multiplayer acceptance."
+  ]
+}

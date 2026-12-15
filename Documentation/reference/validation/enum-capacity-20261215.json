@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Documentation-only exact Ubisoft static consumer/storage/persistence chains; no enum/game/mod/host implementation or original-body/save/MP execution.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "pinnedFiles": {
+    "reverse-engineering/enum-capacity-followup-20261215.md": "7ba0a10b0bfb33d10bbbd288aeabe921a2cdc504d8e223b7fa54f7fec617a98d",
+    "reverse-engineering/enum-itemallocation-capacity-20261215.md": "44ab74229905a5f294f4e3e0758862b2b615f26eb6f9ab25739573e3795f45fc",
+    "reverse-engineering/enum-participant-capacity-20261215.md": "acda7205cb8b025b438036cb02e2d9c28dc27cc16fd02459e0a87d3dac5241a2",
+    "reverse-engineering/enum-region-capacity-20261215.md": "5c2af26e808be96b82c635f06e69e43e631bd62a886361535968d8653eb62693",
+    "reverse-engineering/enum-uniquetype-capacity-20261215.md": "40984387ef0f9316642f115cff44de5825123f63c593848a94431020f966769d",
+    "reference/enum-itemallocation-capacity-20261215.json": "6db440a181a8b8bbbe5c54e802aaaebbaa48d4194d10ed463db4df85a384e3e9",
+    "reference/enum-participant-capacity-20261215.json": "a380ca64c249799da7873a85f5b5dd74500d4d65b89e3b24d179154d7641bbd1",
+    "reference/enum-region-capacity-20261215.json": "40a7d433a6926a4a1038d3d16002a6252013ba65cb43cf8674ddcb79be078eea",
+    "reference/enum-uniquetype-capacity-20261215.json": "19842752393d87d718894db99ce7bbdab38c315e56462e1417e65cbc375ff260"
+  },
+  "evidenceChecks": {
+    "ItemAllocation": {
+      "nativeRanges": 14,
+      "instructionsInRanges": 3860,
+      "byteWitnesses": 52,
+      "stringWitnesses": 43,
+      "artifactHashes": 25,
+      "sourceHashes": 5
+    },
+    "ParticipantID": {
+      "nativeRanges": 19,
+      "instructionsInRanges": 5685,
+      "byteWitnesses": 9,
+      "stringWitnesses": 0,
+      "artifactHashes": 45,
+      "sourceHashes": 1
+    },
+    "Region": {
+      "nativeRanges": 12,
+      "instructionsInRanges": 1351,
+      "byteWitnesses": 125,
+      "stringWitnesses": 8,
+      "artifactHashes": 21,
+      "sourceHashes": 2
+    },
+    "UniqueType": {
+      "nativeRanges": 17,
+      "instructionsInRanges": 6310,
+      "byteWitnesses": 17,
+      "stringWitnesses": 0,
+      "artifactHashes": 33,
+      "sourceHashes": 1
+    }
+  },
+  "vocabularyChecks": {
+    "ItemAllocation": {
+      "count": 43,
+      "allNamesMatchXml": true,
+      "pointerTableSha256": "c5af8d3e504077660ef6df9d77b2f724d8366b7b63b25a2a69cec6fcd4eb2228"
+    },
+    "ParticipantID": {
+      "count": 169,
+      "allNamesMatchXml": true,
+      "pointerTableSha256": "9b3160fd761bc8059da3d7ffaff7f7d57763ae655eaedfb3d85b96706ce14c54",
+      "allIdsMatchXml": true,
+      "idTableSha256": "f46e0578d1ae9b1bc4af90cacc80c2b3ad0e7b19e0e6f9bba57425e044989d83"
+    },
+    "Region": {
+      "count": 8,
+      "allNamesMatchXml": true,
+      "pointerTableSha256": "5ce25948e455fd7069216889a55d5721a6b7d75b6b30b0e619a5e24e1e5391e9"
+    },
+    "UniqueType": {
+      "count": 38,
+      "allNamesMatchXml": true,
+      "pointerTableSha256": "a8ba13b672f1779cefee5edb90e479ed45473f2aca9bcb4bd23823470f81486e",
+      "allIdsMatchXml": true,
+      "idTableSha256": "ee1e75a45bc61b2b2a822ece238f456776ef9cfd6f6df8edcca9ae2769d32641"
+    }
+  },
+  "limitations": [
+    "Bounded connected chains, not a complete native consumer/codec census.",
+    "No Steam semantics transfer or new value implementation/acceptance.",
+    "Historical category inventory and receipts are not repinned to new semantics."
+  ],
+  "analysisCleanup": {
+    "closedOwnItem": "item_7",
+    "save": "discard",
+    "beforeModified": false,
+    "beforeAnalysisModified": false,
+    "receiptSha256": "e419e0f9b265c4c2fec953fb7d7be878e0f5a1fce25dc12a9f5bf52b6c72a3fc"
+  },
+  "documentationChecks": {
+    "text_files_checked": 241,
+    "internal_links_checked": 878,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "taskFindings": [],
+  "outsideTaskFindings": [
+    {
+      "file": "AGENTS.md",
+      "error": "personal path in active instructions/code"
+    },
+    {
+      "file": "reverse-engineering/AGENTS.md",
+      "error": "personal path in active instructions/code"
+    }
+  ]
+}

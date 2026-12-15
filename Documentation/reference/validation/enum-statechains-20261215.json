@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Documentation-only exact Ubisoft native/data state-chain continuation; no new enum/mod/host/game configuration, original-body execution or actual save/game/MP acceptance.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "pinnedFiles": {
+    "reverse-engineering/enum-statechains-followup-20261215.md": "e691451d4d06f164b7ab2a0706f714851bca2a23dff23ea3a7fa430ae2717b01",
+    "reverse-engineering/enum-itemallocation-statechains-20261215.md": "cdd1a8445860c81216985ee663a63c2ba715363c002016ab26ec8a99556559cc",
+    "reverse-engineering/enum-participant-statechains-20261215.md": "646af73b5d6637305592f68fb88772a99a5db5c9609b53fd1098eea6cfae7c77",
+    "reverse-engineering/enum-region-statechains-20261215.md": "b56bcc1c8e18b16df7a6eaa589dd2c30f51fbec2ea4e5b8dd52a95ace115f419",
+    "reverse-engineering/enum-uniquetype-statechains-20261215.md": "396eb2d77a4c5bf5de03b9a6c5eed33c6bb360f5e621436d75ef7dc117a2a488",
+    "reference/enum-itemallocation-statechains-20261215.json": "e09140799b8aaa3b83dad99c06fdf05caf0d19b80dc7b64b96c4416702b2da95",
+    "reference/enum-participant-statechains-20261215.json": "03e554ade015416141c8517fa38ad4826e354c5c0aa3af8e7f408cc4469ec320",
+    "reference/enum-region-statechains-20261215.json": "f668f5e52fbd8b7f7b691656d232c4248ebb40497651360b441d927cfd1b164a",
+    "reference/enum-uniquetype-statechains-20261215.json": "4ad7876bea728d241962e18a4e21814e51221cb570179798828d76e430d26d59"
+  },
+  "evidenceChecks": {
+    "itemallocation": {
+      "rangeRecords": 15,
+      "instructionsInRangeRecords": 1815,
+      "byteWitnesses": 365,
+      "artifactHashes": 24,
+      "sourceHashes": 5,
+      "instructionArtifactsChecked": 15
+    },
+    "participant": {
+      "rangeRecords": 16,
+      "instructionsInRangeRecords": 4543,
+      "byteWitnesses": 0,
+      "artifactHashes": 42,
+      "sourceHashes": 1
+    },
+    "region": {
+      "rangeRecords": 26,
+      "instructionsInRangeRecords": 3661,
+      "byteWitnesses": 951,
+      "artifactHashes": 44,
+      "sourceHashes": 0
+    },
+    "uniquetype": {
+      "rangeRecords": 10,
+      "instructionsInRangeRecords": 2719,
+      "byteWitnesses": 39,
+      "artifactHashes": 26,
+      "sourceHashes": 2
+    }
+  },
+  "limits": [
+    "Bounded connected chains, not exhaustive parser/codec/consumer, lifecycle or network closure.",
+    "No Steam semantics transfer or new entry implementation.",
+    "Original byte checks are independent of decompiler reconstruction.",
+    "Earlier dated chapters/receipts are preserved; corrections and deeper evidence are additive."
+  ],
+  "analysisCleanup": {
+    "closedOwnItem": "item_8",
+    "save": "discard",
+    "beforeModified": false,
+    "beforeAnalysisModified": false,
+    "receiptSha256": "f0c77483db25d599fc28da873a40b240dc2557af267d39b2aa60bcc4d3243d7a"
+  },
+  "memoryAfterOwnViewCloseGiB": 88.7,
+  "documentationChecks": {
+    "text_files_checked": 251,
+    "internal_links_checked": 905,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "taskFindings": [],
+  "outsideTaskFindings": [
+    {
+      "file": "AGENTS.md",
+      "error": "personal path in active instructions/code"
+    },
+    {
+      "file": "reverse-engineering/AGENTS.md",
+      "error": "personal path in active instructions/code"
+    }
+  ]
+}

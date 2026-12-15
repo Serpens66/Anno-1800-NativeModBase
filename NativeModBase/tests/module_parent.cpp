@@ -3,7 +3,9 @@
 // to a bounded fixture. No game startup, imports or saves are involved.
 #include "../delivery.h"
 #include "../hook_diagnostics.h"
+#include "../module_parent_api.h"
 #include "../module_parent_hooks.h"
+#include "../policies.h"
 #include "../profiles.h"
 #include "offline_image.h"
 #include <MinHook.h>
@@ -154,6 +156,35 @@ void Check(bool ok,const char* label) {
     if (!ok) ++failures;
 }
 
+nmb::Policies* registration{};
+const NmbCapability* __cdecl FindCap(const char* id) { return registration->find(id); }
+int __cdecl Subscribe(const char* id,NmbPolicy policy,void* context) { return registration->subscribe(id,policy,context); }
+void CheckComposition(const nmb::HookSpec& spec, bool reverse) {
+    std::vector<NmbCapability> caps{{sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_MODULE_PARENT,
+        NMB_MODULE_PARENT_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_OFFLINE,0,"fixture"},
+        {sizeof(NmbCapability),NMB_CAP_PREPARED,"fixture.extra",1,NMB_VOTE_NONE,0,0,"fixture"}};
+    nmb::Policies policies(caps);
+    registration = &policies;
+    const NmbApi api{sizeof(NmbApi),NMB_ABI_VERSION,nullptr,nullptr,nullptr,FindCap,Subscribe,nullptr,nullptr};
+    const char* names[]{"fixture.first","fixture.second"};
+    Check(!policies.wants(NMB_CAP_MODULE_PARENT),"unused feature requires zero hooks");
+    for (const size_t index : {size_t(reverse),size_t(!reverse)}) {
+        const bool begun = policies.begin(names[index]);
+        const bool requested = begun && NmbRequestModuleParent(&api);
+        Check(policies.finish(requested),"independent consumer requests the public operation");
+    }
+    nmb::HookRegistry plan;
+    Check(policies.size() == 2 && policies.wants(NMB_CAP_MODULE_PARENT) && plan.require(spec)
+        && plan.hooks().size() == 1,"two registrations select a single physical hook in either order");
+    Check(policies.begin("fixture.unrelated") && policies.subscribe("fixture.extra",NmbModuleParentNoVote,nullptr)
+        && policies.finish(true),"unrelated dependency registers independently");
+    caps[0].state = NMB_CAP_UNAVAILABLE;
+    policies.reject_unavailable();
+    Check(policies.size() == 1 && policies.wants("fixture.extra") && !policies.wants(NMB_CAP_MODULE_PARENT),
+        "provider rejection preserves the unrelated module");
+    registration = nullptr;
+}
+
 void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s) {
     const auto menu = reinterpret_cast<void(*)(uint32_t,uint8_t)>(image.base+s.menu);
     const auto missing = reinterpret_cast<uint8_t(*)(uint32_t)>(image.base+s.missing);
@@ -167,10 +198,15 @@ void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s) {
     f.Reset(26); menu(Module,0); Check(untouched() && !f.handlerCalls,"inactive host preserves original Mod9 behavior");
     nmb::deliveryEnabled.store(true,std::memory_order_release);
     for (const uint16_t family : {uint16_t{7},uint16_t{10},uint16_t{13},uint16_t{14}}) {
-        f.Reset(family); menu(Module,0); Check(chosen() && f.handlerCalls == 1,"vanilla parent route preserved");
+        f.Reset(family);
+        if (family == 7) Put(f.sentinel.data(),0,f.sentinel.data());
+        else Put(f.registry.data(),0x60,f.gameEntry.data());
+        menu(Module,0); Check(chosen() && f.handlerCalls == 1,"Palace uses Game; other vanilla types use Area");
         f.Reset(family); f.resolvable = false; menu(Module,0);
         Check(f.missingNotices == 1 && !f.selections && !f.builds,"vanilla missing result takes original notice route");
     }
+    f.Reset(7); f.area = OtherArea; menu(Module,0);
+    Check(f.missingNotices == 1 && !f.selections && !f.builds,"Palace Game result still requires the current island");
     for (const uint16_t family : {uint16_t{18},uint16_t{26},uint16_t{32},uint16_t{37}}) {
         f.Reset(family); menu(Module,1); Check(chosen() && f.handlerCalls == 1,"Mod parent selects once through original menu and build entry");
     }
@@ -219,8 +255,8 @@ int wmain(int argc,wchar_t** argv) {
     }
     if (!nmb::PrepareModuleParent(steam,image.base)) return 2;
     const auto spec = nmb::ModuleParentHooks().front();
-    nmb::HookRegistry plan;
-    if (!plan.require(spec) || !plan.require(spec) || plan.hooks().size() != 1) return 2;
+    CheckComposition(spec,false);
+    CheckComposition(spec,true);
     const auto tls = *reinterpret_cast<const uintptr_t*>(__readgsqword(0x58));
     const auto start = reinterpret_cast<uintptr_t>(tlsSpace);
     if (tls+0x1574 < start || tls+0x1576 > start+sizeof tlsSpace) return 2;

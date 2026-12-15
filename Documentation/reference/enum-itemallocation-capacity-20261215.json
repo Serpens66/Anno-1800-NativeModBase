@@ -1,0 +1,1195 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Ubisoft-only static ItemAllocation primary choice, actual socket eligibility, fixed masks/copies/defaults/presentation array and socket persistence. Documentation only; no data/native/runtime changes.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "tools": {
+    "binaryNinja": "Free 6.0.10905 native MCP read-only",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "rawRoot": "ModDrafts/Enum-Capacity-20261215/out/items (local-only)",
+  "ranges": [
+    {
+      "startRva": "0x104a840",
+      "endRvaExclusive": "0x104abba",
+      "sha256": "023bc8343d7a82a2e025043fa12e08b4a38631a9b661201a4edd71bfb09f43bd",
+      "instructionCount": 230,
+      "anchors": [
+        {
+          "rva": "0x104ab42",
+          "bytes": "e869b90600",
+          "op": "call",
+          "args": "0x10b64b0"
+        },
+        {
+          "rva": "0x104ab79",
+          "bytes": "e832b90600",
+          "op": "call",
+          "args": "0x10b64b0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x10b64b0",
+      "endRvaExclusive": "0x10b6547",
+      "sha256": "2a474f48e1208b66d4aab248bf4674a7ad2ffc185c9ee6427eb17d3071c99a3c",
+      "instructionCount": 35,
+      "anchors": [
+        {
+          "rva": "0x10b64ca",
+          "bytes": "e8d13d35ff",
+          "op": "call",
+          "args": "0x40a2a0"
+        },
+        {
+          "rva": "0x10b6509",
+          "bytes": "e8923d35ff",
+          "op": "call",
+          "args": "0x40a2a0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x1427320",
+      "endRvaExclusive": "0x1427496",
+      "sha256": "731fc39f3618d2e389da71f9f822ed7584e1acbbb7ce6c5482b8ebe7494b5fbf",
+      "instructionCount": 111,
+      "anchors": [
+        {
+          "rva": "0x142737b",
+          "bytes": "e860d6bf00",
+          "op": "call",
+          "args": "0x20249e0"
+        },
+        {
+          "rva": "0x14273a6",
+          "bytes": "e835d9bf00",
+          "op": "call",
+          "args": "0x2024ce0"
+        },
+        {
+          "rva": "0x14273c6",
+          "bytes": "e8d5a4fdfe",
+          "op": "call",
+          "args": "0x4018a0"
+        },
+        {
+          "rva": "0x1427413",
+          "bytes": "e8c8d5bf00",
+          "op": "call",
+          "args": "0x20249e0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x2290f60",
+      "endRvaExclusive": "0x2291c07",
+      "sha256": "c9c37d6eb55eba07d7bc896738582116c508a2d4868eb59eb4dd2b95acab9a5f",
+      "instructionCount": 777,
+      "anchors": [
+        {
+          "rva": "0x22910ad",
+          "bytes": "4183fc2b",
+          "op": "cmp",
+          "args": "r12d, 0x2b"
+        },
+        {
+          "rva": "0x229183e",
+          "bytes": "48c1e805",
+          "op": "shr",
+          "args": "rax, 5"
+        },
+        {
+          "rva": "0x229184e",
+          "bytes": "d3e2",
+          "op": "shl",
+          "args": "edx, cl"
+        },
+        {
+          "rva": "0x2291bd1",
+          "bytes": "e8dae1f9fd",
+          "op": "call",
+          "args": "0x22fdb0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x2293ef0",
+      "endRvaExclusive": "0x2294bb9",
+      "sha256": "e491840c316aa533ce0713120a6dd443871e368337a8417237e7267b64f23ba1",
+      "instructionCount": 789,
+      "anchors": [
+        {
+          "rva": "0x22941ad",
+          "bytes": "4d8da570010000",
+          "op": "lea",
+          "args": "r12, [r13 + 0x170]"
+        },
+        {
+          "rva": "0x22941c4",
+          "bytes": "41898670010000",
+          "op": "mov",
+          "args": "dword ptr [r14 + 0x170], eax"
+        },
+        {
+          "rva": "0x22941d0",
+          "bytes": "41898674010000",
+          "op": "mov",
+          "args": "dword ptr [r14 + 0x174], eax"
+        },
+        {
+          "rva": "0x2294208",
+          "bytes": "4d8d8670010000",
+          "op": "lea",
+          "args": "r8, [r14 + 0x170]"
+        },
+        {
+          "rva": "0x229421e",
+          "bytes": "4d8d8674010000",
+          "op": "lea",
+          "args": "r8, [r14 + 0x174]"
+        },
+        {
+          "rva": "0x229427e",
+          "bytes": "83fb2b",
+          "op": "cmp",
+          "args": "ebx, 0x2b"
+        },
+        {
+          "rva": "0x2294343",
+          "bytes": "498d8c24c8020000",
+          "op": "lea",
+          "args": "rcx, [r12 + 0x2c8]"
+        },
+        {
+          "rva": "0x22945cd",
+          "bytes": "c1e81f",
+          "op": "shr",
+          "args": "eax, 0x1f"
+        },
+        {
+          "rva": "0x22946c7",
+          "bytes": "488b88c8020000",
+          "op": "mov",
+          "args": "rcx, qword ptr [rax + 0x2c8]"
+        },
+        {
+          "rva": "0x22946d1",
+          "bytes": "488b80d0020000",
+          "op": "mov",
+          "args": "rax, qword ptr [rax + 0x2d0]"
+        },
+        {
+          "rva": "0x22946e4",
+          "bytes": "49c1e004",
+          "op": "shl",
+          "args": "r8, 4"
+        },
+        {
+          "rva": "0x22946f9",
+          "bytes": "488b86d0020000",
+          "op": "mov",
+          "args": "rax, qword ptr [rsi + 0x2d0]"
+        },
+        {
+          "rva": "0x2294714",
+          "bytes": "488386d002000010",
+          "op": "add",
+          "args": "qword ptr [rsi + 0x2d0], 0x10"
+        },
+        {
+          "rva": "0x2294721",
+          "bytes": "488d8ec8020000",
+          "op": "lea",
+          "args": "rcx, [rsi + 0x2c8]"
+        },
+        {
+          "rva": "0x229472d",
+          "bytes": "488b8ed0020000",
+          "op": "mov",
+          "args": "rcx, qword ptr [rsi + 0x2d0]"
+        }
+      ]
+    },
+    {
+      "startRva": "0x2295700",
+      "endRvaExclusive": "0x2296828",
+      "sha256": "4b3281d10388bc4fa709413ece86964152a75b0671927c1eb229289765a26139",
+      "instructionCount": 1076,
+      "anchors": [
+        {
+          "rva": "0x22958a3",
+          "bytes": "4183fc2b",
+          "op": "cmp",
+          "args": "r12d, 0x2b"
+        },
+        {
+          "rva": "0x22958ca",
+          "bytes": "4883f82b",
+          "op": "cmp",
+          "args": "rax, 0x2b"
+        },
+        {
+          "rva": "0x22958d4",
+          "bytes": "48c1e806",
+          "op": "shr",
+          "args": "rax, 6"
+        },
+        {
+          "rva": "0x22958e4",
+          "bytes": "48d3e2",
+          "op": "shl",
+          "args": "rdx, cl"
+        },
+        {
+          "rva": "0x2295fdd",
+          "bytes": "c1e81f",
+          "op": "shr",
+          "args": "eax, 0x1f"
+        },
+        {
+          "rva": "0x22963ed",
+          "bytes": "c1e81f",
+          "op": "shr",
+          "args": "eax, 0x1f"
+        },
+        {
+          "rva": "0x22967f8",
+          "bytes": "e8b395f9fd",
+          "op": "call",
+          "args": "0x22fdb0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x2298a30",
+      "endRvaExclusive": "0x2298dd6",
+      "sha256": "6db7960641bdd42aefe805337246d6928be29b6d885da7aaca6e6175619f9760",
+      "instructionCount": 238,
+      "anchors": [
+        {
+          "rva": "0x2298bb6",
+          "bytes": "4183fc2b",
+          "op": "cmp",
+          "args": "r12d, 0x2b"
+        },
+        {
+          "rva": "0x2298bdb",
+          "bytes": "4883f82b",
+          "op": "cmp",
+          "args": "rax, 0x2b"
+        },
+        {
+          "rva": "0x2298be5",
+          "bytes": "48c1e806",
+          "op": "shr",
+          "args": "rax, 6"
+        },
+        {
+          "rva": "0x2298bf5",
+          "bytes": "48d3e2",
+          "op": "shl",
+          "args": "rdx, cl"
+        },
+        {
+          "rva": "0x2298dc4",
+          "bytes": "e8e76ff9fd",
+          "op": "call",
+          "args": "0x22fdb0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x2298de0",
+      "endRvaExclusive": "0x2298e5b",
+      "sha256": "b06f548508fd3b6fa319776660f09c41f6f260c351bff8b07edfa5fd2416715f",
+      "instructionCount": 26,
+      "anchors": []
+    },
+    {
+      "startRva": "0x2299010",
+      "endRvaExclusive": "0x2299562",
+      "sha256": "ac1b18aa45e80a96f1ca9c9eadda7db6a848ff49216d99e633f1e1999eadc2b8",
+      "instructionCount": 358,
+      "anchors": [
+        {
+          "rva": "0x22992fd",
+          "bytes": "c1e81f",
+          "op": "shr",
+          "args": "eax, 0x1f"
+        },
+        {
+          "rva": "0x2299419",
+          "bytes": "48c1e83f",
+          "op": "shr",
+          "args": "rax, 0x3f"
+        }
+      ]
+    },
+    {
+      "startRva": "0x2e9cd0",
+      "endRvaExclusive": "0x2e9df6",
+      "sha256": "8a3400fcc367cb5fff93d41c209aff720eb4e4c88205a6817c4ca1743ce96e01",
+      "instructionCount": 77,
+      "anchors": [
+        {
+          "rva": "0x2e9d1e",
+          "bytes": "48c1e83f",
+          "op": "shr",
+          "args": "rax, 0x3f"
+        },
+        {
+          "rva": "0x2e9d6f",
+          "bytes": "e86cacd301",
+          "op": "call",
+          "args": "0x20249e0"
+        },
+        {
+          "rva": "0x2e9d98",
+          "bytes": "e843afd301",
+          "op": "call",
+          "args": "0x2024ce0"
+        },
+        {
+          "rva": "0x2e9db8",
+          "bytes": "e8e37a1100",
+          "op": "call",
+          "args": "0x4018a0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x4018a0",
+      "endRvaExclusive": "0x4018cf",
+      "sha256": "9f8e57d8fc935b2b05f7012ef0c4be93144685f38cda913b4bfb8e55e35c8c7f",
+      "instructionCount": 15,
+      "anchors": [
+        {
+          "rva": "0x4018a7",
+          "bytes": "4883fa2b",
+          "op": "cmp",
+          "args": "rdx, 0x2b"
+        },
+        {
+          "rva": "0x4018b0",
+          "bytes": "48c1ea06",
+          "op": "shr",
+          "args": "rdx, 6"
+        },
+        {
+          "rva": "0x4018bd",
+          "bytes": "480fa3c8",
+          "op": "bt",
+          "args": "rax, rcx"
+        },
+        {
+          "rva": "0x4018c9",
+          "bytes": "e8e2e4e2ff",
+          "op": "call",
+          "args": "0x22fdb0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x40a2a0",
+      "endRvaExclusive": "0x40a370",
+      "sha256": "7a71b13518828176a74226bfc482eaef2846815447faefa3f3a35c477a4e9244",
+      "instructionCount": 55,
+      "anchors": [
+        {
+          "rva": "0x40a329",
+          "bytes": "e8f2210500",
+          "op": "call",
+          "args": "0x45c520"
+        }
+      ]
+    },
+    {
+      "startRva": "0x45c520",
+      "endRvaExclusive": "0x45c59a",
+      "sha256": "c28917ae85c370d0b59c40498be1bee015139b47f84a1de5c64b3a059bd23e2e",
+      "instructionCount": 33,
+      "anchors": [
+        {
+          "rva": "0x45c54c",
+          "bytes": "e8ff630400",
+          "op": "call",
+          "args": "0x4a2950"
+        },
+        {
+          "rva": "0x45c582",
+          "bytes": "e8c9630400",
+          "op": "call",
+          "args": "0x4a2950"
+        }
+      ]
+    },
+    {
+      "startRva": "0x4a2950",
+      "endRvaExclusive": "0x4a29fb",
+      "sha256": "8b8b6477fd6ac57ae9e7f8be3abcb1abca3a72ffabde661173b0bd27f66cded6",
+      "instructionCount": 40,
+      "anchors": []
+    }
+  ],
+  "compiledNameTable": {
+    "rva": "0x52cd630",
+    "count": 43,
+    "sha256": "c5af8d3e504077660ef6df9d77b2f724d8366b7b63b25a2a69cec6fcd4eb2228",
+    "items": [
+      {
+        "nativeOrdinal": 0,
+        "stringRva": "0x5055ac0",
+        "name": "None"
+      },
+      {
+        "nativeOrdinal": 1,
+        "stringRva": "0x52cca28",
+        "name": "RadiusBuilding"
+      },
+      {
+        "nativeOrdinal": 2,
+        "stringRva": "0x512d768",
+        "name": "GuildHouse"
+      },
+      {
+        "nativeOrdinal": 3,
+        "stringRva": "0x5199b50",
+        "name": "TownHall"
+      },
+      {
+        "nativeOrdinal": 4,
+        "stringRva": "0x512d750",
+        "name": "HarborOffice"
+      },
+      {
+        "nativeOrdinal": 5,
+        "stringRva": "0x52c8d80",
+        "name": "Headquarter"
+      },
+      {
+        "nativeOrdinal": 6,
+        "stringRva": "0x50c1020",
+        "name": "Culture"
+      },
+      {
+        "nativeOrdinal": 7,
+        "stringRva": "0x52c9048",
+        "name": "Zoo"
+      },
+      {
+        "nativeOrdinal": 8,
+        "stringRva": "0x52cca38",
+        "name": "BotanicGarden"
+      },
+      {
+        "nativeOrdinal": 9,
+        "stringRva": "0x52cca48",
+        "name": "Museum"
+      },
+      {
+        "nativeOrdinal": 10,
+        "stringRva": "0x50d83ec",
+        "name": "Ship"
+      },
+      {
+        "nativeOrdinal": 11,
+        "stringRva": "0x52c9780",
+        "name": "SailShip"
+      },
+      {
+        "nativeOrdinal": 12,
+        "stringRva": "0x52c9790",
+        "name": "SteamShip"
+      },
+      {
+        "nativeOrdinal": 13,
+        "stringRva": "0x50c1028",
+        "name": "Expedition"
+      },
+      {
+        "nativeOrdinal": 14,
+        "stringRva": "0x50db330",
+        "name": "Warship"
+      },
+      {
+        "nativeOrdinal": 15,
+        "stringRva": "0x50db338",
+        "name": "Tradeship"
+      },
+      {
+        "nativeOrdinal": 16,
+        "stringRva": "0x52cca50",
+        "name": "DivingVessel"
+      },
+      {
+        "nativeOrdinal": 17,
+        "stringRva": "0x51461d8",
+        "name": "Pavilion"
+      },
+      {
+        "nativeOrdinal": 18,
+        "stringRva": "0x52cca60",
+        "name": "AirShip"
+      },
+      {
+        "nativeOrdinal": 19,
+        "stringRva": "0x52cca68",
+        "name": "Lodge"
+      },
+      {
+        "nativeOrdinal": 20,
+        "stringRva": "0x52a9b70",
+        "name": "BuildPermit"
+      },
+      {
+        "nativeOrdinal": 21,
+        "stringRva": "0x5117dd0",
+        "name": "Dockland"
+      },
+      {
+        "nativeOrdinal": 22,
+        "stringRva": "0x52cc988",
+        "name": "AarhantShip"
+      },
+      {
+        "nativeOrdinal": 23,
+        "stringRva": "0x506baf0",
+        "name": "Mod1"
+      },
+      {
+        "nativeOrdinal": 24,
+        "stringRva": "0x506baf8",
+        "name": "Mod2"
+      },
+      {
+        "nativeOrdinal": 25,
+        "stringRva": "0x506bb10",
+        "name": "Mod3"
+      },
+      {
+        "nativeOrdinal": 26,
+        "stringRva": "0x506bb18",
+        "name": "Mod4"
+      },
+      {
+        "nativeOrdinal": 27,
+        "stringRva": "0x506bb00",
+        "name": "Mod5"
+      },
+      {
+        "nativeOrdinal": 28,
+        "stringRva": "0x506bb08",
+        "name": "Mod6"
+      },
+      {
+        "nativeOrdinal": 29,
+        "stringRva": "0x506bae0",
+        "name": "Mod7"
+      },
+      {
+        "nativeOrdinal": 30,
+        "stringRva": "0x506bae8",
+        "name": "Mod8"
+      },
+      {
+        "nativeOrdinal": 31,
+        "stringRva": "0x506bad0",
+        "name": "Mod9"
+      },
+      {
+        "nativeOrdinal": 32,
+        "stringRva": "0x506bad8",
+        "name": "Mod10"
+      },
+      {
+        "nativeOrdinal": 33,
+        "stringRva": "0x506b9f8",
+        "name": "Mod11"
+      },
+      {
+        "nativeOrdinal": 34,
+        "stringRva": "0x506b9e8",
+        "name": "Mod12"
+      },
+      {
+        "nativeOrdinal": 35,
+        "stringRva": "0x506b9f0",
+        "name": "Mod13"
+      },
+      {
+        "nativeOrdinal": 36,
+        "stringRva": "0x506ba10",
+        "name": "Mod14"
+      },
+      {
+        "nativeOrdinal": 37,
+        "stringRva": "0x506ba18",
+        "name": "Mod15"
+      },
+      {
+        "nativeOrdinal": 38,
+        "stringRva": "0x506ba00",
+        "name": "Mod16"
+      },
+      {
+        "nativeOrdinal": 39,
+        "stringRva": "0x506ba08",
+        "name": "Mod17"
+      },
+      {
+        "nativeOrdinal": 40,
+        "stringRva": "0x506b9d8",
+        "name": "Mod18"
+      },
+      {
+        "nativeOrdinal": 41,
+        "stringRva": "0x506b9e0",
+        "name": "Mod19"
+      },
+      {
+        "nativeOrdinal": 42,
+        "stringRva": "0x506b9d0",
+        "name": "Mod20"
+      }
+    ]
+  },
+  "datasets": [
+    {
+      "name": "ItemAllocation",
+      "id": 365,
+      "items": [
+        {
+          "nativeOrdinal": 0,
+          "name": "None",
+          "datasetID": 0
+        },
+        {
+          "nativeOrdinal": 1,
+          "name": "RadiusBuilding",
+          "datasetID": 1
+        },
+        {
+          "nativeOrdinal": 2,
+          "name": "GuildHouse",
+          "datasetID": 2
+        },
+        {
+          "nativeOrdinal": 3,
+          "name": "TownHall",
+          "datasetID": 3
+        },
+        {
+          "nativeOrdinal": 4,
+          "name": "HarborOffice",
+          "datasetID": 4
+        },
+        {
+          "nativeOrdinal": 5,
+          "name": "Headquarter",
+          "datasetID": 17
+        },
+        {
+          "nativeOrdinal": 6,
+          "name": "Culture",
+          "datasetID": 5
+        },
+        {
+          "nativeOrdinal": 7,
+          "name": "Zoo",
+          "datasetID": 6
+        },
+        {
+          "nativeOrdinal": 8,
+          "name": "BotanicGarden",
+          "datasetID": 7
+        },
+        {
+          "nativeOrdinal": 9,
+          "name": "Museum",
+          "datasetID": 8
+        },
+        {
+          "nativeOrdinal": 10,
+          "name": "Ship",
+          "datasetID": 9
+        },
+        {
+          "nativeOrdinal": 11,
+          "name": "SailShip",
+          "datasetID": 10
+        },
+        {
+          "nativeOrdinal": 12,
+          "name": "SteamShip",
+          "datasetID": 11
+        },
+        {
+          "nativeOrdinal": 13,
+          "name": "Expedition",
+          "datasetID": 12
+        },
+        {
+          "nativeOrdinal": 14,
+          "name": "Warship",
+          "datasetID": 27
+        },
+        {
+          "nativeOrdinal": 15,
+          "name": "Tradeship",
+          "datasetID": 28
+        },
+        {
+          "nativeOrdinal": 16,
+          "name": "DivingVessel",
+          "datasetID": 29
+        },
+        {
+          "nativeOrdinal": 17,
+          "name": "Pavilion",
+          "datasetID": 30
+        },
+        {
+          "nativeOrdinal": 18,
+          "name": "AirShip",
+          "datasetID": 31
+        },
+        {
+          "nativeOrdinal": 19,
+          "name": "Lodge",
+          "datasetID": 33
+        },
+        {
+          "nativeOrdinal": 20,
+          "name": "BuildPermit",
+          "datasetID": 34
+        },
+        {
+          "nativeOrdinal": 21,
+          "name": "Dockland",
+          "datasetID": 35
+        },
+        {
+          "nativeOrdinal": 22,
+          "name": "AarhantShip",
+          "datasetID": 36
+        },
+        {
+          "nativeOrdinal": 23,
+          "name": "Mod1",
+          "datasetID": 37
+        },
+        {
+          "nativeOrdinal": 24,
+          "name": "Mod2",
+          "datasetID": 38
+        },
+        {
+          "nativeOrdinal": 25,
+          "name": "Mod3",
+          "datasetID": 39
+        },
+        {
+          "nativeOrdinal": 26,
+          "name": "Mod4",
+          "datasetID": 40
+        },
+        {
+          "nativeOrdinal": 27,
+          "name": "Mod5",
+          "datasetID": 41
+        },
+        {
+          "nativeOrdinal": 28,
+          "name": "Mod6",
+          "datasetID": 42
+        },
+        {
+          "nativeOrdinal": 29,
+          "name": "Mod7",
+          "datasetID": 43
+        },
+        {
+          "nativeOrdinal": 30,
+          "name": "Mod8",
+          "datasetID": 44
+        },
+        {
+          "nativeOrdinal": 31,
+          "name": "Mod9",
+          "datasetID": 45
+        },
+        {
+          "nativeOrdinal": 32,
+          "name": "Mod10",
+          "datasetID": 46
+        },
+        {
+          "nativeOrdinal": 33,
+          "name": "Mod11",
+          "datasetID": 47
+        },
+        {
+          "nativeOrdinal": 34,
+          "name": "Mod12",
+          "datasetID": 48
+        },
+        {
+          "nativeOrdinal": 35,
+          "name": "Mod13",
+          "datasetID": 49
+        },
+        {
+          "nativeOrdinal": 36,
+          "name": "Mod14",
+          "datasetID": 50
+        },
+        {
+          "nativeOrdinal": 37,
+          "name": "Mod15",
+          "datasetID": 51
+        },
+        {
+          "nativeOrdinal": 38,
+          "name": "Mod16",
+          "datasetID": 52
+        },
+        {
+          "nativeOrdinal": 39,
+          "name": "Mod17",
+          "datasetID": 53
+        },
+        {
+          "nativeOrdinal": 40,
+          "name": "Mod18",
+          "datasetID": 54
+        },
+        {
+          "nativeOrdinal": 41,
+          "name": "Mod19",
+          "datasetID": 55
+        },
+        {
+          "nativeOrdinal": 42,
+          "name": "Mod20",
+          "datasetID": 56
+        }
+      ]
+    }
+  ],
+  "binaryNinjaExports": [
+    {
+      "file": "c-104a840.json",
+      "sha256": "8fe6c02a242b1dad1c38102c1bab9dd13282cfac0591c06876e708c945b8c037",
+      "offset": 0,
+      "count": 223,
+      "total": 223,
+      "truncated": false
+    },
+    {
+      "file": "c-104b550.json",
+      "sha256": "e6b615aed799488cbd1458b81fa774ebdac32b4be64527882cfaee9a3ae7c5bc",
+      "offset": 0,
+      "count": 75,
+      "total": 75,
+      "truncated": false
+    },
+    {
+      "file": "c-10b64b0.json",
+      "sha256": "4cf778bef864940cbead9053a218bb6934255fa917543314f304675986a02429",
+      "offset": 0,
+      "count": 14,
+      "total": 14,
+      "truncated": false
+    },
+    {
+      "file": "c-1427320.json",
+      "sha256": "2fae64c7fb810571b17fe2ee959a27e4ffbffd27787bd5c6049626e5c16f144c",
+      "offset": 0,
+      "count": 126,
+      "total": 126,
+      "truncated": false
+    },
+    {
+      "file": "c-20249e0.json",
+      "sha256": "439de35fb93b40b50264873c842027c908b8945e0c97ef08ffb93141cb8505d2",
+      "offset": 0,
+      "count": 56,
+      "total": 56,
+      "truncated": false
+    },
+    {
+      "file": "c-2024ce0.json",
+      "sha256": "308f99258280133da37121111d56562e4571192104deb589f122635c17c29707",
+      "offset": 0,
+      "count": 56,
+      "total": 56,
+      "truncated": false
+    },
+    {
+      "file": "c-2290f60.json",
+      "sha256": "7d690926ec54ea0bbc9ce6779ec3a913b4cf32e87174739114aeaf45f8227d6d",
+      "offset": 0,
+      "count": 826,
+      "total": 826,
+      "truncated": false
+    },
+    {
+      "file": "c-2292f00.json",
+      "sha256": "f2c420ca3ed3626c8b9ae3b2a56dec91b0f7f706f697a0be57ec5fe67c8ee300",
+      "offset": 0,
+      "count": 133,
+      "total": 133,
+      "truncated": false
+    },
+    {
+      "file": "c-2293ef0.json",
+      "sha256": "485471877ea616b46f2264a22c9b56bb5db0080fbe404149669303f4eca13acb",
+      "offset": 0,
+      "count": 760,
+      "total": 760,
+      "truncated": false
+    },
+    {
+      "file": "c-2295700-page2.json",
+      "sha256": "f6cbd996ad75a60ad2c8ddc46cc98cb184de506ee80bd81820b95fa8594a4492",
+      "offset": 1000,
+      "count": 69,
+      "total": 1069,
+      "truncated": false
+    },
+    {
+      "file": "c-2295700.json",
+      "sha256": "f29b0831e6effd3e6a1334e4b2106c3a1ad9cd82b25fece9fe1e939324b6729f",
+      "offset": 0,
+      "count": 1000,
+      "total": 1069,
+      "truncated": true
+    },
+    {
+      "file": "c-2298a30.json",
+      "sha256": "150f4fb8fa93257345c9b0ea671c9e3ba856199bad479d298c8e1a9a5683c088",
+      "offset": 0,
+      "count": 246,
+      "total": 246,
+      "truncated": false
+    },
+    {
+      "file": "c-2298de0.json",
+      "sha256": "afd68a39184de983a79dc22d69f421f9a90270bd1ad9904f95df3a3a7022d8c1",
+      "offset": 0,
+      "count": 25,
+      "total": 25,
+      "truncated": false
+    },
+    {
+      "file": "c-2299010.json",
+      "sha256": "f0583fe46bf9a37a2973eccc558239e16a7abadd773c5cdb723df3b0bad8bc21",
+      "offset": 0,
+      "count": 318,
+      "total": 318,
+      "truncated": false
+    },
+    {
+      "file": "c-2e8ab0.json",
+      "sha256": "d139d0584b6c267e8c212349ce9e4368c24eec0c68469e6b78af03fd195f3647",
+      "offset": 0,
+      "count": 32,
+      "total": 32,
+      "truncated": false
+    },
+    {
+      "file": "c-2e8b70.json",
+      "sha256": "6708b3f53e887e810bff72cbb8e656d06047adc243a3ec489848db53782b5e0b",
+      "offset": 0,
+      "count": 8,
+      "total": 8,
+      "truncated": false
+    },
+    {
+      "file": "c-2e8c70.json",
+      "sha256": "8ad116040d5d7f03c251f4cac64ffee0d9f497ca7323ee52adc568b1610e1ee0",
+      "offset": 0,
+      "count": 87,
+      "total": 87,
+      "truncated": false
+    },
+    {
+      "file": "c-2e9090.json",
+      "sha256": "f571412c1e0e24c83442205ece113eef779c9e15446aa4f99d67694eca144528",
+      "offset": 0,
+      "count": 258,
+      "total": 258,
+      "truncated": false
+    },
+    {
+      "file": "c-2e9cd0.json",
+      "sha256": "552cc03892f7695b5aa4f3e59bff18c50dd280d61c2a7ba9c89dbac4d0e49067",
+      "offset": 0,
+      "count": 269,
+      "total": 269,
+      "truncated": false
+    },
+    {
+      "file": "c-4018a0.json",
+      "sha256": "a6b8a73bd0ad74f82289b0bf9b106433d012ee4eac7f6aacf989d874af0bb4b6",
+      "offset": 0,
+      "count": 15,
+      "total": 15,
+      "truncated": false
+    },
+    {
+      "file": "c-40a2a0.json",
+      "sha256": "28ea5ee62a58fa7a5efbcb192fcb2e4e372566cd5d0e0f3bd57aebc1dd1f194d",
+      "offset": 0,
+      "count": 47,
+      "total": 47,
+      "truncated": false
+    },
+    {
+      "file": "c-439310.json",
+      "sha256": "9897077b1e0bfc3b463c71e147e60a52376323dfba26b08a902b3a89e559afd0",
+      "offset": 0,
+      "count": 651,
+      "total": 651,
+      "truncated": false
+    },
+    {
+      "file": "c-45c520.json",
+      "sha256": "4059d1dcc65727ec41a444be000bbb76b7ec4d95826e1e85886cb102b6f3ca00",
+      "offset": 0,
+      "count": 26,
+      "total": 26,
+      "truncated": false
+    },
+    {
+      "file": "c-4a2950.json",
+      "sha256": "51be71a5e0d240ea25d64c486d9c538fd8af89b5631eda11411ac718e82a217f",
+      "offset": 0,
+      "count": 14,
+      "total": 14,
+      "truncated": false
+    },
+    {
+      "file": "c-68e0f20.json",
+      "sha256": "52e81bbabb8945b2a9524b44aef16b539ee3692e9dbad98a16a23747f688545f",
+      "offset": 0,
+      "count": 68,
+      "total": 68,
+      "truncated": false
+    }
+  ],
+  "excludedExports": [
+    {
+      "file": "c-1427620.json",
+      "reason": "function_not_found; not evidence"
+    },
+    {
+      "file": "c-2e8850.json",
+      "reason": "function_not_found; not evidence"
+    }
+  ],
+  "sources": {
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200"
+  },
+  "contracts": {
+    "primaryItem": {
+      "binderRva": "0x2290f60",
+      "propertyGetterRva": "0x20249e0",
+      "propertyID": "0x2e1",
+      "allocationOffset": "0x10",
+      "allocationBytes": 2,
+      "count": 43,
+      "invalidSentinel": "0xffff"
+    },
+    "itemContainer": {
+      "binderRva": "0x2295700",
+      "getterRva": "0x2024ce0",
+      "propertyID": "0x2e4",
+      "socketAllocationOffset": "0x18",
+      "socketAllocationBytes": 8,
+      "nextSocketScopeOffset": "0x20",
+      "nextSocketScopeRadiusOffset": "0x24"
+    },
+    "categoryRow": {
+      "binderRva": "0x2298a30",
+      "vectorBinderRva": "0x2299010",
+      "defaultRva": "0x2298de0",
+      "strideBytes": 24,
+      "categoryAssetOffset": "0x0",
+      "maskOffset": "0x8",
+      "maskBytes": 8,
+      "itemCategoryOffset": "0x10"
+    },
+    "presentation": {
+      "binderRva": "0x2293ef0",
+      "allocationTextOffset": "0x170",
+      "count": 43,
+      "strideBytes": 8,
+      "textOffsetInRow": 0,
+      "itemSearchTextOffsetInRow": 4,
+      "nextAllocationIconsVectorOffset": "0x2c8"
+    },
+    "eligibility": {
+      "addItemRva": "0x2e9090",
+      "checkRva": "0x2e9cd0",
+      "otherConsumerRva": "0x1427320",
+      "maskTestRva": "0x4018a0",
+      "exclusiveUpperBound": 43,
+      "outOfRangeRva": "0x22fdb0"
+    },
+    "persistence": {
+      "propertyCodecRva": "0x104a840",
+      "socketContainerCodecRva": "0x10b64b0",
+      "vectorReadCodecRva": "0x40a2a0",
+      "vectorWriteCodecRva": "0x439310",
+      "entryWrapperRva": "0x45c520",
+      "entryCodecRva": "0x4a2950",
+      "socketStrideBytes": 56,
+      "entryFields": [
+        {
+          "name": "GUID",
+          "offset": "0x8"
+        },
+        {
+          "name": "ActivationTime",
+          "offset": "0x20"
+        },
+        {
+          "name": "Locked",
+          "offset": "0x30"
+        },
+        {
+          "name": "DeleteAfterCooldown",
+          "offset": "0x31"
+        },
+        {
+          "name": "IsActivated",
+          "offset": "0x32"
+        },
+        {
+          "name": "EffectDuration",
+          "offset": "0x28"
+        },
+        {
+          "name": "ItemReference",
+          "offset": "0x10"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Physical QWORD storage does not establish supported ordinals43..63; consumer bounds remain43 and AllocationText already collides at entry44.",
+    "Ordinal64 mask writes collide with following fields in both independently checked record layouts; widening requires layout/copy/default/consumer changes.",
+    "No complete global ItemAllocation reader, save, multiplayer, allocator or clone audit; no implementation acceptance.",
+    "No direct Allocation ordinal call in the fully examined socket entry codec; nested ItemReference codec and other save domains not exhausted.",
+    "Full postload validation order and runtime rejection behavior were not executed.",
+    "2E9CD0 Capstone span is its first exception/unwind extent; full consumer pseudocode exported separately.",
+    "2295700 pseudocode has1069 lines, split into1000+69; errors for2E8850 and1427620 excluded."
+  ]
+}
