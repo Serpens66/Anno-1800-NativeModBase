@@ -1,0 +1,1673 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "status": "Both replacement/late failure and normal/item source-type chains documented within explicit static scope; not implemented or game-accepted",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "evidenceChecks": {
+    "date": "2026-12-15",
+    "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "filesResolvedAndHashed": 554,
+    "originalSpansRehashed": 275,
+    "originalByteWitnessesChecked": 440,
+    "pagination": [
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x14107bee0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          225
+        ],
+        "coveredLines": 225,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x14107c300\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          170
+        ],
+        "coveredLines": 170,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x14107cf10\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          313
+        ],
+        "coveredLines": 313,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x1413b14c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          205
+        ],
+        "coveredLines": 205,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x1413b1770\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          57
+        ],
+        "coveredLines": 57,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x1418d3840\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          733
+        ],
+        "coveredLines": 733,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x1418d97d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          398
+        ],
+        "coveredLines": 398,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x1402c32d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          47
+        ],
+        "coveredLines": 47,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140cf5fe0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          598
+        ],
+        "coveredLines": 598,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140cf69c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          140
+        ],
+        "coveredLines": 140,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140cf7030\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          22
+        ],
+        "coveredLines": 22,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140cf7b40\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          115
+        ],
+        "coveredLines": 115,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140d28750\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          162
+        ],
+        "coveredLines": 162,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140d298d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          151
+        ],
+        "coveredLines": 151,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140d29f40\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          326
+        ],
+        "coveredLines": 326,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140d32dd0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          436
+        ],
+        "coveredLines": 436,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140d8b3a0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          127
+        ],
+        "coveredLines": 127,
+        "complete": true
+      },
+      {
+        "group": "root",
+        "functionOrAddress": "\"0x140cf8510\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          1189
+        ],
+        "coveredLines": 1189,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x1414550e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          32
+        ],
+        "coveredLines": 32,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x14145eb80\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          51
+        ],
+        "coveredLines": 51,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141466220\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          221
+        ],
+        "coveredLines": 221,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x14147a1b0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          340
+        ],
+        "coveredLines": 340,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x14147b9c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          79
+        ],
+        "coveredLines": 79,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141491630\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          241
+        ],
+        "coveredLines": 241,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141491aa0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          256
+        ],
+        "coveredLines": 256,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x1414921d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          104
+        ],
+        "coveredLines": 104,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141492370\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          215
+        ],
+        "coveredLines": 215,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x1414926a0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          68
+        ],
+        "coveredLines": 68,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141492b00\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          499
+        ],
+        "coveredLines": 499,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141493820\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          235
+        ],
+        "coveredLines": 235,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141494540\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          61
+        ],
+        "coveredLines": 61,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x1414972c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          22
+        ],
+        "coveredLines": 22,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x1414e9d90\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          180
+        ],
+        "coveredLines": 180,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x1418ae940\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          155
+        ],
+        "coveredLines": 155,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x14195cdc0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          74
+        ],
+        "coveredLines": 74,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141ae3c60\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          104
+        ],
+        "coveredLines": 104,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141b9e4e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          497
+        ],
+        "coveredLines": 497,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141b9ee40\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          747
+        ],
+        "coveredLines": 747,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141ba00a0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          124
+        ],
+        "coveredLines": 124,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141ba17c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          26
+        ],
+        "coveredLines": 26,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x141ba3a90\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          317
+        ],
+        "coveredLines": 317,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x1402af0d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          26
+        ],
+        "coveredLines": 26,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x1408877e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          40
+        ],
+        "coveredLines": 40,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140888290\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          82
+        ],
+        "coveredLines": 82,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140b77150\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          42
+        ],
+        "coveredLines": 42,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140b899c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          319
+        ],
+        "coveredLines": 319,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140c0a860\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          140
+        ],
+        "coveredLines": 140,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140c10cb0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          444
+        ],
+        "coveredLines": 444,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140c11490\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          336
+        ],
+        "coveredLines": 336,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140c12750\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          170
+        ],
+        "coveredLines": 170,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140c12b40\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          239
+        ],
+        "coveredLines": 239,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140c21a70\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          49
+        ],
+        "coveredLines": 49,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140c21ea0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          57
+        ],
+        "coveredLines": 57,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140ca15b0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          59
+        ],
+        "coveredLines": 59,
+        "complete": true
+      },
+      {
+        "group": "replacement",
+        "functionOrAddress": "\"0x140d14ad0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          222
+        ],
+        "coveredLines": 222,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141453090\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          41
+        ],
+        "coveredLines": 41,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141453220\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          229
+        ],
+        "coveredLines": 229,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141453a00\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          101
+        ],
+        "coveredLines": 101,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141453c70\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          77
+        ],
+        "coveredLines": 77,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141455410\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          40
+        ],
+        "coveredLines": 40,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x1414554d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          511
+        ],
+        "coveredLines": 511,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141457c40\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          96
+        ],
+        "coveredLines": 96,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141457e20\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          11
+        ],
+        "coveredLines": 11,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141457e50\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          71
+        ],
+        "coveredLines": 71,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141457f80\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          112
+        ],
+        "coveredLines": 112,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141458200\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          361
+        ],
+        "coveredLines": 361,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141458880\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          44
+        ],
+        "coveredLines": 44,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141458900\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          117
+        ],
+        "coveredLines": 117,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x14146c3d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          126
+        ],
+        "coveredLines": 126,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x14146c610\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          197
+        ],
+        "coveredLines": 197,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141489b80\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          263
+        ],
+        "coveredLines": 263,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x14148abb0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          51
+        ],
+        "coveredLines": 51,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x14148ad50\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          650
+        ],
+        "coveredLines": 650,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x14148c7c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          274
+        ],
+        "coveredLines": 274,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x14148cc00\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          8
+        ],
+        "coveredLines": 8,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x14148cef0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          277
+        ],
+        "coveredLines": 277,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x14148d4d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          320
+        ],
+        "coveredLines": 320,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x1414910b0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          91
+        ],
+        "coveredLines": 91,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141491370\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          101
+        ],
+        "coveredLines": 101,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141491630\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          241
+        ],
+        "coveredLines": 241,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141491aa0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          256
+        ],
+        "coveredLines": 256,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141491f50\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          41
+        ],
+        "coveredLines": 41,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141492370\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          215
+        ],
+        "coveredLines": 215,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x1414926a0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          68
+        ],
+        "coveredLines": 68,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141492b00\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          489
+        ],
+        "coveredLines": 489,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141493820\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          235
+        ],
+        "coveredLines": 235,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141493d60\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          58
+        ],
+        "coveredLines": 58,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141494180\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          170
+        ],
+        "coveredLines": 170,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141496880\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          104
+        ],
+        "coveredLines": 104,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141a283b0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          128
+        ],
+        "coveredLines": 128,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141a286c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          128
+        ],
+        "coveredLines": 128,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x141a52c30\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          215
+        ],
+        "coveredLines": 215,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x146db18b0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          155
+        ],
+        "coveredLines": 155,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x140859b30\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          26
+        ],
+        "coveredLines": 26,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x1408889e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          109
+        ],
+        "coveredLines": 109,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x140931bb0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          9
+        ],
+        "coveredLines": 9,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x140c15f90\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          26
+        ],
+        "coveredLines": 26,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x140d38900\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          120
+        ],
+        "coveredLines": 120,
+        "complete": true
+      },
+      {
+        "group": "failure",
+        "functionOrAddress": "\"0x1408c04e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          1065
+        ],
+        "coveredLines": 1065,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x14104d0c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          231
+        ],
+        "coveredLines": 231,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x14104dec0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          96
+        ],
+        "coveredLines": 96,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x141059250\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          120
+        ],
+        "coveredLines": 120,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1410594b0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          124
+        ],
+        "coveredLines": 124,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1413b1770\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          57
+        ],
+        "coveredLines": 57,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1413be420\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          105
+        ],
+        "coveredLines": 105,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1413c03e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          18
+        ],
+        "coveredLines": 18,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1413c0420\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          174
+        ],
+        "coveredLines": 174,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1413c07e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          195
+        ],
+        "coveredLines": 195,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x141c54e10\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          33
+        ],
+        "coveredLines": 33,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1420253e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          56
+        ],
+        "coveredLines": 56,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1420297e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          56
+        ],
+        "coveredLines": 56,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x142069b50\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          938
+        ],
+        "coveredLines": 938,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1420dcfb0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          16
+        ],
+        "coveredLines": 16,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1420dd1b0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          349
+        ],
+        "coveredLines": 349,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1420dd860\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          41
+        ],
+        "coveredLines": 41,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1420ddac0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          14
+        ],
+        "coveredLines": 14,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x142291f60\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          753
+        ],
+        "coveredLines": 753,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402eae30\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          441
+        ],
+        "coveredLines": 441,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402eb660\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          103
+        ],
+        "coveredLines": 103,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402eb820\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          168
+        ],
+        "coveredLines": 168,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402ebc80\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          66
+        ],
+        "coveredLines": 66,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402ebde0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          23
+        ],
+        "coveredLines": 23,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402ebe20\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          163
+        ],
+        "coveredLines": 163,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402ec270\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          78
+        ],
+        "coveredLines": 78,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402ec580\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          46
+        ],
+        "coveredLines": 46,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402ec7d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          90
+        ],
+        "coveredLines": 90,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1402ecf60\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          150
+        ],
+        "coveredLines": 150,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1408a8960\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          39
+        ],
+        "coveredLines": 39,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1408a8a70\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          253
+        ],
+        "coveredLines": 253,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1408a8f90\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          300
+        ],
+        "coveredLines": 300,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1408c4e40\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          123
+        ],
+        "coveredLines": 123,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140ccc1b0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          42
+        ],
+        "coveredLines": 42,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140cf7070\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          58
+        ],
+        "coveredLines": 58,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140d23020\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          27
+        ],
+        "coveredLines": 27,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140d8a650\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          246
+        ],
+        "coveredLines": 246,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140dd2d30\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          11
+        ],
+        "coveredLines": 11,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140dd3a30\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          87
+        ],
+        "coveredLines": 87,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140dd3c70\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          74
+        ],
+        "coveredLines": 74,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140dd4180\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          95
+        ],
+        "coveredLines": 95,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140dd4380\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          61
+        ],
+        "coveredLines": 61,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140dd44b0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          131
+        ],
+        "coveredLines": 131,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140dd47f0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          417
+        ],
+        "coveredLines": 417,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x1413be8f0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          1042
+        ],
+        "coveredLines": 1042,
+        "complete": true
+      },
+      {
+        "group": "items",
+        "functionOrAddress": "\"0x140d21000\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          1439
+        ],
+        "coveredLines": 1439,
+        "complete": true
+      },
+      {
+        "group": "items/queued",
+        "functionOrAddress": "\"0x14151f540\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          181
+        ],
+        "coveredLines": 181,
+        "complete": true
+      },
+      {
+        "group": "items/queued",
+        "functionOrAddress": "\"0x14151f7d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          183
+        ],
+        "coveredLines": 183,
+        "complete": true
+      },
+      {
+        "group": "items/queued",
+        "functionOrAddress": "\"0x1402a76c0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          3428
+        ],
+        "coveredLines": 3428,
+        "complete": true
+      },
+      {
+        "group": "failure/notification",
+        "functionOrAddress": "\"0x1407b5cf0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          22
+        ],
+        "coveredLines": 22,
+        "complete": true
+      },
+      {
+        "group": "failure/notification",
+        "functionOrAddress": "\"0x1407b5db0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          112
+        ],
+        "coveredLines": 112,
+        "complete": true
+      },
+      {
+        "group": "failure/notification",
+        "functionOrAddress": "\"0x1408592e0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          50
+        ],
+        "coveredLines": 50,
+        "complete": true
+      },
+      {
+        "group": "failure/notification",
+        "functionOrAddress": "\"0x140859b30\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          26
+        ],
+        "coveredLines": 26,
+        "complete": true
+      },
+      {
+        "group": "failure/notification",
+        "functionOrAddress": "\"0x140887510\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          61
+        ],
+        "coveredLines": 61,
+        "complete": true
+      },
+      {
+        "group": "failure/notification",
+        "functionOrAddress": "\"0x140c08f40\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          85
+        ],
+        "coveredLines": 85,
+        "complete": true
+      },
+      {
+        "group": "failure/notification",
+        "functionOrAddress": "\"0x140c09640\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          648
+        ],
+        "coveredLines": 648,
+        "complete": true
+      },
+      {
+        "group": "failure/notification",
+        "functionOrAddress": "\"0x140c0a520\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          137
+        ],
+        "coveredLines": 137,
+        "complete": true
+      },
+      {
+        "group": "failure/notification",
+        "functionOrAddress": "\"0x140e549d0\"",
+        "form": "\"bn_function_decompile\"",
+        "totals": [
+          93
+        ],
+        "coveredLines": 93,
+        "complete": true
+      }
+    ],
+    "rootLaunchConsecutiveStablePasses": 2,
+    "userNoteSourcesVerified": 3,
+    "historicalPinsUnchanged": true,
+    "ownItemClosedUnmodified": "item_17",
+    "freeRAMGiB": 81.26,
+    "failures": [],
+    "unresolvedArtifactReferences": [],
+    "scope": "Original/source/artifact/byte/pagination and documentation integrity; no native-body/model/game/save/MP acceptance"
+  },
+  "documentationChecks": {
+    "text_files_checked": 309,
+    "internal_links_checked": 1102,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "knownFindings": "Exactly two preexisting personal-path findings in owning AGENTS files; validator unchanged",
+  "files": [
+    {
+      "file": "README.md",
+      "sha256": "f098c66967eb3173bb0765d4a05febb377aabbdb4be38d6585890c4e028a1de0"
+    },
+    {
+      "file": "reference/coverage.md",
+      "sha256": "bb817505b5e62043e744834b3e7361976e7d096c753b20234f8dabf2745e25e1"
+    },
+    {
+      "file": "reference/discrepancies.md",
+      "sha256": "94cad6328a03baf8d871a9b90df23af96b3c978a2c7f2532b5824d7f6498dd32"
+    },
+    {
+      "file": "reference/combat-both-lifecycle-20261215.json",
+      "sha256": "821bd06ffdfca55c573d7d2bf91e6c054ee3cb4a4e63d3140718713fb3894c0b"
+    },
+    {
+      "file": "reverse-engineering/combat-both-lifecycle-20261215.md",
+      "sha256": "6f3edf54c300a40cf5ccd98591ec9d11327234b11a3a8c1158781b6dd93a8e1f"
+    },
+    {
+      "file": "reverse-engineering/combat-both-replacement-20261215.md",
+      "sha256": "261e2025c189926dca76e80514ab7e5cf854716fd07fbf021b934f432b5da134"
+    },
+    {
+      "file": "reverse-engineering/combat-both-failure-20261215.md",
+      "sha256": "67acf93528c05453920253b11a7c735f62187577ffe878f78dab542db557cc9d"
+    },
+    {
+      "file": "reverse-engineering/combat-both-firing-20261215.md",
+      "sha256": "575689f828932810fa4bcc988d3e6e3e538dd340fee49686b4ef0afed9b43642"
+    },
+    {
+      "file": "reverse-engineering/combat-both-items-20261215.md",
+      "sha256": "f0c831f9703ed99be6858784640235e90b6b250f23b6f4672afdea6d3febd922"
+    }
+  ],
+  "localValidationArtifacts": [
+    {
+      "file": "ModDrafts/Both-Firing-Lifecycle-20261215/out/evidence-validation.json",
+      "sha256": "1b551461524172cbcd4f31706dc15674bb4090e59c8dcad2ba4f842f6677c4e0"
+    },
+    {
+      "file": "ModDrafts/Both-Firing-Lifecycle-20261215/out/structure-validation.json",
+      "sha256": "a5a238b389b5a0739f63db9105a746f5c650189599319d7d59093b258a5cd534"
+    },
+    {
+      "file": "ModDrafts/Both-Firing-Lifecycle-20261215/out/packet-precheck.json",
+      "sha256": "0aacd1a688b2bd4c32ec137af4a7d6ee54ad24df201f32707b0cddfaf16e2949"
+    },
+    {
+      "file": "ModDrafts/Both-Firing-Lifecycle-20261215/out/final-view-info.json",
+      "sha256": "ffcf2ff910103aede8fe2c60ce93789fe0e5c28ed778500fe0890523a46ca225"
+    },
+    {
+      "file": "ModDrafts/Both-Firing-Lifecycle-20261215/out/closed-own-item.json",
+      "sha256": "7d634b467d957d6bcf70d212f12561abf7f2f12337ed25457aabf038789fcaed"
+    }
+  ],
+  "remainingAcceptance": [
+    "Implement source-level dual replacement protection or explicitly designed transaction before existing virtual/world effects",
+    "Correlate actual factory/notification outcomes, both-family virtual membership and independent AI/world/resource phases without double effects",
+    "Enable Both normal permissions/discovery and preserve operation-dependent source resolver plus SpecialAction/active override expiry",
+    "Observe actual missing/late notifications, timeout, failures, ordinary/item attacks, state readiness, save/reload and multiplayer behavior"
+  ],
+  "scopeLimits": [
+    "Finite exact original direct/data/dispatch/field proofs, not mathematical indirect whole-program exclusion.",
+    "Generic global ObjectBuilt/Destroyed streams are not automatically AI collector acknowledgements.",
+    "No complete world-object recreation/rollback, late-event policy, save migration or hot reload is certified.",
+    "No mod/host/game code, curated catalogue, original-body execution, game/save/MP acceptance or publication changed."
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "status": "Additive static functional-routing research documented and integrity-checked; implementation and modified-game acceptance not performed",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "requirements": [
+    {
+      "requirement": "New exact AttackTypes remain distinct from ALL and collection roles",
+      "evidence": "1078540 restriction/FFFF contract,107E200 role dispatch, separate Flak subset and strength/physical-class data in AI dossier",
+      "status": "native/source contracts documented"
+    },
+    {
+      "requirement": "New automatic target families including Both preserve other native gates",
+      "evidence": "CF7B40 descriptor producer, AND policy, per-call lifetime, actual7B5480->CAF250->CB3900 shape branch, modes/explicit/retained paths",
+      "status": "native contracts and derived construction policy documented"
+    },
+    {
+      "requirement": "Functional AI state and limits are concrete",
+      "evidence": "18C9110 projection, admitted family/radius readers, insert/remove/count/coverage/recompute and1466DA0 GUID-output selection, rebuild18C42B0",
+      "status": "single-family contract and concrete dual-state change surface documented"
+    },
+    {
+      "requirement": "New source identity reaches relevant actual impacts",
+      "evidence": "13B1770 mode2 projection,originOID38 lookup,optional origin/fallback,D8AB40/D8BD60/D8B3A0,Projectile+50 field join,mine query callback",
+      "status": "native parameter/state/effect distinctions documented"
+    },
+    {
+      "requirement": "Target specializations, missing source carrier and asset semantics are explicit",
+      "evidence": "CE80F0 harbour path,Root CanAttack mode1->4 lookup table,D8E660 spawn/mine role,complete source-only Bombarder/Seamine scans",
+      "status": "native/source contracts and proposed mapping/carrier requirements documented"
+    },
+    {
+      "requirement": "Documentation-only output with usable handoff and evidence",
+      "evidence": "four new maintained chapters and root/validation receipts; nine-axis manifest; old chapters unchanged; own items13/14 closed unmodified; no mod/game edits",
+      "status": "verified within stated static task scope"
+    }
+  ],
+  "evidenceChecks": {
+    "date": "2026-12-15",
+    "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "supportPackets": 3,
+    "routingAxes": 9,
+    "recordedFilesResolvedAndHashed": 453,
+    "originalSpansRehashed": 183,
+    "originalByteWitnessesChecked": 11193,
+    "sourceOnlyMembership": {
+      "mainAssets": 96102,
+      "pcAssets": 85668,
+      "mainBombarderUnion": 35,
+      "mainBombarderWithNoneType": 9
+    },
+    "historicalChaptersUnchanged": true,
+    "ownReadOnlyItemsClosed": [
+      "item_13",
+      "item_14"
+    ],
+    "freeRAMGiB": 93.43,
+    "failures": [],
+    "unresolvedArtifactReferences": [],
+    "scope": "Read-only exact artifact/source/original-byte and finite source-count checks; no semantic model, original-body/game/mod/save/MP execution"
+  },
+  "documentationChecks": {
+    "text_files_checked": 295,
+    "internal_links_checked": 1060,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "knownFindings": "Exactly two preexisting personal-path findings in owning AGENTS files; validator unchanged",
+  "files": [
+    {
+      "file": "README.md",
+      "sha256": "317864ab6f3379d5b41288154d0c349b908959170919e28752d32dffdb3b8bf8"
+    },
+    {
+      "file": "reference/coverage.md",
+      "sha256": "8308aee591c17ca20f958daf9631bc45b21e50417e852068d28e65cf0bb227f8"
+    },
+    {
+      "file": "reference/discrepancies.md",
+      "sha256": "8ba44cd8d9d4ac2cb035240134cf685074d8deeca20efd66432c36e4f2756b2e"
+    },
+    {
+      "file": "reference/combat-enum-functional-routing-20261215.json",
+      "sha256": "21930d4702b07d227b6a24e73ab165b8ee5b3fdba6bdccbef23a283b73fdf98d"
+    },
+    {
+      "file": "reverse-engineering/combat-enum-functional-routing-20261215.md",
+      "sha256": "5e6237e9873380581a469b0655562a37ece15f5bc15fced8e216f64f7cc8fc3b"
+    },
+    {
+      "file": "reverse-engineering/combat-enum-target-search-20261215.md",
+      "sha256": "6542bd9ee399b48a506f340071d4133a3d3a205728ece5bd42416d83b532c395"
+    },
+    {
+      "file": "reverse-engineering/combat-enum-ai-routing-20261215.md",
+      "sha256": "c8048f7e4f62286b02410ae1f3acd10ff16d1df238b53fdc77a46ec0a74d3d38"
+    },
+    {
+      "file": "reverse-engineering/combat-enum-impact-routing-20261215.md",
+      "sha256": "fc3a04aa116d41a3f60b3fdb5f86b70572ab963ddfddd3a9a3b07db85f96d227"
+    }
+  ],
+  "localValidationArtifacts": [
+    {
+      "file": "ModDrafts/Combat-Enum-Functionality-20261215/out/evidence-validation.json",
+      "sha256": "c7b79189ef261068012b10ebd36feff07950b7391c5788b00a6d607bb91cd492"
+    },
+    {
+      "file": "ModDrafts/Combat-Enum-Functionality-20261215/out/structure-validation.json",
+      "sha256": "29d20824f3667c2727b517467d6b18178cd34f75eba000d2685686cfdc039e4b"
+    },
+    {
+      "file": "ModDrafts/Combat-Enum-Functionality-20261215/out/closed-own-item.json",
+      "sha256": "1fc55fbd795d8951ca8e813b143c98d4b524f7cd53b7a0d6e0591be78f47b845"
+    },
+    {
+      "file": "ModDrafts/Combat-Enum-Functionality-20261215/out/closed-last-own-item.json",
+      "sha256": "062442e2a5c0df99bcb770a933a1866a869609f62fc0573cd11fe8c51b06b29a"
+    }
+  ],
+  "remainingAcceptance": [
+    "Implement coordinated immutable identity/role/source mappings and previous owner/count changes under host ownership",
+    "A Both-search policy does not itself implement dual AI valuation; apply enumerated per-family state/reader/output changes when that behavior is intended",
+    "Exercise actual old/new game behavior, damage/queries/AI, saves/reloads and multiplayer peers before release"
+  ],
+  "staticLimits": [
+    "Finite exact-build direct/dataflow/dispatch/source proof, not mathematical indirect whole-program absence",
+    "Record230 semantic flag name/producer remain unassigned; exact existing lookup/boolean/mode behavior retained, no writer change proposed",
+    "No source-type snapshot or safe late routing-policy activation is established by the inspected paths"
+  ],
+  "historicalPolicy": "Earlier chapters and receipts unchanged; current navigation intentionally updated and stale inherited administrative labels explained additively."
+}

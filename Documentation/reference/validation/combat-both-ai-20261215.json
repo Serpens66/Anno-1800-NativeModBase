@@ -1,0 +1,1051 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "status": "Positive native Both state chains and explicit derived extension contracts documented; no implementation/game acceptance",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "evidenceChecks": {
+    "date": "2026-12-15",
+    "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "filesResolvedAndHashed": 443,
+    "originalSpansRehashed": 161,
+    "originalByteWitnessesChecked": 36,
+    "supportPacketPagination": [
+      {
+        "group": "demand",
+        "function": "\"0x141465760\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141466220\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x1414665e0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141466810\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141466da0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141467400\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x1414676f0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141467dc0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141467fe0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x14146cf40\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x1418c2bf0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x1418c42b0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x1418c9110\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141a27650\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141a5af90\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": false,
+        "exclusionOrSupersession": "Superseded by root consecutive hash-stable pagination; old pages retained as discovery."
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141b9c8e0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141ba1510\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x141ba17c0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x14200a3e0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x1420658b0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x142187770\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x142188360\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "demand",
+        "function": "\"0x14218b520\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": false,
+        "exclusionOrSupersession": "Superseded by root consecutive hash-stable pagination; old pages retained as discovery."
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141463730\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141489510\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141489ab0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141492b00\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x1418c3330\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x1418c42b0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x1418c9110\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141a283b0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141a3fcd0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141a40bc0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141a50fa0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141a52990\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141b98700\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141b989f0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": false,
+        "exclusionOrSupersession": "Unused debug function explicitly excluded by membership packet."
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141b9ab60\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141b9b0e0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141b9ff00\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141ba0380\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141ba1510\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141ba2c70\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141ba2e70\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141ba2f90\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141ba38d0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141bb2d90\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141bb3200\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141bc0f40\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141bc2bd0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141bc3230\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x146db18b0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x146faf950\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x141463580\"",
+        "form": "\"bn_function_disassembly\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "membership",
+        "function": "\"0x1451d7ac8\"",
+        "form": "\"bn_data_xrefs_to\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14144fb90\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1414550e0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14145e310\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14145e870\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14145eb80\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141466220\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141466810\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141466da0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14146c3d0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14146c610\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14146cf40\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14146ef80\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141474ad0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1414750d0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1414754d0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141479d80\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141479ef0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14147a1b0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14147a840\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14147ab00\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14147b9c0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14147c0c0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14147de80\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141482ad0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1414892d0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141489350\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14148ad50\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14148c7c0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14148db50\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141491630\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1414921d0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141492370\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141492860\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141492b00\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141493820\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141494180\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141494540\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141494640\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14149da90\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x14149dbe0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1414bdde0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1414cddc0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1418999a0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1418ab9f0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1418bdfa0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a283b0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a28a40\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a2d560\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a2d600\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a2daf0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a47750\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a50bc0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a50fa0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a52340\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a52c30\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a5af90\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": false,
+        "exclusionOrSupersession": "Superseded by root consecutive hash-stable pagination; old pages retained as discovery."
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141a6ce90\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141b9ce60\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141b9e4e0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141b9ee40\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141ba00a0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141ba3a90\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141ba4640\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb2b60\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb2bf0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb2d00\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb2d90\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb3110\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb31c0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb3200\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb3ce0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb3f00\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb87d0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb8e50\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb8fd0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x146db0a40\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x146db18b0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x1408c04e0\"",
+        "form": "\"bn_function_decompile\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      },
+      {
+        "group": "selection",
+        "function": "\"0x141bb8e50\"",
+        "form": "\"bn_function_callers\"",
+        "complete": true,
+        "exclusionOrSupersession": null
+      }
+    ],
+    "stableConsecutiveRefreshGroups": 2,
+    "historicalPinsUnchanged": true,
+    "ownItemsClosedUnmodified": [
+      "item_15",
+      "item_16"
+    ],
+    "freeRAMGiB": 89.51,
+    "failures": [],
+    "unresolvedArtifactReferences": [],
+    "scope": "Artifact/source/original-byte identity, pagination and read-only lifecycle; no runtime model/native-body/game/save/MP acceptance"
+  },
+  "documentationChecks": {
+    "text_files_checked": 302,
+    "internal_links_checked": 1080,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "knownFindings": "Exactly two preexisting personal-path findings in owning AGENTS files; validator unchanged",
+  "files": [
+    {
+      "file": "README.md",
+      "sha256": "a6d8dcd13fa559c13779f9c27a60e7e34b1d164be0b1abe57bc06d6aaabb5d69"
+    },
+    {
+      "file": "reference/coverage.md",
+      "sha256": "75c89e21a6e955c09e23969d17ad2ef8566e0698e526670accce50cd4fb50c5b"
+    },
+    {
+      "file": "reference/discrepancies.md",
+      "sha256": "c6eaabed681f440654cbf7e4776dcdfaf2543f67c8ca7edfaa29cdff86174f6b"
+    },
+    {
+      "file": "reference/combat-both-ai-20261215.json",
+      "sha256": "2b228db97dcbdcf1f99fc889927cb4034811bfb9fd239af5a792299d9d91c58e"
+    },
+    {
+      "file": "reverse-engineering/combat-both-ai-20261215.md",
+      "sha256": "2936e16bac39e545417a8ddc7ab797c013c1af5dfbf2904546a3f4838eca7bc4"
+    },
+    {
+      "file": "reverse-engineering/combat-both-ai-demand-20261215.md",
+      "sha256": "55849b34d7bee579967c14a67466b2e70110d9adfede2a137334a50ba3783820"
+    },
+    {
+      "file": "reverse-engineering/combat-both-ai-membership-20261215.md",
+      "sha256": "088ea7fbb12b96a84f12967fa5dc566b5298e3c1568f135ec6501be17dee3f77"
+    },
+    {
+      "file": "reverse-engineering/combat-both-ai-selection-20261215.md",
+      "sha256": "55aae850465abd52a7b65f0e4a3d71ab31bee90bffc811cd01e8e0b8f0e3e368"
+    },
+    {
+      "file": "reverse-engineering/combat-both-ai-carrier-20261215.md",
+      "sha256": "60c261140202452567fd7ee4131132e0353a9ddfd61c044aed4e389d2abf2e48"
+    }
+  ],
+  "localValidationArtifacts": [
+    {
+      "file": "ModDrafts/Both-AI-20261215/out/evidence-validation.json",
+      "sha256": "6bd37edb7fbe48019b2833456d1156bb457fa02c3587fa805170faf7d3222198"
+    },
+    {
+      "file": "ModDrafts/Both-AI-20261215/out/structure-validation.json",
+      "sha256": "08d025c47a64c943e4c4c18d4efcdfa5c77077c51a79266ddffdf00c72dc129c"
+    },
+    {
+      "file": "ModDrafts/Both-AI-20261215/out/final-view-info.json",
+      "sha256": "013c0a13f60a23d461ec09fd949c2de76cd78f7562af86eba4930373da58263e"
+    },
+    {
+      "file": "ModDrafts/Both-AI-20261215/out/closed-own-item.json",
+      "sha256": "d39f2c528853ad9939b59cf3a4a524ba7e224caf6f071dd531f0574a6faeda54"
+    }
+  ],
+  "remainingAcceptance": [
+    "Implement coordinated immutable role/projection, two-family enrollment and request provenance/coalescing under native host ownership",
+    "Admit compact carrier against exact full host profile; preserve or deliberately migrate BYTE coverage limits",
+    "Exercise actual old/new demand, different radii, same-intent tasks, one physical cost/action, failures/retirement and rebuilds",
+    "Join any new blueprint policy to actual live state producers; existing opaque gate is preserved here",
+    "Perform gameplay/save/reload/peer acceptance; no certified hot-reload transition is asserted"
+  ],
+  "scopeLimits": [
+    "Finite positive original unwind/dataflow and dispatch proofs, not mathematical indirect whole-program exclusion.",
+    "External notification Boolean blueprint semantics and ghost-to-real live timing remain unassigned; preserve original gate/identity transitions.",
+    "Coverage BYTE overflow and custom radius representability are explicit acceptance constraints.",
+    "Compact byte13B is a derived ABI option requiring complete host profile admission; selected native construction/copy does not preserve it.",
+    "No mod, host, game or baseline catalogue implementation/update; no runtime struct, hot reload, save migration, gameplay or multiplayer certification."
+  ]
+}

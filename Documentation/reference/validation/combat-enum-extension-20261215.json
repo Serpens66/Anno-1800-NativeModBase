@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "status": "Requested static research and documentation complete for five additional entries in each category; no implementation or live acceptance",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "requirements": [
+    {
+      "requirement": "Both requested enum categories, at least five additional distinct entries each",
+      "evidence": "Master targetProfile A11/T10; both category chapters and native consumer manifests",
+      "result": "documented and source/native-audited"
+    },
+    {
+      "requirement": "All authoring bindings and old names/IDs/ordinals preserved",
+      "evidence": "Independent exact9 schema inventory comparison;4 AttackType/5 AttackableType; datasets and original compiled tables",
+      "result": "verified"
+    },
+    {
+      "requirement": "Native storage/default/copy/inheritance/normal and exceptional lifetime",
+      "evidence": "MilitaryFeature exact owner/EH/factory and both Choice/runtime dossiers, explicit A11/T10 geometry",
+      "result": "documented with original evidence"
+    },
+    {
+      "requirement": "Functions, parameters, states, consumers and category-specialized limits",
+      "evidence": "Typed/direct frontiers, CanAttack/source override, automatic13D predicates, AI ALL/candidates, danger key transport and full following-field dispositions",
+      "result": "documented with original evidence"
+    },
+    {
+      "requirement": "Useful handoff and expansion limits for another implementation chat",
+      "evidence": "Installation/type-policy/layout manifest and acceptance obligations; separate T>=33 width stage; no invented registration API or arbitrary capacity guarantee",
+      "result": "documented"
+    },
+    {
+      "requirement": "Documentation-only output, reproducible exact-build checks",
+      "evidence": "New4 chapters/3 research receipts, navigation, validation, read-only item12 closed unchanged; no original-body/game/native/mod mutation",
+      "result": "verified within task scope"
+    }
+  ],
+  "evidenceChecks": {
+    "date": "2026-12-15",
+    "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "schemaBindings": 9,
+    "categoryBindings": {
+      "AttackType": 4,
+      "AttackableType": 5
+    },
+    "originalSpansRehashed": 333,
+    "originalByteWitnessesChecked": 1014,
+    "recordedFilesResolvedAndHashed": 634,
+    "failures": [],
+    "unresolvedArtifactReferences": [],
+    "derivedLayouts": {
+      "vanilla": {
+        "dangerBase": 88,
+        "respectedBase": 100,
+        "scalarBase": 112,
+        "topLayerBase": 276,
+        "vectorBase": 288,
+        "ownerSize": 360
+      },
+      "fiveAdditionalEach": {
+        "dangerBase": 148,
+        "respectedBase": 170,
+        "scalarBase": 192,
+        "topLayerBase": 356,
+        "vectorBase": 384,
+        "ownerSize": 456
+      }
+    },
+    "ownReadOnlyItemClosed": true,
+    "freeRAMGiB": 93.38,
+    "scope": "Read-only exact-input and evidence integrity; arithmetic consistency of explicitly derived layout, not implementation or native-body/game/save/MP acceptance"
+  },
+  "documentationChecks": {
+    "text_files_checked": 289,
+    "internal_links_checked": 1040,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "knownStructureFindings": "Exactly two preexisting personal-path findings in owning AGENTS files; validator unchanged",
+  "files": [
+    {
+      "file": "README.md",
+      "sha256": "f75eedd64b39ab638c600305480e4ff1bf65f6f50ea3a495984932b76e8f7b6a"
+    },
+    {
+      "file": "reference/coverage.md",
+      "sha256": "40c215425c9914af0f75ef8714778afddd824c44b70cf46ef2130e8d9e711b28"
+    },
+    {
+      "file": "reference/discrepancies.md",
+      "sha256": "38d9b551dfe41c91691c522360ded887eb1d0624c38af4afdd0320b1211b8227"
+    },
+    {
+      "file": "reverse-engineering/combat-enum-extension-20261215.md",
+      "sha256": "48a259ed0e56fa40637c5d5b80795ac97b82fac57f584c1838486c9e045133ad"
+    },
+    {
+      "file": "reverse-engineering/combat-enum-owner-layouts-20261215.md",
+      "sha256": "726c3ef570f7f7986313b452a5ae55f2c72f635f164ab54d98a1cf65bd3960ad"
+    },
+    {
+      "file": "reverse-engineering/combat-attacktype-extension-20261215.md",
+      "sha256": "783a10c8dae193adb051e9eedd2968f53f7dcfcc11204049fcec3757412a4cb6"
+    },
+    {
+      "file": "reverse-engineering/combat-attackable-extension-20261215.md",
+      "sha256": "58425a3a54f2fd4b26c3a204b051fd7ae92ef94392e57d26ee15073e7078f214"
+    },
+    {
+      "file": "reference/combat-enum-extension-20261215.json",
+      "sha256": "20b03c90b47ab2987dc82fd9924ca759c6b8410d6e164f243199ac8fdb746d91"
+    },
+    {
+      "file": "reference/combat-attacktype-extension-20261215.json",
+      "sha256": "85d00592170c30ea8cd7abfc4e1f40ec14235f81722cbcf8a20381b71d57e9f4"
+    },
+    {
+      "file": "reference/combat-attackable-extension-20261215.json",
+      "sha256": "e6c10862e8884584cd3b64df53ca97a01943f048d1b61a297aea9a00069c35da"
+    }
+  ],
+  "localEvidence": [
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/evidence-validation.json",
+      "sha256": "c48ff8eb7324971bb6cf9a628a922c29ee0443e290186d671525efa530150444"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/structure-validation.json",
+      "sha256": "2bd630ef68567bb23e601827230c1732357e95d6e143bb46a2f5341418ebf579"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/closed-own-item.json",
+      "sha256": "222f4db4e42441c912dddd439cd833f6267722391808a8cbe4c39e2c5b9b545b"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/final-view-info.json",
+      "sha256": "7ababb7b72b32e6c666944782b0cb0d515400efad9038f451c0bcd4d3b5a744b"
+    }
+  ],
+  "remainingAcceptance": [
+    "Implement selected immutable mapping, type-policy and coherent layouts before first use under host ownership",
+    "Test supported game, save-migration/reload and multiplayer behavior",
+    "A larger physical mask stage for T>=33 needs its own audit if later requested"
+  ],
+  "staticLimits": [
+    "Finite exact-build schema/direct/encoded-table and selected dataflow/CFG proof, not mathematical indirect whole-program absence",
+    "Separate top-level Layer114 has generated data/lifetime uses without a positively admitted runtime reader in the finite frontier",
+    "No separate combat persistent-ID table was established; preserve source IDs without inventing codec addresses"
+  ],
+  "historicalPolicy": "Original source chapters/receipts unchanged. Mutable README/coverage/discrepancies intentionally updated by this later task; old navigation snapshot hashes remain historical."
+}

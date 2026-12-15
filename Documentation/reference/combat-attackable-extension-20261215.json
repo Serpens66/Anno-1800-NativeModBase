@@ -1,0 +1,3660 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "status": "Static AttackableType assignment/consumer/lifetime/archive contract for five additional roles; no implementation or live acceptance",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "tools": {
+    "binaryNinja": "Free6.0.10905 native MCP",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "chapter": {
+    "file": "reverse-engineering/combat-attackable-extension-20261215.md",
+    "sha256": "58425a3a54f2fd4b26c3a204b051fd7ae92ef94392e57d26ee15073e7078f214"
+  },
+  "sourceHashes": {
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200",
+    "propertiespc.xml": "8846f36dba523ac7dd2f34533b26ef6d25f54680a9e8df355304ee9178973bf3",
+    "templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "templatespc.xml": "234f266b542fedd0170c2c6cd3b7a6dc212d43f5ecca6839821f07e80de8f586"
+  },
+  "profile": {
+    "vanillaCount": 5,
+    "newCount": 10,
+    "newNativeOrdinals": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "suggestedNamesNotRegistered": [
+      "Mod1",
+      "Mod2",
+      "Mod3",
+      "Mod4",
+      "Mod5"
+    ]
+  },
+  "bindingDisposition": {
+    "Attackable/AttackableType": "WORD+10 in B8 asset owner; compiled parser count/name loop changes; no owner widening for ordinals5..9",
+    "MilitaryFeature/CanAttackTable/CanDamageTargetedAttack": "shared owner/codec dossier",
+    "MilitaryFeature/CanAttackTable/CanDamageTargetedAutoAttack": "shared owner/codec dossier",
+    "MilitaryFeature/CanAttackTable/CanDamageUntargeted": "shared owner/codec dossier",
+    "MilitaryFeature/DangerTable/RespectedDangerLayer": "13B1E90 independent bound+offset plus shared owner lifetime"
+  },
+  "originalEvidence": {
+    "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+    "originalCode": [
+      {
+        "rootRva": "0x106e310",
+        "parts": [
+          {
+            "startRva": "0x106e310",
+            "endRvaExclusive": "0x106e886",
+            "sha256": "93d8d597f3ae62b54fa5f4375b65fec4701ced0e1d7635bc680d744cf34142c1",
+            "decodedInstructionCount": 330,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x1076840",
+        "parts": [
+          {
+            "startRva": "0x1076840",
+            "endRvaExclusive": "0x107685c",
+            "sha256": "5cbf71fa0c2a75404575334a484576a378c260a966c25c9dd9eb6a51ee49ccef",
+            "decodedInstructionCount": 9,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x107685c",
+            "endRvaExclusive": "0x1076948",
+            "sha256": "a7f896705588d6f5c9f9c5136fb01269c8ede9cc4b7836d0120339b92bd83fa2",
+            "decodedInstructionCount": 61,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x1076948",
+            "endRvaExclusive": "0x1076951",
+            "sha256": "92c40a609d03a6ce51d8be0467aaff64a4f9011e097fe9a363a10730645925d2",
+            "decodedInstructionCount": 5,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x107af80",
+        "parts": [
+          {
+            "startRva": "0x107af80",
+            "endRvaExclusive": "0x107bbd4",
+            "sha256": "ce667df0ea4a27895240664e6367e9aba695a95763ff96ddad5fb7a70cfb579c",
+            "decodedInstructionCount": 768,
+            "undecodedTailBytes": 38
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x1085d00",
+        "parts": [
+          {
+            "startRva": "0x1085d00",
+            "endRvaExclusive": "0x1085d0e",
+            "sha256": "c5e431a719d0f2db4c530c57ed3e40f7b5c662bd4c68feeadafae4b253c8f0f1",
+            "decodedInstructionCount": 3,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x1085d0e",
+            "endRvaExclusive": "0x1085d86",
+            "sha256": "a5b29666f074aa45dd752128059c5cf87b7fd29d69679d67c62b370efc1ab924",
+            "decodedInstructionCount": 36,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x1085d86",
+            "endRvaExclusive": "0x1085dd4",
+            "sha256": "7d75b335e6a4d8c798d19c7d1225b21fedbaf0b9ff3c8d6e9e290f4d7499ceda",
+            "decodedInstructionCount": 23,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x1085dd4",
+            "endRvaExclusive": "0x1085e30",
+            "sha256": "39f393b2afbb45bcf190daf231d2d1075e1cb268a8166aed19a71e0f0c061bea",
+            "decodedInstructionCount": 21,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x13b1e90",
+        "parts": [
+          {
+            "startRva": "0x13b1e90",
+            "endRvaExclusive": "0x13b1f8e",
+            "sha256": "bc5388e72ee2c1b43fa2d4e1489da1fcb10f4007f0fab1ccf8030809dbd7b7a3",
+            "decodedInstructionCount": 73,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x13b7e10",
+        "parts": [
+          {
+            "startRva": "0x13b7e10",
+            "endRvaExclusive": "0x13b7fa5",
+            "sha256": "3c43ed4c0872a8874d581635f375d7f3152b47093cae823c63b194ded698df22",
+            "decodedInstructionCount": 109,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x16835a0",
+        "parts": [
+          {
+            "startRva": "0x16835a0",
+            "endRvaExclusive": "0x16836ca",
+            "sha256": "a48666fb1a4ab7a3a1b6defca5fb8000e4f63cc32fca9c7b8bd44a8c99edd39b",
+            "decodedInstructionCount": 72,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x18b53f0",
+        "parts": [
+          {
+            "startRva": "0x18b53f0",
+            "endRvaExclusive": "0x18b5782",
+            "sha256": "2e2344dc259723fbab21eda18c586c198973c39d5af6dd4f69a77553eef11092",
+            "decodedInstructionCount": 241,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x18c9110",
+        "parts": [
+          {
+            "startRva": "0x18c9110",
+            "endRvaExclusive": "0x18c9782",
+            "sha256": "f7a829164e548c7a933d8a7a77224ce178079ed88c002449df86e9c1238818f2",
+            "decodedInstructionCount": 418,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x18c9782",
+            "endRvaExclusive": "0x18c97ff",
+            "sha256": "0083ab58572b38e712765a10d5cad6799fe4dd083c5f5685b8f8694578dada8b",
+            "decodedInstructionCount": 28,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x18c97ff",
+            "endRvaExclusive": "0x18c9dd0",
+            "sha256": "34a7dca01819da5096627572ae2874a6ae3b59c0e5a977c63121f14f661c0b87",
+            "decodedInstructionCount": 372,
+            "undecodedTailBytes": 4
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x18d4b50",
+        "parts": [
+          {
+            "startRva": "0x18d4b50",
+            "endRvaExclusive": "0x18d4ddb",
+            "sha256": "226127c82d957ec3387e6bf55d4462d68447b4cd6c216342811197cd50dfefaa",
+            "decodedInstructionCount": 153,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x18e10f0",
+        "parts": [
+          {
+            "startRva": "0x18e10f0",
+            "endRvaExclusive": "0x18e1126",
+            "sha256": "f76a1556648700d96b3eea8b9ab3a74f2e8397729928755872c3c404e3693086",
+            "decodedInstructionCount": 14,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x18e1126",
+            "endRvaExclusive": "0x18e11b4",
+            "sha256": "b97255e2e61afb92d8e6036f04d0f2913e9e4ae00cdf0f6a1cd32aba8327aaa5",
+            "decodedInstructionCount": 44,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x18e11b4",
+            "endRvaExclusive": "0x18e11c7",
+            "sha256": "1be61d84b1aabfa5d536d991c0e60d364a95ca288c10230352e63aea3bdd1ce1",
+            "decodedInstructionCount": 6,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x200a3e0",
+        "parts": [
+          {
+            "startRva": "0x200a3e0",
+            "endRvaExclusive": "0x200a4dd",
+            "sha256": "0825bdef5b7d6e8b5c2d3d97d0641fe9285431b012e23b1b9699f39194aba3a0",
+            "decodedInstructionCount": 68,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x2040c60",
+        "parts": [
+          {
+            "startRva": "0x2040c60",
+            "endRvaExclusive": "0x2042bef",
+            "sha256": "8cfcad34bc10dcc1279a25c329ebfb178b030ffa08f52b4984cc09e97c9ac2f6",
+            "decodedInstructionCount": 2084,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x2065130",
+        "parts": [
+          {
+            "startRva": "0x2065130",
+            "endRvaExclusive": "0x206518c",
+            "sha256": "653bcfb79fa6873529649ee1dc72d2f0d6fe5c5bac66cc4c9b667f33330e6e5a",
+            "decodedInstructionCount": 26,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x2065190",
+        "parts": [
+          {
+            "startRva": "0x2065190",
+            "endRvaExclusive": "0x2065318",
+            "sha256": "d3672ce8a63db88f7e3d06174fb91fb9a30935ea1912ccc58f69f79ddb9049be",
+            "decodedInstructionCount": 98,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x20658b0",
+        "parts": [
+          {
+            "startRva": "0x20658b0",
+            "endRvaExclusive": "0x20666c6",
+            "sha256": "6a54587c6f3e9db6e737a69c765a4db56d5d6dd9d7a1f426815143ec4701c488",
+            "decodedInstructionCount": 892,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x20666d0",
+        "parts": [
+          {
+            "startRva": "0x20666d0",
+            "endRvaExclusive": "0x206674e",
+            "sha256": "8bec4689b4245593125c0f9d641e060cfb60503d55c750bfc66af163c33b576f",
+            "decodedInstructionCount": 40,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x2066750",
+        "parts": [
+          {
+            "startRva": "0x2066750",
+            "endRvaExclusive": "0x20668a8",
+            "sha256": "e33505e7ab5eb1253c27fe94550303d5a04f1f701c549eca4158766e336e4d3e",
+            "decodedInstructionCount": 89,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x24018b0",
+        "parts": [
+          {
+            "startRva": "0x24018b0",
+            "endRvaExclusive": "0x2402bd0",
+            "sha256": "c0b7e7390add64ffa0d3e0ab4042a65c30349b83f806e30139051d4899c3215d",
+            "decodedInstructionCount": 1166,
+            "undecodedTailBytes": 35
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x2f01680",
+        "parts": [
+          {
+            "startRva": "0x2f01680",
+            "endRvaExclusive": "0x2f02346",
+            "sha256": "5eeefb1ccfefda89319be66d4bc8a0f5eace4728156924e57e9b99ce283bcc18",
+            "decodedInstructionCount": 756,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x6b87c50",
+        "parts": [
+          {
+            "startRva": "0x6b87c50",
+            "endRvaExclusive": "0x6b87d9a",
+            "sha256": "a2c36d2cfa2788cbc81edfbc18f086070b1552486841ac5e01fb48e2819d2ee9",
+            "decodedInstructionCount": 93,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x711cb0",
+        "parts": [
+          {
+            "startRva": "0x711cb0",
+            "endRvaExclusive": "0x712ed4",
+            "sha256": "e41dc359f870668d54d9af62e4f799ee2f7705146fc5bf6206838bd6a40a5ab6",
+            "decodedInstructionCount": 1097,
+            "undecodedTailBytes": 223
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x714070",
+        "parts": [
+          {
+            "startRva": "0x714070",
+            "endRvaExclusive": "0x7150f8",
+            "sha256": "8c7df0178bd325578e12b0105597438c79ae86e572f88fcbd13ab6052066057e",
+            "decodedInstructionCount": 1024,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x85e610",
+        "parts": [
+          {
+            "startRva": "0x85e610",
+            "endRvaExclusive": "0x85e6d3",
+            "sha256": "4d2755857d30ac6be8f589665854968ed34e31f5e826bc3e543b7ff54d640017",
+            "decodedInstructionCount": 62,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x8b94e0",
+        "parts": [
+          {
+            "startRva": "0x8b94e0",
+            "endRvaExclusive": "0x8b94fb",
+            "sha256": "a13ab27d0250943a404ac39d76e7a90fe6c36d9b144264a9f484516d3db31006",
+            "decodedInstructionCount": 10,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x8b94fb",
+            "endRvaExclusive": "0x8b956c",
+            "sha256": "10ce4a8b1367e08072acbb3cc7d5061e5faf594f6e6f4c7cc0f3e0d80cf06aba",
+            "decodedInstructionCount": 32,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x8b956c",
+            "endRvaExclusive": "0x8b958e",
+            "sha256": "348b1c53cc55e2372ae7f588f995d4b6b388a067cf3f835d2b55fff1b910f857",
+            "decodedInstructionCount": 9,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x8b958e",
+            "endRvaExclusive": "0x8b95a6",
+            "sha256": "40aef6482451e27c8219fec8df80315ee4426804ddfe2c345c7d3725c89f16e8",
+            "decodedInstructionCount": 7,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x8e9a20",
+        "parts": [
+          {
+            "startRva": "0x8e9a20",
+            "endRvaExclusive": "0x8e9a6b",
+            "sha256": "056b2802c51a23bb42ae2eff7b6f7e0ba0d762a4e1c3574717802d0992a8c6d8",
+            "decodedInstructionCount": 17,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x8e9a6b",
+            "endRvaExclusive": "0x8e9e0f",
+            "sha256": "36d88deb84396541df2ea78fc352e7696166a2b57da23af0b9282412ab265423",
+            "decodedInstructionCount": 212,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x8e9e0f",
+            "endRvaExclusive": "0x8ea42e",
+            "sha256": "c4d0464513c4b9af8976de2718db26f8668a895777d5dbe4f9d697c437e38196",
+            "decodedInstructionCount": 374,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x8ea42e",
+            "endRvaExclusive": "0x8ea467",
+            "sha256": "3fc5079629477a9887494668e9828d30b8718e3e76315d3c864e1cbeae2d539e",
+            "decodedInstructionCount": 7,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x8ea467",
+            "endRvaExclusive": "0x8ea473",
+            "sha256": "53023e3543cf6d4fba66e77e71c76eae2985ad03620b096d4d1f0842d81a3803",
+            "decodedInstructionCount": 5,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0x8ea473",
+            "endRvaExclusive": "0x8ea763",
+            "sha256": "82cd9730e9bda09e4e1bd24ae56fe23623737b07bdcc65d1222f54c2083f9b43",
+            "decodedInstructionCount": 176,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x92ef40",
+        "parts": [
+          {
+            "startRva": "0x92ef40",
+            "endRvaExclusive": "0x92f045",
+            "sha256": "f254f8238d39924825abbcc0b6a7607e31dffb1d1b4b45b7b056c461d7252bc4",
+            "decodedInstructionCount": 70,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xacff30",
+        "parts": [
+          {
+            "startRva": "0xacff30",
+            "endRvaExclusive": "0xacff62",
+            "sha256": "d9a9fe52667059be6782b4b4f79a7721e8550de842f141f46ea008f58794b294",
+            "decodedInstructionCount": 16,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xb14560",
+        "parts": [
+          {
+            "startRva": "0xb14560",
+            "endRvaExclusive": "0xb145a2",
+            "sha256": "cf6eac52369066668d7f19e395f21bf681a8561894153b5367b10b82c510d5c0",
+            "decodedInstructionCount": 19,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xb145a2",
+            "endRvaExclusive": "0xb14613",
+            "sha256": "6e831d7455197a7a626e42ccc3c0dde2dbebebab6684d70d5e9b836e2cfda495",
+            "decodedInstructionCount": 34,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xb14613",
+            "endRvaExclusive": "0xb14676",
+            "sha256": "ba3ba2eab35de7191abf69df01ccf40a50a5d0884a4b0fca099f3dd584ee46b6",
+            "decodedInstructionCount": 27,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xb3e250",
+        "parts": [
+          {
+            "startRva": "0xb3e250",
+            "endRvaExclusive": "0xb3e35f",
+            "sha256": "3384f74c3fc1c18620b6bf317b6b63b5be5fadf9de7592c84f6e419ab4442482",
+            "decodedInstructionCount": 79,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xc10cb0",
+        "parts": [
+          {
+            "startRva": "0xc10cb0",
+            "endRvaExclusive": "0xc1148d",
+            "sha256": "16d698f439a7dc0771694f1877f4ce95ca6e1ab58eab338d4b3ff31a8508b0a8",
+            "decodedInstructionCount": 548,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xc16310",
+        "parts": [
+          {
+            "startRva": "0xc16310",
+            "endRvaExclusive": "0xc175b6",
+            "sha256": "e605225739f22b528d204463b1aac956138d6d50b202a8498def097bfb134793",
+            "decodedInstructionCount": 1129,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xc18a30",
+        "parts": [
+          {
+            "startRva": "0xc18a30",
+            "endRvaExclusive": "0xc18b77",
+            "sha256": "75dfa6c29a5980b17594a11797e84fbb4461b4faf3b623b4a09a2ed2b5e10614",
+            "decodedInstructionCount": 95,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce53e0",
+        "parts": [
+          {
+            "startRva": "0xce53e0",
+            "endRvaExclusive": "0xce54b2",
+            "sha256": "803cf4dac874f9e26afd652ac52cc11ebc6fcaa5445fab664214cc2c5417605f",
+            "decodedInstructionCount": 40,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce54c0",
+        "parts": [
+          {
+            "startRva": "0xce54c0",
+            "endRvaExclusive": "0xce54f4",
+            "sha256": "1bbb53fc94951d51d72f6fc144f9cd83cf20109b576a4c19ba34c19e69191863",
+            "decodedInstructionCount": 16,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce5520",
+        "parts": [
+          {
+            "startRva": "0xce5520",
+            "endRvaExclusive": "0xce55cf",
+            "sha256": "f39a522fbbcdc7691897000ec8b854fd7ea4cdb0f749c0cbc155c0690fbb332a",
+            "decodedInstructionCount": 44,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce5620",
+        "parts": [
+          {
+            "startRva": "0xce5620",
+            "endRvaExclusive": "0xce57f0",
+            "sha256": "f377a17ea2fa839f217b7732c2f5ae0e20e380c3d6776ff8d125fc91488c2518",
+            "decodedInstructionCount": 124,
+            "undecodedTailBytes": 30
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce57f0",
+        "parts": [
+          {
+            "startRva": "0xce57f0",
+            "endRvaExclusive": "0xce62b4",
+            "sha256": "09bd366c43d6222b88c3e0101252728c1f781802699d44a045e436b7d2e029ce",
+            "decodedInstructionCount": 681,
+            "undecodedTailBytes": 34
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce6920",
+        "parts": [
+          {
+            "startRva": "0xce6920",
+            "endRvaExclusive": "0xce6a01",
+            "sha256": "133e954cfbee5f2e170ae8c42f9f1d306cecfd9fcb51167cb6c78ad2e580ab60",
+            "decodedInstructionCount": 69,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce6b70",
+        "parts": [
+          {
+            "startRva": "0xce6b70",
+            "endRvaExclusive": "0xce7018",
+            "sha256": "4971b017cb9311961b64a1c21f344860f2513c43890d0f91578fdeacecdc2019",
+            "decodedInstructionCount": 268,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce7f20",
+        "parts": [
+          {
+            "startRva": "0xce7f20",
+            "endRvaExclusive": "0xce7fb0",
+            "sha256": "f710a503735efb9610aa531ef906ee5dd97087ec300c05b4246f3afb7dc1fe34",
+            "decodedInstructionCount": 37,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xce7fb0",
+            "endRvaExclusive": "0xce80d1",
+            "sha256": "8170cce1afc53529bd071b0288096a09a3919a56f33ce00bce3b47e25b3be918",
+            "decodedInstructionCount": 80,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xce80d1",
+            "endRvaExclusive": "0xce80ea",
+            "sha256": "1d078dd94cc248cbb0eb148e281f093fa9c7da17aa8a1973d85e6e1dd0d3fd97",
+            "decodedInstructionCount": 10,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce80f0",
+        "parts": [
+          {
+            "startRva": "0xce80f0",
+            "endRvaExclusive": "0xce820c",
+            "sha256": "d077a508ac028049fab7500d7ba3f1890e6c281159d9a75bd3130ec67e3f95f3",
+            "decodedInstructionCount": 78,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce8210",
+        "parts": [
+          {
+            "startRva": "0xce8210",
+            "endRvaExclusive": "0xce851f",
+            "sha256": "3e051945da39873d85369b13266b38cbc5f111ceb6cab01808f8456d130d4f65",
+            "decodedInstructionCount": 187,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce8690",
+        "parts": [
+          {
+            "startRva": "0xce8690",
+            "endRvaExclusive": "0xce91f8",
+            "sha256": "a482d79714048d3c26c95d28d7ff67c3774488e2a5ddc08c1e88c2991e84cbf8",
+            "decodedInstructionCount": 684,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xce9bc0",
+        "parts": [
+          {
+            "startRva": "0xce9bc0",
+            "endRvaExclusive": "0xcea21e",
+            "sha256": "a68497478294d589580bd2b169a07ae6786ab70779521684861d80a9f9c943dd",
+            "decodedInstructionCount": 375,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcebc90",
+        "parts": [
+          {
+            "startRva": "0xcebc90",
+            "endRvaExclusive": "0xcebce0",
+            "sha256": "49e8d49cde975565de12d49dcd7d9c16215b5f3f49bdd56add5e552fb7be7e8c",
+            "decodedInstructionCount": 19,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcebce0",
+            "endRvaExclusive": "0xcebd12",
+            "sha256": "e4848dfb6a0507e24332b5c61424bd82f59fa1375563a64a951b4cf1fffb4f2c",
+            "decodedInstructionCount": 12,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcebd12",
+            "endRvaExclusive": "0xcebd17",
+            "sha256": "002806de8a15706ad5ec8e0de7dd1319977357ed4525fb13a5cf5df54a7c85b3",
+            "decodedInstructionCount": 1,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcebd17",
+            "endRvaExclusive": "0xcebd28",
+            "sha256": "142cb3bfc7f89602f74148cc938cbecba1c0e0e96d8fbfa5bbe2bb205af1e38e",
+            "decodedInstructionCount": 5,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcebd28",
+            "endRvaExclusive": "0xcebd9f",
+            "sha256": "1d027c7b3f20495b94ff77d93cc2c4bfe70888e8879567c435dad8c55d9847ee",
+            "decodedInstructionCount": 33,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcebd9f",
+            "endRvaExclusive": "0xcebdc2",
+            "sha256": "816b1ab4b9a650a5c268580ab9f423e225a0e06d7cde12eb192afc54650855d5",
+            "decodedInstructionCount": 10,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcebdc2",
+            "endRvaExclusive": "0xcebe15",
+            "sha256": "787a6c7d22726baf2e480dee1e51020468ab15cac378b3016aed27ba019716ba",
+            "decodedInstructionCount": 22,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcebe15",
+            "endRvaExclusive": "0xcebe1a",
+            "sha256": "f0e72a8088984b40a3fad299532ea5115fbad8cab3ac1b796561cf18822c65d5",
+            "decodedInstructionCount": 1,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcebe1a",
+            "endRvaExclusive": "0xcebe20",
+            "sha256": "ac96305ee35f926ce486f49f3f860ad17860ae007c4125a0bba626337fc216f7",
+            "decodedInstructionCount": 3,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcec460",
+        "parts": [
+          {
+            "startRva": "0xcec460",
+            "endRvaExclusive": "0xcec4b9",
+            "sha256": "f2c33a7c2bfc448a17580fee1d659c4ff2cee63f287a77b73c0f8e5dfbf6dbbe",
+            "decodedInstructionCount": 29,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcec6f0",
+        "parts": [
+          {
+            "startRva": "0xcec6f0",
+            "endRvaExclusive": "0xced525",
+            "sha256": "fc05cf3a3aeb1fe8739b08cd7948a82a2370d3831d7f5cd6eee0f1d28f6985ed",
+            "decodedInstructionCount": 907,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcee170",
+        "parts": [
+          {
+            "startRva": "0xcee170",
+            "endRvaExclusive": "0xcee209",
+            "sha256": "2cb25294a08eb5afee9a415fc8b0cbf42293afa0efe86fadfa81d703490353b4",
+            "decodedInstructionCount": 46,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcee210",
+        "parts": [
+          {
+            "startRva": "0xcee210",
+            "endRvaExclusive": "0xcee5b4",
+            "sha256": "3ef8668fc420c7665c7b2eb05d0f6393c99dac1790cd015d6ea069e7f8f2a599",
+            "decodedInstructionCount": 237,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xceeff0",
+        "parts": [
+          {
+            "startRva": "0xceeff0",
+            "endRvaExclusive": "0xcef0a1",
+            "sha256": "aff3a60a41cdfb477c8c4d942beeaf2d79a02bc8ec748d82c93e2e5953d0bd1a",
+            "decodedInstructionCount": 52,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcef0b0",
+        "parts": [
+          {
+            "startRva": "0xcef0b0",
+            "endRvaExclusive": "0xcef22d",
+            "sha256": "709c4124cd6f6572961f7050de20fc18edd1486a2028c12bc18e76a870072171",
+            "decodedInstructionCount": 106,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcef230",
+        "parts": [
+          {
+            "startRva": "0xcef230",
+            "endRvaExclusive": "0xcef329",
+            "sha256": "73984f6d210c1eb0001484e1ee418f985e5b893bde3d9569ff5467e9d7d94789",
+            "decodedInstructionCount": 69,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcef330",
+        "parts": [
+          {
+            "startRva": "0xcef330",
+            "endRvaExclusive": "0xcef35e",
+            "sha256": "58ff4fcf813f32a084bcbb05b783cb7c7d11d200d6aa6940511d8d2810e13335",
+            "decodedInstructionCount": 14,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcf0060",
+        "parts": [
+          {
+            "startRva": "0xcf0060",
+            "endRvaExclusive": "0xcf077b",
+            "sha256": "759e71e1c5ee193a332e1900d009f3fecb747c48434fffce2e34d51afafaf504",
+            "decodedInstructionCount": 421,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcf0920",
+        "parts": [
+          {
+            "startRva": "0xcf0920",
+            "endRvaExclusive": "0xcf094a",
+            "sha256": "82ce54bd23bfe4a1dea5f0b4fdce2be65f6a9c3b8d057b571f0556810f98435b",
+            "decodedInstructionCount": 11,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcf094a",
+            "endRvaExclusive": "0xcf0967",
+            "sha256": "23d606914ace9feac22ac5e96257b68ccef49b2f67d4d28ec3dfad46ef93cce2",
+            "decodedInstructionCount": 7,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcf0967",
+            "endRvaExclusive": "0xcf0a8a",
+            "sha256": "782da4b7264a4ddb95a17c06bc99da29f20ecb3642c98ba21d321f17d1901575",
+            "decodedInstructionCount": 70,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcf0a8a",
+            "endRvaExclusive": "0xcf0a8f",
+            "sha256": "7e12cc43225e05c9b9b87377ffd90faf7321a3fb60aa0977693bf51a514d08de",
+            "decodedInstructionCount": 1,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcf0a8f",
+            "endRvaExclusive": "0xcf0a9a",
+            "sha256": "e47db255fc4bd7c36b268c4c90c9a7015bd695719906c519a7d4e5e96243213b",
+            "decodedInstructionCount": 4,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcf0aa0",
+        "parts": [
+          {
+            "startRva": "0xcf0aa0",
+            "endRvaExclusive": "0xcf16cc",
+            "sha256": "153b9f526f3bb43034bd5504158e0d262393d1e4db187f4e92c14b4041e8555d",
+            "decodedInstructionCount": 726,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xcfc1a0",
+        "parts": [
+          {
+            "startRva": "0xcfc1a0",
+            "endRvaExclusive": "0xcfc205",
+            "sha256": "b3634ed94f75dd5d0cd4f7018bd04c713a124158f65f76603e88d368c3471723",
+            "decodedInstructionCount": 25,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcfc205",
+            "endRvaExclusive": "0xcfc22d",
+            "sha256": "2368e31b99173dae8b46c1be929b3bd718be0bb9a5a49546339b9119df220474",
+            "decodedInstructionCount": 6,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcfc22d",
+            "endRvaExclusive": "0xcfc352",
+            "sha256": "7784185de387fc36e7403ba027cc17511772f7c21e8bcf6b04dee7dd716896b2",
+            "decodedInstructionCount": 69,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcfc352",
+            "endRvaExclusive": "0xcfc404",
+            "sha256": "7a84905ab18edbd81dfee63017ee2a6626b148e40ad8096c7f326cb17ed0a65f",
+            "decodedInstructionCount": 36,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xcfc404",
+            "endRvaExclusive": "0xcfc41e",
+            "sha256": "a25eae8790f4f3bf1dda4fbf8b7c3f67d0c8a3bacf640556dd11efd81207944f",
+            "decodedInstructionCount": 7,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xd13f90",
+        "parts": [
+          {
+            "startRva": "0xd13f90",
+            "endRvaExclusive": "0xd14308",
+            "sha256": "cfdeaae64002f5eba75131e0726a73f87dbcff17d150000c41c7600ec4f3bd48",
+            "decodedInstructionCount": 248,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xd246b0",
+        "parts": [
+          {
+            "startRva": "0xd246b0",
+            "endRvaExclusive": "0xd24992",
+            "sha256": "e9387b36a00d79705c6016722209c776e718c4240da5de0a7e47b2d46be02799",
+            "decodedInstructionCount": 184,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xd3c970",
+        "parts": [
+          {
+            "startRva": "0xd3c970",
+            "endRvaExclusive": "0xd3cd8a",
+            "sha256": "4aa3e1e190321c8efdaa193d4178eb7d4271f2fe892a649f44832a3b5c3f49b0",
+            "decodedInstructionCount": 244,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xd8bd60",
+        "parts": [
+          {
+            "startRva": "0xd8bd60",
+            "endRvaExclusive": "0xd8ce38",
+            "sha256": "bdbd0e53cf8928599fbcd2a516879309e97606119903091ba3a796ea8088dd5f",
+            "decodedInstructionCount": 989,
+            "undecodedTailBytes": 5
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0xd8e660",
+        "parts": [
+          {
+            "startRva": "0xd8e660",
+            "endRvaExclusive": "0xd8e6a8",
+            "sha256": "14b0d8d54150198799b8473eabc5fea5fd5c3cd0c81771f7934d0f3683d0125d",
+            "decodedInstructionCount": 17,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xd8e6a8",
+            "endRvaExclusive": "0xd8e6c5",
+            "sha256": "9a6f892aa472509b7d1da5ddb1b220d4782ef5502ee663eba3e5a810838fb81e",
+            "decodedInstructionCount": 5,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xd8e6c5",
+            "endRvaExclusive": "0xd8e7dd",
+            "sha256": "3dbcff45dafd01c488a1530cddab158f9d3052acd8e9ae02f5e4522d69f415ae",
+            "decodedInstructionCount": 64,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xd8e7dd",
+            "endRvaExclusive": "0xd8e820",
+            "sha256": "b06cd2a2a2f903fbbfe85e676fad53c48fa6b8ce56f7db552d7b3183189b4cb6",
+            "decodedInstructionCount": 16,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xd8e820",
+            "endRvaExclusive": "0xd8e947",
+            "sha256": "b69215b585ecf5db6971f9bc157a6d3d4078cfe9d2a474430d5ba74a4775af15",
+            "decodedInstructionCount": 78,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xd8e947",
+            "endRvaExclusive": "0xd8e94f",
+            "sha256": "d58268586bb389e24741bb523659816218db58900a92916bab9d1c783ce7f8cf",
+            "decodedInstructionCount": 1,
+            "undecodedTailBytes": 0
+          },
+          {
+            "startRva": "0xd8e94f",
+            "endRvaExclusive": "0xd8e95a",
+            "sha256": "5f9cf62f285d19738b4e01159498f8ee9a30e98bafdf6e22159f65951c434497",
+            "decodedInstructionCount": 4,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      },
+      {
+        "rootRva": "0x20650e0",
+        "parts": [
+          {
+            "startRva": "0x20650e0",
+            "endRvaExclusive": "0x2065124",
+            "sha256": "1d263dfc3b2fc5393ce50d8308adbcc8fe2998b684c18407c602f39f2b7a4fa1",
+            "decodedInstructionCount": 15,
+            "undecodedTailBytes": 0
+          }
+        ],
+        "scope": "canonical pdata/CHAININFO owner, all linked original parts; byte identity, not proof every decoded byte is reachable code"
+      }
+    ],
+    "witnesses": [
+      {
+        "startRva": "0x1fea936",
+        "endRvaExclusive": "0x1fea94f",
+        "sha256": "557d3b735c109ae094c633504f0de2401a7606942883e71bdad701cb41ef1b2d",
+        "bytes": "b9b8000000e848773e0248894567488bd6488bc8e891a70700"
+      },
+      {
+        "startRva": "0xcef34b",
+        "endRvaExclusive": "0xcef354",
+        "sha256": "de278a6e1af87ad56f0de4a6bb3749f0533b1a9e721dcdbf7184b1815a387e38",
+        "bytes": "0fb740104883c428c3"
+      },
+      {
+        "startRva": "0xcef26d",
+        "endRvaExclusive": "0xcef278",
+        "sha256": "a9985f080567fa3e012d7fcf1639cd4af225b27469ddf3f043891bdb2a31a936",
+        "bytes": "66837810ff0f849f000000"
+      },
+      {
+        "startRva": "0xce81c2",
+        "endRvaExclusive": "0xce81c9",
+        "sha256": "17531aae4ee13dbe5ca0037c0db798bebcb7271f0a1d0ee43824fee6abc514cd",
+        "bytes": "6683781002752c"
+      },
+      {
+        "startRva": "0xd8e791",
+        "endRvaExclusive": "0xd8e79c",
+        "sha256": "515cb192170536283cf40dec0f1c5bd1d8722f21f5b7fe1fa1932d0d0c233621",
+        "bytes": "66837b10040f85f1000000"
+      },
+      {
+        "startRva": "0x13b1f09",
+        "endRvaExclusive": "0x13b1f1f",
+        "sha256": "f73fea87e49aab78d0c2dadcdfd56e2d7b1e236b256436658746cf6c0eb493ac",
+        "bytes": "480fbf40106683f804775f0fbf7c47646683ff017754"
+      },
+      {
+        "startRva": "0x13b1f3f",
+        "endRvaExclusive": "0x13b1f49",
+        "sha256": "13c06276e28e1ec3bfb7e7dd82881f715da79b8ebce864776e4c0821f3a47ee4",
+        "bytes": "c60303488bc366895302"
+      },
+      {
+        "startRva": "0x13b1f59",
+        "endRvaExclusive": "0x13b1f63",
+        "sha256": "519a8ff16a8ad1198381f5b26c32fad94546e92f7931e7601d2b9cdcf49bb85d",
+        "bytes": "c60302488bc366895302"
+      },
+      {
+        "startRva": "0x13b1f73",
+        "endRvaExclusive": "0x13b1f80",
+        "sha256": "96780b5bda55d4d74f14f3e31a67f67b9e9d17d2fa61e1d840c73cda2d602b84",
+        "bytes": "8b05df8adb03488b7424388903"
+      },
+      {
+        "startRva": "0x13b7eb2",
+        "endRvaExclusive": "0x13b7ebb",
+        "sha256": "f2e1ea35bab30447393c372f19cf5d86e62e2471e45b898c68750e8764872593",
+        "bytes": "8b4548898790000000"
+      },
+      {
+        "startRva": "0x18b5689",
+        "endRvaExclusive": "0x18b5697",
+        "sha256": "111e602e96ed25cd3b18a830b1b6f946c0f0f3dc25f675da2710e6895a402f7e",
+        "bytes": "488d4db0e8fec7afff8b08894da8"
+      },
+      {
+        "startRva": "0xce5610",
+        "endRvaExclusive": "0xce5616",
+        "sha256": "09c7ded4b335c90eb40809a6c1ec6c7330fd57637aa14c3fc65db0041d59c4b3",
+        "bytes": "b83b010000c3"
+      },
+      {
+        "startRva": "0x20650e0",
+        "endRvaExclusive": "0x2065124",
+        "sha256": "1d263dfc3b2fc5393ce50d8308adbcc8fe2998b684c18407c602f39f2b7a4fa1",
+        "bytes": "48894c2408488d059427240348890148895108488d053608240348890133c0488941584889416048894168488981800000004889818800000048898190000000488bc1c3"
+      }
+    ],
+    "tables": [
+      {
+        "rva": "0x52a5930",
+        "bytes": "3051064201000000b05806420100000000ee044001000000905106420100000010b0064001000000c083074001000000c083074001000000c0830740010000005067064201000000901d684501000000",
+        "sha256": "8e402812af5eb0ff8b19269aa4d178844e69e3d179bc640d94b2eb2621a57850",
+        "values": [
+          "0x2065130",
+          "0x20658b0",
+          "0x4ee00",
+          "0x2065190",
+          "0x6b010",
+          "0x783c0",
+          "0x783c0",
+          "0x783c0",
+          "0x2066750",
+          "0x5681d90"
+        ]
+      },
+      {
+        "rva": "0x51207c0",
+        "bytes": "20bd22400100000020ba854101000000426f6d6261726400483a5f4501000000c054ce40010000002069ce40010000002056ce400100000000ee0440010000005066ce40010000008067ce400100000000ee04400100000020a2ce4001000000d055ce400100000010b006400100000000ee0440010000002070ce4001000000",
+        "sha256": "7d76b02e6eda72b18b364d54a5b4fd3973d5349c563ddfac2e590cda9eca45e1",
+        "values": [
+          "0x22bd20",
+          "0x185ba20",
+          "0x647260226d6f42",
+          "0x55f3a48",
+          "0xce54c0",
+          "0xce6920",
+          "0xce5620",
+          "0x4ee00",
+          "0xce6650",
+          "0xce6780",
+          "0x4ee00",
+          "0xcea220",
+          "0xce55d0",
+          "0x6b010",
+          "0x4ee00",
+          "0xce7020"
+        ]
+      },
+      {
+        "rva": "0x51207f8",
+        "bytes": "00ee0440010000005066ce40010000008067ce400100000000ee04400100000020a2ce4001000000d055ce400100000010b006400100000000ee0440010000002070ce400100000030b922400100000000ee044001000000c083074001000000c08307400100000000ee044001000000e07dce400100000000ee044001000000f057ce40010000001056ce4001000000b0bc224001000000d0bc22400100000020bd224001000000b095854101000000c09bce400100000018825f4501000000107f254001000000003fe14001000000008c06400100000078865f4501000000f07f2540010000000044e14001000000008c064001000000a0865f4501000000706a554001000000f0d2744001000000008c06400100000010855f4501000000706a554001000000f0d2744001000000008c064001000000b08a5f4501000000f07f254001000000",
+        "sha256": "e8913d65b1a9c15f8ef8b7c7e191d55ea633829938255c85e0ea8124df0a2367",
+        "values": [
+          "0x4ee00",
+          "0xce6650",
+          "0xce6780",
+          "0x4ee00",
+          "0xcea220",
+          "0xce55d0",
+          "0x6b010",
+          "0x4ee00",
+          "0xce7020",
+          "0x22b930",
+          "0x4ee00",
+          "0x783c0",
+          "0x783c0",
+          "0x4ee00",
+          "0xce7de0",
+          "0x4ee00",
+          "0xce57f0",
+          "0xce5610",
+          "0x22bcb0",
+          "0x22bcd0",
+          "0x22bd20",
+          "0x18595b0",
+          "0xce9bc0",
+          "0x55f8218",
+          "0x257f10",
+          "0xe13f00",
+          "0x68c00",
+          "0x55f8678",
+          "0x257ff0",
+          "0xe14400",
+          "0x68c00",
+          "0x55f86a0",
+          "0x556a70",
+          "0x74d2f0",
+          "0x68c00",
+          "0x55f8510",
+          "0x556a70",
+          "0x74d2f0",
+          "0x68c00",
+          "0x55f8ab0",
+          "0x257ff0"
+        ]
+      },
+      {
+        "rva": "0x516aa58",
+        "bytes": "00000000",
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "values": [
+          "0x0"
+        ]
+      }
+    ],
+    "binaryNinja": {
+      "view": "view_23",
+      "readOnly": true,
+      "exports": [
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-106e310.json",
+          "sha256": "2feabde1af6fec780084122cb658530db1b5a4b3a636d05b32d240c97a2c9ba7",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x14106e310\"",
+            "offset": "0",
+            "count": "265",
+            "total": "265",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-1076840.json",
+          "sha256": "78ecf8058198e02b171210664f6619c014b1fed727b80ae3d5db60f3544b0c7d",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x141076840\"",
+            "offset": "0",
+            "count": "59",
+            "total": "59",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-107af80.json",
+          "sha256": "7b1d6c164850edf638de1a7ddf6b0b44c020a9cab1e58aef7d22ec6400817cf3",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x14107af80\"",
+            "offset": "0",
+            "count": "329",
+            "total": "329",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-1085d00.json",
+          "sha256": "0ea355233117a69bd49e3af1e029ebf3fddc6ac26a508a3c3ab17320e8b11229",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x141085d00\"",
+            "offset": "0",
+            "count": "79",
+            "total": "79",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-13b1e90.json",
+          "sha256": "37d9d85e179d2cecd557327580c2123df0751b32635b2541e7d262d2cd194f29",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1413b1e90\"",
+            "offset": "0",
+            "count": "69",
+            "total": "69",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-13b7e10.json",
+          "sha256": "d69119c3274e0d4544571c33b66f190049a8cb94349e73fe1ccb46426eea76b0",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1413b7e10\"",
+            "offset": "0",
+            "count": "72",
+            "total": "72",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-16835a0.json",
+          "sha256": "c8a09186aec2ddea46e5b107935f4300dbc470283b433f15fc6db59f7cb6c52f",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1416835a0\"",
+            "offset": "0",
+            "count": "52",
+            "total": "52",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-18b53f0.json",
+          "sha256": "a96aa79baaf31765c155100347018050761888341f182f11b4bd104c79a8675d",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1418b53f0\"",
+            "offset": "0",
+            "count": "186",
+            "total": "186",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-18c9110.json",
+          "sha256": "e7a0dd00b64df746dc9fda04d5d306f1399ed2ef24b96bcd1e2768598877b5bb",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1418c9110\"",
+            "offset": "0",
+            "count": "842",
+            "total": "842",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-18d4b50.json",
+          "sha256": "99f81d40470104f939e7ce7e3fe1c4fcdf326f6ce735f781dd3927707cf19e6e",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1418d4b50\"",
+            "offset": "0",
+            "count": "134",
+            "total": "134",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-18e10f0.json",
+          "sha256": "b9634f157b66107176b3847b292755dbe945186abe539f604f2ce16e38edcfdd",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1418e10f0\"",
+            "offset": "0",
+            "count": "48",
+            "total": "48",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-200a3e0.json",
+          "sha256": "37ee4e2c4befa42cbb7fd167c56b687c6918e8b01abdb3a2702c91f2f9ce3897",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x14200a3e0\"",
+            "offset": "0",
+            "count": "56",
+            "total": "56",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2040c60-p1000.json",
+          "sha256": "ec6f432193df19df4ede0affced23df64117102433e89f4bf383b4cfc2dd2a81",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x142040c60\"",
+            "offset": "1000",
+            "count": "702",
+            "total": "1702",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2040c60.json",
+          "sha256": "87ffed7fe1f452d7c4774cda549bc8385efd9363de64de2d87d40cf8e12b2f65",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x142040c60\"",
+            "offset": "0",
+            "count": "1000",
+            "total": "1702",
+            "nextOffset": "1000",
+            "truncated": "true",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2065130.json",
+          "sha256": "5b87bc9d758533afbab8a50105ae98b6c021845760756ebf01717147dd677034",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x142065130\"",
+            "offset": "0",
+            "count": "16",
+            "total": "16",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2065190.json",
+          "sha256": "b16c188dad25de79a4148b6ab25c3f06bf3d4cc6189d07119f22b29be7b56798",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x142065190\"",
+            "offset": "0",
+            "count": "59",
+            "total": "59",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-20658b0.json",
+          "sha256": "38356fb7c69e5ce092e1a418bdb21049bbbdeddf2eb747593987da4b33b4ec1c",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1420658b0\"",
+            "offset": "0",
+            "count": "820",
+            "total": "820",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-20666d0.json",
+          "sha256": "95d9881eed7cc1cdd6a6fd752a5f4a5b3533f7aea94560de7fffbf0baecfbe27",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1420666d0\"",
+            "offset": "0",
+            "count": "41",
+            "total": "41",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2066750.json",
+          "sha256": "c0d92ed2703d1c907e156025c20ac14566e7ac0dce8d60e2ff2d9e097555cb65",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x142066750\"",
+            "offset": "0",
+            "count": "45",
+            "total": "45",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-24018b0-p1000.json",
+          "sha256": "503fed44c6bc8b18a1fa086b78f8b13de8a199f1bf56dc0c309f5c279f10aeb8",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1424018b0\"",
+            "offset": "1000",
+            "count": "51",
+            "total": "1051",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-24018b0.json",
+          "sha256": "6f96e273631f79819470e39229774f9a7be26794eceef4ab16ffbb4ace5ba260",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1424018b0\"",
+            "offset": "0",
+            "count": "1000",
+            "total": "1051",
+            "nextOffset": "1000",
+            "truncated": "true",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2f01680.json",
+          "sha256": "f982eea6f93f360dead0d7569a6ddf2e8512bd06b10ff5e4bc478a985defacfc",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x142f01680\"",
+            "offset": "0",
+            "count": "629",
+            "total": "629",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-6b87c50.json",
+          "sha256": "536b4970c365ced447c0994881c458aff5626e7dbf1d92ba61fb5d9c923bae3d",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x146b87c50\"",
+            "offset": "0",
+            "count": "80",
+            "total": "80",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-711cb0-p1000.json",
+          "sha256": "f1c20c3da82bc1c17867b0a0dcc0f38b54edaf1a28a944344219274b1808b786",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140711cb0\"",
+            "offset": "1000",
+            "count": "178",
+            "total": "1178",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-711cb0.json",
+          "sha256": "604a099b308783f989bead329f47f8eed64eac045c1cddfb644a0f325ea91ecc",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140711cb0\"",
+            "offset": "0",
+            "count": "1000",
+            "total": "1178",
+            "nextOffset": "1000",
+            "truncated": "true",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-714070.json",
+          "sha256": "6b5e2bc22eea73747f448f9d8f13d9606cfd2fa916e56c2b54f899e9407eab02",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140714070\"",
+            "offset": "0",
+            "count": "930",
+            "total": "930",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-85e610.json",
+          "sha256": "8ebd69cd67e8f9013e62ed52912cae3f655482c60043bfe099c62ddf13af8b5b",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x14085e610\"",
+            "offset": "0",
+            "count": "68",
+            "total": "68",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-8b94e0.json",
+          "sha256": "93434930f511eca7dae1508cbb300469665e21de69a900d528c0a6266831766c",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1408b94e0\"",
+            "offset": "0",
+            "count": "55",
+            "total": "55",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-8e9a20.json",
+          "sha256": "bf459fd5de87a0c6c0d64bb7449fa79276ba72397731f04bc940e7b7c3102d9c",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x1408e9a20\"",
+            "offset": "0",
+            "count": "753",
+            "total": "753",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-92ef40.json",
+          "sha256": "1e0ec11bdddb6a57546f42355be7da1736e65ac3632560c75f9c90dcf413bb44",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x14092ef40\"",
+            "offset": "0",
+            "count": "56",
+            "total": "56",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-acff30.json",
+          "sha256": "d5bc33e8276c529a63d2d7bd08f4206f9999b25ca840e6270a71a22eb5e3d686",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140acff30\"",
+            "offset": "0",
+            "count": "18",
+            "total": "18",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-b14560.json",
+          "sha256": "c0fa7a10705b980cd2b05f7528d2d75be8adb80ce79ec3149efc1636ccebed53",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140b14560\"",
+            "offset": "0",
+            "count": "70",
+            "total": "70",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-b3e250.json",
+          "sha256": "7b8ecc768d8c6134f05627a2d00cc72f5af4015ed46e0eff501c1e7b4801e322",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140b3e250\"",
+            "offset": "0",
+            "count": "78",
+            "total": "78",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-c10cb0.json",
+          "sha256": "b8058e10a189e194e117bb078398933d1acd1e14cf8442f741bb856a9f621373",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140c10cb0\"",
+            "offset": "0",
+            "count": "444",
+            "total": "444",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-c16310.json",
+          "sha256": "9a00b8c03953ea85f4e1feca825dfd6fe2373a0c5bf463491316ab886b0fcc52",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140c16310\"",
+            "offset": "0",
+            "count": "920",
+            "total": "920",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-c18a30.json",
+          "sha256": "a58a69f145883898a1bec5a75a4999c30da70e340bbd2408616a88cac83d6997",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140c18a30\"",
+            "offset": "0",
+            "count": "88",
+            "total": "88",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce53e0.json",
+          "sha256": "ad607fc40d91ad0088ff08d9c52013697c3fec69a7140a6c5a98de4094aed1c0",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce53e0\"",
+            "offset": "0",
+            "count": "26",
+            "total": "26",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce54c0.json",
+          "sha256": "432eea9f1c60db2c59431d2c7a97281a14aa4d86912a4b84dba20c8014a85b78",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce54c0\"",
+            "offset": "0",
+            "count": "12",
+            "total": "12",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce5520.json",
+          "sha256": "f4f09e4e6ab0c99a6c8084466c8b146f32d6c1c29e0c0b8eb8ebfbdf56e6b3b3",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce5520\"",
+            "offset": "0",
+            "count": "30",
+            "total": "30",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce5620.json",
+          "sha256": "3eef7d37ee3be38e57c71185a2e88d1f00a48f6d59daa05bd96744f78250403c",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce5620\"",
+            "offset": "0",
+            "count": "121",
+            "total": "121",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce57f0.json",
+          "sha256": "ebdb32fa7a652defeee82da93724289c24ce2550532e8dd0d499cefc4db7bf01",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce57f0\"",
+            "offset": "0",
+            "count": "563",
+            "total": "563",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce6920.json",
+          "sha256": "9ed6e68359d60f9ce6dca65c18706a48b026de8accafa674492ebfff29dd5079",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce6920\"",
+            "offset": "0",
+            "count": "50",
+            "total": "50",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce6b70.json",
+          "sha256": "837d0aa427d8390d9cffc6c978e828e9a98dec47b6d7e57e9a157708c1ca143e",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce6b70\"",
+            "offset": "0",
+            "count": "211",
+            "total": "211",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce7f20.json",
+          "sha256": "5bf71ca2d39d11167cd7bbcb55477eb462587b44e5b953d8d8c37bda1f967616",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce7f20\"",
+            "offset": "0",
+            "count": "132",
+            "total": "132",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce80f0.json",
+          "sha256": "8adcb763044f22c9181a77614da04bc0f65c8f4650fde7cfd0c09736b09573c6",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce80f0\"",
+            "offset": "0",
+            "count": "93",
+            "total": "93",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce8210.json",
+          "sha256": "7ce1808cffe844a3baa9b06d209887adccc0eb24d50d735ca783213c6445441c",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce8210\"",
+            "offset": "0",
+            "count": "136",
+            "total": "136",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce8690.json",
+          "sha256": "df1619825c14932e17896c0d660205efcc0bbb0a82e57a2ec051372c09f905d1",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce8690\"",
+            "offset": "0",
+            "count": "536",
+            "total": "536",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce9bc0.json",
+          "sha256": "f4f9a6e06768abf209eda8bfca16a92560b623d19f701330dd59ee4dd2135650",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ce9bc0\"",
+            "offset": "0",
+            "count": "295",
+            "total": "295",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cebc90.json",
+          "sha256": "5f2e046b09b3de0dd246d0472c3b80708f1a7a162217b193dc13fca1f5267134",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cebc90\"",
+            "offset": "0",
+            "count": "84",
+            "total": "84",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cec460.json",
+          "sha256": "3768441ceae2e9441efab745648af6cddded754151cadbb9aeeb2ff4ab01bb2c",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cec460\"",
+            "offset": "0",
+            "count": "26",
+            "total": "26",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cec6f0.json",
+          "sha256": "ccfb8ab13811328d8efa6beaee5f41d07164853f7b90797e8969db713042f2c7",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cec6f0\"",
+            "offset": "0",
+            "count": "794",
+            "total": "794",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cee170.json",
+          "sha256": "50a6054a2c1ba5dda73dff8d74b93602e89aaf21f1937ecd381bfb7a8f611eb1",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cee170\"",
+            "offset": "0",
+            "count": "48",
+            "total": "48",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cee210.json",
+          "sha256": "240701f317f934cefc9b89b8dfcc2c1edfcd7c6b90617f3b8e991a7b81700e79",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cee210\"",
+            "offset": "0",
+            "count": "199",
+            "total": "199",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ceeff0.json",
+          "sha256": "8da59c2ca1eca60b0e14f14334d31fce8181a86c6cc59c8354cd2751f2a3f1d5",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140ceeff0\"",
+            "offset": "0",
+            "count": "44",
+            "total": "44",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cef0b0.json",
+          "sha256": "7e6849660fba4048d7b66339c7b3f478171da81fcac5b75ea9294ebbb97e8baf",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cef0b0\"",
+            "offset": "0",
+            "count": "86",
+            "total": "86",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cef230.json",
+          "sha256": "2f1db28f1fafa9c65e4d92a03659a6dd27de2225973fb17d42fa578d630d7164",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cef230\"",
+            "offset": "0",
+            "count": "50",
+            "total": "50",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cef330.json",
+          "sha256": "08bdfed914f9442743bdc6386c09e1fec298f2877bf17a40e6f4d24dd3ab716e",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cef330\"",
+            "offset": "0",
+            "count": "17",
+            "total": "17",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cf0060.json",
+          "sha256": "32159ebd53bb01c6f2894c513bd7893b6ddb4757247d8972ae5e5dd6c2449e23",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cf0060\"",
+            "offset": "0",
+            "count": "318",
+            "total": "318",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cf0920.json",
+          "sha256": "61d13d39f6fb8eee6ba931f55111ead35bd014d51400032a47905afaa41019e7",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cf0920\"",
+            "offset": "0",
+            "count": "75",
+            "total": "75",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cf0aa0.json",
+          "sha256": "09d61ba59f59fc5b459e142174930697ffe70d9afa536a69de7f4e57c5192907",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cf0aa0\"",
+            "offset": "0",
+            "count": "704",
+            "total": "704",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cfc1a0.json",
+          "sha256": "044f44afb70f9e369bdb6e57474f6a0e5a697b07f27e0743c48b4b7a4e4bcc05",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140cfc1a0\"",
+            "offset": "0",
+            "count": "139",
+            "total": "139",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d13f90.json",
+          "sha256": "1b1e1f1a33565475d398cac29d676ecc4280d3de25f35c4086e58dc2d44d7a87",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140d13f90\"",
+            "offset": "0",
+            "count": "283",
+            "total": "283",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d246b0.json",
+          "sha256": "e67f855b4ce642a9711962dcd39e036ea30a5b438904f3392cd23d11b676cd62",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140d246b0\"",
+            "offset": "0",
+            "count": "140",
+            "total": "140",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d3c970.json",
+          "sha256": "7cdcdca41202f8e675c3bb2a06a8a315476bf7fe94c07c970a7c557297295963",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140d3c970\"",
+            "offset": "0",
+            "count": "183",
+            "total": "183",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d8bd60.json",
+          "sha256": "e069de03832ed61abff5c320a7f4ac8bc0fd1a5d6a368cf283f29939934e3e5d",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140d8bd60\"",
+            "offset": "0",
+            "count": "918",
+            "total": "918",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d8e660.json",
+          "sha256": "79f0bd2afb66fe77fbbdeee034f3deb57e935254d1d347b94a96ad312835b546",
+          "metadata": {
+            "tool": "\"bn_function_decompile\"",
+            "function": "\"0x140d8e660\"",
+            "offset": "0",
+            "count": "182",
+            "total": "182",
+            "nextOffset": "null",
+            "truncated": "false",
+            "needsUpdate": "false"
+          }
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/d-20650e0.json",
+          "sha256": "0be120ef68afcd0a5b96032ff7fde5c2771b2805405b0021315e1622fc0aab35",
+          "metadata": {
+            "tool": "\"bn_function_disassembly\"",
+            "function": "\"0x1420650e0\"",
+            "offset": "0",
+            "count": "19",
+            "total": "19",
+            "nextOffset": "null",
+            "truncated": "false"
+          }
+        }
+      ],
+      "pagination": [
+        {
+          "rva": "0x711cb0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            1178
+          ],
+          "coveredLines": 1178,
+          "complete": true
+        },
+        {
+          "rva": "0x714070",
+          "tool": "bn_function_decompile",
+          "totals": [
+            930
+          ],
+          "coveredLines": 930,
+          "complete": true
+        },
+        {
+          "rva": "0x85e610",
+          "tool": "bn_function_decompile",
+          "totals": [
+            68
+          ],
+          "coveredLines": 68,
+          "complete": true
+        },
+        {
+          "rva": "0x8b94e0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            55
+          ],
+          "coveredLines": 55,
+          "complete": true
+        },
+        {
+          "rva": "0x8e9a20",
+          "tool": "bn_function_decompile",
+          "totals": [
+            753
+          ],
+          "coveredLines": 753,
+          "complete": true
+        },
+        {
+          "rva": "0x92ef40",
+          "tool": "bn_function_decompile",
+          "totals": [
+            56
+          ],
+          "coveredLines": 56,
+          "complete": true
+        },
+        {
+          "rva": "0xacff30",
+          "tool": "bn_function_decompile",
+          "totals": [
+            18
+          ],
+          "coveredLines": 18,
+          "complete": true
+        },
+        {
+          "rva": "0xb14560",
+          "tool": "bn_function_decompile",
+          "totals": [
+            70
+          ],
+          "coveredLines": 70,
+          "complete": true
+        },
+        {
+          "rva": "0xb3e250",
+          "tool": "bn_function_decompile",
+          "totals": [
+            78
+          ],
+          "coveredLines": 78,
+          "complete": true
+        },
+        {
+          "rva": "0xc10cb0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            444
+          ],
+          "coveredLines": 444,
+          "complete": true
+        },
+        {
+          "rva": "0xc16310",
+          "tool": "bn_function_decompile",
+          "totals": [
+            920
+          ],
+          "coveredLines": 920,
+          "complete": true
+        },
+        {
+          "rva": "0xc18a30",
+          "tool": "bn_function_decompile",
+          "totals": [
+            88
+          ],
+          "coveredLines": 88,
+          "complete": true
+        },
+        {
+          "rva": "0xce53e0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            26
+          ],
+          "coveredLines": 26,
+          "complete": true
+        },
+        {
+          "rva": "0xce54c0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            12
+          ],
+          "coveredLines": 12,
+          "complete": true
+        },
+        {
+          "rva": "0xce5520",
+          "tool": "bn_function_decompile",
+          "totals": [
+            30
+          ],
+          "coveredLines": 30,
+          "complete": true
+        },
+        {
+          "rva": "0xce5620",
+          "tool": "bn_function_decompile",
+          "totals": [
+            121
+          ],
+          "coveredLines": 121,
+          "complete": true
+        },
+        {
+          "rva": "0xce57f0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            563
+          ],
+          "coveredLines": 563,
+          "complete": true
+        },
+        {
+          "rva": "0xce6920",
+          "tool": "bn_function_decompile",
+          "totals": [
+            50
+          ],
+          "coveredLines": 50,
+          "complete": true
+        },
+        {
+          "rva": "0xce6b70",
+          "tool": "bn_function_decompile",
+          "totals": [
+            211
+          ],
+          "coveredLines": 211,
+          "complete": true
+        },
+        {
+          "rva": "0xce7f20",
+          "tool": "bn_function_decompile",
+          "totals": [
+            132
+          ],
+          "coveredLines": 132,
+          "complete": true
+        },
+        {
+          "rva": "0xce80f0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            93
+          ],
+          "coveredLines": 93,
+          "complete": true
+        },
+        {
+          "rva": "0xce8210",
+          "tool": "bn_function_decompile",
+          "totals": [
+            136
+          ],
+          "coveredLines": 136,
+          "complete": true
+        },
+        {
+          "rva": "0xce8690",
+          "tool": "bn_function_decompile",
+          "totals": [
+            536
+          ],
+          "coveredLines": 536,
+          "complete": true
+        },
+        {
+          "rva": "0xce9bc0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            295
+          ],
+          "coveredLines": 295,
+          "complete": true
+        },
+        {
+          "rva": "0xcebc90",
+          "tool": "bn_function_decompile",
+          "totals": [
+            84
+          ],
+          "coveredLines": 84,
+          "complete": true
+        },
+        {
+          "rva": "0xcec460",
+          "tool": "bn_function_decompile",
+          "totals": [
+            26
+          ],
+          "coveredLines": 26,
+          "complete": true
+        },
+        {
+          "rva": "0xcec6f0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            794
+          ],
+          "coveredLines": 794,
+          "complete": true
+        },
+        {
+          "rva": "0xcee170",
+          "tool": "bn_function_decompile",
+          "totals": [
+            48
+          ],
+          "coveredLines": 48,
+          "complete": true
+        },
+        {
+          "rva": "0xcee210",
+          "tool": "bn_function_decompile",
+          "totals": [
+            199
+          ],
+          "coveredLines": 199,
+          "complete": true
+        },
+        {
+          "rva": "0xceeff0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            44
+          ],
+          "coveredLines": 44,
+          "complete": true
+        },
+        {
+          "rva": "0xcef0b0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            86
+          ],
+          "coveredLines": 86,
+          "complete": true
+        },
+        {
+          "rva": "0xcef230",
+          "tool": "bn_function_decompile",
+          "totals": [
+            50
+          ],
+          "coveredLines": 50,
+          "complete": true
+        },
+        {
+          "rva": "0xcef330",
+          "tool": "bn_function_decompile",
+          "totals": [
+            17
+          ],
+          "coveredLines": 17,
+          "complete": true
+        },
+        {
+          "rva": "0xcf0060",
+          "tool": "bn_function_decompile",
+          "totals": [
+            318
+          ],
+          "coveredLines": 318,
+          "complete": true
+        },
+        {
+          "rva": "0xcf0920",
+          "tool": "bn_function_decompile",
+          "totals": [
+            75
+          ],
+          "coveredLines": 75,
+          "complete": true
+        },
+        {
+          "rva": "0xcf0aa0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            704
+          ],
+          "coveredLines": 704,
+          "complete": true
+        },
+        {
+          "rva": "0xcfc1a0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            139
+          ],
+          "coveredLines": 139,
+          "complete": true
+        },
+        {
+          "rva": "0xd13f90",
+          "tool": "bn_function_decompile",
+          "totals": [
+            283
+          ],
+          "coveredLines": 283,
+          "complete": true
+        },
+        {
+          "rva": "0xd246b0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            140
+          ],
+          "coveredLines": 140,
+          "complete": true
+        },
+        {
+          "rva": "0xd3c970",
+          "tool": "bn_function_decompile",
+          "totals": [
+            183
+          ],
+          "coveredLines": 183,
+          "complete": true
+        },
+        {
+          "rva": "0xd8bd60",
+          "tool": "bn_function_decompile",
+          "totals": [
+            918
+          ],
+          "coveredLines": 918,
+          "complete": true
+        },
+        {
+          "rva": "0xd8e660",
+          "tool": "bn_function_decompile",
+          "totals": [
+            182
+          ],
+          "coveredLines": 182,
+          "complete": true
+        },
+        {
+          "rva": "0x106e310",
+          "tool": "bn_function_decompile",
+          "totals": [
+            265
+          ],
+          "coveredLines": 265,
+          "complete": true
+        },
+        {
+          "rva": "0x1076840",
+          "tool": "bn_function_decompile",
+          "totals": [
+            59
+          ],
+          "coveredLines": 59,
+          "complete": true
+        },
+        {
+          "rva": "0x107af80",
+          "tool": "bn_function_decompile",
+          "totals": [
+            329
+          ],
+          "coveredLines": 329,
+          "complete": true
+        },
+        {
+          "rva": "0x1085d00",
+          "tool": "bn_function_decompile",
+          "totals": [
+            79
+          ],
+          "coveredLines": 79,
+          "complete": true
+        },
+        {
+          "rva": "0x13b1e90",
+          "tool": "bn_function_decompile",
+          "totals": [
+            69
+          ],
+          "coveredLines": 69,
+          "complete": true
+        },
+        {
+          "rva": "0x13b7e10",
+          "tool": "bn_function_decompile",
+          "totals": [
+            72
+          ],
+          "coveredLines": 72,
+          "complete": true
+        },
+        {
+          "rva": "0x16835a0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            52
+          ],
+          "coveredLines": 52,
+          "complete": true
+        },
+        {
+          "rva": "0x18b53f0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            186
+          ],
+          "coveredLines": 186,
+          "complete": true
+        },
+        {
+          "rva": "0x18c9110",
+          "tool": "bn_function_decompile",
+          "totals": [
+            842
+          ],
+          "coveredLines": 842,
+          "complete": true
+        },
+        {
+          "rva": "0x18d4b50",
+          "tool": "bn_function_decompile",
+          "totals": [
+            134
+          ],
+          "coveredLines": 134,
+          "complete": true
+        },
+        {
+          "rva": "0x18e10f0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            48
+          ],
+          "coveredLines": 48,
+          "complete": true
+        },
+        {
+          "rva": "0x200a3e0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            56
+          ],
+          "coveredLines": 56,
+          "complete": true
+        },
+        {
+          "rva": "0x2040c60",
+          "tool": "bn_function_decompile",
+          "totals": [
+            1702
+          ],
+          "coveredLines": 1702,
+          "complete": true
+        },
+        {
+          "rva": "0x20650e0",
+          "tool": "bn_function_disassembly",
+          "totals": [
+            19
+          ],
+          "coveredLines": 19,
+          "complete": true
+        },
+        {
+          "rva": "0x2065130",
+          "tool": "bn_function_decompile",
+          "totals": [
+            16
+          ],
+          "coveredLines": 16,
+          "complete": true
+        },
+        {
+          "rva": "0x2065190",
+          "tool": "bn_function_decompile",
+          "totals": [
+            59
+          ],
+          "coveredLines": 59,
+          "complete": true
+        },
+        {
+          "rva": "0x20658b0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            820
+          ],
+          "coveredLines": 820,
+          "complete": true
+        },
+        {
+          "rva": "0x20666d0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            41
+          ],
+          "coveredLines": 41,
+          "complete": true
+        },
+        {
+          "rva": "0x2066750",
+          "tool": "bn_function_decompile",
+          "totals": [
+            45
+          ],
+          "coveredLines": 45,
+          "complete": true
+        },
+        {
+          "rva": "0x24018b0",
+          "tool": "bn_function_decompile",
+          "totals": [
+            1051
+          ],
+          "coveredLines": 1051,
+          "complete": true
+        },
+        {
+          "rva": "0x2f01680",
+          "tool": "bn_function_decompile",
+          "totals": [
+            629
+          ],
+          "coveredLines": 629,
+          "complete": true
+        },
+        {
+          "rva": "0x6b87c50",
+          "tool": "bn_function_decompile",
+          "totals": [
+            80
+          ],
+          "coveredLines": 80,
+          "complete": true
+        }
+      ],
+      "excludedQueries": [
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-20650e0.json",
+          "sha256": "305027136e39daa9323a2e876c75fecb9dc6315ae2061a457c74df8da5d645b1",
+          "reason": {
+            "errorCode": "function_text_unavailable",
+            "errorMessage": "Function text is unavailable after requesting the function-specific IL/decompiler artifact; this tool did not return Binary Ninja's placeholder output. Use bn_function_disassembly for immediate text."
+          },
+          "promoted": false
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-20667b0.json",
+          "sha256": "e92c0547b9c514b5218fbe131aa3b32d6cdb7303641e785320096f4790e748f1",
+          "reason": {
+            "errorCode": "function_not_found",
+            "errorMessage": "No matching function was found"
+          },
+          "promoted": false
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce5610.json",
+          "sha256": "e92c0547b9c514b5218fbe131aa3b32d6cdb7303641e785320096f4790e748f1",
+          "reason": {
+            "errorCode": "function_not_found",
+            "errorMessage": "No matching function was found"
+          },
+          "promoted": false
+        },
+        {
+          "file": "ModDrafts/Combat-Enums-20261215/out/attackable/d-ce5610.json",
+          "sha256": "e92c0547b9c514b5218fbe131aa3b32d6cdb7303641e785320096f4790e748f1",
+          "reason": {
+            "errorCode": "function_not_found",
+            "errorMessage": "No matching function was found"
+          },
+          "promoted": false
+        }
+      ],
+      "outsideUnwindEntries": []
+    },
+    "scope": "original static bytes plus finite exact reference frontiers; no game/native-body/save/network execution"
+  },
+  "rawEvidence": {
+    "file": "ModDrafts/Combat-Enums-20261215/out/attackable/original-evidence.json",
+    "sha256": "c4af7b255e5360f9f452fdba8180963324256e5093d0da6db153fd5f6467a147"
+  },
+  "directFrontier": {
+    "executableBytes": 403466752,
+    "transfers": 81,
+    "boundaryConfirmed": 81,
+    "typedGetterSites": 51,
+    "typedGetterCanonicalOwners": 48,
+    "dangerResolverSites": 19,
+    "eligibilitySites": 8,
+    "runtimeGetterSites": 1,
+    "inheritanceSites": 2,
+    "rawOutsideCandidates": 0
+  },
+  "artifacts": [
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-13B1E90.json",
+      "sha256": "07942dba310315709432a938298d908f684e88217a434e9b78da4c55134a19ec"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-13B1E90.txt",
+      "sha256": "b2fd8f538a4560d3a9a1ab977fc9aeac8fff71686618945696ec0b3bf5165421"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-13B7E10.json",
+      "sha256": "72df8d3bab275dfdc9123867eef382ebf5b84f01aa824f394b4722eb932bda90"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-13B7E10.txt",
+      "sha256": "d8689973346971a1ba92eab33467c9d461b880397108247526a01df10a02a9ef"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-18B5640-18B56C5.json",
+      "sha256": "5c25449f599dc0b01614bb67fc7f965dac518f3a3175a4fa265ea50d646055db"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-18B5640-18B56C5.txt",
+      "sha256": "43bd710e9a9f38206124cb87a6145631ef54c4d90d8150cbca22b395fb9ede03"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-18C9920-18C99C0.json",
+      "sha256": "e6f39fee0e906ffb6797aad1a73c5f4ccc19f6ec56f3e7a2ce12f267dff64cae"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-18C9920-18C99C0.txt",
+      "sha256": "a5e70db965c91e8316eab3897178da07e815a254a25500f55d2bbfcad9ca244e"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-18C9BD0-18C9C30.json",
+      "sha256": "451031f54a758ccd08c15469c6ba6c257a7b0ac456a89b97e220bf9d7fe9435a"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-18C9BD0-18C9C30.txt",
+      "sha256": "98d4f1970b02e9197945a2fe97f63302b32626ef1532fece7673b5777e5609f1"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-1FEA936-1FEA956.json",
+      "sha256": "cbc19349ab045c99128820d178bb34f3d7d52744806fe9a176cc312ae1a95162"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-1FEA936-1FEA956.txt",
+      "sha256": "8cd9b83111bf0ecbccd8607a7c6f6f53c07155b754b48bf7c218c5a3722d7e1e"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-200A3E0.json",
+      "sha256": "207f2ba71a1fef59eabc807d010a1e7c975b41ba8af3a110af59e508aae69494"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-200A3E0.txt",
+      "sha256": "96555270770344740c60c305b1db0be70e3dcb75a56b57ce2f4b37788fa35958"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2041F20-2041F80.json",
+      "sha256": "3033e99abab07f819f72b557bbc78b829e639226782795a55dc5f292ac3d2c14"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2041F20-2041F80.txt",
+      "sha256": "3da1db8adb7acb2bb420be2b67bf8c8a06f5d3284b5c5ac1e7dd2d97c811a8c9"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2065000-2065190.json",
+      "sha256": "58810bed48d532ad01742f9f161b265fa4b840edfdd430e82d9d516592af12c6"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2065000-2065190.txt",
+      "sha256": "c5c80e6de18f0b7a96eb523bf67a2074b2235d4a137dfd798a45069942c1a78d"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-20650E0.json",
+      "sha256": "883a1bb25f701ea5af8c1ff23b7650fcef73424d25e6971f58970f105b9118fe"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-20650E0.txt",
+      "sha256": "f36e97925c5e2bb66f64987f1a3789b0a05559ed59ed6873054f6a53463fbf53"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2065190.json",
+      "sha256": "2c6068913bb56f63804dcdda584a5c2e7f43aeb8f437100bc483c17b89f209a8"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2065190.txt",
+      "sha256": "8c37325ed145be0e71b1b4f09aa8908b21d7c7a5fb32c36f04f5ad211444281a"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2066750.json",
+      "sha256": "78cf5a8cbfebbe0472869738eff876e56f7e7a504185874575bf9308a8de5587"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2066750.txt",
+      "sha256": "7d8e1393430adf3f0eb1c15db1be5a98726c6a0b660bcbd4cdcee7e80f6ec0a3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2401CE0-2401D50.json",
+      "sha256": "f9fb1aafec33a12beb3b2801cc8e8171e275e9b413d50ef8b40733e1c3742f41"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-2401CE0-2401D50.txt",
+      "sha256": "45514017f0a7a99b267e4f75b484b731e101f048ecba4c2cf00af3ede758b8b5"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CE55D0.json",
+      "sha256": "6593aab11c486d78e39ebde59334ff8da4eee86b12a03dc0a3d9cda736798be9"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CE55D0.txt",
+      "sha256": "87117ba66925650fbcab772e26da8bb30c849d7a2f40a8144fd9d1af1fd84f18"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CE5608-CE5680.json",
+      "sha256": "b7a672e24f3f5e1c2c6e1426f3bd0e8bfcad7dec8025c7cdc8e1a896ad871047"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CE5608-CE5680.txt",
+      "sha256": "bab411569c250138e67dcd0afcbcbe4a6df89b75f9f67d0fa86d250a4689ec80"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CE5610-CE5616.json",
+      "sha256": "d47767a04a1de90488a01a0ab861d46a062f4c60fec312af2388e7ad1d90e6c2"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CE5610-CE5616.txt",
+      "sha256": "04bbb0c0c9ce9f32e7fa5d8d2cdbe6f52855b3312ead972ea9c2086130ead61c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CE5620.json",
+      "sha256": "6dd9b79657dbab858a94e713014a317152498b9d65db1dfc5c8aaeda047d987a"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CE5620.txt",
+      "sha256": "bdcebf6fed8ad066fc1698f8da3fb00b8afeef01e219d7f675feb538a93b30ce"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CEBC90.json",
+      "sha256": "e69f911d11b1a3145f0ec9891c4eaff23d263289c0ec94b524f98908a3d4fb06"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CEBC90.txt",
+      "sha256": "385c4d77cbb806d33818ee3aab7a661da8135b867fd0469e2dddb8dfd4645cfd"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CEC460.json",
+      "sha256": "c3f2c546ea4a05b4f7a220ea0123a62689c5c639477f278f81b51ce43db988c6"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CEC460.txt",
+      "sha256": "003eed184b55eb9e17a5cb3d5c697e0265835a0a82dabcb3329b89069226808f"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CEF230.json",
+      "sha256": "e953aa52c3c67a66d6450e446424cac530bc14704cadd05553f3b964b1dc03a7"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CEF230.txt",
+      "sha256": "8fae263a000377c6235273211e93ea04f0a0d0d3006c653f0294d1713bc0d4f7"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CEF330.json",
+      "sha256": "17e8b53f8233c8a3c2f57326c25e91223cc10b7a8c3434066948d836d9683383"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/asm-CEF330.txt",
+      "sha256": "ab509ddc88531e5e0d0ab3ce1ad4fbb5833ef6a7126c1c631a29d80e5481a370"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/bn_query.py",
+      "sha256": "94da2fe2a20a54371c681100d09139ad5483ca24a55079ff2ea5e2562f0cd7b7"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-106e310.json",
+      "sha256": "2feabde1af6fec780084122cb658530db1b5a4b3a636d05b32d240c97a2c9ba7"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-1076840.json",
+      "sha256": "78ecf8058198e02b171210664f6619c014b1fed727b80ae3d5db60f3544b0c7d"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-107af80.json",
+      "sha256": "7b1d6c164850edf638de1a7ddf6b0b44c020a9cab1e58aef7d22ec6400817cf3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-1085d00.json",
+      "sha256": "0ea355233117a69bd49e3af1e029ebf3fddc6ac26a508a3c3ab17320e8b11229"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-13b1e90.json",
+      "sha256": "37d9d85e179d2cecd557327580c2123df0751b32635b2541e7d262d2cd194f29"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-13b7e10.json",
+      "sha256": "d69119c3274e0d4544571c33b66f190049a8cb94349e73fe1ccb46426eea76b0"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-16835a0.json",
+      "sha256": "c8a09186aec2ddea46e5b107935f4300dbc470283b433f15fc6db59f7cb6c52f"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-18b53f0.json",
+      "sha256": "a96aa79baaf31765c155100347018050761888341f182f11b4bd104c79a8675d"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-18c9110.json",
+      "sha256": "e7a0dd00b64df746dc9fda04d5d306f1399ed2ef24b96bcd1e2768598877b5bb"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-18d4b50.json",
+      "sha256": "99f81d40470104f939e7ce7e3fe1c4fcdf326f6ce735f781dd3927707cf19e6e"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-18e10f0.json",
+      "sha256": "b9634f157b66107176b3847b292755dbe945186abe539f604f2ce16e38edcfdd"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-200a3e0.json",
+      "sha256": "37ee4e2c4befa42cbb7fd167c56b687c6918e8b01abdb3a2702c91f2f9ce3897"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2040c60-p1000.json",
+      "sha256": "ec6f432193df19df4ede0affced23df64117102433e89f4bf383b4cfc2dd2a81"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2040c60.json",
+      "sha256": "87ffed7fe1f452d7c4774cda549bc8385efd9363de64de2d87d40cf8e12b2f65"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-20650e0.json",
+      "sha256": "305027136e39daa9323a2e876c75fecb9dc6315ae2061a457c74df8da5d645b1"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2065130.json",
+      "sha256": "5b87bc9d758533afbab8a50105ae98b6c021845760756ebf01717147dd677034"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2065190.json",
+      "sha256": "b16c188dad25de79a4148b6ab25c3f06bf3d4cc6189d07119f22b29be7b56798"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-20658b0.json",
+      "sha256": "38356fb7c69e5ce092e1a418bdb21049bbbdeddf2eb747593987da4b33b4ec1c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-20666d0.json",
+      "sha256": "95d9881eed7cc1cdd6a6fd752a5f4a5b3533f7aea94560de7fffbf0baecfbe27"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2066750.json",
+      "sha256": "c0d92ed2703d1c907e156025c20ac14566e7ac0dce8d60e2ff2d9e097555cb65"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-20667b0.json",
+      "sha256": "e92c0547b9c514b5218fbe131aa3b32d6cdb7303641e785320096f4790e748f1"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-24018b0-p1000.json",
+      "sha256": "503fed44c6bc8b18a1fa086b78f8b13de8a199f1bf56dc0c309f5c279f10aeb8"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-24018b0.json",
+      "sha256": "6f96e273631f79819470e39229774f9a7be26794eceef4ab16ffbb4ace5ba260"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-2f01680.json",
+      "sha256": "f982eea6f93f360dead0d7569a6ddf2e8512bd06b10ff5e4bc478a985defacfc"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-6b87c50.json",
+      "sha256": "536b4970c365ced447c0994881c458aff5626e7dbf1d92ba61fb5d9c923bae3d"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-711cb0-p1000.json",
+      "sha256": "f1c20c3da82bc1c17867b0a0dcc0f38b54edaf1a28a944344219274b1808b786"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-711cb0.json",
+      "sha256": "604a099b308783f989bead329f47f8eed64eac045c1cddfb644a0f325ea91ecc"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-714070.json",
+      "sha256": "6b5e2bc22eea73747f448f9d8f13d9606cfd2fa916e56c2b54f899e9407eab02"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-85e610.json",
+      "sha256": "8ebd69cd67e8f9013e62ed52912cae3f655482c60043bfe099c62ddf13af8b5b"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-8b94e0.json",
+      "sha256": "93434930f511eca7dae1508cbb300469665e21de69a900d528c0a6266831766c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-8e9a20.json",
+      "sha256": "bf459fd5de87a0c6c0d64bb7449fa79276ba72397731f04bc940e7b7c3102d9c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-92ef40.json",
+      "sha256": "1e0ec11bdddb6a57546f42355be7da1736e65ac3632560c75f9c90dcf413bb44"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-acff30.json",
+      "sha256": "d5bc33e8276c529a63d2d7bd08f4206f9999b25ca840e6270a71a22eb5e3d686"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-b14560.json",
+      "sha256": "c0fa7a10705b980cd2b05f7528d2d75be8adb80ce79ec3149efc1636ccebed53"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-b3e250.json",
+      "sha256": "7b8ecc768d8c6134f05627a2d00cc72f5af4015ed46e0eff501c1e7b4801e322"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-c10cb0.json",
+      "sha256": "b8058e10a189e194e117bb078398933d1acd1e14cf8442f741bb856a9f621373"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-c16310.json",
+      "sha256": "9a00b8c03953ea85f4e1feca825dfd6fe2373a0c5bf463491316ab886b0fcc52"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-c18a30.json",
+      "sha256": "a58a69f145883898a1bec5a75a4999c30da70e340bbd2408616a88cac83d6997"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce53e0.json",
+      "sha256": "ad607fc40d91ad0088ff08d9c52013697c3fec69a7140a6c5a98de4094aed1c0"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce54c0.json",
+      "sha256": "432eea9f1c60db2c59431d2c7a97281a14aa4d86912a4b84dba20c8014a85b78"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce5520.json",
+      "sha256": "f4f09e4e6ab0c99a6c8084466c8b146f32d6c1c29e0c0b8eb8ebfbdf56e6b3b3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce5610.json",
+      "sha256": "e92c0547b9c514b5218fbe131aa3b32d6cdb7303641e785320096f4790e748f1"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce5620.json",
+      "sha256": "3eef7d37ee3be38e57c71185a2e88d1f00a48f6d59daa05bd96744f78250403c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce57f0.json",
+      "sha256": "ebdb32fa7a652defeee82da93724289c24ce2550532e8dd0d499cefc4db7bf01"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce6920.json",
+      "sha256": "9ed6e68359d60f9ce6dca65c18706a48b026de8accafa674492ebfff29dd5079"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce6b70.json",
+      "sha256": "837d0aa427d8390d9cffc6c978e828e9a98dec47b6d7e57e9a157708c1ca143e"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce7f20.json",
+      "sha256": "5bf71ca2d39d11167cd7bbcb55477eb462587b44e5b953d8d8c37bda1f967616"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce80f0.json",
+      "sha256": "8adcb763044f22c9181a77614da04bc0f65c8f4650fde7cfd0c09736b09573c6"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce8210.json",
+      "sha256": "7ce1808cffe844a3baa9b06d209887adccc0eb24d50d735ca783213c6445441c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce8690.json",
+      "sha256": "df1619825c14932e17896c0d660205efcc0bbb0a82e57a2ec051372c09f905d1"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ce9bc0.json",
+      "sha256": "f4f9a6e06768abf209eda8bfca16a92560b623d19f701330dd59ee4dd2135650"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cebc90.json",
+      "sha256": "5f2e046b09b3de0dd246d0472c3b80708f1a7a162217b193dc13fca1f5267134"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cec460.json",
+      "sha256": "3768441ceae2e9441efab745648af6cddded754151cadbb9aeeb2ff4ab01bb2c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cec6f0.json",
+      "sha256": "ccfb8ab13811328d8efa6beaee5f41d07164853f7b90797e8969db713042f2c7"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cee170.json",
+      "sha256": "50a6054a2c1ba5dda73dff8d74b93602e89aaf21f1937ecd381bfb7a8f611eb1"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cee210.json",
+      "sha256": "240701f317f934cefc9b89b8dfcc2c1edfcd7c6b90617f3b8e991a7b81700e79"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-ceeff0.json",
+      "sha256": "8da59c2ca1eca60b0e14f14334d31fce8181a86c6cc59c8354cd2751f2a3f1d5"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cef0b0.json",
+      "sha256": "7e6849660fba4048d7b66339c7b3f478171da81fcac5b75ea9294ebbb97e8baf"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cef230.json",
+      "sha256": "2f1db28f1fafa9c65e4d92a03659a6dd27de2225973fb17d42fa578d630d7164"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cef330.json",
+      "sha256": "08bdfed914f9442743bdc6386c09e1fec298f2877bf17a40e6f4d24dd3ab716e"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cf0060.json",
+      "sha256": "32159ebd53bb01c6f2894c513bd7893b6ddb4757247d8972ae5e5dd6c2449e23"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cf0920.json",
+      "sha256": "61d13d39f6fb8eee6ba931f55111ead35bd014d51400032a47905afaa41019e7"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cf0aa0.json",
+      "sha256": "09d61ba59f59fc5b459e142174930697ffe70d9afa536a69de7f4e57c5192907"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-cfc1a0.json",
+      "sha256": "044f44afb70f9e369bdb6e57474f6a0e5a697b07f27e0743c48b4b7a4e4bcc05"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d13f90.json",
+      "sha256": "1b1e1f1a33565475d398cac29d676ecc4280d3de25f35c4086e58dc2d44d7a87"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d246b0.json",
+      "sha256": "e67f855b4ce642a9711962dcd39e036ea30a5b438904f3392cd23d11b676cd62"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d3c970.json",
+      "sha256": "7cdcdca41202f8e675c3bb2a06a8a315476bf7fe94c07c970a7c557297295963"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d8bd60.json",
+      "sha256": "e069de03832ed61abff5c320a7f4ac8bc0fd1a5d6a368cf283f29939934e3e5d"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/c-d8e660.json",
+      "sha256": "79f0bd2afb66fe77fbbdeee034f3deb57e935254d1d347b94a96ad312835b546"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/candidate_fields.py",
+      "sha256": "bcf503a980facaf5f86d5b6dc95ac40221365b01167f8892a2174988ca36c78e"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/compare_fronts.py",
+      "sha256": "4845964d9c692be0983ce6aadbcd2df1f4bacf621a99151faf03e000d67bc5bd"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/core-jobs.json",
+      "sha256": "4617e4d0e24ea02dbe5a19a30dc6c23e5786cbe47279a7784a2ca47d3bc3c8a1"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/d-20650e0.json",
+      "sha256": "0be120ef68afcd0a5b96032ff7fde5c2771b2805405b0021315e1622fc0aab35"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/d-ce5610.json",
+      "sha256": "e92c0547b9c514b5218fbe131aa3b32d6cdb7303641e785320096f4790e748f1"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/danger-callers.json",
+      "sha256": "9afb003086baa3768604bc77298dfe1a539993ee252d4de269f08b7839fa914d"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/danger-jobs.json",
+      "sha256": "d9a3b60bea1a96636eb508cc583fe75825692a56340678ca5160c0a440a8d785"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/danger_front.py",
+      "sha256": "7eb88080e4069b9dbdc8b0835bb9a39bc6ebc3ae12e60cb26727a1084318913c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/data-refs-51207E0.json",
+      "sha256": "a7b795aaf369a338890839948a9d9e81f8d5d34320a9e1862eeb2b84c1df1d43"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/data_refs.py",
+      "sha256": "07b5d8bf5608caa7e7a58433f5bb978d502b9e4c5280edf1ff7f64b6e3299bee"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/extra-pages.json",
+      "sha256": "ec7166d91f905c5173980da35668db17f17a90abf996e909c6581db8ce6be980"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/fallback-jobs.json",
+      "sha256": "7b09ba7daf9c4da7d81fef785c95f890558301dccf27513ae80d011b4c1e899d"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/finalize.py",
+      "sha256": "439f3cf676b20e5ae1b02746f8969de7e29b3e794ba54af46e0b238aa466b15a"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/front-comparison.json",
+      "sha256": "8e291d09e50d53468feced23343650c1905e524d1b3a8f0c5f70542220972aec"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/front-jobs.json",
+      "sha256": "458d103da6c06812f25cd1a873a3aa56bbc459f476398b1ceddd7977c1491197"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/front.py",
+      "sha256": "b8f273bdfd8729b977e339e76b41f1207797565238e8e1e1972412c07e7d3d5b"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/front_jobs.py",
+      "sha256": "03e132d490dd9213678a085499d0595b1553642887cd0f2f5bcae5013a90a22c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0x13B1E90.json",
+      "sha256": "a932c0b109e0de53c942504a159139d6d6bc7ea0d1a9b9242f8cccbf3cff9737"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0x200A3E0.json",
+      "sha256": "1378dd74f38803568cb7cedc21d8e0565ec40e746808a4b8ace8d2a82bfb6e44"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0x20650E0.json",
+      "sha256": "ac6fa5182e3cccf76b28a3fe1d2714d19d616fe83b55d60441e9e3e6aa096fb6"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0x2065190.json",
+      "sha256": "34a12d688dd1f1a61a94725ae9d63b9711d12992244c5151a1e9fbd5332ebb81"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0x20658B0.json",
+      "sha256": "b6c5108c2770055cdaf320e1ffc3f9658e28333a7db368c1281d7ecdadb04725"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0x20666D0.json",
+      "sha256": "359152ff202942ed6e7f6e5900dd1f549d2b9d84d802166fd70c77b3dcb1bc88"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0xCE80F0.json",
+      "sha256": "9bac998d18a52860fc410e430a98d55330d4182f1525b9ff611b1adf37285e5c"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0xCEF230.json",
+      "sha256": "1402092ed04c2b406900e7bfc703114a27ed87f3a9c6d57a45b9339e51a15e62"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0xCEF330.json",
+      "sha256": "2277935597b8d760bef3620e7996b287ee7ae68a3e362f3309c380cab8bdbce7"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-0xD8E660.json",
+      "sha256": "5796a790005c3f5accd6bfb39c0cfd92d08747e71cd432336faa79c0108fa756"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-200A3E0.json",
+      "sha256": "e70500761a3a715b70b3581844fb31eee9de5e2e4b0e3183055b33c49e6f1625"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-20658B0.json",
+      "sha256": "e70500761a3a715b70b3581844fb31eee9de5e2e4b0e3183055b33c49e6f1625"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-CEF230.json",
+      "sha256": "e70500761a3a715b70b3581844fb31eee9de5e2e4b0e3183055b33c49e6f1625"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-function-CEF330.json",
+      "sha256": "e70500761a3a715b70b3581844fb31eee9de5e2e4b0e3183055b33c49e6f1625"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/index-search-Attackable.json",
+      "sha256": "3d22a8da01866c7b6bd16f6933c4925081b1072dc4e1ef3f1e158370f5f49d82"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/inspect_native.py",
+      "sha256": "e0878c37410b5741b6001593151d0f74472fa9a405414f65bfb6eb5d7bfb7289"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/jobs.py",
+      "sha256": "f17bcd4d7fcec079694b190b37ca77307b34a7f98c6f0fb5e24d4a0e589e1acb"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/next_pages.py",
+      "sha256": "efb8e0bb8eea3d16ff2d4d49293f05ee735e73c55f82c352cfc63c9cef831f62"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/probe.py",
+      "sha256": "1019a70022e83ad39b6409c76b3040551b3afa0b62e3377ad76dfe7a7ec619c6"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/ptrrefs-20658B0.json",
+      "sha256": "84e84a45d668a2e0c5a8fece156532bc1fb9731c957a86deff71e9402282c4a5"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/ptrrefs-CE55D0.json",
+      "sha256": "fbda1fe14134f5718dd797ab31538624ba169e78daf7eddad3376f4fd645a0f6"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/raw_direct_front.py",
+      "sha256": "a42592f899eaca2432683411a1ab11d00dd027a9f24ec45c530b81c5e8ac1b25"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/refresh-jobs.json",
+      "sha256": "70e70ca4a6e086f60a8d4650db00c42c3b3be514f6364aaa069777c77e213913"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/request-jobs.json",
+      "sha256": "30a13c4151e8fcb4253b1a748e120c53ab27c9a1b5c8b61d9d8506604394350e"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/root_evidence.py",
+      "sha256": "a6c7fcc823c577d84d60aef84e2baf798101056062011eef8ae9a91170fae8cb"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/runtime-jobs.json",
+      "sha256": "0d017a2066e094833e68a3ade0845f2f31210768e966c126f1df419f629e7979"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/selected-danger.json",
+      "sha256": "b976eb9a89b5464849d74551142a8f4dcbcda25c0a463a86bc6eac248f4c72d3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/selected-extra-pages.json",
+      "sha256": "b976eb9a89b5464849d74551142a8f4dcbcda25c0a463a86bc6eac248f4c72d3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/selected-fallback.json",
+      "sha256": "b976eb9a89b5464849d74551142a8f4dcbcda25c0a463a86bc6eac248f4c72d3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/selected-front.json",
+      "sha256": "b976eb9a89b5464849d74551142a8f4dcbcda25c0a463a86bc6eac248f4c72d3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/selected-refresh.json",
+      "sha256": "b976eb9a89b5464849d74551142a8f4dcbcda25c0a463a86bc6eac248f4c72d3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/selected-request.json",
+      "sha256": "b976eb9a89b5464849d74551142a8f4dcbcda25c0a463a86bc6eac248f4c72d3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/selected-runtime.json",
+      "sha256": "b976eb9a89b5464849d74551142a8f4dcbcda25c0a463a86bc6eac248f4c72d3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/selected.json",
+      "sha256": "b976eb9a89b5464849d74551142a8f4dcbcda25c0a463a86bc6eac248f4c72d3"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/show.py",
+      "sha256": "7e62211afc96505fe5a69f2ef63d369b25a53ec07f04c1ee5bde7fe42542aa09"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/table-51207C0-10-8.json",
+      "sha256": "1d0e9343dc65d1ccbc529a4b956c0c2d907625d495b2a7408fe5e9f0f4edeab1"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/table-51207F8-29-8.json",
+      "sha256": "45ed7bffa9e4ae3f68c80c87585a2310fe6d2bdf3dfad166615ec4efc8a8da94"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/table-516AA58-1-4.json",
+      "sha256": "23e690bce5ce9f6f2c8df60d1bdce1415de2f393a0a79e1a825bc5166c80a300"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/table-52A5930-A-8.json",
+      "sha256": "4b7f524683ee8469a1319af4d54eabd897c50fddef7c2d2cfbdbe0e61867381b"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/typed-front.json",
+      "sha256": "2a187dbc46bc2e90764905f0220299d2ba8a53133c0dbde6ce723752cdd859bd"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/unique-raw-direct-front.json",
+      "sha256": "25253d2a2a1de28c079f2ce5ead087674d629c935f18f2f02c6fede237abba4f"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/verify.py",
+      "sha256": "75b252f5a7a60b2eea75f881e685a47f548ea9989adbf66300e8280034e56ed0"
+    },
+    {
+      "file": "ModDrafts/Combat-Enums-20261215/out/attackable/word10-candidates.json",
+      "sha256": "4224e19c2152d6decfcb207edcc3523ea09fffd93e2d792a188772da2e8b2296"
+    }
+  ],
+  "historicalPins": [
+    {
+      "file": "reference/enum-consumer-limits-20261215.json",
+      "sha256": "ec2e0959e537908d853ee8d2a5ef5146dea4677960b2f35e0eadf5a8c870be57"
+    },
+    {
+      "file": "reference/vanilla-combat-strength-20261215.json",
+      "sha256": "3260770e47916f0818c62f4a52ebdec75905d627f1859aa6b4e927e4644275d0"
+    },
+    {
+      "file": "reference/nativefixes-blueprint-audit-20261214.json",
+      "sha256": "21b8c6d420023276570a03824a2fee129f1ba16aa2bfc4885e7a143bb6b48cac"
+    }
+  ],
+  "capacity": {
+    "singleDWORDPhysicalTargetBits": 32,
+    "additionalPhysicalBitsOverVanilla": 27,
+    "readyToUseAdditionalBits": 0,
+    "signExtendedDangerIndexMaximumOrdinaryOrdinal": 32767,
+    "notAGlobalSafeMaximum": true
+  },
+  "limits": [
+    "Complete selected exports and original ranges cover a finite feature-specific front, not mathematical indirect/protected whole-program absence.",
+    "Source defaults, compiled vocabulary/ID codecs, MilitaryFeature geometry and physical host ownership belong to the combined dossiers.",
+    "Two legacy role-specialized equality branches are preserved; new names do not create new role-specific gameplay logic.",
+    "Runtime archive CE57F0 does not directly emit Type; this does not prove all game transports lack enums.",
+    "No enum implementation, original-body/game/save/MP execution, Steam transfer, installation, commit or publication."
+  ]
+}

@@ -15,6 +15,10 @@ Public entry points: [repository](https://github.com/Serpens66/Anno-1800-NativeM
 
 | Task | Entry |
 | --- | --- |
+| Functional routing for additional combat types: AI, Ground/Air/Both search and impacts | [Role manifest, actual source/target paths and dual-AI limits](reverse-engineering/combat-enum-functional-routing-20261215.md) |
+| Simultaneous Both AI defense evaluation | [Two-family demand, radius/coverage, request provenance and one physical build](reverse-engineering/combat-both-ai-20261215.md) |
+| Both replacement/failure and weapons attacking ships plus air targets | [Virtual/world commit, acknowledgement timeout, internal source switch and item lifetime](reverse-engineering/combat-both-lifecycle-20261215.md) |
+| Additional AttackType and AttackableType Mod entries | [Five-entry extension specification, native owners and consumer classifications](reverse-engineering/combat-enum-extension-20261215.md) |
 | Additional Mod enum entries: ItemAllocation, ParticipantID, Region, UniqueType | [Extension specification, category contracts and evidence](reverse-engineering/enum-extension-specification-20261215.md) |
 | Earlier Mod-enum discovery coverage | [Historical extension worklists](reverse-engineering/enum-mod-extension-worklist-20261215.md) |
 | Enum initialization, restore and migration boundaries | [Four connected state-chain audits](reverse-engineering/enum-statechains-followup-20261215.md) |
