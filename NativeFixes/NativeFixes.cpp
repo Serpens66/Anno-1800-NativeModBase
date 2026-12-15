@@ -1,5 +1,6 @@
 #include "fixes.h"
 #include "slot_api.h"
+#include "module_parent_api.h"
 #include <Windows.h>
 #include <filesystem>
 
@@ -33,6 +34,11 @@ int __cdecl Initialize(const NmbApi* api) {
     options.line_of_sight = enabled(L"LineOfSight", nativefixes::Options{}.line_of_sight, path);
     options.flak_targeting = enabled(L"FlakTargeting", false, path);
     options.notification_identity = enabled(L"NotificationIdentity", true, path);
+    const bool module_parent = enabled(L"ModuleParentSelection", false, path);
+    if (module_parent && !NmbRequestModuleParent(api)) {
+        api->log("serp.nativefixes: ModuleParentSelection unavailable or incompatible; rejecting whole module");
+        return 0;
+    }
     const bool slot_persistence = enabled(L"DlcSlotOrePersistence", false, path);
     if (slot_persistence && !NmbRequestDlcSlotOrePersistence(api)) {
         api->log("serp.nativefixes: DlcSlotOrePersistence unavailable or incompatible; rejecting whole module");
@@ -45,7 +51,7 @@ int __cdecl Initialize(const NmbApi* api) {
         {NMB_CAP_CHAIN_REPLACEMENT, options.status_chains}, {NMB_CAP_FIRE_TARGET, options.line_of_sight},
         {NMB_CAP_ORDERED_TARGET, options.flak_targeting},
         {NMB_CAP_MOVING_NOTIFICATION_TARGET, options.notification_identity}};
-    bool subscribed = slot_persistence;
+    bool subscribed = slot_persistence || module_parent;
     for (const auto& request : requests) {
         if (!request.enabled) continue;
         const auto* cap = api->find_capability(request.id);
@@ -63,7 +69,7 @@ int __cdecl Initialize(const NmbApi* api) {
     return subscribed ? 1 : 0;
 }
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-    "serp.nativefixes", "0.1.1", Initialize};
+    "serp.nativefixes", "0.1.2", Initialize};
 }
 
 extern "C" __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe() { return &module; }

@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "topic": "Native enum name/ID/ordinal, parser, serialization and fixed consumer contracts",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "evidenceTier": "exact-input static native/data; no runtime mutation or save test",
+  "rawArtifacts": "ModDrafts/Enum-Extension-20261215/out/codecs/",
+  "binaryNinja": {
+    "version": "Free 6.0.10905",
+    "view": "view_9",
+    "mutations": false,
+    "exports": [
+      {
+        "file": "c-200f9e0.json",
+        "sha256": "51c649232049265254d48993172f359d19519dcca923210c61f69b107ab77d6f",
+        "metadata": {
+          "offset": "0",
+          "count": "56",
+          "total": "56",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-206b290.json",
+        "sha256": "f0ba4780fad6e0fe917ccfa5ff0883bc655dd14cb5ee508ddd8e4f0f169f9ead",
+        "metadata": {
+          "offset": "0",
+          "count": "29",
+          "total": "29",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2071290.json",
+        "sha256": "ef5fa601938a2cce951ec6e1a81f8955e1b27c983fcf3e22f6291382b62b0b42",
+        "metadata": {
+          "offset": "0",
+          "count": "122",
+          "total": "122",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-20fe680.json",
+        "sha256": "679abd03164268ecb6fb63a2ed8a68131998093ddb13dfa2eb1e43198a05beb1",
+        "metadata": {
+          "offset": "0",
+          "count": "122",
+          "total": "122",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-212f0d0.json",
+        "sha256": "eb3b37dab6045ec33e785dbe33f24a77b219a48807a22b0150dab4f3bd42d7fb",
+        "metadata": {
+          "offset": "0",
+          "count": "27",
+          "total": "27",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-212f180.json",
+        "sha256": "b94441dee8d9aba438fa8867d42a7fb0cee61098f1c691d910e04ec12d76da6b",
+        "metadata": {
+          "offset": "0",
+          "count": "45",
+          "total": "45",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2264c90.json",
+        "sha256": "643c2d00047e4d9867cc1ab170cff9fb743f1d93438bfd160c4d19d461a3f3f4",
+        "metadata": {
+          "offset": "0",
+          "count": "123",
+          "total": "123",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2265b90.json",
+        "sha256": "b542baaacee2db727d9749f0fdd6d57151e447b8c5b1570f8b3db1a990b6cdd3",
+        "metadata": {
+          "offset": "0",
+          "count": "126",
+          "total": "126",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-231ae80.json",
+        "sha256": "7f3fa1c1ccdf4a292ed964a21f2b5fa59d320097e79b40d224f1b119ed971964",
+        "metadata": {
+          "offset": "0",
+          "count": "122",
+          "total": "122",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2327e0.json",
+        "sha256": "05586a99b54c38706243a4fb99985ec58ee68b408c9051e7e37005d581045ca8",
+        "metadata": {
+          "offset": "0",
+          "count": "82",
+          "total": "82",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-233d040-page1.json",
+        "sha256": "5390ba4ce399a3fdde303f5c24574f683a9cdfbe5beb6193d118b31ea59163f6",
+        "metadata": {
+          "offset": "1000",
+          "count": "61",
+          "total": "1061",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-233d040.json",
+        "sha256": "89fe6b750fe450889953dbd6e8d2b195192dae141333ae8917e374a60d6e696a",
+        "metadata": {
+          "offset": "0",
+          "count": "1000",
+          "total": "1061",
+          "truncated": "true",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-783760.json",
+        "sha256": "2bac65ab5fff014e6ed5bde3d9db0b448723a3cdc268648c32e79919a4e68965",
+        "metadata": {
+          "offset": "0",
+          "count": "453",
+          "total": "453",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-ab0dd0.json",
+        "sha256": "7a32b9c986d3cc8593597b160864edc2786a0f0fd6795f5943e1fb5adaaffbaf",
+        "metadata": {
+          "offset": "0",
+          "count": "621",
+          "total": "621",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-ab1700.json",
+        "sha256": "e742c924e9debf547fee9fe5d1f469e4d5f87a50ea324ba88d11cd5b5ebafd90",
+        "metadata": {
+          "offset": "0",
+          "count": "238",
+          "total": "238",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-af1780.json",
+        "sha256": "073c7b7ed21d512a173fda48b02229b309f117366643cc66f1e9c09b28c0ced7",
+        "metadata": {
+          "offset": "0",
+          "count": "285",
+          "total": "285",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d89b10.json",
+        "sha256": "4272fbd3d17a532331a5f7daac4dab94da6bb53f44f2372cf4f27ee19efda58c",
+        "metadata": {
+          "offset": "0",
+          "count": "528",
+          "total": "528",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      }
+    ],
+    "pagination": {
+      "233d040": {
+        "offsets": [
+          0,
+          1000
+        ],
+        "total": 1061,
+        "complete": true
+      }
+    }
+  },
+  "originalCode": [
+    {
+      "file": "asm-200f9e0.json",
+      "sha256": "cfdb6856b6bfca587a64501e8218b37b689be29fb7c1d11e1ca321abf90d14e1",
+      "start": "0x200f9e0",
+      "end": "0x200fadd",
+      "bytesSha256": "c4e581f1a9c9128cf062ef6862a2bfa0324524133860d9d5d2efaea894d53559",
+      "decodedBytes": 253,
+      "instructionCount": 68
+    },
+    {
+      "file": "asm-2071290.json",
+      "sha256": "7f08b4a95ff4b4a7a550f4e0d49cf8d194d49ce6dbd1626b0769f531208dff13",
+      "start": "0x2071290",
+      "end": "0x2071480",
+      "bytesSha256": "ded706d20e0844dcc3ddfb8e5649d0f01114eff7e5617af13c1aeecc56d5ce68",
+      "decodedBytes": 496,
+      "instructionCount": 126
+    },
+    {
+      "file": "asm-20fe680.json",
+      "sha256": "025bdebbef1046d5ad30dafc952db0291f95acae6846eee8fa5d391c2cc94e7d",
+      "start": "0x20fe680",
+      "end": "0x20fe870",
+      "bytesSha256": "38a2adf20f4e03a047fb998f639da67b3ca3278ac3b0f4d9a11be1017184ba90",
+      "decodedBytes": 496,
+      "instructionCount": 126
+    },
+    {
+      "file": "asm-212f0d0.json",
+      "sha256": "90be1ae4b8c664a857d19e0d886a98da2a561bd2083e73e6b3578a3f123706fa",
+      "start": "0x212f0d0",
+      "end": "0x212f177",
+      "bytesSha256": "5f34cb7f6fe532d085907ac0c58358951407a67ed9f1e91639eb18adc188283d",
+      "decodedBytes": 167,
+      "instructionCount": 48
+    },
+    {
+      "file": "asm-212f180.json",
+      "sha256": "8aaab6297e6120da97bdfbb3264e659f1683c2ad149a908c01903bd63772fc5f",
+      "start": "0x212f180",
+      "end": "0x212f28b",
+      "bytesSha256": "396cdf47cd119146604f527aeecf86ba04c52f2a0a0f89f63d2bb70e19fde09e",
+      "decodedBytes": 267,
+      "instructionCount": 63
+    },
+    {
+      "file": "asm-2264c90.json",
+      "sha256": "104720b660ef840b75c51aa59d8fa714bbde1a2a49b827428b00e90bc4f61d5a",
+      "start": "0x2264c90",
+      "end": "0x2264e90",
+      "bytesSha256": "f74a1304787523462773133178f91dee5b32b0e921c78e2f427b88295a3c0881",
+      "decodedBytes": 512,
+      "instructionCount": 128
+    },
+    {
+      "file": "asm-2265b90.json",
+      "sha256": "6c6038aa5f6c3a2df57a70fa2d8cc8c13f880ccaf2d7fddd6a7b5b71ca49597d",
+      "start": "0x2265b90",
+      "end": "0x2265d95",
+      "bytesSha256": "ce6548001cd0e57d0eb58bf4208a239a08d4e3733b159903e567e5627999ddb6",
+      "decodedBytes": 517,
+      "instructionCount": 126
+    },
+    {
+      "file": "asm-231ae80.json",
+      "sha256": "a71eefb96e6cd4834c576776814861cca41aedb6b07852049f9bf232c899877d",
+      "start": "0x231ae80",
+      "end": "0x231b070",
+      "bytesSha256": "2574f5325a8292c235c0fd042bbe7dd2544044d06d2059bbb58173957a3ed0f3",
+      "decodedBytes": 496,
+      "instructionCount": 126
+    },
+    {
+      "file": "asm-2327e0.json",
+      "sha256": "362f5f26c1f0d7f461c16bc9bbc61bc66aede368ffdc541ce3f10f586fb1e7d1",
+      "start": "0x2327e0",
+      "end": "0x232991",
+      "bytesSha256": "e6f3fc6cca65c02a21cec7ec04013ce260804be3d66f50ce9ef3ed60112a62cb",
+      "decodedBytes": 433,
+      "instructionCount": 107
+    },
+    {
+      "file": "asm-233d040.json",
+      "sha256": "a159c0ee4c1410d2da61874b6e515e735c344f860c2fcf5a1131c38244c25179",
+      "start": "0x233d040",
+      "end": "0x233e1e8",
+      "bytesSha256": "329203591e9337a1a9af18bf6b9230e1fa4d5de621f5817eac3724f17362bd1a",
+      "decodedBytes": 4520,
+      "instructionCount": 1116
+    },
+    {
+      "file": "asm-783760.json",
+      "sha256": "517e8f564750656a3bb249ba5d9bb5c6fb24815f4cb7ede2b4814d34b4b6ae3e",
+      "start": "0x783760",
+      "end": "0x783e69",
+      "bytesSha256": "6d54ad5d0dccbf8dd8e857376d61541b42bb6a0b5f822517575de49097844b1a",
+      "decodedBytes": 1801,
+      "instructionCount": 454
+    },
+    {
+      "file": "asm-ab0dd0.json",
+      "sha256": "daf17f8168ded8ddd2ee21a7676ea3563477dc485498d78d131564ac81f139e0",
+      "start": "0xab0dd0",
+      "end": "0xab16fa",
+      "bytesSha256": "0665fbb1bcb7873155088e0ec7cb3d762c4569198d4e9579c662fa0cd540efe3",
+      "decodedBytes": 2346,
+      "instructionCount": 594
+    },
+    {
+      "file": "asm-ab1700.json",
+      "sha256": "440331741e302952d1a4e4380aec78c76125e58d90b195af3951aa839d24a8d6",
+      "start": "0xab1700",
+      "end": "0xab1a39",
+      "bytesSha256": "959bfc113ff83c4fd6e16e1efd93fb8c98fe7ff9f9ab40440bbff44478e0df30",
+      "decodedBytes": 825,
+      "instructionCount": 224
+    },
+    {
+      "file": "asm-af1780.json",
+      "sha256": "117ed859fce45ee9ef5479ee041f059337ca3cca46dbcb2e4c35236d5a7ff990",
+      "start": "0xaf1780",
+      "end": "0xaf1bb7",
+      "bytesSha256": "7472773adf3fa2ad5290107ec15172a59cf9dd39539153a873d6ce9e5d8e0a62",
+      "decodedBytes": 1079,
+      "instructionCount": 301
+    },
+    {
+      "file": "asm-d89b10.json",
+      "sha256": "02102af03d90402566e9fc1da5f85e181330512e5c4fb493984806fbcd535f35",
+      "start": "0xd89b10",
+      "end": "0xd8a649",
+      "bytesSha256": "4af9867dad9500847ced0eed8ffb335e2c753a96ff6d2f28d4cbb3da6fbb1430",
+      "decodedBytes": 2873,
+      "instructionCount": 643
+    }
+  ],
+  "dataJoin": {
+    "datasetsSha256": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "datasets": {
+      "AttractivenessLevel": {
+        "id": 1873,
+        "items": [
+          {
+            "name": "Hideous",
+            "id": 0
+          },
+          {
+            "name": "Revolting",
+            "id": 1
+          },
+          {
+            "name": "Foul",
+            "id": 2
+          },
+          {
+            "name": "Funereal",
+            "id": 3
+          },
+          {
+            "name": "Dreary",
+            "id": 4
+          },
+          {
+            "name": "Ordinary",
+            "id": 5
+          },
+          {
+            "name": "Fair",
+            "id": 6
+          },
+          {
+            "name": "Quaint",
+            "id": 7
+          },
+          {
+            "name": "Curious",
+            "id": 8
+          },
+          {
+            "name": "Pleasant",
+            "id": 9
+          },
+          {
+            "name": "Appealing",
+            "id": 10
+          },
+          {
+            "name": "Picturesque",
+            "id": 11
+          },
+          {
+            "name": "Attractive",
+            "id": 12
+          },
+          {
+            "name": "Beguiling",
+            "id": 13
+          },
+          {
+            "name": "Enticing",
+            "id": 14
+          },
+          {
+            "name": "Delightful",
+            "id": 15
+          },
+          {
+            "name": "Beautiful",
+            "id": 16
+          },
+          {
+            "name": "Glamorous",
+            "id": 17
+          },
+          {
+            "name": "Impeccable",
+            "id": 18
+          },
+          {
+            "name": "Grand",
+            "id": 19
+          },
+          {
+            "name": "Superior",
+            "id": 20
+          },
+          {
+            "name": "Exquisite",
+            "id": 21
+          }
+        ]
+      },
+      "ProjectileType": {
+        "id": 276,
+        "items": [
+          {
+            "name": "HomingStraight",
+            "id": 0
+          },
+          {
+            "name": "HomingArc",
+            "id": 1
+          },
+          {
+            "name": "HomingMissle",
+            "id": 2
+          },
+          {
+            "name": "Arc",
+            "id": 3
+          },
+          {
+            "name": "ArcStaticRotation",
+            "id": 4
+          }
+        ]
+      }
+    },
+    "nativeTables": {
+      "AttractivenessNames": {
+        "rva": "0x52bd9e0",
+        "names": [
+          "Hideous",
+          "Revolting",
+          "Foul",
+          "Funereal",
+          "Dreary",
+          "Ordinary",
+          "Fair",
+          "Quaint",
+          "Curious",
+          "Pleasant",
+          "Appealing",
+          "Picturesque",
+          "Attractive",
+          "Beguiling",
+          "Enticing",
+          "Delightful",
+          "Beautiful",
+          "Glamorous",
+          "Impeccable",
+          "Grand",
+          "Superior",
+          "Exquisite"
+        ]
+      },
+      "AttractivenessIds": {
+        "rva": "0x5101990",
+        "ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      "ProjectileNames": {
+        "rva": "0x52c13f8",
+        "names": [
+          "HomingStraight",
+          "HomingArc",
+          "HomingMissle",
+          "Arc",
+          "ArcStaticRotation"
+        ]
+      }
+    }
+  },
+  "converterContracts": {
+    "212f0d0": {
+      "kind": "name->ordinal",
+      "count": 22,
+      "none": 65535,
+      "unknown": "supplied default"
+    },
+    "212f180": {
+      "kind": "ordinal->name",
+      "maxValid": 21,
+      "invalid": 65535,
+      "countSentinel": 22,
+      "unknownFormat": "unknown(%i)"
+    },
+    "ab1700": {
+      "kind": "archive ID<->ordinal",
+      "count": 22,
+      "table": "0x5101990",
+      "idBits": 16
+    },
+    "2327e0": {
+      "kind": "numeric archive fallback",
+      "readBits": 32,
+      "storedBits": 16,
+      "semanticRangeCheck": false
+    }
+  },
+  "assetFieldParsers": [
+    {
+      "rva": "0x2071290",
+      "field": "AttractivenessThreshold + Notification",
+      "count": 22,
+      "unknown": "preserve previous/default",
+      "none": 65535
+    },
+    {
+      "rva": "0x20fe680",
+      "field": "CityLevel + Pool",
+      "count": 22,
+      "unknown": "preserve previous/default",
+      "none": 65535
+    },
+    {
+      "rva": "0x2264c90",
+      "field": "Policy + AttractivenessThreshold + Description",
+      "count": 22,
+      "unknown": "preserve previous/default",
+      "none": 65535
+    },
+    {
+      "rva": "0x2265b90",
+      "field": "Population + Amount + RequiredAttractivenessLevel",
+      "count": 22,
+      "unknown": "preserve previous/default",
+      "none": 65535
+    },
+    {
+      "rva": "0x231ae80",
+      "field": "AttractivenessThreshold + EffectContainer",
+      "count": 22,
+      "unknown": "preserve previous/default",
+      "none": 65535
+    }
+  ],
+  "projectileType": {
+    "assetParser": "0x233d040",
+    "count": 5,
+    "fieldBits": 16,
+    "fieldOffset": "0x10",
+    "unknown": "preserve previous/default",
+    "none": 65535,
+    "numericStringFallbackEstablished": false,
+    "runtimeDispatcher": "0xd89b10",
+    "recognizedOrdinals": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "newOrdinal5BranchEstablished": false
+  },
+  "historicalPins": [
+    {
+      "path": "reverse-engineering/vanilla-hotel-index-lifecycle-20261215.md",
+      "sha256": "7fb94c750ced8eab7a4a40deb972ece3a3231cc004d7f31c6c64e5806279002f"
+    },
+    {
+      "path": "reference/vanilla-hotel-index-lifecycle-20261215.json",
+      "sha256": "b2d2a7483107b32e7b4acd1adc07c37dd20fca02a8d2dd150fe2271b2c434bdf"
+    },
+    {
+      "path": "reverse-engineering/projectile-trajectory-20261215.md",
+      "sha256": "1030a7df64c54eeb70685900007d12cc121b5561af9887639050e5fd0ad2bd24"
+    },
+    {
+      "path": "reference/projectile-trajectory-20261215.json",
+      "sha256": "75fcf68e4f481c290bf9b93f90496d74f5f6ec61eb20957417d6561b67e17269"
+    }
+  ],
+  "chapter": {
+    "path": "reverse-engineering/enum-codecs-20261215.md",
+    "sha256": "996730c657a220f4fef54de2c778ee2a2856d12233ad7a146180d7d5b5ddca5a"
+  },
+  "limitations": [
+    "Two enum families only; no universal hardcoded/dynamic claim",
+    "Expanded asset-record allocation, every consumer and compatibility need feature-specific audit",
+    "No alias mechanism or changed numeric dataset experiment tested",
+    "No original code/game/save/MP execution or Steam equivalence",
+    "No patch plan/implementation",
+    "Indexed refs omitted indexed table displacement 0x52c13f8; targeted literal search retained discovery hit in parser only; neither census is exhaustive"
+  ]
+}

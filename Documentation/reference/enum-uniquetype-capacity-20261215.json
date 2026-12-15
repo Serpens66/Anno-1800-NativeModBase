@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "topic": "UniqueType capacity: registry archive, compiled IDs/names and selected post-read zero repair",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "evidenceTier": "exact-input static native/data; no original-body, save, game, Steam or MP execution",
+  "rawArtifacts": "ModDrafts/Enum-Capacity-20261215/out/",
+  "sources": {
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48"
+  },
+  "binaryNinja": {
+    "version": "Free 6.0.10905",
+    "view": "view_13",
+    "openItem": "item_7",
+    "mutations": false,
+    "exports": [
+      {
+        "file": "unique-c-e191f0.json",
+        "sha256": "2b182ca3a868feb0707a4726bbff85e2ba78e31f2d03f80ff01930b79486cd44",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e19ae0.json",
+        "sha256": "207e8b99acf36aeebe3e4f7f5f6df38a3b6d6589bf28421cc2cde2ecee88482a",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e19e20.json",
+        "sha256": "86f545c9792252a3cd00c887e894cd17e8be59fbf293ec3583e2ebdfabc4cc11",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e19ec0.json",
+        "sha256": "b20c8dc4d3ab4c6cf9249856ac3c03aea44284b6a59e61a4783068dcd54359f9",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e531a0.json",
+        "sha256": "47ce7a9bfa42b187edc066c273e73c23f2babd9a89639de414c58238de9bbc0a",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e53220.json",
+        "sha256": "e4cb090525f44278563f7dece90a3414622621465a3d98f6d04396d063c64cef",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e55100.json",
+        "sha256": "ad836f4e7ff1984caa5adaa0fe76c511b3fbce16089c033fe34684e9bb803bd1",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e7eac0.json",
+        "sha256": "e489fa9f5e8c23ca5b078e1811bd5647ce18014adc1278da6c41e09b541d3a2e",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e7f3f0.json",
+        "sha256": "fe748b3dc0bd61a1887b4f6b3bd18f224724b74e3b6638a01020a63bd747ac86",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e7fce0.json",
+        "sha256": "b8706855c9d6ab004330c0b9ab20a8fb371e349bf97e1f7180386c7dfe132df7",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e80660.json",
+        "sha256": "cf0391cac3790bb2cc4f879a17d447ed28ea722dc7f3153713cb8bc3abd11dd3",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e80f40.json",
+        "sha256": "dd8d88b5a7eb377b1c3c9742b1abc183578c20204b0973d799a3931e402426fb",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e81450.json",
+        "sha256": "002b21153a9e13894f4d2428712355ee89b3bc7800b23844987e749e0ab9b02e",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e831b0.json",
+        "sha256": "8c0be293a6311bb3dcdf23eaa79a5999db16f6491c1bc95f22120aa049436b4f",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e857e0.json",
+        "sha256": "18399c6e958003506a4244a4af49bf5d634c506c7bc00121d6983a498ef41952",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e89370.json",
+        "sha256": "14200c1d59356c2386cf70e5977e7670b80f0a913a56f0aea8fe15075f4b4852",
+        "completePagination": true
+      },
+      {
+        "file": "unique-c-e897c0.json",
+        "sha256": "92808ba057226e72fe73a6479b2575021538ff9e61be8796aea4ac0ef86a4416",
+        "completePagination": true
+      }
+    ]
+  },
+  "tables": [
+    {
+      "startRva": "0x52bf130",
+      "endRvaExclusive": "0x52bf260",
+      "sha256": "a8ba13b672f1779cefee5edb90e479ed45473f2aca9bcb4bd23823470f81486e"
+    },
+    {
+      "startRva": "0x512db20",
+      "endRvaExclusive": "0x512db6c",
+      "sha256": "ee1e75a45bc61b2b2a822ece238f456776ef9cfd6f6df8edcca9ae2769d32641"
+    }
+  ],
+  "ordinalNameIdTriples": [
+    {
+      "ordinal": 0,
+      "name": "None",
+      "serializationId": 0
+    },
+    {
+      "ordinal": 1,
+      "name": "VisitorHarbor",
+      "serializationId": 1
+    },
+    {
+      "ordinal": 2,
+      "name": "Monument01",
+      "serializationId": 2
+    },
+    {
+      "ordinal": 3,
+      "name": "Headquarter",
+      "serializationId": 7
+    },
+    {
+      "ordinal": 4,
+      "name": "CoalHarbor",
+      "serializationId": 17
+    },
+    {
+      "ordinal": 5,
+      "name": "OilHarbor",
+      "serializationId": 18
+    },
+    {
+      "ordinal": 6,
+      "name": "WorkforceConnector",
+      "serializationId": 21
+    },
+    {
+      "ordinal": 7,
+      "name": "Palace",
+      "serializationId": 30
+    },
+    {
+      "ordinal": 8,
+      "name": "PalaceMinistry",
+      "serializationId": 33
+    },
+    {
+      "ordinal": 9,
+      "name": "ResearchCenter",
+      "serializationId": 34
+    },
+    {
+      "ordinal": 10,
+      "name": "Dockland",
+      "serializationId": 36
+    },
+    {
+      "ordinal": 11,
+      "name": "TourismMonument",
+      "serializationId": 37
+    },
+    {
+      "ordinal": 12,
+      "name": "HighLifeMonument",
+      "serializationId": 38
+    },
+    {
+      "ordinal": 13,
+      "name": "Hacienda",
+      "serializationId": 39
+    },
+    {
+      "ordinal": 14,
+      "name": "AirshipPlatform",
+      "serializationId": 41
+    },
+    {
+      "ordinal": 15,
+      "name": "PostModule",
+      "serializationId": 42
+    },
+    {
+      "ordinal": 16,
+      "name": "AirshipPlatformItemTransferModule",
+      "serializationId": 43
+    },
+    {
+      "ordinal": 17,
+      "name": "AirshipPlatformWorkforceTransferModule",
+      "serializationId": 44
+    },
+    {
+      "ordinal": 18,
+      "name": "Mod1",
+      "serializationId": 45
+    },
+    {
+      "ordinal": 19,
+      "name": "Mod2",
+      "serializationId": 46
+    },
+    {
+      "ordinal": 20,
+      "name": "Mod3",
+      "serializationId": 47
+    },
+    {
+      "ordinal": 21,
+      "name": "Mod4",
+      "serializationId": 48
+    },
+    {
+      "ordinal": 22,
+      "name": "Mod5",
+      "serializationId": 49
+    },
+    {
+      "ordinal": 23,
+      "name": "Mod6",
+      "serializationId": 50
+    },
+    {
+      "ordinal": 24,
+      "name": "Mod7",
+      "serializationId": 51
+    },
+    {
+      "ordinal": 25,
+      "name": "Mod8",
+      "serializationId": 52
+    },
+    {
+      "ordinal": 26,
+      "name": "Mod9",
+      "serializationId": 53
+    },
+    {
+      "ordinal": 27,
+      "name": "Mod10",
+      "serializationId": 54
+    },
+    {
+      "ordinal": 28,
+      "name": "Mod11",
+      "serializationId": 55
+    },
+    {
+      "ordinal": 29,
+      "name": "Mod12",
+      "serializationId": 56
+    },
+    {
+      "ordinal": 30,
+      "name": "Mod13",
+      "serializationId": 57
+    },
+    {
+      "ordinal": 31,
+      "name": "Mod14",
+      "serializationId": 58
+    },
+    {
+      "ordinal": 32,
+      "name": "Mod15",
+      "serializationId": 59
+    },
+    {
+      "ordinal": 33,
+      "name": "Mod16",
+      "serializationId": 60
+    },
+    {
+      "ordinal": 34,
+      "name": "Mod17",
+      "serializationId": 61
+    },
+    {
+      "ordinal": 35,
+      "name": "Mod18",
+      "serializationId": 62
+    },
+    {
+      "ordinal": 36,
+      "name": "Mod19",
+      "serializationId": 63
+    },
+    {
+      "ordinal": 37,
+      "name": "Mod20",
+      "serializationId": 64
+    }
+  ],
+  "originalCode": [
+    {
+      "startRva": "0xe531a0",
+      "endRvaExclusive": "0xe53214",
+      "sha256": "de6adf1f99d6a94984546501665bea7335365ded1840987763e61c59c25a74a7",
+      "instructionCount": 34,
+      "artifact": {
+        "file": "asm-e531a0.json",
+        "sha256": "2209d89f40db6fd8cceb21a02db2498bd9826b20ead447bb0df50cf49cb5d5db"
+      }
+    },
+    {
+      "startRva": "0xe191f0",
+      "endRvaExclusive": "0xe19ada",
+      "sha256": "45fb6cf81ae92a5cc3d2cf94366df865bebfb1631c673ece4a168ec832c902a4",
+      "instructionCount": 579,
+      "artifact": {
+        "file": "asm-e191f0.json",
+        "sha256": "c0bd7722688e69634eff2ef8a7a6cda922733cd3703d7079369ae67c0b4ce86f"
+      }
+    },
+    {
+      "startRva": "0xe19ae0",
+      "endRvaExclusive": "0xe19e19",
+      "sha256": "a1a0d48d0e770434e950f07923eb8e75d5856094de1d4baf09647f82c2c1da6e",
+      "instructionCount": 224,
+      "artifact": {
+        "file": "asm-e19ae0.json",
+        "sha256": "401a8acaad66c0c5d30d0af6010c0269a4ad6f476c0debe77ee1e24bcb5914f5"
+      }
+    },
+    {
+      "startRva": "0xe19e20",
+      "endRvaExclusive": "0xe19ebc",
+      "sha256": "ffd02cb9a03be3d77527dedf8c1acf61141db7942c3cdda3f2e58a83301885b4",
+      "instructionCount": 52,
+      "artifact": {
+        "file": "asm-e19e20-e19ebc.json",
+        "sha256": "a6bc1e9739d1f683ddbdca6ab9cb59d79b30ab3893021f329f19ee6d8bcf07ae"
+      }
+    },
+    {
+      "startRva": "0xe19ec0",
+      "endRvaExclusive": "0xe1a202",
+      "sha256": "c5decebd0ea73b83fbb8909e23131e1344210f53a6559296162235277db8376b",
+      "instructionCount": 220,
+      "artifact": {
+        "file": "asm-e19ec0.json",
+        "sha256": "7f11c4eb0b9b347fe2964f9347ee7a5f270d18bc2df65db530e0c66af4614e39"
+      }
+    },
+    {
+      "startRva": "0xe831b0",
+      "endRvaExclusive": "0xe835e7",
+      "sha256": "72594de223b464e90e30649ae738c8b0ea9e0a3cf740daa3555614891f25f00b",
+      "instructionCount": 301,
+      "artifact": {
+        "file": "asm-e831b0.json",
+        "sha256": "4a86ace042a761908b88006c9ee659c84117767a018bb135adb13666e2c2be52"
+      }
+    },
+    {
+      "startRva": "0xe55100",
+      "endRvaExclusive": "0xe55e3a",
+      "sha256": "cd5dd018cb1e9717990cebf808569c449df460f86bef5d1ba5d2f8d03512f4e8",
+      "instructionCount": 851,
+      "artifact": {
+        "file": "asm-e55100.json",
+        "sha256": "a514fc73ddbbe8792f38b1dd20e8431d5f5ef8cf53c77e813f4881c9ad69aea3"
+      }
+    },
+    {
+      "startRva": "0xe89370",
+      "endRvaExclusive": "0xe897c0",
+      "sha256": "aee289930c16deac0dbe14cd711c3a1b61059cf2ed09f698061a47816c14ed69",
+      "instructionCount": 284,
+      "artifact": {
+        "file": "asm-e89370.json",
+        "sha256": "80e92af4348795ed80b9cc666508830ce9ec25da2c99e9891f85e2a38a8dbcef"
+      }
+    },
+    {
+      "startRva": "0xe897c0",
+      "endRvaExclusive": "0xe8a082",
+      "sha256": "b06c3a899fc51e43a99eec98d23f8c2116a433e7c8c5411bd690a29f7600138f",
+      "instructionCount": 559,
+      "artifact": {
+        "file": "asm-e897c0.json",
+        "sha256": "63643ea5375644497fad3446c7fdaabf6703bed07ea84232d669d115899acd25"
+      }
+    },
+    {
+      "startRva": "0xe7eac0",
+      "endRvaExclusive": "0xe7f3e8",
+      "sha256": "a93ec77009d2919f70b379c54cd6035b492359de864a520b48b55275e2e56efd",
+      "instructionCount": 586,
+      "artifact": {
+        "file": "asm-e7eac0.json",
+        "sha256": "4d04a2673766d594914b494caeecb82b05a47bffe3c6c8deb2bdcd9fd85e1a26"
+      }
+    },
+    {
+      "startRva": "0xe7f3f0",
+      "endRvaExclusive": "0xe7fcde",
+      "sha256": "19c829d3c8e5186c2dd05b8ff76480dc3fa00c0b7b8a6c33b41b8e4a96078a18",
+      "instructionCount": 566,
+      "artifact": {
+        "file": "asm-e7f3f0.json",
+        "sha256": "64c83432bf01c3f4da213495ad1c57644605b9942f3e8ac637db6a6019cc98aa"
+      }
+    },
+    {
+      "startRva": "0xe7fce0",
+      "endRvaExclusive": "0xe8065d",
+      "sha256": "fd5dfc7a4d2f1bb19262cbea85971ac5b7b2bccc06b4aad07f3f14c92138632b",
+      "instructionCount": 607,
+      "artifact": {
+        "file": "asm-e7fce0.json",
+        "sha256": "eadc12db8ac5c3808484408f4223e1d029d33e206c5ebdded9fdd920152900e9"
+      }
+    },
+    {
+      "startRva": "0xe80660",
+      "endRvaExclusive": "0xe80f37",
+      "sha256": "8ae332ac549758fc6343f44c27bfde471a1654421e55c4dff7457bab60795894",
+      "instructionCount": 563,
+      "artifact": {
+        "file": "asm-e80660.json",
+        "sha256": "d3d4ec7501e86972c4729b411600ff4014f504996cdb9d9b9974baa68e1ec71b"
+      }
+    },
+    {
+      "startRva": "0xe80f40",
+      "endRvaExclusive": "0xe81448",
+      "sha256": "b915180d1c12f16556e3a49bda99874711ec019e09198b631b6a71c9c8ccad9c",
+      "instructionCount": 327,
+      "artifact": {
+        "file": "asm-e80f40.json",
+        "sha256": "88df4f8911ed26500a0f3bdf7b4cffeda4a77fc5311c8b97498911799f88e161"
+      }
+    },
+    {
+      "startRva": "0xe81450",
+      "endRvaExclusive": "0xe81d0f",
+      "sha256": "f00bb9d9677bc59a24d2dc41fb5989698d1afc135084d706d4a212aa1220cce9",
+      "instructionCount": 557,
+      "artifact": {
+        "file": "asm-e81450.json",
+        "sha256": "7db646a9d2e73d82bab4cc6db19381e706cee053c512f7471f7797f58e0c02ea"
+      }
+    }
+  ],
+  "selectedInstructions": [
+    {
+      "rva": "0xe531bd",
+      "bytes": "e8feb80200",
+      "op": "call",
+      "args": "0xe7eac0"
+    },
+    {
+      "rva": "0xe531c4",
+      "bytes": "e827c20200",
+      "op": "call",
+      "args": "0xe7f3f0"
+    },
+    {
+      "rva": "0xe531d6",
+      "bytes": "e805cb0200",
+      "op": "call",
+      "args": "0xe7fce0"
+    },
+    {
+      "rva": "0xe531dd",
+      "bytes": "e87ed40200",
+      "op": "call",
+      "args": "0xe80660"
+    },
+    {
+      "rva": "0xe531ef",
+      "bytes": "e84cdd0200",
+      "op": "call",
+      "args": "0xe80f40"
+    },
+    {
+      "rva": "0xe531f6",
+      "bytes": "e855e20200",
+      "op": "call",
+      "args": "0xe81450"
+    },
+    {
+      "rva": "0xe53204",
+      "bytes": "e8f71e0000",
+      "op": "call",
+      "args": "0xe55100"
+    },
+    {
+      "rva": "0xe19b24",
+      "bytes": "6683fe25",
+      "op": "cmp",
+      "args": "si, 0x25"
+    },
+    {
+      "rva": "0xe19dbc",
+      "bytes": "83ff26",
+      "op": "cmp",
+      "args": "edi, 0x26"
+    },
+    {
+      "rva": "0xe19dda",
+      "bytes": "6683f825",
+      "op": "cmp",
+      "args": "ax, 0x25"
+    },
+    {
+      "rva": "0xe19e39",
+      "bytes": "e8a2fcffff",
+      "op": "call",
+      "args": "0xe19ae0"
+    },
+    {
+      "rva": "0xe19e81",
+      "bytes": "e86af3ffff",
+      "op": "call",
+      "args": "0xe191f0"
+    },
+    {
+      "rva": "0xe19e92",
+      "bytes": "e8498941ff",
+      "op": "call",
+      "args": "0x2327e0"
+    },
+    {
+      "rva": "0xe55130",
+      "bytes": "66837b0400",
+      "op": "cmp",
+      "args": "word ptr [rbx + 4], 0"
+    },
+    {
+      "rva": "0xe55165",
+      "bytes": "6683790203",
+      "op": "cmp",
+      "args": "word ptr [rcx + 2], 3"
+    },
+    {
+      "rva": "0xe5517a",
+      "bytes": "66894304",
+      "op": "mov",
+      "args": "word ptr [rbx + 4], ax"
+    },
+    {
+      "rva": "0xe5517e",
+      "bytes": "4883c314",
+      "op": "add",
+      "args": "rbx, 0x14"
+    }
+  ],
+  "chapter": {
+    "file": "reverse-engineering/enum-uniquetype-capacity-20261215.md",
+    "sha256": "40984387ef0f9316642f115cff44de5825123f63c593848a94431020f966769d"
+  },
+  "excludedArtifacts": [
+    {
+      "file": "unique-c-e192f0.json",
+      "reason": "mistyped decimal-to-hex function query; function_not_found; no semantic conclusion"
+    },
+    {
+      "file": "asm-e19e20.json",
+      "reason": "first unwind fragment only; superseded by explicit combined span, not a complete wrapper"
+    }
+  ],
+  "limitations": [
+    "Complete Pseudo C pagination is not proof of correct decompiler CFG/types. E89370 invalid_parameter tail inferred fallthrough into E897C0 is not promoted as a real edge.",
+    "E55100 first Game-vector zero-Type repair is instruction checked; later scope reconciliation is not exhaustively audited.",
+    "No complete independent parser/codec/consumer census, concrete expansion implementation, new ID reservation or live acceptance.",
+    "No Steam semantics or address transfer. No game/mod/host changes."
+  ]
+}

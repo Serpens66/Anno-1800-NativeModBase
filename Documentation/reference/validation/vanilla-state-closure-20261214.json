@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "taskDate": "2026-12-14",
+  "completedDate": "2026-12-15",
+  "scope": "Documentation-only exact-image static evidence and read-only documentation validation. No game/save/MP/native-body execution.",
+  "pinnedFiles": {
+    "reverse-engineering/vanilla-state-closure-20261214.md": "cb4e65bab571e615adec1698f6fc63d0d59f571964dbe30cb79ef5d3232b6465",
+    "reverse-engineering/vanilla-squad-handoff-20261214.md": "0011fdca95a4ff61f7ab02da6353bcb50962a6e40fab87678f522756684b6da9",
+    "reverse-engineering/vanilla-hotel-restore-20261214.md": "c7689ef26fff117cec9a7322e62e808ffa83a01aa500115c0c251b4ed1aed921",
+    "reverse-engineering/vanilla-pirate-load-closure-20261214.md": "d3a9aa593510e94f3fb7a3bc52d711f5578e5c0c157f14b87c93997108c2b324",
+    "reverse-engineering/vanilla-render-failure-20261214.md": "80916dd83a1f10fefd5c91e19dc864ebe71ab9f8fd0f5e9b5a317e56cd8bb963",
+    "reference/vanilla-squad-handoff-20261214.json": "1ed2ba5b4984844b391ccc0b4ca0302e2063ec05e327bbbf803bef07e8b3f382",
+    "reference/vanilla-hotel-restore-20261214.json": "c2295f6a4fcc6dea191b1a52cf5d1b7a04bcd5c7a657baed12779ec21e3a27a8",
+    "reference/vanilla-pirate-load-closure-20261214.json": "fb58be2fe9106bb4ac24fc8e355c062b06ff9f35534598503069771a5bd25c11",
+    "reference/vanilla-render-failure-20261214.json": "0332b581675acf1de979fa61d2196c75ddef9b3b9d716c38ac210ce028ee521e"
+  },
+  "evidenceChecks": {
+    "vanilla-squad-handoff-20261214": {
+      "rangeHashesMatched": 14,
+      "instructionAnchorsMatched": 0,
+      "dataRecordsMatched": 2,
+      "rawExportHashesMatched": 27
+    },
+    "vanilla-hotel-restore-20261214": {
+      "rangeHashesMatched": 19,
+      "instructionAnchorsMatched": 687,
+      "dataRecordsMatched": 3,
+      "rawExportHashesMatched": 27
+    },
+    "vanilla-pirate-load-closure-20261214": {
+      "rangeHashesMatched": 17,
+      "instructionAnchorsMatched": 95,
+      "dataRecordsMatched": 1,
+      "rawExportHashesMatched": 21
+    },
+    "vanilla-render-failure-20261214": {
+      "rangeHashesMatched": 26,
+      "instructionAnchorsMatched": 340,
+      "dataRecordsMatched": 4,
+      "rawExportHashesMatched": 32
+    }
+  },
+  "limitations": [
+    "Two pre-existing personal-path findings in Documentation/AGENTS.md and reverse-engineering/AGENTS.md remain unchanged.",
+    "No complete cause/reproduction or implementation validation is claimed."
+  ],
+  "vanillaSources": {
+    "vanillaPath/data/config/export/main/asset/assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "vanillaPath/data/config/export/main/asset/templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "vanillaPath/data/config/export/main/asset/properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "vanillaPath/data/config/export/main/asset/properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200",
+    "vanillaPath/data/config/export/main/asset/datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48"
+  },
+  "analysisCleanup": {
+    "closedOwnItem": "item_2",
+    "saved": false,
+    "receiptSha256": "6b5192b4cd9aac48b879a2a43d63c719ac18a9a3634ef99f264f09925d0b8430"
+  },
+  "documentationChecks": {
+    "text_files_checked": 192,
+    "internal_links_checked": 761,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "unexpectedFindings": []
+}

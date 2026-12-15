@@ -55,3 +55,37 @@ Notification identity repair is narrower than report13: the stock building warni
 - [Selection conversion](../reverse-engineering/python-misc-events.md) attempts a set of typed native records, not a proved set of integer OIDs. Element callbacks allocate32 but copy28 defined bytes; inferred qword Pseudo C does not override the final DWORD transfer. The three timer getters only return existing list storage and do not themselves subscribe a native event.
 
 Historical source/receipt bytes remain unchanged. Actual event firing, public unresolved converters, handler mutation/error containment, teardown and multiplayer authority remain separate acceptance work.
+
+## Additional bug-system refinements, 2026-12-14
+
+The [new backlog entry](../reverse-engineering/vanilla-backlog-followup-20261214.md) supersedes several earlier open *static* questions without claiming the reports are reproduced or fixed. Pirate comeback IDs/deadlines are serialized; a matching quest-end callback can clear tracked IDs and rearm a deadline, and a selected quest-creation filter requires War. Actual reload abort and fleet ownership/accounting remain open. Counterproposal XML growth is active and uses recipient company Level, not a direct requesting-human ProgressLevel read. First-autosave request creation precedes the loaded event on the inspected route, but capture follows synchronous subscribers and additional readiness checks.
+
+Rendering's conditional80MiB terrain-byte accounting target is not a proved VRAM cap, and the alternate shadow context also serves impostor rendering; no newspaper/portrait or common-flicker cause is established. Hotel happiness now has a concrete level-difference/formula/cache/save-field chain; ordinary high island attractiveness does not explain the reported extremes. QuestSpawnArea's omitted provider mask has an empty XML default, so a universal explicit Land default must not be inferred. The actual automatic provider and failing placement remain feature-specific questions. Historical fixtures and source pins retain their original scope, and no new gameplay, save/restore or multiplayer acceptance is asserted.
+
+## State, enum and decompiler corrections, 2026-12-14/15
+
+The [additive state-chain audit](../reverse-engineering/vanilla-state-closure-20261214.md) supersedes the older QuestState DWORD description: it is WORD+1F0, separate from assignee WORD+1F2. Native4 is Failed (dataset ID5), not Reached (native3, dataset ID4). Ordinary end-event lookup remains valid through the retired list. A false-presence event can abort giver-related quests and rearm Pirate comeback, but its occurrence on a failing load remains unproved.
+
+The apparent Happiness serializer-to-tick decompiler tail is not a proved load edge; original instructions identify a scalar-codec tail and separate tick slot. Failed formula refresh can leave old data available to copying, without demonstrating the producer of extreme hotel values. The inspected quest asset explicitly selects OnTerrain and an area-oriented automatic branch; omitted SpawnAreaType still has no universal explicit Land meaning.
+
+Squad Flee decision, queued task and per-unit command are separate stages. Finishing Destroy calls SetStance, while TickFlee conditionally invokes selective command clearing and completes for any admitted member within10 units. Terrain normal error balances count but retains pending/existing state without retry in the same producer; cancellation selects an empty callback, with full counter reset/lifetime still open. None of these conditional chains alone establishes the reported persistent oscillation, first bad save value, flicker or portrait failure. Earlier pinned chapters and receipts remain exact.
+
+## Causal direction and state representation refinements, 2026-12-15
+
+The [new audit](../reverse-engineering/vanilla-causal-depth-20261215.md) restricts the previous Pirate false-presence hypothesis: observed direct false writes come from the rearm/deadline writer, without old/new comparison and even on its valid-config duration0 path. This is not a proved independent first load trigger. Mode7 installs an objective completion callback; the swap helper does not execute it. A separate condition emitter and completion-byte writer are now connected, while the first wrong prebuilt-group evaluation remains open.
+
+AI strength uses configured ship/defense point fields and runtime Attackable normalization, not a local damage/range/LOS calculation. Registered harbour-area aggregation and nearby ships can both enter target assessment, with actual area membership/eligibility still required. Terrain global allocation initializes cache mode/count; session Terrain deletion reaches tile cleanup but does not thereby prove global cache replacement or counter reset.
+
+Hotel absent/wrong-size index data defaults to-1; modern float data is bit-exact and legacy8-byte data is signed64/4096. Numeric enum fallback can narrow DWORD to WORD, but successful formula refresh does not read the previous required-level field. A bad saved requirement alone is therefore excluded as its extreme-value producer on that route. No unchanged-Vanilla invalid-index producer or extreme-value generator is established. Earlier exact chapters and receipts remain unchanged.
+
+## LOS and trajectory are separate, 2026-12-15
+
+The target-owned 2D LOS cache is not an Arc clearance test. Arc uses ShotAngle and runtime speed rather than ShotHeight as a generic apex. ProjectileSpeed native use exceeds its schema description. Walking helper DDA410 returns a classification byte. Target validity, firing admission, approach movement and release are separate; movement already includes LOS checks. Getter veto/reverse LOS alone does not ensure retargeting. No unconditional bypass or clear policy is selected. See the [new audit and dossiers](../reverse-engineering/projectile-terrain-overview-20261215.md).
+
+## Dataset IDs and native cardinality, 2026-12-15
+
+Dataset entry ID, XML position and native ordinal are different identities. New XML names do not automatically grow inspected compiled parsers. Spare WORD/flag bits do not imply spare array/table/consumer capacity. Existing compiled ModN slots differ from new ordinals. Numeric fallback acceptance is not proof of safe enum expansion, and categories that select implementations require separate handling from generic grouping keys. See the [audit and exact evidence](../reverse-engineering/enum-extension-overview-20261215.md). Curated function inventory is unchanged.
+
+## Parsed mod slot is not automatic parent support, 2026-12-15
+
+ModuleParentType/BuildingUnique both accept Mod9 (native26, XMLId53). The automatic finder E55F10 admits only Palace7, Dockland10, Hacienda13 and AirshipPlatform14; its other-type branch returns empty without changing missing=false supplied by callers. This is a consumer whitelist, not enum truncation or32-bit overflow. Separate uniqueness records use WORD keys and Scope; E54C50 can search an already registered Area Mod9. Palace retains a different Game-scope route and same-area validation. Earlier broad enum findings are not a claim that all compiled Mod slots work in every subsystem. See the [cause, exact contracts and fix handoff](../reverse-engineering/module-parent-mod-values-20261215.md). Curated function inventory is unchanged.

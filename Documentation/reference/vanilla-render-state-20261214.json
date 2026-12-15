@@ -3958,6 +3958,33 @@
               "operands": "0x4f180"
             }
           ]
+        },
+        {
+          "name": "tmc-lookup",
+          "startRva": "0x1dd9520",
+          "endRvaExclusive": "0x1dd958c",
+          "sha256": "50208d5082467e95fab78ff71bb375f55b1e55644b4c12a998e2eb54178e9e52",
+          "instructionCount": 31,
+          "anchors": [
+            {
+              "rva": "0x1dd9554",
+              "bytes": "732e",
+              "mnemonic": "jae",
+              "operands": "0x1dd9584"
+            },
+            {
+              "rva": "0x1dd9564",
+              "bytes": "731e",
+              "mnemonic": "jae",
+              "operands": "0x1dd9584"
+            },
+            {
+              "rva": "0x1dd956a",
+              "bytes": "7318",
+              "mnemonic": "jae",
+              "operands": "0x1dd9584"
+            }
+          ]
         }
       ]
     },

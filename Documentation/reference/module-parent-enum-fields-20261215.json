@@ -1,0 +1,688 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "topic": "ModuleParentType / BuildingUnique enum schema, fields and copy boundaries",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "evidenceTier": "exact-input static native/data; no game/save/MP execution",
+  "rawArtifacts": "ModDrafts/ModuleParentType-20261215/out/fields/",
+  "binaryNinja": {
+    "version": "Free 6.0.10905",
+    "view": "view_11",
+    "mutations": false,
+    "exports": [
+      {
+        "file": "c-2007ce0.json",
+        "sha256": "ad4f231ed76aecd30214a1bb792a25b6057fcc5b7c3ac93a3d9a53407c2fa615",
+        "metadata": {
+          "offset": "0",
+          "count": "56",
+          "total": "56",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-20775a0-page1.json",
+        "sha256": "ec6d10d9fb5768e53a3187b5f8da1be98ecd8e362f94ba1db44387aa5245e1ad",
+        "metadata": {
+          "offset": "1000",
+          "count": "522",
+          "total": "1522",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-20775a0.json",
+        "sha256": "9cc5fc81250c09a3a1ae264a7387c24532100d5bbb388b2143036c5edfeeb4a7",
+        "metadata": {
+          "offset": "0",
+          "count": "1000",
+          "total": "1522",
+          "truncated": "true",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-207a460.json",
+        "sha256": "a6d488c12fcdd1e4288de6f597ce419cbcc63d3e258f918f5f6d3796e9f19d10",
+        "metadata": {
+          "offset": "0",
+          "count": "232",
+          "total": "232",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-207a7a0.json",
+        "sha256": "93a0e4ad6c36b204a44035aed5b1efc7e434c8e7252ffbeb44ae72f0389e89f3",
+        "metadata": {
+          "offset": "0",
+          "count": "21",
+          "total": "21",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-207a960.json",
+        "sha256": "bed944b571d2eac515119b15f53d72c3cf0808ce916d26b5d769687a46baa1f1",
+        "metadata": {
+          "offset": "0",
+          "count": "321",
+          "total": "321",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-213dfa0.json",
+        "sha256": "ee8be47704452d94e7f2a335184df0a9339b837277d7e85ca76e057401ea0a1c",
+        "metadata": {
+          "offset": "0",
+          "count": "27",
+          "total": "27",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-213e050.json",
+        "sha256": "c196e32726b0fad194fcc7abcaaeaf3d4944087201c2576b21a2eb10c669ae9c",
+        "metadata": {
+          "offset": "0",
+          "count": "45",
+          "total": "45",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      }
+    ],
+    "pagination": {
+      "20775a0": {
+        "offsets": [
+          0,
+          1000
+        ],
+        "total": 1522,
+        "complete": true
+      }
+    }
+  },
+  "originalCode": [
+    {
+      "file": "asm-2007ce0.json",
+      "sha256": "95cadb30563af05e86e1817ef6a11dac39c23a61986317ae60db18bb0b48fb8c",
+      "start": "0x2007ce0",
+      "end": "0x2007ddd",
+      "bytesSha256": "e39619fcebd7ceed1a90526639f447f897e80cb3ed1e660a33e97a337c27bb70",
+      "decodedBytes": 253,
+      "instructionCount": 68
+    },
+    {
+      "file": "asm-20775a0.json",
+      "sha256": "4d361c4920b216bc08df2fb2b804ff92d196db9df4f05efedb3b1594c2f12a90",
+      "start": "0x20775a0",
+      "end": "0x2078fdd",
+      "bytesSha256": "49451fc9cc3a9ade4b1ae8f5be9b25c926f1c04960e61f86195c676b40f77cbb",
+      "decodedBytes": 6717,
+      "instructionCount": 1603
+    },
+    {
+      "file": "asm-207a460.json",
+      "sha256": "bcb20457422a0354ce8c0f0633ba740a2d22d7679285fe11b1a0afdae80f1665",
+      "start": "0x207a460",
+      "end": "0x207a79d",
+      "bytesSha256": "759f7f70aad63cfcb57e0f5de65bf8c362ca4111c901451b55c1babfee59f496",
+      "decodedBytes": 829,
+      "instructionCount": 220
+    },
+    {
+      "file": "asm-207a7a0.json",
+      "sha256": "c406a28922fb8280d447c8df91fbd15b45a8f086b769f2abdbd68f4fa356e5b1",
+      "start": "0x207a7a0",
+      "end": "0x207a80e",
+      "bytesSha256": "0056b2a29475864b0a6e50da896755a8116a2cd14273a045b472380e58b4617b",
+      "decodedBytes": 110,
+      "instructionCount": 24
+    },
+    {
+      "file": "asm-207a960.json",
+      "sha256": "83bdebc1b19962d87ed175945e724bbcd01512202d6344a895173a75caefa675",
+      "start": "0x207a960",
+      "end": "0x207ae6f",
+      "bytesSha256": "9e7154bddba2076236e721fb5b69ee788eed09c9ef10e89f5de4b32365193e56",
+      "decodedBytes": 1295,
+      "instructionCount": 340
+    },
+    {
+      "file": "asm-213dfa0.json",
+      "sha256": "b097360121e04901f3e83cf590f15c9211f8826b7f4a7b344da252a2630a86ff",
+      "start": "0x213dfa0",
+      "end": "0x213e047",
+      "bytesSha256": "654e3e5dba55d5bd4c9bacf8c6412a2959a9c2ed3d46910595ec729f9f383a9f",
+      "decodedBytes": 167,
+      "instructionCount": 48
+    },
+    {
+      "file": "asm-213e050.json",
+      "sha256": "31e725a2c64435e21bf771883eccd28c0bd9a801fb312c4ddc49a8f7a14eb386",
+      "start": "0x213e050",
+      "end": "0x213e15b",
+      "bytesSha256": "08416edee79abd6f8a733d5d7edf1a0c024b112e59bc9cc4bc737abba9842a62",
+      "decodedBytes": 267,
+      "instructionCount": 63
+    }
+  ],
+  "witnesses": [
+    {
+      "rva": "0x2077728",
+      "bytes": "6645896e10",
+      "op": "mov",
+      "args": "word ptr [r14 + 0x10], r13w"
+    },
+    {
+      "rva": "0x2078d86",
+      "bytes": "410fb7942450010000",
+      "op": "movzx",
+      "args": "edx, word ptr [r12 + 0x150]"
+    },
+    {
+      "rva": "0x2078d93",
+      "bytes": "e808520c00",
+      "op": "call",
+      "args": "0x213dfa0"
+    },
+    {
+      "rva": "0x2078d98",
+      "bytes": "664189842450010000",
+      "op": "mov",
+      "args": "word ptr [r12 + 0x150], ax"
+    },
+    {
+      "rva": "0x207a5bb",
+      "bytes": "66448927",
+      "op": "mov",
+      "args": "word ptr [rdi], r12w"
+    },
+    {
+      "rva": "0x207a6e6",
+      "bytes": "6644896802",
+      "op": "mov",
+      "args": "word ptr [rax + 2], r13w"
+    },
+    {
+      "rva": "0x207ad7e",
+      "bytes": "410fb700",
+      "op": "movzx",
+      "args": "eax, word ptr [r8]"
+    },
+    {
+      "rva": "0x207ad82",
+      "bytes": "668902",
+      "op": "mov",
+      "args": "word ptr [rdx], ax"
+    },
+    {
+      "rva": "0x207ad85",
+      "bytes": "410fb74002",
+      "op": "movzx",
+      "args": "eax, word ptr [r8 + 2]"
+    },
+    {
+      "rva": "0x207ad8a",
+      "bytes": "66894202",
+      "op": "mov",
+      "args": "word ptr [rdx + 2], ax"
+    },
+    {
+      "rva": "0x207ad8e",
+      "bytes": "4883410804",
+      "op": "add",
+      "args": "qword ptr [rcx + 8], 4"
+    }
+  ],
+  "dataJoin": {
+    "sourceHashes": {
+      "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+      "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+      "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200"
+    },
+    "datasets": {
+      "BuildingType": {
+        "id": 258,
+        "items": [
+          {
+            "name": "Other",
+            "id": 0,
+            "ordinal": 0
+          },
+          {
+            "name": "Residence",
+            "id": 1,
+            "ordinal": 1
+          },
+          {
+            "name": "Factory",
+            "id": 2,
+            "ordinal": 2
+          },
+          {
+            "name": "Mine",
+            "id": 3,
+            "ordinal": 3
+          },
+          {
+            "name": "Logistic",
+            "id": 4,
+            "ordinal": 4
+          },
+          {
+            "name": "Public",
+            "id": 5,
+            "ordinal": 5
+          },
+          {
+            "name": "BuildingModule",
+            "id": 6,
+            "ordinal": 6
+          },
+          {
+            "name": "Warehouse",
+            "id": 7,
+            "ordinal": 7
+          }
+        ]
+      },
+      "UniqueScope": {
+        "id": 1866,
+        "items": [
+          {
+            "name": "None",
+            "id": 0,
+            "ordinal": 0
+          },
+          {
+            "name": "Area",
+            "id": 1,
+            "ordinal": 1
+          },
+          {
+            "name": "Session",
+            "id": 2,
+            "ordinal": 2
+          },
+          {
+            "name": "Game",
+            "id": 3,
+            "ordinal": 3
+          }
+        ]
+      },
+      "UniqueType": {
+        "id": 427,
+        "items": [
+          {
+            "name": "None",
+            "id": 0,
+            "ordinal": 0
+          },
+          {
+            "name": "VisitorHarbor",
+            "id": 1,
+            "ordinal": 1
+          },
+          {
+            "name": "Monument01",
+            "id": 2,
+            "ordinal": 2
+          },
+          {
+            "name": "Headquarter",
+            "id": 7,
+            "ordinal": 3
+          },
+          {
+            "name": "CoalHarbor",
+            "id": 17,
+            "ordinal": 4
+          },
+          {
+            "name": "OilHarbor",
+            "id": 18,
+            "ordinal": 5
+          },
+          {
+            "name": "WorkforceConnector",
+            "id": 21,
+            "ordinal": 6
+          },
+          {
+            "name": "Palace",
+            "id": 30,
+            "ordinal": 7
+          },
+          {
+            "name": "PalaceMinistry",
+            "id": 33,
+            "ordinal": 8
+          },
+          {
+            "name": "ResearchCenter",
+            "id": 34,
+            "ordinal": 9
+          },
+          {
+            "name": "Dockland",
+            "id": 36,
+            "ordinal": 10
+          },
+          {
+            "name": "TourismMonument",
+            "id": 37,
+            "ordinal": 11
+          },
+          {
+            "name": "HighLifeMonument",
+            "id": 38,
+            "ordinal": 12
+          },
+          {
+            "name": "Hacienda",
+            "id": 39,
+            "ordinal": 13
+          },
+          {
+            "name": "AirshipPlatform",
+            "id": 41,
+            "ordinal": 14
+          },
+          {
+            "name": "PostModule",
+            "id": 42,
+            "ordinal": 15
+          },
+          {
+            "name": "AirshipPlatformItemTransferModule",
+            "id": 43,
+            "ordinal": 16
+          },
+          {
+            "name": "AirshipPlatformWorkforceTransferModule",
+            "id": 44,
+            "ordinal": 17
+          },
+          {
+            "name": "Mod1",
+            "id": 45,
+            "ordinal": 18
+          },
+          {
+            "name": "Mod2",
+            "id": 46,
+            "ordinal": 19
+          },
+          {
+            "name": "Mod3",
+            "id": 47,
+            "ordinal": 20
+          },
+          {
+            "name": "Mod4",
+            "id": 48,
+            "ordinal": 21
+          },
+          {
+            "name": "Mod5",
+            "id": 49,
+            "ordinal": 22
+          },
+          {
+            "name": "Mod6",
+            "id": 50,
+            "ordinal": 23
+          },
+          {
+            "name": "Mod7",
+            "id": 51,
+            "ordinal": 24
+          },
+          {
+            "name": "Mod8",
+            "id": 52,
+            "ordinal": 25
+          },
+          {
+            "name": "Mod9",
+            "id": 53,
+            "ordinal": 26
+          },
+          {
+            "name": "Mod10",
+            "id": 54,
+            "ordinal": 27
+          },
+          {
+            "name": "Mod11",
+            "id": 55,
+            "ordinal": 28
+          },
+          {
+            "name": "Mod12",
+            "id": 56,
+            "ordinal": 29
+          },
+          {
+            "name": "Mod13",
+            "id": 57,
+            "ordinal": 30
+          },
+          {
+            "name": "Mod14",
+            "id": 58,
+            "ordinal": 31
+          },
+          {
+            "name": "Mod15",
+            "id": 59,
+            "ordinal": 32
+          },
+          {
+            "name": "Mod16",
+            "id": 60,
+            "ordinal": 33
+          },
+          {
+            "name": "Mod17",
+            "id": 61,
+            "ordinal": 34
+          },
+          {
+            "name": "Mod18",
+            "id": 62,
+            "ordinal": 35
+          },
+          {
+            "name": "Mod19",
+            "id": 63,
+            "ordinal": 36
+          },
+          {
+            "name": "Mod20",
+            "id": 64,
+            "ordinal": 37
+          }
+        ]
+      }
+    },
+    "schema": [
+      {
+        "owner": "Building",
+        "xml": "<ValueDefinition>\n              <DataType>Choice</DataType>\n              <Name>ModuleParentType</Name>\n              <DataSet>UniqueType</DataSet>\n              <Description>When building this module from construction menu, automatically select the area unique parent building</Description>\n            </ValueDefinition>\n            "
+      },
+      {
+        "owner": "BuildingUnique",
+        "xml": "<Property>\n            <Name>BuildingUnique</Name>\n            <ExportName>CAssetDataBuildingUnique</ExportName>\n            <ValueDefinition>\n              <DataType>Vector</DataType>\n              <Name>Uniques</Name>\n              <Items>\n                <ValueDefinition>\n                  <DataType>Choice</DataType>\n                  <Name>UniqueType</Name>\n                  <Description>If != none there can only be one building of all the buildings with the same uniqueType build per island</Description>\n                  <Category>BuildingUnique</Category>\n                  <DataSet>UniqueType</DataSet>\n                </ValueDefinition>\n                <ValueDefinition>\n                  <DataType>Choice</DataType>\n                  <Name>UniqueScope</Name>\n                  <Category>BuildingUnique</Category>\n                  <DataSet>UniqueScope</DataSet>\n                </ValueDefinition>\n              </Items>\n            </ValueDefinition>\n          </Property>\n          "
+      }
+    ],
+    "comparison": {
+      "None": {
+        "name": "None",
+        "id": 0,
+        "ordinal": 0
+      },
+      "Dockland": {
+        "name": "Dockland",
+        "id": 36,
+        "ordinal": 10
+      },
+      "Hacienda": {
+        "name": "Hacienda",
+        "id": 39,
+        "ordinal": 13
+      },
+      "Mod9": {
+        "name": "Mod9",
+        "id": 53,
+        "ordinal": 26
+      }
+    }
+  },
+  "nativeTables": {
+    "UniqueType": {
+      "rva": "0x52bf130",
+      "names": [
+        "None",
+        "VisitorHarbor",
+        "Monument01",
+        "Headquarter",
+        "CoalHarbor",
+        "OilHarbor",
+        "WorkforceConnector",
+        "Palace",
+        "PalaceMinistry",
+        "ResearchCenter",
+        "Dockland",
+        "TourismMonument",
+        "HighLifeMonument",
+        "Hacienda",
+        "AirshipPlatform",
+        "PostModule",
+        "AirshipPlatformItemTransferModule",
+        "AirshipPlatformWorkforceTransferModule",
+        "Mod1",
+        "Mod2",
+        "Mod3",
+        "Mod4",
+        "Mod5",
+        "Mod6",
+        "Mod7",
+        "Mod8",
+        "Mod9",
+        "Mod10",
+        "Mod11",
+        "Mod12",
+        "Mod13",
+        "Mod14",
+        "Mod15",
+        "Mod16",
+        "Mod17",
+        "Mod18",
+        "Mod19",
+        "Mod20"
+      ],
+      "count": 38
+    },
+    "UniqueScope": {
+      "rva": "0x52bf100",
+      "names": [
+        "None",
+        "Area",
+        "Session",
+        "Game"
+      ],
+      "count": 4
+    },
+    "BuildingType": {
+      "rva": "0x52bb910",
+      "names": [
+        "Other",
+        "Residence",
+        "Factory",
+        "Mine",
+        "Logistic",
+        "Public",
+        "BuildingModule",
+        "Warehouse"
+      ],
+      "count": 8
+    }
+  },
+  "fields": {
+    "BuildingType": {
+      "assetPropertyId": "0x114",
+      "offset": "0x10",
+      "width": 16,
+      "parser": "0x20775a0",
+      "value6": "BuildingModule"
+    },
+    "ModuleParentType": {
+      "assetPropertyId": "0x114",
+      "offset": "0x150",
+      "width": 16,
+      "parser": "0x20775a0",
+      "converter": "0x213dfa0",
+      "isFlags": false,
+      "Mod9Ordinal": 26
+    },
+    "UniqueType": {
+      "elementOffset": 0,
+      "width": 16,
+      "parser": "0x207a460",
+      "Mod9Ordinal": 26
+    },
+    "UniqueScope": {
+      "elementOffset": 2,
+      "width": 16,
+      "parser": "0x207a460",
+      "AreaOrdinal": 1
+    }
+  },
+  "vector": {
+    "parser": "0x207a960",
+    "beginOffset": "0x10",
+    "endOffset": "0x18",
+    "capacityOffset": "0x20",
+    "stride": 4,
+    "copy": "two WORDs on reviewed available-capacity path",
+    "inheritedIndex": "bounded by inherited byte length/4",
+    "defaultHelper": "0x207a7a0",
+    "defaultData": "0x641d5c4",
+    "defaultDWORD": 0,
+    "growthHelper": "0x20a0a40",
+    "growthHelperBodyAudited": false
+  },
+  "historicalPins": [
+    {
+      "path": "reverse-engineering/enum-codecs-20261215.md",
+      "sha256": "996730c657a220f4fef54de2c778ee2a2856d12233ad7a146180d7d5b5ddca5a"
+    },
+    {
+      "path": "reference/enum-codecs-20261215.json",
+      "sha256": "c6b51b6ced407b853ace2078dee4d7c1511d3c1f30534f025b2dd01ed66f8e43"
+    }
+  ],
+  "chapter": {
+    "path": "reverse-engineering/module-parent-enum-fields-20261215.md",
+    "sha256": "f05b253b355eeecd3612bf0107a333f3c240050dc9972a82fc3b1df1fd82acd8"
+  },
+  "limitations": [
+    "Not construction-menu or uniqueness-registry consumer closure",
+    "No live Mod9 configuration reproduced",
+    "Full clone/copy/lifetime census and growth helper not audited",
+    "No parser/field-boundary truncation found; downstream restrictions remain separate",
+    "No fix or policy implemented"
+  ]
+}

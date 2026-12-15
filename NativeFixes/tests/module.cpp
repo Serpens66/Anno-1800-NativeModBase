@@ -5,6 +5,7 @@
 #include "combat_api.h"
 #include "notify_api.h"
 #include "slot_api.h"
+#include "module_parent_api.h"
 #include <Windows.h>
 #include <filesystem>
 #include <fstream>
@@ -18,10 +19,19 @@ struct Subscription { const char* id; NmbPolicy policy; void* user; };
 std::vector<Subscription> subscriptions;
 enum class SlotSupport { Missing, Unavailable, WrongVersion, Ready };
 SlotSupport slotSupport = SlotSupport::Missing;
+SlotSupport parentSupport = SlotSupport::Missing;
 const NmbHostInfo info{sizeof info,NMB_ABI_VERSION,"fixture","test","fixture-only","test",0,0};
 const NmbHostInfo* __cdecl Host() { return &info; }
 uint32_t __cdecl Count() { return 7; }
 const NmbCapability* __cdecl Cap(const char* id) {
+    if (id && !std::strcmp(id,NMB_CAP_MODULE_PARENT)) {
+        static NmbCapability parent{sizeof(NmbCapability),NMB_CAP_PREPARED,
+            NMB_CAP_MODULE_PARENT,NMB_MODULE_PARENT_VERSION,NMB_VOTE_NONE,0,0,"synthetic registration only"};
+        if (parentSupport == SlotSupport::Missing) return nullptr;
+        if (parentSupport == SlotSupport::WrongVersion) parent.payload_version = 2;
+        if (parentSupport == SlotSupport::Unavailable) parent.state = NMB_CAP_UNAVAILABLE;
+        return &parent;
+    }
     if (id && !std::strcmp(id,NMB_CAP_DLC_SLOT_ORE_PERSISTENCE)) {
         static NmbCapability slot{sizeof(NmbCapability),NMB_CAP_PREPARED,
             NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,NMB_DLC_SLOT_ORE_PERSISTENCE_VERSION,
@@ -57,12 +67,19 @@ int wmain(int argc,wchar_t**argv) {
     const bool shipped = !std::wcscmp(argv[2], L"shipped");
     const bool losOn = !std::wcscmp(argv[2], L"los_on");
     const bool losOff = !std::wcscmp(argv[2], L"los_off");
-    const bool slotRequested = !shipped && !losOn && !losOff && std::wcscmp(argv[2], L"default") != 0;
+    const bool parentRequested = std::wcsncmp(argv[2],L"parent_",7) == 0;
+    const bool slotRequested = !parentRequested && !shipped && !losOn && !losOff && std::wcscmp(argv[2], L"default") != 0;
     const bool los = losOn || slotRequested; // Preserve the combined feature fixture.
     if (std::wcscmp(argv[2], L"ready") == 0) slotSupport = SlotSupport::Ready;
     else if (std::wcscmp(argv[2], L"wrong_version") == 0) slotSupport = SlotSupport::WrongVersion;
     else if (std::wcscmp(argv[2], L"unavailable") == 0) slotSupport = SlotSupport::Unavailable;
     else if (slotRequested && std::wcscmp(argv[2], L"missing") != 0) return 2;
+    if (parentRequested) {
+        if (!std::wcscmp(argv[2],L"parent_ready")) parentSupport = SlotSupport::Ready;
+        else if (!std::wcscmp(argv[2],L"parent_unavailable")) parentSupport = SlotSupport::Unavailable;
+        else if (!std::wcscmp(argv[2],L"parent_wrong_version")) parentSupport = SlotSupport::WrongVersion;
+        else if (std::wcscmp(argv[2],L"parent_missing")) return 2;
+    }
     try {
         wchar_t image[32768];if(!GetModuleFileNameW(nullptr,image,32768)) return 2;
         const auto dir=std::filesystem::path(image).parent_path()/(L"consumer-sdk-"+std::to_wstring(GetCurrentProcessId()));
@@ -71,11 +88,12 @@ int wmain(int argc,wchar_t**argv) {
         std::filesystem::copy_file(argv[1],dll);
         if (shipped) {
             std::filesystem::copy_file(std::filesystem::path(argv[1]).replace_extension(L".ini"),dir/L"Consumer.ini");
-        } else if (los || losOff) {
+        } else if (los || losOff || parentRequested) {
             std::ofstream config(dir/L"Consumer.ini",std::ios::binary);
             config << "[Fixes]\r\n";
             config << "LineOfSight=" << int(los) << "\r\n";
             if (slotRequested) config << "DlcSlotOrePersistence=1\r\n";
+            if (parentRequested) config << "ModuleParentSelection=1\r\n";
             config.close();if(!config) return 2;
         }
         const auto library=LoadLibraryW(dll.c_str());if(!library) return 2;
@@ -86,7 +104,9 @@ int wmain(int argc,wchar_t**argv) {
         const int initialized = module->init(&api);
         if (slotRequested && slotSupport != SlotSupport::Ready)
             return initialized == 0 && subscriptions.empty() ? 0 : 1;
-        if (initialized != 1 || subscriptions.size() != 5u + unsigned(slotRequested) + unsigned(los)) return 1;
+        if (parentRequested && parentSupport != SlotSupport::Ready)
+            return initialized == 0 && subscriptions.empty() ? 0 : 1;
+        if (initialized != 1 || subscriptions.size() != 5u + unsigned(slotRequested) + unsigned(los) + unsigned(parentRequested)) return 1;
         bool sawFire = false;
         for (const auto& sub : subscriptions) {
             if (!std::strcmp(sub.id,NMB_CAP_ORDERED_TARGET)) return 1;
@@ -103,6 +123,10 @@ int wmain(int argc,wchar_t**argv) {
             const auto& slot = subscriptions.front();
             if (std::strcmp(slot.id,NMB_CAP_DLC_SLOT_ORE_PERSISTENCE) ||
                 slot.policy(nullptr,slot.user) != NMB_VOTE_NONE) return 1;
+        }
+        if (parentRequested) {
+            const auto& parent = subscriptions.front();
+            if (std::strcmp(parent.id,NMB_CAP_MODULE_PARENT) || parent.policy(nullptr,parent.user) != NMB_VOTE_NONE) return 1;
         }
         NmbTargetEligibility facts{sizeof facts,1,NMB_OBJECT_STATE_BLUEPRINT,1,7,0};
         NmbEvent event{sizeof event,sizeof facts,NMB_CAP_TARGET_ELIGIBILITY,1,&facts};

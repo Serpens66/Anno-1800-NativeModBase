@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "taskDate": "2026-12-14",
+  "completedDate": "2026-12-15",
+  "scope": "Ubisoft-only read-only static Squad flee/task/CommandQueue handoff. No original-body execution, game, save or MP acceptance.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "tools": {
+    "binaryNinja": "Free6.0.10905 native MCP",
+    "pefile": "2023.2.7"
+  },
+  "ranges": [
+    {
+      "startRva": "0x106e310",
+      "endRvaExclusive": "0x106e886",
+      "sha256": "93d8d597f3ae62b54fa5f4375b65fec4701ced0e1d7635bc680d744cf34142c1",
+      "linearInstructionCount": 330,
+      "decodedBytes": 1398,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0x18dfb50",
+      "endRvaExclusive": "0x18e0a2c",
+      "sha256": "209c91c72a955406c6b369ac6f413721abb8cf3b2ce58ff432155d5f4c2c7712",
+      "linearInstructionCount": 816,
+      "decodedBytes": 3796,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0x85d180",
+      "endRvaExclusive": "0x85d3b8",
+      "sha256": "44bd6fc9433264b7f38313124c8a35413e7ad71a244d0ab8a22347610c62fd74",
+      "linearInstructionCount": 127,
+      "decodedBytes": 568,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0x18d78f0",
+      "endRvaExclusive": "0x18d7c1f",
+      "sha256": "77d5c9c050eb0bfbd621fed04f46fe4c52b9f378bf8c8883c7541b164396d8e8",
+      "linearInstructionCount": 178,
+      "decodedBytes": 815,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0x18e0ff0",
+      "endRvaExclusive": "0x18e10ec",
+      "sha256": "51f2811f520917441b5bc966c445067d7274d577f5283349aebe577d04f46da8",
+      "linearInstructionCount": 78,
+      "decodedBytes": 252,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0x18db270",
+      "endRvaExclusive": "0x18db679",
+      "sha256": "0af0bb3371b2a018f7e1db72280c2cff80bb36727db852d46af051e67eba309e",
+      "linearInstructionCount": 242,
+      "decodedBytes": 1033,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0x106de70",
+      "endRvaExclusive": "0x106e306",
+      "sha256": "2e2d86dad1f9415a1e44f2929668b54e5687d229296e410043492bf91d0782d4",
+      "linearInstructionCount": 250,
+      "decodedBytes": 1174,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0x106dc70",
+      "endRvaExclusive": "0x106de67",
+      "sha256": "abfbfd1b5f0b6c47d7dfb950f7373c4d418af005f8b71448dea36c48f3f96f1c",
+      "linearInstructionCount": 128,
+      "decodedBytes": 503,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0xd373b0",
+      "endRvaExclusive": "0xd376ee",
+      "sha256": "07a9f47905c54982c0e6bdd225c89d554ca3183e9a0cb0ba5697ac1933297af1",
+      "linearInstructionCount": 188,
+      "decodedBytes": 830,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0xd246b0",
+      "endRvaExclusive": "0xd24992",
+      "sha256": "e9387b36a00d79705c6016722209c776e718c4240da5de0a7e47b2d46be02799",
+      "linearInstructionCount": 184,
+      "decodedBytes": 738,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0x8fa960",
+      "endRvaExclusive": "0x8faa1d",
+      "sha256": "0c69c26055494348b28fe2bc44e1d415502c4b763963e73efa22fad86d831174",
+      "linearInstructionCount": 50,
+      "decodedBytes": 189,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0xd2aeb0",
+      "endRvaExclusive": "0xd2b033",
+      "sha256": "946ae6fd300f3be49d30ebbf77aaf9ecff50ccd9a851da2a145634300d6e5a5b",
+      "linearInstructionCount": 82,
+      "decodedBytes": 387,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0xd2b100",
+      "endRvaExclusive": "0xd2b6dd",
+      "sha256": "9c8b836961b67910c453f82c0ac69b788563f62992c68f3240b68e400fb1f2b6",
+      "linearInstructionCount": 364,
+      "decodedBytes": 1501,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    },
+    {
+      "startRva": "0xd2aa70",
+      "endRvaExclusive": "0xd2aeaf",
+      "sha256": "540f456f299755f2e580fba6f600a697743bfdd3499270fc1e1a284286ca8fbd",
+      "linearInstructionCount": 245,
+      "decodedBytes": 1087,
+      "note": "Selected span, not a proof of every indirect callee or reachability."
+    }
+  ],
+  "constants": [
+    {
+      "instructionRva": "0x18db47e",
+      "dataRva": "0x550a568",
+      "bytes": "00000040",
+      "float32": 2.0
+    },
+    {
+      "instructionRva": "0x18db487",
+      "dataRva": "0x550a7b4",
+      "bytes": "00002041",
+      "float32": 10.0
+    }
+  ],
+  "exports": [
+    {
+      "localTaskOutput": "squad-c-106d840.json",
+      "sha256": "89d61d1abd81df0f8976fe32c4d4292a39ba78f3bf030ec36b54518d40516e51",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x14106d840\"\narch: \"x86_64\"\nname: \"sub_14106d840\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 263\ntotal: 263\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-106dc70.json",
+      "sha256": "b5906faa7408dba97049a4052809ba9f7367f2abfc405d188f4a797b0b5eac2b",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x14106dc70\"\narch: \"x86_64\"\nname: \"sub_14106dc70\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 104\ntotal: 104\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-106de70.json",
+      "sha256": "277098f99f052c0e6e261bac220bc12b3c9b7df57c5900ea9d66fb09d210c7cb",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x14106de70\"\narch: \"x86_64\"\nname: \"sub_14106de70\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 194\ntotal: 194\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-106e310.json",
+      "sha256": "e2fef1d64722870351db2018840c2de9d4ac39ac484db2a636ec4209d5da1ed1",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x14106e310\"\narch: \"x86_64\"\nname: \"sub_14106e310\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 265\ntotal: 265\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-106e890.json",
+      "sha256": "0adbaa36b6c2cfa8ad714bf8b065ddae48f23329ab26054adbc422cbc3d1efca",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x14106e890\"\narch: \"x86_64\"\nname: \"sub_14106e890\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 478\ntotal: 478\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-107ed00.json",
+      "sha256": "5af568501c1d1e812f5da66eaad42545d4947b756d764cce1d896abc361ebe79",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x14107ed00\"\narch: \"x86_64\"\nname: \"sub_14107ed00\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 228\ntotal: 228\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-13b7e10.json",
+      "sha256": "d69119c3274e0d4544571c33b66f190049a8cb94349e73fe1ccb46426eea76b0",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1413b7e10\"\narch: \"x86_64\"\nname: \"sub_1413b7e10\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 72\ntotal: 72\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-18d2e60.json",
+      "sha256": "55604200a23b2f0630469c83ee546a1a2fc3f79b96471ee1a45f3b7650a1be45",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1418d2e60\"\narch: \"x86_64\"\nname: \"sub_1418d2e60\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 110\ntotal: 110\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-18d6d00.json",
+      "sha256": "d577b490eb12dc934fc557b06d25e1d5af08a6ad887859528929a54411c3cf1a",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1418d6d00\"\narch: \"x86_64\"\nname: \"sub_1418d6d00\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 108\ntotal: 108\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-18d78f0.json",
+      "sha256": "c9fd185ca1d705137c032c08f9484575574fd679d9b45b7a199245852c42be1e",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1418d78f0\"\narch: \"x86_64\"\nname: \"sub_1418d78f0\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 117\ntotal: 117\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-18db270.json",
+      "sha256": "0bac76d8d1d430ec998665bae0c8f80d42a313cb66550c214199e17280bc00f5",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1418db270\"\narch: \"x86_64\"\nname: \"sub_1418db270\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 202\ntotal: 202\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-18dfac0.json",
+      "sha256": "081bb90f1d3b502e3d2cb5657963372e4bb4e685101fa80c02b787cbf2cb2dbd",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1418dfac0\"\narch: \"x86_64\"\nname: \"sub_1418dfac0\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 13\ntotal: 13\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-18dfb50.json",
+      "sha256": "f4780edd2a22a0f9feacae6bffdd326b1d3f0dab764517d5ba45c1d7092692d7",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1418dfb50\"\narch: \"x86_64\"\nname: \"sub_1418dfb50\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 587\ntotal: 587\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-18e0ff0.json",
+      "sha256": "8f751e4ea8413dc661d75e23394b5362d5485f9a8a12078cb7fbb5138bbed536",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1418e0ff0\"\narch: \"x86_64\"\nname: \"sub_1418e0ff0\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 58\ntotal: 58\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-85d180.json",
+      "sha256": "c09ee672a1e3cd76ad2d71cd27e898a8d6c5d7446f1947fd6df063f004b9635a",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x14085d180\"\narch: \"x86_64\"\nname: \"sub_14085d180\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 97\ntotal: 97\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-85da00.json",
+      "sha256": "c5f36e0bb53eae3783854ace67069f4026469b3f49c243bbc7122cadcbdfa69d",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x14085da00\"\narch: \"x86_64\"\nname: \"sub_14085da00\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 69\ntotal: 69\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-861100.json",
+      "sha256": "2c28fa4edba54098a086a7e35cef31ec93545cf38f9e4cf87f25a3d0351a11de",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140861100\"\narch: \"x86_64\"\nname: \"sub_140861100\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 51\ntotal: 51\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-8fa960.json",
+      "sha256": "0158302cff71abc537a7ea646f5dab6ae7e17e99ec0e766ac5a6ef1f43719468",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1408fa960\"\narch: \"x86_64\"\nname: \"sub_1408fa960\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 35\ntotal: 35\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-901da0.json",
+      "sha256": "c2f328804ece54c7724d412bfbb1c68de783bb79aa3bd5193329e853d06ad5a3",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140901da0\"\narch: \"x86_64\"\nname: \"sub_140901da0\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 19\ntotal: 19\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-901e60.json",
+      "sha256": "292a54f2592c4bb371c0ecc79623520655d4a52a89276560de61eee3a0b20783",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140901e60\"\narch: \"x86_64\"\nname: \"sub_140901e60\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 19\ntotal: 19\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-d246b0.json",
+      "sha256": "e67f855b4ce642a9711962dcd39e036ea30a5b438904f3392cd23d11b676cd62",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140d246b0\"\narch: \"x86_64\"\nname: \"sub_140d246b0\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 140\ntotal: 140\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-d2aa70.json",
+      "sha256": "c62c6e6d8e0c1033619556e1bd706673830656faac192ed4f56d2caccffef128",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140d2aa70\"\narch: \"x86_64\"\nname: \"sub_140d2aa70\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 168\ntotal: 168\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-d2aeb0.json",
+      "sha256": "b6c2b357eaf7bcb79f4f908daa150f3ba1da095c7066679c363c9183b1d32e8c",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140d2aeb0\"\narch: \"x86_64\"\nname: \"sub_140d2aeb0\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 55\ntotal: 55\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-d2b100.json",
+      "sha256": "19ef5a4223f6118ec79144365ec6a1aa5f8c647576ec22c594ac0db3f5b4e48e",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140d2b100\"\narch: \"x86_64\"\nname: \"sub_140d2b100\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 295\ntotal: 295\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-d2f0b0.json",
+      "sha256": "c9a8d755156e31617f02bdc191f83e88d85066d7fbb56d325e030a6aad245f5e",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140d2f0b0\"\narch: \"x86_64\"\nname: \"sub_140d2f0b0\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 65\ntotal: 65\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-d32dd0.json",
+      "sha256": "b55bfcf21187d666f37eed25509950f580850f9e645a2fdec4b447ac83f7c3c1",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140d32dd0\"\narch: \"x86_64\"\nname: \"sub_140d32dd0\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 434\ntotal: 434\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "localTaskOutput": "squad-c-d373b0.json",
+      "sha256": "fbc9cf48f50d91041e20bd4089e36b5e4aada54bdf9445577e83f775c1b85afc",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140d373b0\"\narch: \"x86_64\"\nname: \"sub_140d373b0\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 127\ntotal: 127\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    }
+  ],
+  "excluded": [
+    "squad-c-107a4a0.json: Guided Analysis/unresolved CFG; do not treat as complete harbour classification.",
+    "Guessed/mid-function query errors and initial partial-unwind spans replaced by explicitly bounded spans.",
+    "MLIL SSA export is auxiliary, not required for the selected instruction proof."
+  ],
+  "limitations": [
+    "No full fleet/danger contribution or attack reacquisition history.",
+    "No live reproduction of pirate oscillation.",
+    "Third byte of AddTaskFlee has no demonstrated policy read.",
+    "Current FleeStrengthRatio XML values are not re-audited here; no complete numeric strength formula claimed."
+  ]
+}

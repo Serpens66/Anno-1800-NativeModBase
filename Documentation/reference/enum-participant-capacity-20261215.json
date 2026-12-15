@@ -1,0 +1,1479 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "topic": "ParticipantID vocabulary, save IDs, runtime maps, scope sentinel and capacity boundaries",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "evidenceTier": "exact-input static native/data; no game/save/MP execution",
+  "rawArtifacts": "ModDrafts/Enum-Capacity-20261215/out/participants/",
+  "binaryNinja": {
+    "version": "Free 6.0.10905",
+    "view": "view_13",
+    "mutations": false,
+    "exports": [
+      {
+        "file": "c-203f100.json",
+        "sha256": "0a2a3dee2a5081641813af6a83ef814f93b68f78e3b0e56b23f4eaefaff7fa07",
+        "metadata": {
+          "offset": "0",
+          "count": "75",
+          "total": "75",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-203f220.json",
+        "sha256": "c0d273c3e7d085c2b754eece271c095724bc7f5933765dac6937be39a1c2faac",
+        "metadata": {
+          "offset": "0",
+          "count": "17",
+          "total": "17",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2040940.json",
+        "sha256": "8c9898d17da67c57424e5921913b047bd7989eeeb47c384ddfd25a9c83163a73",
+        "metadata": {
+          "offset": "0",
+          "count": "24",
+          "total": "24",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2138410.json",
+        "sha256": "852c66ce4b3ddab9d3d7249269e7e278a96161cd520008f389e144bb910a1ae0",
+        "metadata": {
+          "offset": "0",
+          "count": "27",
+          "total": "27",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-21384c0.json",
+        "sha256": "de25fa698b30c38a8ce4921878e7ab35975557b98c002640726d3af4365e665d",
+        "metadata": {
+          "offset": "0",
+          "count": "45",
+          "total": "45",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-217840.json",
+        "sha256": "ba4a1534e986f8cd75126a37e2a1e912a3fb6c9004660123efde27161001a2ef",
+        "metadata": {
+          "offset": "0",
+          "count": "613",
+          "total": "613",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-23390e0-page1.json",
+        "sha256": "3512560b6db4b0e6f4ceadf814ae4e3af5d0b3250629eaa4946aa2676e34e534",
+        "metadata": {
+          "offset": "1000",
+          "count": "374",
+          "total": "1374",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-23390e0.json",
+        "sha256": "2625e8df819efeac877329bf3018bd82aedbba1834117916ac6274d75d114a55",
+        "metadata": {
+          "offset": "0",
+          "count": "1000",
+          "total": "1373",
+          "truncated": "true",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-234d80.json",
+        "sha256": "67ae2d21d921617cea9cfe10d2cca91323d25af9a35e7907a5ec1307337bf944",
+        "metadata": {
+          "offset": "0",
+          "count": "62",
+          "total": "62",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2467c0.json",
+        "sha256": "c465e6e5966ab6d5472e2d63c3bbe3233630c4d098203e97c0d44a5266c03304",
+        "metadata": {
+          "offset": "0",
+          "count": "41",
+          "total": "41",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-25aed0.json",
+        "sha256": "50bfb510bce041f226b0639a625e77c517eab4ba6728950ae6e4201186c8a813",
+        "metadata": {
+          "offset": "0",
+          "count": "619",
+          "total": "619",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-25b7e0.json",
+        "sha256": "47dc53d1531a436895b364fa60d930265f2bbf082d7df8fe527002ef291aafed",
+        "metadata": {
+          "offset": "0",
+          "count": "238",
+          "total": "238",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-25bb20.json",
+        "sha256": "186240ec8b94724902aee9bbc3d02ebcfebf622c117f55dfd0fbdd2aa7a0010e",
+        "metadata": {
+          "offset": "0",
+          "count": "38",
+          "total": "38",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-2622d0.json",
+        "sha256": "849c3cd26dd936734be29578a1e00cd685c41fabcf31d3b211ecf78cafa05279",
+        "metadata": {
+          "offset": "0",
+          "count": "404",
+          "total": "404",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-9a3f50.json",
+        "sha256": "a60833d96b25739d4cdeaf959120a03977207a72e832d7286e00cf114dc659f3",
+        "metadata": {
+          "offset": "0",
+          "count": "122",
+          "total": "122",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-9b27b0.json",
+        "sha256": "e936356a73e66d76c4272ca598b614134f4fdf8646d8944450b23249107aa367",
+        "metadata": {
+          "offset": "0",
+          "count": "71",
+          "total": "71",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-9b4760.json",
+        "sha256": "5a793832dd1332063d1d243ef487eceed7dfac4e30a072a8448a8752861903c9",
+        "metadata": {
+          "offset": "0",
+          "count": "36",
+          "total": "36",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-9b5ef0.json",
+        "sha256": "1f2650c0aa7a6f2d6d58f8dc503cd096a4ef7d63db590da0d64e84e4f810714e",
+        "metadata": {
+          "offset": "0",
+          "count": "430",
+          "total": "430",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-9b8210.json",
+        "sha256": "b595c88a1dd96fc4e89851c3da27a4797ea5b3e1a0ed1763a94340921f213eb6",
+        "metadata": {
+          "offset": "0",
+          "count": "760",
+          "total": "760",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-e1a250.json",
+        "sha256": "7eb9ee9401edaf233e276874d09f98cae211a7bb418704dfd19139cd63e12d4e",
+        "metadata": {
+          "offset": "0",
+          "count": "233",
+          "total": "233",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      }
+    ],
+    "pagination": {
+      "23390e0": {
+        "offsets": [
+          0,
+          1000
+        ],
+        "total": 1373,
+        "complete": true
+      }
+    }
+  },
+  "originalCode": [
+    {
+      "file": "asm-203f100.json",
+      "sha256": "f36021143825cda7ab248fdb47bf66b52903877ac8463161ba3ed0dc075d5c1f",
+      "start": "0x203f100",
+      "end": "0x203f215",
+      "bytesSha256": "d64486b99d86ed06592ae311651e403404463e53ecd929b4749a1fee4c740547",
+      "decodedBytes": 277,
+      "instructionCount": 72,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-203f220-203f244.json",
+      "sha256": "98d295fb8bfa6097ecae47c09ba25d825731240df26526aff848ace3b1395878",
+      "start": "0x203f220",
+      "end": "0x203f244",
+      "bytesSha256": "076271688a0ff0e6418b60d0d5ee2e2ee54ea5339c6325dd99e4782d6c158973",
+      "decodedBytes": 36,
+      "instructionCount": 12,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-2040940.json",
+      "sha256": "6a1de06c5a71275854420fc67bc79038e49322e3ac689158c76320521cc87eab",
+      "start": "0x2040940",
+      "end": "0x20409d1",
+      "bytesSha256": "f4b35eefce8f93161dd418c6e15f78e972f04f05900902ed3847506307b4ef24",
+      "decodedBytes": 145,
+      "instructionCount": 41,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-2138410.json",
+      "sha256": "6b517d0aa9379d0de73adc94fba2a02bc6aee347c9eff6bf018729c3dcc0ba76",
+      "start": "0x2138410",
+      "end": "0x21384ba",
+      "bytesSha256": "47b64e3dc153bb08fe157e88afc55e933ab28fa1c0da3f0e8a2b14ce3489433c",
+      "decodedBytes": 170,
+      "instructionCount": 48,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-21384c0.json",
+      "sha256": "8d99f8284a7a0da12cb399d0e7c2f70e563b26e548d955bb40e5e468c8ca1fd4",
+      "start": "0x21384c0",
+      "end": "0x21385d3",
+      "bytesSha256": "f7a62b857661f31e8fc5fc1ad68b495f2632dc00ac63a188a9b0ddc903c1f16d",
+      "decodedBytes": 275,
+      "instructionCount": 65,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-217840.json",
+      "sha256": "c70667b6b89b715ce319c03ac9b12f4a573601370273706eb32b937b99ff6b7c",
+      "start": "0x217840",
+      "end": "0x218258",
+      "bytesSha256": "2268b30dc5bd99fd9c6814cfe69f1a381d56520b1480e91a6324f1f9bb7e1956",
+      "decodedBytes": 2584,
+      "instructionCount": 622,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-23390e0.json",
+      "sha256": "7acc4ec5eac7d1d65e4fe3ef3cea4783aedc063a5eea36674d605efe51ecad08",
+      "start": "0x23390e0",
+      "end": "0x233a78e",
+      "bytesSha256": "b553b8f676b10da19ae1202463aac4475734d3b27727188d11f57c07587a1cb4",
+      "decodedBytes": 5806,
+      "instructionCount": 1376,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-234d80.json",
+      "sha256": "ad574dad5fc39c514090bcbaa7fd5100c8963115722d76aa058d6b3059c4cb12",
+      "start": "0x234d80",
+      "end": "0x234e38",
+      "bytesSha256": "36f68276f5947387cc04fcd4c10a52390511ce52401695d26ba8f697e59dd08f",
+      "decodedBytes": 184,
+      "instructionCount": 50,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-2467c0.json",
+      "sha256": "1dd335f18c32da97efa88dfac6893d1b9a6def7cab1cf3db2698d91652c254fc",
+      "start": "0x2467c0",
+      "end": "0x246816",
+      "bytesSha256": "0c101048d4c067f26b6f73c9ea99196938175fb3bf94182f268dedcdf4952c08",
+      "decodedBytes": 86,
+      "instructionCount": 21,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-25aed0.json",
+      "sha256": "de4e36a3cd608c4922aed8c1da293a93e361d63c0ea5fbcffd02d262cf31e8a4",
+      "start": "0x25aed0",
+      "end": "0x25b7de",
+      "bytesSha256": "27310901b1fd31adc9affdbd8e781d79d2fbbdedb296c6b00297b960f7133796",
+      "decodedBytes": 2318,
+      "instructionCount": 586,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-25b7e0.json",
+      "sha256": "19829702c41060b3b37f03bed1d5c606898fa27a47d29b1bb76498b700d977db",
+      "start": "0x25b7e0",
+      "end": "0x25bb1b",
+      "bytesSha256": "099eb3abfaba32435a1b81462075da1cb48c1437e7146aa7c463ac8e40def9d7",
+      "decodedBytes": 827,
+      "instructionCount": 225,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-25bb20-25bbb8.json",
+      "sha256": "cbbcbe6434b1affb7657d1f20c7bbfff7b8e3f4ed14f3c03a291c44d559d517c",
+      "start": "0x25bb20",
+      "end": "0x25bbb8",
+      "bytesSha256": "98672c8af8da632c76c6a97f839521d90b3e87554b71caa5724fd5b7036804e4",
+      "decodedBytes": 152,
+      "instructionCount": 48,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-2622d0.json",
+      "sha256": "1d1ffe245d15539361d46e8109feda05c4f3542749123d3475eac586b9923a69",
+      "start": "0x2622d0",
+      "end": "0x262bfd",
+      "bytesSha256": "09638f5653c0da6857148b7ee669fc3a335f10563e889e746f84666e240b9573",
+      "decodedBytes": 2349,
+      "instructionCount": 520,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-9a3f50.json",
+      "sha256": "efc500fe144ef571a62d91462638316455db1a860dbbebd49d40ada4f7b66e17",
+      "start": "0x9a3f50",
+      "end": "0x9a424c",
+      "bytesSha256": "5904cef4158892e52834d94d3bfbfb97a0ed468cc38357a2ae064341492113f6",
+      "decodedBytes": 764,
+      "instructionCount": 179,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-9b27b0.json",
+      "sha256": "9d5aa83daf1bd59d5c69661f753e4a19a5a7ba1aeaf0147d678f2dd028c4bb7f",
+      "start": "0x9b27b0",
+      "end": "0x9b2937",
+      "bytesSha256": "87b9144d05f20e42aa06bd953eda7967149850604231347beea83a67ab66cb8a",
+      "decodedBytes": 391,
+      "instructionCount": 99,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-9b4760-leaf.json",
+      "sha256": "1b5ac58c33127419e8d1ba2047df1786a0ee084e960cb84b9b953173ec76b990",
+      "start": "0x9b4760",
+      "end": "0x9b47d4",
+      "bytesSha256": "9cb569e06d51da63f8c83174409d4dfcb9a70d14e00c214bfaa5349e9255baa3",
+      "decodedBytes": 116,
+      "instructionCount": 36,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-9b5ef0.json",
+      "sha256": "460976768f7f4456d22f44a55e24afaae1bae6cfd5c90607980c0485c2f9ade4",
+      "start": "0x9b5ef0",
+      "end": "0x9b68c1",
+      "bytesSha256": "f26bea5cc2f83d865be332bbe76ad82b2c538ef6d8f464a6cb155cd29d518d37",
+      "decodedBytes": 2513,
+      "instructionCount": 537,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-9b8210.json",
+      "sha256": "1eb163526d448c2f9edefdb1cc1da4d4f9f630d4218d87491ea6fc8886389ef4",
+      "start": "0x9b8210",
+      "end": "0x9b92fb",
+      "bytesSha256": "f99f265cec33d04f5b655b4e9196cf484ad4302ac3690fbdac10343611cc9807",
+      "decodedBytes": 4331,
+      "instructionCount": 925,
+      "undecodedTailBytes": 0,
+      "tailQualification": null
+    },
+    {
+      "file": "asm-e1a250.json",
+      "sha256": "34fd0d82c4d1ee9d8b7b962c0b8eaa39d7513a8a65261b58894f5b888e347f69",
+      "start": "0xe1a250",
+      "end": "0xe1a5fc",
+      "bytesSha256": "dbebf405ef82fd2e59cab764aa93599e12b78bc6b0e90613b72031084fe2ed28",
+      "decodedBytes": 872,
+      "instructionCount": 223,
+      "undecodedTailBytes": 68,
+      "tailQualification": "17-entry DWORD switch table after return, not instructions"
+    }
+  ],
+  "witnesses": [
+    {
+      "rva": "0x9b64e3",
+      "bytes": "410fb736",
+      "op": "movzx",
+      "args": "esi, word ptr [r14]"
+    },
+    {
+      "rva": "0x9b64ec",
+      "bytes": "6641893e",
+      "op": "mov",
+      "args": "word ptr [r14], di"
+    },
+    {
+      "rva": "0x9b64f6",
+      "bytes": "ff10",
+      "op": "call",
+      "args": "qword ptr [rax]"
+    },
+    {
+      "rva": "0x9b64f9",
+      "bytes": "66413bf4",
+      "op": "cmp",
+      "args": "si, r12w"
+    },
+    {
+      "rva": "0x9b64fd",
+      "bytes": "7404",
+      "op": "je",
+      "args": "0x9b6503"
+    },
+    {
+      "rva": "0x9b64ff",
+      "bytes": "66418936",
+      "op": "mov",
+      "args": "word ptr [r14], si"
+    },
+    {
+      "rva": "0xe1a2e3",
+      "bytes": "488991a0000000",
+      "op": "mov",
+      "args": "qword ptr [rcx + 0xa0], rdx"
+    },
+    {
+      "rva": "0xe1a2f1",
+      "bytes": "66448981a8000000",
+      "op": "mov",
+      "args": "word ptr [rcx + 0xa8], r8w"
+    },
+    {
+      "rva": "0xe1a301",
+      "bytes": "8881aa000000",
+      "op": "mov",
+      "args": "byte ptr [rcx + 0xaa], al"
+    }
+  ],
+  "dataJoin": {
+    "sourceSha256": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "datasetId": 349,
+    "datasetDescription": "DO NOT CHANGE ORDER! Enumeration of all possible participants. H0 - H7 are reserved for Human (Multi-)Players.",
+    "count": 169,
+    "namesTable": "0x506ab90",
+    "idTable": "0x5069b60",
+    "rows": [
+      {
+        "ordinal": 0,
+        "name": "Human0",
+        "xmlId": 0
+      },
+      {
+        "ordinal": 1,
+        "name": "Human1",
+        "xmlId": 1
+      },
+      {
+        "ordinal": 2,
+        "name": "Human2",
+        "xmlId": 2
+      },
+      {
+        "ordinal": 3,
+        "name": "Human3",
+        "xmlId": 3
+      },
+      {
+        "ordinal": 4,
+        "name": "Human4",
+        "xmlId": 4
+      },
+      {
+        "ordinal": 5,
+        "name": "Human5",
+        "xmlId": 5
+      },
+      {
+        "ordinal": 6,
+        "name": "Human6",
+        "xmlId": 6
+      },
+      {
+        "ordinal": 7,
+        "name": "Human7",
+        "xmlId": 7
+      },
+      {
+        "ordinal": 8,
+        "name": "Neutral",
+        "xmlId": 8
+      },
+      {
+        "ordinal": 9,
+        "name": "General_Enemy",
+        "xmlId": 9
+      },
+      {
+        "ordinal": 10,
+        "name": "Test_Doedel",
+        "xmlId": 10
+      },
+      {
+        "ordinal": 11,
+        "name": "Advisor_01_Hannah",
+        "xmlId": 11
+      },
+      {
+        "ordinal": 12,
+        "name": "Advisor_01_Hannah_BlackDress",
+        "xmlId": 69
+      },
+      {
+        "ordinal": 13,
+        "name": "Advisor_02_Aahrant",
+        "xmlId": 12
+      },
+      {
+        "ordinal": 14,
+        "name": "Third_enemy_01_Grant",
+        "xmlId": 13
+      },
+      {
+        "ordinal": 15,
+        "name": "Third_party_01_Queen",
+        "xmlId": 15
+      },
+      {
+        "ordinal": 16,
+        "name": "Third_party_02_Blake",
+        "xmlId": 16
+      },
+      {
+        "ordinal": 17,
+        "name": "Third_party_03_Pirate_Harlow",
+        "xmlId": 17
+      },
+      {
+        "ordinal": 18,
+        "name": "Third_party_04_Pirate_LaFortune",
+        "xmlId": 18
+      },
+      {
+        "ordinal": 19,
+        "name": "Third_party_05_Sarmento",
+        "xmlId": 19
+      },
+      {
+        "ordinal": 20,
+        "name": "Third_party_05b_Sarmento_Prosperity_Campaign",
+        "xmlId": 62
+      },
+      {
+        "ordinal": 21,
+        "name": "Third_party_05c_Sarmento_Attackable_Campaign",
+        "xmlId": 63
+      },
+      {
+        "ordinal": 22,
+        "name": "Third_party_06_Nate",
+        "xmlId": 20
+      },
+      {
+        "ordinal": 23,
+        "name": "Third_party_07_Jailor_Bleakworth",
+        "xmlId": 21
+      },
+      {
+        "ordinal": 24,
+        "name": "Third_party_08_Kahina",
+        "xmlId": 22
+      },
+      {
+        "ordinal": 25,
+        "name": "Second_ai_01_Jorgensen",
+        "xmlId": 23
+      },
+      {
+        "ordinal": 26,
+        "name": "Second_ai_02_Qing",
+        "xmlId": 24
+      },
+      {
+        "ordinal": 27,
+        "name": "Second_ai_03_Wibblesock",
+        "xmlId": 25
+      },
+      {
+        "ordinal": 28,
+        "name": "Second_ai_04_Smith",
+        "xmlId": 26
+      },
+      {
+        "ordinal": 29,
+        "name": "Second_ai_05_OMara",
+        "xmlId": 27
+      },
+      {
+        "ordinal": 30,
+        "name": "Second_ai_06_Gasparov",
+        "xmlId": 29
+      },
+      {
+        "ordinal": 31,
+        "name": "Second_ai_07_von_Malching",
+        "xmlId": 28
+      },
+      {
+        "ordinal": 32,
+        "name": "Second_ai_08_Gravez",
+        "xmlId": 30
+      },
+      {
+        "ordinal": 33,
+        "name": "Second_ai_09_Silva",
+        "xmlId": 31
+      },
+      {
+        "ordinal": 34,
+        "name": "Second_ai_10_Hunt",
+        "xmlId": 32
+      },
+      {
+        "ordinal": 35,
+        "name": "Resident_tier01",
+        "xmlId": 33
+      },
+      {
+        "ordinal": 36,
+        "name": "Resident_tier02",
+        "xmlId": 34
+      },
+      {
+        "ordinal": 37,
+        "name": "Resident_tier03",
+        "xmlId": 35
+      },
+      {
+        "ordinal": 38,
+        "name": "Resident_tier04",
+        "xmlId": 36
+      },
+      {
+        "ordinal": 39,
+        "name": "Resident_tier05",
+        "xmlId": 37
+      },
+      {
+        "ordinal": 40,
+        "name": "Captain",
+        "xmlId": 38
+      },
+      {
+        "ordinal": 41,
+        "name": "Visitor",
+        "xmlId": 39
+      },
+      {
+        "ordinal": 42,
+        "name": "Editor",
+        "xmlId": 40
+      },
+      {
+        "ordinal": 43,
+        "name": "Event_character_01_Arctic",
+        "xmlId": 41
+      },
+      {
+        "ordinal": 44,
+        "name": "Campaign_character_01_demolition_expert",
+        "xmlId": 42
+      },
+      {
+        "ordinal": 45,
+        "name": "Campaign_character_02_pyrophorian_red",
+        "xmlId": 45
+      },
+      {
+        "ordinal": 46,
+        "name": "Campaign_character_02_pyrophorian_red_blinded",
+        "xmlId": 51
+      },
+      {
+        "ordinal": 47,
+        "name": "Campaign_character_03_pyrophorian_silver",
+        "xmlId": 48
+      },
+      {
+        "ordinal": 48,
+        "name": "Campaign_character_04_pyrophorian_gold",
+        "xmlId": 47
+      },
+      {
+        "ordinal": 49,
+        "name": "Campaign_character_07_magistrate",
+        "xmlId": 46
+      },
+      {
+        "ordinal": 50,
+        "name": "Campaign_character_08_cousin_female",
+        "xmlId": 49
+      },
+      {
+        "ordinal": 51,
+        "name": "Campaign_character_09_cousin_male",
+        "xmlId": 50
+      },
+      {
+        "ordinal": 52,
+        "name": "Campaign_character_10_SA_ticketseller",
+        "xmlId": 52
+      },
+      {
+        "ordinal": 53,
+        "name": "SA_Resident_tier01",
+        "xmlId": 53
+      },
+      {
+        "ordinal": 54,
+        "name": "SA_Resident_tier02",
+        "xmlId": 54
+      },
+      {
+        "ordinal": 55,
+        "name": "SA_Resident_tier01_atWork",
+        "xmlId": 55
+      },
+      {
+        "ordinal": 56,
+        "name": "SA_Resident_tier02_atWork",
+        "xmlId": 56
+      },
+      {
+        "ordinal": 57,
+        "name": "Resident_tier01_atWork",
+        "xmlId": 57
+      },
+      {
+        "ordinal": 58,
+        "name": "Resident_tier02_atWork",
+        "xmlId": 58
+      },
+      {
+        "ordinal": 59,
+        "name": "Resident_tier03_atWork",
+        "xmlId": 59
+      },
+      {
+        "ordinal": 60,
+        "name": "Resident_tier04_atWork",
+        "xmlId": 60
+      },
+      {
+        "ordinal": 61,
+        "name": "Resident_tier05_atWork",
+        "xmlId": 61
+      },
+      {
+        "ordinal": 62,
+        "name": "Workforce_Commuter_Captain",
+        "xmlId": 64
+      },
+      {
+        "ordinal": 63,
+        "name": "Campaign_character_04b_pyrophorian_gold_nonattackable",
+        "xmlId": 70
+      },
+      {
+        "ordinal": 64,
+        "name": "Second_ai_11_Mercier",
+        "xmlId": 72
+      },
+      {
+        "ordinal": 65,
+        "name": "Third_party_09_Vasco_Silva",
+        "xmlId": 73
+      },
+      {
+        "ordinal": 66,
+        "name": "Mercier_DeserterWorker",
+        "xmlId": 74
+      },
+      {
+        "ordinal": 67,
+        "name": "Arctic_Resident_tier01",
+        "xmlId": 81
+      },
+      {
+        "ordinal": 68,
+        "name": "Arctic_Resident_tier02",
+        "xmlId": 82
+      },
+      {
+        "ordinal": 69,
+        "name": "Arctic_Resident_tier01_atWork",
+        "xmlId": 83
+      },
+      {
+        "ordinal": 70,
+        "name": "Arctic_Resident_tier02_atWork",
+        "xmlId": 84
+      },
+      {
+        "ordinal": 71,
+        "name": "Arctic_LadyFaithful",
+        "xmlId": 85
+      },
+      {
+        "ordinal": 72,
+        "name": "Arctic_Inuit",
+        "xmlId": 86
+      },
+      {
+        "ordinal": 73,
+        "name": "Arctic_SirJohn",
+        "xmlId": 88
+      },
+      {
+        "ordinal": 74,
+        "name": "Third_party_02b_Blake_AttacksPirate",
+        "xmlId": 87
+      },
+      {
+        "ordinal": 75,
+        "name": "Africa_Resident_tier01",
+        "xmlId": 89
+      },
+      {
+        "ordinal": 76,
+        "name": "Africa_Resident_tier02",
+        "xmlId": 90
+      },
+      {
+        "ordinal": 77,
+        "name": "Africa_Kyria",
+        "xmlId": 91
+      },
+      {
+        "ordinal": 78,
+        "name": "Third_party_06b_Nate_Arctic",
+        "xmlId": 93
+      },
+      {
+        "ordinal": 79,
+        "name": "Africa_Resident_tier03",
+        "xmlId": 96
+      },
+      {
+        "ordinal": 80,
+        "name": "Africa_Ketema",
+        "xmlId": 97
+      },
+      {
+        "ordinal": 81,
+        "name": "Africa_Biniam",
+        "xmlId": 103
+      },
+      {
+        "ordinal": 82,
+        "name": "Africa_Blake",
+        "xmlId": 98
+      },
+      {
+        "ordinal": 83,
+        "name": "Africa_Kidusi",
+        "xmlId": 99
+      },
+      {
+        "ordinal": 84,
+        "name": "Africa_Angereb",
+        "xmlId": 100
+      },
+      {
+        "ordinal": 85,
+        "name": "Africa_Waha",
+        "xmlId": 101
+      },
+      {
+        "ordinal": 86,
+        "name": "Africa_Goat",
+        "xmlId": 104
+      },
+      {
+        "ordinal": 87,
+        "name": "Africa_Zebra",
+        "xmlId": 105
+      },
+      {
+        "ordinal": 88,
+        "name": "Africa_Hyena",
+        "xmlId": 106
+      },
+      {
+        "ordinal": 89,
+        "name": "Africa_Hippopotamus",
+        "xmlId": 107
+      },
+      {
+        "ordinal": 90,
+        "name": "Africa_Cheetah",
+        "xmlId": 108
+      },
+      {
+        "ordinal": 91,
+        "name": "Africa_Lion",
+        "xmlId": 109
+      },
+      {
+        "ordinal": 92,
+        "name": "Africa_Nomads",
+        "xmlId": 110
+      },
+      {
+        "ordinal": 93,
+        "name": "Africa_KetemaFake",
+        "xmlId": 111
+      },
+      {
+        "ordinal": 94,
+        "name": "Africa_Building",
+        "xmlId": 112
+      },
+      {
+        "ordinal": 95,
+        "name": "Void_Trader",
+        "xmlId": 114
+      },
+      {
+        "ordinal": 96,
+        "name": "Resident_Tourist",
+        "xmlId": 115
+      },
+      {
+        "ordinal": 97,
+        "name": "Resident_Tourist_atWork",
+        "xmlId": 116
+      },
+      {
+        "ordinal": 98,
+        "name": "HighLife_Donald",
+        "xmlId": 117
+      },
+      {
+        "ordinal": 99,
+        "name": "HighLife_JennyEng",
+        "xmlId": 118
+      },
+      {
+        "ordinal": 100,
+        "name": "HighLife_JennyWorker",
+        "xmlId": 119
+      },
+      {
+        "ordinal": 101,
+        "name": "HighLife_William",
+        "xmlId": 120
+      },
+      {
+        "ordinal": 102,
+        "name": "GGJ_Isabel",
+        "xmlId": 121
+      },
+      {
+        "ordinal": 103,
+        "name": "GGJ_OldNate",
+        "xmlId": 122
+      },
+      {
+        "ordinal": 104,
+        "name": "GGJ_SA_ResidentTier01",
+        "xmlId": 123
+      },
+      {
+        "ordinal": 105,
+        "name": "GGJ_SA_ResidentTier01_AtWork",
+        "xmlId": 124
+      },
+      {
+        "ordinal": 106,
+        "name": "GGJ_SA_ResidentTier02",
+        "xmlId": 125
+      },
+      {
+        "ordinal": 107,
+        "name": "GGJ_SA_ResidentTier02_AtWork",
+        "xmlId": 126
+      },
+      {
+        "ordinal": 108,
+        "name": "GGJ_Yaosca",
+        "xmlId": 127
+      },
+      {
+        "ordinal": 109,
+        "name": "GGJ_Pyrphorian",
+        "xmlId": 128
+      },
+      {
+        "ordinal": 110,
+        "name": "GGJ_Fisherman",
+        "xmlId": 129
+      },
+      {
+        "ordinal": 111,
+        "name": "GGJ_Maya",
+        "xmlId": 131
+      },
+      {
+        "ordinal": 112,
+        "name": "Scenario02_Vasco",
+        "xmlId": 132
+      },
+      {
+        "ordinal": 113,
+        "name": "Scenario02_Actuary",
+        "xmlId": 133
+      },
+      {
+        "ordinal": 114,
+        "name": "Scenario02_Questgiver",
+        "xmlId": 134
+      },
+      {
+        "ordinal": 115,
+        "name": "Paloma",
+        "xmlId": 135
+      },
+      {
+        "ordinal": 116,
+        "name": "Scenario3_Paloma",
+        "xmlId": 136
+      },
+      {
+        "ordinal": 117,
+        "name": "Scenario3_Editor",
+        "xmlId": 137
+      },
+      {
+        "ordinal": 118,
+        "name": "Scenario3_Challenger1",
+        "xmlId": 138
+      },
+      {
+        "ordinal": 119,
+        "name": "Scenario3_Challenger2",
+        "xmlId": 139
+      },
+      {
+        "ordinal": 120,
+        "name": "Scenario3_Challenger3",
+        "xmlId": 140
+      },
+      {
+        "ordinal": 121,
+        "name": "Scenario3_Challenger4",
+        "xmlId": 141
+      },
+      {
+        "ordinal": 122,
+        "name": "Scenario3_Challenger5",
+        "xmlId": 142
+      },
+      {
+        "ordinal": 123,
+        "name": "Scenario3_Challenger6",
+        "xmlId": 143
+      },
+      {
+        "ordinal": 124,
+        "name": "Scenario3_Challenger7",
+        "xmlId": 144
+      },
+      {
+        "ordinal": 125,
+        "name": "Scenario3_Challenger8",
+        "xmlId": 145
+      },
+      {
+        "ordinal": 126,
+        "name": "Scenario3_Challenger9",
+        "xmlId": 146
+      },
+      {
+        "ordinal": 127,
+        "name": "Scenario3_Challenger10",
+        "xmlId": 147
+      },
+      {
+        "ordinal": 128,
+        "name": "Scenario3_Challenger11",
+        "xmlId": 148
+      },
+      {
+        "ordinal": 129,
+        "name": "Scenario3_Challenger12",
+        "xmlId": 149
+      },
+      {
+        "ordinal": 130,
+        "name": "Scenario3_Queen",
+        "xmlId": 150
+      },
+      {
+        "ordinal": 131,
+        "name": "Scenario3_Mercier",
+        "xmlId": 151
+      },
+      {
+        "ordinal": 132,
+        "name": "Scenario3_Bente",
+        "xmlId": 152
+      },
+      {
+        "ordinal": 133,
+        "name": "Scenario3_Fortune",
+        "xmlId": 153
+      },
+      {
+        "ordinal": 134,
+        "name": "Scenario3_Nate",
+        "xmlId": 154
+      },
+      {
+        "ordinal": 135,
+        "name": "Scenario3_Mara",
+        "xmlId": 155
+      },
+      {
+        "ordinal": 136,
+        "name": "Scenario3_Eli",
+        "xmlId": 156
+      },
+      {
+        "ordinal": 137,
+        "name": "Scenario3_Ketema",
+        "xmlId": 157
+      },
+      {
+        "ordinal": 138,
+        "name": "Scenario3_Archie",
+        "xmlId": 158
+      },
+      {
+        "ordinal": 139,
+        "name": "Scenario_Item_Trader",
+        "xmlId": 160
+      },
+      {
+        "ordinal": 140,
+        "name": "Scenario4_Kahina",
+        "xmlId": 161
+      },
+      {
+        "ordinal": 141,
+        "name": "SA_Resident_tier03",
+        "xmlId": 162
+      },
+      {
+        "ordinal": 142,
+        "name": "SA_Resident_tier03_atWork",
+        "xmlId": 163
+      },
+      {
+        "ordinal": 143,
+        "name": "Scenario4_Trader_Hunt",
+        "xmlId": 164
+      },
+      {
+        "ordinal": 144,
+        "name": "Scenario4_Trader_Malching",
+        "xmlId": 165
+      },
+      {
+        "ordinal": 145,
+        "name": "Scenario4_Trader_DaSilva",
+        "xmlId": 166
+      },
+      {
+        "ordinal": 146,
+        "name": "Scenario4_Trader_Yaosca",
+        "xmlId": 167
+      },
+      {
+        "ordinal": 147,
+        "name": "Scenario4_Trader_Paloma",
+        "xmlId": 168
+      },
+      {
+        "ordinal": 148,
+        "name": "Scenario4_Book",
+        "xmlId": 170
+      },
+      {
+        "ordinal": 149,
+        "name": "Mod1",
+        "xmlId": 171
+      },
+      {
+        "ordinal": 150,
+        "name": "Mod2",
+        "xmlId": 172
+      },
+      {
+        "ordinal": 151,
+        "name": "Mod3",
+        "xmlId": 173
+      },
+      {
+        "ordinal": 152,
+        "name": "Mod4",
+        "xmlId": 174
+      },
+      {
+        "ordinal": 153,
+        "name": "Mod5",
+        "xmlId": 175
+      },
+      {
+        "ordinal": 154,
+        "name": "Mod6",
+        "xmlId": 176
+      },
+      {
+        "ordinal": 155,
+        "name": "Mod7",
+        "xmlId": 177
+      },
+      {
+        "ordinal": 156,
+        "name": "Mod8",
+        "xmlId": 178
+      },
+      {
+        "ordinal": 157,
+        "name": "Mod9",
+        "xmlId": 179
+      },
+      {
+        "ordinal": 158,
+        "name": "Mod10",
+        "xmlId": 180
+      },
+      {
+        "ordinal": 159,
+        "name": "Mod11",
+        "xmlId": 181
+      },
+      {
+        "ordinal": 160,
+        "name": "Mod12",
+        "xmlId": 182
+      },
+      {
+        "ordinal": 161,
+        "name": "Mod13",
+        "xmlId": 183
+      },
+      {
+        "ordinal": 162,
+        "name": "Mod14",
+        "xmlId": 184
+      },
+      {
+        "ordinal": 163,
+        "name": "Mod15",
+        "xmlId": 185
+      },
+      {
+        "ordinal": 164,
+        "name": "Mod16",
+        "xmlId": 186
+      },
+      {
+        "ordinal": 165,
+        "name": "Mod17",
+        "xmlId": 187
+      },
+      {
+        "ordinal": 166,
+        "name": "Mod18",
+        "xmlId": 188
+      },
+      {
+        "ordinal": 167,
+        "name": "Mod19",
+        "xmlId": 189
+      },
+      {
+        "ordinal": 168,
+        "name": "Mod20",
+        "xmlId": 190
+      }
+    ],
+    "all169NativeNameAndIdPairsMatchXml": true
+  },
+  "contracts": {
+    "vocabularyCount": 169,
+    "invalidWORD": 65535,
+    "countAndSelectedTlsRestoreSentinel": 169,
+    "nameFromOrdinal": "0x21384c0",
+    "ordinalFromName": "0x2138410",
+    "saveIdCodec": "0x25b7e0",
+    "profileParser": {
+      "rva": "0x23390e0",
+      "fieldOffset": "0x2c",
+      "fieldBits": 16,
+      "nameCount": 169
+    },
+    "metaParticipantMap": {
+      "existenceHelper": "0x9b4760",
+      "beginOffset": "0x30",
+      "endOffset": "0x38",
+      "stride": 16,
+      "keyBits": 16,
+      "keyOrdering": "signed16 in inspected helper",
+      "value": "MetaOID64 at record+8",
+      "fixed169CapacityEstablished": false
+    },
+    "defaultProfileMap": {
+      "helper": "0x203f100",
+      "beginOffset": "0xf60",
+      "endOffset": "0xf68",
+      "stride": 32,
+      "fixed169CapacityEstablished": false
+    },
+    "metaObject": {
+      "init": "0xe1a250",
+      "OID64Offset": "0xa0",
+      "participantWORDOffset": "0xa8",
+      "separateStatusBYTEOffset": "0xaa"
+    },
+    "callbackScope": {
+      "rva": "0x9b64b4..0x9b6503",
+      "tlsParticipantOffset": "0x1574",
+      "restoreOnlyWhenOldNot": 169
+    },
+    "humanClassification": {
+      "rva": "0x203f220",
+      "trueOrdinals": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "jumpTable": {
+        "rva": "0x203f244",
+        "targets": [
+          "0x203f23c",
+          "0x203f23c",
+          "0x203f23c",
+          "0x203f23c",
+          "0x203f23c",
+          "0x203f23c",
+          "0x203f23c",
+          "0x203f23c"
+        ]
+      }
+    },
+    "additionalManagerBlock": {
+      "constructor": "0x9b27b0",
+      "ownedPointerOffset": "0x98",
+      "allocationBytes": 2832,
+      "initializationGroups": 16,
+      "stride": 176,
+      "completeRoleEstablished": false
+    }
+  },
+  "historicalPins": [
+    {
+      "path": "reverse-engineering/enum-extension-overview-20261215.md",
+      "sha256": "e93aa4c91bfb0d86de4da9b8643a25e80f3547d95657a925de3a2a7bb3ade6e7"
+    },
+    {
+      "path": "reference/enum-codecs-20261215.json",
+      "sha256": "c6b51b6ced407b853ace2078dee4d7c1511d3c1f30534f025b2dd01ed66f8e43"
+    },
+    {
+      "path": "reverse-engineering/meta-message-pipeline.md",
+      "sha256": "1da29e3648cec0cfd731645f913dc8b92168e4022e25965d5f851dcc9f2d26be"
+    },
+    {
+      "path": "reverse-engineering/baseline/evidence/meta-message-pipeline-20261213.json",
+      "sha256": "6226622f892c767dcb126ae320f7e2befa2f244cd65f265e24489e7597916f7b"
+    },
+    {
+      "path": "reverse-engineering/object-component-foundations.md",
+      "sha256": "445ac2eba2633e4aa4eec5c8d339653f6df1f1fb564528da0b659cbf85046ba7"
+    }
+  ],
+  "chapter": {
+    "path": "reverse-engineering/enum-participant-capacity-20261215.md",
+    "sha256": "acda7205cb8b025b438036cb02e2d9c28dc27cc16fd02459e0a87d3dac5241a2"
+  },
+  "limitations": [
+    "No exhaustive169 consumer/array/mask census",
+    "No profile map writer closure or universal lifecycle acceptance",
+    "Dynamic selected containers do not establish safe additional players",
+    "No network/MP/game/save test or Steam equivalence",
+    "No enum/native/mod changes",
+    "Selected sixteen-group constructor block role unresolved; not a player-count assertion"
+  ]
+}

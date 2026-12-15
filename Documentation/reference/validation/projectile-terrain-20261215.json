@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-15",
+  "scope": "Documentation-only exact-input static RE; no game/save/MP/native-body execution.",
+  "pinnedFiles": {
+    "reverse-engineering/projectile-terrain-overview-20261215.md": "d9b9777ce97573efc59ed8ae2ba8698a69a70bfa1232dd53c8acfc2fd919b34f",
+    "reverse-engineering/projectile-terrain-visibility-20261215.md": "62c4f6c2caa3d3922fad4710c3013a971f2b2677d7db77cc59e1c8b476359e43",
+    "reverse-engineering/projectile-trajectory-20261215.md": "1030a7df64c54eeb70685900007d12cc121b5561af9887639050e5fd0ad2bd24",
+    "reverse-engineering/projectile-target-selection-20261215.md": "88bd1507177f2d1c23cdad5e7c08a6ef76bdda0dea19f2fc5407af027aec712e",
+    "reference/projectile-terrain-visibility-20261215.json": "5e3a711506ddab8d0fb71a3611fd493ea976c96cbe683ef6629fd413c398f564",
+    "reference/projectile-trajectory-20261215.json": "75fcf68e4f481c290bf9b93f90496d74f5f6ec61eb20957417d6561b67e17269",
+    "reference/projectile-target-selection-20261215.json": "667987f7e31274d0ee235da7fd6934b8d79514335ec2dc7b2799b1f1e746b409",
+    "reference/projectile-content-20261215.json": "d332faf7d87a17c5fd4931f5421a5cff77110baa22e03fd02725eb49e89bae01"
+  },
+  "evidenceChecks": {
+    "projectile-terrain-visibility-20261215": {
+      "spans": 10,
+      "bytes": 168,
+      "artifacts": 17
+    },
+    "projectile-trajectory-20261215": {
+      "spans": 13,
+      "bytes": 13,
+      "artifacts": 33
+    },
+    "projectile-target-selection-20261215": {
+      "spans": 11,
+      "bytes": 29,
+      "artifacts": 16
+    }
+  },
+  "limits": [
+    "Two pre-existing AGENTS personal-path flags remain.",
+    "No complete clearance API or live reproduction certified."
+  ],
+  "contentChecks": {
+    "fragments": 14,
+    "sourceFiles": 5
+  },
+  "analysisCleanup": {
+    "closedOwnItem": "item_4",
+    "saved": false,
+    "receiptSha256": "26eef4fc9d161c1d30cf7493a0b6ae13b592dfdc4f3ac9b6f21d5c07496250ef"
+  },
+  "documentationChecks": {
+    "text_files_checked": 211,
+    "internal_links_checked": 808,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "unexpectedFindings": []
+}

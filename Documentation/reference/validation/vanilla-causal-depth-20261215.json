@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Documentation-only exact-input static RE and read-only evidence/format validation; no game/save/MP/native-body execution.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "pinnedFiles": {
+    "reverse-engineering/vanilla-causal-depth-20261215.md": "66ca67a3183cc7f56764d156e3e15567c34c10b9bb90072f4caaeb3217696994",
+    "reverse-engineering/vanilla-combat-strength-20261215.md": "db102f2a486acc388b6f678d79dd115fdf2b728cdfd75dbef8002349baa221a8",
+    "reverse-engineering/vanilla-pirate-lifecycle-20261215.md": "bfd456d82107694f28f1a1e62446c0976fba81a4bbe4d85003634419ae1ea4cf",
+    "reverse-engineering/vanilla-terrain-lifetime-20261215.md": "cfec8bc62ac98ce23cd9a8c91b704cfd2c0f9dc97e17330dc4006e452e35540b",
+    "reverse-engineering/vanilla-hotel-index-lifecycle-20261215.md": "7fb94c750ced8eab7a4a40deb972ece3a3231cc004d7f31c6c64e5806279002f",
+    "reference/vanilla-combat-strength-20261215.json": "3260770e47916f0818c62f4a52ebdec75905d627f1859aa6b4e927e4644275d0",
+    "reference/vanilla-pirate-lifecycle-20261215.json": "6c1b12690a50f586c72546dd1e2ab522f174b539c367cb1668939fe15d1568b1",
+    "reference/vanilla-terrain-lifetime-20261215.json": "f0c81b2b5f4a4c69a1c31bb7df27abf065b63a4c61a95463e7d5e179b9762128",
+    "reference/vanilla-hotel-index-lifecycle-20261215.json": "b2d2a7483107b32e7b4acd1adc07c37dd20fca02a8d2dd150fe2271b2c434bdf"
+  },
+  "evidenceChecks": {
+    "vanilla-combat-strength-20261215": {
+      "rangeHashesMatched": 15,
+      "instructionOrDataRecordsMatched": 483,
+      "rawExportHashesMatched": 16
+    },
+    "vanilla-pirate-lifecycle-20261215": {
+      "rangeHashesMatched": 17,
+      "instructionOrDataRecordsMatched": 66,
+      "rawExportHashesMatched": 22
+    },
+    "vanilla-terrain-lifetime-20261215": {
+      "rangeHashesMatched": 12,
+      "instructionOrDataRecordsMatched": 256,
+      "rawExportHashesMatched": 10
+    },
+    "vanilla-hotel-index-lifecycle-20261215": {
+      "rangeHashesMatched": 14,
+      "instructionOrDataRecordsMatched": 196,
+      "rawExportHashesMatched": 11
+    }
+  },
+  "limits": [
+    "Two pre-existing personal-path flags in Documentation/AGENTS.md and reverse-engineering/AGENTS.md remain unchanged.",
+    "No complete reproduced bug cause, Steam equivalence or implementation acceptance."
+  ],
+  "vanillaSources": {
+    "assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200",
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48"
+  },
+  "analysisCleanup": {
+    "closedOwnItem": "item_3",
+    "saved": false,
+    "receiptSha256": "a13e7b6bbfd3237e416747db591ef96bb20cfba87d221c56e9c63bcc006fe078"
+  },
+  "documentationChecks": {
+    "text_files_checked": 202,
+    "internal_links_checked": 787,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "unexpectedFindings": []
+}

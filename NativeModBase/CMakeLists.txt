@@ -34,7 +34,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS cmake/harden_minh
 # initialization even for an uncontended mutex (MSVC 14.41 default faults).
 add_compile_definitions($<$<COMPILE_LANGUAGE:CXX>:_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR>)
 
-add_library(NativeModBase MODULE host.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp)
+add_library(NativeModBase MODULE host.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp module_parent_hooks.cpp)
 target_compile_features(NativeModBase PRIVATE cxx_std_20)
 target_compile_options(NativeModBase PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
 target_compile_definitions(NativeModBase PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
@@ -42,7 +42,7 @@ target_link_libraries(NativeModBase PRIVATE minhook bcrypt)
 set_target_properties(NativeModBase PROPERTIES SUFFIX ".asi")
 
 # Built only by explicit request. Never install this in the normal package.
-add_library(NativeModBaseOreTrace MODULE EXCLUDE_FROM_ALL host.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp)
+add_library(NativeModBaseOreTrace MODULE EXCLUDE_FROM_ALL host.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp module_parent_hooks.cpp)
 target_compile_features(NativeModBaseOreTrace PRIVATE cxx_std_20)
 target_compile_options(NativeModBaseOreTrace PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
 target_compile_definitions(NativeModBaseOreTrace PRIVATE NMB_ORE_TRACE WIN32_LEAN_AND_MEAN NOMINMAX)
@@ -53,7 +53,7 @@ install(TARGETS NativeModBase RUNTIME DESTINATION scripts COMPONENT NativeMods L
 install(FILES "${minhook_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME MinHook.txt COMPONENT NativeMods)
 install(FILES docs/session-data.md DESTINATION docs COMPONENT NativeMods)
 install(FILES package-readme.md DESTINATION . RENAME README.md COMPONENT NativeMods)
-install(FILES api.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)
+install(FILES api.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h module_parent_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)
 
 include(CTest)
 
@@ -127,11 +127,16 @@ if(BUILD_TESTING)
     target_compile_options(NmbSlotTraceTests PRIVATE /W4 /EHsc)
     target_link_libraries(NmbSlotTraceTests PRIVATE bcrypt minhook)
     target_compile_definitions(NmbSlotTraceTests PRIVATE NMB_TRACE_TEST WIN32_LEAN_AND_MEAN NOMINMAX)
-    add_executable(NmbProfilePreflight tests/profile_preflight.cpp blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp)
+    add_executable(NmbProfilePreflight tests/profile_preflight.cpp blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp module_parent_hooks.cpp)
     target_compile_features(NmbProfilePreflight PRIVATE cxx_std_20)
     target_compile_options(NmbProfilePreflight PRIVATE /W4 /EHsc)
     target_compile_definitions(NmbProfilePreflight PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_link_libraries(NmbProfilePreflight PRIVATE minhook bcrypt)
+    add_executable(NmbModuleParentTests tests/module_parent.cpp module_parent_hooks.cpp)
+    target_compile_features(NmbModuleParentTests PRIVATE cxx_std_20)
+    target_compile_options(NmbModuleParentTests PRIVATE /W4 /EHsc)
+    target_compile_definitions(NmbModuleParentTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(NmbModuleParentTests PRIVATE minhook bcrypt)
     set(NMB_FIXTURE_NAMES save_client allow deny partial retry duplicate_id duplicate_registration wrong_abi
         missing_export throw_init invalid_vote throw_policy legacy_observer legacy_collision)
     foreach(fixture IN LISTS NMB_FIXTURE_NAMES)
@@ -143,7 +148,7 @@ if(BUILD_TESTING)
             RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fixtures/$<CONFIG>")
         list(APPEND NMB_FIXTURE_TARGETS NmbFixture_${fixture})
     endforeach()
-    add_executable(NmbHostModuleTests tests/host_modules.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp)
+    add_executable(NmbHostModuleTests tests/host_modules.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp module_parent_hooks.cpp)
     target_compile_features(NmbHostModuleTests PRIVATE cxx_std_20)
     target_compile_options(NmbHostModuleTests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4> $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
     target_compile_definitions(NmbHostModuleTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
@@ -161,6 +166,7 @@ if(BUILD_TESTING)
         add_test(NAME dlc_slot_codec_steam COMMAND NmbSlotOreNativeTests "${NMB_STEAM_EXE}" steam)
         foreach(profile IN ITEMS ubisoft steam)
             string(TOUPPER "${profile}" store)
+            add_test(NAME module_parent_${profile} COMMAND NmbModuleParentTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME dlc_mode_${profile} COMMAND NmbSlotOreModeTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME dlc_trace_${profile} COMMAND "${Python3_EXECUTABLE}" -B
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_ore_trace.py" "$<TARGET_FILE:NmbSlotTraceTests>"
@@ -180,7 +186,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
         DEPENDS NativeModBase NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
             NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotOreModeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests
-            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests ${NMB_FIXTURE_TARGETS}
+            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
 else()
     add_custom_target(native_release

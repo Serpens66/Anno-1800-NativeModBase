@@ -8,6 +8,8 @@
 #include "combat_hooks.h"
 #include "notify_api.h"
 #include "notify_hooks.h"
+#include "module_parent_api.h"
+#include "module_parent_hooks.h"
 #include "save_data_api.h"
 #include "session_data.h"
 #include "slot_api.h"
@@ -100,7 +102,7 @@ HANDLE logFile = INVALID_HANDLE_VALUE;
 std::vector<Observer> observers;
 std::atomic<uint64_t> nextSequence{0};
 std::atomic<uint32_t> activation{NMB_CAP_UNAVAILABLE};
-NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.3.0", "unsupported", "", "", 0, 0};
+NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.4.0", "unsupported", "", "", 0, 0};
 std::vector<NmbCapability> capabilities;
 // Written during startup and published by activation's release store.
 std::vector<nmb::HookPatch> installedPatches;
@@ -471,6 +473,9 @@ void Initialize() {
         {NMB_CAP_FIRE_TARGET,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Native primary-fire LOS; live acceptance pending"},
         {NMB_CAP_ORDERED_TARGET,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Native ordered targeting; live acceptance pending"},
         {NMB_CAP_MOVING_NOTIFICATION_TARGET,prepareNotify,notifyHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Native notification comparison; live outcome pending"},
+        {NMB_CAP_MODULE_PARENT,+[](const char*,bool s,unsigned char* image){return nmb::PrepareModuleParent(s,image);},
+         +[](const char*){return nmb::ModuleParentHooks();},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Area-scoped Mod1-Mod20 build-menu selection; live acceptance pending",NMB_VOTE_NONE},
         {NMB_CAP_SESSION_DATA,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Current session policy callbacks only. Save transfer only. No live replication.",NMB_VOTE_NONE},
         {NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,

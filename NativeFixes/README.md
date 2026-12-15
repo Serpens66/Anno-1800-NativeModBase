@@ -18,6 +18,7 @@ Place NativeFixes.dll and NativeFixes.ini together in NativeModBase/modules/ bes
 | NotificationIdentity | 1 | Prevent changed jump coordinates of the same moving object/session from splitting attack-notification identity. Keep native configured duration and remaining matching. The stock ship warning has a 15-minute block. Buildings have no timed block by default. |
 | FlakTargeting | 0 | Provisional restriction using native targeted CanAttack for Flak/HunterAirship. See the trade-off below. |
 | DlcSlotOrePersistence | 0 | Preserve edits to allocated DLC deposits across reloads and later activation. Single-player and experimental multiplayer tests require the [host operation](../NativeModBase/docs/dlc-slot-ore.md). |
+| ModuleParentSelection | 0 | Enable automatic build-menu selection for an Area-unique Mod1–Mod20 main building with the matching module in its construction options. [Build contract and verification](../Documentation/reverse-engineering/module-parent-build-contract.md). |
 
 The host rejects the entire module transaction if an enabled feature lacks the required payload version or capability. Disabled options do not request their hooks. Host logs identify the executable profile, supported capabilities, registration and activation failure; successful registration does not mean activation completed.
 
@@ -38,6 +39,8 @@ FlakTargeting remains opt-in. The order restriction may reject useful orders on 
 The old pirate target-danger veto is not carried over: positive danger at a target does not prove a squad cannot fire from outside it. Vanilla pirate profiles already enable a harbour exclusion. A reproducible failing case is needed to distinguish recognition, approach/path and retarget failures before a causal correction is selected.
 
 Set `DlcSlotOrePersistence=1` under `[Fixes]` before launching with a matching host. Keep a separate backup. The host tracks changes to the same allocated object and supplies the edited asset to the normal reconstruction call. Vanilla retains its original allocation for quotas. A save made after disabling the operation can lose the additional field. Older saves cannot recover changes already lost. See the [tested scope and limits](../NativeModBase/docs/dlc-slot-ore.md).
+
+`ModuleParentSelection=1` uses the module's `Building/ModuleParentType` and matches the main building's `BuildingUnique` entry of the same type with `UniqueScope=Area`. Add the module asset to the main building's `ModuleOwner/ConstructionOptions`. The search is limited to the active island and participant. With no valid match, the usual build-menu behavior applies. This option is provisional on both audited EXEs. In-game reproduction, blueprint placement, save/reload and multiplayer are pending.
 
 Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. Multiplayer and co-op tests require identical versions, assets and settings on every peer and a synchronized edit. Live multiplayer and Steam acceptance remain open.
 

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Current extracted content examples/schema/defaults only; does not prove runtime upgrades, ballistic clearance or game observations.",
+  "sources": {
+    "assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48"
+  },
+  "examples": {
+    "1010523": {
+      "name": "harbor_05 (Tower 02, Cannon Tower)",
+      "template": "HarborBuildingAttacker",
+      "base": null,
+      "attacker": {
+        "BasicAttackType": "HarbourTower",
+        "AttackRange": "92",
+        "LineOfSightRange": "92",
+        "ProjectileAsset": "101974"
+      },
+      "projectile": {}
+    },
+    "100437": {
+      "name": "Gunboat (Military)",
+      "template": "WarShip",
+      "base": null,
+      "attacker": {
+        "AttackRange": "40",
+        "LineOfSightRange": "100",
+        "ProjectileAsset": "102277"
+      },
+      "projectile": {}
+    },
+    "100439": {
+      "name": "Frigate (Military)",
+      "template": "WarShip",
+      "base": null,
+      "attacker": {
+        "AttackRange": "55",
+        "LineOfSightRange": "100",
+        "ProjectileAsset": "102032"
+      },
+      "projectile": {}
+    },
+    "101974": {
+      "name": "Medium_Single_Shot",
+      "template": "Projectile",
+      "base": null,
+      "attacker": {},
+      "projectile": {
+        "ProjectileType": "Arc",
+        "ShotHeight": "2",
+        "ShotAngle": "15",
+        "ProjectileSpeed": "30",
+        "DamageType": "Cannon"
+      }
+    },
+    "102032": {
+      "name": "Medium_Multi_Shot",
+      "template": "Projectile",
+      "base": null,
+      "attacker": {},
+      "projectile": {
+        "ProjectileType": "Arc",
+        "ShotHeight": "2",
+        "ShotAngle": "10",
+        "ProjectileSpeed": "22.5"
+      }
+    },
+    "102277": {
+      "name": "Small_Single_Shot_Gunboat",
+      "template": "Projectile",
+      "base": null,
+      "attacker": {},
+      "projectile": {
+        "ProjectileType": "Arc",
+        "ShotHeight": "2",
+        "ShotAngle": "0",
+        "ProjectileSpeed": "22.5"
+      }
+    },
+    "2037": {
+      "name": "Flak_Gun_Shot",
+      "template": "Projectile",
+      "base": null,
+      "attacker": {},
+      "projectile": {
+        "ProjectileType": "Arc",
+        "ShotAngle": "0",
+        "ProjectileSpeed": "30",
+        "DamageType": "Cannon"
+      }
+    }
+  },
+  "fragments": {
+    "template-HarborBuildingAttacker.xml": "2a007a77b17e113e79ed73b85317e412ae509f9f35f97c2ca74d9143e34f1f6a",
+    "template-WarShip.xml": "6989a03f2e5797a5737ba74939a611a0ebba3de5b3679fcace8b697a3458de88",
+    "template-Projectile.xml": "c2ac7ec0c034ccdec7eb38de7e9015a6dc7a0d37f46de2c2a22a27e7be46582f",
+    "default-Projectile.xml": "c3d3630a94d4fbcf8fa8973e4c804d2e45ed86087920cf6d29aafa1a7ea2e631",
+    "default-Attacker.xml": "aa457b6cf26e5c6fd654e54a080994222e6008fc87469bc8d8a321706b08ea8c",
+    "schema-Attacker.xml": "54ed69f3e0d2e661f3e90740e3da87d29faa1b0c4ec251110ffe29af6e1718db",
+    "schema-Projectile.xml": "cc0a51e2089b4aac42cf22361e51a8441b5e7fef3e28452e9d03962a63ba1769",
+    "asset-1010523.xml": "4ea5af09b92f6f9f1175a21db5e07e9564291f47d9813e4e1aeae20d751e214e",
+    "asset-100437.xml": "c67cc74a611f2a70ff1d66b99a60c4d30a2f3eadee1bb4589af50c50f677dc4d",
+    "asset-100439.xml": "e478594db4f5787124a7fd9bbfbb5a1d018815c1d560ae7fe5663e73e2ed17b9",
+    "asset-101974.xml": "817fb1ac4ae4210926db5052dae444500132ee90246e6c178f5ce48330855eaa",
+    "asset-102032.xml": "1bbb8a2323f170bcaef2e2a15c3174839641ccd76121ded7484f61f27d189863",
+    "asset-102277.xml": "40b6c65b8dad589318a5931688f8b0c814af088c5c1099129af2059f865b4913",
+    "asset-2037.xml": "00ddac283dba02380f0d3891ae8bd1e7927aaf631fa237ec820297d1d104295d"
+  },
+  "rawArtifacts": "ModDrafts/Projectile-Terrain-20261215/out/"
+}

@@ -15,10 +15,16 @@ Public entry points: [repository](https://github.com/Serpens66/Anno-1800-NativeM
 
 | Task | Entry |
 | --- | --- |
+| ModuleParentType ignores existing Mod UniqueType values | [Automatic parent whitelist and separate uniqueness registry](reverse-engineering/module-parent-mod-values-20261215.md) |
+| More entries in existing enum categories | [Enum extension audit and category inventory](reverse-engineering/enum-extension-overview-20261215.md) |
+| Shots across islands and obstructed targets | [Trajectory/terrain audit](reverse-engineering/projectile-terrain-overview-20261215.md) |
 | C++ host providers, native hook ownership and third-party modules | [NativeModBase development guide](reverse-engineering/native-modbase-development.md) |
 | Host independence, composition and repository split | [Architecture review and corrections](reverse-engineering/native-host-independence.md) |
 | Shared hooks, typed consumers and unfinished fixes | [Host/consumer contracts](reverse-engineering/native-fixes.md), [tests and alternatives](reverse-engineering/native-fixes-tests.md) |
 | Vanilla bug evidence and open causes | [Research and source register](reverse-engineering/vanilla-bug-research-register.md) |
+| Further presence/objective, strength, terrain lifetime and hotel archive causes | [Causal boundaries and new contracts](reverse-engineering/vanilla-causal-depth-20261215.md) |
+| Open quest/load, Squad command, terrain failure and hotel restore chains | [State-chain continuation and corrections](reverse-engineering/vanilla-state-closure-20261214.md) |
+| Pirate comeback/prices, first autosave, rendering, tourist happiness and quest placement | [Additional bug-system audit](reverse-engineering/vanilla-backlog-followup-20261214.md) |
 | Current NativeFixes against Vanilla, all thirteen reports and implemented-feature boundaries | [Dated review map](reverse-engineering/nativefixes-vanilla-review-20261214.md) |
 | Exact Ubisoft/Steam profiles | [Comparison](reverse-engineering/build-comparison.md), [retained local sources](reverse-engineering/local-references.md) |
 | External graphics injectors and loader coexistence | [Frame-generation compatibility review](reverse-engineering/frame-generation-compatibility.md) |

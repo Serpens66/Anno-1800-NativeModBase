@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "Read-only documentation, format, source/export hash and link validation; no build/game/save/MP/native-body execution.",
+  "report": {
+    "text_files_checked": 182,
+    "internal_links_checked": 736,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "auditFiles": {
+    "reverse-engineering/vanilla-backlog-followup-20261214.md": "5cd0d2282a2dc61211b180d81e852c6900005fda8afcb603d1e16d7c01b03eaa",
+    "reverse-engineering/vanilla-first-autosave-20261214.md": "c56d89e2728915334286aea6a7792db1cab621d5b9621641fa73a283ccfa3664",
+    "reverse-engineering/vanilla-pirate-comeback-20261214.md": "48696e3b24c1c838f4aab084b75e1c281eb3756322b91e74963a0919431f630c",
+    "reverse-engineering/vanilla-pirate-systems-20261214.md": "2c47c43000972b4627996249faae161a3b994735ea6a9c16384b2a7ae8aedd0d",
+    "reverse-engineering/vanilla-render-state-20261214.md": "73481c4539a8d9cb6962833f40451db3a7a1dd27e06ffb994bc561607fbea5aa",
+    "reverse-engineering/vanilla-tourism-spawn-20261214.md": "2f1314c4d15279916e38aeb23b6e34ca7734c59692948098f734077021c01c2d",
+    "reference/vanilla-first-autosave-20261214.json": "94ba4c5c2581b50b5ef8fca8c127073dd55fe548afe4e73f487c6ac18b8bdf28",
+    "reference/vanilla-pirate-comeback-20261214.json": "77ca33d13a13d6741615e54d60eb34247c0621aabf3dfc8c3bd79234d90b478d",
+    "reference/vanilla-pirate-systems-20261214.json": "96d2cd144767eb6338fb3c0612e5493e8cfd2db9ff350169e9e1cdb68faeecb8",
+    "reference/vanilla-render-state-20261214.json": "cdce93f281117ea946146229fd20d9f1b028feb90c5784eb1c17aac0491fe948",
+    "reference/vanilla-tourism-spawn-20261214.json": "8ee58fcddf968debe723ce520680482331d39191d5cfc32ff1cc2371af5556d5"
+  },
+  "exportHashChecks": {
+    "vanilla-first-autosave-20261214": 18,
+    "vanilla-pirate-comeback-20261214": 34,
+    "vanilla-pirate-systems-20261214": 20,
+    "vanilla-render-state-20261214": 15,
+    "vanilla-tourism-spawn-20261214": 37
+  },
+  "rawArtifacts": "ModDrafts/Vanilla-Backlog-Research-20261214/out/",
+  "binaryNinjaClosedWithoutSaving": true
+}

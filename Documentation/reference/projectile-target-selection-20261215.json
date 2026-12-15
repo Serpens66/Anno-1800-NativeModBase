@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Ubisoft-only static target assignment, retained-target invalidation, candidate ranking and selected attack-movement LOS; documentation only, no game or original-code execution.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "tools": {
+    "binaryNinja": "Free 6.0.10905 native MCP read-only",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "rawRoot": "ModDrafts/Projectile-Terrain-20261215/out/targets (local-only)",
+  "ranges": [
+    {
+      "startRva": "0xd298d0",
+      "endRvaExclusive": "0xd29c2c",
+      "sha256": "ec937e5e0652cf8221a36a6ac48f5a800c06b7af9cdb6ccc3fb9dde7d5c4593f",
+      "instructionCount": 228,
+      "anchors": [
+        {
+          "rva": "0xd299e3",
+          "bytes": "e868edffff",
+          "op": "call",
+          "args": "0xd28750"
+        },
+        {
+          "rva": "0xd29a8f",
+          "bytes": "e82c7a6800",
+          "op": "call",
+          "args": "0x13b14c0"
+        },
+        {
+          "rva": "0xd29b28",
+          "bytes": "e823ecffff",
+          "op": "call",
+          "args": "0xd28750"
+        },
+        {
+          "rva": "0xd29b46",
+          "bytes": "488d5548",
+          "op": "lea",
+          "args": "rdx, [rbp + 0x48]"
+        },
+        {
+          "rva": "0xd29b4d",
+          "bytes": "e8de000000",
+          "op": "call",
+          "args": "0xd29c30"
+        },
+        {
+          "rva": "0xd29b52",
+          "bytes": "44386548",
+          "op": "cmp",
+          "args": "byte ptr [rbp + 0x48], r12b"
+        },
+        {
+          "rva": "0xd29be5",
+          "bytes": "e866ebffff",
+          "op": "call",
+          "args": "0xd28750"
+        },
+        {
+          "rva": "0xd29bf0",
+          "bytes": "807d4900",
+          "op": "cmp",
+          "args": "byte ptr [rbp + 0x49], 0"
+        }
+      ]
+    },
+    {
+      "startRva": "0xd29c30",
+      "endRvaExclusive": "0xd29dc8",
+      "sha256": "adfc33293371c47eba00e0ca55044fbca6ff7dab6bd553f336a53e170d717a28",
+      "instructionCount": 109,
+      "anchors": [
+        {
+          "rva": "0xd29d86",
+          "bytes": "e845f9ffff",
+          "op": "call",
+          "args": "0xd296d0"
+        }
+      ]
+    },
+    {
+      "startRva": "0xd29f40",
+      "endRvaExclusive": "0xd2a74e",
+      "sha256": "4b0b5ebf9e9f0bc69836b3a877138b8ee7d409b4c72d750b29191e4b008029bc",
+      "instructionCount": 468,
+      "anchors": [
+        {
+          "rva": "0xd2a007",
+          "bytes": "e8b4746800",
+          "op": "call",
+          "args": "0x13b14c0"
+        },
+        {
+          "rva": "0xd2a151",
+          "bytes": "e8ead9fcff",
+          "op": "call",
+          "args": "0xcf7b40"
+        },
+        {
+          "rva": "0xd2a165",
+          "bytes": "e816cafcff",
+          "op": "call",
+          "args": "0xcf6b80"
+        }
+      ]
+    },
+    {
+      "startRva": "0xd302c0",
+      "endRvaExclusive": "0xd31f8a",
+      "sha256": "3006df1d217c317ab7792d446626fd916c602eb38baad9466e728e0fa564ea8c",
+      "instructionCount": 1700,
+      "anchors": [
+        {
+          "rva": "0xd307c4",
+          "bytes": "e80791ffff",
+          "op": "call",
+          "args": "0xd298d0"
+        },
+        {
+          "rva": "0xd30e56",
+          "bytes": "e8e590ffff",
+          "op": "call",
+          "args": "0xd29f40"
+        },
+        {
+          "rva": "0xd31006",
+          "bytes": "e84577ffff",
+          "op": "call",
+          "args": "0xd28750"
+        },
+        {
+          "rva": "0xd311c4",
+          "bytes": "e88775ffff",
+          "op": "call",
+          "args": "0xd28750"
+        },
+        {
+          "rva": "0xd31577",
+          "bytes": "e8d41ffcff",
+          "op": "call",
+          "args": "0xcf3550"
+        },
+        {
+          "rva": "0xd3159b",
+          "bytes": "e8b01ffcff",
+          "op": "call",
+          "args": "0xcf3550"
+        },
+        {
+          "rva": "0xd31898",
+          "bytes": "e8a386ffff",
+          "op": "call",
+          "args": "0xd29f40"
+        },
+        {
+          "rva": "0xd31942",
+          "bytes": "e8096effff",
+          "op": "call",
+          "args": "0xd28750"
+        },
+        {
+          "rva": "0xd319c9",
+          "bytes": "e8826dffff",
+          "op": "call",
+          "args": "0xd28750"
+        },
+        {
+          "rva": "0xd31f7e",
+          "bytes": "e8fd5b0a00",
+          "op": "call",
+          "args": "0xdd7b80"
+        }
+      ]
+    },
+    {
+      "startRva": "0xcf6b80",
+      "endRvaExclusive": "0xcf6e79",
+      "sha256": "8594ed0751f6607a3d818157d8c125552815d386fdce980d1815069ea6e93e05",
+      "instructionCount": 191,
+      "anchors": []
+    },
+    {
+      "startRva": "0xd28750",
+      "endRvaExclusive": "0xd28a54",
+      "sha256": "107d9bb6e39247028c2cb5dba55cb185c8834424c0d871f1f99c72efbea3a2b7",
+      "instructionCount": 198,
+      "anchors": [
+        {
+          "rva": "0xd288d0",
+          "bytes": "e8dbcffcff",
+          "op": "call",
+          "args": "0xcf58b0"
+        }
+      ]
+    },
+    {
+      "startRva": "0xcf7b40",
+      "endRvaExclusive": "0xcf8444",
+      "sha256": "09aaeda9c2fa8c89c73512a4901ed4e5cf67d73dc1bc36ec888a4d7e35e0afb9",
+      "instructionCount": 532,
+      "anchors": []
+    },
+    {
+      "startRva": "0xcf58b0",
+      "endRvaExclusive": "0xcf5bd9",
+      "sha256": "9b3369cd3630d1312b47fc9d8bd0b335ec8592f6c9f3011a8cc424b5f66574f6",
+      "instructionCount": 199,
+      "anchors": []
+    },
+    {
+      "startRva": "0xdda410",
+      "endRvaExclusive": "0xdda45f",
+      "sha256": "eaffce7b689beca432a9d84133c65aaf6be07f8655535d08a843af7f80e98b1d",
+      "instructionCount": 20,
+      "anchors": [
+        {
+          "rva": "0xdda43c",
+          "bytes": "480fbf4030",
+          "op": "movsx",
+          "args": "rax, word ptr [rax + 0x30]"
+        },
+        {
+          "rva": "0xdda441",
+          "bytes": "0fb60408",
+          "op": "movzx",
+          "args": "eax, byte ptr [rax + rcx]"
+        }
+      ]
+    },
+    {
+      "startRva": "0xd296d0",
+      "endRvaExclusive": "0xd298cb",
+      "sha256": "a4948e6721e3dfc1a4dc8c9f045d367578f4c4018e352a4e92fefa4cfe334043",
+      "instructionCount": 121,
+      "anchors": [
+        {
+          "rva": "0xd29739",
+          "bytes": "e8d20c0b00",
+          "op": "call",
+          "args": "0xdda410"
+        },
+        {
+          "rva": "0xd29763",
+          "bytes": "e8a80c0b00",
+          "op": "call",
+          "args": "0xdda410"
+        }
+      ]
+    },
+    {
+      "startRva": "0xd284a0",
+      "endRvaExclusive": "0xd28584",
+      "sha256": "9214b48d701ffd67fff876763d106235c1ba81bc0a457c982f29dbbb47b060b3",
+      "instructionCount": 61,
+      "anchors": []
+    }
+  ],
+  "data": [
+    {
+      "rva": "0xcf8444",
+      "bytes": "947ccf00947ccf00947ccf00947ccf00947ccf00947ccf00947ccf00947ccf00",
+      "sha256": "b8f834980cbb33a624ea8e1c613918b25ac73c6d3e994685e72a86a86173e0ee",
+      "qualification": "selected 8-DWORD switch data window; indexed baseCF8448 can use signed byte index-1; not disassembly",
+      "u32Rvas": [
+        "0xcf7c94",
+        "0xcf7c94",
+        "0xcf7c94",
+        "0xcf7c94",
+        "0xcf7c94",
+        "0xcf7c94",
+        "0xcf7c94",
+        "0xcf7c94"
+      ]
+    },
+    {
+      "rva": "0x5496b10",
+      "bytes": "01020005040306070800000000000000",
+      "sha256": "9cef02b9e968129d57989b3caf86ff3489fecadadb31e639e5165e8e7b0f622d",
+      "qualification": "selected byte-table window only, not a proved full enum/table bound"
+    }
+  ],
+  "binaryNinjaExports": [
+    {
+      "file": "c-cf58b0.json",
+      "sha256": "38ab794624aca732ab16243388a5af925e01bfb016c417aa3a026e32e885aa7f",
+      "complete": true
+    },
+    {
+      "file": "c-cf6b80.json",
+      "sha256": "4d71d4428a31cd479dee1d2f3b52d771a691f72ccf25bdf41083ea2b90c1cfde",
+      "complete": true
+    },
+    {
+      "file": "c-cf6e80.json",
+      "sha256": "b3929918774dc9aa361154f5f9119e05e7458de145d68c41f18944a84fb45fea",
+      "complete": true
+    },
+    {
+      "file": "c-d284a0.json",
+      "sha256": "a8e26bfd1fea72cfd3d27c9d5a15aae408fab5d80ff6d2924da1f8c2b0a0158b",
+      "complete": true
+    },
+    {
+      "file": "c-d28750.json",
+      "sha256": "79d21f04c9d574cc1d60cca0ef0e6139dac19f0b1629681a635336ac9b4c1413",
+      "complete": true
+    },
+    {
+      "file": "c-d296d0.json",
+      "sha256": "19c0d9c04889b98ac93b9339f1a1a695c8f490d65faffccfd5a3948c58bad41d",
+      "complete": true
+    },
+    {
+      "file": "c-d298d0.json",
+      "sha256": "77f949fc8b8753299ce3c75d74632bee8f8cf8c4913c26f8ca5e44f3a0ba84ab",
+      "complete": true
+    },
+    {
+      "file": "c-d29c30.json",
+      "sha256": "e8920813817bf8d724e43446a9115bcb6976108d26bbe4e0cfa3e2989c3b9234",
+      "complete": true
+    },
+    {
+      "file": "c-d29dd0.json",
+      "sha256": "442ef9ac0f389cca6a9f4b8468f2a3d725e5a864f7570d1544784582a071f8da",
+      "complete": true
+    },
+    {
+      "file": "c-d29f40.json",
+      "sha256": "22c43b147b2fd31b28f3d1232ab6c6010afc74196aadb2cbdff24164fe065c04",
+      "complete": true
+    },
+    {
+      "file": "c-d302c0-final1.json",
+      "sha256": "aa86daad2ee39be6f798a1058cdd47f163796fe30a85e3a199130f5c3b2d4d46",
+      "complete": false,
+      "offset": 0,
+      "count": 1000,
+      "total": 1693,
+      "continuesIn": "c-d302c0-page2.json"
+    },
+    {
+      "file": "c-d302c0-page2.json",
+      "sha256": "6240c977a109eda84be045175c1e2f6d5ce0dff4d2c6e79fc8df99a1f2ea32ee",
+      "complete": false,
+      "offset": 1000,
+      "count": 693,
+      "total": 1693,
+      "completes": "c-d302c0-final1.json"
+    },
+    {
+      "file": "c-dda410.json",
+      "sha256": "22dee0d7ea80f04fc8b513e998a2874b03a93edb4cd777ce10e6a9a738a685a6",
+      "complete": true
+    }
+  ],
+  "excluded": [
+    {
+      "file": "c-cf7b40.json",
+      "sha256": "3cf0071e8f22028d6ef8ddf3cd98036e03e9cabfc44cef6c802925239a1da498",
+      "reason": "Guided Analysis decompiler has bogus/out-of-module switch targets despite truncated:false; only independently decoded selected bytes retained"
+    },
+    {
+      "file": "c-d302c0.json",
+      "sha256": "d08a64acdeee1773b5070d5f27e7e9c8fb959222add783d7cbc0d8b90e82083a",
+      "reason": "early paged body total1689; superseded by final page0/page1000 with matching total1693"
+    },
+    {
+      "file": "c-d307c0.json",
+      "sha256": "e92c0547b9c514b5218fbe131aa3b32d6cdb7303641e785320096f4790e748f1",
+      "reason": "function_not_found: initial request used interior address; no semantic evidence"
+    }
+  ],
+  "sources": {
+    "vanillaPath/data/config/export/main/asset/assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "vanillaPath/data/config/export/main/asset/templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "vanillaPath/data/config/export/main/asset/properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "vanillaPath/data/config/export/main/asset/properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200",
+    "vanillaPath/data/config/export/main/asset/datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48"
+  },
+  "corrections": [
+    {
+      "subject": "D298D0 Pseudo C arg5 at stack21",
+      "evidence": "D29C30 out WORD at RBP48 aliases entryRSP20; D29BF0 reads high byte RBP49. Not a proved fifth incoming option."
+    },
+    {
+      "subject": "DDA410",
+      "evidence": "DDA43C movsx RAX,WORD[config+30]; DDA441 movzx EAX,BYTE[table+RAX]. Not a proved boolean path/ray result."
+    }
+  ],
+  "limitations": [
+    "CF7B40 current decompiler is corrupt at switch reconstruction and not trusted as complete semantic evidence.",
+    "No complete candidate-filter, player/fleet order distribution, movement failure/retry or queue-state-enum closure.",
+    "No projectile arc clearance or collision proof, failing geometry reproduction, Steam equivalence, mod change or fix correctness.",
+    "D302C0 page0/page1000 matching total1693 collectively complete, selected consequences separately tied to original instructions.",
+    "PE unwind ranges are not automatically whole source functions; full manual byte windows supplied for split OrderedTarget and candidate ranker."
+  ]
+}

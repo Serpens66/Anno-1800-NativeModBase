@@ -41,6 +41,8 @@ The optional global [save-data SDK](save_data_api.h) defines namespaced, version
 
 The separate [DLC ore operation](docs/dlc-slot-ore.md) is opt-in with experimental multiplayer and co-op admission. It carries a private per-session field, requires no consumer callbacks and grants no direct archive access.
 
+The [module-parent SDK](module_parent_api.h) lets cooperating consumers request the same Area-parent correction. The host installs one finder hook and resolves at most one candidate per build-menu call. The fixed operation requests no gameplay callbacks. [Profile and scope evidence](../Documentation/reverse-engineering/module-parent-build-contract.md).
+
 Modules declare ABI range, unique ID and version. Registration is transactional. Capability descriptor addresses
 remain stable, but availability can finalize after external module initialization; registration success is provisional
 until requested dependencies are revalidated. Modules affected by an unavailable dependency lose all their callbacks;

@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-15",
+  "scope": "Documentation-only exact-input static enum research; no new enum entry, game/save/MP/native-body execution or implementation.",
+  "pinnedFiles": {
+    "reverse-engineering/enum-extension-overview-20261215.md": "e93aa4c91bfb0d86de4da9b8643a25e80f3547d95657a925de3a2a7bb3ade6e7",
+    "reverse-engineering/enum-codecs-20261215.md": "996730c657a220f4fef54de2c778ee2a2856d12233ad7a146180d7d5b5ddca5a",
+    "reverse-engineering/enum-runtime-registry-20261215.md": "88a18de7ba45ba6fc31bb409fadd3e7c7805329025d00f0fad4ee1342cd4dab0",
+    "reverse-engineering/enum-consumer-limits-20261215.md": "8fa3616a8b49342ad1365c77d2a7ad925de0beda3f17d9605aafae3c4047ac26",
+    "reference/enum-codecs-20261215.json": "c6b51b6ced407b853ace2078dee4d7c1511d3c1f30534f025b2dd01ed66f8e43",
+    "reference/enum-runtime-registry-20261215.json": "1d87537017873dddc6e4ed601915eaa7d574e04bb8b6077bee9f7338b97adf7e",
+    "reference/enum-consumer-limits-20261215.json": "ec2e0959e537908d853ee8d2a5ef5146dea4677960b2f35e0eadf5a8c870be57",
+    "reference/enum-category-inventory-20261215.json": "89366ae878dbf985da0d496041bc554bcd777f361c9a0d89fac000edb3162912"
+  },
+  "evidenceChecks": {
+    "enum-codecs-20261215": {
+      "spans": 15,
+      "bytes": 0,
+      "artifacts": 32
+    },
+    "enum-runtime-registry-20261215": {
+      "spans": 5,
+      "bytes": 123,
+      "artifacts": 7
+    },
+    "enum-consumer-limits-20261215": {
+      "spans": 9,
+      "bytes": 56,
+      "artifacts": 13
+    }
+  },
+  "limits": [
+    "Two pre-existing AGENTS personal-path flags remain.",
+    "Full native census for all472 categories is not claimed."
+  ],
+  "inventorySummary": {
+    "categories": 472,
+    "entries": 5037,
+    "schemaBindings": 1218,
+    "bindingTypes": {
+      "Choice": 645,
+      "Array": 420,
+      "Flags": 145,
+      "Matrix": 8
+    },
+    "nonSequentialIdCategories": 186,
+    "withReservedNameCandidates": 10,
+    "withoutDirectSchemaBinding": 31
+  },
+  "analysisCleanup": {
+    "closedOwnItem": "item_5",
+    "saved": false,
+    "receiptSha256": "40dec1cbf2f91a6e6b1a8bc5775ae44cac9754cd4796c6bf05d65f8c0c41bcb1"
+  },
+  "documentationChecks": {
+    "text_files_checked": 220,
+    "internal_links_checked": 823,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "unexpectedFindings": []
+}

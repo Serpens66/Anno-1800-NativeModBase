@@ -1,0 +1,519 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "topic": "Projectile Arc trajectory, initialization and impact timing",
+  "evidenceTier": "exact-input static native; no original-code/live/game/save/MP execution",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "rawArtifacts": "ModDrafts/Projectile-Terrain-20261215/out/trajectory/",
+  "binaryNinja": {
+    "version": "Free 6.0.10905",
+    "view": "view_7",
+    "mutations": false,
+    "exports": [
+      {
+        "file": "c-13b1860.json",
+        "sha256": "9ca40574d753b5dcb0e7a9be78e5f8dfc69bc48af91426c0e6185ef0dbc47d27",
+        "metadata": {
+          "offset": "0",
+          "count": "316",
+          "total": "316",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-200c5e0.json",
+        "sha256": "e9eb870afa019f507523b333f648c0017d18a1e51368688421f7dd8e5ca2f907",
+        "metadata": {
+          "offset": "0",
+          "count": "56",
+          "total": "56",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-233d040-page1.json",
+        "sha256": "5390ba4ce399a3fdde303f5c24574f683a9cdfbe5beb6193d118b31ea59163f6",
+        "metadata": {
+          "offset": "1000",
+          "count": "61",
+          "total": "1061",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-233d040.json",
+        "sha256": "da8a4ec12f8f5720f854db6e5f6056f333c5e5a7dabe8d1c4325a760a5425dfb",
+        "metadata": {
+          "offset": "0",
+          "count": "1000",
+          "total": "1061",
+          "truncated": "true",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-28f730.json",
+        "sha256": "a0f9fc5b0372c2c54ff44da523e25b7031db128460cb6ab4f429f9f06fc2157e",
+        "metadata": {
+          "offset": "0",
+          "count": "26",
+          "total": "26",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-4996410.json",
+        "sha256": "a607f782b3215aa8759d845775ac37e885ee183c7d0c49fa59e5027f5d43b752",
+        "metadata": {
+          "offset": "0",
+          "count": "215",
+          "total": "215",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-4997120.json",
+        "sha256": "be174eb0714b3b12144683860432975cd17ce3963cc551706cb8e565aed870ce",
+        "metadata": {
+          "offset": "0",
+          "count": "309",
+          "total": "309",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-4b97b70.json",
+        "sha256": "c0d1ff66cb704ec377fed0090f0cce67dd26d5b7a2133cb2707d7ec5ec30da79",
+        "metadata": {
+          "offset": "0",
+          "count": "281",
+          "total": "281",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-c0efa0.json",
+        "sha256": "6daaf191f0b831fb03913025784d8521ea67886c00dd71f5f4d94b76916394e9",
+        "metadata": {
+          "offset": "0",
+          "count": "356",
+          "total": "356",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-c155a0.json",
+        "sha256": "9a501f150842e93671091cee900ed8d31b03c349004ead3bd6e7c7da5ff8adfe",
+        "metadata": {
+          "offset": "0",
+          "count": "286",
+          "total": "286",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-c15ad0.json",
+        "sha256": "afb2d8ef87e6e72d100e4f1ab30f9a1d26824c5d3024ef0d3fe5de32e8aae23c",
+        "metadata": {
+          "offset": "0",
+          "count": "77",
+          "total": "77",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d892a0.json",
+        "sha256": "e78cd719be7c382e59a18660d08a9a25bfb92c4cb881b94ea4e2f40421d8fd1c",
+        "metadata": {
+          "offset": "0",
+          "count": "37",
+          "total": "37",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d89560.json",
+        "sha256": "5c74b29e209663e1123ff2c1f894264060c785e13b155f0788c8f93f5e900fde",
+        "metadata": {
+          "offset": "0",
+          "count": "204",
+          "total": "204",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d89b10.json",
+        "sha256": "4272fbd3d17a532331a5f7daac4dab94da6bb53f44f2372cf4f27ee19efda58c",
+        "metadata": {
+          "offset": "0",
+          "count": "528",
+          "total": "528",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d8a650.json",
+        "sha256": "b7759e45d02d156323519493a4dcabc192d2e57ac98ecdcecb765e7ec70361b9",
+        "metadata": {
+          "offset": "0",
+          "count": "246",
+          "total": "246",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d8ab40.json",
+        "sha256": "2f704ecc9b3dbc4aad4bb37c664f37c1f77bd230b769c3f20aad0e356a49a43e",
+        "metadata": {
+          "offset": "0",
+          "count": "458",
+          "total": "458",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d8b3a0.json",
+        "sha256": "bb16a7147100be789c80da36b0e897af6a9f08c4f3281e2fb3fbe8a82810a694",
+        "metadata": {
+          "offset": "0",
+          "count": "127",
+          "total": "127",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d8bbf0.json",
+        "sha256": "35bb296df8e793e9b1a7e61c999cd6e6576ca709aaa0515b9825d001014cc7ec",
+        "metadata": {
+          "offset": "0",
+          "count": "18",
+          "total": "18",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d8d0d0.json",
+        "sha256": "112e0d5089f9aa7ee66d666947a50e5573ceefa49305fc107fa6ae4011bafe92",
+        "metadata": {
+          "offset": "0",
+          "count": "162",
+          "total": "162",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      },
+      {
+        "file": "c-d8d460.json",
+        "sha256": "65d931848e2146ac764d42d9a41e065807ff69fb18db28a85893b852b64fe77a",
+        "metadata": {
+          "offset": "0",
+          "count": "214",
+          "total": "214",
+          "truncated": "false",
+          "needsUpdate": "false"
+        }
+      }
+    ],
+    "pagination": {
+      "233d040": {
+        "pages": [
+          0,
+          1000
+        ],
+        "total": 1061,
+        "complete": true
+      }
+    }
+  },
+  "originalCode": [
+    {
+      "file": "asm-d89560.json",
+      "sha256": "ea94a5311ecc0e129f3a32e287152cde162c28ee5d31555e7492ad565176e26f",
+      "start": "0xd89560",
+      "end": "0xd89a4d",
+      "bytesSha256": "e4bb9015103cdfc15989f4a12ec9578e6d2fcf55402a3e6430bde2b1bf04029c",
+      "decodedBytes": 1261,
+      "instructionCount": 276
+    },
+    {
+      "file": "asm-d89b10.json",
+      "sha256": "02102af03d90402566e9fc1da5f85e181330512e5c4fb493984806fbcd535f35",
+      "start": "0xd89b10",
+      "end": "0xd8a649",
+      "bytesSha256": "4af9867dad9500847ced0eed8ffb335e2c753a96ff6d2f28d4cbb3da6fbb1430",
+      "decodedBytes": 2873,
+      "instructionCount": 643
+    },
+    {
+      "file": "asm-d8d0d0.json",
+      "sha256": "e06bd4726ea9206b3e98aead782163c3ded6bec38b0c074fc88a2a3099a6becb",
+      "start": "0xd8d0d0",
+      "end": "0xd8d452",
+      "bytesSha256": "298ed098450b06d973f912534f655b104b309660c13597c214ebe8b6e6bbd922",
+      "decodedBytes": 898,
+      "instructionCount": 203
+    },
+    {
+      "file": "asm-d8a650.json",
+      "sha256": "99b5c71af79892e766c3d27194422614389ca6b0891847f834e810b06cc6e6ff",
+      "start": "0xd8a650",
+      "end": "0xd8ab35",
+      "bytesSha256": "f2c865a9bd382ddd6e84e5a33f9434a82cff4e8bdd9955c1a22d6c1aaabc925a",
+      "decodedBytes": 1253,
+      "instructionCount": 314
+    },
+    {
+      "file": "asm-13b1860.json",
+      "sha256": "924e505a3a09d3102bf3d90e971643e8dd657ad70ca045109a1c8d15aae8727d",
+      "start": "0x13b1860",
+      "end": "0x13b1e87",
+      "bytesSha256": "d352949db452df62b227800718d1d5fbd32cde6ef935eab1bf70ee2cf46858a6",
+      "decodedBytes": 1575,
+      "instructionCount": 364
+    },
+    {
+      "file": "asm-233d040.json",
+      "sha256": "a159c0ee4c1410d2da61874b6e515e735c344f860c2fcf5a1131c38244c25179",
+      "start": "0x233d040",
+      "end": "0x233e1e8",
+      "bytesSha256": "329203591e9337a1a9af18bf6b9230e1fa4d5de621f5817eac3724f17362bd1a",
+      "decodedBytes": 4520,
+      "instructionCount": 1116
+    },
+    {
+      "file": "asm-200c5e0.json",
+      "sha256": "bb98f74c8766046762270ad4753ff6cb5f6dc48cd8146b0977a9b856250b2b32",
+      "start": "0x200c5e0",
+      "end": "0x200c6dd",
+      "bytesSha256": "4b6e4508d4d8405e2c1e81cd0d39ae662fc60e15dc7b1e12212c6a9d43f44d43",
+      "decodedBytes": 253,
+      "instructionCount": 68
+    },
+    {
+      "file": "asm-d8ab40.json",
+      "sha256": "ef68f1ab95426400db505c61dd3e4599179f9c483d730218d2698c360de99ed8",
+      "start": "0xd8ab40",
+      "end": "0xd8b39d",
+      "bytesSha256": "915e1ca81af885efb89c7e0f54a1e419585151b210e58789dd95918272e687c2",
+      "decodedBytes": 2141,
+      "instructionCount": 527
+    },
+    {
+      "file": "asm-c0efa0.json",
+      "sha256": "41319eda2b1ec5b91f4241a9ee9b94254f99144d3df955758624b75436a72912",
+      "start": "0xc0efa0",
+      "end": "0xc0f626",
+      "bytesSha256": "420c16d03162e7d41f46fb95b0307bb0b3c77dba4d8125cd1bf4d399aaf00a37",
+      "decodedBytes": 1670,
+      "instructionCount": 411
+    },
+    {
+      "file": "asm-c155a0.json",
+      "sha256": "ec398b3247b56da1d21878704b44034ab0209c2c9e2bb8e22f75133021aa51e9",
+      "start": "0xc155a0",
+      "end": "0xc15acf",
+      "bytesSha256": "12a5acb0a455aadb8956f06fef68fcb921aafa77a2c6918310080416f2160aee",
+      "decodedBytes": 1327,
+      "instructionCount": 329
+    },
+    {
+      "file": "asm-4b97b70.json",
+      "sha256": "f15099e5902fbeed1fb61515e72453e215eca8386bb9049fcbc5ccd0c5a28544",
+      "start": "0x4b97b70",
+      "end": "0x4b981e3",
+      "bytesSha256": "1ef5d6120adb18118adeaae0ec5db967b514fb95c28e07ae2aac97fc8b5a33fe",
+      "decodedBytes": 1651,
+      "instructionCount": 361
+    },
+    {
+      "file": "asm-4996410.json",
+      "sha256": "ac6c16ba6e62292d4cfefea73cfa5bf1a0be4910101fcf654c0e18306be74850",
+      "start": "0x4996410",
+      "end": "0x499690f",
+      "bytesSha256": "f346daab16cfe5ab19198ab852bffb52ef215be2d8ca5fbdae1f4e5d3ecfc124",
+      "decodedBytes": 1279,
+      "instructionCount": 249
+    },
+    {
+      "file": "asm-4997120.json",
+      "sha256": "603d646d2dad68673195ea6fd511cb34f3166c8f0bf15ba39fc7938c3dfa8b91",
+      "start": "0x4997120",
+      "end": "0x4997816",
+      "bytesSha256": "e30472d9fa453e6b2ffed9c5b777e7466b0d9a71e0b9a29648b3d404ae0f9edf",
+      "decodedBytes": 1782,
+      "instructionCount": 368
+    }
+  ],
+  "witnesses": [
+    {
+      "rva": "0xd8d130",
+      "bytes": "f3440f104018",
+      "op": "movss",
+      "args": "xmm8, dword ptr [rax + 0x18]"
+    },
+    {
+      "rva": "0xd8d153",
+      "bytes": "f30f1083a8000000",
+      "op": "movss",
+      "args": "xmm0, dword ptr [rbx + 0xa8]"
+    },
+    {
+      "rva": "0xd8d1b0",
+      "bytes": "e85b92c003",
+      "op": "call",
+      "args": "0x4996410"
+    },
+    {
+      "rva": "0xd8d1c2",
+      "bytes": "f30f5983c8000000",
+      "op": "mulss",
+      "args": "xmm0, dword ptr [rbx + 0xc8]"
+    },
+    {
+      "rva": "0xd8d20e",
+      "bytes": "2b83f0000000",
+      "op": "sub",
+      "args": "eax, dword ptr [rbx + 0xf0]"
+    },
+    {
+      "rva": "0xd8d2ad",
+      "bytes": "e8bea8e003",
+      "op": "call",
+      "args": "0x4b97b70"
+    },
+    {
+      "rva": "0xd8d2dd",
+      "bytes": "f3440f114604",
+      "op": "movss",
+      "args": "dword ptr [rsi + 4], xmm8"
+    },
+    {
+      "rva": "0xd8d3b5",
+      "bytes": "450f2fd1",
+      "op": "comiss",
+      "args": "xmm10, xmm9"
+    },
+    {
+      "rva": "0x233d1d6",
+      "bytes": "4c8d4314",
+      "op": "lea",
+      "args": "r8, [rbx + 0x14]"
+    },
+    {
+      "rva": "0x233d1e9",
+      "bytes": "4c8d4318",
+      "op": "lea",
+      "args": "r8, [rbx + 0x18]"
+    },
+    {
+      "rva": "0x233d1fc",
+      "bytes": "4c8d431c",
+      "op": "lea",
+      "args": "r8, [rbx + 0x1c]"
+    },
+    {
+      "rva": "0xc15a14",
+      "bytes": "f20f114740",
+      "op": "movsd",
+      "args": "qword ptr [rdi + 0x40], xmm0"
+    },
+    {
+      "rva": "0xc15a1c",
+      "bytes": "894748",
+      "op": "mov",
+      "args": "dword ptr [rdi + 0x48], eax"
+    }
+  ],
+  "typeTable": {
+    "rva": "0x52c13f8",
+    "entries": [
+      "HomingStraight",
+      "HomingArc",
+      "HomingMissle",
+      "Arc",
+      "ArcStaticRotation"
+    ]
+  },
+  "recordFields": {
+    "typeWORD": "0x10",
+    "ShotHeightFloat": "0x14",
+    "ShotAngleFloat": "0x18",
+    "ProjectileSpeedFloat": "0x1c"
+  },
+  "liveFields": {
+    "startVec3": "0xa0",
+    "fixedTargetVec3": "0x2c",
+    "refreshedTargetVec3": "0xd8",
+    "speedFloat": "0xc8",
+    "startTimeDWORD": "0xf0",
+    "stateDWORD": "0xbc"
+  },
+  "regularArc": {
+    "rva": "0xd8d0d0",
+    "distance": "D=length3D(T-S)",
+    "duration": "D/(cos(angleRadians)*speed)",
+    "u": "clamp(signed32(now-start)*0.001/duration,0,1)",
+    "position": "(1-u)*S+u*T+(0,tan(angleRadians)*D*u*(1-u),0)",
+    "completion": "elapsed > duration+0.1",
+    "usesShotHeight": false,
+    "homingEndpointTypes": [
+      0,
+      1,
+      2
+    ],
+    "fixedEndpointTypes": [
+      3,
+      4
+    ],
+    "containsExplicitTerrainHeightTest": false,
+    "orientation": "normalize(P-previousPosition), or retained direction for zero step; type4 later restores direction"
+  },
+  "historicalPins": [
+    {
+      "path": "reverse-engineering/nativefixes-combat-audit-20261214.md",
+      "sha256": "20e9f2ee93245a63183cea75e7019e0b3ff0c5eee5a470f816a8543fd059a2fc"
+    },
+    {
+      "path": "reference/nativefixes-combat-audit-20261214.json",
+      "sha256": "fb842b24cbdc9969824b5422ca62982db3c2f383925f502026d3d573e15adf3f"
+    },
+    {
+      "path": "reverse-engineering/vanilla-combat-bug-followup.md",
+      "sha256": "c7bba553259ac0f2fab8d6e8ae7a468c1e726617f49142c69e1b2aa1cfbfc39c"
+    }
+  ],
+  "relatedContentReceipt": {
+    "path": "reference/projectile-content-20261215.json",
+    "sha256": "d332faf7d87a17c5fd4931f5421a5cff77110baa22e03fd02725eb49e89bae01"
+  },
+  "chapter": {
+    "path": "reverse-engineering/projectile-trajectory-20261215.md",
+    "sha256": "1030a7df64c54eeb70685900007d12cc121b5561af9887639050e5fd0ad2bd24"
+  },
+  "limitations": [
+    "No full mesh/physics/object-subscriber collision closure",
+    "No live shot, damage or terrain-clearance certification",
+    "No prelaunch test implementation or target-state repair",
+    "No Steam semantics transfer",
+    "Complete D8B3A0 Pseudo C retained; its first split unwind range is not promoted as a complete native body",
+    "D8D460 only used for dispatch identification; partial unwind decode not promoted as full missile audit"
+  ]
+}

@@ -1,0 +1,670 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Ubisoft-only static fixed combat enum table/flags parser and native CanAttack consumer limits. No modified data, native edit or runtime/game/save execution.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "tools": {
+    "binaryNinja": "Free 6.0.10905 native MCP read-only",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "rawRoot": "ModDrafts/Enum-Extension-20261215/out/consumers (local-only)",
+  "ranges": [
+    {
+      "startRva": "0x13b14c0",
+      "endRvaExclusive": "0x13b1754",
+      "sha256": "b742507b3427d6c602b656e8f44f9d5d5b04e4ccdf9b12f1bd7e6eea244dca64",
+      "instructionCount": 187,
+      "anchors": [
+        {
+          "rva": "0x13b1526",
+          "bytes": "e845020000",
+          "op": "call",
+          "args": "0x13b1770"
+        },
+        {
+          "rva": "0x13b153b",
+          "bytes": "6683fb05",
+          "op": "cmp",
+          "args": "bx, 5"
+        },
+        {
+          "rva": "0x13b1548",
+          "bytes": "e8e3dd93ff",
+          "op": "call",
+          "args": "0xcef330"
+        },
+        {
+          "rva": "0x13b15ab",
+          "bytes": "6683fb05",
+          "op": "cmp",
+          "args": "bx, 5"
+        },
+        {
+          "rva": "0x13b15b5",
+          "bytes": "6683ff04",
+          "op": "cmp",
+          "args": "di, 4"
+        },
+        {
+          "rva": "0x13b15bf",
+          "bytes": "83fe05",
+          "op": "cmp",
+          "args": "esi, 5"
+        },
+        {
+          "rva": "0x13b15c8",
+          "bytes": "e8d3e5f000",
+          "op": "call",
+          "args": "0x22bfba0"
+        },
+        {
+          "rva": "0x13b15da",
+          "bytes": "488d1449",
+          "op": "lea",
+          "args": "rdx, [rcx + rcx*2]"
+        },
+        {
+          "rva": "0x13b15de",
+          "bytes": "4c8d0490",
+          "op": "lea",
+          "args": "r8, [rax + rdx*4]"
+        },
+        {
+          "rva": "0x13b15ec",
+          "bytes": "8b8c8254173b01",
+          "op": "mov",
+          "args": "ecx, dword ptr [rdx + rax*4 + 0x13b1754]"
+        },
+        {
+          "rva": "0x13b1608",
+          "bytes": "418b449010",
+          "op": "mov",
+          "args": "eax, dword ptr [r8 + rdx*4 + 0x10]"
+        },
+        {
+          "rva": "0x13b1627",
+          "bytes": "418b449014",
+          "op": "mov",
+          "args": "eax, dword ptr [r8 + rdx*4 + 0x14]"
+        },
+        {
+          "rva": "0x13b1646",
+          "bytes": "418b449018",
+          "op": "mov",
+          "args": "eax, dword ptr [r8 + rdx*4 + 0x18]"
+        }
+      ]
+    },
+    {
+      "startRva": "0x13b1770",
+      "endRvaExclusive": "0x13b185d",
+      "sha256": "7fff8b9781c2e36eb2dbdebd22f77c44963129864e2ad5513458acf2d0f269f9",
+      "instructionCount": 75,
+      "anchors": []
+    },
+    {
+      "startRva": "0x22bc010",
+      "endRvaExclusive": "0x22bc993",
+      "sha256": "cf12615877ea3716923b1fef26e82d631075f26ba2fdc1811d4cd35cb50bedf3",
+      "instructionCount": 597,
+      "anchors": [
+        {
+          "rva": "0x22bc0c9",
+          "bytes": "4883ff06",
+          "op": "cmp",
+          "args": "rdi, 6"
+        },
+        {
+          "rva": "0x22bc0e6",
+          "bytes": "4883ff06",
+          "op": "cmp",
+          "args": "rdi, 6"
+        },
+        {
+          "rva": "0x22bc188",
+          "bytes": "4183fc05",
+          "op": "cmp",
+          "args": "r12d, 5"
+        },
+        {
+          "rva": "0x22bc19d",
+          "bytes": "490fbfc4",
+          "op": "movsx",
+          "args": "rax, r12w"
+        },
+        {
+          "rva": "0x22bc1a1",
+          "bytes": "83f8ff",
+          "op": "cmp",
+          "args": "eax, -1"
+        },
+        {
+          "rva": "0x22bc1a9",
+          "bytes": "4883f805",
+          "op": "cmp",
+          "args": "rax, 5"
+        },
+        {
+          "rva": "0x22bc1c9",
+          "bytes": "43091428",
+          "op": "or",
+          "args": "dword ptr [r8 + r13], edx"
+        },
+        {
+          "rva": "0x22bc399",
+          "bytes": "4883ff06",
+          "op": "cmp",
+          "args": "rdi, 6"
+        },
+        {
+          "rva": "0x22bc3b6",
+          "bytes": "4883ff06",
+          "op": "cmp",
+          "args": "rdi, 6"
+        },
+        {
+          "rva": "0x22bc458",
+          "bytes": "4183fc05",
+          "op": "cmp",
+          "args": "r12d, 5"
+        },
+        {
+          "rva": "0x22bc479",
+          "bytes": "4883f805",
+          "op": "cmp",
+          "args": "rax, 5"
+        },
+        {
+          "rva": "0x22bc669",
+          "bytes": "4883ff06",
+          "op": "cmp",
+          "args": "rdi, 6"
+        },
+        {
+          "rva": "0x22bc686",
+          "bytes": "4883ff06",
+          "op": "cmp",
+          "args": "rdi, 6"
+        },
+        {
+          "rva": "0x22bc728",
+          "bytes": "4183fc05",
+          "op": "cmp",
+          "args": "r12d, 5"
+        },
+        {
+          "rva": "0x22bc749",
+          "bytes": "4883f805",
+          "op": "cmp",
+          "args": "rax, 5"
+        },
+        {
+          "rva": "0x22bc94b",
+          "bytes": "e86034f7fd",
+          "op": "call",
+          "args": "0x22fdb0"
+        },
+        {
+          "rva": "0x22bc963",
+          "bytes": "e84834f7fd",
+          "op": "call",
+          "args": "0x22fdb0"
+        },
+        {
+          "rva": "0x22bc975",
+          "bytes": "e83634f7fd",
+          "op": "call",
+          "args": "0x22fdb0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x22bcfa0",
+      "endRvaExclusive": "0x22bd208",
+      "sha256": "1efbc18f66bfa68b445ce5dd53d5661b086b06e837a265471e797efed04d090b",
+      "instructionCount": 161,
+      "anchors": [
+        {
+          "rva": "0x22bd016",
+          "bytes": "6683ff05",
+          "op": "cmp",
+          "args": "di, 5"
+        },
+        {
+          "rva": "0x22bd047",
+          "bytes": "6683ff05",
+          "op": "cmp",
+          "args": "di, 5"
+        },
+        {
+          "rva": "0x22bd090",
+          "bytes": "83ff06",
+          "op": "cmp",
+          "args": "edi, 6"
+        },
+        {
+          "rva": "0x22bd127",
+          "bytes": "6683fe04",
+          "op": "cmp",
+          "args": "si, 4"
+        },
+        {
+          "rva": "0x22bd15f",
+          "bytes": "6683fe04",
+          "op": "cmp",
+          "args": "si, 4"
+        },
+        {
+          "rva": "0x22bd1ab",
+          "bytes": "83fe05",
+          "op": "cmp",
+          "args": "esi, 5"
+        }
+      ]
+    },
+    {
+      "startRva": "0x22bd330",
+      "endRvaExclusive": "0x22bd3dd",
+      "sha256": "420d4ac310e117cfdcab52512cb4fe976102330b37ea3c931b6787f8dadbdaf3",
+      "instructionCount": 40,
+      "anchors": [
+        {
+          "rva": "0x22bd388",
+          "bytes": "4183fa06",
+          "op": "cmp",
+          "args": "r10d, 6"
+        },
+        {
+          "rva": "0x22bd3d3",
+          "bytes": "4183f905",
+          "op": "cmp",
+          "args": "r9d, 5"
+        }
+      ]
+    },
+    {
+      "startRva": "0x22be4d0",
+      "endRvaExclusive": "0x22bf764",
+      "sha256": "8960627a8177a6d644b2ca20e7a1967c09d810964d48cd8b5df7260f6bb55cbe",
+      "instructionCount": 1136,
+      "anchors": [
+        {
+          "rva": "0x22be57b",
+          "bytes": "6683fb05",
+          "op": "cmp",
+          "args": "bx, 5"
+        },
+        {
+          "rva": "0x22be5b4",
+          "bytes": "6683fb05",
+          "op": "cmp",
+          "args": "bx, 5"
+        },
+        {
+          "rva": "0x22be5fe",
+          "bytes": "83fb06",
+          "op": "cmp",
+          "args": "ebx, 6"
+        },
+        {
+          "rva": "0x22be647",
+          "bytes": "498d5c2458",
+          "op": "lea",
+          "args": "rbx, [r12 + 0x58]"
+        },
+        {
+          "rva": "0x22be659",
+          "bytes": "498d4f58",
+          "op": "lea",
+          "args": "rcx, [r15 + 0x58]"
+        },
+        {
+          "rva": "0x22be65d",
+          "bytes": "e8ceecffff",
+          "op": "call",
+          "args": "0x22bd330"
+        },
+        {
+          "rva": "0x22be682",
+          "bytes": "e819e9ffff",
+          "op": "call",
+          "args": "0x22bcfa0"
+        },
+        {
+          "rva": "0x22be801",
+          "bytes": "83fb04",
+          "op": "cmp",
+          "args": "ebx, 4"
+        },
+        {
+          "rva": "0x22beb3e",
+          "bytes": "4883fe06",
+          "op": "cmp",
+          "args": "rsi, 6"
+        },
+        {
+          "rva": "0x22bee5c",
+          "bytes": "6683fb05",
+          "op": "cmp",
+          "args": "bx, 5"
+        },
+        {
+          "rva": "0x22bee9b",
+          "bytes": "6683fb05",
+          "op": "cmp",
+          "args": "bx, 5"
+        },
+        {
+          "rva": "0x22beed0",
+          "bytes": "83fb06",
+          "op": "cmp",
+          "args": "ebx, 6"
+        },
+        {
+          "rva": "0x22bf0ea",
+          "bytes": "4983fc04",
+          "op": "cmp",
+          "args": "r12, 4"
+        },
+        {
+          "rva": "0x22bf159",
+          "bytes": "4983fc05",
+          "op": "cmp",
+          "args": "r12, 5"
+        },
+        {
+          "rva": "0x22bf701",
+          "bytes": "e8aa06f7fd",
+          "op": "call",
+          "args": "0x22fdb0"
+        }
+      ]
+    },
+    {
+      "startRva": "0x22bfba0",
+      "endRvaExclusive": "0x22bfbcc",
+      "sha256": "e0badf4ff93b2733316326265a86f90086a1d57bb72afb94d7ab94755187b6f8",
+      "instructionCount": 12,
+      "anchors": []
+    },
+    {
+      "startRva": "0xcef330",
+      "endRvaExclusive": "0xcef35e",
+      "sha256": "58ff4fcf813f32a084bcbb05b783cb7c7d11d200d6aa6940511d8d2810e13335",
+      "instructionCount": 14,
+      "anchors": []
+    },
+    {
+      "startRva": "0xcf7030",
+      "endRvaExclusive": "0xcf7063",
+      "sha256": "9ed70ba975ff79d064cbecdc367069a78e0b7de8b887f789d7d279376cf216fd",
+      "instructionCount": 16,
+      "anchors": []
+    }
+  ],
+  "compiledNameTables": [
+    {
+      "rva": "0x52bb7e0",
+      "bytes": "ec830d450100000040a02b450100000030a02b450100000020a02b4501000000b0982a4501000000",
+      "sha256": "d69053b5b96b9392474a1b91c02276922d5e6627404d3c722444eddae5097791",
+      "countBoundVerifiedBy": "22BC010/22BCFA0",
+      "items": [
+        {
+          "nativeOrdinal": 0,
+          "stringRva": "0x50d83ec",
+          "name": "Ship"
+        },
+        {
+          "nativeOrdinal": 1,
+          "stringRva": "0x52ba040",
+          "name": "Airship"
+        },
+        {
+          "nativeOrdinal": 2,
+          "stringRva": "0x52ba030",
+          "name": "HarbourBuilding"
+        },
+        {
+          "nativeOrdinal": 3,
+          "stringRva": "0x52ba020",
+          "name": "IslandBuilding"
+        },
+        {
+          "nativeOrdinal": 4,
+          "stringRva": "0x52a98b0",
+          "name": "Seamine"
+        }
+      ]
+    },
+    {
+      "rva": "0x52bb808",
+      "bytes": "30b30d4501000000c0a52b4501000000a8a52b450100000098a52b45010000008ca52b4501000000b0982a4501000000",
+      "sha256": "2b92463824a0ca152a8a7ec14b35958256fa635c4ceee52bcd77e3d78ba31daa",
+      "countBoundVerifiedBy": "22BE4D0/22BCFA0",
+      "items": [
+        {
+          "nativeOrdinal": 0,
+          "stringRva": "0x50db330",
+          "name": "Warship"
+        },
+        {
+          "nativeOrdinal": 1,
+          "stringRva": "0x52ba5c0",
+          "name": "HunterAirship"
+        },
+        {
+          "nativeOrdinal": 2,
+          "stringRva": "0x52ba5a8",
+          "name": "BombardierAirship"
+        },
+        {
+          "nativeOrdinal": 3,
+          "stringRva": "0x52ba598",
+          "name": "HarbourTower"
+        },
+        {
+          "nativeOrdinal": 4,
+          "stringRva": "0x52ba58c",
+          "name": "Flak"
+        },
+        {
+          "nativeOrdinal": 5,
+          "stringRva": "0x52a98b0",
+          "name": "Seamine"
+        }
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "name": "AttackableType",
+      "id": 2079,
+      "items": [
+        {
+          "nativeNameTableOrdinal": 0,
+          "name": "Ship",
+          "datasetID": 0
+        },
+        {
+          "nativeNameTableOrdinal": 1,
+          "name": "Airship",
+          "datasetID": 1
+        },
+        {
+          "nativeNameTableOrdinal": 2,
+          "name": "HarbourBuilding",
+          "datasetID": 2
+        },
+        {
+          "nativeNameTableOrdinal": 3,
+          "name": "IslandBuilding",
+          "datasetID": 3
+        },
+        {
+          "nativeNameTableOrdinal": 4,
+          "name": "Seamine",
+          "datasetID": 5
+        }
+      ]
+    },
+    {
+      "name": "AttackType",
+      "id": 2082,
+      "items": [
+        {
+          "nativeNameTableOrdinal": 0,
+          "name": "Warship",
+          "datasetID": 0
+        },
+        {
+          "nativeNameTableOrdinal": 1,
+          "name": "HunterAirship",
+          "datasetID": 1
+        },
+        {
+          "nativeNameTableOrdinal": 2,
+          "name": "BombardierAirship",
+          "datasetID": 5
+        },
+        {
+          "nativeNameTableOrdinal": 3,
+          "name": "HarbourTower",
+          "datasetID": 2
+        },
+        {
+          "nativeNameTableOrdinal": 4,
+          "name": "Flak",
+          "datasetID": 3
+        },
+        {
+          "nativeNameTableOrdinal": 5,
+          "name": "Seamine",
+          "datasetID": 4
+        }
+      ]
+    }
+  ],
+  "binaryNinjaExports": [
+    {
+      "file": "c-13b14c0.json",
+      "sha256": "f438e0c62e41c771c81c3e91666d3950a4521d675d75268e6d3015aab491a9df",
+      "complete": true
+    },
+    {
+      "file": "c-13b1770.json",
+      "sha256": "695500127ac9a586593b8374864b18fb631496363b5d655d9b38fbf28b10e9f2",
+      "complete": true
+    },
+    {
+      "file": "c-22bc010.json",
+      "sha256": "e8c89d471c55a31f246452b1ed1bf127fde1ab5386eb858786b6a12efdf87458",
+      "complete": true
+    },
+    {
+      "file": "c-22bcfa0.json",
+      "sha256": "8782db5cbbbb6d6fbc28e6cfd15318052102443bc2be4cccbd284c635b8bc1ef",
+      "complete": true
+    },
+    {
+      "file": "c-22bd330.json",
+      "sha256": "a5e076e9332472b29e1254e330520fd933d7e50d0cb18dbce7bdbd8792100191",
+      "complete": true
+    },
+    {
+      "file": "c-22bd8c0.json",
+      "sha256": "570ffd773197a809ec9d22f9ab6e560b777aaa85034aa618947e4303b0f9ec79",
+      "complete": true
+    },
+    {
+      "file": "c-22be4d0-page2.json",
+      "sha256": "e3fb06c98e7bce4d833c86ab68a0c24638a85a130ba17752f6f56ce191007239",
+      "complete": false,
+      "offset": 1000,
+      "count": 103,
+      "total": 1103,
+      "completes": "c-22be4d0.json"
+    },
+    {
+      "file": "c-22be4d0.json",
+      "sha256": "c0fb75d18c79270ddb8bfd67b535524d1ea0d1a28de7f4ad62a7a05f426c30cf",
+      "complete": false,
+      "offset": 0,
+      "count": 1000,
+      "total": 1103,
+      "continuesIn": "c-22be4d0-page2.json"
+    },
+    {
+      "file": "c-22bf770.json",
+      "sha256": "27749538ed3a218690a430cd65c8fa883cccd15987c9710cdf81a6c224c46422",
+      "complete": true
+    },
+    {
+      "file": "c-22bfba0.json",
+      "sha256": "905858f7f7de090666316b038c37ca525b0fe214f1107e882bc6d3d3856de6ee",
+      "complete": true
+    },
+    {
+      "file": "c-22fdb0.json",
+      "sha256": "c46d682eaecb43e28a3e2c6522c2da3800a3288180db32360f64817d613293a5",
+      "complete": true
+    },
+    {
+      "file": "c-cef330.json",
+      "sha256": "08bdfed914f9442743bdc6386c09e1fec298f2877bf17a40e6f4d24dd3ab716e",
+      "complete": true
+    },
+    {
+      "file": "c-cf7030.json",
+      "sha256": "4e89ea5108abfda36729522c80d66eb3635aa161b6459d44a943a242dc7c6a74",
+      "complete": true
+    }
+  ],
+  "sources": {
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200"
+  },
+  "storage": {
+    "CanAttackTable": {
+      "propertyOffset": "0x10",
+      "rows": 6,
+      "strideBytes": 12,
+      "maskOffsetsWithinRow": [
+        0,
+        4,
+        8
+      ],
+      "maskWidthBits": 32,
+      "nextFieldDangerTableOffset": "0x58"
+    },
+    "DangerTable": {
+      "propertyOffset": "0x58",
+      "InfluencedDangerLayer": {
+        "offset": 0,
+        "count": 6,
+        "elementBytes": 2
+      },
+      "RespectedDangerLayer": {
+        "offset": 12,
+        "count": 5,
+        "elementBytes": 2
+      }
+    }
+  },
+  "consumerBounds": {
+    "functionRva": "0x13b14c0",
+    "maxAttackTypeOrdinal": 5,
+    "maxAttackableTypeOrdinal": 4,
+    "maxMode": 5
+  },
+  "limitations": [
+    "Fixed bounds/layout are feature-specific; no blanket claim for all datasets.",
+    "More than DWORD masks needs representation/stride/offset changes, not merely a larger accepted index.",
+    "Unknown flag-name native sentinel is signedWORD -1 and skips setting a bit; out-of-range exception is a separate branch.",
+    "Only selected bind/copy/getter/consumer code audited; no exhaustive allocator/clone/save/MP/other-consumer audit or implementation acceptance.",
+    "No ResourceType or PopulationLevel native extensibility contract is claimed."
+  ]
+}

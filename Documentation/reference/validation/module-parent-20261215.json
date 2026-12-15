@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-15",
+  "scope": "Documentation-only exact-input static cause investigation; no new fix, native-body execution or live game/save/MP acceptance.",
+  "pinnedFiles": {
+    "reverse-engineering/module-parent-mod-values-20261215.md": "36d7999185098e4d4653601f5be8cc6812daeb1a093281068eba9b3a6d952db1",
+    "reverse-engineering/module-parent-enum-fields-20261215.md": "f05b253b355eeecd3612bf0107a333f3c240050dc9972a82fc3b1df1fd82acd8",
+    "reverse-engineering/module-parent-selection-20261215.md": "dda55c52cd2d6acc8ef37e2f31d177771039807b0a5f03a36f9db6bc9ecdbd26",
+    "reverse-engineering/module-parent-unique-registry-20261215.md": "3300e828abc48312274b29753ec6b91e5463ab70546fb58de77fda532374ffd3",
+    "reference/module-parent-enum-fields-20261215.json": "b9431936f389175fc7772348bc343bd24e4c904214a187804a99315905c09d66",
+    "reference/module-parent-selection-20261215.json": "7fba48ed4ce5e7084eeeccb6489372716b6d69d647368599c063e7ae6c3ba29d",
+    "reference/module-parent-unique-registry-20261215.json": "8bd21ab9cc0c0a36d7539c6fcf9855699cfe86655d18af89bbf9a46bfd8cf888",
+    "reference/module-parent-independent-gate-20261215.json": "04756811dc2d7854abec3dffe420635f01094e3d3bddf9e17c6ff1d3f58d9652",
+    "reference/module-parent-content-20261215.json": "bf5fa65c274fce57a84671c2b2b7858e7b4291d399c18ab5b8e2e58634d32937"
+  },
+  "evidenceChecks": {
+    "module-parent-enum-fields-20261215": {
+      "spans": 7,
+      "bytes": 11,
+      "artifacts": 15
+    },
+    "module-parent-selection-20261215": {
+      "spans": 9,
+      "bytes": 30,
+      "artifacts": 12
+    },
+    "module-parent-unique-registry-20261215": {
+      "spans": 14,
+      "bytes": 292,
+      "artifacts": 29
+    },
+    "module-parent-independent-gate-20261215": {
+      "spans": 3,
+      "bytes": 42,
+      "artifacts": 3
+    }
+  },
+  "limits": [
+    "Two pre-existing AGENTS personal-path flags remain.",
+    "No concrete Mod9 test asset supplied; user scene not live-reproduced."
+  ],
+  "contentSummary": {
+    "directModuleParentReferences": 19,
+    "directUniqueTypeReferences": 45
+  },
+  "analysisCleanup": {
+    "closedOwnItem": "item_6",
+    "saved": false,
+    "receiptSha256": "e9c7ce8d04f267a017d14b1db0b3f1b4a3dfce2d08417354b68264bbdfdad4f2"
+  },
+  "documentationChecks": {
+    "text_files_checked": 230,
+    "internal_links_checked": 839,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "unexpectedFindings": []
+}

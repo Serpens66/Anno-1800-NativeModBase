@@ -39,7 +39,7 @@ The complete Diplomacy parser `21DCB20` copies base/default rows and iterates ni
 | `Diplomacy/CounterProposal/CounterProposalIncreaseModifierPercentage` |1000 | signed32 `record+398`; outer parser uses base `+380`, inner binder `21D8580` uses `+18` |
 | `140054 DiplomacyConfig/Basic/CounterProposalMinIncreasePercentage` |10 | signed32 global-config record `+18`, joined by parser `21DF1E0` |
 
-Both complete pirate profile assets have no BaseAssetGUID ancestor. Their explicit GiftBalancing values replace the owning defaults. `properties-toolone.xml` supplies default counterProposal300? No: its selected default is **BaseValue1000 / IncreasePerLevel3**, which must not overwrite those explicit pirate300/7 values when reconstructing effective data. The main global asset140054 is `DiplomacyBalancing`; its default CeaseFire length is7200000 time units (two hours in the established native time convention). An offer duration and a gift conversion row are independent inputs.
+Both complete pirate profile assets have no BaseAssetGUID ancestor. Their explicit GiftBalancing values replace the owning defaults. The selected `properties-toolone.xml` default is **BaseValue1000 / IncreasePerLevel3**, while these pirate assets explicitly specify300/7. The main global asset140054 is `DiplomacyBalancing`; its default CeaseFire length is7200000 time units (two hours in the established native time convention). An offer duration and a gift conversion row are independent inputs.
 
 ## What Level actually refers to
 

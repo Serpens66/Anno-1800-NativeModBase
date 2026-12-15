@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Ubisoft-only static construction-menu ModuleParentType native whitelist, empty-handle/missing-bool result, selection-pointer versus build-mode-byte handoff. Documentation only.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "tools": {
+    "binaryNinja": "Free 6.0.10905 native MCP read-only",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "rawRoot": "ModDrafts/ModuleParentType-20261215/out/selection (local-only)",
+  "ranges": [
+    {
+      "startRva": "0xe55f10",
+      "endRvaExclusive": "0xe56205",
+      "sha256": "9902cd5c797dd311227556f1266ed3125b000113f10bd5ab202a2b22b21c29d4",
+      "instructionCount": 197,
+      "anchors": [
+        {
+          "rva": "0xe55f5a",
+          "bytes": "e8811d1b01",
+          "op": "call",
+          "args": "0x2007ce0"
+        },
+        {
+          "rva": "0xe55f68",
+          "bytes": "6683781006",
+          "op": "cmp",
+          "args": "word ptr [rax + 0x10], 6"
+        },
+        {
+          "rva": "0xe55f73",
+          "bytes": "0fbfb050010000",
+          "op": "movsx",
+          "args": "esi, word ptr [rax + 0x150]"
+        },
+        {
+          "rva": "0xe55f7c",
+          "bytes": "83e907",
+          "op": "sub",
+          "args": "ecx, 7"
+        },
+        {
+          "rva": "0xe55f85",
+          "bytes": "83e903",
+          "op": "sub",
+          "args": "ecx, 3"
+        },
+        {
+          "rva": "0xe55f8a",
+          "bytes": "83e903",
+          "op": "sub",
+          "args": "ecx, 3"
+        },
+        {
+          "rva": "0xe55f8f",
+          "bytes": "83f901",
+          "op": "cmp",
+          "args": "ecx, 1"
+        },
+        {
+          "rva": "0xe55f97",
+          "bytes": "0f1107",
+          "op": "movups",
+          "args": "xmmword ptr [rdi], xmm0"
+        },
+        {
+          "rva": "0xe55fa1",
+          "bytes": "e93a020000",
+          "op": "jmp",
+          "args": "0xe561e0"
+        },
+        {
+          "rva": "0xe55fbb",
+          "bytes": "e880feffff",
+          "op": "call",
+          "args": "0xe55e40"
+        },
+        {
+          "rva": "0xe55fd4",
+          "bytes": "e877ecffff",
+          "op": "call",
+          "args": "0xe54c50"
+        },
+        {
+          "rva": "0xe55fe8",
+          "bytes": "418806",
+          "op": "mov",
+          "args": "byte ptr [r14], al"
+        },
+        {
+          "rva": "0xe5603a",
+          "bytes": "e801feffff",
+          "op": "call",
+          "args": "0xe55e40"
+        },
+        {
+          "rva": "0xe56053",
+          "bytes": "e838ebffff",
+          "op": "call",
+          "args": "0xe54b90"
+        }
+      ]
+    },
+    {
+      "startRva": "0x24a8c30",
+      "endRvaExclusive": "0x24a8d81",
+      "sha256": "7bbd4c0dad2968bedcef507a92230a47a0813c26bd750f47101fb5f67b6bfc72",
+      "instructionCount": 99,
+      "anchors": [
+        {
+          "rva": "0x24a8cb5",
+          "bytes": "c644247000",
+          "op": "mov",
+          "args": "byte ptr [rsp + 0x70], 0"
+        },
+        {
+          "rva": "0x24a8cc3",
+          "bytes": "e8e81f65fe",
+          "op": "call",
+          "args": "0xafacb0"
+        },
+        {
+          "rva": "0x24a8cd8",
+          "bytes": "e833d29afe",
+          "op": "call",
+          "args": "0xe55f10"
+        },
+        {
+          "rva": "0x24a8ce5",
+          "bytes": "e866086afe",
+          "op": "call",
+          "args": "0xb49550"
+        },
+        {
+          "rva": "0x24a8d0c",
+          "bytes": "400f95c5",
+          "op": "setne",
+          "args": "bpl"
+        },
+        {
+          "rva": "0x24a8d20",
+          "bytes": "488b98a0010000",
+          "op": "mov",
+          "args": "rbx, qword ptr [rax + 0x1a0]"
+        },
+        {
+          "rva": "0x24a8d44",
+          "bytes": "400fb6d5",
+          "op": "movzx",
+          "args": "edx, bpl"
+        },
+        {
+          "rva": "0x24a8d4f",
+          "bytes": "e85cb667fe",
+          "op": "call",
+          "args": "0xb243b0"
+        },
+        {
+          "rva": "0x24a8d59",
+          "bytes": "e812b767fe",
+          "op": "call",
+          "args": "0xb24470"
+        }
+      ]
+    },
+    {
+      "startRva": "0xe56210",
+      "endRvaExclusive": "0xe56271",
+      "sha256": "383de29c98a0df760c74724f33e6083dc334ffa9656052da8210c7a298e79e57",
+      "instructionCount": 26,
+      "anchors": [
+        {
+          "rva": "0xe56236",
+          "bytes": "e8754acaff",
+          "op": "call",
+          "args": "0xafacb0"
+        },
+        {
+          "rva": "0xe5624b",
+          "bytes": "e8c0fcffff",
+          "op": "call",
+          "args": "0xe55f10"
+        }
+      ]
+    },
+    {
+      "startRva": "0xe54b90",
+      "endRvaExclusive": "0xe54be9",
+      "sha256": "57d157283c6fa3b58d617842632a33d8ca226de6a311acaa762c127261414e84",
+      "instructionCount": 26,
+      "anchors": []
+    },
+    {
+      "startRva": "0xe54c50",
+      "endRvaExclusive": "0xe54ce2",
+      "sha256": "82e7450d34cdf85692b2016d3d73112d41864d44a8cd2ffbb603b17f24eb967b",
+      "instructionCount": 46,
+      "anchors": []
+    },
+    {
+      "startRva": "0xe55e40",
+      "endRvaExclusive": "0xe55f06",
+      "sha256": "b3f95141111746bc689119a0c6aa899d9d7a3cfe5542d3ff47c32c8650468c3c",
+      "instructionCount": 54,
+      "anchors": []
+    },
+    {
+      "startRva": "0xb243b0",
+      "endRvaExclusive": "0xb24469",
+      "sha256": "77a0fe52124cf35fccf747a1adeed6b428cad55b118b92d001fa7c3720bbb854",
+      "instructionCount": 50,
+      "anchors": [
+        {
+          "rva": "0xb24454",
+          "bytes": "e8d7000000",
+          "op": "call",
+          "args": "0xb24530"
+        }
+      ]
+    },
+    {
+      "startRva": "0xb24470",
+      "endRvaExclusive": "0xb24529",
+      "sha256": "1e02e7aff5587104b18a6de724ed9203275aa71464b436f37de77b9734948331",
+      "instructionCount": 54,
+      "anchors": [
+        {
+          "rva": "0xb24516",
+          "bytes": "e815000000",
+          "op": "call",
+          "args": "0xb24530"
+        }
+      ]
+    },
+    {
+      "startRva": "0xb24530",
+      "endRvaExclusive": "0xb24632",
+      "sha256": "71c5fc54de0bf43785dbae94cada1c023e2cb064cd0fc9061b0c568b04011d5c",
+      "instructionCount": 79,
+      "anchors": [
+        {
+          "rva": "0xb245dc",
+          "bytes": "e86f4f0200",
+          "op": "call",
+          "args": "0xb49550"
+        },
+        {
+          "rva": "0xb24608",
+          "bytes": "e8a3a4d4ff",
+          "op": "call",
+          "args": "0x86eab0"
+        }
+      ]
+    }
+  ],
+  "binaryNinjaExports": [
+    {
+      "file": "c-15cc080.json",
+      "sha256": "5b15de63738b09b8d7c2e25384bf6ffdf70fc4b36abd63607817f1229ddb1114",
+      "complete": true
+    },
+    {
+      "file": "c-15cc7e0.json",
+      "sha256": "5b1fffd0fca6e877629a0a7a6cb8b767a704523facf0f1ec5bc5239677149f94",
+      "complete": true
+    },
+    {
+      "file": "c-15cdab0.json",
+      "sha256": "f2b2e25882add6b6a5da5c19a4233788e250c15b721d01279d081176798250c6",
+      "complete": true
+    },
+    {
+      "file": "c-24a8c30.json",
+      "sha256": "00d9450e7c31d3cd87124d7f9701770f87a72da9e7779d8da5f57835007959e3",
+      "complete": true
+    },
+    {
+      "file": "c-b243b0.json",
+      "sha256": "9945e43356154c1d88e586575b70d5abb041f596075ec9ae996bd75da9137abf",
+      "complete": true
+    },
+    {
+      "file": "c-b24470.json",
+      "sha256": "1ab52dcacccdc6ddf9e63a47c55573c3af525fd2def62d5a594eafbbbe7887df",
+      "complete": true
+    },
+    {
+      "file": "c-b24530.json",
+      "sha256": "edcba075f6b51cb3834d1e1ffe568d674218fabe61e6466172e82a0b526c0b2e",
+      "complete": true
+    },
+    {
+      "file": "c-e54b90.json",
+      "sha256": "b0361adaa42987bf11510e8d1797a2b288059c27aeda6220dc02393fa9b1323e",
+      "complete": true
+    },
+    {
+      "file": "c-e54c50.json",
+      "sha256": "ca31faea8022da243f83339868d43210c4f9c584ff1f78622e72ee9a73001c92",
+      "complete": true
+    },
+    {
+      "file": "c-e55e40.json",
+      "sha256": "32c79ddca7e0c7cad0919d37dc38952b897dd434c9fe2814b62175e0cb58a38c",
+      "complete": true
+    },
+    {
+      "file": "c-e55f10.json",
+      "sha256": "38138e0e70e3ffb0aecabae5e31a5906b4543cf77f40c305e93f30e9647a609a",
+      "complete": true
+    },
+    {
+      "file": "c-e56210.json",
+      "sha256": "7faa49708ce510a8cf03ffe60411286c1fdc38ec97d1ede6c3e1d7b307eac196",
+      "complete": true
+    }
+  ],
+  "compiledUniqueTypeNames": {
+    "rva": "0x52bf130",
+    "count": 38,
+    "bytes": "c05a0545010000000842124501000000708d2c4501000000808d2c4501000000908d2c4501000000a08d2c4501000000f0411245010000005864144501000000e840154501000000e041124501000000d07d114501000000b08d2c4501000000c08d2c4501000000e08a12450100000030902c450100000060912c4501000000d88d2c4501000000008e2c4501000000f0ba064501000000f8ba06450100000010bb06450100000018bb06450100000000bb06450100000008bb064501000000e0ba064501000000e8ba064501000000d0ba064501000000d8ba064501000000f8b9064501000000e8b9064501000000f0b906450100000010ba06450100000018ba06450100000000ba06450100000008ba064501000000d8b9064501000000e0b9064501000000d0b9064501000000",
+    "sha256": "a8ba13b672f1779cefee5edb90e479ed45473f2aca9bcb4bd23823470f81486e",
+    "items": [
+      {
+        "ordinal": 0,
+        "name": "None",
+        "datasetID": 0
+      },
+      {
+        "ordinal": 1,
+        "name": "VisitorHarbor",
+        "datasetID": 1
+      },
+      {
+        "ordinal": 2,
+        "name": "Monument01",
+        "datasetID": 2
+      },
+      {
+        "ordinal": 3,
+        "name": "Headquarter",
+        "datasetID": 7
+      },
+      {
+        "ordinal": 4,
+        "name": "CoalHarbor",
+        "datasetID": 17
+      },
+      {
+        "ordinal": 5,
+        "name": "OilHarbor",
+        "datasetID": 18
+      },
+      {
+        "ordinal": 6,
+        "name": "WorkforceConnector",
+        "datasetID": 21
+      },
+      {
+        "ordinal": 7,
+        "name": "Palace",
+        "datasetID": 30
+      },
+      {
+        "ordinal": 8,
+        "name": "PalaceMinistry",
+        "datasetID": 33
+      },
+      {
+        "ordinal": 9,
+        "name": "ResearchCenter",
+        "datasetID": 34
+      },
+      {
+        "ordinal": 10,
+        "name": "Dockland",
+        "datasetID": 36
+      },
+      {
+        "ordinal": 11,
+        "name": "TourismMonument",
+        "datasetID": 37
+      },
+      {
+        "ordinal": 12,
+        "name": "HighLifeMonument",
+        "datasetID": 38
+      },
+      {
+        "ordinal": 13,
+        "name": "Hacienda",
+        "datasetID": 39
+      },
+      {
+        "ordinal": 14,
+        "name": "AirshipPlatform",
+        "datasetID": 41
+      },
+      {
+        "ordinal": 15,
+        "name": "PostModule",
+        "datasetID": 42
+      },
+      {
+        "ordinal": 16,
+        "name": "AirshipPlatformItemTransferModule",
+        "datasetID": 43
+      },
+      {
+        "ordinal": 17,
+        "name": "AirshipPlatformWorkforceTransferModule",
+        "datasetID": 44
+      },
+      {
+        "ordinal": 18,
+        "name": "Mod1",
+        "datasetID": 45
+      },
+      {
+        "ordinal": 19,
+        "name": "Mod2",
+        "datasetID": 46
+      },
+      {
+        "ordinal": 20,
+        "name": "Mod3",
+        "datasetID": 47
+      },
+      {
+        "ordinal": 21,
+        "name": "Mod4",
+        "datasetID": 48
+      },
+      {
+        "ordinal": 22,
+        "name": "Mod5",
+        "datasetID": 49
+      },
+      {
+        "ordinal": 23,
+        "name": "Mod6",
+        "datasetID": 50
+      },
+      {
+        "ordinal": 24,
+        "name": "Mod7",
+        "datasetID": 51
+      },
+      {
+        "ordinal": 25,
+        "name": "Mod8",
+        "datasetID": 52
+      },
+      {
+        "ordinal": 26,
+        "name": "Mod9",
+        "datasetID": 53
+      },
+      {
+        "ordinal": 27,
+        "name": "Mod10",
+        "datasetID": 54
+      },
+      {
+        "ordinal": 28,
+        "name": "Mod11",
+        "datasetID": 55
+      },
+      {
+        "ordinal": 29,
+        "name": "Mod12",
+        "datasetID": 56
+      },
+      {
+        "ordinal": 30,
+        "name": "Mod13",
+        "datasetID": 57
+      },
+      {
+        "ordinal": 31,
+        "name": "Mod14",
+        "datasetID": 58
+      },
+      {
+        "ordinal": 32,
+        "name": "Mod15",
+        "datasetID": 59
+      },
+      {
+        "ordinal": 33,
+        "name": "Mod16",
+        "datasetID": 60
+      },
+      {
+        "ordinal": 34,
+        "name": "Mod17",
+        "datasetID": 61
+      },
+      {
+        "ordinal": 35,
+        "name": "Mod18",
+        "datasetID": 62
+      },
+      {
+        "ordinal": 36,
+        "name": "Mod19",
+        "datasetID": 63
+      },
+      {
+        "ordinal": 37,
+        "name": "Mod20",
+        "datasetID": 64
+      }
+    ]
+  },
+  "sources": {
+    "datasets.xml": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+    "assets.xml": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+    "properties-toolone.xml": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+    "templates.xml": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+    "properties.xml": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200"
+  },
+  "resolver": {
+    "rva": "0xe55f10",
+    "moduleParentTypeWordOffset": "0x150",
+    "buildingGateWordOffset": "0x10",
+    "buildingGateValue": 6,
+    "acceptedOrdinals": [
+      7,
+      10,
+      13,
+      14
+    ],
+    "globalLookupOrdinal": 7,
+    "areaLookupOrdinals": [
+      10,
+      13,
+      14
+    ],
+    "unsupportedResult": "empty handle; missing byte unchanged",
+    "mod9Ordinal": 26
+  },
+  "caller": {
+    "rva": "0x24a8c30",
+    "missingDefault": false,
+    "resolverCallRva": "0x24a8cd8",
+    "selectionVirtualCallRva": "0x24a8d42",
+    "selectionSlot": "0x1a0",
+    "pointerPassedOnlyToSelection": true,
+    "buildStartFlagRva": "0x24a8d44",
+    "buildStartFlagType": "zero-extended bool byte, not parent pointer"
+  },
+  "limitations": [
+    "No supplied Mod9 mod/save fixture was run; report contrast explained conditionally by confirmed native route.",
+    "No claim that registry insertion/uniqueness limits, later manual module attachment or peer/save behavior are fully audited here.",
+    "Selection virtual concrete implementation and downstream86EAB0 ownership are not fully joined.",
+    "Lua/text-source bridge15CC7E0->15CDAB0 is not independently joined to every native UI implementation of the named request.",
+    "E55E40 and build wrappers have split unwind extents; selected full byte windows trim to the final checked RET, not just first pdata."
+  ]
+}

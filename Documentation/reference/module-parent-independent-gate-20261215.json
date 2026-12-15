@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Independent static review of selection-agent finding; no native-body execution or live Mod9 reproduction.",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "tools": {
+    "binaryNinja": "Free6.0.10905 native MCP",
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "ranges": [
+    {
+      "startRva": "0xe55f10",
+      "endRvaExclusive": "0xe56205",
+      "sha256": "9902cd5c797dd311227556f1266ed3125b000113f10bd5ab202a2b22b21c29d4",
+      "linearInstructionCount": 197,
+      "anchors": [
+        {
+          "rva": "0xe55f4b",
+          "bytes": "ff5018",
+          "op": "call",
+          "args": "qword ptr [rax + 0x18]"
+        },
+        {
+          "rva": "0xe55f5a",
+          "bytes": "e8811d1b01",
+          "op": "call",
+          "args": "0x2007ce0"
+        },
+        {
+          "rva": "0xe55f68",
+          "bytes": "6683781006",
+          "op": "cmp",
+          "args": "word ptr [rax + 0x10], 6"
+        },
+        {
+          "rva": "0xe55f6d",
+          "bytes": "0f8560020000",
+          "op": "jne",
+          "args": "0xe561d3"
+        },
+        {
+          "rva": "0xe55f73",
+          "bytes": "0fbfb050010000",
+          "op": "movsx",
+          "args": "esi, word ptr [rax + 0x150]"
+        },
+        {
+          "rva": "0xe55f7a",
+          "bytes": "8bce",
+          "op": "mov",
+          "args": "ecx, esi"
+        },
+        {
+          "rva": "0xe55f7c",
+          "bytes": "83e907",
+          "op": "sub",
+          "args": "ecx, 7"
+        },
+        {
+          "rva": "0xe55f7f",
+          "bytes": "0f84a0000000",
+          "op": "je",
+          "args": "0xe56025"
+        },
+        {
+          "rva": "0xe55f85",
+          "bytes": "83e903",
+          "op": "sub",
+          "args": "ecx, 3"
+        },
+        {
+          "rva": "0xe55f88",
+          "bytes": "741c",
+          "op": "je",
+          "args": "0xe55fa6"
+        },
+        {
+          "rva": "0xe55f8a",
+          "bytes": "83e903",
+          "op": "sub",
+          "args": "ecx, 3"
+        },
+        {
+          "rva": "0xe55f8d",
+          "bytes": "7417",
+          "op": "je",
+          "args": "0xe55fa6"
+        },
+        {
+          "rva": "0xe55f8f",
+          "bytes": "83f901",
+          "op": "cmp",
+          "args": "ecx, 1"
+        },
+        {
+          "rva": "0xe55f92",
+          "bytes": "7412",
+          "op": "je",
+          "args": "0xe55fa6"
+        },
+        {
+          "rva": "0xe55f94",
+          "bytes": "0f57c0",
+          "op": "xorps",
+          "args": "xmm0, xmm0"
+        },
+        {
+          "rva": "0xe55f97",
+          "bytes": "0f1107",
+          "op": "movups",
+          "args": "xmmword ptr [rdi], xmm0"
+        },
+        {
+          "rva": "0xe55f9a",
+          "bytes": "4c893f",
+          "op": "mov",
+          "args": "qword ptr [rdi], r15"
+        },
+        {
+          "rva": "0xe55f9d",
+          "bytes": "4c897f08",
+          "op": "mov",
+          "args": "qword ptr [rdi + 8], r15"
+        },
+        {
+          "rva": "0xe55fa1",
+          "bytes": "e93a020000",
+          "op": "jmp",
+          "args": "0xe561e0"
+        },
+        {
+          "rva": "0xe55fbb",
+          "bytes": "e880feffff",
+          "op": "call",
+          "args": "0xe55e40"
+        },
+        {
+          "rva": "0xe55fd4",
+          "bytes": "e877ecffff",
+          "op": "call",
+          "args": "0xe54c50"
+        },
+        {
+          "rva": "0xe55fde",
+          "bytes": "e81d80c8ff",
+          "op": "call",
+          "args": "0xade000"
+        },
+        {
+          "rva": "0xe5603a",
+          "bytes": "e801feffff",
+          "op": "call",
+          "args": "0xe55e40"
+        },
+        {
+          "rva": "0xe56053",
+          "bytes": "e838ebffff",
+          "op": "call",
+          "args": "0xe54b90"
+        },
+        {
+          "rva": "0xe5605d",
+          "bytes": "e89e7fc8ff",
+          "op": "call",
+          "args": "0xade000"
+        },
+        {
+          "rva": "0xe5606e",
+          "bytes": "e88d7fc8ff",
+          "op": "call",
+          "args": "0xade000"
+        }
+      ]
+    },
+    {
+      "startRva": "0xe56210",
+      "endRvaExclusive": "0xe56271",
+      "sha256": "383de29c98a0df760c74724f33e6083dc334ffa9656052da8210c7a298e79e57",
+      "linearInstructionCount": 26,
+      "anchors": [
+        {
+          "rva": "0xe56218",
+          "bytes": "e8033129ff",
+          "op": "call",
+          "args": "0xe9320"
+        },
+        {
+          "rva": "0xe56236",
+          "bytes": "e8754acaff",
+          "op": "call",
+          "args": "0xafacb0"
+        },
+        {
+          "rva": "0xe5624b",
+          "bytes": "e8c0fcffff",
+          "op": "call",
+          "args": "0xe55f10"
+        }
+      ]
+    },
+    {
+      "startRva": "0x24a8c30",
+      "endRvaExclusive": "0x24a8d81",
+      "sha256": "7bbd4c0dad2968bedcef507a92230a47a0813c26bd750f47101fb5f67b6bfc72",
+      "linearInstructionCount": 99,
+      "anchors": [
+        {
+          "rva": "0x24a8c74",
+          "bytes": "e8271e2bfe",
+          "op": "call",
+          "args": "0x75aaa0"
+        },
+        {
+          "rva": "0x24a8c85",
+          "bytes": "e8b6742dfe",
+          "op": "call",
+          "args": "0x780140"
+        },
+        {
+          "rva": "0x24a8c96",
+          "bytes": "e8d51743fe",
+          "op": "call",
+          "args": "0x8da470"
+        },
+        {
+          "rva": "0x24a8ca7",
+          "bytes": "e87406c4fd",
+          "op": "call",
+          "args": "0xe9320"
+        },
+        {
+          "rva": "0x24a8cc3",
+          "bytes": "e8e81f65fe",
+          "op": "call",
+          "args": "0xafacb0"
+        },
+        {
+          "rva": "0x24a8cd8",
+          "bytes": "e833d29afe",
+          "op": "call",
+          "args": "0xe55f10"
+        },
+        {
+          "rva": "0x24a8ce5",
+          "bytes": "e866086afe",
+          "op": "call",
+          "args": "0xb49550"
+        },
+        {
+          "rva": "0x24a8cf4",
+          "bytes": "e8075363fe",
+          "op": "call",
+          "args": "0xade000"
+        },
+        {
+          "rva": "0x24a8d18",
+          "bytes": "e8334d43fe",
+          "op": "call",
+          "args": "0x8dda50"
+        },
+        {
+          "rva": "0x24a8d2c",
+          "bytes": "e8cf5263fe",
+          "op": "call",
+          "args": "0xade000"
+        },
+        {
+          "rva": "0x24a8d42",
+          "bytes": "ffd3",
+          "op": "call",
+          "args": "rbx"
+        },
+        {
+          "rva": "0x24a8d4f",
+          "bytes": "e85cb667fe",
+          "op": "call",
+          "args": "0xb243b0"
+        },
+        {
+          "rva": "0x24a8d59",
+          "bytes": "e812b767fe",
+          "op": "call",
+          "args": "0xb24470"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "file": "gate-c-24a8c30.json",
+      "sha256": "00d9450e7c31d3cd87124d7f9701770f87a72da9e7779d8da5f57835007959e3",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x1424a8c30\"\narch: \"x86_64\"\nname: \"sub_1424a8c30\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 89\ntotal: 89\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "file": "gate-c-e55f10.json",
+      "sha256": "38138e0e70e3ffb0aecabae5e31a5906b4543cf77f40c305e93f30e9647a609a",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140e55f10\"\narch: \"x86_64\"\nname: \"sub_140e55f10\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 162\ntotal: 162\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    },
+    {
+      "file": "gate-c-e56210.json",
+      "sha256": "7faa49708ce510a8cf03ffe60411286c1fdc38ec97d1ede6c3e1d7b307eac196",
+      "metadata": "tool: \"bn_function_decompile\"\nfunction: \"0x140e56210\"\narch: \"x86_64\"\nname: \"sub_140e56210\"\nplatform: \"windows-x86_64\"\nlanguage: \"Pseudo C\"\noffset: 0\nlimit: 1000\ncount: 18\ntotal: 18\nnextOffset: null\ntruncated: false\nneedsUpdate: false"
+    }
+  ],
+  "confirmedGate": {
+    "buildingTypeOrdinal": 6,
+    "allowedUniqueTypeOrdinals": [
+      7,
+      10,
+      13,
+      14
+    ],
+    "mod9Ordinal": 26,
+    "outsideGate": "Empty handle, missing out-byte unchanged; relevant callers initialize it false."
+  },
+  "rawArtifacts": "ModDrafts/ModuleParentType-20261215/out/",
+  "exclusions": [
+    "startBuildModule registration exports are discovery only; no complete binding/provenance claim."
+  ],
+  "limits": [
+    "No complete modification design, loaded-byte intervention or game/save/MP acceptance."
+  ]
+}
