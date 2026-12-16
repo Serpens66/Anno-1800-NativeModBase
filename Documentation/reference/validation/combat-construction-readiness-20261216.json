@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "status": "passed scoped static identity, original-byte, source, packet-pagination and documentation checks; two existing local-path guidance warnings retained",
+  "evidenceTier": "read-only source/PE/document checks; no game/native-body/save/MP execution",
+  "master": {
+    "file": "reference/combat-construction-readiness-20261216.json",
+    "sha256": "f306e02095b175384bd694a22cf3b007c71e481587dbaffc91c4ec4eae8b0c36"
+  },
+  "requirementsLedger": {
+    "file": "reference/combat-type-combination-readiness-20261216.json",
+    "sha256": "411b3f201bac803f45009f430857bddf7225dd70bc2ce12392e86963d7dcd72f"
+  },
+  "counts": {
+    "filesResolvedAndHashed": 292,
+    "originalSpansRehashed": 130,
+    "originalByteWitnessesChecked": 526,
+    "completePaginationGroups": 79,
+    "currentVanillaSourcesRehashed": 8,
+    "schemaBindings": 9,
+    "readinessFacets": 16,
+    "historicalPinsVerified": 23,
+    "newChapters": 5
+  },
+  "checks": {
+    "allReferencedArtifactHashes": true,
+    "originalByteSpansAndWitnesses": true,
+    "paginationExactAndTotalsStable": true,
+    "sourceIdentity": true,
+    "historicalPinsUnchanged": true,
+    "UTF8NoBOMCRLF": true,
+    "ownViewClosedUnmodified": true,
+    "nativeHostAndModCodeChanged": false
+  },
+  "chapters": [
+    {
+      "file": "reverse-engineering/construction-failure-reconciliation-20261216.md",
+      "sha256": "2f1075664f0f2cb25d40e88b1414b38bec11bb43f4f14f8eec242ce84fa850c6"
+    },
+    {
+      "file": "reverse-engineering/construction-dependent-objects-20261216.md",
+      "sha256": "0223848708aebefa97a507a5c16f8ae7dfd654ce3ddde1fbc3b2afba89727661"
+    },
+    {
+      "file": "reverse-engineering/construction-resource-refunds-20261216.md",
+      "sha256": "aaf97da74b53ce2c59871617ebae4995c19334e442b087013a7048cc382f056b"
+    },
+    {
+      "file": "reverse-engineering/combat-type-combination-readiness-20261216.md",
+      "sha256": "79954015ad1cfd3703413bcd1acb8c88f1e73d8904c9a868dbe8e37ece5c9f38"
+    },
+    {
+      "file": "reverse-engineering/combat-dual-danger-20261216.md",
+      "sha256": "732736dbc91b298b1657eb57828d540338bed1d8d008810cbea7a646a3805ace"
+    }
+  ],
+  "navigation": [
+    {
+      "file": "README.md",
+      "sha256": "6ce02f0a7c94d6ea3a5e15ef62cc8f15c236531ecb37538f0c394bae9be23766"
+    },
+    {
+      "file": "reference/coverage.md",
+      "sha256": "0f978d4b9a950aba6169160a45c5814c8a1ebe9ed72b87c821c03f87c73af84b"
+    },
+    {
+      "file": "reference/discrepancies.md",
+      "sha256": "9196f4fa3b5a1141b1196e57d7497622f563b2251ef95d8a715a5839e263d267"
+    },
+    {
+      "file": "reverse-engineering/baseline/README.md",
+      "sha256": "3f61b8c537d578ed12a67f206e590b2be6230129a29428434d4408dde0e6fccb"
+    }
+  ],
+  "structure": {
+    "text_files_checked": 323,
+    "internal_links_checked": 1160,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "limitations": [
+    "Original exact Ubisoft hash only; Steam addresses/semantics not certified.",
+    "Finite selected direct/getter/table fronts; unknown protected/indirect aliases not mathematically excluded.",
+    "No independent batteries or composite multi-respected-layer target design asserted.",
+    "AI resource balance/available projection is not a generic physical-player-stock refund API.",
+    "Static documentation and unexecuted acceptance obligations, no host/mod changes or safe hot-reload/migration service."
+  ],
+  "separateHistoricalCatalogueIntegrity": {
+    "file": "ModDrafts/Both-Readiness-20261216/out/catalogue-integrity.json",
+    "sha256": "15770b7ca76cb4eb9122155c3ffe28465b72b1b64fe802300c9ce74fccf228be",
+    "audit": {
+      "date": "2026-12-16",
+      "catalogue": {
+        "file": "reverse-engineering/baseline/contracts.json",
+        "sha256": "49f0599c393805a317756d54964e5366946a40be2ca8285678f85b440bf50eb7"
+      },
+      "passed": false,
+      "errors": [
+        "Source drift: ../modifier-effect-foundations.md; review the finding rather than refreshing the pin automatically."
+      ],
+      "failedChecks": [
+        {
+          "check": "source hash ../modifier-effect-foundations.md",
+          "passed": false
+        }
+      ],
+      "totalChecks": 4930,
+      "sourceDrifts": [
+        {
+          "file": "reverse-engineering/modifier-effect-foundations.md",
+          "historicalExpectedSha256": "84c70749842fe46da1fc56ffb4cb964249f822942e9c62b3e9991532dcc921e6",
+          "currentSha256": "2eae0e0606ddbc9377d6db1d843442f661aff04ceece6fbda98a6b363d6f3d2e"
+        }
+      ],
+      "evidenceReceiptsChecked": 25,
+      "byteAssertionsRecorded": 3752,
+      "instructionAssertionsRecorded": 3523,
+      "scope": "Separate unchanged historical catalogue; source page and catalogue not changed by this task; no automatic pin refresh. New combat/construction packet validates independently."
+    },
+    "effectOnScopedPacket": "independent source outside new combat/construction evidence; historical pin retained unchanged, later explicit review required"
+  }
+}

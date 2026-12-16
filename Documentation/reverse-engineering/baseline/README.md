@@ -6,6 +6,10 @@ Start here when a task depends on how Anno 1800 implements a feature. Read the [
 
 This baseline has two distinct deliverables: a maintained, portable semantic catalogue in [contracts.json](contracts.json), and reproducible local machine-code indexes generated from the user's executable. A queryable index helps locate evidence. A feature audit determines whether that evidence supports a change. Neither a decompiler project nor an automatically reconstructed call graph is a complete description of the game.
 
+## Combat and construction continuation, 2026-12-16
+
+For new combined ship/air weapons, read [combination readiness](../combat-type-combination-readiness-20261216.md) and its [portable requirements ledger](../../reference/combat-type-combination-readiness-20261216.json): single source/target identities, operation-dependent Bombarder/Flak behavior, exact automatic-search changes and independent dual danger registration. For early/late AI construction failures, read [failure reconciliation](../construction-failure-reconciliation-20261216.md), with dependent hierarchy, consumed missing-parent commands and separate material/Coins credits. These static original-code dossiers add semantic coverage without regenerating or silently changing the historical435-function catalogue.
+
 ## Current local binary inputs
 
 [The retained reference registry](../local-references.md) links the workspace Steam EXE and steam_api64.dll and gives their hashes/configuration keys. The temporary Downloads source was deleted. Ubisoft tools continue to default to the configured installation; select another source explicitly only when the tool supports its identity. The current curated catalogue is Ubisoft-hash-specific and does not become a Steam catalogue by changing a path. This native baseline is separate from the [ordinary mod workflow](../../workflow.md).

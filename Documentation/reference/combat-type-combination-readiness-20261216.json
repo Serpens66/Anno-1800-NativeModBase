@@ -1,0 +1,565 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "imageBase": "0x140000000",
+  "evidenceTier": "scoped static original-code/source specification; no implementation or game/save/MP acceptance",
+  "scope": "one ordinary weapon able to select/fire at Ship and Airship targets; optional additional distinct AttackType/AttackableType identities and constructed defense accounting",
+  "chapter": {
+    "file": "reverse-engineering/combat-type-combination-readiness-20261216.md",
+    "sha256": "79954015ad1cfd3703413bcd1acb8c88f1e73d8904c9a868dbe8e37ece5c9f38"
+  },
+  "sourcePins": [
+    {
+      "file": "datasets.xml",
+      "sha256": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
+      "sourceKind": "User-supplied unpacked Vanilla data, no public URL inferred"
+    },
+    {
+      "file": "properties-toolone.xml",
+      "sha256": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b",
+      "sourceKind": "User-supplied unpacked Vanilla data, no public URL inferred"
+    },
+    {
+      "file": "properties.xml",
+      "sha256": "a9d10e0c450908ab8f7fb15d29852996a912eea536ccda7855f175cfd972c200",
+      "sourceKind": "User-supplied unpacked Vanilla data, no public URL inferred"
+    },
+    {
+      "file": "propertiespc.xml",
+      "sha256": "8846f36dba523ac7dd2f34533b26ef6d25f54680a9e8df355304ee9178973bf3",
+      "sourceKind": "User-supplied unpacked Vanilla data, no public URL inferred"
+    },
+    {
+      "file": "templates.xml",
+      "sha256": "099e887c72f97e3a443944e90d45ea544a3d83dd3dd440bf1e420ed709a187f8",
+      "sourceKind": "User-supplied unpacked Vanilla data, no public URL inferred"
+    },
+    {
+      "file": "templatespc.xml",
+      "sha256": "234f266b542fedd0170c2c6cd3b7a6dc212d43f5ecca6839821f07e80de8f586",
+      "sourceKind": "User-supplied unpacked Vanilla data, no public URL inferred"
+    },
+    {
+      "file": "assets.xml",
+      "sha256": "08b6cc7023aa1d834f2e6c2042848a3b3e2f13fcc44735a6248f6b6622d42c6a",
+      "sourceKind": "User-supplied unpacked Vanilla data, no public URL inferred"
+    },
+    {
+      "file": "assetspc.xml",
+      "sha256": "f29145cc84ca356b1abc46f44b8b84de8c962e407db454750dd12e9b5d6898a5",
+      "sourceKind": "User-supplied unpacked Vanilla data, no public URL inferred"
+    }
+  ],
+  "schemaBindings": [
+    {
+      "source": "properties-toolone.xml",
+      "category": "AttackableType",
+      "path": "Properties/Groups/Group/Property/ValueDefinition",
+      "parentXml": "<ValueDefinition>\n          <DataType>Choice</DataType>\n          <Name>AttackableType</Name>\n          <Description>Can be empty! The type or role this attackable plays within the game rules that decide when it is attackable.</Description>\n          <DataSet>AttackableType</DataSet>\n          <AllowEmpty>1</AllowEmpty>\n        </ValueDefinition>\n        ",
+      "ancestors": [
+        "Properties",
+        "Groups",
+        "Group",
+        "Property",
+        "ValueDefinition"
+      ]
+    },
+    {
+      "source": "properties-toolone.xml",
+      "category": "AttackType",
+      "path": "Properties/Groups/Group/Property/ValueDefinition",
+      "parentXml": "<ValueDefinition>\n          <DataType>Choice</DataType>\n          <Name>BasicAttackType</Name>\n          <DataSet>AttackType</DataSet>\n        </ValueDefinition>\n        ",
+      "ancestors": [
+        "Properties",
+        "Groups",
+        "Group",
+        "Property",
+        "ValueDefinition"
+      ]
+    },
+    {
+      "source": "properties-toolone.xml",
+      "category": "AttackType",
+      "path": "Properties/Groups/Group/Groups/Group/Property/ValueDefinition",
+      "parentXml": "<ValueDefinition>\n              <DataType>Array</DataType>\n              <Name>CanAttackTable</Name>\n              <DataSet>AttackType</DataSet>\n              <Items>\n                <ValueDefinition>\n                  <DataType>Flags</DataType>\n                  <Name>CanDamageTargetedAttack</Name>\n                  <Description>Whether this attacker can start targeted (or counter) attack on that type of target</Description>\n                  <DataSet>AttackableType</DataSet>\n                </ValueDefinition>\n                <ValueDefinition>\n                  <DataType>Flags</DataType>\n                  <Name>CanDamageTargetedAutoAttack</Name>\n                  <Description>Whether this attacker can start auto targeted attacks on that type of target. Auto-attacks exclude counter attacks</Description>\n                  <DataSet>AttackableType</DataSet>\n                </ValueDefinition>\n                <ValueDefinition>\n                  <DataType>Flags</DataType>\n                  <Name>CanDamageUntargeted</Name>\n                  <Description>Whether this attacker can cause damage by untargeted/AOE attacks on that type of target</Description>\n                  <DataSet>AttackableType</DataSet>\n                </ValueDefinition>\n              </Items>\n            </ValueDefinition>\n            ",
+      "ancestors": [
+        "Properties",
+        "Groups",
+        "Group",
+        "Groups",
+        "Group",
+        "Property",
+        "ValueDefinition"
+      ]
+    },
+    {
+      "source": "properties-toolone.xml",
+      "category": "AttackableType",
+      "path": "Properties/Groups/Group/Groups/Group/Property/ValueDefinition/Items/ValueDefinition",
+      "parentXml": "<ValueDefinition>\n                  <DataType>Flags</DataType>\n                  <Name>CanDamageTargetedAttack</Name>\n                  <Description>Whether this attacker can start targeted (or counter) attack on that type of target</Description>\n                  <DataSet>AttackableType</DataSet>\n                </ValueDefinition>\n                ",
+      "ancestors": [
+        "Properties",
+        "Groups",
+        "Group",
+        "Groups",
+        "Group",
+        "Property",
+        "ValueDefinition",
+        "Items",
+        "ValueDefinition"
+      ]
+    },
+    {
+      "source": "properties-toolone.xml",
+      "category": "AttackableType",
+      "path": "Properties/Groups/Group/Groups/Group/Property/ValueDefinition/Items/ValueDefinition",
+      "parentXml": "<ValueDefinition>\n                  <DataType>Flags</DataType>\n                  <Name>CanDamageTargetedAutoAttack</Name>\n                  <Description>Whether this attacker can start auto targeted attacks on that type of target. Auto-attacks exclude counter attacks</Description>\n                  <DataSet>AttackableType</DataSet>\n                </ValueDefinition>\n                ",
+      "ancestors": [
+        "Properties",
+        "Groups",
+        "Group",
+        "Groups",
+        "Group",
+        "Property",
+        "ValueDefinition",
+        "Items",
+        "ValueDefinition"
+      ]
+    },
+    {
+      "source": "properties-toolone.xml",
+      "category": "AttackableType",
+      "path": "Properties/Groups/Group/Groups/Group/Property/ValueDefinition/Items/ValueDefinition",
+      "parentXml": "<ValueDefinition>\n                  <DataType>Flags</DataType>\n                  <Name>CanDamageUntargeted</Name>\n                  <Description>Whether this attacker can cause damage by untargeted/AOE attacks on that type of target</Description>\n                  <DataSet>AttackableType</DataSet>\n                </ValueDefinition>\n              ",
+      "ancestors": [
+        "Properties",
+        "Groups",
+        "Group",
+        "Groups",
+        "Group",
+        "Property",
+        "ValueDefinition",
+        "Items",
+        "ValueDefinition"
+      ]
+    },
+    {
+      "source": "properties-toolone.xml",
+      "category": "AttackType",
+      "path": "Properties/Groups/Group/Groups/Group/Property/ValueDefinition/Items/ValueDefinition",
+      "parentXml": "<ValueDefinition>\n                  <DataType>Array</DataType>\n                  <Name>InfluencedDangerLayer</Name>\n                  <Description>The danger layer that objects with this attack type cause danger in</Description>\n                  <DataSet>AttackType</DataSet>\n                  <Items>\n                    <ValueDefinition>\n                      <DataType>Choice</DataType>\n                      <Name>InfluencedLayer</Name>\n                      <DataSet>DangerLayer</DataSet>\n                      <AllowEmpty>1</AllowEmpty>\n                    </ValueDefinition>\n                  </Items>\n                </ValueDefinition>\n                ",
+      "ancestors": [
+        "Properties",
+        "Groups",
+        "Group",
+        "Groups",
+        "Group",
+        "Property",
+        "ValueDefinition",
+        "Items",
+        "ValueDefinition"
+      ]
+    },
+    {
+      "source": "properties-toolone.xml",
+      "category": "AttackableType",
+      "path": "Properties/Groups/Group/Groups/Group/Property/ValueDefinition/Items/ValueDefinition",
+      "parentXml": "<ValueDefinition>\n                  <DataType>Array</DataType>\n                  <Name>RespectedDangerLayer</Name>\n                  <Description>The danger layer that objects with this attackable type are referring to when respecting danger</Description>\n                  <DataSet>AttackableType</DataSet>\n                  <Items>\n                    <ValueDefinition>\n                      <DataType>Choice</DataType>\n                      <Name>RespectedLayer</Name>\n                      <DataSet>DangerLayer</DataSet>\n                    </ValueDefinition>\n                  </Items>\n                </ValueDefinition>\n              ",
+      "ancestors": [
+        "Properties",
+        "Groups",
+        "Group",
+        "Groups",
+        "Group",
+        "Property",
+        "ValueDefinition",
+        "Items",
+        "ValueDefinition"
+      ]
+    },
+    {
+      "source": "properties-toolone.xml",
+      "category": "AttackType",
+      "path": "Properties/Groups/Group/Groups/Group/Property/ValueDefinition",
+      "parentXml": "<ValueDefinition>\n              <DataType>Array</DataType>\n              <Name>InfluencedDangerLayer</Name>\n              <Description>The danger layer that objects with this attack type are causing danger in</Description>\n              <DataSet>AttackType</DataSet>\n              <Items>\n                <ValueDefinition>\n                  <DataType>Choice</DataType>\n                  <Name>Layer</Name>\n                  <DataSet>DangerLayer</DataSet>\n                </ValueDefinition>\n              </Items>\n            </ValueDefinition>\n            ",
+      "ancestors": [
+        "Properties",
+        "Groups",
+        "Group",
+        "Groups",
+        "Group",
+        "Property",
+        "ValueDefinition"
+      ]
+    }
+  ],
+  "datasetPrintedNamesAndIDs": {
+    "AttackableType": [
+      {
+        "name": "Ship",
+        "printedID": 0
+      },
+      {
+        "name": "Airship",
+        "printedID": 1
+      },
+      {
+        "name": "HarbourBuilding",
+        "printedID": 2
+      },
+      {
+        "name": "IslandBuilding",
+        "printedID": 3
+      },
+      {
+        "name": "Seamine",
+        "printedID": 5
+      }
+    ],
+    "AttackType": [
+      {
+        "name": "Warship",
+        "printedID": 0
+      },
+      {
+        "name": "HunterAirship",
+        "printedID": 1
+      },
+      {
+        "name": "BombardierAirship",
+        "printedID": 5
+      },
+      {
+        "name": "HarbourTower",
+        "printedID": 2
+      },
+      {
+        "name": "Flak",
+        "printedID": 3
+      },
+      {
+        "name": "Seamine",
+        "printedID": 4
+      }
+    ]
+  },
+  "nativeOrdinals": {
+    "AttackType": {
+      "Warship": 0,
+      "HunterAirship": 1,
+      "BombardierAirship": 2,
+      "HarbourTower": 3,
+      "Flak": 4,
+      "Seamine": 5
+    },
+    "AttackableType": {
+      "Ship": 0,
+      "Airship": 1,
+      "HarbourBuilding": 2,
+      "IslandBuilding": 3,
+      "Seamine": 4
+    }
+  },
+  "independentDomains": {
+    "ordinaryModes": 6,
+    "existingDangerLayers": 2,
+    "participants": 169,
+    "targetMaskBitsInScopedProfile": 32,
+    "sourceWordInvalid": "FFFF",
+    "targetWordInvalid": "FFFF"
+  },
+  "sourceOnlyMilitaryRows": [
+    {
+      "source": "assets.xml",
+      "assetRecord": {
+        "guid": "140999",
+        "name": "MilitaryBalancing",
+        "template": "MilitaryFeature",
+        "base": null,
+        "fields": {},
+        "properties": {
+          "MilitaryFeature": {
+            "CanAttackTable": "<CanAttackTable>\n                    <Warship>\n                      <CanDamageTargetedAttack>Ship;HarbourBuilding</CanDamageTargetedAttack>\n                      <CanDamageTargetedAutoAttack>Ship</CanDamageTargetedAutoAttack>\n                      <CanDamageUntargeted>Seamine;HarbourBuilding;Ship</CanDamageUntargeted>\n                    </Warship>\n                    <HunterAirship>\n                      <CanDamageTargetedAttack>Airship</CanDamageTargetedAttack>\n                      <CanDamageTargetedAutoAttack>Airship</CanDamageTargetedAutoAttack>\n                    </HunterAirship>\n                    <BombardierAirship>\n                      <CanDamageUntargeted>Seamine;Ship;HarbourBuilding</CanDamageUntargeted>\n                    </BombardierAirship>\n                    <HarbourTower>\n                      <CanDamageTargetedAttack>Ship</CanDamageTargetedAttack>\n                      <CanDamageTargetedAutoAttack>Ship</CanDamageTargetedAutoAttack>\n                      <CanDamageUntargeted>Ship;HarbourBuilding;Seamine</CanDamageUntargeted>\n                    </HarbourTower>\n                    <Flak>\n                      <CanDamageTargetedAttack>Airship</CanDamageTargetedAttack>\n                      <CanDamageTargetedAutoAttack>Airship</CanDamageTargetedAutoAttack>\n                      <CanDamageUntargeted>Ship;HarbourBuilding;Seamine</CanDamageUntargeted>\n                    </Flak>\n                    <Seamine>\n                      <CanDamageUntargeted>Ship;HarbourBuilding;IslandBuilding</CanDamageUntargeted>\n                    </Seamine>\n                  </CanAttackTable>\n                  ",
+            "DangerTable": "<DangerTable>\n                    <InfluencedDangerLayer>\n                      <HunterAirship>\n                        <InfluencedLayer>Air</InfluencedLayer>\n                      </HunterAirship>\n                      <BombardierAirship>\n                        <InfluencedLayer>[NONE]</InfluencedLayer>\n                      </BombardierAirship>\n                      <Flak>\n                        <InfluencedLayer>Air</InfluencedLayer>\n                      </Flak>\n                      <Seamine>\n                        <InfluencedLayer>[NONE]</InfluencedLayer>\n                      </Seamine>\n                    </InfluencedDangerLayer>\n                    <RespectedDangerLayer>\n                      <Airship>\n                        <RespectedLayer>Air</RespectedLayer>\n                      </Airship>\n                    </RespectedDangerLayer>\n                  </DangerTable>\n                  "
+          }
+        }
+      },
+      "scope": "Exact source-only explicit asset; no merged PC precedence/native effective inheritance assumed."
+    },
+    {
+      "source": "assetspc.xml",
+      "assetRecord": {
+        "guid": "140999",
+        "name": "MilitaryBalancing",
+        "template": "MilitaryFeature",
+        "base": null,
+        "fields": {},
+        "properties": {
+          "MilitaryFeature": {
+            "CanAttackTable": "<CanAttackTable>\n                    <Warship>\n                      <CanDamageTargetedAttack>Ship;HarbourBuilding</CanDamageTargetedAttack>\n                      <CanDamageTargetedAutoAttack>Ship</CanDamageTargetedAutoAttack>\n                      <CanDamageUntargeted>Seamine;HarbourBuilding;Ship</CanDamageUntargeted>\n                    </Warship>\n                    <HunterAirship>\n                      <CanDamageTargetedAttack>Airship</CanDamageTargetedAttack>\n                      <CanDamageTargetedAutoAttack>Airship</CanDamageTargetedAutoAttack>\n                    </HunterAirship>\n                    <BombardierAirship>\n                      <CanDamageUntargeted>IslandBuilding;Seamine;Ship;HarbourBuilding</CanDamageUntargeted>\n                    </BombardierAirship>\n                    <HarbourTower>\n                      <CanDamageTargetedAttack>Ship</CanDamageTargetedAttack>\n                      <CanDamageTargetedAutoAttack>Ship</CanDamageTargetedAutoAttack>\n                      <CanDamageUntargeted>Ship;HarbourBuilding;Seamine</CanDamageUntargeted>\n                    </HarbourTower>\n                    <Flak>\n                      <CanDamageTargetedAttack>Airship</CanDamageTargetedAttack>\n                      <CanDamageTargetedAutoAttack>Airship</CanDamageTargetedAutoAttack>\n                    </Flak>\n                    <Seamine>\n                      <CanDamageUntargeted>Ship;HarbourBuilding;IslandBuilding</CanDamageUntargeted>\n                    </Seamine>\n                  </CanAttackTable>\n                  ",
+            "DangerTable": "<DangerTable>\n                    <InfluencedDangerLayer>\n                      <HunterAirship>\n                        <InfluencedLayer>Air</InfluencedLayer>\n                      </HunterAirship>\n                      <BombardierAirship>\n                        <InfluencedLayer>[NONE]</InfluencedLayer>\n                      </BombardierAirship>\n                      <Flak>\n                        <InfluencedLayer>Air</InfluencedLayer>\n                      </Flak>\n                      <Seamine>\n                        <InfluencedLayer>[NONE]</InfluencedLayer>\n                      </Seamine>\n                    </InfluencedDangerLayer>\n                    <RespectedDangerLayer>\n                      <Airship>\n                        <RespectedLayer>Air</RespectedLayer>\n                      </Airship>\n                    </RespectedDangerLayer>\n                  </DangerTable>\n                  "
+          }
+        }
+      },
+      "scope": "Exact source-only explicit asset; no merged PC precedence/native effective inheritance assumed."
+    }
+  ],
+  "sourceOnlyWarning": "main and PC suffix sources are independent sparse authoring inputs; no merged runtime/default/inheritance precedence invented",
+  "illustrativeProfile": {
+    "name": "Illustrative ordinary Both surface source; no new API/GUID/implementation",
+    "normalSource": "one distinct registered source identity, e.g. appended native ordinal6",
+    "targetIdentity": "Ship0",
+    "physicalRole": "existing water movement; do not add physical Airship or Bombarder solely for source selection",
+    "normalTargeted": [
+      "Ship",
+      "HarbourBuilding",
+      "Airship"
+    ],
+    "normalAuto": [
+      "Ship",
+      "Airship"
+    ],
+    "untargeted": "deliberate policy; preserve main ground item targets Ship/HarbourBuilding/Seamine if intended; Airship only by explicit explosion policy",
+    "candidateFamily": "Both: omit exactly candidate asset13D descriptor; retain all other AND children",
+    "mode2Source": "explicit immutable source/profile choice; unchanged assets retain164->5 then13D->2 fallback, even without ordinary Attacker",
+    "influencedDanger": [
+      "Ground",
+      "Air"
+    ],
+    "registrationState": "independent source/session incarnation, layer, participant masks and cached old key/XY/radius/cohort",
+    "respectedDanger": "Ground for ordinary Ship target",
+    "strengthAndRoles": "exact registered filter, explicit intended Flak-role union, uniqueOID and deliberate points",
+    "optionalBuildingForm": "both defense families share one physical command/cost/failure transaction"
+  },
+  "facets": [
+    {
+      "id": "identity-registration",
+      "contract": "Registered name/ID/ordinal, all nine bindings and WORD invalid/default behavior",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-enum-extension-20261215.md",
+          "sha256": "48a259ed0e56fa40637c5d5b80795ac97b82fac57f584c1838486c9e045133ad"
+        },
+        {
+          "file": "reverse-engineering/combat-attacktype-extension-20261215.md",
+          "sha256": "783a10c8dae193adb051e9eedd2968f53f7dcfcc11204049fcec3757412a4cb6"
+        },
+        {
+          "file": "reverse-engineering/combat-attackable-extension-20261215.md",
+          "sha256": "58425a3a54f2fd4b26c3a204b051fd7ae92ef94392e57d26ee15073e7078f214"
+        }
+      ]
+    },
+    {
+      "id": "owner-default-lifetime",
+      "contract": "MilitaryFeature allocation/default/copy/parser/lifetime and moved readers",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-enum-owner-layouts-20261215.md",
+          "sha256": "726c3ef570f7f7986313b452a5ae55f2c72f635f164ab54d98a1cf65bd3960ad"
+        }
+      ]
+    },
+    {
+      "id": "operation-permissions",
+      "contract": "13B14C0 modes0..5, target bits, later state/diplomacy gates",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-both-firing-20261215.md",
+          "sha256": "575689f828932810fa4bcc988d3e6e3e538dd340fee49686b4ef0afed9b43642"
+        },
+        {
+          "file": "reverse-engineering/combat-attacktype-extension-20261215.md",
+          "sha256": "783a10c8dae193adb051e9eedd2968f53f7dcfcc11204049fcec3757412a4cb6"
+        }
+      ]
+    },
+    {
+      "id": "effective-source",
+      "contract": "13B1770 runtime164/13D precedence, no-Attacker support, sourceOID and optional origin",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-both-items-20261215.md",
+          "sha256": "f0c831f9703ed99be6858784640235e90b6b250f23b6f4672afdea6d3febd922"
+        },
+        {
+          "file": "reverse-engineering/combat-enum-impact-routing-20261215.md",
+          "sha256": "fc3a04aa116d41a3f60b3fdb5f86b70572ab963ddfddd3a9a3b07db85f96d227"
+        }
+      ]
+    },
+    {
+      "id": "automatic-discovery",
+      "contract": "CF7B40 narrow13D descriptor omission, AND/callback geometry and mobility gates",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-enum-target-search-20261215.md",
+          "sha256": "6542bd9ee399b48a506f340071d4133a3d3a205728ece5bd42416d83b532c395"
+        }
+      ]
+    },
+    {
+      "id": "orders-retention",
+      "contract": "Group any-member admission, canonical setter/primary, modes3/5 and reachability",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-both-firing-20261215.md",
+          "sha256": "575689f828932810fa4bcc988d3e6e3e538dd340fee49686b4ef0afed9b43642"
+        },
+        {
+          "file": "reverse-engineering/combat-enum-target-search-20261215.md",
+          "sha256": "6542bd9ee399b48a506f340071d4133a3d3a205728ece5bd42416d83b532c395"
+        }
+      ]
+    },
+    {
+      "id": "launch-impact",
+      "contract": "CF7070/CF8510, normal/direct vs area modes, expiry and damage/status separation",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-both-items-20261215.md",
+          "sha256": "f0c831f9703ed99be6858784640235e90b6b250f23b6f4672afdea6d3febd922"
+        },
+        {
+          "file": "reverse-engineering/combat-enum-impact-routing-20261215.md",
+          "sha256": "fc3a04aa116d41a3f60b3fdb5f86b70572ab963ddfddd3a9a3b07db85f96d227"
+        }
+      ]
+    },
+    {
+      "id": "trajectory-terrain",
+      "contract": "Independent range/LOS/terrain/arc constraints retained",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/projectile-terrain-overview-20261215.md",
+          "sha256": "d9b9777ce97573efc59ed8ae2ba8698a69a70bfa1232dd53c8acfc2fd919b34f"
+        }
+      ]
+    },
+    {
+      "id": "ai-identity-roles",
+      "contract": "1078540 exact vsFFFFALL,107E200 role union and fullOID dedup",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-enum-ai-routing-20261215.md",
+          "sha256": "c8048f7e4f62286b02410ae1f3acd10ff16d1df238b53fdc77a46ec0a74d3d38"
+        },
+        {
+          "file": "reverse-engineering/combat-dual-danger-20261216.md",
+          "sha256": "732736dbc91b298b1657eb57828d540338bed1d8d008810cbea7a646a3805ace"
+        }
+      ]
+    },
+    {
+      "id": "ai-strength-physical",
+      "contract": "1085D00 point weights/health and independentDDD710 physical airship role",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-enum-ai-routing-20261215.md",
+          "sha256": "c8048f7e4f62286b02410ae1f3acd10ff16d1df238b53fdc77a46ec0a74d3d38"
+        }
+      ]
+    },
+    {
+      "id": "danger-producer",
+      "contract": "CFB3D0/CFBA30 separate(layer,participant) membership, old geometry/delta",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-dual-danger-20261216.md",
+          "sha256": "732736dbc91b298b1657eb57828d540338bed1d8d008810cbea7a646a3805ace"
+        }
+      ]
+    },
+    {
+      "id": "danger-lifecycle",
+      "contract": "Blocking/Walking/forced/participant changes; no mask archive; separate military callbacks",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-dual-danger-20261216.md",
+          "sha256": "732736dbc91b298b1657eb57828d540338bed1d8d008810cbea7a646a3805ace"
+        }
+      ]
+    },
+    {
+      "id": "target-danger-roles",
+      "contract": "13B1E90 single respected key, harbour/mine predicates and optional new target bits",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-attackable-extension-20261215.md",
+          "sha256": "58425a3a54f2fd4b26c3a204b051fd7ae92ef94392e57d26ee15073e7078f214"
+        },
+        {
+          "file": "reverse-engineering/combat-enum-impact-routing-20261215.md",
+          "sha256": "fc3a04aa116d41a3f60b3fdb5f86b70572ab963ddfddd3a9a3b07db85f96d227"
+        }
+      ]
+    },
+    {
+      "id": "constructed-defense",
+      "contract": "Optional dual family membership/demand/coverage/context/coalescing",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/combat-both-ai-20261215.md",
+          "sha256": "2936e16bac39e545417a8ddc7ab797c013c1af5dfbf2904546a3f4838eca7bc4"
+        }
+      ]
+    },
+    {
+      "id": "construction-failure",
+      "contract": "Publication, expected/pending/world hierarchy, recursion flags and timeout",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/construction-failure-reconciliation-20261216.md",
+          "sha256": "2f1075664f0f2cb25d40e88b1414b38bec11bb43f4f14f8eec242ce84fa850c6"
+        },
+        {
+          "file": "reverse-engineering/construction-dependent-objects-20261216.md",
+          "sha256": "0223848708aebefa97a507a5c16f8ae7dfd654ce3ddde1fbc3b2afba89727661"
+        }
+      ]
+    },
+    {
+      "id": "construction-resources",
+      "contract": "Reservation/debit/current-cache credit, borrowing, Coins transfer, material availability",
+      "staticState": "documented positive selected chain; runtime acceptance pending",
+      "dossiers": [
+        {
+          "file": "reverse-engineering/construction-resource-refunds-20261216.md",
+          "sha256": "aaf97da74b53ce2c59871617ebae4995c19334e442b087013a7048cc382f056b"
+        }
+      ]
+    }
+  ],
+  "notRequiredForOrdinaryBothSource": [
+    "multiple simultaneous target identities",
+    "third danger layer",
+    "multi-layer respected-target aggregation",
+    "two independent batteries/projectiles/reload clocks",
+    "airship physical movement/Expedition role",
+    "Building component solely for weapon capability"
+  ],
+  "unimplementedAcceptance": [
+    "normal/autonomous/manual/retained/retaliation fire against realShip/Airship controls",
+    "item/explosion and direct damage, override expiry and origin loss",
+    "independent danger add/remove/move/range/ownership/session/rebuild",
+    "constructed parent/children early and late failure; actual resource/bookkeeping once",
+    "save/reload, peer determinism and supported-build install/teardown"
+  ],
+  "portability": "Maintain old IDs/ordinals; Ubisoft exact hash only. Dossiers are readable offline; raw local artifacts are not included in repository."
+}
