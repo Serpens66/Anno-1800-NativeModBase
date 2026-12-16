@@ -15,6 +15,7 @@ Public entry points: [repository](https://github.com/Serpens66/Anno-1800-NativeM
 
 | Task | Entry |
 | --- | --- |
+| Both danger state changes, removal and actual post-load callbacks | [Idle/upgrade/diplomacy transitions, reconstruction and grid generation](reverse-engineering/combat-danger-lifecycle-20261216.md) |
 | Complete scoped Both ship capability: permission modes, native search and dual danger state | [Combination readiness and portable requirements ledger](reverse-engineering/combat-type-combination-readiness-20261216.md) |
 | Early construction failures, dependent objects and actual AI refund ownership | [Failure outcomes, hierarchy and resource reconciliation](reverse-engineering/construction-failure-reconciliation-20261216.md) |
 | Functional routing for additional combat types: AI, Ground/Air/Both search and impacts | [Role manifest, actual source/target paths and dual-AI limits](reverse-engineering/combat-enum-functional-routing-20261215.md) |

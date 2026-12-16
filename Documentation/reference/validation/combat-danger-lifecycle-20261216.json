@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "binarySha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+  "status": "passed scoped read-only static evidence and documentation checks; two existing local-path guidance warnings retained",
+  "evidenceTier": "original-PE byte/span/artifact/pagination and documentation checks; no game/native-body/save/MP execution",
+  "master": {
+    "file": "reference/combat-danger-lifecycle-20261216.json",
+    "sha256": "04a33f4d5ee191f9b236233fd468964f2853406b69efb6c3f451df3c7db08aa3"
+  },
+  "counts": {
+    "filesResolvedAndHashed": 199,
+    "originalSpansRehashed": 151,
+    "originalByteWitnessesChecked": 975,
+    "completePaginationGroups": 102,
+    "historicalPinsVerified": 8,
+    "newChapters": 5,
+    "documentedStateContracts": 11
+  },
+  "checks": {
+    "allReferencedArtifactHashes": true,
+    "originalByteSpansAndWitnesses": true,
+    "completePaginationConsistentTotals": true,
+    "historicalPinsUnchanged": true,
+    "UTF8NoBOMCRLF": true,
+    "ownViewClosedUnmodified": true,
+    "nativeHostAndModCodeChanged": false
+  },
+  "chapters": [
+    {
+      "file": "reverse-engineering/combat-danger-lifecycle-20261216.md",
+      "sha256": "f2aecbace6037570087dc6ec716fd9506a82b42823ae7f47ae3667c5efb15c55"
+    },
+    {
+      "file": "reverse-engineering/combat-danger-grid-owner-20261216.md",
+      "sha256": "2e579fed903e6f67d5be5851407d245fadc2fc8f0c0889af92ed63a321ad1ea8"
+    },
+    {
+      "file": "reverse-engineering/combat-danger-load-rebuild-20261216.md",
+      "sha256": "f99d12a76591c84b848499308d53c69ff2ce9fa034ef200bdf2cea0296f49cef"
+    },
+    {
+      "file": "reverse-engineering/combat-danger-transitions-20261216.md",
+      "sha256": "e86f0ed04d5c609b602e572195e25a5144af359b65168b71b5752b4ad03069e6"
+    },
+    {
+      "file": "reverse-engineering/combat-danger-participant-events-20261216.md",
+      "sha256": "3662bb608e757ea0fadac9aa745c3fd027bee3a9c98c16ffb3dcb923ea9236f5"
+    }
+  ],
+  "navigation": [
+    {
+      "file": "README.md",
+      "sha256": "2fd13890f187699594a323d736ba6c3d0b2715f7932c7bba6ba9cd70222274d7"
+    },
+    {
+      "file": "reference/coverage.md",
+      "sha256": "326142ecdfade0210fac0b638e9e3f6c01d882db529c4ac0bb03ef894d0220a0"
+    },
+    {
+      "file": "reference/discrepancies.md",
+      "sha256": "ccf0d93c8195747de197f3eb154cafe0bd236385175f73ccaf2b513ddb6acc86"
+    },
+    {
+      "file": "reverse-engineering/baseline/README.md",
+      "sha256": "151ca8e4cf95ab24ad9485ffc7fff6a5bcdd0e0534463a10bf32caba2f284e04"
+    }
+  ],
+  "structure": {
+    "text_files_checked": 330,
+    "internal_links_checked": 1188,
+    "unavailable_optional_local_binaries": 0,
+    "xml_blocks_checked": 1,
+    "findings": [
+      {
+        "file": "AGENTS.md",
+        "error": "personal path in active instructions/code"
+      },
+      {
+        "file": "reverse-engineering/AGENTS.md",
+        "error": "personal path in active instructions/code"
+      }
+    ],
+    "limits": "Read-only structure/text checks; no source audit, loader, Lua, game/save/MP execution."
+  },
+  "limitations": [
+    "Finite exact original selected chains andfrontiers, not allindirect/protected consumers.",
+    "Actual repeatedsame-save/differentsave gridgenerationreplacementandallfirst-ready/errororderingnotcertified.",
+    "No blanketownertransfer/PirateFlag/expiry-restartcoverageorunconditionalremovalAPI.",
+    "No nativehost/modimplementation,hotreload,save/replay/multiplayeracceptanceorpublicresetAPI."
+  ],
+  "separateHistoricalCatalogue": "Not regenerated or repinned; prior unrelated modifier-effect-foundations source drift remains as recorded in combat-construction-readiness-20261216 validation."
+}

@@ -10,6 +10,10 @@ This baseline has two distinct deliverables: a maintained, portable semantic cat
 
 For new combined ship/air weapons, read [combination readiness](../combat-type-combination-readiness-20261216.md) and its [portable requirements ledger](../../reference/combat-type-combination-readiness-20261216.json): single source/target identities, operation-dependent Bombarder/Flak behavior, exact automatic-search changes and independent dual danger registration. For early/late AI construction failures, read [failure reconciliation](../construction-failure-reconciliation-20261216.md), with dependent hierarchy, consumed missing-parent commands and separate material/Coins credits. These static original-code dossiers add semantic coverage without regenerating or silently changing the historical435-function catalogue.
 
+## Both danger lifecycle continuation, 2026-12-16
+
+Read [the deeper danger contract](../combat-danger-lifecycle-20261216.md) for movement/IdleTickCount, normal versus early-dependent upgrade publication, targeted/deferred diplomacy events, actual object/property post-load dispatch and grid allocation/retirement. Four support dossiers and the portable state/evidence receipt distinguish verified callback paths from remaining outer session-composite and first-ready/load-generation boundaries. No game code or435-function catalogue regeneration is included.
+
 ## Current local binary inputs
 
 [The retained reference registry](../local-references.md) links the workspace Steam EXE and steam_api64.dll and gives their hashes/configuration keys. The temporary Downloads source was deleted. Ubisoft tools continue to default to the configured installation; select another source explicitly only when the tool supports its identity. The current curated catalogue is Ubisoft-hash-specific and does not become a Steam catalogue by changing a path. This native baseline is separate from the [ordinary mod workflow](../../workflow.md).
