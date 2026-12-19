@@ -8,7 +8,7 @@ Use the existing configured Python interpreter. Commands are relative to Documen
     python -B tools/native_contracts.py stats
     python -B tools/native_baseline.py stats
 
-The document validator checks local links, syntax and text without writing. Native-contract verification checks pinned semantic/source evidence. Baseline stats/queries require the retained generation selected by out/native/CURRENT.json; they do not create or certify a new index.
+The document validator checks local links, syntax and text without writing. Native-contract verification checks pinned semantic/source evidence. Baseline stats and queries require a materialized SQLite index. If the retained index was cleaned up, follow the [recovery commands](../reverse-engineering/baseline/README.md#restore-the-retained-sqlite-index) before running them.
 
 Use native_baseline.py build only deliberately with the verified local executable and configured output. decompile_native.py invokes existing Rizin/Sleigh for targeted output. extract_lua_bindings.py and compare_lua_bindings.py reconstruct bounded registration evidence. inspect_script_bindings.py and dump_python_bindings.py have separate native versus passive live-interpreter contexts; importing/querying a name is not an audited invocation contract.
 

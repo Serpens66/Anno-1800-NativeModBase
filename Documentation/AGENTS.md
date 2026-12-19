@@ -6,6 +6,7 @@
 - Preserve evidence qualifications, raw receipts, historical source bytes, KIT IDs and timestamps. Do not silently repin old source hashes after moving files. Native ownership and activation are not gameplay, persistence or multiplayer certification.
 - NativeModBase is independent of NativeFixes. Separate physical hook ownership from consumer decisions, and test multiple unrelated consumers, incomplete capabilities and unsupported profiles. No consumer gets arbitrary native pointers/trampolines or memory writes.
 - Keep new text UTF-8/CRLF and preserve existing encoding. Generated references/builds/databases stay under ignored out/. Historical .source files are exact, non-rendered snapshots, not active instructions.
+- Keep generated output small. At the end of a task or an abandoned run, check dependencies, record reusable findings and how to regenerate needed outputs, then delete unneeded generated files. Follow [the retention guidance](maintenance.md#retained-local-output) for evidence and reference inputs.
 - Validation must be read-only. Document reusable corrections in the relevant chapter plus coverage/discrepancies. No game installation, commits/publication, downloads or external messages are implied by local research.
 
 - In the managed workspace, create task-specific mod drafts and test artifacts under `ModDrafts`. Keep verified Vanilla findings in this documentation and use the owning mod folder for mod-specific documentation.

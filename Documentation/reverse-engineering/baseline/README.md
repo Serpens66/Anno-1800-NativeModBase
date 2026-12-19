@@ -58,7 +58,7 @@ Queries report totals and truncation flags. For example, the audited Boolean hel
 
 Addresses are RVAs unless a preferred-image VA is supplied. Under live ASLR, compute `RVA = live VA - actual module base`; do not subtract a remembered preferred base from a live pointer. An address inside a range can resolve to its containing range, which does not establish a callable entry point. Query names are analyst labels, not recovered original symbols.
 
-The build publishes an immutable generation under `outputPath/native/<full SHA-256>/generations/` and atomically selects it through `outputPath/native/CURRENT.json`. Generated JSONL, manifest and SQLite stay in ignored output storage. Query a deliberate historical generation using `--baseline`; never silently choose an older database when the current one is absent or invalid. `restore` reconstructs the disposable SQLite index from the selected generation's validated records. `verify` checks its evidence files; it is separate from checking the installed executable's identity.
+The build publishes an immutable generation under `outputPath/native/<full SHA-256>/generations/` and atomically selects it through `outputPath/native/CURRENT.json`. Generated JSONL, manifest and SQLite stay in ignored output storage. Query a deliberate historical generation using `--baseline`; never silently choose an older database when the current one is absent or invalid. `restore` reconstructs the disposable SQLite index from the selected generation's validated records. `verify` checks those evidence files and compares the SQLite contents with them. Use `verify --exe` to also compare the installed executable's identity.
 
 On the retained Windows workspace, byte-identical `edges.jsonl`, `imports.jsonl`, `ranges.jsonl` and `references.jsonl` exports share NTFS hardlinks across generations. Treat these records as immutable. Each generation keeps its own manifest and `contracts.jsonl`. Historical SQLite indexes are disposable. To query a historical generation whose index has been removed, run these commands from Documentation:
 
@@ -67,6 +67,16 @@ On the retained Windows workspace, byte-identical `edges.jsonl`, `imports.jsonl`
     python -B tools/native_baseline.py search Season --baseline <generation-directory>
 
 Pass the explicit historical directory for both restore and subsequent queries so the default current generation stays selected. Once the historical query is finished, its `index.sqlite` can be removed again.
+
+### Restore the retained SQLite index
+
+The retained `out/native/CURRENT.json` points to generation `ed41b766afbe5fc3cbdb`. Its derived SQLite index can be removed between research tasks. Use the retained pointer explicitly because a bare `restore` uses the output path from local configuration:
+
+    python -B tools/native_baseline.py restore --baseline out/native/CURRENT.json
+    python -B tools/native_baseline.py verify --baseline out/native/CURRENT.json
+    python -B tools/native_baseline.py stats --baseline out/native/CURRENT.json
+
+After the queries finish, `index.sqlite` in the selected generation can be removed. Keep the pointer, manifest and JSONL files for the next restore.
 
 When the existing static Lua registration export is present under outputPath/lua, build also imports its hash-matched wrapper/name associations as candidate search leads. Use --lua-catalogue to select an explicit export. Adjacent closure registrations remain weak leads, and every imported binding remains distinct from an audited callable signature or live public path. Missing optional input means no imported Lua leads, not complete binding coverage.
 
