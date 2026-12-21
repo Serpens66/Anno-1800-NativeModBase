@@ -21,11 +21,10 @@ Build with Visual Studio 2022 C++ Build Tools, the Windows SDK, Python 3 and CMa
 CMake obtains a pinned MinHook v1.3.4 source archive and checks its SHA-256. A hash-pinned script generates a build-local hook.c with checked thread/protection failure paths; the verified upstream source is not edited. A verified local source tree can be
 supplied through FETCHCONTENT_SOURCE_DIR_MINHOOK. The result is Release/NativeModBase.asi in the build directory.
 
-[Ultimate ASI Loader v10.1.2](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/tag/v10.1.2) supplies the
-Win64 loader. Its archive's dinput8.dll supports the version.dll proxy name. For a test with no preexisting proxy,
-place that loader as version.dll next to Anno1800.exe and put NativeModBase.asi in scripts/ beside the executable.
-The integrated Anno mod loader still loads normal data mods. Close the game before adding or removing the host.
-If another tool already owns the proxy, keep it and use its configured ASI-loading route.
+See the [ASI installation guide](../ASILoader/README.md) ([Deutsch](../ASILoader/README_DE.md)) for existing loader checks and the [official Win64 download](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/x64-latest/version-x64.zip).
+Close the game before adding or removing the host. With the documented setup, place NativeModBase.asi in scripts/ beside Anno1800.exe.
+The integrated Anno mod loader still loads normal data mods. The [prototype startup test](../Documentation/reverse-engineering/README.md#live-prototype-test-on-184)
+used [Ultimate ASI Loader v10.1.2](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/tag/v10.1.2). This records the tested version, not a required version.
 
 ## Native consumers
 

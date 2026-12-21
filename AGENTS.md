@@ -35,4 +35,6 @@ Use existing relevant regression tests and extend them for a concrete missing ca
 
 When useful, consult [AI Agent Tools](<D:/CDesktopLink/Unterlagen/AI Agent Tools/AGENTS.md>) for general guidance, program notes and existing tools. This optional reference applies only when that local directory is accessible; it is not a prerequisite for cloud/GitHub-only chats. The project-specific instructions in this file remain unchanged.
 
+For local ASI tests, check for the optional, Git-ignored `Documentation/out/ASILoader/version.dll` first. It is a test input only. Never bundle it with NativeModBase or require it for builds. See the [loader guide](ASILoader/README.md) for the official source. Game installation requires separate authorization.
+
 Local retained modder tools and donor analysis, when available: [import inventory](Documentation/out/modder-tools/IMPORT.md). Resolve paths via ignored `Documentation/local.json` under `retainedImports.modderTools`; these are protected reference inputs, not disposable build output or audited Vanilla contracts.
