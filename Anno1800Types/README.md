@@ -28,7 +28,7 @@ The current Ubisoft 34203 and Steam 34201 profiles expose the same 422 partial v
 
 ## Maintaining the catalog
 
-In the Native repository the host reads shared records in `NativeModBase/layouts/*.def` via offsets.h. Additional research records live in `Anno1800Types/layouts/*.def`. If a field becomes a host dependency, move its definition to the shared set. Keep one record per interpretation. Store the exact owner, builds, offset, storage type and evidence. Use separate named views for different origins or incompatible builds. Keep observations, uncertainty and historical addresses in the native audits.
+In the Native repository the integrated host reads `.offset` from these common types. Its standalone build projects the same `NativeModBase/layouts/*.def` records via offsets.h. The integrated NativeFixes build checks copied snapshot fields against `decltype(Object::state)::value_type` and corresponding field types. The compiled SDK example is in `examples/read_game_object.cpp` relative to the Native repository or combined SDK root. Additional research records live in `Anno1800Types/layouts/*.def`. If a field becomes a host dependency, move its definition to the shared set. Keep one record per interpretation. Store the exact owner, builds, offset, storage type and evidence. Use separate named views for different origins or incompatible builds. Keep observations, uncertainty and historical addresses in the native audits.
 
 The paired audit stores evidence addresses and declaration fingerprints in tools/witnesses.tsv. A changed declaration in that set stops generation. Recheck the original receiver and the paired instructions before refreshing its fingerprint with catalog.fingerprint. Use Python 3.11+ with pefile, NumPy and Capstone to repeat the offline comparison. Routine generation requires only the standard library.
 
@@ -49,7 +49,7 @@ This example uses a synthetic buffer only.
 
     #include <Anno1800Types/types.h>
     struct Example;
-    inline constexpr anno1800::Layout<Example> layout{anno1800::profiles::ubisoft34203, 8};
+    inline constexpr auto layout = anno1800::Layout<Example>::paired(8);
     inline constexpr anno1800::Field<Example, std::uint32_t> count{layout, 4};
 
     std::optional<std::uint32_t> inspect_count(const void* ptr, const char* hash) {

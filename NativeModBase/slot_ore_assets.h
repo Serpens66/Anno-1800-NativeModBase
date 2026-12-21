@@ -8,7 +8,7 @@
 #include <emmintrin.h>
 
 namespace nmb::slot_ore::assets {
-namespace off = anno1800::offsets;
+namespace off = anno1800::game;
 
 template<class T>
 inline T read(const void* ptr, size_t offset) noexcept {
@@ -32,11 +32,11 @@ struct Name {
         }
     }
 };
-static_assert(sizeof(Name) == 32 && offsetof(Name, local) == off::VariationName::storage &&
-              offsetof(Name, length) == off::VariationName::length &&
-              offsetof(Name, capacity) == off::VariationName::capacity);
-static_assert(off::VariationGeometry::lowY == off::VariationGeometry::lowX + sizeof(float) &&
-              off::VariationGeometry::highY == off::VariationGeometry::highX + sizeof(float));
+static_assert(sizeof(Name) == 32 && offsetof(Name, local) == off::VariationName::storage.offset &&
+              offsetof(Name, length) == off::VariationName::length.offset &&
+              offsetof(Name, capacity) == off::VariationName::capacity.offset);
+static_assert(off::VariationGeometry::lowY.offset == off::VariationGeometry::lowX.offset + sizeof(float) &&
+              off::VariationGeometry::highY.offset == off::VariationGeometry::highX.offset + sizeof(float));
 struct alignas(16) Geometry { uint8_t data[0x400]; };
 
 struct Services {
@@ -53,21 +53,21 @@ struct Services {
         if (!managerCell || !guid) return nullptr;
         auto* manager = read<void*>(managerCell, 0);
         if (!manager) return nullptr;
-        auto* table = read<void*>(manager, off::AssetManager::vtable);
-        const auto fn = table ? read<Lookup>(table, off::AssetManagerVtable::lookup) : nullptr;
+        auto* table = read<void*>(manager, off::AssetManager::vtable.offset);
+        const auto fn = table ? read<Lookup>(table, off::AssetManagerVtable::lookup.offset) : nullptr;
         return fn ? fn(manager, guid) : nullptr;
     }
     bool concrete(void* asset) const {
         auto* prop = asset ? slot(asset) : nullptr;
         if (!prop) return false;
         // The native list has 21 cells. XML IDs are not list indices.
-        const auto type = read<int16_t>(prop, off::SlotProperty::type);
+        const auto type = read<int16_t>(prop, off::SlotProperty::type.offset);
         return type > 1 && type < 21;
     }
     const wchar_t* first(void* asset) const {
         auto* prop = variants(asset);
         if (!prop) return nullptr;
-        const auto begin = read<uintptr_t>(prop, off::SlotVariants::begin), end = read<uintptr_t>(prop, off::SlotVariants::end);
+        const auto begin = read<uintptr_t>(prop, off::SlotVariants::begin.offset), end = read<uintptr_t>(prop, off::SlotVariants::end.offset);
         if (!begin || end <= begin || (end - begin) % 8) return nullptr;
         return read<const wchar_t*>(reinterpret_cast<void*>(begin), 0);
     }
@@ -81,8 +81,8 @@ struct Services {
         Bounds(const Bounds&) = delete;
         ~Bounds() { destroy(&geometry); }
         int size(size_t axis) const {
-            auto hi = _mm_set_ss(read<float>(&geometry, off::VariationGeometry::highX + axis));
-            auto lo = _mm_set_ss(read<float>(&geometry, off::VariationGeometry::lowX + axis));
+            auto hi = _mm_set_ss(read<float>(&geometry, off::VariationGeometry::highX.offset + axis));
+            auto lo = _mm_set_ss(read<float>(&geometry, off::VariationGeometry::lowX.offset + axis));
             return _mm_cvttss_si32(_mm_sub_ss(hi, lo));
         }
     };
@@ -96,7 +96,7 @@ struct Services {
         if (!oldName || !newName) return false;
         const auto* a = relation(from);
         const auto* b = relation(to);
-        if (!!a != !!b || (a && read<uint32_t>(a, off::SlotRelation::value) != read<uint32_t>(b, off::SlotRelation::value))) return false;
+        if (!!a != !!b || (a && read<uint32_t>(a, off::SlotRelation::value.offset) != read<uint32_t>(b, off::SlotRelation::value.offset))) return false;
         if (std::wcscmp(oldName, newName) == 0) return true;
         const Bounds oldBounds(*this, oldName), newBounds(*this, newName);
         return oldBounds.size(0) == newBounds.size(0) && oldBounds.size(4) == newBounds.size(4);

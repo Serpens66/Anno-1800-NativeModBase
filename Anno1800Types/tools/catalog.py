@@ -80,8 +80,9 @@ def load():
     # discovery must never implicitly extend the other profile's coverage.
     for path in [*host.glob('*.cpp'), *host.glob('*.h')]:
         code = path.read_text(encoding='utf-8-sig')
-        for owner, key in re.findall(r'\b(?:off|offsets|fields)::(\w+)::(\w+)', code):
-            if owner not in records or key not in records[owner][2] or records[owner][0] != 'Both':
+        for owner, key in re.findall(r'\b(?:off|game|chainOffsets|fields)::(\w+)::(\w+)', code):
+            if (owner not in records or key not in records[owner][2] or records[owner][0] != 'Both'
+                    or records[owner][3] not in linked):
                 raise ValueError(f'{path.name}: missing shared contract for {owner}::{key}')
     seen = set()
     for name, stamp, sites in witnesses():

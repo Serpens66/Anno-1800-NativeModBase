@@ -4,6 +4,36 @@
 #include <Windows.h>
 #include <filesystem>
 
+#ifdef NMB_SHARED_CATALOG
+#include <Anno1800Types/catalog.h>
+#include <type_traits>
+
+// The public ABI carries copies. Check only fields copied without conversion.
+// Never interpret the snapshot itself as the original game object.
+namespace {
+using namespace anno1800::catalog;
+using StateFlags = decltype(GameObject::state)::value_type;
+static_assert(std::is_same_v<decltype(NmbTargetEligibility::state_flags), StateFlags>);
+static_assert(std::is_same_v<decltype(NmbObjectStrength::state_flags), StateFlags>);
+static_assert(std::is_same_v<decltype(NmbDangerActivation::state_flags), StateFlags>);
+static_assert(std::is_same_v<decltype(NmbChainReplacement::exclusive_group),
+                             decltype(CombatChainEntry::group)::value_type>);
+static_assert(std::is_same_v<decltype(NmbChainReplacement::current_step),
+                             decltype(CombatChainEntry::index)::value_type>);
+static_assert(std::is_same_v<decltype(NmbChainReplacement::effect_guid),
+                             decltype(CombatChainStep::effect)::value_type>);
+using Notification = NmbMovingNotificationTarget;
+static_assert(std::is_same_v<decltype(Notification::notification_guid),
+                             decltype(AttackNotificationPayload::guid)::value_type>);
+static_assert(std::is_same_v<decltype(Notification::object_id),
+                             decltype(AttackNotificationPayload::object)::value_type>);
+static_assert(std::is_same_v<decltype(Notification::recipient_id),
+                             decltype(AttackNotificationPayload::recipient)::value_type>);
+static_assert(std::is_same_v<decltype(Notification::session_guid),
+                             decltype(NotificationJumpTarget::session)::value_type>);
+}
+#endif
+
 static_assert(NMB_ABI_VERSION == 4, "NativeFixes requires the NativeModBase SDK 4 headers");
 namespace {
 nativefixes::Options options;

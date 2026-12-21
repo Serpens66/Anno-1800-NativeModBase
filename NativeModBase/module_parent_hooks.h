@@ -13,8 +13,8 @@ struct Reference {
     uint64_t identity;
     const void* cached;
 };
-static_assert(sizeof(Reference) == 16 && offsetof(Reference, cached) == anno1800::offsets::ModuleParentReference::cached
-    && offsetof(Reference, identity) == anno1800::offsets::ModuleParentReference::identity);
+static_assert(sizeof(Reference) == 16 && offsetof(Reference, cached) == anno1800::game::ModuleParentReference::cached.offset
+    && offsetof(Reference, identity) == anno1800::game::ModuleParentReference::identity.offset);
 
 struct Services {
     using Property = const void* (*)(const void* asset);

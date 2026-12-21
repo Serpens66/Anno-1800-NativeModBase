@@ -28,20 +28,20 @@ struct ChainEntry {
 struct ChainList { ChainEntry *begin, *end, *capacity; };
 using StepDestroy = void (*)(void*);
 // Keep the internal ownership-transfer PODs tied to the published field records.
-namespace chainOffsets = anno1800::offsets;
-static_assert(sizeof(ChainStep) == 0x10 && offsetof(ChainStep, effect) == chainOffsets::CombatChainStep::effect
-    && offsetof(ChainStep, duration) == chainOffsets::CombatChainStep::duration);
-static_assert(sizeof(ChainEntry) == 0x30 && offsetof(ChainEntry, begin) == chainOffsets::CombatChainEntry::begin
-    && offsetof(ChainEntry, end) == chainOffsets::CombatChainEntry::end
-    && offsetof(ChainEntry, capacity) == chainOffsets::CombatChainEntry::capacity
-    && offsetof(ChainEntry, group) == chainOffsets::CombatChainEntry::group
-    && offsetof(ChainEntry, index) == chainOffsets::CombatChainEntry::index
-    && offsetof(ChainEntry, started) == chainOffsets::CombatChainEntry::started);
-static_assert(sizeof(ChainList) == 0x18 && offsetof(ChainList, begin) == chainOffsets::CombatChainList::begin
-    && offsetof(ChainList, end) == chainOffsets::CombatChainList::end
-    && offsetof(ChainList, capacity) == chainOffsets::CombatChainList::capacity);
-static_assert(chainOffsets::CombatAttackable::chainsBegin + offsetof(ChainList, end) == chainOffsets::CombatAttackable::chainsEnd
-    && chainOffsets::CombatAttackable::chainsBegin + offsetof(ChainList, capacity) == chainOffsets::CombatAttackable::chainsCapacity);
+namespace chainOffsets = anno1800::game;
+static_assert(sizeof(ChainStep) == 0x10 && offsetof(ChainStep, effect) == chainOffsets::CombatChainStep::effect.offset
+    && offsetof(ChainStep, duration) == chainOffsets::CombatChainStep::duration.offset);
+static_assert(sizeof(ChainEntry) == 0x30 && offsetof(ChainEntry, begin) == chainOffsets::CombatChainEntry::begin.offset
+    && offsetof(ChainEntry, end) == chainOffsets::CombatChainEntry::end.offset
+    && offsetof(ChainEntry, capacity) == chainOffsets::CombatChainEntry::capacity.offset
+    && offsetof(ChainEntry, group) == chainOffsets::CombatChainEntry::group.offset
+    && offsetof(ChainEntry, index) == chainOffsets::CombatChainEntry::index.offset
+    && offsetof(ChainEntry, started) == chainOffsets::CombatChainEntry::started.offset);
+static_assert(sizeof(ChainList) == 0x18 && offsetof(ChainList, begin) == chainOffsets::CombatChainList::begin.offset
+    && offsetof(ChainList, end) == chainOffsets::CombatChainList::end.offset
+    && offsetof(ChainList, capacity) == chainOffsets::CombatChainList::capacity.offset);
+static_assert(chainOffsets::CombatAttackable::chainsBegin.offset + offsetof(ChainList, end) == chainOffsets::CombatAttackable::chainsEnd.offset
+    && chainOffsets::CombatAttackable::chainsBegin.offset + offsetof(ChainList, capacity) == chainOffsets::CombatAttackable::chainsCapacity.offset);
 
 inline bool ContainsChain(const ChainList& list, const ChainEntry* entry) noexcept {
     const auto first = reinterpret_cast<uintptr_t>(list.begin);

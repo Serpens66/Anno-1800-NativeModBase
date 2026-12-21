@@ -18,7 +18,7 @@ using GetProperty = void* (*)(void*, uint16_t, bool);
 using HasLos = bool (*)(void*, const float*, uint8_t, void*);
 using CanAttack = bool (*)(void*, void*, int);
 struct AttackType { int16_t value; uint8_t valid, padding; };
-static_assert(sizeof(AttackType) == 4 && offsetof(AttackType, valid) == anno1800::offsets::CombatAttackType::valid);
+static_assert(sizeof(AttackType) == 4 && offsetof(AttackType, valid) == anno1800::game::CombatAttackType::valid.offset);
 using GetAttackType = AttackType* (*)(AttackType*, void*, int);
 using ResolveHandle = bool (*)(void*);
 
@@ -41,7 +41,7 @@ bool prepared = false;
 void* Property(void* object, uint16_t id) {
     if (!object) return nullptr;
     auto* table = *static_cast<void***>(object);
-    return reinterpret_cast<GetProperty>(table[anno1800::offsets::GameObjectVtable::property / sizeof(void*)])(object, id, false);
+    return reinterpret_cast<GetProperty>(table[anno1800::game::GameObjectVtable::property.offset / sizeof(void*)])(object, id, false);
 }
 uint32_t Vote(const char* capability, const void* payload, uint32_t size) noexcept {
     const auto error = GetLastError();
@@ -52,7 +52,7 @@ uint32_t Vote(const char* capability, const void* payload, uint32_t size) noexce
 
 detail::ChainList ReadChains(void* attackable) {
     detail::ChainList list{};
-    std::memcpy(&list, static_cast<unsigned char*>(attackable) + anno1800::offsets::CombatAttackable::chainsBegin, sizeof list);
+    std::memcpy(&list, static_cast<unsigned char*>(attackable) + anno1800::game::CombatAttackable::chainsBegin.offset, sizeof list);
     return list;
 }
 
@@ -86,7 +86,7 @@ __declspec(noinline) void EndHook(void* attackable, detail::ChainEntry* entry) {
                             && reinterpret_cast<uintptr_t>(entry->capacity) == capacity
                             && entry->group == payload.exclusive_group && entry->index == payload.current_step
                             && entry->started == started && detail::EraseChain(current, entry, destroySteps)) {
-                            std::memcpy(static_cast<unsigned char*>(attackable) + anno1800::offsets::CombatAttackable::chainsEnd, &current.end, sizeof current.end);
+                            std::memcpy(static_cast<unsigned char*>(attackable) + anno1800::game::CombatAttackable::chainsEnd.offset, &current.end, sizeof current.end);
                         }
                     }
                 }
@@ -106,11 +106,11 @@ __declspec(noinline) void* PrimaryHook(void* attacker) {
             void* result = target;
             if (target && attacker) {
                 void* self = nullptr;
-                std::memcpy(&self, static_cast<unsigned char*>(attacker) + anno1800::offsets::CombatComponent::owner, sizeof self);
+                std::memcpy(&self, static_cast<unsigned char*>(attacker) + anno1800::game::CombatComponent::owner.offset, sizeof self);
                 if (auto* attackable = Property(self, 0x13b)) {
                     float position[2]{};
-                    std::memcpy(&position[0], static_cast<unsigned char*>(target) + anno1800::offsets::GameObject::positionX, sizeof(float));
-                    std::memcpy(&position[1], static_cast<unsigned char*>(target) + anno1800::offsets::GameObject::positionZ, sizeof(float));
+                    std::memcpy(&position[0], static_cast<unsigned char*>(target) + anno1800::game::GameObject::positionX.offset, sizeof(float));
+                    std::memcpy(&position[1], static_cast<unsigned char*>(target) + anno1800::game::GameObject::positionZ.offset, sizeof(float));
                     const NmbFireTarget payload{sizeof payload, hasLos(attackable, position, 0, target) ? 1u : 0u,
                         Property(self, 0x16f) ? 0u : 1u, 0};
                     if (Vote(NMB_CAP_FIRE_TARGET, &payload, sizeof payload) & NMB_VOTE_DENY) result = nullptr;
@@ -127,8 +127,8 @@ __declspec(noinline) bool OrderHook(void* queue, void* handle) {
     bool deny = false;
     if (queue && handle && resolveHandle(handle)) {
         void *self = nullptr, *target = nullptr;
-        std::memcpy(&self, static_cast<unsigned char*>(queue) + anno1800::offsets::CombatOrderQueue::owner, sizeof self);
-        std::memcpy(&target, static_cast<unsigned char*>(handle) + anno1800::offsets::CombatTargetHandle::resolved, sizeof target);
+        std::memcpy(&self, static_cast<unsigned char*>(queue) + anno1800::game::CombatOrderQueue::owner.offset, sizeof self);
+        std::memcpy(&target, static_cast<unsigned char*>(handle) + anno1800::game::CombatTargetHandle::resolved.offset, sizeof target);
         if (self && target) {
             AttackType type{-1, 0, 0};
             getAttackType(&type, self, 0);

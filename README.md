@@ -5,6 +5,7 @@ Currently written with help of AI agents and based on my personal setup.
 
 - [ASI Loader](ASILoader/README.md) ([Deutsch](ASILoader/README_DE.md)) explains how to install the shared loader once and add standalone ASI mods or NativeModBase.
 - [NativeModBase](NativeModBase/README.md) owns audited interception and exposes a versioned C SDK. It is an independent host, not a component of NativeFixes.
+- [Anno1800Types](Anno1800Types/README.md) provides shared C++17 game layouts for both supported images. The [compiled example](examples/read_game_object.cpp) reads a GUID using the host hash and a borrowed pointer.
 - [NativeFixes](NativeFixes/README.md) is one optional consumer of that SDK. Other modules use the same host and capabilities without importing this consumer.
 - [Documentation](Documentation/README.md) contains exact-build research, tools, contracts, safety rules, evidence and open problems.
 - [Development instructions](AGENTS.md) apply throughout this repository.

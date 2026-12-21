@@ -6,7 +6,7 @@
 #include <atomic>
 
 namespace nmb::slot_ore::world {
-namespace off = anno1800::offsets;
+namespace off = anno1800::game;
 using Epoch = uint64_t(*)();
 using Compatible = bool(*)(uint32_t, uint32_t);
 using Driver = void(*)(void*);
@@ -23,7 +23,7 @@ inline std::atomic<uint64_t> serial{};
 
 inline uintptr_t context() noexcept {
     const auto block = *reinterpret_cast<const uintptr_t*>(__readgsqword(0x58));
-    return block ? registry::read<uintptr_t>(reinterpret_cast<void*>(block), off::GameThreadBlock::context) : 0;
+    return block ? registry::read<uintptr_t>(reinterpret_cast<void*>(block), off::GameThreadBlock::context.offset) : 0;
 }
 
 // A component owns its private field. No file name, global last load,
@@ -87,7 +87,7 @@ inline void* DestroyHook(void* manager, uint32_t flags) {
     return destroy(manager, flags);
 }
 inline bool valid(void* manager) {
-    return manager && registry::read<void*>(manager, off::SlotManager::vtable) == managerTable;
+    return manager && registry::read<void*>(manager, off::SlotManager::vtable.offset) == managerTable;
 }
 // Diagnostic only. Sort order is the full OID. Never include local
 // generations, pointers, thread IDs or hook timing in a peer comparison.
@@ -187,11 +187,11 @@ inline void DriverHook(void* manager) {
 inline capture::Selection select(void* object, capture::Origin origin, uint32_t guid,
                                  uint32_t, uint8_t) noexcept {
     try {
-        if (!object || !guid || registry::read<int16_t>(object, off::GameObject::category) != 4) return {};
+        if (!object || !guid || registry::read<int16_t>(object, off::GameObject::category.offset) != 4) return {};
         const auto request = epoch();
         if (!request) return {};
         const auto selected = context();
-        const auto id = registry::read<uint64_t>(object, off::GameObject::identity);
+        const auto id = registry::read<uint64_t>(object, off::GameObject::identity.offset);
         if (!id || selected <= 1) return {};
         if (origin == capture::Origin::Other) {
             capture::Selection found{};
@@ -210,7 +210,7 @@ inline capture::Selection select(void* object, capture::Origin origin, uint32_t 
         if (!w || w->tls != selected || w->owner.request != request) return {};
         const auto key = w->adopt(registry::locate(object), id, object);
         if (!key.incarnation) return {};
-        const auto observed = registry::read<uint32_t>(object, off::GameObject::guid);
+        const auto observed = registry::read<uint32_t>(object, off::GameObject::guid.offset);
         auto mutation = w->session->materialize(key, guid, origin == capture::Origin::First,
             observed, [&](uint32_t value) { return compatible(observed, value); });
         if (report && mutation && mutation->target != guid) report("substitute",request,mutation->target);
@@ -234,9 +234,9 @@ inline bool Prepare(std::span<unsigned char> image, bool steam, HookRegistry& ho
     constexpr unsigned char entry[]{0x48,0x89,0x4c,0x24,8,0x55,0x53,0x56,0x57,0x41,0x54,0x41,0x55,0x41,0x56,0x41};
     if (!active || (deposits && !validate) || image.size() != (steam ? 0x1a055000 : 0x1a057000) ||
         registry::read<uint32_t>(base, steam ? 0x6294fb0 : 0x628fcd0) ||
-        registry::read<void*>(base,table+off::SlotManagerVtable::destroy) != base+dtor ||
-        registry::read<void*>(base,table+off::SlotManagerVtable::serialize) != base+(steam ? 0x26ab60 : 0x267870) ||
-        registry::read<void*>(base,table+off::SlotManagerVtable::afterLoad) != base+(steam ? 0x26b7a0 : 0x2684b0) ||
+        registry::read<void*>(base,table+off::SlotManagerVtable::destroy.offset) != base+dtor ||
+        registry::read<void*>(base,table+off::SlotManagerVtable::serialize.offset) != base+(steam ? 0x26ab60 : 0x267870) ||
+        registry::read<void*>(base,table+off::SlotManagerVtable::afterLoad.offset) != base+(steam ? 0x26b7a0 : 0x2684b0) ||
         std::memcmp(base+dtor,dt,sizeof dt) || std::memcmp(base+allocate,entry,sizeof entry)) return false;
     if (!hooks.require({"slot.destroy",base+dtor,reinterpret_cast<void*>(DestroyHook),reinterpret_cast<void**>(&destroy)}) ||
         !hooks.require({"slot.driver",base+allocate,reinterpret_cast<void*>(DriverHook),reinterpret_cast<void**>(&driver)}) ||

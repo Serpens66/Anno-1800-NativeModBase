@@ -7,7 +7,7 @@ This package demonstrates the shared-host/consumer structure. Its policies are d
 - sdk/NativeModBase/: versioned C headers and the optional C++17 signature helper typed_hook.h.
 - licenses/MinHook.txt and licenses/libffi.txt contain the upstream notices. The host links libffi statically.
 
-Rebuild modules for ABI 4. See [shared hooks and migration](docs/shared-hooks.md) for observers, policy DLLs and optional direct object access. The optional Anno1800Types headers are independent of the host.
+Rebuild modules for ABI 4. See [shared hooks and migration](docs/shared-hooks.md) for observers, policy DLLs and optional direct object access. The integrated package includes sdk/Anno1800Types/ and sdk/examples/read_game_object.cpp. Use sdk/ as your C++17 include root. The common catalog types accept both verified host hashes. The host-only package can be combined with the separate Anno1800Types headers.
 
 Close the game before adding or removing native files. The ASI loader is separate. If no loader is installed and version.dll is absent, extract version.dll from the [official Ultimate ASI Loader Win64 ZIP](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/x64-latest/version-x64.zip) beside Anno1800.exe once. Keep any existing version.dll and check its source before proceeding. Preserve the scripts/NativeModBase.asi path when extracting this package. Staging does not install anything into the game.
 

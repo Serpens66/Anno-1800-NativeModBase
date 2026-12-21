@@ -109,22 +109,23 @@ Each generic registration has its own NmbPointerAccess in d.pointers. Each mask 
 
 Slot defaults to 0 for identity and object helpers. Use NMB_RESULT_SLOT for a result. The SDK returns null or zero for missing access, an absent result or a null value. A pointer replacement takes effect in the ordered chain and is forwarded to the original for arguments or to the caller for results. Replacing a pointer does not transfer ownership automatically. Use NMB_SKIP plus replace on the result for nmb::skip_pointer(frame, ptr). NMB_EDIT_ARGS and NMB_EDIT_RESULT grant scalar edits only. NMB_EDIT_RESULT is invalid on pointer results. Metadata, permission and phase checks are repeated by the host. A callback can still be discarded after a helper succeeds.
 
-For a synthetic target where the first argument is a verified object pointer, initialize the following fields on a generic descriptor inside the module. Each real build needs independent evidence for the object's layout, access phase, actual type and lifetime.
+### Read a shared game object
 
-    struct FixtureObject { int32_t count; };
-    static void ConfigureObject(NmbDetour& d) {
-        d.signature = NMB_GENERIC;
-        d.layout = nmb::signature<void(FixtureObject*, int32_t)>();
-        d.pointers.read = UINT64_C(1);
-        d.permissions = NMB_EDIT_ARGS;
-        d.before = [](NmbFrame* f, void*) {
-            const auto* self = nmb::object<FixtureObject>(*f);
-            if (self && self->count == 0)
-                nmb::set_argument(*f, 1, int32_t{0});
-        };
+Use the common catalog type for both profiles. The following helper assumes the host ABI and host information were validated during initialization. Call it only inside a callback whose slot 0 is an audited, live GameObject base. Declare `d.pointers.read = UINT64_C(1)` on the generic descriptor before registration. A different receiver or adjusted subobject requires its own layout.
+
+    #include <NativeModBase/typed_hook.h>
+    #include <Anno1800Types/catalog.h>
+
+    std::optional<std::uint32_t> read_guid(const NmbFrame& frame, const NmbHostInfo& host) {
+        using Object = anno1800::catalog::GameObject;
+        const auto view = Object::layout.inspect(nmb::object<void>(frame), host.executable_sha256);
+        if (!view) return std::nullopt;
+        return view->read(Object::guid);
     }
 
-For offset-based layouts, the optional Anno1800Types header offers profile-checked views of declared fields. Pass nmb::object<void>(*f) to layout.inspect or nmb::mutable_object<void>(*f) to layout.edit together with the actual host executable SHA-256. A module can instead provide its own audited types. Neither option requires changing the host.
+The host supplies the exact hash through `api->host_info()`. Never substitute a constant or infer a build from a storefront. The compiled example in `sdk/examples/read_game_object.cpp` uses synthetic bytes and checks both profiles, unknown hashes and denied reads. For a host-only SDK, add the optional Anno1800Types package and use the same include root.
+
+Only an audited writable slot with explicit permission may use `Object::layout.edit(nmb::mutable_object<void>(frame), host.executable_sha256)`. A layout does not grant permission. Keep the view local to the callback. Code RVAs, signature evidence and expected bytes still belong to the exact executable. A typed capability already supplies a value snapshot and requires no object access.
 
 **Direct writes are immediate.** They can affect subsequent callbacks even if the frame is rejected, an exception is caught or the original is skipped. Read and write intent is cooperative. Native code can cast an address. Never retain a borrowed pointer or put it in callback state. Audit nullability, ownership, synchronization, aliases, and the lifetime of replacement objects through the last possible use. The original or another callback may destroy the object before Post. Never dereference it there without independent evidence. The SDK cannot prove the validity of an address or protect against an invalid dereference.
 

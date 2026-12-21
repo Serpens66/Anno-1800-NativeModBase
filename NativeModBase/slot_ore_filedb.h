@@ -69,9 +69,9 @@ inline std::optional<OreBySlot> FindLedger(std::span<const uint8_t> bytes,
 
 // Both native blob calls borrow the same three-pointer descriptor.
 struct FileDbBuffer { const uint8_t *begin, *end, *capacity; };
-static_assert(offsetof(FileDbBuffer, begin) == anno1800::offsets::FileDbBytes::begin &&
-              offsetof(FileDbBuffer, end) == anno1800::offsets::FileDbBytes::end &&
-              offsetof(FileDbBuffer, capacity) == anno1800::offsets::FileDbBytes::capacity &&
+static_assert(offsetof(FileDbBuffer, begin) == anno1800::game::FileDbBytes::begin.offset &&
+              offsetof(FileDbBuffer, end) == anno1800::game::FileDbBytes::end.offset &&
+              offsetof(FileDbBuffer, capacity) == anno1800::game::FileDbBytes::capacity.offset &&
               sizeof(FileDbBuffer) == 24);
 
 using BlobWriter = void(*)(void*, const char*, const void*);

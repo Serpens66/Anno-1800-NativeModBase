@@ -1,9 +1,9 @@
 # NativeModBase
 
 Windows x64 shared native hook host for the exact Ubisoft and Steam Anno 1800 profiles in profiles.h. It owns
-native interception, original calls, build-specific layouts and audited helper operations. Consumers receive a
+native interception, original calls, shared field layouts, build-specific code addresses and audited helper operations. Consumers receive a
 versioned C API with value snapshots and composable decisions. SDK 4 supports optional per-slot object access and new Win64 scalar signatures through [typed_hook.h](typed_hook.h), alongside read-only observation and policy registration. See [shared hooks and migration](docs/shared-hooks.md).
-The optional Anno1800Types headers are delivered separately or with repository integration. They impose no host dependency.
+The repository build uses the common Anno1800Types catalog. The standalone host compiles the same field offsets from its own layout records. Modules using object access can include `<Anno1800Types/catalog.h>` from the combined SDK or add the separate types package. Use `anno1800::catalog::GameObject` and pass the actual `NmbHostInfo::executable_sha256` to `layout.inspect`. The [object example](../examples/read_game_object.cpp) works with both supported profiles.
 An exact executable SHA-256 selects the profile; loaded target/helper/caller bytes are checked before and after
 external module initialization. Unsupported images and conflicting bytes leave the relevant capabilities unavailable.
 This is a development build with offline evidence; live gameplay, save and multiplayer acceptance remain separate.

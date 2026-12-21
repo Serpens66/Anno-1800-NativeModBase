@@ -14,7 +14,7 @@
 #include <string>
 
 namespace nmb::trace {
-namespace off = anno1800::offsets;
+namespace off = anno1800::game;
 using Word = uint64_t;
 struct Fields { Word a{}, b{}, c{}, d{}, e{}, f{}; };
 struct Row {
@@ -80,7 +80,7 @@ struct Probe {
     Word tls() noexcept {
         // Main image static TLS index zero is verified during preflight.
         const auto block = get(__readgsqword(0x58), 0, 2);
-        const auto context = get(block, off::GameThreadBlock::context, 2);
+        const auto context = get(block, off::GameThreadBlock::context.offset, 2);
         return context > 1 ? token(context) : 0;
     }
     Word emit(const char* type, Fields fields = {}, Word caller = 0, bool withContext = false) noexcept {

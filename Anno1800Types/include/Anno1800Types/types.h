@@ -23,6 +23,7 @@ template<class Tag, class T> struct Field {
         ((std::is_integral_v<T> && !std::is_same_v<T, bool> && sizeof(T) <= 8) ||
          std::is_same_v<T, float> || std::is_same_v<T, double> || detail::byte_span<T>::value),
         "Use fixed-width numbers or byte arrays");
+    using value_type = T;
     const Layout<Tag>& layout;
     std::size_t offset;
 };

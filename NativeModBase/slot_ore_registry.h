@@ -9,7 +9,7 @@
 #include <set>
 
 namespace nmb::slot_ore::registry {
-namespace off = anno1800::offsets;
+namespace off = anno1800::game;
 using Bind = void(*)(void*, void*);
 using Remove = void(*)(void*, uint64_t);
 using Visit = void(*)(void*);
@@ -27,9 +27,9 @@ T read(const void* ptr, size_t offset) noexcept {
     std::memcpy(&value, static_cast<const uint8_t*>(ptr) + offset, sizeof value);
     return value;
 }
-inline bool blocked(void* bucket) noexcept { return read<uint8_t>(bucket, off::SlotRegistryBucket::blocked) != 0; }
+inline bool blocked(void* bucket) noexcept { return read<uint8_t>(bucket, off::SlotRegistryBucket::blocked.offset) != 0; }
 inline bool deferred(void* bucket) noexcept {
-    return read<uint8_t>(bucket, off::SlotRegistryBucket::visiting) || read<uint8_t>(bucket, off::SlotRegistryBucket::deferred);
+    return read<uint8_t>(bucket, off::SlotRegistryBucket::visiting.offset) || read<uint8_t>(bucket, off::SlotRegistryBucket::deferred.offset);
 }
 
 // One state per explicitly admitted, initially empty category bucket.
@@ -149,8 +149,8 @@ public:
     void flushed() {
         std::lock_guard lock(guard_);
         if (closed_) return;
-        if (blocked(bucket_) || deferred(bucket_) || read<uint64_t>(bucket_, off::SlotRegistryBucket::deferredCount) ||
-            read<uintptr_t>(bucket_, off::SlotRegistryBucket::eraseBegin) != read<uintptr_t>(bucket_, off::SlotRegistryBucket::eraseEnd)) return invalidate();
+        if (blocked(bucket_) || deferred(bucket_) || read<uint64_t>(bucket_, off::SlotRegistryBucket::deferredCount.offset) ||
+            read<uintptr_t>(bucket_, off::SlotRegistryBucket::eraseBegin.offset) != read<uintptr_t>(bucket_, off::SlotRegistryBucket::eraseEnd.offset)) return invalidate();
         // Flush writes directly to the primary map before draining queued
         // erases. Reconcile only the affected keys after the complete drain.
         for (const auto id : pending_) {
@@ -175,9 +175,9 @@ public:
         const bool visiting = admission == Admission::AllocationVisit;
         std::lock_guard lock(directoryGuard_);
         if (!bucket || !session || !find || directory_.contains(bucket) ||
-            blocked(bucket) || (!visiting && (deferred(bucket) || read<uint64_t>(bucket, off::SlotRegistryBucket::primaryCount))) ||
-            read<uint64_t>(bucket, off::SlotRegistryBucket::deferredCount) ||
-            read<uintptr_t>(bucket, off::SlotRegistryBucket::eraseBegin) != read<uintptr_t>(bucket, off::SlotRegistryBucket::eraseEnd)) return;
+            blocked(bucket) || (!visiting && (deferred(bucket) || read<uint64_t>(bucket, off::SlotRegistryBucket::primaryCount.offset))) ||
+            read<uint64_t>(bucket, off::SlotRegistryBucket::deferredCount.offset) ||
+            read<uintptr_t>(bucket, off::SlotRegistryBucket::eraseBegin.offset) != read<uintptr_t>(bucket, off::SlotRegistryBucket::eraseEnd.offset)) return;
         state_ = std::make_shared<Tracker>(bucket, session, visiting);
         directory_.emplace(bucket, state_);
     }
@@ -206,8 +206,8 @@ public:
 // Only within an owned object and world scope. The native area selector
 // can change TLS temporarily. Its callability at other sites is unproven.
 inline Binding bindingFor(const Session* session, void* object) {
-    if (!session || !object || !locate || read<int16_t>(object, off::GameObject::category) != 4) return {};
-    const auto id = read<uint64_t>(object, off::GameObject::identity);
+    if (!session || !object || !locate || read<int16_t>(object, off::GameObject::category.offset) != 4) return {};
+    const auto id = read<uint64_t>(object, off::GameObject::identity.offset);
     if (!id) return {};
     auto tracker = Scope::match(locate(object));
     return tracker ? tracker->resolve(session, id, object) : Binding{};
@@ -223,7 +223,7 @@ inline std::shared_ptr<Tracker> owner(void* bucket) {
 inline void BindHook(void* bucket, void* object) {
     auto scope = owner(bucket);
     if (!scope || blocked(bucket)) return bindOriginal(bucket, object);
-    const auto id = read<uint64_t>(object, off::GameObject::identity);
+    const auto id = read<uint64_t>(object, off::GameObject::identity.offset);
     const bool staged = deferred(bucket);
     const auto before = GetLastError();
     const bool observe = scope->begin(false);

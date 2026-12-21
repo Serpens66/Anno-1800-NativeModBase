@@ -7,7 +7,7 @@
 #include <span>
 
 namespace nmb::trace {
-namespace off = anno1800::offsets;
+namespace off = anno1800::game;
 // Separate observer build. These wrappers have no ore/session provider,
 // serializer writer, SDK callbacks or replacement decision.
 using Unary = void(*)(void*);
@@ -37,8 +37,8 @@ inline void ObservePromotion(void* owner, Word caller) {
     const auto attempt = ++attempts;
     epoch.store(0);
     Probe p;
-    const auto pending = p.get<uint8_t>(owner, off::GameSetupManager::pendingMultiplayer);
-    const auto revision = p.get(owner, off::GameSetupManager::pendingRevision);
+    const auto pending = p.get<uint8_t>(owner, off::GameSetupManager::pendingMultiplayer.offset);
+    const auto revision = p.get(owner, off::GameSetupManager::pendingRevision.offset);
     const size_t metaSlot = steam ? 0x62bc260 : 0x62b6f80;
     const size_t setupSlot = steam ? 0x62d5b88 : 0x62d08b0;
     const auto meta = p.get(image,metaSlot);
@@ -48,10 +48,10 @@ inline void ObservePromotion(void* owner, Word caller) {
     SetLastError(saved);
     promote(owner);
     const auto result = GetLastError();
-    const auto current = p.get<uint8_t>(owner, off::GameSetupManager::currentMultiplayer);
-    const auto applied = p.get(owner, off::GameSetupManager::appliedRevision);
+    const auto current = p.get<uint8_t>(owner, off::GameSetupManager::currentMultiplayer.offset);
+    const auto applied = p.get(owner, off::GameSetupManager::appliedRevision.offset);
     const bool present = meta && meta != 8 && meta == p.get(image,metaSlot)
-        && setup == reinterpret_cast<Word>(owner) + off::GameSetupManager::secondaryVtable && setup == p.get(image,setupSlot);
+        && setup == reinterpret_cast<Word>(owner) + off::GameSetupManager::secondaryVtable.offset && setup == p.get(image,setupSlot);
     if (current || p.errors || attempts.load() != attempt) excluded.store(true);
     const bool ordinary = is(caller,0x34cc6a,0x34ff5a) || is(caller,0x34d299,0x350589);
     // This qualifies sampling only. It never authorizes gameplay changes.
@@ -65,15 +65,15 @@ __declspec(noinline) inline void Promote(void* owner) {
 }
 
 inline Fields nodeFields(Probe& p, Word node, Word job, Word count) noexcept {
-    const auto desc = p.get(node, off::SessionLoadNode::descriptor);
-    return {job,token(node),p.get<uint32_t>(desc, off::SessionDescriptor::guid),token(p.get(node, off::SessionLoadNode::data)),token(p.get(node, off::SessionLoadNode::control)),count};
+    const auto desc = p.get(node, off::SessionLoadNode::descriptor.offset);
+    return {job,token(node),p.get<uint32_t>(desc, off::SessionDescriptor::guid.offset),token(p.get(node, off::SessionLoadNode::data.offset)),token(p.get(node, off::SessionLoadNode::control.offset)),count};
 }
 inline Fields queue(Probe& p, void* job, bool tail = false) noexcept {
-    const auto n = p.get(job, off::SessionLoadJob::count);
+    const auto n = p.get(job, off::SessionLoadJob::count.offset);
     if (!n) return {tag(job)};
-    const auto cap = p.get(job, off::SessionLoadJob::capacity);
-    const auto head = p.get(job, off::SessionLoadJob::head);
-    const auto slots = p.get(job, off::SessionLoadJob::slots);
+    const auto cap = p.get(job, off::SessionLoadJob::capacity.offset);
+    const auto head = p.get(job, off::SessionLoadJob::head.offset);
+    const auto slots = p.get(job, off::SessionLoadJob::slots.offset);
     if (n > cap || (cap & (cap-1)) || cap > UINTPTR_MAX / 8 || !slots) {
         p.errors |= 4;
         return {tag(job),0,0,0,0,n};
@@ -85,8 +85,8 @@ __declspec(noinline) inline void Append(void* job, void* desc, void* pair, uint8
     if (!enabled()) return enqueue(job,desc,pair,flag);
     const auto saved = GetLastError();
     Probe p;
-    Frame frame(p.emit("enqueue",{tag(job),tag(desc),desc ? p.get<uint32_t>(desc, off::SessionDescriptor::guid) : 0u,
-        token(p.get(pair, off::ArchivePair::data)),token(p.get(pair, off::ArchivePair::control)),p.get(job, off::SessionLoadJob::count)},rva(_ReturnAddress())));
+    Frame frame(p.emit("enqueue",{tag(job),tag(desc),desc ? p.get<uint32_t>(desc, off::SessionDescriptor::guid.offset) : 0u,
+        token(p.get(pair, off::ArchivePair::data.offset)),token(p.get(pair, off::ArchivePair::control.offset)),p.get(job, off::SessionLoadJob::count.offset)},rva(_ReturnAddress())));
     SetLastError(saved);
     enqueue(job,desc,pair,flag);
     const auto result = GetLastError();
@@ -102,8 +102,8 @@ template<bool Starting> __declspec(noinline) void QueueCall(void* job) {
     SetLastError(saved);
     original(job);
     const auto result = GetLastError();
-    p.emit(Starting ? "started" : "executed",{tag(job),p.get<uint8_t>(job, off::SessionLoadJob::result),
-        p.get<uint32_t>(job, off::SessionLoadJob::phase),p.get(job, off::SessionLoadJob::count),p.get(job, off::SessionLoadJob::head)});
+    p.emit(Starting ? "started" : "executed",{tag(job),p.get<uint8_t>(job, off::SessionLoadJob::result.offset),
+        p.get<uint32_t>(job, off::SessionLoadJob::phase.offset),p.get(job, off::SessionLoadJob::count.offset),p.get(job, off::SessionLoadJob::head.offset)});
     SetLastError(result);
 }
 __declspec(noinline) inline void InitializeWorld(void* node, uint32_t desc) {
@@ -123,7 +123,7 @@ __declspec(noinline) inline uint8_t Write(void* owner, void* pair) {
     const auto saved = GetLastError();
     Probe p;
     // The writer releases its retained reference before returning.
-    Frame frame(p.emit("writer",{tag(owner),token(p.get(pair, off::ArchivePair::data)),token(p.get(pair, off::ArchivePair::control))},rva(_ReturnAddress())));
+    Frame frame(p.emit("writer",{tag(owner),token(p.get(pair, off::ArchivePair::data.offset)),token(p.get(pair, off::ArchivePair::control.offset))},rva(_ReturnAddress())));
     SetLastError(saved);
     const auto accepted = writer(owner,pair);
     const auto result = GetLastError();
@@ -146,7 +146,7 @@ __declspec(noinline) inline void SaveWorker(void* payload) {
     if (!enabled()) return worker(payload);
     const auto saved = GetLastError();
     Probe p;
-    Frame frame(p.emit("worker",{token(p.get(payload, off::SessionSavePayload::ownerToken)),p.get<uint32_t>(payload, off::SessionSavePayload::discriminator)},rva(_ReturnAddress())));
+    Frame frame(p.emit("worker",{token(p.get(payload, off::SessionSavePayload::ownerToken.offset)),p.get<uint32_t>(payload, off::SessionSavePayload::discriminator.offset)},rva(_ReturnAddress())));
     SetLastError(saved);
     worker(payload);
     const auto result = GetLastError();
@@ -157,28 +157,28 @@ __declspec(noinline) inline void Serialize(void* manager, void* db, void* contex
     if (!enabled()) return codec(manager,db,context);
     const auto saved = GetLastError();
     Probe p;
-    const auto mode = p.get<uint32_t>(context, off::SaveContext::mode);
+    const auto mode = p.get<uint32_t>(context, off::SaveContext::mode.offset);
     if (mode != 7 && mode != 11 && !p.errors) {
         SetLastError(saved);
         return codec(manager,db,context);
     }
-    Frame frame(p.emit("codec",{tag(manager),tag(db),mode,p.get<uint8_t>(db, off::FileDb::reading),
-        p.get(manager, off::SlotManager::assignmentCount),p.get(manager, off::SlotManager::processedCount)},rva(_ReturnAddress()),true));
+    Frame frame(p.emit("codec",{tag(manager),tag(db),mode,p.get<uint8_t>(db, off::FileDb::reading.offset),
+        p.get(manager, off::SlotManager::assignmentCount.offset),p.get(manager, off::SlotManager::processedCount.offset)},rva(_ReturnAddress()),true));
     SetLastError(saved);
     codec(manager,db,context);
     const auto result = GetLastError();
-    p.emit("serialized",{tag(manager),p.get(manager, off::SlotManager::assignmentCount),p.get(manager, off::SlotManager::processedCount)},0,true);
+    p.emit("serialized",{tag(manager),p.get(manager, off::SlotManager::assignmentCount.offset),p.get(manager, off::SlotManager::processedCount.offset)},0,true);
     SetLastError(result);
 }
 __declspec(noinline) inline void Allocate(void* manager) {
     if (!enabled()) return driver(manager);
     const auto saved = GetLastError();
     Probe p;
-    Frame frame(p.emit("driver",{tag(manager),p.get(manager, off::SlotManager::assignmentCount),p.get(manager, off::SlotManager::processedCount)},rva(_ReturnAddress()),true));
+    Frame frame(p.emit("driver",{tag(manager),p.get(manager, off::SlotManager::assignmentCount.offset),p.get(manager, off::SlotManager::processedCount.offset)},rva(_ReturnAddress()),true));
     SetLastError(saved);
     driver(manager);
     const auto result = GetLastError();
-    p.emit("allocated",{tag(manager),p.get(manager, off::SlotManager::assignmentCount),p.get(manager, off::SlotManager::processedCount)},0,true);
+    p.emit("allocated",{tag(manager),p.get(manager, off::SlotManager::assignmentCount.offset),p.get(manager, off::SlotManager::processedCount.offset)},0,true);
     SetLastError(result);
 }
 
@@ -198,14 +198,14 @@ __declspec(noinline) inline void Change(void* object, uint32_t guid, uint32_t va
     Probe p;
     const auto caller = rva(_ReturnAddress());
     const bool allocation = is(caller,0x26d485,0x270775) || is(caller,0x26d6c1,0x2709b1);
-    const auto category = p.get<uint16_t>(object, off::GameObject::category);
+    const auto category = p.get<uint16_t>(object, off::GameObject::category.offset);
     if (!allocation && category != 4 && !p.errors) {
         SetLastError(saved);
         return change(object,guid,variation,flag);
     }
     // Snapshot only at entry. The object can be retired inside the setter.
-    Frame frame(p.emit("change",{tag(object),p.get(object, off::GameObject::identity),p.get<uint32_t>(object, off::GameObject::guid),
-        guid,variation,category | (Word(flag)<<16) | (Word(p.get<uint8_t>(object, off::GameObject::lifecycle))<<24)},
+    Frame frame(p.emit("change",{tag(object),p.get(object, off::GameObject::identity.offset),p.get<uint32_t>(object, off::GameObject::guid.offset),
+        guid,variation,category | (Word(flag)<<16) | (Word(p.get<uint8_t>(object, off::GameObject::lifecycle.offset))<<24)},
         caller,true));
     watching = parent;
     SetLastError(saved);

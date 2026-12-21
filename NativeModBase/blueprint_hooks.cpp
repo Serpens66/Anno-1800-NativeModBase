@@ -166,14 +166,14 @@ T Read(const void* base, size_t offset) noexcept {
 }
 
 uint32_t State(const void* object) noexcept {
-    return object ? Read<uint32_t>(object, anno1800::offsets::GameObject::state) : 0;
+    return object ? Read<uint32_t>(object, anno1800::game::GameObject::state.offset) : 0;
 }
 
 bool __fastcall TargetHook(void* attackable, uint16_t participant) {
     // Keep every original getter/guard execution, including the false paths.
     const bool allowed = originalTarget(attackable, participant);
     if (!delivery_active()) return allowed;
-    const void* object = attackable ? Read<const void*>(attackable, anno1800::offsets::CombatComponent::owner) : nullptr;
+    const void* object = attackable ? Read<const void*>(attackable, anno1800::game::CombatComponent::owner.offset) : nullptr;
     const NmbTargetEligibility event{sizeof(NmbTargetEligibility), object ? 1u : 0u,
         State(object), allowed ? 1u : 0u, participant, 0};
     const DWORD lastError = GetLastError();
@@ -198,7 +198,7 @@ void __fastcall DangerHook(void* attacker, uint8_t active, uint16_t participant,
         originalDanger(attacker, active, participant, force);
         return;
     }
-    const void* object = attacker ? Read<const void*>(attacker, anno1800::offsets::CombatComponent::owner) : nullptr;
+    const void* object = attacker ? Read<const void*>(attacker, anno1800::game::CombatComponent::owner.offset) : nullptr;
     const NmbDangerActivation event{sizeof(NmbDangerActivation), object ? 1u : 0u,
         State(object), active, participant, force, 0};
     const DWORD lastError = GetLastError();
