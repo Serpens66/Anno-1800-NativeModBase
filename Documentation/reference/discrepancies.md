@@ -1,5 +1,7 @@
 # Native discrepancies and unclosed contracts
 
+[Session music](../reverse-engineering/lua-multiplayer-audit.md#local-session-music-and-lua-audio) still needs per-bank playback, local session timing and two-peer checks. Local sound observations do not cover notification actions.
+
 Source identity, semantics and ABI certainty remain separate. Signatures can survive incompatible revisions; normalized functions can match a wrong semantic target. Keep the rejected mapping in the [build comparison](../reverse-engineering/build-comparison.md) and do not infer one global relocation delta.
 
 Host/consumer structure is not complete gameplay acceptance. Pirate harbour classification versus approach/task failure and DLC ChangeMine persistence/materialization remain research-only. The notification matcher correction is bounded original-code offline evidence; it does not invent a building cooldown or establish live UI/audio behavior. Flak targeting remains provisional because of item attacks.

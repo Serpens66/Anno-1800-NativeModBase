@@ -1,5 +1,7 @@
 # Native coverage and current work
 
+[Session music](../reverse-engineering/lua-multiplayer-audit.md#local-session-music-and-lua-audio) traces Lua play and stop calls to the sound engine and distinguishes AudioText.
+
 The curated catalogue currently contains 435 function dossiers, 240 field records and 377 typed relationships. Counts are inventory/curation scope, not whole-game understanding. Read the [baseline](../reverse-engineering/baseline/README.md) and original dossiers for exact closure and limits.
 
 NativeModBase owns audited hooks; NativeFixes is one optional consumer. Shared-hook composition, independent build/activation, profile rejection and module error handling are being critically separated from consumer policy. Source/runtime acceptance will be recorded after the relocated build's checks; earlier [validation](../reverse-engineering/native-fixes-validation.json) remains historical.
