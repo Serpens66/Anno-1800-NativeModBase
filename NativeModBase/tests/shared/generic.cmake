@@ -14,7 +14,7 @@ foreach(target IN ITEMS NmbGenericImage NmbGenericA NmbGenericB NmbGenericProof)
 endforeach()
 target_link_libraries(NmbGenericProof PRIVATE minhook bcrypt nmb_ffi)
 add_dependencies(NmbGenericProof NmbGenericImage NmbGenericA NmbGenericB)
-foreach(case IN ITEMS A B AB BA conflict pointer)
+foreach(case IN ITEMS A B AB BA conflict pointer objects)
     add_test(NAME generic_detour_${case} COMMAND NmbGenericProof ${case}
         "$<TARGET_FILE:NmbGenericImage>" "$<TARGET_FILE:NmbGenericA>" "$<TARGET_FILE:NmbGenericB>")
 endforeach()

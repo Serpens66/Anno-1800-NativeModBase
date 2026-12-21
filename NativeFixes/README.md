@@ -20,7 +20,9 @@ Place NativeFixes.dll and NativeFixes.ini together in NativeModBase/modules/ bes
 | DlcSlotOrePersistence | 0 | Preserve edits to allocated DLC deposits across reloads and later activation. Single-player and experimental multiplayer tests require the [host operation](../NativeModBase/docs/dlc-slot-ore.md). |
 | ModuleParentSelection | 0 | Enable automatic build-menu selection for an Area-unique Mod1–Mod20 main building with the matching module in its construction options. [Build contract and verification](../Documentation/reverse-engineering/module-parent-build-contract.md). |
 
-SDK 3 registers one independent group per enabled option. A missing capability rejects that group. Blueprint requires all three of its checks together. Module initialization failure still invalidates all groups. Disabled options do not request their hooks. Host logs identify the executable profile, supported capabilities, registration and activation failure; successful registration does not mean activation completed.
+NativeFixes 0.2.0 requires ABI 4. It uses typed capability snapshots and fixed host operations only. Its existing fixes need no direct pointer access, generic detours or Anno1800Types headers. The SDK-only mock loads the real DLL, checks mismatched API and host versions, rejects initialization outside the prepared phase and checks that the module requests no generic detours.
+
+SDK 4 registers one independent group per enabled option. A missing capability rejects that group. Blueprint requires all three of its checks together. Module initialization failure still invalidates all groups. Disabled options do not request their hooks. Host logs identify the executable profile, supported capabilities, registration and activation failure; successful registration does not mean activation completed.
 
 ## Compatibility contract
 

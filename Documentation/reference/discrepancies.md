@@ -1,5 +1,7 @@
 # Native discrepancies and unclosed contracts
 
+[SDK 4 object tests](../reverse-engineering/native-fixes-tests.md#sdk-4-offline-review) use synthetic objects. Declared access and matching layout bounds cannot prove live lifetime or identify every alias.
+
 [SDK 3 adapter evidence](../reverse-engineering/native-fixes-tests.md#sdk-3-offline-review) is synthetic. A matching fingerprint and agreed scalar signature alone cannot establish gameplay semantics or a valid native ABI.
 
 [SDK 2 shared entry tests](../reverse-engineering/native-fixes-tests.md#sdk-2-offline-review) use a fixture. Each real target still needs its own build, signature, side-effect and runtime evidence.

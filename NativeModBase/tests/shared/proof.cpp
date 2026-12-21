@@ -11,8 +11,8 @@
 namespace {
 // ABI is consumed by separately compiled x64 modules.
 static_assert(sizeof(NmbCall)==40 && offsetof(NmbCall,state)==32);
-static_assert(sizeof(NmbDetour)==232 && offsetof(NmbDetour,pre)==56);
-static_assert(sizeof(NmbHookStatus)==72 && offsetof(NmbHookStatus,callback_faults)==64);
+static_assert(sizeof(NmbDetour)==264 && offsetof(NmbDetour,pre)==56);
+static_assert(sizeof(NmbHookStatus)==112 && offsetof(NmbHookStatus,callback_faults)==64);
 [[noreturn]] void fail(const char* expression, int line) {
     std::fprintf(stderr,"Proof failed at line %d: %s\n",line,expression);
     std::exit(1);

@@ -2,7 +2,8 @@
 
 Windows x64 shared native hook host for the exact Ubisoft and Steam Anno 1800 profiles in profiles.h. It owns
 native interception, original calls, build-specific layouts and audited helper operations. Consumers receive a
-versioned C API with value snapshots and composable decisions. SDK 3 supports new Win64 scalar signatures through [typed_hook.h](typed_hook.h), alongside read-only observation and policy registration. See [shared hooks and migration](docs/shared-hooks.md).
+versioned C API with value snapshots and composable decisions. SDK 4 supports optional per-slot object access and new Win64 scalar signatures through [typed_hook.h](typed_hook.h), alongside read-only observation and policy registration. See [shared hooks and migration](docs/shared-hooks.md).
+The optional Anno1800Types headers are delivered separately or with repository integration. They impose no host dependency.
 An exact executable SHA-256 selects the profile; loaded target/helper/caller bytes are checked before and after
 external module initialization. Unsupported images and conflicting bytes leave the relevant capabilities unavailable.
 This is a development build with offline evidence; live gameplay, save and multiplayer acceptance remain separate.
@@ -77,7 +78,7 @@ under the build directory's package/. It does not install into the game. A direc
 passed release gate. The staged scripts/NativeModBase.asi still needs the separately obtained existing ASI bootstrap;
 this project does not ship a new competing version.dll. Any game installation is a separate authorized action.
 
-## Observation modules in ABI 3
+## Observation modules in ABI 4
 
 Rebuild observers as NativeModDescribe modules in NativeModBase/modules/ and use subscribe.
 The [migration example](docs/shared-hooks.md) shows the event payload, registration and group lifecycle.

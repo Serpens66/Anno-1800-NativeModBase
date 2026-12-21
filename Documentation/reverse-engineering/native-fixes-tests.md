@@ -1,5 +1,13 @@
 # NativeFixes open problems, alternatives and test plan
 
+## SDK 4 offline review
+
+NativeModBase 0.7.0 introduces per-listener access to borrowed pointer slots in generic calls. NativeFixes 0.2.0 uses only typed capabilities. The MSVC x64 Release native_release runs passed 42 tests with only the host sources and 56 with both optional projects. Both runs included the existing Ubisoft 34203 and Steam 34201 offline profiles. NativeFixes passed 13 tests against the staged standalone SDK. Anno1800Types passed its independent C++17 test. The diagnostic trace target built. The packaged C ABI sizes and C++17 examples were also checked together with synthetic profile-bound reads and writes.
+
+In NativeModBase/tests/shared, generic_mod.cpp exercises opted-in and masked DLLs in both orders. The objects mode in generic_proof.cpp checks nulls, replacement, vetoes, live object mutation, invalid metadata, scalar mask rejection, per-listener projections, overlapping writer reports and fault counts. Independent review identified a helper reporting success without skip permission. SDK helpers now check permissions locally and the host validates metadata and edits independently. Regression cases cover missing permissions and preservation of the first veto. The earlier reviews below refer to previous ABIs.
+
+Direct writes cannot be rolled back. Masking protects the callback interface only. Slot warnings cannot catch every alias or establish semantic compatibility. No new game class, field, target or gameplay behavior was inferred. Runtime validity of borrowed objects, real game startup, saves and multiplayer remain unverified for this build.
+
 ## SDK 3 offline review
 
 NativeModBase 0.6.0 uses the pinned MinHook backend and statically linked libffi 3.4.8. The local MSVC 19.41 x64 Release native_release runs passed 41 tests from an isolated host source tree and 54 including NativeFixes. Both used the Ubisoft 34203 and Steam 34201 offline inputs. The separate trace target built. The earlier SDK 2 results below are historical.

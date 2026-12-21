@@ -18,6 +18,8 @@ class SharedHost {
         int32_t order;
         uint32_t rva, signature;
         bool installed;
+        NmbPointerAccess pointers{};
+        uint64_t overlappingWriters{};
     };
     Policies& policies;
     std::vector<GroupPtr> tokens;
@@ -64,8 +66,8 @@ public:
         policies.visit_bindings([&](const Group& group,const char* cap) {
             rows.push_back({&group,cap,0,0,0,false});
         });
-        detours.visit([&](const Group& group,const char* id,int32_t order,uint32_t rva,uint32_t signature) {
-            rows.push_back({&group,id,order,rva,signature,false});
+        detours.visit([&](const Group& group,const char* id,int32_t order,uint32_t rva,uint32_t signature,NmbPointerAccess access) {
+            rows.push_back({&group,id,order,rva,signature,false,access});
         });
         for (const auto& ptr : tokens)
             if (std::none_of(rows.begin(),rows.end(),[&](const Row& row){return row.group==ptr.get();}))
@@ -81,6 +83,12 @@ public:
             for (const auto& g : policies.groups()) g->reject(failure);
         } else {
             for (auto& row : rows) {
+                // This is a conservative warning. Two slots may alias and
+                // two writers to one object may touch disjoint fields.
+                if (row.rva && row.group->valid()) for (const auto& peer:rows)
+                    if (&peer!=&row && peer.rva==row.rva && peer.group->valid())
+                        row.overlappingWriters |= (row.pointers.write|row.pointers.replace) &
+                            (peer.pointers.write|peer.pointers.replace);
                 row.installed = row.group->valid() || std::any_of(rows.begin(), rows.end(), [&](const Row& other) {
                     return other.group->valid() && other.rva == row.rva &&
                         (row.rva || (!row.id.empty() && row.id == other.id));
@@ -98,7 +106,7 @@ public:
         const auto& g=*row.group;
         *out={sizeof(*out),g.state.load(),row.rva,row.signature,row.order,
               g.owner.c_str(),g.id.c_str(),row.id.c_str(),g.reason.c_str(),row.installed,g.toggleable,
-              row.rva ? detours.faults(g,row.id.c_str()) : 0};
+              row.rva ? detours.faults(g,row.id.c_str()) : 0,row.pointers,row.overlappingWriters};
         return true;
     }
 };

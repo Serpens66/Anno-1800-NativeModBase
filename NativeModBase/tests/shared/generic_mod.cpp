@@ -39,7 +39,12 @@ void before(NmbFrame* c,void* context) {
     c->state=marker+i;
     switch(i) {
     case 0:
-        expect(c->args[3]==1 && nmb::argument<float>(*c,1)==1.25f &&
+        // A opts in for slot 3 only. B must still receive a masked snapshot.
+        if constexpr(first) {
+            auto target=nmb::object<int>(*c,3);
+            expect(target && *target==0 && !nmb::mutable_object<int>(*c,3));
+        } else expect(c->args[3]==1 && !nmb::object<int>(*c,3));
+        expect(nmb::argument<float>(*c,1)==1.25f &&
             nmb::argument<double>(*c,2)==2.25 && nmb::argument<uint64_t>(*c,4)==0xfedcba9876543210ULL &&
             nmb::argument<double>(*c,5)==3.125);
         if(nmb::argument<int32_t>(*c,0)==99) {
@@ -95,6 +100,7 @@ int init(const NmbApi* api) {
         d.rva=site.rva;
         d.signature=NMB_GENERIC;
         d.layout=layout(site.index);
+        if constexpr(first) if(site.index==0) d.pointers.read=1u<<3;
         d.permissions=site.index==4 ? 0u : static_cast<unsigned>(NMB_EDIT_ARGS|NMB_SKIP);
         if(site.index!=4 && site.index!=3) d.permissions|=NMB_EDIT_RESULT;
         d.sha256=api->host_info()->executable_sha256;

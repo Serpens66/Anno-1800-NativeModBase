@@ -1,10 +1,10 @@
-# Shared hooks and migration to SDK 3
+# Shared hooks and migration to SDK 4
 
 Players install the Win64 ASI loader separately. Keep a working loader and never replace someone else's version.dll. Independent ASIs remain independent. Only cooperating modules in NativeModBase/modules/ participate in these rules.
 
 ## Migrating a DLL
 
-Rebuild x64 modules against module_api.h, export NativeModDescribe and advertise ABI 3. Use one stable module ID. Accepted DLLs remain resident. Never start threads, modify gameplay or attempt physical interception in initialization. A failed initialization invalidates all provisional registrations from that DLL.
+Rebuild x64 modules against module_api.h, export NativeModDescribe and advertise ABI 4. Use one stable module ID. Accepted DLLs remain resident. Never start threads, modify gameplay or attempt physical interception in initialization. A failed initialization invalidates all provisional registrations from that DLL.
 
 The old observers directory and AnnoHookModInit entry point have been retired. Include api.h for the read-only capability IDs. For example, register this callback from a module initializer.
 
@@ -44,7 +44,7 @@ Registration is provisional. After initialization use group_status with the toke
 
 Supply an audited descriptor with add_detour inside an explicit group. A profile identifies the exact main executable by SHA-256. Use the audited relative entry address and 20 to 64 expected original bytes from that build. Do not derive expected bytes by copying live memory. The test image in tests/shared is a controlled fixture only. Verify function boundaries, callers, thread, parameters, return semantics, side effects and safe omission of the original independently for every build. The host cannot infer those facts from a matching byte sequence.
 
-### Declaring a signature in SDK 3
+### Declaring a signature in SDK 4
 
 Use the C++17 header typed_hook.h or fill NmbSignature directly from C. The example assumes an open group and previously verified profile data. The function type is an example, with no associated game address.
 
@@ -72,7 +72,7 @@ Use the C++17 header typed_hook.h or fill NmbSignature directly from C. The exam
 The host builds one libffi Win64 closure per generic entry and owns the original call. A new combination of supported types needs no host change. The module needs no libffi dependency. Use before and after with NmbFrame. The SDK also supplies result<T>, set_result and skip (with a replacement for a non-void result). A mismatched getter returns zero and a mismatched setter returns false. Use exact types. Access the low bytes of each slot for a C implementation, with unused bits zero.
 
 - Standard Windows x64, 0 to 32 fixed arguments, signed and unsigned 8/16/32/64-bit integers, bool, enums by underlying type, float, double and pointers. Void is a result only.
-- Pointers are forwarded intact by the host. A callback sees only zero or one for null or non-null. It cannot change a pointer, veto a pointer-returning function or inspect an object. A verified implicit object argument must be described explicitly as a pointer.
+- Pointers default to nullness. Explicitly describe a verified implicit object argument as a pointer. See the per-slot access contract below.
 - Unsupported contracts include variadic calls, vectorcall, aggregates passed or returned by value, hidden result buffers, C++ exceptions crossing the adapter and arbitrary instruction sites. A wrong declaration can crash the process even if every participant agrees.
 - The compact NMB_I32_I32_I32 and NMB_VOID_I32 forms still use pre/post with NmbCall. Each has 32 precompiled fast entries. Additional entries and mixed compact/generic registrations use the dynamic path. There is no fixed total site count. Each entry allows 64 listeners and dispatch nests up to 16 levels.
 
@@ -94,7 +94,41 @@ Each participant receives a private NmbFrame or compact NmbCall for the duration
 - NMB_EDIT_RESULT permits editing an existing result in Pre after a veto and in Post. It is invalid for void. Replacing a result cannot undo gameplay effects.
 - A zero permission mask is observational. Changing metadata or making an invalid edit discards that callback's changes. Never let an exception cross the ABI. A native crash or arbitrary memory corruption cannot be isolated by this contract.
 
-A callback re-entering the same site bypasses that site's participants. Other sites and ordinary recursion from the original are independent within the depth bound. The original executes once per invocation unless vetoed. No original pointer, native object pointer or live unload operation is supplied.
+A callback re-entering the same site bypasses that site's participants. Other sites and ordinary recursion from the original are independent within the depth bound. The original executes once per invocation unless vetoed. The original function and trampoline remain private. Live unloading is unsupported.
+
+## Optional object access
+
+Each generic registration has its own NmbPointerAccess in d.pointers. Each mask uses bit i for argument i (0 through 31) and NMB_RESULT_BIT for the result. Unused, scalar or compact slots reject the registration. Each callback gets a fresh projection of the current values. With no opt-in a pointer slot contains only 0 or 1. Any opt-in exposes the actual address. Request the minimum needed.
+
+| Mask | SDK operation | Effect |
+| --- | --- | --- |
+| observe | nmb::identity(frame, slot) | Compare a borrowed address within the invocation |
+| read | nmb::object<T>(frame, slot) | Const access |
+| write | nmb::mutable_object<T>(frame, slot) | Mutable and const access to the actual object |
+| replace | nmb::replace_pointer(frame, slot, ptr) | Change an argument in Pre or an existing result in Pre/Post |
+
+Slot defaults to 0 for identity and object helpers. Use NMB_RESULT_SLOT for a result. The SDK returns null or zero for missing access, an absent result or a null value. A pointer replacement takes effect in the ordered chain and is forwarded to the original for arguments or to the caller for results. Replacing a pointer does not transfer ownership automatically. Use NMB_SKIP plus replace on the result for nmb::skip_pointer(frame, ptr). NMB_EDIT_ARGS and NMB_EDIT_RESULT grant scalar edits only. NMB_EDIT_RESULT is invalid on pointer results. Metadata, permission and phase checks are repeated by the host. A callback can still be discarded after a helper succeeds.
+
+For a synthetic target where the first argument is a verified object pointer, initialize the following fields on a generic descriptor inside the module. Each real build needs independent evidence for the object's layout, access phase, actual type and lifetime.
+
+    struct FixtureObject { int32_t count; };
+    static void ConfigureObject(NmbDetour& d) {
+        d.signature = NMB_GENERIC;
+        d.layout = nmb::signature<void(FixtureObject*, int32_t)>();
+        d.pointers.read = UINT64_C(1);
+        d.permissions = NMB_EDIT_ARGS;
+        d.before = [](NmbFrame* f, void*) {
+            const auto* self = nmb::object<FixtureObject>(*f);
+            if (self && self->count == 0)
+                nmb::set_argument(*f, 1, int32_t{0});
+        };
+    }
+
+For offset-based layouts, the optional Anno1800Types header offers profile-checked views of declared fields. Pass nmb::object<void>(*f) to layout.inspect or nmb::mutable_object<void>(*f) to layout.edit together with the actual host executable SHA-256. A module can instead provide its own audited types. Neither option requires changing the host.
+
+**Direct writes are immediate.** They can affect subsequent callbacks even if the frame is rejected, an exception is caught or the original is skipped. Read and write intent is cooperative. Native code can cast an address. Never retain a borrowed pointer or put it in callback state. Audit nullability, ownership, synchronization, aliases, and the lifetime of replacement objects through the last possible use. The original or another callback may destroy the object before Post. Never dereference it there without independent evidence. The SDK cannot prove the validity of an address or protect against an invalid dereference.
+
+Status exposes the declared masks. overlapping_writers marks slots with multiple admitted write or replacement declarations at one site, including disabled peers. It is an advisory signal, not field-level conflict detection. Aliasing through different arguments or sites is invisible. The host logs masks without printing addresses.
 
 ## Diagnostics
 

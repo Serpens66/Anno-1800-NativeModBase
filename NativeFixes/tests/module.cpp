@@ -34,7 +34,7 @@ int __cdecl SubmitGroup(int ok) {
 enum class SlotSupport { Missing, Unavailable, WrongVersion, Ready };
 SlotSupport slotSupport = SlotSupport::Missing;
 SlotSupport parentSupport = SlotSupport::Missing;
-const NmbHostInfo info{sizeof info,NMB_ABI_VERSION,"fixture","test","fixture-only","test",0,0};
+NmbHostInfo info{sizeof info,NMB_ABI_VERSION,"fixture","test","fixture-only","test",0,0};
 const NmbHostInfo* __cdecl Host() { return &info; }
 uint32_t __cdecl Count() { return 7; }
 const NmbCapability* __cdecl Cap(const char* id) {
@@ -75,7 +75,10 @@ const NmbCapability* __cdecl At(uint32_t index) {
 }
 int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) { if (!openGroup) return 0; subscriptions.push_back({id,policy,user}); return 1; }
 void __cdecl Log(const char*) {}
-uint32_t __cdecl State() { return NMB_CAP_PREPARED; }
+uint32_t activation = NMB_CAP_PREPARED;
+uint32_t __cdecl State() { return activation; }
+unsigned rawRequests{};
+int __cdecl UnexpectedDetour(const NmbDetour*) { ++rawRequests; return 0; }
 }
 int wmain(int argc,wchar_t**argv) {
     if (argc != 3) return 2;
@@ -118,7 +121,25 @@ int wmain(int argc,wchar_t**argv) {
         api.begin_group = BeginGroup;
         api.submit_group = SubmitGroup;
         if (!module || module->size < sizeof(NmbModule) || !module->init) return 1;
+        if (module->min_abi != 4 || module->max_abi != 4) return 1;
+        // A mismatched or already-active host must not receive provisional bindings.
+        const auto rejected = [&] { return !module->init(&api) && !openGroup && subscriptions.empty(); };
+        api.version = 3;
+        if (!rejected()) return 1;
+        api.version = NMB_ABI_VERSION;
+        info.abi_version = 3;
+        if (!rejected()) return 1;
+        info.abi_version = NMB_ABI_VERSION;
+        activation = NMB_CAP_ACTIVE;
+        if (!rejected()) return 1;
+        activation = NMB_CAP_UNAVAILABLE;
+        if (!rejected()) return 1;
+        activation = NMB_CAP_PREPARED;
+        // Exercise both an SDK with optional generic detours and one without them.
+        api.add_detour = UnexpectedDetour;
         const int initialized = module->init(&api);
+        if (rawRequests) return 1;
+        api.add_detour = nullptr;
         const bool slotEnabled = slotRequested && slotSupport == SlotSupport::Ready;
         const bool parentEnabled = parentRequested && parentSupport == SlotSupport::Ready;
         if (initialized != 1 || openGroup || subscriptions.size() != 5u + unsigned(slotEnabled) + unsigned(los) + unsigned(parentEnabled)) return 1;

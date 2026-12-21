@@ -5,8 +5,8 @@
 #include <cstring>
 
 namespace nmb {
-// The descriptor crosses the SDK boundary, the call interface and all raw
-// pointers stay in the host. One stable closure per dynamic entry, never per mod.
+// The descriptor crosses the SDK boundary, the call interface and original
+// stay in the host. Only opted-in slots expose borrowed addresses. One stable closure per dynamic entry, never per mod.
 struct FfiEntry {
     ffi_cif cif{};
     ffi_type* types[NMB_MAX_ARGS]{};
@@ -46,7 +46,7 @@ struct FfiEntry {
     static uint64_t read(uint32_t tag,const void* data) noexcept {
         uint64_t bits=0;
         std::memcpy(&bits,data,type(tag)->size);
-        return tag==NMB_POINTER || tag==NMB_BOOL ? uint64_t(bits!=0) : bits;
+        return tag==NMB_BOOL ? uint64_t(bits!=0) : bits;
     }
     bool prepare(const NmbSignature& sig,void (*entry)(ffi_cif*,void*,void**,void*),void* site) {
         layout=sig;
@@ -62,18 +62,44 @@ struct FfiEntry {
     // Like the published MinHook trampolines, live closures last until process
     // exit. Never free a reachable entry during CRT or another DLL's teardown.
 };
+inline uint64_t exposed(const NmbPointerAccess& p) noexcept {
+    return p.observe | p.read | p.write | p.replace;
+}
+inline bool valid_access(const NmbSignature& s,const NmbPointerAccess& p) noexcept {
+    uint64_t slots=s.result==NMB_POINTER ? NMB_RESULT_BIT : 0;
+    for (uint32_t i=0;i<s.count;++i)
+        if (s.args[i]==NMB_POINTER) slots|=UINT64_C(1)<<i;
+    return !(exposed(p)&~slots);
+}
+// Keep the canonical call private. Redact per listener, then restore hidden
+// addresses from the canonical call only after validating the entire edit.
+inline void project_pointers(NmbFrame& view,const NmbFrame& raw,bool restore) noexcept {
+    const auto visible=exposed(view.pointers);
+    for (uint32_t i=0;i<raw.layout.count;++i)
+        if (raw.layout.args[i]==NMB_POINTER && !(visible&(UINT64_C(1)<<i)))
+            view.args[i]=restore ? raw.args[i] : uint64_t(raw.args[i]!=0);
+    if (raw.layout.result==NMB_POINTER && !(visible&NMB_RESULT_BIT))
+        view.result=restore ? raw.result : uint64_t(raw.result!=0);
+}
 inline bool allowed_frame(const NmbFrame& next,const NmbFrame& old,uint32_t permissions) noexcept {
-    if (next.size!=old.size || next.post!=old.post || next.skipped>1 || next.skipped<old.skipped
+    if (next.permissions!=old.permissions || next.size!=old.size || next.post!=old.post || next.skipped>1 || next.skipped<old.skipped
+        || std::memcmp(&next.pointers,&old.pointers,sizeof(old.pointers))
         || std::memcmp(&next.layout,&old.layout,sizeof(old.layout))) return false;
     const auto& layout=old.layout;
     for (uint32_t i=0;i<NMB_MAX_ARGS;++i) if (next.args[i]!=old.args[i]) {
-        if (i>=layout.count || old.post || !(permissions & NMB_EDIT_ARGS) ||
-            layout.args[i]==NMB_POINTER || !FfiEntry::scalar(layout.args[i],next.args[i])) return false;
+        if (i>=layout.count || old.post) return false;
+        if (layout.args[i]==NMB_POINTER) {
+            if (!(old.pointers.replace&(UINT64_C(1)<<i))) return false;
+        } else if (!(permissions & NMB_EDIT_ARGS) || !FfiEntry::scalar(layout.args[i],next.args[i])) return false;
     }
     const bool veto=next.skipped!=old.skipped;
-    if (veto && (old.post || !(permissions & NMB_SKIP) || layout.result==NMB_POINTER)) return false;
+    if (veto && (old.post || !(permissions & NMB_SKIP))) return false;
     if (next.has_result!=uint32_t(layout.result!=NMB_VOID && (next.skipped || old.post))) return false;
-    if (next.result!=old.result && (!next.has_result || layout.result==NMB_POINTER ||
+    if (layout.result==NMB_POINTER) {
+        if (veto && !(old.pointers.replace&NMB_RESULT_BIT)) return false;
+        return next.result==old.result || (next.has_result && (old.pointers.replace&NMB_RESULT_BIT));
+    }
+    if (next.result!=old.result && (!next.has_result ||
         (!veto && !(permissions & NMB_EDIT_RESULT)) || !FfiEntry::scalar(layout.result,next.result))) return false;
     return true;
 }

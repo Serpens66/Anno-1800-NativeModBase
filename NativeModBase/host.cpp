@@ -98,7 +98,7 @@ HANDLE logFile = INVALID_HANDLE_VALUE;
 
 std::atomic<uint64_t> nextSequence{0};
 std::atomic<uint32_t> activation{NMB_CAP_UNAVAILABLE};
-NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.6.0", "unsupported", "", "", 0, 0};
+NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.7.0", "unsupported", "", "", 0, 0};
 std::vector<NmbCapability> capabilities;
 // Written during startup and published by activation's release store.
 std::vector<nmb::HookPatch> installedPatches;
@@ -636,6 +636,15 @@ void Initialize() {
 #ifdef NMB_ORE_TRACE
     nmb::trace::Probe{}.emit("active",{installedPatches.size()});
 #endif
+    for (uint32_t i=0;i<sharedHost.count();++i) {
+        NmbHookStatus row{};
+        row.size=sizeof row;
+        if (!sharedHost.at(i,&row) || !nmb::exposed(row.pointers)) continue;
+        Log(std::format("pointer access owner={} group={} id={} rva={:#x} state={} observe={:#x} read={:#x} "
+            "write={:#x} replace={:#x} potential_writer_overlap={:#x}\r\n",
+            row.owner,row.group,row.id,row.rva,row.state,row.pointers.observe,row.pointers.read,
+            row.pointers.write,row.pointers.replace,row.overlapping_writers));
+    }
     reportCapabilities(nullptr);
     Log(std::format("groups={} registrations={} shared_faults={}\r\n",
         policies.groups().size(),sharedHost.count(),sharedHost.detours.faults()));

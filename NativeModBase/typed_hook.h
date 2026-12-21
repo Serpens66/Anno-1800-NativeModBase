@@ -43,12 +43,48 @@ template<class T> uint64_t pack(T value) {
 template<class F> constexpr NmbSignature signature() {
     return typed_detail::describe(static_cast<std::add_pointer_t<F>>(nullptr));
 }
+// A borrowed address is valid only under the target's lifetime contract.
+// The host validates slot permissions again when accepting a callback edit.
+inline uint64_t pointer_bit(const NmbFrame& f,uint32_t slot) {
+    if (slot==NMB_RESULT_SLOT) return f.layout.result==NMB_POINTER ? NMB_RESULT_BIT : 0;
+    return slot<NMB_MAX_ARGS && slot<f.layout.count && f.layout.args[slot]==NMB_POINTER
+        ? UINT64_C(1)<<slot : 0;
+}
+inline uintptr_t identity(const NmbFrame& f,uint32_t slot=0) {
+    const auto& p=f.pointers;
+    if (!(pointer_bit(f,slot)&(p.observe|p.read|p.write|p.replace))) return 0;
+    return slot==NMB_RESULT_SLOT ? (f.has_result ? f.result : 0) : f.args[slot];
+}
+template<class T> const T* object(const NmbFrame& f,uint32_t slot=0) {
+    if (!(pointer_bit(f,slot)&(f.pointers.read|f.pointers.write))) return nullptr;
+    return reinterpret_cast<const T*>(identity(f,slot));
+}
+template<class T> T* mutable_object(const NmbFrame& f,uint32_t slot=0) {
+    if (!(pointer_bit(f,slot)&f.pointers.write)) return nullptr;
+    return reinterpret_cast<T*>(identity(f,slot));
+}
+inline bool replace_pointer(NmbFrame& f,uint32_t slot,const void* ptr) {
+    if (!(pointer_bit(f,slot)&f.pointers.replace)) return false;
+    if (slot==NMB_RESULT_SLOT) {
+        if (!f.has_result) return false;
+        f.result=reinterpret_cast<uintptr_t>(ptr);
+    } else {
+        if (f.post) return false;
+        f.args[slot]=reinterpret_cast<uintptr_t>(ptr);
+    }
+    return true;
+}
+inline bool skip_pointer(NmbFrame& f,const void* ptr) {
+    if (f.post || !(f.permissions&NMB_SKIP) || f.layout.result!=NMB_POINTER || !(f.pointers.replace&NMB_RESULT_BIT)) return false;
+    f.skipped=f.has_result=1;
+    return replace_pointer(f,NMB_RESULT_SLOT,ptr);
+}
 template<class T> T argument(const NmbFrame& f,uint32_t i) {
     return i<f.layout.count && i<NMB_MAX_ARGS && f.layout.args[i]==typed_detail::kind<T>()
         ? typed_detail::unpack<T>(f.args[i]) : T{};
 }
 template<class T> bool set_argument(NmbFrame& f,uint32_t i,T value) {
-    if (f.post || i>=f.layout.count || i>=NMB_MAX_ARGS || f.layout.args[i]!=typed_detail::kind<T>()) return false;
+    if (f.post || !(f.permissions&NMB_EDIT_ARGS) || i>=f.layout.count || i>=NMB_MAX_ARGS || f.layout.args[i]!=typed_detail::kind<T>()) return false;
     f.args[i]=typed_detail::pack(value);
     return true;
 }
@@ -56,17 +92,19 @@ template<class T> T result(const NmbFrame& f) {
     return f.has_result && f.layout.result==typed_detail::kind<T>() ? typed_detail::unpack<T>(f.result) : T{};
 }
 template<class T> bool set_result(NmbFrame& f,T value) {
-    if (!f.has_result || f.layout.result!=typed_detail::kind<T>()) return false;
+    if (!f.has_result || !(f.permissions&NMB_EDIT_RESULT) || f.layout.result!=typed_detail::kind<T>()) return false;
     f.result=typed_detail::pack(value);
     return true;
 }
 template<class T> bool skip(NmbFrame& f,T replacement) {
-    if (f.post || f.layout.result!=typed_detail::kind<T>()) return false;
+    if (f.post || !(f.permissions&NMB_SKIP) || f.layout.result!=typed_detail::kind<T>()) return false;
+    if (f.skipped) return set_result(f,replacement);
     f.skipped=f.has_result=1;
-    return set_result(f,replacement);
+    f.result=typed_detail::pack(replacement);
+    return true;
 }
 inline bool skip(NmbFrame& f) {
-    if (f.post || f.layout.result!=NMB_VOID) return false;
+    if (f.post || !(f.permissions&NMB_SKIP) || f.layout.result!=NMB_VOID) return false;
     f.skipped=1;
     return true;
 }

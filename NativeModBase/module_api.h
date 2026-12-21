@@ -1,9 +1,9 @@
 #pragma once
 #include <stdint.h>
 
-/* Versioned C ABI: no STL, allocator ownership or native addresses cross it.
+/* Versioned C ABI: no STL, allocator ownership or trampolines cross it.
    api.h names the read-only events on this same registration path. */
-enum { NMB_ABI_VERSION = 3, NMB_VOTE_NONE = 0, NMB_VOTE_DENY = 1, NMB_MAX_PAYLOAD = 512 };
+enum { NMB_ABI_VERSION = 4, NMB_VOTE_NONE = 0, NMB_VOTE_DENY = 1, NMB_MAX_PAYLOAD = 512 };
 enum { NMB_CAP_UNAVAILABLE = 0, NMB_CAP_PREPARED = 1, NMB_CAP_ACTIVE = 2 };
 enum { NMB_EVIDENCE_STATIC = 1, NMB_EVIDENCE_OFFLINE = 2, NMB_EVIDENCE_LIVE = 4 };
 
@@ -58,11 +58,18 @@ static inline int NmbSkip(NmbCall* call) {
     return 1;
 }
 typedef void (__cdecl *NmbCallback)(NmbCall*, void* user);
-/* Win64 scalar signatures. Pointer values never cross the callback ABI.
+/* Win64 scalar signatures. Pointers default to nullness per callback.
    Scalars occupy their native low bytes with all unused bits zero. */
 enum { NMB_VOID, NMB_BOOL, NMB_I8, NMB_U8, NMB_I16, NMB_U16, NMB_I32,
        NMB_U32, NMB_I64, NMB_U64, NMB_F32, NMB_F64, NMB_POINTER };
-enum { NMB_MAX_ARGS=32 };
+enum { NMB_MAX_ARGS=32, NMB_RESULT_SLOT=NMB_MAX_ARGS };
+#define NMB_RESULT_BIT (UINT64_C(1) << NMB_RESULT_SLOT)
+/* One bit per argument (0..31), bit 32 for the result. Any opt-in exposes
+   the actual address. Read/write intent is cooperative, not a sandbox.
+   replace controls the pointer value itself, independently of object writes. */
+typedef struct NmbPointerAccess {
+    uint64_t observe, read, write, replace;
+} NmbPointerAccess;
 typedef struct NmbSignature {
     uint32_t count, result, args[NMB_MAX_ARGS];
 } NmbSignature;
@@ -70,6 +77,8 @@ typedef struct NmbFrame {
     uint32_t size, post, skipped, has_result;
     NmbSignature layout;
     uint64_t args[NMB_MAX_ARGS], result, state;
+    NmbPointerAccess pointers;
+    uint32_t permissions;
 } NmbFrame;
 typedef void (__cdecl *NmbValueCallback)(NmbFrame*, void* user);
 typedef struct NmbDetour {
@@ -84,6 +93,7 @@ typedef struct NmbDetour {
     /* NMB_GENERIC uses only before/after. Zero-initialize the whole descriptor. */
     NmbSignature layout;
     NmbValueCallback before, after;
+    NmbPointerAccess pointers;
 } NmbDetour;
 typedef struct NmbHookStatus {
     uint32_t size, state, rva, signature;
@@ -91,6 +101,8 @@ typedef struct NmbHookStatus {
     const char *owner, *group, *id, *reason;
     uint32_t installed, toggleable;
     uint64_t callback_faults;
+    NmbPointerAccess pointers;
+    uint64_t overlapping_writers;
 } NmbHookStatus;
 typedef struct NmbApi {
     uint32_t size, version;

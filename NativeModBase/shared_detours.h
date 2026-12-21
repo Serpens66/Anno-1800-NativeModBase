@@ -50,6 +50,7 @@ class SharedDetours {
         void* user;
         NmbSignature layout;
         NmbValueCallback before,after;
+        NmbPointerAccess pointers;
         // The vector is sorted during planning, then remains fixed for dispatch.
         alignas(std::atomic_ref<uint64_t>::required_alignment) mutable uint64_t failures = 0;
         bool same(const Listener& b) const noexcept {
@@ -126,12 +127,19 @@ class SharedDetours {
         }
         auto callback=call.post ? entry.after : entry.before;
         if (!callback) return;
-        auto next=call;
+        auto view=call;
+        view.pointers=entry.pointers;
+        view.permissions=entry.permissions;
+        project_pointers(view,call,false);
+        auto next=view;
         next.state=state;
         try {
             Policies::StoreScope noInheritedStore(nullptr);
             callback(&next,entry.user);
-            if (allowed_frame(next,call,entry.permissions)) {
+            if (allowed_frame(next,view,entry.permissions)) {
+                project_pointers(next,call,true);
+                next.pointers={};
+                next.permissions=0;
                 state=next.state;
                 call=next;
                 call.state=0;
@@ -157,13 +165,12 @@ class SharedDetours {
         const uint64_t value=dispatch(site,call,[&](const NmbFrame& current) -> uint64_t {
             void* values[NMB_MAX_ARGS];
             for (uint32_t i=0;i<current.layout.count;++i)
-                values[i]=current.layout.args[i]==NMB_POINTER ? args[i] : const_cast<uint64_t*>(&current.args[i]);
+                values[i]=const_cast<uint64_t*>(&current.args[i]);
             ffi_call(cif,fn,tag==NMB_VOID ? nullptr : &rawResult,values);
             return tag==NMB_VOID ? 0 : FfiEntry::read(tag,&rawResult);
         });
         if (tag!=NMB_VOID) {
-            const uint64_t result=tag==NMB_POINTER ? rawResult : value;
-            std::memcpy(out,&result,cif->rtype->size);
+            std::memcpy(out,&value,cif->rtype->size);
         }
     }
     struct Frame {
@@ -255,7 +262,9 @@ public:
             || std::strlen(d.sha256) != 64 || !d.bytes || d.length < 20 || d.length > 64
             || (generic ? ((!d.before && !d.after) || d.pre || d.post) :
                 ((!d.pre && !d.post) || d.before || d.after || (d.signature!=NMB_I32_I32_I32 && d.signature!=NMB_VOID_I32)))
-            || (layout.result==NMB_POINTER && (d.permissions & (NMB_SKIP|NMB_EDIT_RESULT)))
+            || !valid_access(layout,d.pointers)
+            || (layout.result==NMB_POINTER && ((d.permissions & NMB_EDIT_RESULT) ||
+                ((d.permissions & NMB_SKIP) && !(d.pointers.replace & NMB_RESULT_BIT))))
             || (d.permissions & ~(NMB_EDIT_ARGS | NMB_EDIT_RESULT | NMB_SKIP))
             || (layout.result == NMB_VOID && (d.permissions & NMB_EDIT_RESULT))) {
             group->reject("invalid detour descriptor, signature or permissions");
@@ -266,7 +275,7 @@ public:
             return false;
         }
         entries_.push_back({group, d.id, d.sha256, {d.bytes, d.bytes + d.length}, d.rva,
-            d.signature, d.permissions, d.order, d.pre, d.post, d.user, layout,d.before,d.after});
+            d.signature, d.permissions, d.order, d.pre, d.post, d.user, layout,d.before,d.after,d.pointers});
         return true;
     }
     void validate(unsigned char* base, size_t imageSize, const char* sha, const HookRegistry& builtins) {
@@ -420,7 +429,7 @@ public:
         return 0;
     }
     template<class F> void visit(F f) const {
-        for (const auto& e : entries_) f(*e.group, e.id.c_str(), e.order, e.rva, e.signature);
+        for (const auto& e : entries_) f(*e.group, e.id.c_str(), e.order, e.rva, e.signature,e.pointers);
     }
 };
 } // namespace nmb

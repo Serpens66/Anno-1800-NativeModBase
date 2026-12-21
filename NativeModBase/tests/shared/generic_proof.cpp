@@ -41,10 +41,165 @@ using Slot=int32_t(*)(int32_t);
 using Verify=bool(*)(unsigned,unsigned);
 using Setup=void(*)(unsigned,uint32_t,const uint8_t*,bool);
 using Mixed=double(*)(int32_t,float,double,void*,uint64_t,double,float);
+// Only the controlled Passthrough function is installed for this case. All
+// possible replacements point into this fixture and remain alive for the call.
+struct PointerCase {
+    struct Item { int count; };
+    Item input{7}, alternate{12}, finalValue{31};
+    unsigned step{},pre{},post{};
+    void setup(const NmbApi& api,HMODULE image,unsigned char* base) {
+        NmbDetour d{};
+        NmbFrame sample{};
+        sample.layout=nmb::signature<Item*(Item*)>();
+        sample.pointers.replace=NMB_RESULT_BIT;
+        CHECK(!nmb::skip_pointer(sample,&input) && !sample.skipped && !sample.has_result);
+        sample.permissions=NMB_SKIP;
+        CHECK(nmb::skip_pointer(sample,&input) && sample.skipped && sample.has_result);
+        sample={};
+        sample.layout=nmb::signature<int(int)>();
+        CHECK(!nmb::set_argument(sample,0,4) && !nmb::skip(sample,7));
+        sample.permissions=NMB_SKIP;
+        CHECK(nmb::skip(sample,7) && !nmb::set_result(sample,8) && !nmb::skip(sample,9));
+        CHECK(sample.result==7);
+        d.id="test";
+        d.size=sizeof d;
+        d.sha256=info.executable_sha256;
+        d.signature=NMB_GENERIC;
+        d.bytes=symbol<unsigned char*>(image,"Passthrough");
+        d.rva=static_cast<uint32_t>(d.bytes-base);
+        d.length=20;
+        d.layout=nmb::signature<Item*(Item*)>();
+        d.user=this;
+        d.before=[](NmbFrame*,void*){};
+        CHECK(policies.begin("invalid"));
+        auto reject=[&](const char* id) {
+            CHECK(api.begin_group(id));
+            CHECK(!api.add_detour(&d));
+            CHECK(!api.submit_group(1));
+        };
+        d.pointers.read=2;
+        reject("missing");
+        d.pointers.read=uint64_t{1}<<63;
+        reject("overflow");
+        d.pointers.read=1;
+        d.layout=nmb::signature<Item*(int32_t)>();
+        reject("scalar");
+        d.pointers={};
+        d.pointers.replace=NMB_RESULT_BIT;
+        d.layout=nmb::signature<int32_t(Item*)>();
+        reject("scalar.result");
+        CHECK(!policies.finish(true));
+
+        d.layout=nmb::signature<Item*(Item*)>();
+        auto add=[&](const char* id) {
+            d.id=id;
+            CHECK(policies.begin(id) && api.begin_group("main"));
+            CHECK(api.add_detour(&d) && api.submit_group(1) && policies.finish(true));
+            ++d.order;
+            d.pointers={};
+            d.permissions=0;
+        };
+        d.pointers={};
+        d.pointers.write=1;
+        d.before=[](NmbFrame* c,void* context) {
+            auto& t=*static_cast<PointerCase*>(context);
+            auto value=nmb::mutable_object<Item>(*c);
+            CHECK(value==(t.step==0 ? nullptr : &t.input));
+            if(value) ++value->count;
+            CHECK(!nmb::replace_pointer(*c,0,nullptr));
+        };
+        add("writer");
+        d.pointers.observe=1;
+        d.before=[](NmbFrame* c,void* context) {
+            auto& t=*static_cast<PointerCase*>(context);
+            CHECK(nmb::identity(*c,0)==(t.step==0 ? 0 : reinterpret_cast<uintptr_t>(&t.input)));
+            CHECK(!nmb::object<Item>(*c));
+            // A forged permission must invalidate the entire callback.
+            c->pointers.replace=1;
+            c->args[0]=reinterpret_cast<uintptr_t>(&t.finalValue);
+        };
+        add("forged");
+        d.pointers.replace=1|NMB_RESULT_BIT;
+        d.permissions=NMB_SKIP;
+        d.before=[](NmbFrame* c,void* context) {
+            auto& t=*static_cast<PointerCase*>(context);
+            CHECK(c->args[0]==(t.step==0 ? 0 : reinterpret_cast<uintptr_t>(&t.input)));
+            if(t.step==1) CHECK(nmb::replace_pointer(*c,0,&t.alternate));
+            if(t.step==2) CHECK(nmb::replace_pointer(*c,0,nullptr));
+            if(t.step==3) CHECK(nmb::skip_pointer(*c,&t.alternate));
+            if(t.step==4) CHECK(nmb::skip_pointer(*c,nullptr));
+        };
+        d.after=[](NmbFrame* c,void* context) {
+            auto& t=*static_cast<PointerCase*>(context);
+            CHECK(!nmb::replace_pointer(*c,0,nullptr));
+            CHECK(c->skipped==uint32_t(t.step==3 || t.step==4));
+            if(t.step==1) {
+                CHECK(c->result==reinterpret_cast<uintptr_t>(&t.alternate));
+                CHECK(nmb::replace_pointer(*c,NMB_RESULT_SLOT,&t.finalValue));
+            }
+            if(t.step==5) CHECK(nmb::replace_pointer(*c,NMB_RESULT_SLOT,nullptr));
+        };
+        add("replace");
+        d.before=[](NmbFrame* c,void* context) {
+            auto& t=*static_cast<PointerCase*>(context);
+            CHECK(c->args[0]==uint64_t(t.step!=0 && t.step!=2));
+            CHECK(c->result==uint64_t(t.step==3));
+            ++t.pre;
+        };
+        d.after=[](NmbFrame* c,void* context) {
+            auto& t=*static_cast<PointerCase*>(context);
+            CHECK(c->result==uint64_t(t.step==1 || t.step==3));
+            ++t.post;
+        };
+        add("masked");
+        d.pointers.read=NMB_RESULT_BIT;
+        d.before=nullptr;
+        d.after=[](NmbFrame* c,void* context) {
+            auto& t=*static_cast<PointerCase*>(context);
+            CHECK(c->args[0]<=1);
+            const auto* expected=t.step==1 ? &t.finalValue : t.step==3 ? &t.alternate : nullptr;
+            CHECK(nmb::object<Item>(*c,NMB_RESULT_SLOT)==expected);
+            CHECK(!nmb::mutable_object<Item>(*c,NMB_RESULT_SLOT));
+            if(expected) c->result=0; // read alone cannot replace a result
+        };
+        add("reader");
+    }
+
+    void verify(HMODULE image) {
+        auto transit=symbol<void*(*)(void*)>(image,"Passthrough");
+        Item* expected[]={nullptr,&finalValue,nullptr,&alternate,nullptr,nullptr};
+        for(auto* value:expected) {
+            CHECK(transit(step ? &input : nullptr)==value);
+            ++step;
+        }
+        CHECK(pre==6 && post==6 && input.count==12 && alternate.count==12);
+        CHECK(symbol<volatile uint32_t*>(image,"hits")[4]==4);
+        CHECK(testHost.detours.faults()==8);
+        unsigned active=0;
+        for(uint32_t i=0;i<testHost.count();++i) {
+            NmbHookStatus row{};
+            row.size=sizeof row;
+            CHECK(testHost.at(i,&row));
+            if(row.state!=NMB_GROUP_ACTIVE) continue;
+            CHECK(row.installed);
+            const bool writer=!std::strcmp(row.owner,"writer") || !std::strcmp(row.owner,"replace");
+            CHECK(row.overlapping_writers==uint64_t(writer));
+            ++active;
+            if(!std::strcmp(row.owner,"forged")) CHECK(row.pointers.observe==1 && row.callback_faults==6);
+            else if(!std::strcmp(row.owner,"reader")) CHECK(row.pointers.read==NMB_RESULT_BIT && row.callback_faults==2);
+            else if(!std::strcmp(row.owner,"writer")) CHECK(row.pointers.write==1);
+            else if(!std::strcmp(row.owner,"replace")) CHECK(row.pointers.replace==(1|NMB_RESULT_BIT));
+            else CHECK(!std::strcmp(row.owner,"masked") && !row.pointers.read);
+        }
+        CHECK(active==5);
+    }
+};
 }
 int wmain(int argc,wchar_t** argv) {
     CHECK(argc==5);
     std::wstring mode=argv[1];
+    const bool objects=mode==L"objects";
+    if(objects) mode.clear();
     const bool conflict=mode==L"conflict";
     const bool tamper=mode==L"pointer";
     if(conflict || tamper) mode=L"AB";
@@ -60,6 +215,8 @@ int wmain(int argc,wchar_t** argv) {
     const char* names[]={"Mixed","Zero","Flag","Record","Passthrough","Narrow","Wide","Single"};
     auto spare=symbol<Slot(*)(size_t)>(image,"GetSpare");
     const auto api=sdk();
+    PointerCase pointerCase;
+    if(objects) pointerCase.setup(api,image,base);
     std::vector<Verify> probes;
     for(auto mod:mode) {
         auto dll=load(argv[mod==L'A'?3:4]);
@@ -113,7 +270,7 @@ int wmain(int argc,wchar_t** argv) {
         CHECK(registry.hooks().empty());
         return 0;
     }
-    CHECK(registry.hooks().size()==48);
+    CHECK(registry.hooks().size()==(objects ? 1u : 48u));
     CHECK(MH_Initialize()==MH_OK);
     CHECK(registry.create_all([](const nmb::HookSpec& spec){
         return MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK &&
@@ -124,6 +281,7 @@ int wmain(int argc,wchar_t** argv) {
     policies.publish();
     engine.publish();
     testHost.publish(true);
+    if(objects) { pointerCase.verify(image); return 0; }
     if(!tamper) CHECK(testHost.count()==48*mode.size());
     const auto hits=symbol<volatile uint32_t*>(image,"hits");
     auto pointer=symbol<void*>(image,"pointerTarget");
