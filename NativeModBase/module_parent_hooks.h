@@ -1,4 +1,5 @@
 #pragma once
+#include "layouts/offsets.h"
 #include "hook_registry.h"
 #include <span>
 
@@ -12,7 +13,8 @@ struct Reference {
     uint64_t identity;
     const void* cached;
 };
-static_assert(sizeof(Reference) == 16 && offsetof(Reference, cached) == 8);
+static_assert(sizeof(Reference) == 16 && offsetof(Reference, cached) == anno1800::offsets::ModuleParentReference::cached
+    && offsetof(Reference, identity) == anno1800::offsets::ModuleParentReference::identity);
 
 struct Services {
     using Property = const void* (*)(const void* asset);

@@ -1,4 +1,5 @@
 #pragma once
+#include "layouts/offsets.h"
 #include "hook_registry.h"
 #include <array>
 #include <cmath>
@@ -19,6 +20,8 @@ void SetNotifyDispatch(NotifyDispatch dispatch) noexcept;
 
 namespace notify_detail {
 constexpr size_t JumpTargetSize = 0x48;
+static_assert(anno1800::offsets::NotificationJumpTarget::y == anno1800::offsets::NotificationJumpTarget::x + sizeof(float)
+    && anno1800::offsets::NotificationJumpTarget::z == anno1800::offsets::NotificationJumpTarget::y + sizeof(float));
 struct JumpTarget {
     uint64_t object;
     std::array<float, 3> position;
@@ -27,9 +30,9 @@ struct JumpTarget {
 inline JumpTarget ReadTarget(const void* value) noexcept {
     JumpTarget result{};
     const auto* bytes = static_cast<const unsigned char*>(value);
-    std::memcpy(&result.object, bytes + 0x0c, sizeof result.object);
-    std::memcpy(result.position.data(), bytes + 0x14, sizeof(float) * 3);
-    std::memcpy(&result.session, bytes + 0x40, sizeof result.session);
+    std::memcpy(&result.object, bytes + anno1800::offsets::NotificationJumpTarget::object, sizeof result.object);
+    std::memcpy(result.position.data(), bytes + anno1800::offsets::NotificationJumpTarget::x, sizeof(float) * 3);
+    std::memcpy(&result.session, bytes + anno1800::offsets::NotificationJumpTarget::session, sizeof result.session);
     return result;
 }
 inline bool IsAttack(uint32_t guid) noexcept { return guid == 500694 || guid == 501653; }
@@ -51,7 +54,7 @@ inline std::array<unsigned char, JumpTargetSize> PositionView(const void* right,
                                                              const JumpTarget& left) noexcept {
     std::array<unsigned char, JumpTargetSize> copy{};
     std::memcpy(copy.data(), right, copy.size());
-    std::memcpy(copy.data() + 0x14, left.position.data(), sizeof(float) * 3);
+    std::memcpy(copy.data() + anno1800::offsets::NotificationJumpTarget::x, left.position.data(), sizeof(float) * 3);
     return copy;
 }
 } // namespace notify_detail

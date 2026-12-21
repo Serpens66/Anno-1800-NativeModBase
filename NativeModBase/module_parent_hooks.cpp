@@ -7,6 +7,7 @@
 namespace nmb {
 namespace {
 using namespace module_parent;
+namespace fields = anno1800::offsets;
 using Finder = Reference* (*)(Reference*, uint32_t, uint16_t, uint8_t*);
 Finder original{};
 Services services{};
@@ -19,10 +20,10 @@ template<class T> T Read(const void* ptr, size_t offset) noexcept {
     return value;
 }
 
-template<class T> std::span<const unsigned char> AssetVector(const void* ptr, size_t offset) noexcept {
+template<class T> std::span<const unsigned char> AssetVector(const void* ptr, size_t offset, size_t endOffset) noexcept {
     if (!ptr) return {};
     const auto begin = Read<uintptr_t>(ptr, offset);
-    const auto end = Read<uintptr_t>(ptr, offset + sizeof begin);
+    const auto end = Read<uintptr_t>(ptr, endOffset);
     if (!begin || end < begin || begin % alignof(T) || (end - begin) % sizeof(T)) return {};
     return {reinterpret_cast<const unsigned char*>(begin), end - begin};
 }
@@ -31,7 +32,7 @@ const void* Asset(const Services& api, uint32_t guid) {
     const auto* manager = Read<const void*>(api.assetManagerCell, 0);
     if (!manager || !guid) return nullptr;
     using Lookup = const void* (*)(const void*, uint32_t);
-    return Read<Lookup>(Read<const void*>(manager, 0), 0x18)(manager, guid);
+    return Read<Lookup>(Read<const void*>(manager, fields::AssetManager::vtable), fields::AssetManagerVtable::lookup)(manager, guid);
 }
 
 __declspec(noinline) Reference* FindParent(Reference* out, uint32_t guid, uint16_t area, uint8_t* missing) {
@@ -43,7 +44,7 @@ __declspec(noinline) Reference* FindParent(Reference* out, uint32_t guid, uint16
     const auto* tls = reinterpret_cast<const void*>(__readgsqword(0x58));
     const auto* block = tls ? Read<const void*>(tls, 0) : nullptr;
     if (block) {
-        const auto candidate = FindAreaParent(services, guid, area, Read<uint16_t>(block, 0x1574));
+        const auto candidate = FindAreaParent(services, guid, area, Read<uint16_t>(block, fields::GameThreadBlock::participant));
         if (candidate) out->identity = candidate;
     }
     SetLastError(lastError);
@@ -95,8 +96,8 @@ uint64_t module_parent::FindAreaParent(const Services& api, uint32_t module, uin
     const auto* asset = Asset(api, module);
     const auto* building = asset ? api.building(asset) : nullptr;
     constexpr uint16_t buildingModule = 6, mod1 = 18, mod20 = 37;
-    if (!building || Read<uint16_t>(building, 0x10) != buildingModule) return 0;
-    const auto family = Read<uint16_t>(building, 0x150);
+    if (!building || Read<uint16_t>(building, fields::BuildingAsset::buildingType) != buildingModule) return 0;
+    const auto family = Read<uint16_t>(building, fields::BuildingAsset::moduleParentType);
     if (family < mod1 || family > mod20) return 0;
 
     const auto* registry = api.handler(participant);
@@ -107,25 +108,28 @@ uint64_t module_parent::FindAreaParent(const Services& api, uint32_t module, uin
     if (!identity || uint16_t(identity >> 32) != area || record.cached) return 0;
     if (!api.resolve(&record) || !record.cached || record.identity != identity) return 0;
     const auto* object = record.cached;
-    if (Read<uint64_t>(object, 0x28) != identity || Read<uint16_t>(object, 0xc) != participant) return 0;
+    if (Read<uint64_t>(object, fields::GameObject::identity) != identity || Read<uint16_t>(object, fields::GameObject::participant) != participant) return 0;
 
-    const auto* main = Asset(api, Read<uint32_t>(object, 8));
+    const auto* main = Asset(api, Read<uint32_t>(object, fields::GameObject::guid));
     if (!main) return 0;
     struct UniqueEntry { uint16_t type, scope; };
-    static_assert(sizeof(UniqueEntry) == 4);
+    static_assert(sizeof(UniqueEntry) == 4 && offsetof(UniqueEntry, type) == fields::UniqueEntry::type
+        && offsetof(UniqueEntry, scope) == fields::UniqueEntry::scope);
     bool areaUnique = false;
-    const auto unique = AssetVector<UniqueEntry>(api.uniqueness(main), 0x10);
+    const auto unique = AssetVector<UniqueEntry>(api.uniqueness(main),
+        fields::BuildingUnique::begin, fields::BuildingUnique::end);
     for (size_t i = 0; i < unique.size(); i += sizeof(UniqueEntry)) {
         const auto entry = Read<UniqueEntry>(unique.data(), i);
         if (entry.type == family && entry.scope == 1) { areaUnique = true; break; }
     }
     if (!areaUnique) return 0;
     // A reused Mod value alone cannot identify a building's module family.
-    const auto options = AssetVector<uint32_t>(api.moduleOwner(main), 0x58);
+    const auto options = AssetVector<uint32_t>(api.moduleOwner(main),
+        fields::ModuleOwner::optionsBegin, fields::ModuleOwner::optionsEnd);
     for (size_t i = 0; i < options.size(); i += sizeof(uint32_t)) {
         if (Read<uint32_t>(options.data(), i) != module) continue;
         using ObjectProperty = const void* (*)(const void*, uint16_t, uint8_t);
-        const auto fn = Read<ObjectProperty>(Read<const void*>(object, 0), 0x18);
+        const auto fn = Read<ObjectProperty>(Read<const void*>(object, fields::GameObject::vtable), fields::GameObjectVtable::property);
         return fn(object, 0x123, 1) ? identity : 0;
     }
     return 0;

@@ -1,4 +1,4 @@
-#include <Anno1800Types/types.h>
+#include <Anno1800Types/catalog.h>
 #include <array>
 #include <utility>
 using namespace anno1800;
@@ -12,6 +12,21 @@ static_assert(!writable<View<Fixture,false>> && writable<View<Fixture,true>>);
 
 #define CHECK(expr) do { if (!(expr)) return __LINE__; } while (false)
 int main() {
+    using Object = catalog::ubisoft34203::GameObject;
+    using SteamObject = catalog::steam34201::GameObject;
+    using Clock = catalog::ubisoft34203::GameClock;
+    static_assert(!std::is_same_v<Object,SteamObject>);
+    static_assert(Object::guid.offset==8 && Object::identity.offset==0x28);
+    std::array<unsigned char,Object::layout.extent> objectBytes{};
+    objectBytes[8]=73;
+    const auto obj=Object::layout.inspect(objectBytes.data(),profiles::ubisoft34203);
+    CHECK(obj && obj->read(Object::guid)==73u);
+    CHECK(!SteamObject::layout.inspect(objectBytes.data(),profiles::ubisoft34203));
+    CHECK(!Object::layout.inspect(objectBytes.data(),profiles::steam34201));
+    std::array<unsigned char,Clock::layout.extent> clockBytes{};
+    const auto clockView=Clock::layout.edit(clockBytes.data(),profiles::ubisoft34203);
+    CHECK(clockView && clockView->read(Clock::deltaRing)->size()==40);
+    CHECK(clockView->write(Clock::speedFactor,1.25f) && clockView->read(Clock::speedFactor)==1.25f);
     // All bytes are synthetic. Hashes exercise selection only.
     static constexpr Layout<Fixture> a{profiles::ubisoft34203, 5};
     static constexpr Layout<Fixture> b{profiles::steam34201, 5};

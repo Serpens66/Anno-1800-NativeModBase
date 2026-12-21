@@ -1,0 +1,221 @@
+// Partial, profile-paired observations. Hook/worker scopes do not pin game
+// objects. Never retain queue nodes, borrowed buffers or TLS across handoffs.
+// The trace job's result and publication bytes do not prove successful loading.
+// Byte extent is only the minimum prefix required by the listed fields.
+NMB_LAYOUT(GameSetupManager, Both, "dlc-slot-mode-audit.md")
+NMB_FIELD(secondaryVtable, 0x8, ptr)
+NMB_FIELD(appliedRevision, 0x48, u64)
+NMB_FIELD(currentMultiplayer, 0x62, u8)
+NMB_FIELD(pendingMultiplayer, 0x63, u8)
+NMB_FIELD(pendingRevision, 0x70, u64)
+NMB_END()
+
+NMB_LAYOUT(OnlineManager, Both, "dlc-slot-mode-audit.md")
+NMB_FIELD(isCoop, 0x14A, u8)
+NMB_END()
+
+NMB_LAYOUT(MetaGameLoader, Both, "save-publication-audit.md")
+NMB_FIELD(ready, 0x8, u8)
+NMB_FIELD(missingOptional, 0x9, u8)
+NMB_FIELD(state, 0xC, u32)
+NMB_FIELD(selected, 0x110, ptr)
+NMB_FIELD(selectedControl, 0x118, ptr)
+// Additional paired source: vanilla-first-autosave-20261214.md
+NMB_FIELD(pending, 0x130, ptr)
+NMB_FIELD(pendingControl, 0x138, ptr)
+NMB_END()
+
+NMB_LAYOUT(MetaGameManager, Both, "save-publication-audit.md")
+NMB_FIELD(sessionPublished, 0x250, u8)
+NMB_FIELD(sessionLoaderVtable, 0x288, ptr)
+NMB_FIELD(sessionsSentinel, 0x298, ptr)
+NMB_FIELD(sessionJob, 0x2D0, ptr)
+NMB_END()
+
+NMB_LAYOUT(SessionLoadJob, Both, "save-publication-audit.md")
+NMB_FIELD(result, 0x48, u8)
+NMB_FIELD(phase, 0x4C, u32)
+NMB_FIELD(slots, 0x68, ptr)
+NMB_FIELD(capacity, 0x70, u64)
+NMB_FIELD(head, 0x78, u64)
+NMB_FIELD(count, 0x80, u64)
+NMB_END()
+
+NMB_LAYOUT(SessionLoadNode, Both, "save-publication-audit.md")
+NMB_FIELD(descriptor, 0x0, ptr)
+NMB_FIELD(data, 0x8, ptr)
+NMB_FIELD(control, 0x10, ptr)
+NMB_END()
+
+NMB_LAYOUT(SessionDescriptor, Both, "save-publication-audit.md")
+NMB_FIELD(guid, 0x8, u32)
+NMB_FIELD(sessionId, 0x40, u16)
+NMB_END()
+
+NMB_LAYOUT(SessionHolder, Both, "save-publication-audit.md")
+NMB_FIELD(descriptor, 0x0, ptr)
+NMB_FIELD(data, 0x8, ptr)
+NMB_FIELD(control, 0x10, ptr)
+NMB_END()
+
+NMB_LAYOUT(ArchivePair, Both, "../../NativeModBase/slot_trace.h")
+NMB_FIELD(data, 0x0, ptr)
+NMB_FIELD(control, 0x8, ptr)
+NMB_END()
+
+NMB_LAYOUT(SessionSavePayload, Both, "../../NativeModBase/slot_trace.h")
+NMB_FIELD(ownerToken, 0x0, u64)
+NMB_FIELD(discriminator, 0x8, u32)
+NMB_END()
+
+NMB_LAYOUT(FileDb, Both, "../../NativeModBase/slot_ore_archive.h")
+NMB_FIELD(reading, 0x40, u8)
+NMB_FIELD(current, 0x41, u8)
+NMB_FIELD(groups, 0x48, ptr)
+NMB_FIELD(fields, 0x50, ptr)
+NMB_FIELD(buffer, 0x58, ptr)
+NMB_FIELD(legacy, 0x68, ptr)
+NMB_FIELD(length, 0x70, u32)
+NMB_FIELD(root, 0x80, ptr)
+NMB_FIELD(stackBegin, 0x88, ptr)
+NMB_FIELD(stackEnd, 0x90, ptr)
+NMB_FIELD(stackCapacity, 0x98, ptr)
+NMB_END()
+
+NMB_LAYOUT(FileDbNode, Both, "../../NativeModBase/slot_ore_archive.h")
+NMB_FIELD(atom, 0x10, ptr)
+NMB_FIELD(firstChild, 0x18, ptr)
+NMB_END()
+
+NMB_LAYOUT(FileDbFrame, Both, "../../NativeModBase/slot_ore_archive.h")
+NMB_FIELD(parent, 0x0, ptr)
+NMB_END()
+
+NMB_LAYOUT(FileDbBytes, Both, "dlc-slot-ore-roundtrip.md")
+NMB_FIELD(begin, 0x0, ptr)
+NMB_FIELD(end, 0x8, ptr)
+NMB_FIELD(capacity, 0x10, ptr)
+NMB_END()
+
+NMB_LAYOUT(FileDbKey, Both, "dlc-slot-ore-roundtrip.md")
+NMB_FIELD(storage, 0x0, b16)
+NMB_FIELD(length, 0x10, u64)
+NMB_FIELD(capacity, 0x18, u64)
+NMB_END()
+
+NMB_LAYOUT(SaveContext, Both, "dlc-slot-vanilla-lifecycle-audit.md")
+NMB_FIELD(mode, 0x10, u32)
+NMB_FIELD(auxiliary, 0x18, ptr)
+NMB_END()
+
+NMB_LAYOUT(SlotRegistryBucket, Both, "../../NativeModBase/slot_ore_registry.h")
+// Lookup path C21C50/C255F0, see object-component-foundations.md.
+NMB_FIELD(primarySentinel, 0x20, ptr)
+NMB_FIELD(primaryCount, 0x28, u64)
+NMB_FIELD(primaryBuckets, 0x30, ptr)
+NMB_FIELD(primaryMask, 0x48, u64)
+NMB_FIELD(deferredSentinel, 0x60, ptr)
+NMB_FIELD(deferredCount, 0x68, u64)
+NMB_FIELD(deferredBuckets, 0x70, ptr)
+NMB_FIELD(deferredMask, 0x88, u64)
+NMB_FIELD(eraseBegin, 0x98, ptr)
+NMB_FIELD(eraseEnd, 0xA0, ptr)
+NMB_FIELD(blocked, 0xB0, u8)
+NMB_FIELD(visiting, 0xB1, u8)
+NMB_FIELD(deferred, 0xB2, u8)
+NMB_END()
+
+NMB_LAYOUT(SlotBindingNode, Both, "dlc-slot-persistence-design.md")
+NMB_FIELD(identity, 0x10, u64)
+NMB_FIELD(object, 0x18, ptr)
+NMB_END()
+
+NMB_LAYOUT(SlotManager, Both, "dlc-slot-ingame-diagnostic.md")
+NMB_FIELD(vtable, 0x0, ptr)
+// Array of 21 list heads, dlc-slot-persistence-design.md
+NMB_FIELD(slotLists, 0x48, ptr)
+NMB_FIELD(assignmentCount, 0x70, u64)
+NMB_FIELD(processedCount, 0xB0, u64)
+NMB_END()
+
+NMB_LAYOUT(SlotLedgerNode, Both, "changemine-persistence.md")
+NMB_FIELD(guid, 0x18, u32)
+NMB_END()
+
+NMB_LAYOUT(IslandManager, Both, "dlc-slot-vanilla-lifecycle-audit.md")
+NMB_FIELD(alternateMode, 0x158, u8)
+NMB_END()
+
+// Participant: module-parent-build-contract.md. Context shared with ai-construction-notification-holder-20261215.md.
+NMB_LAYOUT(GameThreadBlock, Both, "dlc-slot-ore-roundtrip.md")
+// World worker, dlc-slot-vanilla-lifecycle-audit.md
+NMB_FIELD(contextObject, 0x1568, ptr)
+NMB_FIELD(selection, 0x1570, u8)
+NMB_FIELD(participant, 0x1574, u16)
+NMB_FIELD(context, 0x1580, ptr)
+NMB_FIELD(areaScope, 0x15A8, ptr)
+NMB_END()
+
+NMB_LAYOUT(SlotProperty, Both, "../../NativeModBase/slot_ore_assets.h")
+NMB_FIELD(type, 0x12, i16)
+NMB_END()
+
+NMB_LAYOUT(SlotVariants, Both, "../../NativeModBase/slot_ore_assets.h")
+NMB_FIELD(begin, 0x18, ptr)
+NMB_FIELD(end, 0x20, ptr)
+NMB_END()
+
+NMB_LAYOUT(SlotRelation, Both, "../../NativeModBase/slot_ore_assets.h")
+NMB_FIELD(value, 0x10, u32)
+NMB_END()
+
+NMB_LAYOUT(VariationName, Both, "../../NativeModBase/slot_ore_assets.h")
+NMB_FIELD(storage, 0x0, b16)
+NMB_FIELD(length, 0x10, u64)
+NMB_FIELD(capacity, 0x18, u64)
+NMB_END()
+
+NMB_LAYOUT(VariationGeometry, Both, "../../NativeModBase/slot_ore_assets.h")
+NMB_FIELD(lowX, 0x80, f32)
+NMB_FIELD(lowY, 0x84, f32)
+NMB_FIELD(highX, 0x88, f32)
+NMB_FIELD(highY, 0x8C, f32)
+NMB_END()
+
+NMB_LAYOUT(ChangeMineScene, Both, "changemine-persistence.md")
+NMB_FIELD(selection, 0xA8, u32)
+NMB_END()
+
+NMB_LAYOUT(ChangeMineMenuVtable, Both, "changemine-persistence.md")
+NMB_FIELD(selectRow, 0x180, ptr)
+NMB_FIELD(confirm, 0x1B0, ptr)
+NMB_FIELD(cancel, 0x1B8, ptr)
+NMB_END()
+
+NMB_LAYOUT(ChangeMineRow, Both, "changemine-persistence.md")
+NMB_FIELD(guid, 0x330, u32)
+NMB_END()
+
+NMB_LAYOUT(SessionWriteHolder, Both, "dlc-slot-vanilla-lifecycle-audit.md")
+NMB_FIELD(result, 0x78, u8)
+NMB_END()
+
+NMB_LAYOUT(SaveRequest, Both, "dlc-slot-vanilla-lifecycle-audit.md")
+// Additional paired source: vanilla-first-autosave-20261214.md
+NMB_FIELD(dispatchReady, 0x42, u8)
+NMB_FIELD(ready, 0x43, u8)
+// Slot 3 of the archive member array, native-save-data.md
+NMB_FIELD(dataArchive, 0x78, ptr)
+NMB_FIELD(dataArchiveControl, 0x80, ptr)
+NMB_END()
+
+NMB_LAYOUT(SessionJobVtable, Both, "save-publication-audit.md")
+NMB_FIELD(destroy, 0x0, ptr)
+NMB_FIELD(execute, 0x10, ptr)
+NMB_END()
+
+NMB_LAYOUT(SlotManagerVtable, Both, "dlc-slot-ore-roundtrip.md")
+NMB_FIELD(destroy, 0x0, ptr)
+NMB_FIELD(serialize, 0xA8, ptr)
+NMB_FIELD(afterLoad, 0xC0, ptr)
+NMB_END()

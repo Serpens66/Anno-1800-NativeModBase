@@ -2,7 +2,41 @@
 
 Optional C++17 headers for borrowing an object with a build-specific layout. No DLL, host sources or link library are required. Add the source project with CMake and link Anno1800Types::Anno1800Types, or add the include directory to your compiler search path. For a packaged SDK, use sdk/ as the include root.
 
-The example uses a synthetic buffer only. The profile hashes mirror NativeModBase/profiles.h for exact selection. They do not establish any game field or object size.
+## Verified partial layouts
+
+Include `<Anno1800Types/catalog.h>`. Choose the namespace matching the exact host hash. Each profile exposes its own types. The following example accepts a live game-object pointer borrowed under a separately verified callback contract.
+
+    #include <Anno1800Types/catalog.h>
+    std::optional<std::uint32_t> read_guid(const void* ptr, const char* hash) {
+        using U = anno1800::catalog::ubisoft34203::GameObject;
+        using S = anno1800::catalog::steam34201::GameObject;
+        if (auto view = U::layout.inspect(ptr, hash)) return view->read(U::guid);
+        if (auto view = S::layout.inspect(ptr, hash)) return view->read(S::guid);
+        return std::nullopt;
+    }
+
+In an SDK 4 callback with read access use `nmb::object<void>(*frame, 0)` for a verified first object argument. Supply the executable hash from the host. A function may expect an adjusted subobject. Check the pointer origin before selecting a view. Code that targets one profile must reject other hashes. Never substitute the other storefront's layout.
+
+The catalog groups fields by observed receiver. For example, GameObject, CombatAttackable, ProductRecord, GameClock and RuntimeCondition refer to distinct bases. Names describe observations and can differ from original engine symbols. Vtable entries describe storage only. They do not establish a callable signature. Pointer fields return address-sized integers, and opaque blocks return byte arrays. A byte copy does not acquire object ownership.
+
+**The extent is the smallest prefix covering these fields.** Do not use it to allocate, copy or traverse complete objects. A checked hash and bounds cannot prove live validity or grant write access. Verify lifetime and thread at the point of use. No write permission follows from a catalog entry.
+
+## Maintaining the catalog
+
+In the Native repository the host reads shared records in `NativeModBase/layouts/*.def` via offsets.h. Additional research records live in `Anno1800Types/layouts/*.def`. If a field becomes a host dependency, move its definition to the shared set. Keep one record per interpretation. Store the exact owner, builds, offset, storage type and evidence. Use separate named views for different origins or incompatible builds. Keep observations, uncertainty and historical addresses in the native audits.
+
+From the Native repository root run
+
+    python -B Anno1800Types/tools/catalog.py --write
+    python -B Anno1800Types/tools/catalog.py
+
+Only the first command updates the portable snapshots `catalog.h` and `profiles.h`. Profile identities come from NativeModBase/profiles.h. The second command checks the snapshot without writing. Add `--index path/to/index.md` to export a searchable field list. The repository build with types enabled checks for stale headers before release. It cannot infer an undocumented change from prose. Review the matching record with every audit change.
+
+Generated comments identify the primary chapter under Documentation/reverse-engineering or a host source. See the [public repository](https://github.com/Serpens66/Anno-1800-NativeModBase) for published evidence. A local checkout may contain newer findings. No generator, Python, sibling project or game installation is needed to compile a packaged header.
+
+## Declaring custom fields
+
+This example uses a synthetic buffer only.
 
     #include <Anno1800Types/types.h>
     struct Example;

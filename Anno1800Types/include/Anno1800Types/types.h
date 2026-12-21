@@ -1,4 +1,6 @@
 #pragma once
+#include "profiles.h"
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -9,9 +11,9 @@
 // No host dependency. Callers must establish lifetime, extent, synchronization
 // and permission before borrowing any object, including a non-null "this".
 namespace anno1800 {
-namespace profiles {
-inline constexpr char ubisoft34203[] = "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535";
-inline constexpr char steam34201[] = "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7";
+namespace detail {
+template<class T> struct byte_span : std::false_type {};
+template<std::size_t N> struct byte_span<std::array<std::byte,N>> : std::true_type {};
 }
 
 template<class Tag> class Layout;
@@ -19,8 +21,8 @@ template<class Tag> class Layout;
 template<class Tag, class T> struct Field {
     static_assert(std::is_same_v<T, std::remove_cv_t<T>> &&
         ((std::is_integral_v<T> && !std::is_same_v<T, bool> && sizeof(T) <= 8) ||
-         std::is_same_v<T, float> || std::is_same_v<T, double>),
-        "Use unqualified numeric storage types and explicit widths");
+         std::is_same_v<T, float> || std::is_same_v<T, double> || detail::byte_span<T>::value),
+        "Use fixed-width numbers or byte arrays");
     const Layout<Tag>& layout;
     std::size_t offset;
 };

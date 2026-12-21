@@ -32,10 +32,10 @@ __declspec(noinline) void ConsumeHook(const unsigned char* payload) {
     const auto previous = incoming;
     incoming = {};
     if (payload) {
-        std::memcpy(&incoming.guid, payload, sizeof incoming.guid);
+        std::memcpy(&incoming.guid, payload + anno1800::offsets::AttackNotificationPayload::guid, sizeof incoming.guid);
         if (notify_detail::IsAttack(incoming.guid)) {
-            std::memcpy(&incoming.object, payload + 4, sizeof incoming.object);
-            std::memcpy(&incoming.recipient, payload + 0x0c, sizeof incoming.recipient);
+            std::memcpy(&incoming.object, payload + anno1800::offsets::AttackNotificationPayload::object, sizeof incoming.object);
+            std::memcpy(&incoming.recipient, payload + anno1800::offsets::AttackNotificationPayload::recipient, sizeof incoming.recipient);
         }
     }
     struct Restore { Scope previous; ~Restore() { incoming = previous; } } restore{previous};

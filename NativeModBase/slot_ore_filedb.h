@@ -1,4 +1,5 @@
 #pragma once
+#include "layouts/offsets.h"
 
 #include "slot_ore_session.h"
 #include "save_data_filedb.h"
@@ -66,6 +67,13 @@ inline std::optional<OreBySlot> FindLedger(std::span<const uint8_t> bytes,
     return reading || depth ? std::nullopt : found;
 }
 
+// Both native blob calls borrow the same three-pointer descriptor.
+struct FileDbBuffer { const uint8_t *begin, *end, *capacity; };
+static_assert(offsetof(FileDbBuffer, begin) == anno1800::offsets::FileDbBytes::begin &&
+              offsetof(FileDbBuffer, end) == anno1800::offsets::FileDbBytes::end &&
+              offsetof(FileDbBuffer, capacity) == anno1800::offsets::FileDbBytes::capacity &&
+              sizeof(FileDbBuffer) == 24);
+
 using BlobWriter = void(*)(void*, const char*, const void*);
 inline bool AppendChoices(BlobWriter write, void* archive, const Choices& snapshot,
                           const OreBySlot& emitted) {
@@ -78,10 +86,8 @@ inline bool AppendChoices(BlobWriter write, void* archive, const Choices& snapsh
     if (matched.empty()) return true;
     const auto bytes = EncodeChoices(matched);
     if (!bytes) return false;
-    struct Buffer { const uint8_t *begin, *end, *capacity; };
-    static_assert(sizeof(Buffer) == 24);
     const auto end = bytes->data() + bytes->size();
-    const Buffer view{bytes->data(), end, end};
+    const FileDbBuffer view{bytes->data(), end, end};
     write(archive, FieldName, &view);
     return true; // Emitted in the current group, no file commit implied.
 }

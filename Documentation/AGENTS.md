@@ -11,6 +11,8 @@
 
 - In the managed workspace, create task-specific mod drafts and test artifacts under `ModDrafts`. Keep verified Vanilla findings in this documentation and use the owning mod folder for mod-specific documentation.
 
+When a verified field changes, check its canonical layout record in the local Native repository if present. Research prose and immutable receipts document evidence. Do not copy a second editable SDK table into this knowledge base. Keep this documentation usable independently.
+
 ## Optional local shared tools and guidance
 
 When useful, consult the AI Agent Tools entry point identified by the surrounding workspace AGENTS.md for general guidance, program notes and existing tools. This optional reference applies only when that local directory is accessible; it is not a prerequisite for cloud/GitHub-only chats. The project-specific instructions in this file remain unchanged.

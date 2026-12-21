@@ -1,4 +1,5 @@
 #pragma once
+#include "layouts/offsets.h"
 #include "delivery.h"
 #include "hook_registry.h"
 #include <Windows.h>
@@ -6,6 +7,7 @@
 #include <span>
 
 namespace nmb::slot_ore::mode {
+namespace off = anno1800::offsets;
 // Host-only. An epoch identifies an accepted ordinary SP or MP request.
 // It does not publish a world, retain an object, or validate archive contents.
 struct Sites {
@@ -65,15 +67,15 @@ inline Stamp observe(bool committed) noexcept {
     const auto base = reinterpret_cast<uintptr_t>(image);
     uint8_t next{}, current{};
     uint64_t applied{};
-    if (!scalar(base, sites.setup, result.setup) || result.setup <= 8 ||
+    if (!scalar(base, sites.setup, result.setup) || result.setup <= off::GameSetupManager::secondaryVtable ||
         !scalar(base, sites.meta, result.meta) || result.meta <= 8) return {};
-    const auto owner = result.setup - 8;
-    if (!scalar(owner, 0x63, next) || next > 1 || !scalar(owner, 0x70, result.revision)) return {};
+    const auto owner = result.setup - off::GameSetupManager::secondaryVtable;
+    if (!scalar(owner, off::GameSetupManager::pendingMultiplayer, next) || next > 1 || !scalar(owner, off::GameSetupManager::pendingRevision, result.revision)) return {};
     // The promotion consumes +63. Only the committed byte at +62 can
     // identify the running world once the pending byte has been cleared.
     if (committed && next) return {};
-    if (committed && (!scalar(owner, 0x62, current) || current > 1 ||
-        !scalar(owner, 0x48, applied) || applied != result.revision)) return {};
+    if (committed && (!scalar(owner, off::GameSetupManager::currentMultiplayer, current) || current > 1 ||
+        !scalar(owner, off::GameSetupManager::appliedRevision, applied) || applied != result.revision)) return {};
     result.multiplayer = committed ? current : next;
     return result;
 }
@@ -112,8 +114,8 @@ inline bool departing(uint64_t request) noexcept {
         uint8_t current{};
         return now.setup && (!now.multiplayer || selected.stamp.multiplayer) && now.revision != selected.stamp.revision &&
                now.setup == selected.stamp.setup && now.meta == selected.stamp.meta &&
-               scalar(now.setup - 8, 0x62, current) && current == selected.stamp.multiplayer &&
-               scalar(now.setup - 8, 0x48, applied) && applied == selected.stamp.revision;
+               scalar(now.setup - off::GameSetupManager::secondaryVtable, off::GameSetupManager::currentMultiplayer, current) && current == selected.stamp.multiplayer &&
+               scalar(now.setup - off::GameSetupManager::secondaryVtable, off::GameSetupManager::appliedRevision, applied) && applied == selected.stamp.revision;
     }
     return outgoing.id == request && successor.id &&
            successor.id == last && successor.stamp == observe(true) &&
@@ -123,7 +125,7 @@ inline bool from(void* caller, size_t at) noexcept { return caller == image + at
 
 __declspec(noinline) inline void ZeroHook(void* owner, void* peers) {
     if (promoting && from(_ReturnAddress(), sites.promote + 0x64) &&
-        promoting->candidate.stamp.setup == reinterpret_cast<uintptr_t>(owner) + 8)
+        promoting->candidate.stamp.setup == reinterpret_cast<uintptr_t>(owner) + off::GameSetupManager::secondaryVtable)
         promoting->sawZero = true;
     zero(owner, peers);
 }
@@ -155,7 +157,7 @@ inline void onPromotion(void* owner, void* caller, uintptr_t frame) {
         // MP must enter with exactly 1 and commit 1 on this same manager.
         // A missing SP helper alone does not establish a network game.
         if (!ambiguous && ticket.path != Path::Unknown && owner && input.setup &&
-            input.setup == reinterpret_cast<uintptr_t>(owner) + 8 &&
+            input.setup == reinterpret_cast<uintptr_t>(owner) + off::GameSetupManager::secondaryVtable &&
             ticket.sawZero == (input.multiplayer == 0) && observe(true) == input)
             pending = ticket;
         else selected = {};
@@ -185,7 +187,7 @@ inline void onPump(void* loader, void* caller) noexcept {
     Lock lock;
     uint32_t state{};
     if (acceptingNow && !ambiguous && pending.candidate.id == last &&
-        scalar(reinterpret_cast<uintptr_t>(loader), 0x0c, state) && state == 1 &&
+        scalar(reinterpret_cast<uintptr_t>(loader), off::MetaGameLoader::state, state) && state == 1 &&
         observe(true) == pending.candidate.stamp) selected = pending.candidate;
 }
 __declspec(noinline) inline void PumpHook(void* loader) {

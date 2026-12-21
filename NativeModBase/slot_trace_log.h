@@ -1,4 +1,5 @@
 #pragma once
+#include "layouts/offsets.h"
 
 // Private diagnostic build only. A single background consumer appends
 // complete rows. Hooks never wait for it or write to the filesystem.
@@ -13,6 +14,7 @@
 #include <string>
 
 namespace nmb::trace {
+namespace off = anno1800::offsets;
 using Word = uint64_t;
 struct Fields { Word a{}, b{}, c{}, d{}, e{}, f{}; };
 struct Row {
@@ -78,7 +80,7 @@ struct Probe {
     Word tls() noexcept {
         // Main image static TLS index zero is verified during preflight.
         const auto block = get(__readgsqword(0x58), 0, 2);
-        const auto context = get(block, 0x1580, 2);
+        const auto context = get(block, off::GameThreadBlock::context, 2);
         return context > 1 ? token(context) : 0;
     }
     Word emit(const char* type, Fields fields = {}, Word caller = 0, bool withContext = false) noexcept {

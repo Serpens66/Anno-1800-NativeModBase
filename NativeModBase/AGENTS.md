@@ -22,3 +22,5 @@ These instructions apply to this directory and its descendants, including future
 ## Optional local shared tools and guidance
 
 When useful, consult [AI Agent Tools](<D:/CDesktopLink/Unterlagen/AI Agent Tools/AGENTS.md>) for general guidance, program notes and existing tools. This optional reference applies only when that local directory is accessible; it is not a prerequisite for cloud/GitHub-only chats. The project-specific instructions in this file remain unchanged.
+
+Shared game field offsets belong in layouts/*.def. Use layouts/offsets.h in production. Keep independently checked expected bytes and test fixtures separate. Regenerate the optional Anno1800Types snapshot from the full repository whenever these records or profiles.h change. A standalone host requires neither the generator nor its output.

@@ -1,5 +1,8 @@
 # Native discrepancies and unclosed contracts
 
+[Catalog boundaries](../reverse-engineering/native-modbase-development.md#shared-layout-catalog) apply to field widths and receiver bases. Partial views never imply a complete class, a valid live pointer or Steam equivalence.
+
+
 [SDK 4 object tests](../reverse-engineering/native-fixes-tests.md#sdk-4-offline-review) use synthetic objects. Declared access and matching layout bounds cannot prove live lifetime or identify every alias.
 
 [SDK 3 adapter evidence](../reverse-engineering/native-fixes-tests.md#sdk-3-offline-review) is synthetic. A matching fingerprint and agreed scalar signature alone cannot establish gameplay semantics or a valid native ABI.

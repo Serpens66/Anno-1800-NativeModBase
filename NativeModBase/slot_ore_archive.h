@@ -1,4 +1,5 @@
 #pragma once
+#include "layouts/offsets.h"
 
 #include "slot_ore_filedb.h"
 #include "hook_registry.h"
@@ -6,6 +7,7 @@
 #include <Windows.h>
 
 namespace nmb::slot_ore::archive {
+namespace off = anno1800::offsets;
 using Component = void(*)(void*, void*, void*);
 using Lookup = uint32_t(*)(void*, const void*);
 inline Component original{};
@@ -34,7 +36,9 @@ template<class T> T read(const void* ptr, size_t offset) noexcept {
 template<size_t N>
 uint32_t dictionary(void* dict, const char (&key)[N]) {
     struct Key { char data[16]{}; size_t length = N - 1, capacity = 15; } name;
-    static_assert(sizeof(Key) == 32);
+    static_assert(sizeof(Key) == 32 && offsetof(Key, data) == off::FileDbKey::storage &&
+                  offsetof(Key, length) == off::FileDbKey::length &&
+                  offsetof(Key, capacity) == off::FileDbKey::capacity);
     if constexpr (N <= 16) std::memcpy(name.data, key, N);
     else {
         const auto* ptr = key;
@@ -48,17 +52,17 @@ uint32_t dictionary(void* dict, const char (&key)[N]) {
 // root->firstChild->atom. The legacy branch at 992C1 can instead rebuild
 // atoms in +68 with a different extent. Never combine those with +70.
 inline std::span<const uint8_t> CurrentMember(const void* db) noexcept {
-    if (!db || read<uint8_t>(db, 0x40) != 1 || read<uint8_t>(db, 0x41) != 1 ||
-        read<void*>(db, 0x68)) return {};
-    const auto length = read<uint32_t>(db, 0x70);
-    const auto root = read<void*>(db, 0x80);
-    const auto first = read<uintptr_t>(db, 0x88), end = read<uintptr_t>(db, 0x90);
+    if (!db || read<uint8_t>(db, off::FileDb::reading) != 1 || read<uint8_t>(db, off::FileDb::current) != 1 ||
+        read<void*>(db, off::FileDb::legacy)) return {};
+    const auto length = read<uint32_t>(db, off::FileDb::length);
+    const auto root = read<void*>(db, off::FileDb::root);
+    const auto first = read<uintptr_t>(db, off::FileDb::stackBegin), end = read<uintptr_t>(db, off::FileDb::stackEnd);
     if (!root || length < 24 || !first || end < first || end - first < 32 ||
-        (end - first) % 16 || end > read<uintptr_t>(db, 0x98) ||
-        read<void*>(reinterpret_cast<void*>(first), 0) != root) return {};
-    const auto child = read<void*>(root, 0x18);
+        (end - first) % 16 || end > read<uintptr_t>(db, off::FileDb::stackCapacity) ||
+        read<void*>(reinterpret_cast<void*>(first), off::FileDbFrame::parent) != root) return {};
+    const auto child = read<void*>(root, off::FileDbNode::firstChild);
     if (!child) return {};
-    const auto base = read<uintptr_t>(child, 0x10);
+    const auto base = read<uintptr_t>(child, off::FileDbNode::atom);
     if (!base || base > UINTPTR_MAX - length) return {};
     return {reinterpret_cast<const uint8_t*>(base), length};
 }
@@ -89,18 +93,18 @@ public:
     Scope& operator=(const Scope&) = delete;
 
     bool transfer(uint32_t start) {
-        const auto groups = read<void*>(archive, 0x48);
-        const auto fields = read<void*>(archive, 0x50);
+        const auto groups = read<void*>(archive, off::FileDb::groups);
+        const auto fields = read<void*>(archive, off::FileDb::fields);
         if (!groups || !fields) return false;
         const auto group = dictionary(groups, "CSlotManager");
         const auto ledger = dictionary(groups, "ReplacedDLCSlots");
         if (!group || group >= 0x8000) return false;
-        const auto length = read<uint32_t>(archive, 0x70);
+        const auto length = read<uint32_t>(archive, off::FileDb::length);
         if (frozen) {
-            const auto buffer = read<void*>(archive, 0x58);
+            const auto buffer = read<void*>(archive, off::FileDb::buffer);
             if (!buffer || start < 8 || start > length || start % 8 ||
                 length > UINT32_MAX - save_data::MaxEnvelopeBytes - MaxOreBytes - 32) return false;
-            const auto begin = read<uintptr_t>(buffer, 0), end = read<uintptr_t>(buffer, 8);
+            const auto begin = read<uintptr_t>(buffer, off::FileDbBytes::begin), end = read<uintptr_t>(buffer, off::FileDbBytes::end);
             if (!begin || end < begin || end - begin < length) return false;
             const auto data = reinterpret_cast<const uint8_t*>(begin);
             if (read<uint64_t>(data, start - 8) != (uint64_t{group} << 32)) return false;
@@ -108,9 +112,8 @@ public:
                 ? FindLedger({data + start, length - start},ledger,false) : std::nullopt;
             // Append independent attributes. The writer may relocate its buffer.
             if (!encoded.empty()) {
-                struct Buffer { const uint8_t *begin, *end, *capacity; };
                 const auto endBytes = encoded.data() + encoded.size();
-                const Buffer view{encoded.data(),endBytes,endBytes};
+                const FileDbBuffer view{encoded.data(),endBytes,endBytes};
                 blob(archive,StoreField,&view);
             }
             if (frozen->empty()) return true;
@@ -119,12 +122,12 @@ public:
         const auto active = CurrentMember(archive);
         if (member.empty() || active.data() != member.data() || active.size() != member.size() ||
             length != member.size()) return false;
-        const auto first = read<uintptr_t>(archive, 0x88), end = read<uintptr_t>(archive, 0x90);
+        const auto first = read<uintptr_t>(archive, off::FileDb::stackBegin), end = read<uintptr_t>(archive, off::FileDb::stackEnd);
         if (!first || end < first || end - first < 16 || (end - first) % 16 ||
-            end > read<uintptr_t>(archive, 0x98)) return false;
-        const auto parent = read<void*>(reinterpret_cast<void*>(end - 16), 0);
+            end > read<uintptr_t>(archive, off::FileDb::stackCapacity)) return false;
+        const auto parent = read<void*>(reinterpret_cast<void*>(end - 16), off::FileDbFrame::parent);
         if (!parent) return false;
-        const auto atom = read<uintptr_t>(parent, 0x10);
+        const auto atom = read<uintptr_t>(parent, off::FileDbNode::atom);
         const auto base = reinterpret_cast<uintptr_t>(member.data());
         const auto bytes = save_data::CurrentFileDbRecords(member);
         if (atom < base || atom - base > bytes.size() || bytes.size() - (atom - base) < 8)
@@ -162,11 +165,11 @@ inline void Transfer(void* manager, void* db, void* context) {
         return original(manager, db, context);
     }
     job->seen = true;
-    const auto reading = read<uint8_t>(db, 0x40);
-    const auto mode = read<uint32_t>(context, 0x10);
+    const auto reading = read<uint8_t>(db, off::FileDb::reading);
+    const auto mode = read<uint32_t>(context, off::SaveContext::mode);
     if (reading != (job->frozen ? 0 : 1) || mode != (reading ? 7u : 11u))
         return original(manager, db, context);
-    const auto start = read<uint32_t>(db, 0x70);
+    const auto start = read<uint32_t>(db, off::FileDb::length);
     original(manager, db, context);
     const auto error = GetLastError();
     try { job->ok = !job->repeated && job->transfer(start) && !job->repeated; }
@@ -179,8 +182,8 @@ inline void Hook(void* manager, void* db, void* context) {
     if (current) return Transfer(manager, db, context);
     if (!delivery_active() || !snapshot || !restore || !manager || !db || !context)
         return original(manager, db, context);
-    const auto reading = read<uint8_t>(db, 0x40);
-    const auto mode = read<uint32_t>(context, 0x10);
+    const auto reading = read<uint8_t>(db, off::FileDb::reading);
+    const auto mode = read<uint32_t>(context, off::SaveContext::mode);
     if (reading == 1 && mode == 7) {
         const auto member = CurrentMember(db);
         Scope job(manager, db, member);

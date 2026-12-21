@@ -1,5 +1,6 @@
 #pragma once
 #include "hook_registry.h"
+#include "layouts/offsets.h"
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -26,10 +27,21 @@ struct ChainEntry {
 };
 struct ChainList { ChainEntry *begin, *end, *capacity; };
 using StepDestroy = void (*)(void*);
-static_assert(sizeof(ChainStep) == 0x10 && offsetof(ChainStep, duration) == 8);
-static_assert(sizeof(ChainEntry) == 0x30 && offsetof(ChainEntry, group) == 0x18
-    && offsetof(ChainEntry, index) == 0x20 && offsetof(ChainEntry, started) == 0x28);
-static_assert(sizeof(ChainList) == 0x18);
+// Keep the internal ownership-transfer PODs tied to the published field records.
+namespace chainOffsets = anno1800::offsets;
+static_assert(sizeof(ChainStep) == 0x10 && offsetof(ChainStep, effect) == chainOffsets::CombatChainStep::effect
+    && offsetof(ChainStep, duration) == chainOffsets::CombatChainStep::duration);
+static_assert(sizeof(ChainEntry) == 0x30 && offsetof(ChainEntry, begin) == chainOffsets::CombatChainEntry::begin
+    && offsetof(ChainEntry, end) == chainOffsets::CombatChainEntry::end
+    && offsetof(ChainEntry, capacity) == chainOffsets::CombatChainEntry::capacity
+    && offsetof(ChainEntry, group) == chainOffsets::CombatChainEntry::group
+    && offsetof(ChainEntry, index) == chainOffsets::CombatChainEntry::index
+    && offsetof(ChainEntry, started) == chainOffsets::CombatChainEntry::started);
+static_assert(sizeof(ChainList) == 0x18 && offsetof(ChainList, begin) == chainOffsets::CombatChainList::begin
+    && offsetof(ChainList, end) == chainOffsets::CombatChainList::end
+    && offsetof(ChainList, capacity) == chainOffsets::CombatChainList::capacity);
+static_assert(chainOffsets::CombatAttackable::chainsBegin + offsetof(ChainList, end) == chainOffsets::CombatAttackable::chainsEnd
+    && chainOffsets::CombatAttackable::chainsBegin + offsetof(ChainList, capacity) == chainOffsets::CombatAttackable::chainsCapacity);
 
 inline bool ContainsChain(const ChainList& list, const ChainEntry* entry) noexcept {
     const auto first = reinterpret_cast<uintptr_t>(list.begin);
