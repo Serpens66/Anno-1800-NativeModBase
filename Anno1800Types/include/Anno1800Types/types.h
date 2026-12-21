@@ -55,17 +55,19 @@ public:
     }
 };
 
-// One stable descriptor per audited type and build. Identity is deliberate:
+// One stable descriptor per audited type and profile set. Identity is deliberate:
 // fields from a different interpretation of the same build must not mix.
 template<class Tag> class Layout {
     char digest_[64]{};
     bool valid_ = true;
+    bool paired_ = false;
 
     bool accepts(const void* ptr, const char* actual) const noexcept {
         if (!valid_ || !ptr || !actual || !extent) return false;
-        for (std::size_t i = 0; i < sizeof digest_; ++i)
-            if (actual[i] != digest_[i]) return false;
-        return actual[64] == 0 && extent - 1 <=
+        const bool primary = std::strncmp(actual, digest_, sizeof digest_) == 0 && actual[64] == 0;
+        if (!primary && !(paired_ && std::strncmp(actual, profiles::steam34201, 65) == 0))
+            return false;
+        return extent - 1 <=
             (std::numeric_limits<std::uintptr_t>::max)() - reinterpret_cast<std::uintptr_t>(ptr);
     }
 public:
@@ -78,6 +80,13 @@ public:
             if (!(('0' <= c && c <= '9') || ('a' <= c && c <= 'f'))) valid_ = false;
         }
         if (sha256[64]) valid_ = false;
+    }
+
+    // Opt in only when the exact same receiver and fields were audited on both builds.
+    static constexpr Layout paired(std::size_t bytes) noexcept {
+        Layout result{profiles::ubisoft34203, bytes};
+        result.paired_ = true;
+        return result;
     }
 
     [[nodiscard]] std::optional<View<Tag,false>> inspect(const void* object, const char* sha256) const & noexcept {

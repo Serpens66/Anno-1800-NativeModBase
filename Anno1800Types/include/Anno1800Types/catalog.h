@@ -4,134 +4,150 @@
 static_assert(sizeof(void*) == 8, "Win64 layouts");
 namespace anno1800::catalog {
 namespace detail {
-// simulation.def | Ubisoft | object-use-parent-condition-objects.md
-template<const char (&Hash)[65]> struct ActionObjectFilter {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | object-use-parent-condition-objects.md
+template<const char (&Hash)[65], bool Paired = false> struct ActionObjectFilter {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x57};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x57)
+                                                 : Layout<Tag>{Hash, 0x57};
     inline static constexpr Field<Tag,std::uint8_t> useParentConditionObjects{layout, 0x56}; // u8
 };
-// simulation.def | Ubisoft | modifier-effect-foundations.md
-template<const char (&Hash)[65]> struct AdditionalOutput {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | modifier-effect-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct AdditionalOutput {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint32_t> product{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint8_t> forceProductSameAsFactoryOutput{layout, 0x4}; // u8
     inline static constexpr Field<Tag,std::int32_t> additionalOutputCycle{layout, 0x8}; // i32
     inline static constexpr Field<Tag,std::int32_t> amount{layout, 0xC}; // i32
 };
-// simulation.def | Ubisoft | modifier-effect-foundations.md
-template<const char (&Hash)[65]> struct AdditionalOutputConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | modifier-effect-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct AdditionalOutputConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x28}; // ptr
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiBalanceComponent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiBalanceComponent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1D8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1D8)
+                                                 : Layout<Tag>{Hash, 0x1D8};
     inline static constexpr Field<Tag,std::uintptr_t> sentinel{layout, 0x1D0}; // ptr
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiBalanceDeltaNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiBalanceDeltaNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::int32_t> delta{layout, 0x14}; // i32
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiBalanceIsland {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiBalanceIsland {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x314};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x314)
+                                                 : Layout<Tag>{Hash, 0x314};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> island{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> defaultCapacity{layout, 0x310}; // u32
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiBalanceResourceNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiBalanceResourceNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x24};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x1C}; // u32
     inline static constexpr Field<Tag,float> amount{layout, 0x20}; // f32
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiBalanceSession {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiBalanceSession {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x560};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x560)
+                                                 : Layout<Tag>{Hash, 0x560};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> construction{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> deltasBegin{layout, 0x548}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> deltasEnd{layout, 0x550}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> deltasCapacity{layout, 0x558}; // ptr
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiBalanceTransferVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiBalanceTransferVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> execute{layout, 0x8}; // ptr
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiBudgetRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiBudgetRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint16_t> category{layout, 0x0}; // u16
     inline static constexpr Field<Tag,std::int32_t> account{layout, 0xC}; // i32
 };
-// buildings.def | Ubisoft | construction-dependent-objects-20261216.md
-template<const char (&Hash)[65]> struct AiBuildingCommand {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-dependent-objects-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiBuildingCommand {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x181};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x181)
+                                                 : Layout<Tag>{Hash, 0x181};
     inline static constexpr Field<Tag,std::uint32_t> containedCount{layout, 0x178}; // u32
     inline static constexpr Field<Tag,std::uint8_t> flagsLowByte{layout, 0x180}; // u8
 };
-// buildings.def | Ubisoft | ai-construction-notification-producer-20261215.md
-template<const char (&Hash)[65]> struct AiBuildingOrientation {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-producer-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiBuildingOrientation {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x50};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x50)
+                                                 : Layout<Tag>{Hash, 0x50};
     inline static constexpr Field<Tag,float> orientation{layout, 0x4C}; // f32
 };
-// buildings.def | Ubisoft | construction-dependent-objects-20261216.md
-template<const char (&Hash)[65]> struct AiChildNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-dependent-objects-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiChildNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uint64_t> child{layout, 0x10}; // u64
     inline static constexpr Field<Tag,std::uint64_t> parent{layout, 0x18}; // u64
 };
-// buildings.def | Ubisoft | ai-construction-notification-order-20261215.md
-template<const char (&Hash)[65]> struct AiConstructionAssetCache {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-order-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionAssetCache {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x178};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x178)
+                                                 : Layout<Tag>{Hash, 0x178};
     inline static constexpr Field<Tag,std::uint8_t> admission{layout, 0x4}; // u8
     inline static constexpr Field<Tag,std::uint16_t> category{layout, 0x118}; // u16
     inline static constexpr Field<Tag,float> requirement{layout, 0x11C}; // f32
     inline static constexpr Field<Tag,std::uint32_t> alternateCostGate{layout, 0x174}; // u32
 };
-// buildings.def | Ubisoft | ai-construction-notification-producer-20261215.md
-template<const char (&Hash)[65]> struct AiConstructionCallbackVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-producer-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionCallbackVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> dispatch{layout, 0x10}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-producer-20261215.md
-template<const char (&Hash)[65]> struct AiConstructionCollector {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-producer-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionCollector {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC0)
+                                                 : Layout<Tag>{Hash, 0xC0};
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x0}; // u16
     inline static constexpr Field<Tag,std::uintptr_t> objectsBegin{layout, 0x90}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> objectsEnd{layout, 0x98}; // ptr
@@ -139,69 +155,77 @@ template<const char (&Hash)[65]> struct AiConstructionCollector {
     inline static constexpr Field<Tag,std::uintptr_t> streetsEnd{layout, 0xB0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> streetsCapacity{layout, 0xB8}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-producer-20261215.md
-template<const char (&Hash)[65]> struct AiConstructionConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-producer-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xBF5};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xBF5)
+                                                 : Layout<Tag>{Hash, 0xBF5};
     inline static constexpr Field<Tag,std::uint8_t> preprocess{layout, 0xBF4}; // u8
 };
-// buildings.def | Ubisoft | ai-construction-notification-order-20261215.md
-template<const char (&Hash)[65]> struct AiConstructionDescriptor {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-order-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionDescriptor {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x11};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x11)
+                                                 : Layout<Tag>{Hash, 0x11};
     inline static constexpr Field<Tag,std::uint8_t> initialEvent{layout, 0x10}; // u8
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiConstructionIsland {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionIsland {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> construction{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> balance{layout, 0x18}; // ptr
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiConstructionJob {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionJob {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x11};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x11)
+                                                 : Layout<Tag>{Hash, 0x11};
     inline static constexpr Field<Tag,std::uint8_t> state{layout, 0x10}; // u8
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiConstructionJobVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionJobVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x50};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x50)
+                                                 : Layout<Tag>{Hash, 0x50};
     inline static constexpr Field<Tag,std::uintptr_t> kind{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> valid{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> reset{layout, 0x48}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-holder-20261215.md
-template<const char (&Hash)[65]> struct AiConstructionManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-holder-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x79};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x79)
+                                                 : Layout<Tag>{Hash, 0x79};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> name{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> nameLength{layout, 0x10}; // u64
     inline static constexpr Field<Tag,std::uintptr_t> parent{layout, 0x30}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> state{layout, 0x78}; // u8
 };
-// buildings.def | Ubisoft | ai-construction-notification-holder-20261215.md
-template<const char (&Hash)[65]> struct AiConstructionManagerVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-holder-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionManagerVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1A8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1A8)
+                                                 : Layout<Tag>{Hash, 0x1A8};
     inline static constexpr Field<Tag,std::uintptr_t> index{layout, 0x120}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> setParent{layout, 0x160}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> publish{layout, 0x1A0}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-producer-20261215.md
-template<const char (&Hash)[65]> struct AiConstructionNotification {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-producer-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionNotification {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x31};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x31)
+                                                 : Layout<Tag>{Hash, 0x31};
     inline static constexpr Field<Tag,std::uint8_t> opcode{layout, 0x0}; // u8
     inline static constexpr Field<Tag,std::uint16_t> packedArea{layout, 0x2}; // u16
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x4}; // u32
@@ -214,11 +238,12 @@ template<const char (&Hash)[65]> struct AiConstructionNotification {
     inline static constexpr Field<Tag,std::uintptr_t> weakCache{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> bridge{layout, 0x30}; // u8
 };
-// buildings.def | Ubisoft | construction-dependent-objects-20261216.md
-template<const char (&Hash)[65]> struct AiConstructionRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-dependent-objects-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::uint8_t> opcode{layout, 0x0}; // u8
     inline static constexpr Field<Tag,std::uint16_t> session{layout, 0x2}; // u16
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x4}; // u32
@@ -230,11 +255,12 @@ template<const char (&Hash)[65]> struct AiConstructionRow {
     inline static constexpr Field<Tag,std::uint64_t> virtualIdentity{layout, 0x20}; // u64
     inline static constexpr Field<Tag,std::uint64_t> parentIdentity{layout, 0x28}; // u64
 };
-// buildings.def | Ubisoft | construction-dependent-objects-20261216.md
-template<const char (&Hash)[65]> struct AiConstructionState {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-dependent-objects-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiConstructionState {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x310};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x310)
+                                                 : Layout<Tag>{Hash, 0x310};
     inline static constexpr Field<Tag,std::uintptr_t> balanceSession{layout, 0x40}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> model{layout, 0x50}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> pendingBegin{layout, 0x1D0}; // ptr
@@ -245,163 +271,183 @@ template<const char (&Hash)[65]> struct AiConstructionState {
     inline static constexpr Field<Tag,std::uintptr_t> expectedStreetsEnd{layout, 0x220}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> nextObjectId{layout, 0x308}; // u64
 };
-// buildings.def | Ubisoft | construction-dependent-objects-20261216.md
-template<const char (&Hash)[65]> struct AiContainedBuilding {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-dependent-objects-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiContainedBuilding {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x19};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x19)
+                                                 : Layout<Tag>{Hash, 0x19};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x8}; // u32
     inline static constexpr Field<Tag,std::uint32_t> variant{layout, 0xC}; // u32
     inline static constexpr Field<Tag,std::uint32_t> xBits{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::uint32_t> yBits{layout, 0x14}; // u32
     inline static constexpr Field<Tag,std::uint8_t> orientation{layout, 0x18}; // u8
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiCostRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiCostRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::int32_t> amount{layout, 0x4}; // i32
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiCostVector {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiCostVector {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA4)
+                                                 : Layout<Tag>{Hash, 0xA4};
     inline static constexpr Field<Tag,std::int32_t> count{layout, 0xA0}; // i32
 };
-// buildings.def | Ubisoft | ai-construction-notification-holder-20261215.md
-template<const char (&Hash)[65]> struct AiManagerContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-holder-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiManagerContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x60};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x60)
+                                                 : Layout<Tag>{Hash, 0x60};
     inline static constexpr Field<Tag,std::uint32_t> state{layout, 0x20}; // u32
     inline static constexpr Field<Tag,std::uintptr_t> constructionManager{layout, 0x58}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-holder-20261215.md
-template<const char (&Hash)[65]> struct AiManagerContextVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-holder-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiManagerContextVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> availability{layout, 0x18}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-holder-20261215.md
-template<const char (&Hash)[65]> struct AiManagerCreator {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-holder-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiManagerCreator {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x48};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x48)
+                                                 : Layout<Tag>{Hash, 0x48};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x30}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacity{layout, 0x38}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> parent{layout, 0x40}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-holder-20261215.md
-template<const char (&Hash)[65]> struct AiManagerFactoryVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-holder-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiManagerFactoryVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> create{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> destroy{layout, 0x10}; // ptr
 };
-// buildings.def | Ubisoft | construction-dependent-objects-20261216.md
-template<const char (&Hash)[65]> struct AiParentNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-dependent-objects-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiParentNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::uint64_t> parent{layout, 0x10}; // u64
     inline static constexpr Field<Tag,std::uintptr_t> childrenBegin{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> childrenEnd{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> childrenCapacity{layout, 0x28}; // ptr
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiParticipantBudgetState {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiParticipantBudgetState {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA0)
+                                                 : Layout<Tag>{Hash, 0xA0};
     inline static constexpr Field<Tag,std::uintptr_t> budget{layout, 0x98}; // ptr
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiRegionalRequirement {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiRegionalRequirement {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xB8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xB8)
+                                                 : Layout<Tag>{Hash, 0xB8};
     inline static constexpr Field<Tag,float> amount{layout, 0xB4}; // f32
 };
-// buildings.def | Ubisoft | construction-dependent-objects-20261216.md
-template<const char (&Hash)[65]> struct AiRetainedSessionEntry {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-dependent-objects-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiRetainedSessionEntry {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> state{layout, 0x10}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-producer-20261215.md
-template<const char (&Hash)[65]> struct AiSlotAsset {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-producer-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiSlotAsset {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x11};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x11)
+                                                 : Layout<Tag>{Hash, 0x11};
     inline static constexpr Field<Tag,std::uint8_t> snaps{layout, 0x10}; // u8
 };
-// buildings.def | Ubisoft | construction-resource-refunds-20261216.md
-template<const char (&Hash)[65]> struct AiStorageAvailabilityNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-resource-refunds-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiStorageAvailabilityNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x24};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
     inline static constexpr Field<Tag,std::int32_t> stock{layout, 0x1C}; // i32
     inline static constexpr Field<Tag,std::int32_t> available{layout, 0x20}; // i32
 };
-// buildings.def | Ubisoft | ai-construction-notification-20261215.md
-template<const char (&Hash)[65]> struct AiStreetNotification {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AiStreetNotification {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC)
+                                                 : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::uint32_t> first{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> second{layout, 0x4}; // u32
     inline static constexpr Field<Tag,std::uint32_t> third{layout, 0x8}; // u32
 };
-// buildings.def | Ubisoft | construction-dependent-objects-20261216.md
-template<const char (&Hash)[65]> struct AiWorldBindingNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | construction-dependent-objects-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct AiWorldBindingNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uint64_t> worldIdentity{layout, 0x10}; // u64
     inline static constexpr Field<Tag,std::uint64_t> virtualIdentity{layout, 0x18}; // u64
 };
-// enums.def | Ubisoft | enum-itemallocation-mask-width-20261215.md
-template<const char (&Hash)[65]> struct AllocationCategoryRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-mask-width-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationCategoryRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
     inline static constexpr Field<Tag,std::uint32_t> categoryAsset{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint64_t> itemTypes{layout, 0x8}; // u64
     inline static constexpr Field<Tag,std::uint32_t> itemCategory{layout, 0x10}; // u32
 };
-// enums.def | Ubisoft | enum-itemallocation-specification-20261215.md
-template<const char (&Hash)[65]> struct AllocationDivingBellUpgrade {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationDivingBellUpgrade {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xE8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xE8)
+                                                 : Layout<Tag>{Hash, 0xE8};
     inline static constexpr Field<Tag,std::array<std::byte,172>> additionalWeights{layout, 0x3C}; // b172
 };
-// enums.def | Ubisoft | enum-itemallocation-specification-20261215.md
-template<const char (&Hash)[65]> struct AllocationIconRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationIconRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
+                                                 : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::uint16_t> allocation{layout, 0x0}; // u16
 };
-// enums.def | Ubisoft | enum-itemallocation-specification-20261215.md
-template<const char (&Hash)[65]> struct AllocationItem {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationItem {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x12};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x12)
+                                                 : Layout<Tag>{Hash, 0x12};
     inline static constexpr Field<Tag,std::uint16_t> allocation{layout, 0x10}; // u16
 };
-// enums.def | Ubisoft | enum-itemallocation-expansion-20261215.md
-template<const char (&Hash)[65]> struct AllocationItemConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-expansion-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationItemConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x310};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x310)
+                                                 : Layout<Tag>{Hash, 0x310};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::array<std::byte,32>> rarityText{layout, 0x10}; // b32
@@ -416,11 +462,12 @@ template<const char (&Hash)[65]> struct AllocationItemConfig {
     inline static constexpr Field<Tag,std::uint32_t> buffFluffIndexIncreaseTimer{layout, 0x2F8}; // u32
     inline static constexpr Field<Tag,std::array<std::byte,16>> notSockableText{layout, 0x300}; // b16
 };
-// enums.def | Ubisoft | enum-itemallocation-mask-width-20261215.md
-template<const char (&Hash)[65]> struct AllocationItemContainer {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-mask-width-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationItemContainer {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x90};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x90)
+                                                 : Layout<Tag>{Hash, 0x90};
     inline static constexpr Field<Tag,std::uint32_t> socketCount{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::uint64_t> socketAllocation{layout, 0x18}; // u64
     inline static constexpr Field<Tag,std::uint16_t> socketScope{layout, 0x20}; // u16
@@ -445,71 +492,79 @@ template<const char (&Hash)[65]> struct AllocationItemContainer {
     inline static constexpr Field<Tag,std::uint32_t> socketSound{layout, 0x88}; // u32
     inline static constexpr Field<Tag,std::uint32_t> unsocketSound{layout, 0x8C}; // u32
 };
-// enums.def | Ubisoft | enum-itemallocation-statechains-20261215.md
-template<const char (&Hash)[65]> struct AllocationItemContainerVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-statechains-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationItemContainerVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA0)
+                                                 : Layout<Tag>{Hash, 0xA0};
     inline static constexpr Field<Tag,std::uintptr_t> restore{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> serialize{layout, 0x98}; // ptr
 };
-// enums.def | Ubisoft | enum-itemallocation-mask-width-20261215.md
-template<const char (&Hash)[65]> struct AllocationItemFilter {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-mask-width-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationItemFilter {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2C)
+                                                 : Layout<Tag>{Hash, 0x2C};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacity{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> infotip{layout, 0x28}; // u32
 };
-// enums.def | Ubisoft | enum-itemallocation-statechains-20261215.md
-template<const char (&Hash)[65]> struct AllocationItemReference {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-statechains-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationItemReference {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC)
+                                                 : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::uint64_t> identity{layout, 0x0}; // u64
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x8}; // u32
 };
-// enums.def | Ubisoft | enum-itemallocation-specification-20261215.md
-template<const char (&Hash)[65]> struct AllocationRewardContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationRewardContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x110};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x110)
+                                                 : Layout<Tag>{Hash, 0x110};
     inline static constexpr Field<Tag,std::array<std::byte,32>> rarityAdjustments{layout, 0x44}; // b32
     inline static constexpr Field<Tag,std::array<std::byte,172>> allocationAdjustments{layout, 0x64}; // b172
 };
-// enums.def | Ubisoft | enum-itemallocation-statechains-20261215.md
-template<const char (&Hash)[65]> struct AllocationSocketRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-statechains-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationSocketRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x33};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x33)
+                                                 : Layout<Tag>{Hash, 0x33};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x8}; // u32
     inline static constexpr Field<Tag,std::uint64_t> referenceIdentity{layout, 0x10}; // u64
     inline static constexpr Field<Tag,std::uint32_t> referenceGuid{layout, 0x18}; // u32
     inline static constexpr Field<Tag,std::uint8_t> isActivated{layout, 0x32}; // u8
 };
-// enums.def | Ubisoft | enum-itemallocation-specification-20261215.md
-template<const char (&Hash)[65]> struct AllocationTextRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-itemallocation-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AllocationTextRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uint32_t> text{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> itemSearchText{layout, 0x4}; // u32
 };
 // ore.def | Both | ../../NativeModBase/slot_trace.h
-template<const char (&Hash)[65]> struct ArchivePair {
+template<const char (&Hash)[65], bool Paired = false> struct ArchivePair {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> data{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> control{layout, 0x8}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-hotel-restore-20261214.md
-template<const char (&Hash)[65]> struct AreaAttractivity {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-hotel-restore-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AreaAttractivity {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1EF};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1EF)
+                                                 : Layout<Tag>{Hash, 0x1EF};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> enabled{layout, 0x40}; // u8
     inline static constexpr Field<Tag,std::uint32_t> total{layout, 0x44}; // u32
@@ -519,11 +574,12 @@ template<const char (&Hash)[65]> struct AreaAttractivity {
     inline static constexpr Field<Tag,std::uint16_t> level{layout, 0x1EC}; // u16
     inline static constexpr Field<Tag,std::uint8_t> dirty{layout, 0x1EE}; // u8
 };
-// simulation.def | Ubisoft | economy-storage-lifecycle.md
-template<const char (&Hash)[65]> struct AreaEconomy {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-storage-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct AreaEconomy {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x118};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x118)
+                                                 : Layout<Tag>{Hash, 0x118};
     inline static constexpr Field<Tag,std::uintptr_t> storageVtable{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> sentinel{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> metaMode{layout, 0x61}; // u8
@@ -533,19 +589,21 @@ template<const char (&Hash)[65]> struct AreaEconomy {
     inline static constexpr Field<Tag,std::uintptr_t> auxiliarySentinel{layout, 0x108}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> auxiliaryCount{layout, 0x110}; // u64
 };
-// simulation.def | Ubisoft | economy-auxiliary-consumer.md
-template<const char (&Hash)[65]> struct AreaEnumerator {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-auxiliary-consumer.md
+template<const char (&Hash)[65], bool Paired = false> struct AreaEnumerator {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x38};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x38)
+                                                 : Layout<Tag>{Hash, 0x38};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x30}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-hotel-restore-20261214.md
-template<const char (&Hash)[65]> struct AreaHappiness {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-hotel-restore-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AreaHappiness {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA8)
+                                                 : Layout<Tag>{Hash, 0xA8};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x8}; // u16
     inline static constexpr Field<Tag,std::uint16_t> area{layout, 0xA}; // u16
@@ -554,83 +612,93 @@ template<const char (&Hash)[65]> struct AreaHappiness {
     inline static constexpr Field<Tag,std::uint16_t> requiredLevel{layout, 0x58}; // u16
     inline static constexpr Field<Tag,std::int32_t> citySizeIndex{layout, 0xA4}; // i32
 };
-// vanilla.def | Ubisoft | vanilla-hotel-restore-20261214.md
-template<const char (&Hash)[65]> struct AreaHappinessManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-hotel-restore-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AreaHappinessManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x48};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x48)
+                                                 : Layout<Tag>{Hash, 0x48};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> area{layout, 0x30}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> calculator{layout, 0x40}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-hotel-restore-20261214.md
-template<const char (&Hash)[65]> struct AreaHappinessRegionConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-hotel-restore-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AreaHappinessRegionConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x12AA};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x12AA)
+                                                 : Layout<Tag>{Hash, 0x12AA};
     inline static constexpr Field<Tag,std::uint8_t> enabled{layout, 0x12A9}; // u8
 };
-// vanilla.def | Ubisoft | vanilla-hotel-restore-20261214.md
-template<const char (&Hash)[65]> struct AreaHappinessVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-hotel-restore-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AreaHappinessVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x40};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::uintptr_t> initialize{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> serialize{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> tick{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> attractiveness{layout, 0x38}; // ptr
 };
-// combat.def | Ubisoft | combat-attackable-extension-20261215.md
-template<const char (&Hash)[65]> struct AssetAttackable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-attackable-extension-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AssetAttackable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x12};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x12)
+                                                 : Layout<Tag>{Hash, 0x12};
     inline static constexpr Field<Tag,std::uint16_t> type{layout, 0x10}; // u16
 };
-// enums.def | Ubisoft | vanilla-combat-strength-20261215.md
-template<const char (&Hash)[65]> struct AssetAttackableStrength {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | vanilla-combat-strength-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AssetAttackableStrength {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x3C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x3C)
+                                                 : Layout<Tag>{Hash, 0x3C};
     inline static constexpr Field<Tag,std::int32_t> defenseByAiFactor{layout, 0x30}; // i32
     inline static constexpr Field<Tag,float> militaryDefensePoints{layout, 0x34}; // f32
     inline static constexpr Field<Tag,float> militaryAirDefensePoints{layout, 0x38}; // f32
 };
-// combat.def | Ubisoft | combat-attacktype-extension-20261215.md
-template<const char (&Hash)[65]> struct AssetAttacker {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-attacktype-extension-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AssetAttacker {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x24};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
     inline static constexpr Field<Tag,std::uint16_t> basicAttackType{layout, 0x10}; // u16
     inline static constexpr Field<Tag,float> range{layout, 0x20}; // f32
 };
-// enums.def | Ubisoft | vanilla-combat-strength-20261215.md
-template<const char (&Hash)[65]> struct AssetCommandQueueStrength {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | vanilla-combat-strength-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AssetCommandQueueStrength {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,float> militaryShipPoints{layout, 0x20}; // f32
     inline static constexpr Field<Tag,float> militaryAirShipPoints{layout, 0x24}; // f32
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct AssetManager {
+template<const char (&Hash)[65], bool Paired = false> struct AssetManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct AssetManagerVtable {
+template<const char (&Hash)[65], bool Paired = false> struct AssetManagerVtable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> lookup{layout, 0x18}; // ptr
 };
-// combat.def | Ubisoft | projectile-trajectory-20261215.md
-template<const char (&Hash)[65]> struct AssetProjectile {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | projectile-trajectory-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AssetProjectile {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8C)
+                                                 : Layout<Tag>{Hash, 0x8C};
     inline static constexpr Field<Tag,std::uint16_t> projectileType{layout, 0x10}; // u16
     inline static constexpr Field<Tag,float> shotHeight{layout, 0x14}; // f32
     inline static constexpr Field<Tag,float> shotAngle{layout, 0x18}; // f32
@@ -639,300 +707,339 @@ template<const char (&Hash)[65]> struct AssetProjectile {
     inline static constexpr Field<Tag,std::uint32_t> spawnImpactObject{layout, 0x88}; // u32
 };
 // buildings.def | Both | nativefixes-notification-dlc-audit-20261214.md
-template<const char (&Hash)[65]> struct AttackNotificationPayload {
+template<const char (&Hash)[65], bool Paired = false> struct AttackNotificationPayload {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xE};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xE)
+                                                 : Layout<Tag>{Hash, 0xE};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint64_t> object{layout, 0x4}; // u64
     inline static constexpr Field<Tag,std::uint16_t> recipient{layout, 0xC}; // u16
 };
-// enums.def | Ubisoft | vanilla-combat-strength-20261215.md
-template<const char (&Hash)[65]> struct AttackableStrength {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | vanilla-combat-strength-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AttackableStrength {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x42};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x42)
+                                                 : Layout<Tag>{Hash, 0x42};
     inline static constexpr Field<Tag,std::int16_t> ratioOperandA{layout, 0x3E}; // i16
     inline static constexpr Field<Tag,std::int16_t> ratioOperandB{layout, 0x40}; // i16
 };
-// enums.def | Ubisoft | enum-codecs-20261215.md
-template<const char (&Hash)[65]> struct AttractivenessBalancing {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-codecs-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AttractivenessBalancing {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x68};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x68)
+                                                 : Layout<Tag>{Hash, 0x68};
     inline static constexpr Field<Tag,std::array<std::byte,88>> thresholds{layout, 0x10}; // b88
 };
-// enums.def | Ubisoft | enum-codecs-20261215.md
-template<const char (&Hash)[65]> struct AttractivenessEffectRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-codecs-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AttractivenessEffectRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
+                                                 : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::uint16_t> threshold{layout, 0x0}; // u16
 };
-// enums.def | Ubisoft | enum-codecs-20261215.md
-template<const char (&Hash)[65]> struct AttractivenessNotificationRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-codecs-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AttractivenessNotificationRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
+                                                 : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::uint16_t> threshold{layout, 0x0}; // u16
 };
-// enums.def | Ubisoft | enum-codecs-20261215.md
-template<const char (&Hash)[65]> struct AttractivenessPolicyRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-codecs-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AttractivenessPolicyRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x6};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x6)
+                                                 : Layout<Tag>{Hash, 0x6};
     inline static constexpr Field<Tag,std::uint16_t> threshold{layout, 0x4}; // u16
 };
-// enums.def | Ubisoft | enum-codecs-20261215.md
-template<const char (&Hash)[65]> struct AttractivenessPoolRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-codecs-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AttractivenessPoolRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
+                                                 : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::uint16_t> cityLevel{layout, 0x0}; // u16
 };
-// enums.def | Ubisoft | enum-codecs-20261215.md
-template<const char (&Hash)[65]> struct AttractivenessPopulationRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-codecs-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct AttractivenessPopulationRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA)
+                                                 : Layout<Tag>{Hash, 0xA};
     inline static constexpr Field<Tag,std::uint16_t> requiredLevel{layout, 0x8}; // u16
 };
-// vanilla.def | Ubisoft | vanilla-first-autosave-20261214.md
-template<const char (&Hash)[65]> struct AutosaveContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-first-autosave-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AutosaveContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x24};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
     inline static constexpr Field<Tag,std::uint32_t> state{layout, 0x20}; // u32
 };
-// vanilla.def | Ubisoft | vanilla-first-autosave-20261214.md
-template<const char (&Hash)[65]> struct AutosaveContextOwner {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-first-autosave-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AutosaveContextOwner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8A};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8A)
+                                                 : Layout<Tag>{Hash, 0x8A};
     inline static constexpr Field<Tag,std::uint8_t> blocked{layout, 0x89}; // u8
 };
-// vanilla.def | Ubisoft | vanilla-first-autosave-20261214.md
-template<const char (&Hash)[65]> struct AutosaveLoader {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-first-autosave-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AutosaveLoader {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x81};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x81)
+                                                 : Layout<Tag>{Hash, 0x81};
     inline static constexpr Field<Tag,std::uint8_t> selectionGate{layout, 0x80}; // u8
 };
-// vanilla.def | Ubisoft | vanilla-first-autosave-20261214.md
-template<const char (&Hash)[65]> struct AutosaveRequest {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-first-autosave-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AutosaveRequest {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x42};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x42)
+                                                 : Layout<Tag>{Hash, 0x42};
     inline static constexpr Field<Tag,std::uint8_t> helperMarker{layout, 0x41}; // u8
 };
-// vanilla.def | Ubisoft | vanilla-first-autosave-20261214.md
-template<const char (&Hash)[65]> struct AutosaveSetting {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-first-autosave-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct AutosaveSetting {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x38};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x38)
+                                                 : Layout<Tag>{Hash, 0x38};
     inline static constexpr Field<Tag,std::uint32_t> index{layout, 0x34}; // u32
 };
-// simulation.def | Ubisoft | economy-auxiliary-consumer.md
-template<const char (&Hash)[65]> struct AuxiliaryNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-auxiliary-consumer.md
+template<const char (&Hash)[65], bool Paired = false> struct AuxiliaryNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> next{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::int32_t> amount{layout, 0x14}; // i32
 };
-// simulation.def | Ubisoft | economy-auxiliary-consumer.md
-template<const char (&Hash)[65]> struct AuxiliaryTotal {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-auxiliary-consumer.md
+template<const char (&Hash)[65], bool Paired = false> struct AuxiliaryTotal {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x24};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x1C}; // u32
     inline static constexpr Field<Tag,std::int32_t> amount{layout, 0x20}; // i32
 };
-// buildings.def | Ubisoft | nativefixes-blueprint-audit-20261214.md
-template<const char (&Hash)[65]> struct BlueprintEncoderConfiguration {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | nativefixes-blueprint-audit-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct BlueprintEncoderConfiguration {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x36};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x36)
+                                                 : Layout<Tag>{Hash, 0x36};
     inline static constexpr Field<Tag,std::uint16_t> ordinal{layout, 0x34}; // u16
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct BuildModeManager {
+template<const char (&Hash)[65], bool Paired = false> struct BuildModeManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x70};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x70)
+                                                 : Layout<Tag>{Hash, 0x70};
     inline static constexpr Field<Tag,std::uint64_t> selectedParent{layout, 0x68}; // u64
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct BuildSelectionVtable {
+template<const char (&Hash)[65], bool Paired = false> struct BuildSelectionVtable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1A8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1A8)
+                                                 : Layout<Tag>{Hash, 0x1A8};
     inline static constexpr Field<Tag,std::uintptr_t> select{layout, 0x1A0}; // ptr
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct BuildingAsset {
+template<const char (&Hash)[65], bool Paired = false> struct BuildingAsset {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x152};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x152)
+                                                 : Layout<Tag>{Hash, 0x152};
     inline static constexpr Field<Tag,std::uint16_t> buildingType{layout, 0x10}; // u16
     inline static constexpr Field<Tag,std::uint16_t> moduleParentType{layout, 0x150}; // u16
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct BuildingUnique {
+template<const char (&Hash)[65], bool Paired = false> struct BuildingUnique {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x18}; // ptr
 };
-// scripting.def | Ubisoft | python-event-payloads.md
-template<const char (&Hash)[65]> struct CameraSequenceEventIdentifier {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-event-payloads.md
+template<const char (&Hash)[65], bool Paired = false> struct CameraSequenceEventIdentifier {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::int16_t> islandId{layout, 0x0}; // i16
     inline static constexpr Field<Tag,std::int32_t> cameraSequenceId{layout, 0x4}; // i32
 };
 // ore.def | Both | changemine-persistence.md
-template<const char (&Hash)[65]> struct ChangeMineMenuVtable {
+template<const char (&Hash)[65], bool Paired = false> struct ChangeMineMenuVtable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C0)
+                                                 : Layout<Tag>{Hash, 0x1C0};
     inline static constexpr Field<Tag,std::uintptr_t> selectRow{layout, 0x180}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> confirm{layout, 0x1B0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> cancel{layout, 0x1B8}; // ptr
 };
 // ore.def | Both | changemine-persistence.md
-template<const char (&Hash)[65]> struct ChangeMineRow {
+template<const char (&Hash)[65], bool Paired = false> struct ChangeMineRow {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x334};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x334)
+                                                 : Layout<Tag>{Hash, 0x334};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x330}; // u32
 };
 // ore.def | Both | changemine-persistence.md
-template<const char (&Hash)[65]> struct ChangeMineScene {
+template<const char (&Hash)[65], bool Paired = false> struct ChangeMineScene {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xAC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xAC)
+                                                 : Layout<Tag>{Hash, 0xAC};
     inline static constexpr Field<Tag,std::uint32_t> selection{layout, 0xA8}; // u32
 };
-// vanilla.def | Ubisoft | vanilla-tourism-spawn-20261214.md
-template<const char (&Hash)[65]> struct CityPopulationVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-tourism-spawn-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct CityPopulationVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1A0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1A0)
+                                                 : Layout<Tag>{Hash, 0x1A0};
     inline static constexpr Field<Tag,std::uintptr_t> count{layout, 0x198}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-tourism-spawn-20261214.md
-template<const char (&Hash)[65]> struct CitySizeRequirement {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-tourism-spawn-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct CitySizeRequirement {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA)
+                                                 : Layout<Tag>{Hash, 0xA};
     inline static constexpr Field<Tag,std::uint32_t> populationGuid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> minimum{layout, 0x4}; // u32
     inline static constexpr Field<Tag,std::uint16_t> level{layout, 0x8}; // u16
 };
-// enums.def | Ubisoft | enum-participant-expansion-20261215.md
-template<const char (&Hash)[65]> struct ClassificationMetaObject {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-expansion-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ClassificationMetaObject {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xAA};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xAA)
+                                                 : Layout<Tag>{Hash, 0xAA};
     inline static constexpr Field<Tag,std::uint32_t> profileGuid{layout, 0x90}; // u32
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0xA8}; // u16
 };
-// enums.def | Ubisoft | enum-participant-expansion-20261215.md
-template<const char (&Hash)[65]> struct ClassificationProfile {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-expansion-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ClassificationProfile {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2E};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2E)
+                                                 : Layout<Tag>{Hash, 0x2E};
     inline static constexpr Field<Tag,std::uint16_t> profileType{layout, 0x20}; // u16
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x2C}; // u16
 };
-// simulation.def | Ubisoft | game-clock-integration.md
-template<const char (&Hash)[65]> struct ClockContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | game-clock-integration.md
+template<const char (&Hash)[65], bool Paired = false> struct ClockContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x524};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x524)
+                                                 : Layout<Tag>{Hash, 0x524};
     inline static constexpr Field<Tag,std::int64_t> committedTime{layout, 0x508}; // i64
     inline static constexpr Field<Tag,std::uint32_t> committedCount{layout, 0x510}; // u32
     inline static constexpr Field<Tag,std::int64_t> queryTime{layout, 0x518}; // i64
     inline static constexpr Field<Tag,std::uint32_t> queryIndex{layout, 0x520}; // u32
 };
-// simulation.def | Ubisoft | game-clock-integration.md
-template<const char (&Hash)[65]> struct ClockTimer {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | game-clock-integration.md
+template<const char (&Hash)[65], bool Paired = false> struct ClockTimer {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uint64_t> frequency{layout, 0x18}; // u64
 };
-// combat.def | Ubisoft | combat-danger-load-rebuild-20261216.md
-template<const char (&Hash)[65]> struct CombatArchiveContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-load-rebuild-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatArchiveContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
     inline static constexpr Field<Tag,std::uint32_t> mode{layout, 0x10}; // u32
 };
-// combat.def | Ubisoft | combat-danger-load-rebuild-20261216.md
-template<const char (&Hash)[65]> struct CombatAreaObjectManagerVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-load-rebuild-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatAreaObjectManagerVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC8)
+                                                 : Layout<Tag>{Hash, 0xC8};
     inline static constexpr Field<Tag,std::uintptr_t> firstPass{layout, 0xB8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> laterPass{layout, 0xC0}; // ptr
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatAttackType {
+template<const char (&Hash)[65], bool Paired = false> struct CombatAttackType {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x3};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x3)
+                                                 : Layout<Tag>{Hash, 0x3};
     inline static constexpr Field<Tag,std::int16_t> value{layout, 0x0}; // i16
     inline static constexpr Field<Tag,std::uint8_t> valid{layout, 0x2}; // u8
 };
 // combat.def | Both | nativefixes-statuschains-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatAttackable {
+template<const char (&Hash)[65], bool Paired = false> struct CombatAttackable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA0)
+                                                 : Layout<Tag>{Hash, 0xA0};
     inline static constexpr Field<Tag,std::uintptr_t> cache{layout, 0x60}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> chainsBegin{layout, 0x88}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> chainsEnd{layout, 0x90}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> chainsCapacity{layout, 0x98}; // ptr
 };
-// combat.def | Ubisoft | combat-danger-lifecycle-20261216.md
-template<const char (&Hash)[65]> struct CombatAttacker {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-lifecycle-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatAttacker {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x44};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x44)
+                                                 : Layout<Tag>{Hash, 0x44};
     inline static constexpr Field<Tag,std::uint8_t> disabled{layout, 0x38}; // u8
     inline static constexpr Field<Tag,std::uint32_t> blinded{layout, 0x40}; // u32
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatAttackerProjectile {
+template<const char (&Hash)[65], bool Paired = false> struct CombatAttackerProjectile {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4C)
+                                                 : Layout<Tag>{Hash, 0x4C};
     inline static constexpr Field<Tag,std::uint32_t> projectileAsset{layout, 0x48}; // u32
 };
-// combat.def | Ubisoft | combat-danger-load-rebuild-20261216.md
-template<const char (&Hash)[65]> struct CombatAttackerVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-load-rebuild-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatAttackerVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uintptr_t> firstPass{layout, 0x20}; // ptr
 };
-// combat.def | Ubisoft | combat-danger-load-rebuild-20261216.md
-template<const char (&Hash)[65]> struct CombatBlockingVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-load-rebuild-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatBlockingVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::uintptr_t> laterPass{layout, 0x28}; // ptr
 };
 // combat.def | Both | nativefixes-statuschains-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatChainEntry {
+template<const char (&Hash)[65], bool Paired = false> struct CombatChainEntry {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacity{layout, 0x10}; // ptr
@@ -941,163 +1048,182 @@ template<const char (&Hash)[65]> struct CombatChainEntry {
     inline static constexpr Field<Tag,std::int64_t> started{layout, 0x28}; // i64
 };
 // combat.def | Both | nativefixes-statuschains-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatChainList {
+template<const char (&Hash)[65], bool Paired = false> struct CombatChainList {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacity{layout, 0x10}; // ptr
 };
 // combat.def | Both | nativefixes-statuschains-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatChainStep {
+template<const char (&Hash)[65], bool Paired = false> struct CombatChainStep {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::int32_t> effect{layout, 0x0}; // i32
     inline static constexpr Field<Tag,std::int64_t> duration{layout, 0x8}; // i64
 };
-// combat.def | Ubisoft | projectile-target-selection-20261215.md
-template<const char (&Hash)[65]> struct CombatCommandQueue {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | projectile-target-selection-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatCommandQueue {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xB5};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xB5)
+                                                 : Layout<Tag>{Hash, 0xB5};
     inline static constexpr Field<Tag,std::uint8_t> gate29{layout, 0x29}; // u8
     inline static constexpr Field<Tag,std::uint8_t> commandMode{layout, 0x39}; // u8
     inline static constexpr Field<Tag,std::uint8_t> gateB1{layout, 0xB1}; // u8
     inline static constexpr Field<Tag,std::uint8_t> invalidationFlag{layout, 0xB4}; // u8
 };
 // buildings.def | Both | nativefixes-blueprint-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatComponent {
+template<const char (&Hash)[65], bool Paired = false> struct CombatComponent {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
 };
-// combat.def | Ubisoft | combat-danger-participant-events-20261216.md
-template<const char (&Hash)[65]> struct CombatCounterpart {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-participant-events-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatCounterpart {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xAB};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xAB)
+                                                 : Layout<Tag>{Hash, 0xAB};
     inline static constexpr Field<Tag,std::uintptr_t> asset{layout, 0x98}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> gate{layout, 0xAA}; // u8
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatDamageRow {
+template<const char (&Hash)[65], bool Paired = false> struct CombatDamageRow {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC)
+                                                 : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::uint32_t> targeted{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> targetedAuto{layout, 0x4}; // u32
     inline static constexpr Field<Tag,std::uint32_t> untargeted{layout, 0x8}; // u32
 };
 // combat.def | Both | nativefixes-blueprint-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatDangerRegistration {
+template<const char (&Hash)[65], bool Paired = false> struct CombatDangerRegistration {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x64};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x64)
+                                                 : Layout<Tag>{Hash, 0x64};
     inline static constexpr Field<Tag,std::uint64_t> participantsLow{layout, 0x48}; // u64
     inline static constexpr Field<Tag,std::uint64_t> participantsMiddle{layout, 0x50}; // u64
     inline static constexpr Field<Tag,std::uint64_t> participantsHigh{layout, 0x58}; // u64
     inline static constexpr Field<Tag,std::uint16_t> packedX{layout, 0x60}; // u16
     inline static constexpr Field<Tag,std::uint16_t> packedY{layout, 0x62}; // u16
 };
-// combat.def | Ubisoft | combat-both-ai-demand-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseActual {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-demand-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseActual {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::int32_t> count{layout, 0x4}; // i32
 };
-// combat.def | Ubisoft | combat-both-ai-demand-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseAssetAttackable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-demand-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseAssetAttackable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4C)
+                                                 : Layout<Tag>{Hash, 0x4C};
     inline static constexpr Field<Tag,std::int32_t> moralePower{layout, 0x48}; // i32
 };
-// combat.def | Ubisoft | combat-both-ai-carrier-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseCache {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-carrier-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseCache {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x140};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x140)
+                                                 : Layout<Tag>{Hash, 0x140};
     inline static constexpr Field<Tag,std::uint16_t> auxiliary{layout, 0x118}; // u16
     inline static constexpr Field<Tag,std::uint8_t> radius{layout, 0x13A}; // u8
     inline static constexpr Field<Tag,std::uint32_t> family{layout, 0x13C}; // u32
 };
-// combat.def | Ubisoft | combat-both-ai-demand-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseCachedWeight {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-demand-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseCachedWeight {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x15C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x15C)
+                                                 : Layout<Tag>{Hash, 0x15C};
     inline static constexpr Field<Tag,float> protectionWeight{layout, 0x158}; // f32
 };
-// combat.def | Ubisoft | combat-both-ai-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseCandidate {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseCandidate {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC)
+                                                 : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::uint32_t> buildingGuid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,float> weight{layout, 0x4}; // f32
     inline static constexpr Field<Tag,float> maintenanceFactor{layout, 0x8}; // f32
 };
-// combat.def | Ubisoft | combat-both-ai-demand-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-demand-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC4)
+                                                 : Layout<Tag>{Hash, 0xC4};
     inline static constexpr Field<Tag,std::uint16_t> region{layout, 0xC0}; // u16
     inline static constexpr Field<Tag,std::uint16_t> progressLevel{layout, 0xC2}; // u16
 };
-// combat.def | Ubisoft | combat-both-ai-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseDemand {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseDemand {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,float> desiredCount{layout, 0x4}; // f32
 };
-// combat.def | Ubisoft | combat-both-ai-selection-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseEvaluation {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-selection-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseEvaluation {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uint32_t> candidate{layout, 0x4}; // u32
     inline static constexpr Field<Tag,std::uint32_t> area{layout, 0x18}; // u32
 };
-// combat.def | Ubisoft | combat-both-ai-membership-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseEvent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-membership-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseEvent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4)
+                                                 : Layout<Tag>{Hash, 0x4};
     inline static constexpr Field<Tag,std::uint8_t> operation{layout, 0x0}; // u8
     inline static constexpr Field<Tag,std::uint16_t> key{layout, 0x2}; // u16
 };
-// combat.def | Ubisoft | combat-both-ai-membership-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-membership-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x76};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x76)
+                                                 : Layout<Tag>{Hash, 0x76};
     inline static constexpr Field<Tag,float> weight{layout, 0x64}; // f32
     inline static constexpr Field<Tag,float> groundDesired{layout, 0x6C}; // f32
     inline static constexpr Field<Tag,float> airDesired{layout, 0x70}; // f32
     inline static constexpr Field<Tag,std::uint8_t> groundCoverage{layout, 0x74}; // u8
     inline static constexpr Field<Tag,std::uint8_t> airCoverage{layout, 0x75}; // u8
 };
-// combat.def | Ubisoft | combat-both-ai-demand-20261215.md
-template<const char (&Hash)[65]> struct CombatDefensePotential {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-demand-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefensePotential {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,float> ground{layout, 0x10}; // f32
     inline static constexpr Field<Tag,float> air{layout, 0x14}; // f32
 };
-// combat.def | Ubisoft | combat-both-ai-demand-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseRegionRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-demand-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseRegionRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x38};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x38)
+                                                 : Layout<Tag>{Hash, 0x38};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacity{layout, 0x10}; // ptr
@@ -1105,11 +1231,12 @@ template<const char (&Hash)[65]> struct CombatDefenseRegionRow {
     inline static constexpr Field<Tag,float> highProtection{layout, 0x30}; // f32
     inline static constexpr Field<Tag,float> radiusFactor{layout, 0x34}; // f32
 };
-// combat.def | Ubisoft | combat-both-ai-selection-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseRequest {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-selection-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseRequest {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x19};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x19)
+                                                 : Layout<Tag>{Hash, 0x19};
     inline static constexpr Field<Tag,std::uint32_t> kind{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint8_t> flag4{layout, 0x4}; // u8
     inline static constexpr Field<Tag,std::uint8_t> flag5{layout, 0x5}; // u8
@@ -1120,18 +1247,20 @@ template<const char (&Hash)[65]> struct CombatDefenseRequest {
     inline static constexpr Field<Tag,std::uint32_t> newGuid{layout, 0x14}; // u32
     inline static constexpr Field<Tag,std::uint8_t> flag18{layout, 0x18}; // u8
 };
-// combat.def | Ubisoft | combat-both-ai-demand-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseSource {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-demand-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseSource {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x91};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x91)
+                                                 : Layout<Tag>{Hash, 0x91};
     inline static constexpr Field<Tag,std::uint8_t> highProtectionFlags{layout, 0x90}; // u8
 };
-// combat.def | Ubisoft | combat-both-ai-membership-20261215.md
-template<const char (&Hash)[65]> struct CombatDefenseState {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-membership-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatDefenseState {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x180};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x180)
+                                                 : Layout<Tag>{Hash, 0x180};
     inline static constexpr Field<Tag,std::uint32_t> groundUncovered{layout, 0x108}; // u32
     inline static constexpr Field<Tag,float> groundDeficit{layout, 0x10C}; // f32
     inline static constexpr Field<Tag,float> groundDesired{layout, 0x110}; // f32
@@ -1141,117 +1270,131 @@ template<const char (&Hash)[65]> struct CombatDefenseState {
     inline static constexpr Field<Tag,float> airDesired{layout, 0x160}; // f32
     inline static constexpr Field<Tag,std::uint64_t> airCount{layout, 0x178}; // u64
 };
-// combat.def | Ubisoft | combat-danger-grid-owner-20261216.md
-template<const char (&Hash)[65]> struct CombatGrid {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-grid-owner-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatGrid {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> data{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> width{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::uint32_t> height{layout, 0x14}; // u32
     inline static constexpr Field<Tag,std::uint32_t> cellSize{layout, 0x18}; // u32
 };
-// combat.def | Ubisoft | combat-danger-grid-owner-20261216.md
-template<const char (&Hash)[65]> struct CombatGridManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-grid-owner-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatGridManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacity{layout, 0x28}; // ptr
 };
-// combat.def | Ubisoft | combat-danger-grid-owner-20261216.md
-template<const char (&Hash)[65]> struct CombatGridRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-grid-owner-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatGridRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uint8_t> tag{layout, 0x0}; // u8
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x2}; // u16
     inline static constexpr Field<Tag,std::array<std::byte,32>> grid{layout, 0x8}; // b32
 };
-// combat.def | Ubisoft | combat-both-ai-demand-20261215.md
-template<const char (&Hash)[65]> struct CombatGroundDefenseRegionRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-ai-demand-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatGroundDefenseRegionRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x3C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x3C)
+                                                 : Layout<Tag>{Hash, 0x3C};
     inline static constexpr Field<Tag,std::int32_t> minimumHarborDefense{layout, 0x38}; // i32
 };
-// combat.def | Ubisoft | combat-enum-ai-routing-20261215.md
-template<const char (&Hash)[65]> struct CombatMilitaryAIConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-enum-ai-routing-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatMilitaryAIConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xB0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xB0)
+                                                 : Layout<Tag>{Hash, 0xB0};
     inline static constexpr Field<Tag,std::uintptr_t> strategiesBegin{layout, 0xA0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> strategiesEnd{layout, 0xA8}; // ptr
 };
-// combat.def | Ubisoft | projectile-terrain-visibility-20261215.md
-template<const char (&Hash)[65]> struct CombatMilitaryManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | projectile-terrain-visibility-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatMilitaryManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xE8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xE8)
+                                                 : Layout<Tag>{Hash, 0xE8};
     inline static constexpr Field<Tag,std::uint32_t> maskWidth{layout, 0xD0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> maskHeight{layout, 0xD4}; // u32
     inline static constexpr Field<Tag,std::uint32_t> maskStride{layout, 0xD8}; // u32
     inline static constexpr Field<Tag,std::uintptr_t> maskBits{layout, 0xE0}; // ptr
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatModeRecord {
+template<const char (&Hash)[65], bool Paired = false> struct CombatModeRecord {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x231};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x231)
+                                                 : Layout<Tag>{Hash, 0x231};
     inline static constexpr Field<Tag,std::uint8_t> modeSwitch{layout, 0x230}; // u8
 };
-// combat.def | Ubisoft | combat-danger-load-rebuild-20261216.md
-template<const char (&Hash)[65]> struct CombatObjectLoadVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-load-rebuild-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatObjectLoadVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x38};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x38)
+                                                 : Layout<Tag>{Hash, 0x38};
     inline static constexpr Field<Tag,std::uintptr_t> archive{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> firstPass{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> laterPass{layout, 0x30}; // ptr
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatOrderQueue {
+template<const char (&Hash)[65], bool Paired = false> struct CombatOrderQueue {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
 };
-// combat.def | Ubisoft | combat-danger-grid-owner-20261216.md
-template<const char (&Hash)[65]> struct CombatPathContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-grid-owner-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatPathContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x80};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x80)
+                                                 : Layout<Tag>{Hash, 0x80};
     inline static constexpr Field<Tag,std::uintptr_t> gridManager{layout, 0x78}; // ptr
 };
-// combat.def | Ubisoft | combat-danger-grid-owner-20261216.md
-template<const char (&Hash)[65]> struct CombatPathManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-grid-owner-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatPathManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x228};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x228)
+                                                 : Layout<Tag>{Hash, 0x228};
     inline static constexpr Field<Tag,std::uintptr_t> context{layout, 0x220}; // ptr
 };
-// combat.def | Ubisoft | combat-enum-impact-routing-20261215.md
-template<const char (&Hash)[65]> struct CombatPermissionDescriptor {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-enum-impact-routing-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatPermissionDescriptor {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x34};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x34)
+                                                 : Layout<Tag>{Hash, 0x34};
     inline static constexpr Field<Tag,std::uint8_t> inverted{layout, 0x8}; // u8
     inline static constexpr Field<Tag,std::uint32_t> mode{layout, 0x30}; // u32
 };
-// combat.def | Ubisoft | combat-danger-participant-events-20261216.md
-template<const char (&Hash)[65]> struct CombatProfile {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-participant-events-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatProfile {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x63};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x63)
+                                                 : Layout<Tag>{Hash, 0x63};
     inline static constexpr Field<Tag,std::uint8_t> gate{layout, 0x62}; // u8
 };
-// combat.def | Ubisoft | projectile-trajectory-20261215.md
-template<const char (&Hash)[65]> struct CombatProjectile {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | projectile-trajectory-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatProjectile {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xF4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xF4)
+                                                 : Layout<Tag>{Hash, 0xF4};
     inline static constexpr Field<Tag,std::array<std::byte,12>> targetRelative{layout, 0x20}; // b12
     inline static constexpr Field<Tag,std::array<std::byte,12>> plannedTarget{layout, 0x2C}; // b12
     inline static constexpr Field<Tag,std::array<std::byte,8>> targetIdentity{layout, 0x40}; // b8
@@ -1264,27 +1407,30 @@ template<const char (&Hash)[65]> struct CombatProjectile {
     inline static constexpr Field<Tag,std::array<std::byte,12>> refreshedTarget{layout, 0xD8}; // b12
     inline static constexpr Field<Tag,std::uint32_t> simulationStart{layout, 0xF0}; // u32
 };
-// combat.def | Ubisoft | combat-enum-target-search-20261215.md
-template<const char (&Hash)[65]> struct CombatPropertyDescriptor {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-enum-target-search-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatPropertyDescriptor {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x24};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
     inline static constexpr Field<Tag,std::uint8_t> flag{layout, 0x8}; // u8
     inline static constexpr Field<Tag,std::uint32_t> selector{layout, 0x20}; // u32
 };
-// combat.def | Ubisoft | combat-danger-participant-events-20261216.md
-template<const char (&Hash)[65]> struct CombatRelation {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-participant-events-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatRelation {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4C)
+                                                 : Layout<Tag>{Hash, 0x4C};
     inline static constexpr Field<Tag,std::uint16_t> first{layout, 0x48}; // u16
     inline static constexpr Field<Tag,std::uint16_t> second{layout, 0x4A}; // u16
 };
-// combat.def | Ubisoft | combat-danger-participant-events-20261216.md
-template<const char (&Hash)[65]> struct CombatRelationChanged {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-participant-events-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatRelationChanged {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xB};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xB)
+                                                 : Layout<Tag>{Hash, 0xB};
     inline static constexpr Field<Tag,std::uint16_t> first{layout, 0x0}; // u16
     inline static constexpr Field<Tag,std::uint16_t> second{layout, 0x2}; // u16
     inline static constexpr Field<Tag,std::uint16_t> added{layout, 0x4}; // u16
@@ -1293,11 +1439,12 @@ template<const char (&Hash)[65]> struct CombatRelationChanged {
     inline static constexpr Field<Tag,std::uint8_t> flag9{layout, 0x9}; // u8
     inline static constexpr Field<Tag,std::uint8_t> flagA{layout, 0xA}; // u8
 };
-// combat.def | Ubisoft | combat-both-replacement-20261215.md
-template<const char (&Hash)[65]> struct CombatRemovalCommand {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-replacement-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatRemovalCommand {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x31};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x31)
+                                                 : Layout<Tag>{Hash, 0x31};
     inline static constexpr Field<Tag,std::uint8_t> opcode{layout, 0x8}; // u8
     inline static constexpr Field<Tag,std::uint16_t> session{layout, 0xA}; // u16
     inline static constexpr Field<Tag,std::uint64_t> identity{layout, 0x10}; // u64
@@ -1307,73 +1454,82 @@ template<const char (&Hash)[65]> struct CombatRemovalCommand {
     inline static constexpr Field<Tag,float> y{layout, 0x2C}; // f32
     inline static constexpr Field<Tag,std::uint8_t> orientation{layout, 0x30}; // u8
 };
-// combat.def | Ubisoft | combat-danger-lifecycle-20261216.md
-template<const char (&Hash)[65]> struct CombatRentable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-lifecycle-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatRentable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x12};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x12)
+                                                 : Layout<Tag>{Hash, 0x12};
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x10}; // u16
 };
-// combat.def | Ubisoft | combat-both-replacement-20261215.md
-template<const char (&Hash)[65]> struct CombatRetainedBuilding {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-both-replacement-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatRetainedBuilding {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x8}; // u32
     inline static constexpr Field<Tag,std::uint8_t> orientation{layout, 0xC}; // u8
     inline static constexpr Field<Tag,float> x{layout, 0x10}; // f32
     inline static constexpr Field<Tag,float> y{layout, 0x14}; // f32
     inline static constexpr Field<Tag,std::uint32_t> variant{layout, 0x18}; // u32
 };
-// combat.def | Ubisoft | combat-enum-ai-routing-20261215.md
-template<const char (&Hash)[65]> struct CombatSelectionContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-enum-ai-routing-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatSelectionContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xD};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xD)
+                                                 : Layout<Tag>{Hash, 0xD};
     inline static constexpr Field<Tag,float> radius{layout, 0x8}; // f32
     inline static constexpr Field<Tag,std::uint8_t> enforceDistance{layout, 0xC}; // u8
 };
-// combat.def | Ubisoft | combat-danger-load-rebuild-20261216.md
-template<const char (&Hash)[65]> struct CombatSessionLoaderJob {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-load-rebuild-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatSessionLoaderJob {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4D};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4D)
+                                                 : Layout<Tag>{Hash, 0x4D};
     inline static constexpr Field<Tag,std::uint8_t> state{layout, 0x4C}; // u8
 };
-// combat.def | Ubisoft | combat-enum-ai-routing-20261215.md
-template<const char (&Hash)[65]> struct CombatStrategyRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-enum-ai-routing-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatStrategyRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4)
+                                                 : Layout<Tag>{Hash, 0x4};
     inline static constexpr Field<Tag,std::uint32_t> selector{layout, 0x0}; // u32
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatTargetHandle {
+template<const char (&Hash)[65], bool Paired = false> struct CombatTargetHandle {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> resolved{layout, 0x8}; // ptr
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatUpgradeList {
+template<const char (&Hash)[65], bool Paired = false> struct CombatUpgradeList {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x18}; // ptr
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatUpgradeRecord {
+template<const char (&Hash)[65], bool Paired = false> struct CombatUpgradeRecord {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x24};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
     inline static constexpr Field<Tag,std::uint32_t> projectileOverride{layout, 0x20}; // u32
 };
-// combat.def | Ubisoft | projectile-terrain-visibility-20261215.md
-template<const char (&Hash)[65]> struct CombatVisibilityCache {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | projectile-terrain-visibility-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatVisibilityCache {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x34};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x34)
+                                                 : Layout<Tag>{Hash, 0x34};
     inline static constexpr Field<Tag,float> ownerX{layout, 0x0}; // f32
     inline static constexpr Field<Tag,float> ownerZ{layout, 0x4}; // f32
     inline static constexpr Field<Tag,std::uint32_t> baseX{layout, 0x8}; // u32
@@ -1384,145 +1540,162 @@ template<const char (&Hash)[65]> struct CombatVisibilityCache {
     inline static constexpr Field<Tag,std::uintptr_t> bits{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::int32_t> maximumExpansion{layout, 0x30}; // i32
 };
-// combat.def | Ubisoft | combat-danger-transitions-20261216.md
-template<const char (&Hash)[65]> struct CombatWalking {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-transitions-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWalking {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x38};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x38)
+                                                 : Layout<Tag>{Hash, 0x38};
     inline static constexpr Field<Tag,std::uint8_t> movementFlags{layout, 0x18}; // u8
     inline static constexpr Field<Tag,std::uint8_t> idleTickCount{layout, 0x28}; // u8
     inline static constexpr Field<Tag,std::uint8_t> gate{layout, 0x29}; // u8
     inline static constexpr Field<Tag,std::uintptr_t> model{layout, 0x30}; // ptr
 };
-// combat.def | Ubisoft | projectile-target-selection-20261215.md
-template<const char (&Hash)[65]> struct CombatWalkingConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | projectile-target-selection-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWalkingConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x32};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x32)
+                                                 : Layout<Tag>{Hash, 0x32};
     inline static constexpr Field<Tag,std::int16_t> tableIndex{layout, 0x30}; // i16
 };
-// combat.def | Ubisoft | combat-danger-load-rebuild-20261216.md
-template<const char (&Hash)[65]> struct CombatWalkingVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-load-rebuild-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWalkingVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA0)
+                                                 : Layout<Tag>{Hash, 0xA0};
     inline static constexpr Field<Tag,std::uintptr_t> laterPass{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> archive{layout, 0x98}; // ptr
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
-template<const char (&Hash)[65]> struct CombatWeaponConfig {
+template<const char (&Hash)[65], bool Paired = false> struct CombatWeaponConfig {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
     inline static constexpr Field<Tag,std::uint16_t> shootingTracking{layout, 0x12}; // u16
 };
-// combat.def | Ubisoft | combat-danger-grid-owner-20261216.md
-template<const char (&Hash)[65]> struct CombatWorldDimensions {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-danger-grid-owner-20261216.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWorldDimensions {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x228};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x228)
+                                                 : Layout<Tag>{Hash, 0x228};
     inline static constexpr Field<Tag,std::uint32_t> width{layout, 0x220}; // u32
     inline static constexpr Field<Tag,std::uint32_t> height{layout, 0x224}; // u32
 };
-// simulation.def | Ubisoft | trigger-runtime-lifecycle.md
-template<const char (&Hash)[65]> struct ConditionAction {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | trigger-runtime-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct ConditionAction {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x36};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x36)
+                                                 : Layout<Tag>{Hash, 0x36};
     inline static constexpr Field<Tag,std::uint16_t> selector{layout, 0x2A}; // u16
     inline static constexpr Field<Tag,std::uint8_t> bypassSelector{layout, 0x35}; // u8
 };
-// simulation.def | Ubisoft | trigger-runtime-lifecycle.md
-template<const char (&Hash)[65]> struct ConditionActionVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | trigger-runtime-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct ConditionActionVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x40};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::uintptr_t> execute{layout, 0x38}; // ptr
 };
-// simulation.def | Ubisoft | trigger-runtime-lifecycle.md
-template<const char (&Hash)[65]> struct ConditionConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | trigger-runtime-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct ConditionConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
     inline static constexpr Field<Tag,std::uint16_t> completionOrder{layout, 0x10}; // u16
     inline static constexpr Field<Tag,std::uint8_t> optional{layout, 0x12}; // u8
     inline static constexpr Field<Tag,std::uint8_t> linkActionsToQuest{layout, 0x13}; // u8
 };
-// scripting.def | Ubisoft | nonnetwork-conditions.md
-template<const char (&Hash)[65]> struct ConditionCreationContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | nonnetwork-conditions.md
+template<const char (&Hash)[65], bool Paired = false> struct ConditionCreationContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x32};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x32)
+                                                 : Layout<Tag>{Hash, 0x32};
     inline static constexpr Field<Tag,std::uint8_t> netSafe{layout, 0x30}; // u8
     inline static constexpr Field<Tag,std::uint8_t> overrideEnabled{layout, 0x31}; // u8
 };
-// simulation.def | Ubisoft | trigger-runtime-lifecycle.md
-template<const char (&Hash)[65]> struct ConditionCreatorVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | trigger-runtime-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct ConditionCreatorVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x50};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x50)
+                                                 : Layout<Tag>{Hash, 0x50};
     inline static constexpr Field<Tag,std::uintptr_t> createRoot{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> embeddedCondition{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> postSetup{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> generatedName{layout, 0x48}; // ptr
 };
-// scripting.def | Ubisoft | session-leave-conditions.md
-template<const char (&Hash)[65]> struct ConditionEvaluationVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | session-leave-conditions.md
+template<const char (&Hash)[65], bool Paired = false> struct ConditionEvaluationVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x138};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x138)
+                                                 : Layout<Tag>{Hash, 0x138};
     inline static constexpr Field<Tag,std::uintptr_t> evaluate{layout, 0x108}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> update{layout, 0x100}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> evaluateWithNegation{layout, 0x130}; // ptr
 };
-// simulation.def | Ubisoft | trigger-runtime-lifecycle.md
-template<const char (&Hash)[65]> struct ConditionManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | trigger-runtime-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct ConditionManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x478};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x478)
+                                                 : Layout<Tag>{Hash, 0x478};
     inline static constexpr Field<Tag,std::uint32_t> counter470{layout, 0x470}; // u32
     inline static constexpr Field<Tag,std::uint32_t> counter474{layout, 0x474}; // u32
 };
-// simulation.def | Ubisoft | object-use-parent-condition-objects.md
-template<const char (&Hash)[65]> struct ConditionShipsInRange {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | object-use-parent-condition-objects.md
+template<const char (&Hash)[65], bool Paired = false> struct ConditionShipsInRange {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1F0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1F0)
+                                                 : Layout<Tag>{Hash, 0x1F0};
     inline static constexpr Field<Tag,std::uintptr_t> targetObjectsBegin{layout, 0x1C0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> validTargetsBegin{layout, 0x1D8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> validTargetsEnd{layout, 0x1E0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> validTargetsCapacity{layout, 0x1E8}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-pirate-systems-20261214.md
-template<const char (&Hash)[65]> struct CounterProposal {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-systems-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct CounterProposal {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint32_t> lower{layout, 0x4}; // u32
     inline static constexpr Field<Tag,std::uint32_t> upper{layout, 0x8}; // u32
     inline static constexpr Field<Tag,std::uint32_t> round{layout, 0xC}; // u32
 };
-// vanilla.def | Ubisoft | vanilla-pirate-systems-20261214.md
-template<const char (&Hash)[65]> struct DiplomacyAsset {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-systems-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct DiplomacyAsset {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x39C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x39C)
+                                                 : Layout<Tag>{Hash, 0x39C};
     inline static constexpr Field<Tag,std::int32_t> baseValue{layout, 0x1C0}; // i32
     inline static constexpr Field<Tag,float> increasePerLevel{layout, 0x1C4}; // f32
     inline static constexpr Field<Tag,std::int32_t> counterProposalIncrease{layout, 0x398}; // i32
 };
-// vanilla.def | Ubisoft | vanilla-pirate-systems-20261214.md
-template<const char (&Hash)[65]> struct DiplomacyConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-systems-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct DiplomacyConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::int32_t> minimumIncrease{layout, 0x18}; // i32
 };
 // scripting.def | Both | vanilla-dlc-mine-followup.md
-template<const char (&Hash)[65]> struct DlcReplacementEntry {
+template<const char (&Hash)[65], bool Paired = false> struct DlcReplacementEntry {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uint32_t> dlc{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> alternateDlc{layout, 0x4}; // u32
     inline static constexpr Field<Tag,std::uint32_t> replacement{layout, 0x8}; // u32
@@ -1531,68 +1704,76 @@ template<const char (&Hash)[65]> struct DlcReplacementEntry {
     inline static constexpr Field<Tag,std::uint32_t> high{layout, 0x14}; // u32
 };
 // scripting.def | Both | vanilla-dlc-mine-followup.md
-template<const char (&Hash)[65]> struct DlcReplacementProperty {
+template<const char (&Hash)[65], bool Paired = false> struct DlcReplacementProperty {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2A8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2A8)
+                                                 : Layout<Tag>{Hash, 0x2A8};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x298}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x2A0}; // ptr
 };
-// simulation.def | Ubisoft | economy-storage.md
-template<const char (&Hash)[65]> struct EconomyArea {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-storage.md
+template<const char (&Hash)[65], bool Paired = false> struct EconomyArea {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x180};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x180)
+                                                 : Layout<Tag>{Hash, 0x180};
     inline static constexpr Field<Tag,std::uint16_t> context{layout, 0x4A}; // u16
     inline static constexpr Field<Tag,std::uintptr_t> economy{layout, 0x178}; // ptr
 };
-// simulation.def | Ubisoft | event-update-foundations.md
-template<const char (&Hash)[65]> struct EventCallback {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | event-update-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct EventCallback {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> target{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> wrapper{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> thunk{layout, 0x18}; // ptr
 };
-// simulation.def | Ubisoft | event-update-foundations.md
-template<const char (&Hash)[65]> struct EventSelectorNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | event-update-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct EventSelectorNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::uint16_t> selector{layout, 0x20}; // u16
     inline static constexpr Field<Tag,std::uintptr_t> wrapper{layout, 0x28}; // ptr
 };
-// simulation.def | Ubisoft | event-update-foundations.md
-template<const char (&Hash)[65]> struct EventWrapper {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | event-update-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct EventWrapper {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x11};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x11)
+                                                 : Layout<Tag>{Hash, 0x11};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> pythonObject{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> registered{layout, 0x10}; // u8
 };
-// scripting.def | Ubisoft | python-object-events.md
-template<const char (&Hash)[65]> struct EventWrapperVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-object-events.md
+template<const char (&Hash)[65], bool Paired = false> struct EventWrapperVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> subscribe{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> unsubscribe{layout, 0x10}; // ptr
 };
-// buildings.def | Ubisoft | nativefixes-notification-dlc-audit-20261214.md
-template<const char (&Hash)[65]> struct FightRecord {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | nativefixes-notification-dlc-audit-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct FightRecord {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1F1};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1F1)
+                                                 : Layout<Tag>{Hash, 0x1F1};
     inline static constexpr Field<Tag,std::int64_t> retirementTime{layout, 0x1E8}; // i64
     inline static constexpr Field<Tag,std::uint8_t> retired{layout, 0x1F0}; // u8
 };
 // ore.def | Both | ../../NativeModBase/slot_ore_archive.h
-template<const char (&Hash)[65]> struct FileDb {
+template<const char (&Hash)[65], bool Paired = false> struct FileDb {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA0)
+                                                 : Layout<Tag>{Hash, 0xA0};
     inline static constexpr Field<Tag,std::uint8_t> reading{layout, 0x40}; // u8
     inline static constexpr Field<Tag,std::uint8_t> current{layout, 0x41}; // u8
     inline static constexpr Field<Tag,std::uintptr_t> groups{layout, 0x48}; // ptr
@@ -1606,60 +1787,67 @@ template<const char (&Hash)[65]> struct FileDb {
     inline static constexpr Field<Tag,std::uintptr_t> stackCapacity{layout, 0x98}; // ptr
 };
 // ore.def | Both | dlc-slot-ore-roundtrip.md
-template<const char (&Hash)[65]> struct FileDbBytes {
+template<const char (&Hash)[65], bool Paired = false> struct FileDbBytes {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacity{layout, 0x10}; // ptr
 };
 // ore.def | Both | ../../NativeModBase/slot_ore_archive.h
-template<const char (&Hash)[65]> struct FileDbFrame {
+template<const char (&Hash)[65], bool Paired = false> struct FileDbFrame {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uintptr_t> parent{layout, 0x0}; // ptr
 };
 // ore.def | Both | dlc-slot-ore-roundtrip.md
-template<const char (&Hash)[65]> struct FileDbKey {
+template<const char (&Hash)[65], bool Paired = false> struct FileDbKey {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::array<std::byte,16>> storage{layout, 0x0}; // b16
     inline static constexpr Field<Tag,std::uint64_t> length{layout, 0x10}; // u64
     inline static constexpr Field<Tag,std::uint64_t> capacity{layout, 0x18}; // u64
 };
 // ore.def | Both | ../../NativeModBase/slot_ore_archive.h
-template<const char (&Hash)[65]> struct FileDbNode {
+template<const char (&Hash)[65], bool Paired = false> struct FileDbNode {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> atom{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> firstChild{layout, 0x18}; // ptr
 };
-// simulation.def | Ubisoft | unlock-bootstrap-persistence.md
-template<const char (&Hash)[65]> struct FirstPartyUnlockOwner {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | unlock-bootstrap-persistence.md
+template<const char (&Hash)[65], bool Paired = false> struct FirstPartyUnlockOwner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x90};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x90)
+                                                 : Layout<Tag>{Hash, 0x90};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x78}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x80}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacity{layout, 0x88}; // ptr
 };
-// enums.def | Ubisoft | vanilla-combat-strength-20261215.md
-template<const char (&Hash)[65]> struct FleeThresholds {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | vanilla-combat-strength-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct FleeThresholds {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::int32_t> standard{layout, 0x0}; // i32
     inline static constexpr Field<Tag,std::int32_t> taskSeven{layout, 0x4}; // i32
 };
-// simulation.def | Ubisoft | game-clock-integration.md
-template<const char (&Hash)[65]> struct GameClock {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | game-clock-integration.md
+template<const char (&Hash)[65], bool Paired = false> struct GameClock {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x108};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x108)
+                                                 : Layout<Tag>{Hash, 0x108};
     inline static constexpr Field<Tag,double> originSeconds{layout, 0x8}; // f64
     inline static constexpr Field<Tag,std::uint8_t> frozen{layout, 0x18}; // u8
     inline static constexpr Field<Tag,std::int64_t> previousElapsed{layout, 0x40}; // i64
@@ -1687,10 +1875,11 @@ template<const char (&Hash)[65]> struct GameClock {
     inline static constexpr Field<Tag,std::uint32_t> countdown{layout, 0x104}; // u32
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct GameObject {
+template<const char (&Hash)[65], bool Paired = false> struct GameObject {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x5C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x5C)
+                                                 : Layout<Tag>{Hash, 0x5C};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x8}; // u32
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0xC}; // u16
@@ -1705,115 +1894,129 @@ template<const char (&Hash)[65]> struct GameObject {
     inline static constexpr Field<Tag,std::uint32_t> state{layout, 0x58}; // u32
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct GameObjectVtable {
+template<const char (&Hash)[65], bool Paired = false> struct GameObjectVtable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> property{layout, 0x18}; // ptr
 };
 // scripting.def | Both | vanilla-dlc-mine-followup.md
-template<const char (&Hash)[65]> struct GameSetupActiveDlc {
+template<const char (&Hash)[65], bool Paired = false> struct GameSetupActiveDlc {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xF0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xF0)
+                                                 : Layout<Tag>{Hash, 0xF0};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0xE0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0xE8}; // ptr
 };
 // ore.def | Both | dlc-slot-mode-audit.md
-template<const char (&Hash)[65]> struct GameSetupManager {
+template<const char (&Hash)[65], bool Paired = false> struct GameSetupManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x78};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x78)
+                                                 : Layout<Tag>{Hash, 0x78};
     inline static constexpr Field<Tag,std::uintptr_t> secondaryVtable{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> appliedRevision{layout, 0x48}; // u64
     inline static constexpr Field<Tag,std::uint8_t> currentMultiplayer{layout, 0x62}; // u8
     inline static constexpr Field<Tag,std::uint8_t> pendingMultiplayer{layout, 0x63}; // u8
     inline static constexpr Field<Tag,std::uint64_t> pendingRevision{layout, 0x70}; // u64
 };
-// simulation.def | Ubisoft | meta-message-pipeline.md
-template<const char (&Hash)[65]> struct GameSetupRouting {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | meta-message-pipeline.md
+template<const char (&Hash)[65], bool Paired = false> struct GameSetupRouting {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x202};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x202)
+                                                 : Layout<Tag>{Hash, 0x202};
     inline static constexpr Field<Tag,std::int16_t> slotIndex{layout, 0x200}; // i16
 };
 // ore.def | Both | dlc-slot-ore-roundtrip.md
-template<const char (&Hash)[65]> struct GameThreadBlock {
+template<const char (&Hash)[65], bool Paired = false> struct GameThreadBlock {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x15B0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x15B0)
+                                                 : Layout<Tag>{Hash, 0x15B0};
     inline static constexpr Field<Tag,std::uintptr_t> contextObject{layout, 0x1568}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> selection{layout, 0x1570}; // u8
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x1574}; // u16
     inline static constexpr Field<Tag,std::uintptr_t> context{layout, 0x1580}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> areaScope{layout, 0x15A8}; // ptr
 };
-// scripting.def | Ubisoft | python-quest-unlock-events.md
-template<const char (&Hash)[65]> struct GuidUnlockedEvent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-quest-unlock-events.md
+template<const char (&Hash)[65], bool Paired = false> struct GuidUnlockedEvent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x6};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x6)
+                                                 : Layout<Tag>{Hash, 0x6};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint16_t> selector{layout, 0x4}; // u16
 };
-// vanilla.def | Ubisoft | vanilla-tourism-spawn-20261214.md
-template<const char (&Hash)[65]> struct HappinessFeature {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-tourism-spawn-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct HappinessFeature {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x64};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x64)
+                                                 : Layout<Tag>{Hash, 0x64};
     inline static constexpr Field<Tag,std::uint8_t> enabled{layout, 0x40}; // u8
     inline static constexpr Field<Tag,std::uintptr_t> sizesBegin{layout, 0x48}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> sizesEnd{layout, 0x50}; // ptr
     inline static constexpr Field<Tag,float> factor{layout, 0x60}; // f32
 };
-// vanilla.def | Ubisoft | vanilla-tourism-spawn-20261214.md
-template<const char (&Hash)[65]> struct HappinessSummary {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-tourism-spawn-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct HappinessSummary {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,float> attractiveness{layout, 0x1C}; // f32
 };
-// vanilla.def | Ubisoft | vanilla-pirate-bug-followup.md
-template<const char (&Hash)[65]> struct HarbourClassification {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-bug-followup.md
+template<const char (&Hash)[65], bool Paired = false> struct HarbourClassification {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uint8_t> harbour{layout, 0x0}; // u8
     inline static constexpr Field<Tag,float> strength{layout, 0x4}; // f32
 };
 // ore.def | Both | dlc-slot-vanilla-lifecycle-audit.md
-template<const char (&Hash)[65]> struct IslandManager {
+template<const char (&Hash)[65], bool Paired = false> struct IslandManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x159};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x159)
+                                                 : Layout<Tag>{Hash, 0x159};
     inline static constexpr Field<Tag,std::uint8_t> alternateMode{layout, 0x158}; // u8
 };
-// scripting.def | Ubisoft | lua-multiplayer-audit.md
-template<const char (&Hash)[65]> struct LuaAudioTextRecord {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | lua-multiplayer-audit.md
+template<const char (&Hash)[65], bool Paired = false> struct LuaAudioTextRecord {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x16C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x16C)
+                                                 : Layout<Tag>{Hash, 0x16C};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x168}; // u32
 };
-// scripting.def | Ubisoft | script-binding-extension.md
-template<const char (&Hash)[65]> struct LuaNativeClosure {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | script-binding-extension.md
+template<const char (&Hash)[65], bool Paired = false> struct LuaNativeClosure {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> function{layout, 0x18}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-hotel-restore-20261214.md
-template<const char (&Hash)[65]> struct MeshPlacementAsset {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-hotel-restore-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct MeshPlacementAsset {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
     inline static constexpr Field<Tag,std::uint16_t> placement{layout, 0x12}; // u16
 };
-// simulation.def | Ubisoft | meta-message-pipeline.md
-template<const char (&Hash)[65]> struct MetaCollector {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | meta-message-pipeline.md
+template<const char (&Hash)[65], bool Paired = false> struct MetaCollector {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2F};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2F)
+                                                 : Layout<Tag>{Hash, 0x2F};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> usedEnd{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacityEnd{layout, 0x10}; // ptr
@@ -1823,44 +2026,49 @@ template<const char (&Hash)[65]> struct MetaCollector {
     inline static constexpr Field<Tag,std::uint8_t> contextFlag{layout, 0x2D}; // u8
     inline static constexpr Field<Tag,std::uint8_t> sessionFlag{layout, 0x2E}; // u8
 };
-// simulation.def | Ubisoft | economy-storage.md
-template<const char (&Hash)[65]> struct MetaEconomy {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-storage.md
+template<const char (&Hash)[65], bool Paired = false> struct MetaEconomy {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1D6};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1D6)
+                                                 : Layout<Tag>{Hash, 0x1D6};
     inline static constexpr Field<Tag,std::uintptr_t> storageVtable{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x1D4}; // u16
 };
-// simulation.def | Ubisoft | economy-auxiliary-consumer.md
-template<const char (&Hash)[65]> struct MetaEconomyEntry {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-auxiliary-consumer.md
+template<const char (&Hash)[65], bool Paired = false> struct MetaEconomyEntry {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x0}; // u16
     inline static constexpr Field<Tag,std::uintptr_t> economy{layout, 0x8}; // ptr
 };
-// simulation.def | Ubisoft | economy-auxiliary-consumer.md
-template<const char (&Hash)[65]> struct MetaEconomyManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-auxiliary-consumer.md
+template<const char (&Hash)[65], bool Paired = false> struct MetaEconomyManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x40};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x30}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x38}; // ptr
 };
-// simulation.def | Ubisoft | meta-message-pipeline.md
-template<const char (&Hash)[65]> struct MetaFrame {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | meta-message-pipeline.md
+template<const char (&Hash)[65], bool Paired = false> struct MetaFrame {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC)
+                                                 : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::uint32_t> frameSize{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> family{layout, 0x4}; // u32
     inline static constexpr Field<Tag,std::uint32_t> operation{layout, 0x8}; // u32
 };
 // ore.def | Both | save-publication-audit.md
-template<const char (&Hash)[65]> struct MetaGameLoader {
+template<const char (&Hash)[65], bool Paired = false> struct MetaGameLoader {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x140};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x140)
+                                                 : Layout<Tag>{Hash, 0x140};
     inline static constexpr Field<Tag,std::uint8_t> ready{layout, 0x8}; // u8
     inline static constexpr Field<Tag,std::uint8_t> missingOptional{layout, 0x9}; // u8
     inline static constexpr Field<Tag,std::uint32_t> state{layout, 0xC}; // u32
@@ -1870,49 +2078,54 @@ template<const char (&Hash)[65]> struct MetaGameLoader {
     inline static constexpr Field<Tag,std::uintptr_t> pendingControl{layout, 0x138}; // ptr
 };
 // ore.def | Both | save-publication-audit.md
-template<const char (&Hash)[65]> struct MetaGameManager {
+template<const char (&Hash)[65], bool Paired = false> struct MetaGameManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2D8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2D8)
+                                                 : Layout<Tag>{Hash, 0x2D8};
     inline static constexpr Field<Tag,std::uint8_t> sessionPublished{layout, 0x250}; // u8
     inline static constexpr Field<Tag,std::uintptr_t> sessionLoaderVtable{layout, 0x288}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> sessionsSentinel{layout, 0x298}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> sessionJob{layout, 0x2D0}; // ptr
 };
-// simulation.def | Ubisoft | meta-message-pipeline.md
-template<const char (&Hash)[65]> struct MetaMessageManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | meta-message-pipeline.md
+template<const char (&Hash)[65], bool Paired = false> struct MetaMessageManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x6C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x6C)
+                                                 : Layout<Tag>{Hash, 0x6C};
     inline static constexpr Field<Tag,std::uintptr_t> outgoing{layout, 0x38}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> slotBegin{layout, 0x40}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> collector0{layout, 0x58}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> collector1{layout, 0x60}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> counter{layout, 0x68}; // u32
 };
-// simulation.def | Ubisoft | meta-message-pipeline.md
-template<const char (&Hash)[65]> struct MetaReader {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | meta-message-pipeline.md
+template<const char (&Hash)[65], bool Paired = false> struct MetaReader {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1B};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1B)
+                                                 : Layout<Tag>{Hash, 0x1B};
     inline static constexpr Field<Tag,std::uintptr_t> frameBase{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::int32_t> readOffset{layout, 0x8}; // i32
     inline static constexpr Field<Tag,std::uint8_t> participantFlag{layout, 0x18}; // u8
     inline static constexpr Field<Tag,std::uint8_t> contextFlag{layout, 0x19}; // u8
     inline static constexpr Field<Tag,std::uint8_t> sessionFlag{layout, 0x1A}; // u8
 };
-// simulation.def | Ubisoft | meta-message-pipeline.md
-template<const char (&Hash)[65]> struct MetaSlot {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | meta-message-pipeline.md
+template<const char (&Hash)[65], bool Paired = false> struct MetaSlot {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> collector{layout, 0x8}; // ptr
 };
-// combat.def | Ubisoft | combat-enum-owner-layouts-20261215.md
-template<const char (&Hash)[65]> struct MilitaryFeature {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// combat.def | Both | combat-enum-owner-layouts-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct MilitaryFeature {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x168};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x168)
+                                                 : Layout<Tag>{Hash, 0x168};
     inline static constexpr Field<Tag,std::array<std::byte,72>> canAttackRows{layout, 0x10}; // b72
     inline static constexpr Field<Tag,std::array<std::byte,12>> influencedLayers{layout, 0x58}; // b12
     inline static constexpr Field<Tag,std::array<std::byte,10>> respectedLayers{layout, 0x64}; // b10
@@ -1927,11 +2140,12 @@ template<const char (&Hash)[65]> struct MilitaryFeature {
     inline static constexpr Field<Tag,std::uint64_t> flyoutCooldown{layout, 0x158}; // u64
     inline static constexpr Field<Tag,std::uint64_t> previewTimeOffset{layout, 0x160}; // u64
 };
-// simulation.def | Ubisoft | modloader-startup.md
-template<const char (&Hash)[65]> struct ModLoaderManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | modloader-startup.md
+template<const char (&Hash)[65], bool Paired = false> struct ModLoaderManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x6A};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x6A)
+                                                 : Layout<Tag>{Hash, 0x6A};
     inline static constexpr Field<Tag,std::uint32_t> state{layout, 0x30}; // u32
     inline static constexpr Field<Tag,std::uint32_t> previousState{layout, 0x34}; // u32
     inline static constexpr Field<Tag,std::uint32_t> loaderSwitch{layout, 0x38}; // u32
@@ -1940,57 +2154,64 @@ template<const char (&Hash)[65]> struct ModLoaderManager {
     inline static constexpr Field<Tag,std::uint8_t> updateEnabled{layout, 0x69}; // u8
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct ModuleOwner {
+template<const char (&Hash)[65], bool Paired = false> struct ModuleOwner {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x68};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x68)
+                                                 : Layout<Tag>{Hash, 0x68};
     inline static constexpr Field<Tag,std::uintptr_t> optionsBegin{layout, 0x58}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> optionsEnd{layout, 0x60}; // ptr
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct ModuleParentReference {
+template<const char (&Hash)[65], bool Paired = false> struct ModuleParentReference {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint64_t> identity{layout, 0x0}; // u64
     inline static constexpr Field<Tag,std::uintptr_t> cached{layout, 0x8}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-pirate-systems-20261214.md
-template<const char (&Hash)[65]> struct Negotiation {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-systems-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct Negotiation {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4)
+                                                 : Layout<Tag>{Hash, 0x4};
     inline static constexpr Field<Tag,std::uint16_t> first{layout, 0x0}; // u16
     inline static constexpr Field<Tag,std::uint16_t> second{layout, 0x2}; // u16
 };
 // buildings.def | Both | vanilla-combat-bug-followup.md
-template<const char (&Hash)[65]> struct Notification {
+template<const char (&Hash)[65], bool Paired = false> struct Notification {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x78};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x78)
+                                                 : Layout<Tag>{Hash, 0x78};
     inline static constexpr Field<Tag,std::int64_t> duration{layout, 0x70}; // i64
 };
 // buildings.def | Both | vanilla-combat-bug-followup.md
-template<const char (&Hash)[65]> struct NotificationBlockNode {
+template<const char (&Hash)[65], bool Paired = false> struct NotificationBlockNode {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::int64_t> expiry{layout, 0x20}; // i64
 };
 // buildings.def | Both | nativefixes-notification-dlc-audit-20261214.md
-template<const char (&Hash)[65]> struct NotificationClock {
+template<const char (&Hash)[65], bool Paired = false> struct NotificationClock {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x19};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x19)
+                                                 : Layout<Tag>{Hash, 0x19};
     inline static constexpr Field<Tag,double> origin{layout, 0x8}; // f64
     inline static constexpr Field<Tag,double> held{layout, 0x10}; // f64
     inline static constexpr Field<Tag,std::uint8_t> useHeld{layout, 0x18}; // u8
 };
 // buildings.def | Both | nativefixes-notification-dlc-audit-20261214.md
-template<const char (&Hash)[65]> struct NotificationJumpTarget {
+template<const char (&Hash)[65], bool Paired = false> struct NotificationJumpTarget {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x46};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x46)
+                                                 : Layout<Tag>{Hash, 0x46};
     inline static constexpr Field<Tag,std::uint8_t> metadataByte{layout, 0x8}; // u8
     inline static constexpr Field<Tag,std::uint64_t> object{layout, 0xC}; // u64
     inline static constexpr Field<Tag,float> x{layout, 0x14}; // f32
@@ -2004,258 +2225,291 @@ template<const char (&Hash)[65]> struct NotificationJumpTarget {
     inline static constexpr Field<Tag,std::uint8_t> metadataFlag{layout, 0x45}; // u8
 };
 // buildings.def | Both | vanilla-combat-bug-followup.md
-template<const char (&Hash)[65]> struct NotificationManager {
+template<const char (&Hash)[65], bool Paired = false> struct NotificationManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA8)
+                                                 : Layout<Tag>{Hash, 0xA8};
     inline static constexpr Field<Tag,std::uintptr_t> sentinel{layout, 0xA0}; // ptr
 };
-// buildings.def | Ubisoft | nativefixes-notification-dlc-audit-20261214.md
-template<const char (&Hash)[65]> struct NotificationManagerTick {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | nativefixes-notification-dlc-audit-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct NotificationManagerTick {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x3A9};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x3A9)
+                                                 : Layout<Tag>{Hash, 0x3A9};
     inline static constexpr Field<Tag,std::uint8_t> skip{layout, 0x3A8}; // u8
 };
-// scripting.def | Ubisoft | nonnetwork-event-delivery.md
-template<const char (&Hash)[65]> struct NotificationRemovalRecord {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | nonnetwork-event-delivery.md
+template<const char (&Hash)[65], bool Paired = false> struct NotificationRemovalRecord {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x151};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x151)
+                                                 : Layout<Tag>{Hash, 0x151};
     inline static constexpr Field<Tag,std::uint8_t> archiveFlag{layout, 0x150}; // u8
 };
-// scripting.def | Ubisoft | python-object-events.md
-template<const char (&Hash)[65]> struct ObjectBuiltEvent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-object-events.md
+template<const char (&Hash)[65], bool Paired = false> struct ObjectBuiltEvent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::array<std::byte,16>> copiedBytes{layout, 0x0}; // b16
 };
-// scripting.def | Ubisoft | python-object-events.md
-template<const char (&Hash)[65]> struct ObjectDestroyedEvent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-object-events.md
+template<const char (&Hash)[65], bool Paired = false> struct ObjectDestroyedEvent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::array<std::byte,48>> copiedBytes{layout, 0x0}; // b48
 };
-// scripting.def | Ubisoft | python-object-events.md
-template<const char (&Hash)[65]> struct ObjectGuidChangedEvent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-object-events.md
+template<const char (&Hash)[65], bool Paired = false> struct ObjectGuidChangedEvent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint32_t> previousGuid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> currentGuid{layout, 0x4}; // u32
     inline static constexpr Field<Tag,std::uint64_t> oid{layout, 0x8}; // u64
 };
-// simulation.def | Ubisoft | object-component-foundations.md
-template<const char (&Hash)[65]> struct ObjectId {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | object-component-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct ObjectId {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uint32_t> low{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint16_t> middle{layout, 0x4}; // u16
     inline static constexpr Field<Tag,std::uint16_t> upper{layout, 0x6}; // u16
 };
-// simulation.def | Ubisoft | object-component-foundations.md
-template<const char (&Hash)[65]> struct ObjectLookupComponent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | object-component-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct ObjectLookupComponent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x548};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x548)
+                                                 : Layout<Tag>{Hash, 0x548};
     inline static constexpr Field<Tag,std::array<std::byte,1288>> registries{layout, 0x40}; // b1288
 };
-// simulation.def | Ubisoft | object-component-foundations.md
-template<const char (&Hash)[65]> struct ObjectLookupContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | object-component-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct ObjectLookupContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2F0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2F0)
+                                                 : Layout<Tag>{Hash, 0x2F0};
     inline static constexpr Field<Tag,std::uintptr_t> manager{layout, 0x2E8}; // ptr
 };
 // simulation.def | Both | object-component-foundations.md
-template<const char (&Hash)[65]> struct ObjectLookupNode {
+template<const char (&Hash)[65], bool Paired = false> struct ObjectLookupNode {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> link{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> idLow{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::uint16_t> idMiddle{layout, 0x14}; // u16
     inline static constexpr Field<Tag,std::uint16_t> idUpper{layout, 0x16}; // u16
     inline static constexpr Field<Tag,std::uintptr_t> object{layout, 0x18}; // ptr
 };
-// scripting.def | Ubisoft | python-object-events.md
-template<const char (&Hash)[65]> struct ObjectSelectedEvent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-object-events.md
+template<const char (&Hash)[65], bool Paired = false> struct ObjectSelectedEvent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC)
+                                                 : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::array<std::byte,12>> copiedBytes{layout, 0x0}; // b12
 };
 // ore.def | Both | dlc-slot-mode-audit.md
-template<const char (&Hash)[65]> struct OnlineManager {
+template<const char (&Hash)[65], bool Paired = false> struct OnlineManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14B};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14B)
+                                                 : Layout<Tag>{Hash, 0x14B};
     inline static constexpr Field<Tag,std::uint8_t> isCoop{layout, 0x14A}; // u8
 };
-// enums.def | Ubisoft | enum-participant-mask-width-20261215.md
-template<const char (&Hash)[65]> struct ParticipantAttackerPoolSlot {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-mask-width-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantAttackerPoolSlot {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x9C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x9C)
+                                                 : Layout<Tag>{Hash, 0x9C};
     inline static constexpr Field<Tag,std::uint32_t> index{layout, 0x98}; // u32
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantCharacterInteractionConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantCharacterInteractionConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2E4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2E4)
+                                                 : Layout<Tag>{Hash, 0x2E4};
     inline static constexpr Field<Tag,std::array<std::byte,676>> archetypePopulationLevel{layout, 0x40}; // b676
 };
-// enums.def | Ubisoft | enum-participant-statechains-20261215.md
-template<const char (&Hash)[65]> struct ParticipantClassificationCache {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-statechains-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantClassificationCache {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1264};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1264)
+                                                 : Layout<Tag>{Hash, 0x1264};
     inline static constexpr Field<Tag,std::array<std::byte,169>> secondParty{layout, 0xFC0}; // b169
     inline static constexpr Field<Tag,std::array<std::byte,169>> virtualNoObjects{layout, 0x1069}; // b169
     inline static constexpr Field<Tag,std::array<std::byte,169>> property2CC{layout, 0x1112}; // b169
     inline static constexpr Field<Tag,std::array<std::byte,169>> thirdParty{layout, 0x11BB}; // b169
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantExpedition {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantExpedition {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x152};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x152)
+                                                 : Layout<Tag>{Hash, 0x152};
     inline static constexpr Field<Tag,std::uint16_t> captain{layout, 0x150}; // u16
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantIncidentConfiguration {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantIncidentConfiguration {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x269};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x269)
+                                                 : Layout<Tag>{Hash, 0x269};
     inline static constexpr Field<Tag,std::array<std::byte,169>> allowIncidents{layout, 0x1C0}; // b169
 };
-// vanilla.def | Ubisoft | vanilla-pirate-systems-20261214.md
-template<const char (&Hash)[65]> struct ParticipantLevel {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-systems-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantLevel {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x5C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x5C)
+                                                 : Layout<Tag>{Hash, 0x5C};
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::int32_t> level{layout, 0x58}; // i32
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantMessagesEntry {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantMessagesEntry {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint16_t> requiredReputationParticipant{layout, 0xE}; // u16
 };
-// vanilla.def | Ubisoft | vanilla-pirate-systems-20261214.md
-template<const char (&Hash)[65]> struct ParticipantMetaObject {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-systems-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantMetaObject {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> componentZero{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> diplomacy{layout, 0x10}; // ptr
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantMusicSoundSubview {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantMusicSoundSubview {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2A4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2A4)
+                                                 : Layout<Tag>{Hash, 0x2A4};
     inline static constexpr Field<Tag,std::array<std::byte,676>> thirdPartyStateMapping{layout, 0x0}; // b676
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantPopulationLevel {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantPopulationLevel {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x19C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x19C)
+                                                 : Layout<Tag>{Hash, 0x19C};
     inline static constexpr Field<Tag,std::uint16_t> populationParticipant{layout, 0x198}; // u16
     inline static constexpr Field<Tag,std::uint16_t> populationAtWorkParticipant{layout, 0x19A}; // u16
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantRandomIsland {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantRandomIsland {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x26};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x26)
+                                                 : Layout<Tag>{Hash, 0x26};
     inline static constexpr Field<Tag,std::uint16_t> thirdPartyParticipant{layout, 0x24}; // u16
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantRegion {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantRegion {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1108};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1108)
+                                                 : Layout<Tag>{Hash, 0x1108};
     inline static constexpr Field<Tag,std::array<std::byte,4056>> predefinedCityNames{layout, 0x130}; // b4056
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantScope {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantScope {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uint16_t> savedParticipant{layout, 0x0}; // u16
     inline static constexpr Field<Tag,std::uintptr_t> incomingContext{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> previousContext{layout, 0x10}; // ptr
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantSeason {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantSeason {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x200};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x200)
+                                                 : Layout<Tag>{Hash, 0x200};
     inline static constexpr Field<Tag,std::array<std::byte,24>> affectedParticipants{layout, 0x1E8}; // b24
 };
-// enums.def | Ubisoft | enum-participant-specification-20261215.md
-template<const char (&Hash)[65]> struct ParticipantSelection {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantSelection {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x42};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x42)
+                                                 : Layout<Tag>{Hash, 0x42};
     inline static constexpr Field<Tag,std::uint16_t> messageArcheType{layout, 0x40}; // u16
 };
-// enums.def | Ubisoft | enum-participant-mask-width-20261215.md
-template<const char (&Hash)[65]> struct ParticipantSellable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-mask-width-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantSellable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x40};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> owned18{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> owned20{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::array<std::byte,24>> allowedBuyers{layout, 0x28}; // b24
 };
-// enums.def | Ubisoft | enum-participant-mask-width-20261215.md
-template<const char (&Hash)[65]> struct ParticipantSellablePoolSlot {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-participant-mask-width-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantSellablePoolSlot {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x44};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x44)
+                                                 : Layout<Tag>{Hash, 0x44};
     inline static constexpr Field<Tag,std::uint32_t> index{layout, 0x40}; // u32
 };
-// simulation.def | Ubisoft | unlock-bootstrap-persistence.md
-template<const char (&Hash)[65]> struct ParticipantUnlockOwner {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | unlock-bootstrap-persistence.md
+template<const char (&Hash)[65], bool Paired = false> struct ParticipantUnlockOwner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x50};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x50)
+                                                 : Layout<Tag>{Hash, 0x50};
     inline static constexpr Field<Tag,std::uintptr_t> selectorsBegin{layout, 0x38}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> selectorsEnd{layout, 0x40}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> selectorsCapacity{layout, 0x48}; // ptr
 };
-// simulation.def | Ubisoft | simulation-clock.md
-template<const char (&Hash)[65]> struct PauseManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | simulation-clock.md
+template<const char (&Hash)[65], bool Paired = false> struct PauseManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x40};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::uint8_t> stateFlag{layout, 0x30}; // u8
     inline static constexpr Field<Tag,std::uint32_t> pending{layout, 0x34}; // u32
     inline static constexpr Field<Tag,std::uint32_t> applied{layout, 0x38}; // u32
     inline static constexpr Field<Tag,std::uint32_t> rememberedSpeed{layout, 0x3C}; // u32
 };
-// simulation.def | Ubisoft | simulation-clock.md
-template<const char (&Hash)[65]> struct PauseRequestNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | simulation-clock.md
+template<const char (&Hash)[65], bool Paired = false> struct PauseRequestNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x44};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x44)
+                                                 : Layout<Tag>{Hash, 0x44};
     inline static constexpr Field<Tag,std::uint32_t> state{layout, 0x40}; // u32
 };
-// vanilla.def | Ubisoft | vanilla-pirate-comeback-20261214.md
-template<const char (&Hash)[65]> struct Pirate {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-comeback-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct Pirate {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x64};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x64)
+                                                 : Layout<Tag>{Hash, 0x64};
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,float> centerX{layout, 0x10}; // f32
     inline static constexpr Field<Tag,float> centerY{layout, 0x14}; // f32
@@ -2270,180 +2524,202 @@ template<const char (&Hash)[65]> struct Pirate {
     inline static constexpr Field<Tag,std::int64_t> comebackAt{layout, 0x58}; // i64
     inline static constexpr Field<Tag,std::uint32_t> rebuildMessageId{layout, 0x60}; // u32
 };
-// vanilla.def | Ubisoft | vanilla-pirate-lifecycle-20261215.md
-template<const char (&Hash)[65]> struct PirateArea {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-lifecycle-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct PirateArea {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x24C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24C)
+                                                 : Layout<Tag>{Hash, 0x24C};
     inline static constexpr Field<Tag,std::uint32_t> state{layout, 0x248}; // u32
 };
-// vanilla.def | Ubisoft | vanilla-pirate-comeback-20261214.md
-template<const char (&Hash)[65]> struct PirateAsset {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-comeback-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct PirateAsset {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x78};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x78)
+                                                 : Layout<Tag>{Hash, 0x78};
     inline static constexpr Field<Tag,std::uint64_t> comebackDelay{layout, 0x70}; // u64
 };
-// vanilla.def | Ubisoft | vanilla-pirate-bug-followup.md
-template<const char (&Hash)[65]> struct PirateAttackMovement {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-bug-followup.md
+template<const char (&Hash)[65], bool Paired = false> struct PirateAttackMovement {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x3B};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x3B)
+                                                 : Layout<Tag>{Hash, 0x3B};
     inline static constexpr Field<Tag,std::uint8_t> substate{layout, 0x3A}; // u8
 };
-// vanilla.def | Ubisoft | vanilla-pirate-comeback-20261214.md
-template<const char (&Hash)[65]> struct PirateRelation {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-comeback-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct PirateRelation {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x20}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-pirate-comeback-20261214.md
-template<const char (&Hash)[65]> struct PirateRelationEntry {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-comeback-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct PirateRelationEntry {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint64_t> expiry{layout, 0x8}; // u64
 };
-// vanilla.def | Ubisoft | vanilla-pirate-comeback-20261214.md
-template<const char (&Hash)[65]> struct PirateVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-comeback-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct PirateVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA0)
+                                                 : Layout<Tag>{Hash, 0xA0};
     inline static constexpr Field<Tag,std::uintptr_t> lifecycle{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> context{layout, 0x98}; // ptr
 };
-// simulation.def | Ubisoft | economy-storage-lifecycle.md
-template<const char (&Hash)[65]> struct ProductConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-storage-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct ProductConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x29};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x29)
+                                                 : Layout<Tag>{Hash, 0x29};
     inline static constexpr Field<Tag,std::int16_t> storageLevel{layout, 0x14}; // i16
     inline static constexpr Field<Tag,std::uint8_t> deltaOnly{layout, 0x16}; // u8
     inline static constexpr Field<Tag,std::uint8_t> abstractFlag{layout, 0x1C}; // u8
     inline static constexpr Field<Tag,std::uint8_t> canBeNegative{layout, 0x28}; // u8
 };
-// simulation.def | Ubisoft | economy-storage-lifecycle.md
-template<const char (&Hash)[65]> struct ProductRecord {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-storage-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct ProductRecord {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x51};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x51)
+                                                 : Layout<Tag>{Hash, 0x51};
     inline static constexpr Field<Tag,std::uint32_t> productGuid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::int32_t> capacity{layout, 0x4}; // i32
     inline static constexpr Field<Tag,std::int32_t> currentAmount{layout, 0x8}; // i32
     inline static constexpr Field<Tag,std::uint8_t> canBeNegative{layout, 0x50}; // u8
 };
-// simulation.def | Ubisoft | modifier-effect-foundations.md
-template<const char (&Hash)[65]> struct ProvidedNeedConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | modifier-effect-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct ProvidedNeedConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x48};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x48)
+                                                 : Layout<Tag>{Hash, 0x48};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x38}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x40}; // ptr
 };
-// scripting.def | Ubisoft | script-runtime-bridges.md
-template<const char (&Hash)[65]> struct PythonAdapterVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | script-runtime-bridges.md
+template<const char (&Hash)[65], bool Paired = false> struct PythonAdapterVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> firstStage{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> secondStage{layout, 0x10}; // ptr
 };
-// scripting.def | Ubisoft | script-runtime-bridges.md
-template<const char (&Hash)[65]> struct PythonBackend {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | script-runtime-bridges.md
+template<const char (&Hash)[65], bool Paired = false> struct PythonBackend {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x68};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x68)
+                                                 : Layout<Tag>{Hash, 0x68};
     inline static constexpr Field<Tag,std::uintptr_t> namespaceWrapper{layout, 0x50}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> threadStateStorage{layout, 0x58}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> adapter{layout, 0x60}; // ptr
 };
-// scripting.def | Ubisoft | script-binding-extension.md
-template<const char (&Hash)[65]> struct PythonBindingDescriptor {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | script-binding-extension.md
+template<const char (&Hash)[65], bool Paired = false> struct PythonBindingDescriptor {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x78};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x78)
+                                                 : Layout<Tag>{Hash, 0x78};
     inline static constexpr Field<Tag,std::uintptr_t> invoker{layout, 0x30}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> target{layout, 0x38}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> policy{layout, 0x58}; // u8
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x68}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> reference{layout, 0x70}; // ptr
 };
-// scripting.def | Ubisoft | python-integer-conversion.md
-template<const char (&Hash)[65]> struct PythonInvocationContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-integer-conversion.md
+template<const char (&Hash)[65], bool Paired = false> struct PythonInvocationContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uintptr_t> callable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> argument{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> policyAddress{layout, 0x20}; // ptr
 };
-// scripting.def | Ubisoft | script-runtime-bridges.md
-template<const char (&Hash)[65]> struct PythonNamespace {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | script-runtime-bridges.md
+template<const char (&Hash)[65], bool Paired = false> struct PythonNamespace {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> mainModule{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> dictionary{layout, 0x8}; // ptr
 };
-// scripting.def | Ubisoft | python-function-surface.md
-template<const char (&Hash)[65]> struct PythonOwnerChangeActionVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-function-surface.md
+template<const char (&Hash)[65], bool Paired = false> struct PythonOwnerChangeActionVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x60};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x60)
+                                                 : Layout<Tag>{Hash, 0x60};
     inline static constexpr Field<Tag,std::uintptr_t> setParticipant{layout, 0x58}; // ptr
 };
-// scripting.def | Ubisoft | python-misc-events.md
-template<const char (&Hash)[65]> struct PythonTimerRegistry {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-misc-events.md
+template<const char (&Hash)[65], bool Paired = false> struct PythonTimerRegistry {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uintptr_t> render{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> gui{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> game{layout, 0x20}; // ptr
 };
-// scripting.def | Ubisoft | python-function-surface.md
-template<const char (&Hash)[65]> struct PythonUpgradeComponent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-function-surface.md
+template<const char (&Hash)[65], bool Paired = false> struct PythonUpgradeComponent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
 };
-// scripting.def | Ubisoft | python-function-surface.md
-template<const char (&Hash)[65]> struct PythonVariableOptionsOwner {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-function-surface.md
+template<const char (&Hash)[65], bool Paired = false> struct PythonVariableOptionsOwner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x11A};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x11A)
+                                                 : Layout<Tag>{Hash, 0x11A};
     inline static constexpr Field<Tag,std::uint16_t> option{layout, 0x118}; // u16
 };
-// scripting.def | Ubisoft | python-quest-unlock-events.md
-template<const char (&Hash)[65]> struct QuestCollectable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-quest-unlock-events.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestCollectable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x20}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-pirate-lifecycle-20261215.md
-template<const char (&Hash)[65]> struct QuestCondition {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-lifecycle-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestCondition {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x120};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x120)
+                                                 : Layout<Tag>{Hash, 0x120};
     inline static constexpr Field<Tag,std::uintptr_t> callbackStorage{layout, 0x118}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-pirate-load-closure-20261214.md
-template<const char (&Hash)[65]> struct QuestGiverAsset {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-load-closure-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestGiverAsset {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2E};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2E)
+                                                 : Layout<Tag>{Hash, 0x2E};
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x2C}; // u16
 };
-// vanilla.def | Ubisoft | vanilla-pirate-load-closure-20261214.md
-template<const char (&Hash)[65]> struct QuestInstance {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-load-closure-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestInstance {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x248};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x248)
+                                                 : Layout<Tag>{Hash, 0x248};
     inline static constexpr Field<Tag,std::uint32_t> definitionGuid{layout, 0x1E8}; // u32
     inline static constexpr Field<Tag,std::uint16_t> state{layout, 0x1F0}; // u16
     inline static constexpr Field<Tag,std::uint16_t> assignee{layout, 0x1F2}; // u16
@@ -2461,105 +2737,117 @@ template<const char (&Hash)[65]> struct QuestInstance {
     inline static constexpr Field<Tag,std::uint8_t> timed{layout, 0x246}; // u8
     inline static constexpr Field<Tag,std::uint8_t> minimized{layout, 0x247}; // u8
 };
-// vanilla.def | Ubisoft | vanilla-pirate-load-closure-20261214.md
-template<const char (&Hash)[65]> struct QuestManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-load-closure-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x148};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x148)
+                                                 : Layout<Tag>{Hash, 0x148};
     inline static constexpr Field<Tag,std::uintptr_t> activeBegin{layout, 0x120}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> activeEnd{layout, 0x128}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> retiredBegin{layout, 0x138}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> retiredEnd{layout, 0x140}; // ptr
 };
-// scripting.def | Ubisoft | python-quest-unlock-events.md
-template<const char (&Hash)[65]> struct QuestObjectCollectedEvent {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-quest-unlock-events.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestObjectCollectedEvent {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uint32_t> configuredValue{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint64_t> ownerOid{layout, 0x4}; // u64
     inline static constexpr Field<Tag,std::uint32_t> ownerGuid{layout, 0xC}; // u32
     inline static constexpr Field<Tag,std::uint8_t> flag{layout, 0x10}; // u8
     inline static constexpr Field<Tag,std::uint64_t> forwardedValue{layout, 0x14}; // u64
 };
-// vanilla.def | Ubisoft | vanilla-pirate-lifecycle-20261215.md
-template<const char (&Hash)[65]> struct QuestObjectiveContainer {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-lifecycle-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestObjectiveContainer {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uint8_t> requested{layout, 0x8}; // u8
     inline static constexpr Field<Tag,std::uintptr_t> referent{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> control{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> instance{layout, 0x20}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-pirate-load-closure-20261214.md
-template<const char (&Hash)[65]> struct QuestParticipantPacket {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-pirate-load-closure-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestParticipantPacket {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4)
+                                                 : Layout<Tag>{Hash, 0x4};
     inline static constexpr Field<Tag,std::uint8_t> present{layout, 0x0}; // u8
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x2}; // u16
 };
-// scripting.def | Ubisoft | python-quest-unlock-events.md
-template<const char (&Hash)[65]> struct QuestRuntime {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-quest-unlock-events.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestRuntime {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x23C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x23C)
+                                                 : Layout<Tag>{Hash, 0x23C};
     inline static constexpr Field<Tag,std::uint32_t> eventValue{layout, 0x238}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionAnimalBase {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionAnimalBase {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x34};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x34)
+                                                 : Layout<Tag>{Hash, 0x34};
     inline static constexpr Field<Tag,std::uint32_t> autoSpawnRegions{layout, 0x30}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionAsset {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionAsset {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1A};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1A)
+                                                 : Layout<Tag>{Hash, 0x1A};
     inline static constexpr Field<Tag,std::uint16_t> regionId{layout, 0x18}; // u16
 };
-// enums.def | Ubisoft | enum-region-expansion-20261215.md
-template<const char (&Hash)[65]> struct RegionAttractivenessRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-expansion-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionAttractivenessRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x24};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
     inline static constexpr Field<Tag,std::uint8_t> featureEnabled{layout, 0x0}; // u8
     inline static constexpr Field<Tag,std::uintptr_t> citySizesBegin{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> citySizesEnd{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> citySizesCapacity{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,float> happinessPerAttractivenessLevelDif{layout, 0x20}; // f32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionBuilding {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionBuilding {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x74};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x74)
+                                                 : Layout<Tag>{Hash, 0x74};
     inline static constexpr Field<Tag,std::uint32_t> associatedRegions{layout, 0x70}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionColorConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionColorConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x344};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x344)
+                                                 : Layout<Tag>{Hash, 0x344};
     inline static constexpr Field<Tag,std::array<std::byte,32>> slotGhostColor{layout, 0xB4}; // b32
     inline static constexpr Field<Tag,std::array<std::byte,32>> questOutlineColor{layout, 0xD4}; // b32
     inline static constexpr Field<Tag,std::array<std::byte,96>> blueprintColorPerRegion{layout, 0x2E4}; // b96
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionCommuterHarbourScene {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionCommuterHarbourScene {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xE0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xE0)
+                                                 : Layout<Tag>{Hash, 0xE0};
     inline static constexpr Field<Tag,std::array<std::byte,192>> workforceToRegion{layout, 0x20}; // b192
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionConstructionAI {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionAI {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x11B0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x11B0)
+                                                 : Layout<Tag>{Hash, 0x11B0};
     inline static constexpr Field<Tag,std::uintptr_t> crafterBegin{layout, 0x58}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> crafterEnd{layout, 0x60}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> crafterCapacity{layout, 0x68}; // ptr
@@ -2574,382 +2862,432 @@ template<const char (&Hash)[65]> struct RegionConstructionAI {
     inline static constexpr Field<Tag,std::array<std::byte,512>> defenseStructuresGround{layout, 0xDF0}; // b512
     inline static constexpr Field<Tag,std::array<std::byte,448>> defenseStructuresAir{layout, 0xFF0}; // b448
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionConstructionLimitRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionLimitRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4)
+                                                 : Layout<Tag>{Hash, 0x4};
     inline static constexpr Field<Tag,std::uint32_t> regions{layout, 0x0}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionConstructionMenu {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionMenu {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4D0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4D0)
+                                                 : Layout<Tag>{Hash, 0x4D0};
     inline static constexpr Field<Tag,std::array<std::byte,768>> regionMenu{layout, 0x10}; // b768
     inline static constexpr Field<Tag,std::array<std::byte,384>> pinButtonRegions{layout, 0x350}; // b384
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionCrafterRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionCrafterRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC)
+                                                 : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint16_t> region{layout, 0x4}; // u16
     inline static constexpr Field<Tag,std::uint16_t> sessionType{layout, 0x6}; // u16
     inline static constexpr Field<Tag,std::uint32_t> requiredUnlock{layout, 0x8}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionCraftingPopup {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionCraftingPopup {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x44};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x44)
+                                                 : Layout<Tag>{Hash, 0x44};
     inline static constexpr Field<Tag,std::array<std::byte,32>> itemFilterPerRegion{layout, 0x24}; // b32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionGlobalConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionGlobalConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10D8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10D8)
+                                                 : Layout<Tag>{Hash, 0x10D8};
     inline static constexpr Field<Tag,std::uintptr_t> guidGroupBegin{layout, 0x10C8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> guidGroupEnd{layout, 0x10D0}; // ptr
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionGlobalConstructionAIBalancing {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionGlobalConstructionAIBalancing {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1F8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1F8)
+                                                 : Layout<Tag>{Hash, 0x1F8};
     inline static constexpr Field<Tag,std::array<std::byte,288>> regionStreets{layout, 0xD8}; // b288
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionGoodFilterRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionGoodFilterRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA)
+                                                 : Layout<Tag>{Hash, 0xA};
     inline static constexpr Field<Tag,std::uint16_t> region{layout, 0x8}; // u16
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionGoodValueBalancing {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionGoodValueBalancing {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x120};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x120)
+                                                 : Layout<Tag>{Hash, 0x120};
     inline static constexpr Field<Tag,std::array<std::byte,256>> workforceData{layout, 0x20}; // b256
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionGuidCacheNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionGuidCacheNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x188};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x188)
+                                                 : Layout<Tag>{Hash, 0x188};
     inline static constexpr Field<Tag,std::uint32_t> associatedRegions{layout, 0x184}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionGuidGroup {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionGuidGroup {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::array<std::byte,32>> replacements{layout, 0x0}; // b32
 };
-// enums.def | Ubisoft | enum-region-expansion-20261215.md
-template<const char (&Hash)[65]> struct RegionHappinessFeature {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-expansion-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionHappinessFeature {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x180};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x180)
+                                                 : Layout<Tag>{Hash, 0x180};
     inline static constexpr Field<Tag,std::array<std::byte,320>> attractivenessRegions{layout, 0x40}; // b320
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionHarborPropFeature {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionHarborPropFeature {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x190};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x190)
+                                                 : Layout<Tag>{Hash, 0x190};
     inline static constexpr Field<Tag,std::array<std::byte,384>> autoSpawnProps{layout, 0x10}; // b384
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionIncident {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionIncident {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x3D4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x3D4)
+                                                 : Layout<Tag>{Hash, 0x3D4};
     inline static constexpr Field<Tag,std::array<std::byte,512>> resolverConfiguration{layout, 0x160}; // b512
     inline static constexpr Field<Tag,std::array<std::byte,16>> incidentMurmur{layout, 0x3C4}; // b16
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionIncidentConfiguration {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionIncidentConfiguration {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xAA8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xAA8)
+                                                 : Layout<Tag>{Hash, 0xAA8};
     inline static constexpr Field<Tag,std::array<std::byte,1280>> perRegionUnlocks{layout, 0x270}; // b1280
     inline static constexpr Field<Tag,std::array<std::byte,768>> incidentCommunication{layout, 0x7A8}; // b768
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionIncidentFestival {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionIncidentFestival {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xCE0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xCE0)
+                                                 : Layout<Tag>{Hash, 0xCE0};
     inline static constexpr Field<Tag,std::array<std::byte,32>> festivalsPerRegion{layout, 0xCC0}; // b32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionIslandSettledNewsTracker {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionIslandSettledNewsTracker {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::array<std::byte,32>> regionSettledArticles{layout, 0x10}; // b32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionItemCrafter {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionItemCrafter {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xD0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xD0)
+                                                 : Layout<Tag>{Hash, 0xD0};
     inline static constexpr Field<Tag,std::array<std::byte,192>> craftableItemsInRegion{layout, 0x10}; // b192
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionItemFiltersScene {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionItemFiltersScene {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x40};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::array<std::byte,32>> regionFilter{layout, 0x20}; // b32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionItemSocketSet {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionItemSocketSet {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x34};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x34)
+                                                 : Layout<Tag>{Hash, 0x34};
     inline static constexpr Field<Tag,std::array<std::byte,32>> regionSetBuff{layout, 0x14}; // b32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionKontorScene {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionKontorScene {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x50};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x50)
+                                                 : Layout<Tag>{Hash, 0x50};
     inline static constexpr Field<Tag,std::array<std::byte,64>> regions{layout, 0x10}; // b64
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionMapGenerator {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionMapGenerator {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x288};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x288)
+                                                 : Layout<Tag>{Hash, 0x288};
     inline static constexpr Field<Tag,std::array<std::byte,576>> mineSlotCountPerResourceAmount{layout, 0x28}; // b576
     inline static constexpr Field<Tag,std::array<std::byte,32>> maxDecorationIslands{layout, 0x268}; // b32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionMapGeneratorInput {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionMapGeneratorInput {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uint16_t> setRegion{layout, 0x1A}; // u16
 };
-// enums.def | Ubisoft | enum-region-statechains-20261215.md
-template<const char (&Hash)[65]> struct RegionMapTemplate {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-statechains-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionMapTemplate {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x44};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x44)
+                                                 : Layout<Tag>{Hash, 0x44};
     inline static constexpr Field<Tag,std::uint16_t> templateRegion{layout, 0x42}; // u16
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionMetaSoundConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionMetaSoundConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x94};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x94)
+                                                 : Layout<Tag>{Hash, 0x94};
     inline static constexpr Field<Tag,std::array<std::byte,32>> stRegionConfig{layout, 0x74}; // b32
 };
 // scripting.def | Both | vanilla-dlc-mine-followup.md
-template<const char (&Hash)[65]> struct RegionMineSlots {
+template<const char (&Hash)[65], bool Paired = false> struct RegionMineSlots {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1138};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1138)
+                                                 : Layout<Tag>{Hash, 0x1138};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x1128}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x1130}; // ptr
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionMonumentRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionMonumentRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA)
+                                                 : Layout<Tag>{Hash, 0xA};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint16_t> region{layout, 0x4}; // u16
     inline static constexpr Field<Tag,std::uint16_t> sessionType{layout, 0x6}; // u16
     inline static constexpr Field<Tag,std::uint16_t> blockScore{layout, 0x8}; // u16
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionNewspaperBalancing {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionNewspaperBalancing {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x17C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x17C)
+                                                 : Layout<Tag>{Hash, 0x17C};
     inline static constexpr Field<Tag,std::uint32_t> activeInRegion{layout, 0x178}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionObjectPoolRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionObjectPoolRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> region{layout, 0x4}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionPopulationGroup {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionPopulationGroup {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2A};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2A)
+                                                 : Layout<Tag>{Hash, 0x2A};
     inline static constexpr Field<Tag,std::uint16_t> regional{layout, 0x28}; // u16
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionProduct {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionProduct {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x60};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x60)
+                                                 : Layout<Tag>{Hash, 0x60};
     inline static constexpr Field<Tag,std::uint32_t> associatedRegion{layout, 0x30}; // u32
     inline static constexpr Field<Tag,std::uintptr_t> productionBegin{layout, 0x50}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> productionEnd{layout, 0x58}; // ptr
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionProductionRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionProductionRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
+                                                 : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::uint16_t> regionType{layout, 0x0}; // u16
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionRandomIsland {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionRandomIsland {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uint32_t> islandRegion{layout, 0x18}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionRandomMapObject {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionRandomMapObject {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x270};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x270)
+                                                 : Layout<Tag>{Hash, 0x270};
     inline static constexpr Field<Tag,std::array<std::byte,576>> mapGeneratorSlotCountOverride{layout, 0x30}; // b576
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionResolverEntry {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionResolverEntry {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xE};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xE)
+                                                 : Layout<Tag>{Hash, 0xE};
     inline static constexpr Field<Tag,std::uintptr_t> filename{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,float> weight{layout, 0x8}; // f32
     inline static constexpr Field<Tag,std::uint16_t> spawnPlace{layout, 0xC}; // u16
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionResourceSetCondition {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionResourceSetCondition {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uint32_t> allowedRegion{layout, 0x14}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionRewardPool {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionRewardPool {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::array<std::byte,32>> rewardPools{layout, 0x10}; // b32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionRightClickMenu {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionRightClickMenu {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xD8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xD8)
+                                                 : Layout<Tag>{Hash, 0xD8};
     inline static constexpr Field<Tag,std::array<std::byte,192>> regions{layout, 0x18}; // b192
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionShortageNotificationRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionShortageNotificationRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC)
+                                                 : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::uint32_t> excludedRegions{layout, 0x8}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionStreetOverlayFeature {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionStreetOverlayFeature {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xE0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xE0)
+                                                 : Layout<Tag>{Hash, 0xE0};
     inline static constexpr Field<Tag,std::array<std::byte,32>> regionPathColors{layout, 0xB8}; // b32
     inline static constexpr Field<Tag,std::uintptr_t> pathTexture{layout, 0xD8}; // ptr
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionThirdParty {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionThirdParty {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
     inline static constexpr Field<Tag,std::uint32_t> allowedRegions{layout, 0x10}; // u32
 };
-// enums.def | Ubisoft | enum-region-capacity-20261215.md
-template<const char (&Hash)[65]> struct RegionTourismFeature {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-capacity-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionTourismFeature {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2B8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2B8)
+                                                 : Layout<Tag>{Hash, 0x2B8};
     inline static constexpr Field<Tag,std::array<std::byte,192>> regionSpecialistPools{layout, 0x1F8}; // b192
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionTradeRoutesScene {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionTradeRoutesScene {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xBC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xBC)
+                                                 : Layout<Tag>{Hash, 0xBC};
     inline static constexpr Field<Tag,std::array<std::byte,128>> filterPerRegion{layout, 0x3C}; // b128
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionWorkforceRow {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionWorkforceRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uintptr_t> tiersBegin{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> tiersEnd{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,float> generalModifier{layout, 0x18}; // f32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionWorkforceTier {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionWorkforceTier {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,float> value{layout, 0x0}; // f32
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x4}; // u32
 };
-// enums.def | Ubisoft | enum-region-specification-20261215.md
-template<const char (&Hash)[65]> struct RegionWorkforceTransferFeature {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-region-specification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionWorkforceTransferFeature {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,std::array<std::byte,32>> transferShipForRegion{layout, 0x10}; // b32
 };
-// vanilla.def | Ubisoft | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct RenderCoordinator {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-state-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct RenderCoordinator {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x390};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x390)
+                                                 : Layout<Tag>{Hash, 0x390};
     inline static constexpr Field<Tag,std::uintptr_t> alternate{layout, 0x388}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-hotel-restore-20261214.md
-template<const char (&Hash)[65]> struct Residence {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-hotel-restore-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct Residence {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xD0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xD0)
+                                                 : Layout<Tag>{Hash, 0xD0};
     inline static constexpr Field<Tag,std::uint32_t> populationGuid{layout, 0x20}; // u32
     inline static constexpr Field<Tag,float> totalHappiness{layout, 0xAC}; // f32
     inline static constexpr Field<Tag,std::uintptr_t> categoriesBegin{layout, 0xB8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> categoriesEnd{layout, 0xC0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> categoriesCapacity{layout, 0xC8}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-producer-20261215.md
-template<const char (&Hash)[65]> struct RuntimeBuilding {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-producer-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RuntimeBuilding {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
 };
-// buildings.def | Ubisoft | ai-construction-notification-20261215.md
-template<const char (&Hash)[65]> struct RuntimeBuildingVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | ai-construction-notification-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct RuntimeBuildingVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x40};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::uintptr_t> event{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> change{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> initialize{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> remove{layout, 0x38}; // ptr
 };
-// simulation.def | Ubisoft | trigger-runtime-lifecycle.md
-template<const char (&Hash)[65]> struct RuntimeCondition {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | trigger-runtime-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct RuntimeCondition {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x16D};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x16D)
+                                                 : Layout<Tag>{Hash, 0x16D};
     inline static constexpr Field<Tag,std::uintptr_t> self{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> selfControl{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> childrenBegin{layout, 0x28}; // ptr
@@ -2972,35 +3310,39 @@ template<const char (&Hash)[65]> struct RuntimeCondition {
     inline static constexpr Field<Tag,std::uint8_t> negated{layout, 0x16C}; // u8
 };
 // ore.def | Both | dlc-slot-vanilla-lifecycle-audit.md
-template<const char (&Hash)[65]> struct SaveContext {
+template<const char (&Hash)[65], bool Paired = false> struct SaveContext {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uint32_t> mode{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::uintptr_t> auxiliary{layout, 0x18}; // ptr
 };
 // ore.def | Both | dlc-slot-vanilla-lifecycle-audit.md
-template<const char (&Hash)[65]> struct SaveRequest {
+template<const char (&Hash)[65], bool Paired = false> struct SaveRequest {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x88};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x88)
+                                                 : Layout<Tag>{Hash, 0x88};
     inline static constexpr Field<Tag,std::uint8_t> dispatchReady{layout, 0x42}; // u8
     inline static constexpr Field<Tag,std::uint8_t> ready{layout, 0x43}; // u8
     inline static constexpr Field<Tag,std::uintptr_t> dataArchive{layout, 0x78}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> dataArchiveControl{layout, 0x80}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct SceneRenderTarget {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-state-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct SceneRenderTarget {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uint32_t> id{layout, 0x14}; // u32
 };
-// scripting.def | Ubisoft | script-runtime-bridges.md
-template<const char (&Hash)[65]> struct ScriptManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | script-runtime-bridges.md
+template<const char (&Hash)[65], bool Paired = false> struct ScriptManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x88};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x88)
+                                                 : Layout<Tag>{Hash, 0x88};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> lowFlag{layout, 0x58}; // u8
     inline static constexpr Field<Tag,std::uint8_t> pythonTextInput{layout, 0x59}; // u8
@@ -3009,98 +3351,110 @@ template<const char (&Hash)[65]> struct ScriptManager {
     inline static constexpr Field<Tag,std::uintptr_t> lua{layout, 0x78}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> luaControl{layout, 0x80}; // ptr
 };
-// scripting.def | Ubisoft | script-runtime-bridges.md
-template<const char (&Hash)[65]> struct ScriptManagerVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | script-runtime-bridges.md
+template<const char (&Hash)[65], bool Paired = false> struct ScriptManagerVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> initialize{layout, 0x8}; // ptr
 };
-// scripting.def | Ubisoft | python-misc-events.md
-template<const char (&Hash)[65]> struct SelectionEventElement {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-misc-events.md
+template<const char (&Hash)[65], bool Paired = false> struct SelectionEventElement {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uint64_t> first{layout, 0x0}; // u64
     inline static constexpr Field<Tag,std::uint64_t> second{layout, 0x8}; // u64
     inline static constexpr Field<Tag,std::uint64_t> third{layout, 0x10}; // u64
     inline static constexpr Field<Tag,std::uint32_t> last{layout, 0x18}; // u32
 };
-// scripting.def | Ubisoft | python-misc-events.md
-template<const char (&Hash)[65]> struct SelectionEventNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-misc-events.md
+template<const char (&Hash)[65], bool Paired = false> struct SelectionEventNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2C)
+                                                 : Layout<Tag>{Hash, 0x2C};
     inline static constexpr Field<Tag,std::array<std::byte,28>> value{layout, 0x10}; // b28
 };
-// simulation.def | Ubisoft | economy-auxiliary-consumer.md
-template<const char (&Hash)[65]> struct SessionContextManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-auxiliary-consumer.md
+template<const char (&Hash)[65], bool Paired = false> struct SessionContextManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x248};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x248)
+                                                 : Layout<Tag>{Hash, 0x248};
     inline static constexpr Field<Tag,std::array<std::byte,512>> contextSlots{layout, 0x48}; // b512
 };
 // ore.def | Both | save-publication-audit.md
-template<const char (&Hash)[65]> struct SessionDescriptor {
+template<const char (&Hash)[65], bool Paired = false> struct SessionDescriptor {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x42};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x42)
+                                                 : Layout<Tag>{Hash, 0x42};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x8}; // u32
     inline static constexpr Field<Tag,std::uint16_t> sessionId{layout, 0x40}; // u16
 };
-// scripting.def | Ubisoft | python-session-events.md
-template<const char (&Hash)[65]> struct SessionEnteredContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-session-events.md
+template<const char (&Hash)[65], bool Paired = false> struct SessionEnteredContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uint32_t> inputDword{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint8_t> entryByte{layout, 0x4}; // u8
     inline static constexpr Field<Tag,std::uint16_t> inputWord{layout, 0x6}; // u16
 };
-// scripting.def | Ubisoft | python-session-events.md
-template<const char (&Hash)[65]> struct SessionEventInterfaceVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-session-events.md
+template<const char (&Hash)[65], bool Paired = false> struct SessionEventInterfaceVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> sessionId{layout, 0x10}; // ptr
 };
-// scripting.def | Ubisoft | python-session-events.md
-template<const char (&Hash)[65]> struct SessionEventOwner {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-session-events.md
+template<const char (&Hash)[65], bool Paired = false> struct SessionEventOwner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1FB};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1FB)
+                                                 : Layout<Tag>{Hash, 0x1FB};
     inline static constexpr Field<Tag,std::uintptr_t> sessionInterfaceVtable{layout, 0x40}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> isNewSession{layout, 0x1FA}; // u8
 };
-// scripting.def | Ubisoft | python-session-events.md
-template<const char (&Hash)[65]> struct SessionEventOwnerVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-session-events.md
+template<const char (&Hash)[65], bool Paired = false> struct SessionEventOwnerVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1F0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1F0)
+                                                 : Layout<Tag>{Hash, 0x1F0};
     inline static constexpr Field<Tag,std::uintptr_t> sessionGuid{layout, 0x1E8}; // ptr
 };
 // ore.def | Both | save-publication-audit.md
-template<const char (&Hash)[65]> struct SessionHolder {
+template<const char (&Hash)[65], bool Paired = false> struct SessionHolder {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> descriptor{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> data{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> control{layout, 0x10}; // ptr
 };
 // ore.def | Both | save-publication-audit.md
-template<const char (&Hash)[65]> struct SessionJobVtable {
+template<const char (&Hash)[65], bool Paired = false> struct SessionJobVtable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> destroy{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> execute{layout, 0x10}; // ptr
 };
 // ore.def | Both | save-publication-audit.md
-template<const char (&Hash)[65]> struct SessionLoadJob {
+template<const char (&Hash)[65], bool Paired = false> struct SessionLoadJob {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x88};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x88)
+                                                 : Layout<Tag>{Hash, 0x88};
     inline static constexpr Field<Tag,std::uint8_t> result{layout, 0x48}; // u8
     inline static constexpr Field<Tag,std::uint32_t> phase{layout, 0x4C}; // u32
     inline static constexpr Field<Tag,std::uintptr_t> slots{layout, 0x68}; // ptr
@@ -3109,124 +3463,139 @@ template<const char (&Hash)[65]> struct SessionLoadJob {
     inline static constexpr Field<Tag,std::uint64_t> count{layout, 0x80}; // u64
 };
 // ore.def | Both | save-publication-audit.md
-template<const char (&Hash)[65]> struct SessionLoadNode {
+template<const char (&Hash)[65], bool Paired = false> struct SessionLoadNode {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uintptr_t> descriptor{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> data{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> control{layout, 0x10}; // ptr
 };
-// scripting.def | Ubisoft | python-session-events.md
-template<const char (&Hash)[65]> struct SessionLoadedContext {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-session-events.md
+template<const char (&Hash)[65], bool Paired = false> struct SessionLoadedContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x9};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x9)
+                                                 : Layout<Tag>{Hash, 0x9};
     inline static constexpr Field<Tag,std::uint32_t> sessionGuid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint8_t> isNewSession{layout, 0x4}; // u8
     inline static constexpr Field<Tag,std::uint16_t> sessionId{layout, 0x6}; // u16
     inline static constexpr Field<Tag,std::uint8_t> allSessionsLoaded{layout, 0x8}; // u8
 };
-// simulation.def | Ubisoft | object-component-foundations.md
-template<const char (&Hash)[65]> struct SessionLookupOwner {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | object-component-foundations.md
+template<const char (&Hash)[65], bool Paired = false> struct SessionLookupOwner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xF0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xF0)
+                                                 : Layout<Tag>{Hash, 0xF0};
     inline static constexpr Field<Tag,std::uintptr_t> component{layout, 0xE8}; // ptr
 };
 // ore.def | Both | ../../NativeModBase/slot_trace.h
-template<const char (&Hash)[65]> struct SessionSavePayload {
+template<const char (&Hash)[65], bool Paired = false> struct SessionSavePayload {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC)
+                                                 : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::uint64_t> ownerToken{layout, 0x0}; // u64
     inline static constexpr Field<Tag,std::uint32_t> discriminator{layout, 0x8}; // u32
 };
 // ore.def | Both | dlc-slot-vanilla-lifecycle-audit.md
-template<const char (&Hash)[65]> struct SessionWriteHolder {
+template<const char (&Hash)[65], bool Paired = false> struct SessionWriteHolder {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x79};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x79)
+                                                 : Layout<Tag>{Hash, 0x79};
     inline static constexpr Field<Tag,std::uint8_t> result{layout, 0x78}; // u8
 };
-// vanilla.def | Ubisoft | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct ShadowDeviceVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-state-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct ShadowDeviceVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x100};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x100)
+                                                 : Layout<Tag>{Hash, 0x100};
     inline static constexpr Field<Tag,std::uintptr_t> allocate{layout, 0xA8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> release{layout, 0xF8}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct ShadowEffect {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-state-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct ShadowEffect {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x152};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x152)
+                                                 : Layout<Tag>{Hash, 0x152};
     inline static constexpr Field<Tag,std::uint8_t> ready{layout, 0x151}; // u8
 };
-// vanilla.def | Ubisoft | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct ShadowOwner {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-state-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct ShadowOwner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x48};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x48)
+                                                 : Layout<Tag>{Hash, 0x48};
     inline static constexpr Field<Tag,std::uintptr_t> effect{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> temporary{layout, 0x30}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> infoA{layout, 0x38}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> infoB{layout, 0x40}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct ShadowPass {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-state-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct ShadowPass {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x11};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x11)
+                                                 : Layout<Tag>{Hash, 0x11};
     inline static constexpr Field<Tag,std::uint8_t> valid{layout, 0x10}; // u8
 };
 // ore.def | Both | dlc-slot-persistence-design.md
-template<const char (&Hash)[65]> struct SlotBindingNode {
+template<const char (&Hash)[65], bool Paired = false> struct SlotBindingNode {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uint64_t> identity{layout, 0x10}; // u64
     inline static constexpr Field<Tag,std::uintptr_t> object{layout, 0x18}; // ptr
 };
 // ore.def | Both | changemine-persistence.md
-template<const char (&Hash)[65]> struct SlotLedgerNode {
+template<const char (&Hash)[65], bool Paired = false> struct SlotLedgerNode {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x18}; // u32
 };
 // ore.def | Both | dlc-slot-ingame-diagnostic.md
-template<const char (&Hash)[65]> struct SlotManager {
+template<const char (&Hash)[65], bool Paired = false> struct SlotManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xB8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xB8)
+                                                 : Layout<Tag>{Hash, 0xB8};
     inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> slotLists{layout, 0x48}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> assignmentCount{layout, 0x70}; // u64
     inline static constexpr Field<Tag,std::uint64_t> processedCount{layout, 0xB0}; // u64
 };
 // ore.def | Both | dlc-slot-ore-roundtrip.md
-template<const char (&Hash)[65]> struct SlotManagerVtable {
+template<const char (&Hash)[65], bool Paired = false> struct SlotManagerVtable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC8)
+                                                 : Layout<Tag>{Hash, 0xC8};
     inline static constexpr Field<Tag,std::uintptr_t> destroy{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> serialize{layout, 0xA8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> afterLoad{layout, 0xC0}; // ptr
 };
 // ore.def | Both | ../../NativeModBase/slot_ore_assets.h
-template<const char (&Hash)[65]> struct SlotProperty {
+template<const char (&Hash)[65], bool Paired = false> struct SlotProperty {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
     inline static constexpr Field<Tag,std::int16_t> type{layout, 0x12}; // i16
 };
 // ore.def | Both | ../../NativeModBase/slot_ore_registry.h
-template<const char (&Hash)[65]> struct SlotRegistryBucket {
+template<const char (&Hash)[65], bool Paired = false> struct SlotRegistryBucket {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xB3};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xB3)
+                                                 : Layout<Tag>{Hash, 0xB3};
     inline static constexpr Field<Tag,std::uintptr_t> primarySentinel{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> primaryCount{layout, 0x28}; // u64
     inline static constexpr Field<Tag,std::uintptr_t> primaryBuckets{layout, 0x30}; // ptr
@@ -3242,174 +3611,195 @@ template<const char (&Hash)[65]> struct SlotRegistryBucket {
     inline static constexpr Field<Tag,std::uint8_t> deferred{layout, 0xB2}; // u8
 };
 // ore.def | Both | ../../NativeModBase/slot_ore_assets.h
-template<const char (&Hash)[65]> struct SlotRelation {
+template<const char (&Hash)[65], bool Paired = false> struct SlotRelation {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
     inline static constexpr Field<Tag,std::uint32_t> value{layout, 0x10}; // u32
 };
 // scripting.def | Both | vanilla-dlc-mine-followup.md
-template<const char (&Hash)[65]> struct SlotSelectedContext {
+template<const char (&Hash)[65], bool Paired = false> struct SlotSelectedContext {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4D0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4D0)
+                                                 : Layout<Tag>{Hash, 0x4D0};
     inline static constexpr Field<Tag,std::uintptr_t> islandManager{layout, 0x4C8}; // ptr
 };
 // ore.def | Both | ../../NativeModBase/slot_ore_assets.h
-template<const char (&Hash)[65]> struct SlotVariants {
+template<const char (&Hash)[65], bool Paired = false> struct SlotVariants {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x20}; // ptr
 };
 // scripting.def | Both | vanilla-dlc-mine-followup.md
-template<const char (&Hash)[65]> struct SlotVisitorWrapper {
+template<const char (&Hash)[65], bool Paired = false> struct SlotVisitorWrapper {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> object{layout, 0x8}; // ptr
 };
-// simulation.def | Ubisoft | simulation-clock.md
-template<const char (&Hash)[65]> struct SlowdownConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | simulation-clock.md
+template<const char (&Hash)[65], bool Paired = false> struct SlowdownConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x30};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
     inline static constexpr Field<Tag,float> slowdownSpeed{layout, 0x2C}; // f32
 };
-// vanilla.def | Ubisoft | vanilla-tourism-spawn-20261214.md
-template<const char (&Hash)[65]> struct SpawnAreaAsset {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-tourism-spawn-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct SpawnAreaAsset {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x40};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::uint32_t> typeMask{layout, 0x34}; // u32
     inline static constexpr Field<Tag,float> distance{layout, 0x3C}; // f32
 };
-// vanilla.def | Ubisoft | vanilla-tourism-spawn-20261214.md
-template<const char (&Hash)[65]> struct SpawnAreaRequest {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-tourism-spawn-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct SpawnAreaRequest {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x52};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x52)
+                                                 : Layout<Tag>{Hash, 0x52};
     inline static constexpr Field<Tag,std::uint32_t> mask{layout, 0x4}; // u32
     inline static constexpr Field<Tag,float> distance{layout, 0x30}; // f32
     inline static constexpr Field<Tag,std::uint16_t> context{layout, 0x50}; // u16
 };
-// vanilla.def | Ubisoft | vanilla-squad-handoff-20261214.md
-template<const char (&Hash)[65]> struct Squad {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-squad-handoff-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct Squad {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xB0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xB0)
+                                                 : Layout<Tag>{Hash, 0xB0};
     inline static constexpr Field<Tag,std::array<std::byte,96>> memberStorage{layout, 0x8}; // b96
     inline static constexpr Field<Tag,std::int32_t> count{layout, 0x68}; // i32
     inline static constexpr Field<Tag,std::uintptr_t> tasks{layout, 0x70}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> fleeTime{layout, 0xA0}; // u64
     inline static constexpr Field<Tag,std::uint64_t> attackTime{layout, 0xA8}; // u64
 };
-// vanilla.def | Ubisoft | vanilla-squad-handoff-20261214.md
-template<const char (&Hash)[65]> struct SquadCommandQueue {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-squad-handoff-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct SquadCommandQueue {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x38};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x38)
+                                                 : Layout<Tag>{Hash, 0x38};
     inline static constexpr Field<Tag,std::uint8_t> stance{layout, 0x29}; // u8
     inline static constexpr Field<Tag,float> x{layout, 0x2C}; // f32
     inline static constexpr Field<Tag,float> y{layout, 0x30}; // f32
     inline static constexpr Field<Tag,float> z{layout, 0x34}; // f32
 };
-// vanilla.def | Ubisoft | vanilla-squad-handoff-20261214.md
-template<const char (&Hash)[65]> struct SquadCommandVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-squad-handoff-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct SquadCommandVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x70};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x70)
+                                                 : Layout<Tag>{Hash, 0x70};
     inline static constexpr Field<Tag,std::uintptr_t> canRemove{layout, 0x48}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> terminate{layout, 0x68}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-squad-handoff-20261214.md
-template<const char (&Hash)[65]> struct SquadFleeTask {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-squad-handoff-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct SquadFleeTask {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,float> x{layout, 0x8}; // f32
     inline static constexpr Field<Tag,float> y{layout, 0xC}; // f32
 };
-// vanilla.def | Ubisoft | vanilla-squad-handoff-20261214.md
-template<const char (&Hash)[65]> struct SquadMember {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-squad-handoff-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct SquadMember {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> cache{layout, 0x8}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-squad-handoff-20261214.md
-template<const char (&Hash)[65]> struct SquadMoveResult {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-squad-handoff-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct SquadMoveResult {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
+                                                 : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::uint8_t> movementClass{layout, 0x0}; // u8
     inline static constexpr Field<Tag,std::uint8_t> valid{layout, 0x1}; // u8
 };
-// vanilla.def | Ubisoft | vanilla-squad-handoff-20261214.md
-template<const char (&Hash)[65]> struct SquadTaskVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-squad-handoff-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct SquadTaskVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uintptr_t> cleanup{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> type{layout, 0x20}; // ptr
 };
-// simulation.def | Ubisoft | economy-storage.md
-template<const char (&Hash)[65]> struct StorageVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-storage.md
+template<const char (&Hash)[65], bool Paired = false> struct StorageVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xD0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xD0)
+                                                 : Layout<Tag>{Hash, 0xD0};
     inline static constexpr Field<Tag,std::uintptr_t> add{layout, 0x90}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> remove{layout, 0x98}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> adjustProduct{layout, 0xC0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> adjustAll{layout, 0xC8}; // ptr
 };
 // vanilla.def | Both | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct TerrainCache {
+template<const char (&Hash)[65], bool Paired = false> struct TerrainCache {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x308C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x308C)
+                                                 : Layout<Tag>{Hash, 0x308C};
     inline static constexpr Field<Tag,std::uint8_t> enabled{layout, 0x20}; // u8
     inline static constexpr Field<Tag,std::int32_t> accounted{layout, 0x24}; // i32
     inline static constexpr Field<Tag,std::int32_t> outstanding{layout, 0x3088}; // i32
 };
-// vanilla.def | Ubisoft | vanilla-render-failure-20261214.md
-template<const char (&Hash)[65]> struct TerrainCallbackVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-failure-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct TerrainCallbackVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x40};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::uintptr_t> parse{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> complete{layout, 0x30}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> canceled{layout, 0x38}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-terrain-lifetime-20261215.md
-template<const char (&Hash)[65]> struct TerrainData {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-terrain-lifetime-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct TerrainData {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> treesBegin{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> treesEnd{layout, 0x18}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-terrain-lifetime-20261215.md
-template<const char (&Hash)[65]> struct TerrainManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-terrain-lifetime-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct TerrainManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xC8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC8)
+                                                 : Layout<Tag>{Hash, 0xC8};
     inline static constexpr Field<Tag,std::uintptr_t> cache{layout, 0xC0}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-terrain-lifetime-20261215.md
-template<const char (&Hash)[65]> struct TerrainManagerVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-terrain-lifetime-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct TerrainManagerVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x28};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
     inline static constexpr Field<Tag,std::uintptr_t> allocate{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> release{layout, 0x20}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-render-failure-20261214.md
-template<const char (&Hash)[65]> struct TerrainRequest {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-failure-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct TerrainRequest {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x60};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x60)
+                                                 : Layout<Tag>{Hash, 0x60};
     inline static constexpr Field<Tag,std::uint32_t> flags{layout, 0x8}; // u32
     inline static constexpr Field<Tag,std::uint8_t> success{layout, 0x40}; // u8
     inline static constexpr Field<Tag,std::uint8_t> done{layout, 0x41}; // u8
@@ -3418,101 +3808,113 @@ template<const char (&Hash)[65]> struct TerrainRequest {
     inline static constexpr Field<Tag,std::uint32_t> kind{layout, 0x50}; // u32
     inline static constexpr Field<Tag,std::uintptr_t> tile{layout, 0x58}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-render-failure-20261214.md
-template<const char (&Hash)[65]> struct TerrainRequestVtable {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-failure-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct TerrainRequestVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> resourceJob{layout, 0x10}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> failure{layout, 0x18}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-terrain-lifetime-20261215.md
-template<const char (&Hash)[65]> struct TerrainSession {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-terrain-lifetime-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct TerrainSession {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x88};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x88)
+                                                 : Layout<Tag>{Hash, 0x88};
     inline static constexpr Field<Tag,std::uintptr_t> terrain{layout, 0x80}; // ptr
 };
-// vanilla.def | Ubisoft | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct TerrainSizeReport {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-state-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct TerrainSizeReport {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x34};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x34)
+                                                 : Layout<Tag>{Hash, 0x34};
     inline static constexpr Field<Tag,std::uint32_t> term0{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> term1{layout, 0x8}; // u32
     inline static constexpr Field<Tag,std::uint32_t> term2{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::uint32_t> term3{layout, 0x18}; // u32
     inline static constexpr Field<Tag,std::uint32_t> term4{layout, 0x30}; // u32
 };
-// vanilla.def | Ubisoft | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct TerrainTile {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-state-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct TerrainTile {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x41};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x41)
+                                                 : Layout<Tag>{Hash, 0x41};
     inline static constexpr Field<Tag,std::uint8_t> pending{layout, 0x8}; // u8
     inline static constexpr Field<Tag,std::uint8_t> accounted{layout, 0x40}; // u8
 };
-// enums.def | Ubisoft | enum-toolone-initialization-20261215.md
-template<const char (&Hash)[65]> struct ToolOneCache {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-toolone-initialization-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ToolOneCache {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1603};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1603)
+                                                 : Layout<Tag>{Hash, 0x1603};
     inline static constexpr Field<Tag,std::uintptr_t> worker{layout, 0x15F8}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> pathMode{layout, 0x1602}; // u8
 };
-// scripting.def | Ubisoft | python-misc-events.md
-template<const char (&Hash)[65]> struct ToolOneDataHelper {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// scripting.def | Both | python-misc-events.md
+template<const char (&Hash)[65], bool Paired = false> struct ToolOneDataHelper {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4C1};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4C1)
+                                                 : Layout<Tag>{Hash, 0x4C1};
     inline static constexpr Field<Tag,std::uint8_t> unloadFlag{layout, 0x4C0}; // u8
 };
-// enums.def | Ubisoft | enum-toolone-initialization-20261215.md
-template<const char (&Hash)[65]> struct ToolOneWorker {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-toolone-initialization-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct ToolOneWorker {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x48};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x48)
+                                                 : Layout<Tag>{Hash, 0x48};
     inline static constexpr Field<Tag,std::uintptr_t> registry{layout, 0x40}; // ptr
 };
-// simulation.def | Ubisoft | trigger-registration.md
-template<const char (&Hash)[65]> struct TriggerConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | trigger-registration.md
+template<const char (&Hash)[65], bool Paired = false> struct TriggerConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x13};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x13)
+                                                 : Layout<Tag>{Hash, 0x13};
     inline static constexpr Field<Tag,std::uint8_t> autoRegisterTrigger{layout, 0x10}; // u8
     inline static constexpr Field<Tag,std::uint8_t> autoSelfUnlock{layout, 0x11}; // u8
     inline static constexpr Field<Tag,std::uint8_t> usedBySecondParties{layout, 0x12}; // u8
 };
-// simulation.def | Ubisoft | trigger-registration.md
-template<const char (&Hash)[65]> struct TriggerCreator {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | trigger-registration.md
+template<const char (&Hash)[65], bool Paired = false> struct TriggerCreator {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x15};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x15)
+                                                 : Layout<Tag>{Hash, 0x15};
     inline static constexpr Field<Tag,std::uintptr_t> asset{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::uint8_t> flag{layout, 0x14}; // u8
 };
-// buildings.def | Ubisoft | module-parent-unique-registry-20261215.md
-template<const char (&Hash)[65]> struct UniqueBucket {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | module-parent-unique-registry-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct UniqueBucket {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
+                                                 : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::uint16_t> key{layout, 0x0}; // u16
 };
-// buildings.def | Ubisoft | module-parent-unique-registry-20261215.md
-template<const char (&Hash)[65]> struct UniqueBucketNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | module-parent-unique-registry-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct UniqueBucketNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::uint16_t> type{layout, 0x14}; // u16
     inline static constexpr Field<Tag,std::uint64_t> identity{layout, 0x18}; // u64
 };
-// buildings.def | Ubisoft | module-parent-unique-registry-20261215.md
-template<const char (&Hash)[65]> struct UniqueBuildingHandler {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | module-parent-unique-registry-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct UniqueBuildingHandler {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x68};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x68)
+                                                 : Layout<Tag>{Hash, 0x68};
     inline static constexpr Field<Tag,std::uintptr_t> areaBegin{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> areaEnd{layout, 0x20}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> sessionBegin{layout, 0x38}; // ptr
@@ -3521,70 +3923,78 @@ template<const char (&Hash)[65]> struct UniqueBuildingHandler {
     inline static constexpr Field<Tag,std::uintptr_t> gameEnd{layout, 0x60}; // ptr
 };
 // buildings.def | Both | module-parent-build-contract.md
-template<const char (&Hash)[65]> struct UniqueEntry {
+template<const char (&Hash)[65], bool Paired = false> struct UniqueEntry {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x4};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4)
+                                                 : Layout<Tag>{Hash, 0x4};
     inline static constexpr Field<Tag,std::uint16_t> type{layout, 0x0}; // u16
     inline static constexpr Field<Tag,std::uint16_t> scope{layout, 0x2}; // u16
 };
-// enums.def | Ubisoft | enum-uniquetype-expansion-20261215.md
-template<const char (&Hash)[65]> struct UniqueGameAreaRecord {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-uniquetype-expansion-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct UniqueGameAreaRecord {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x12};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x12)
+                                                 : Layout<Tag>{Hash, 0x12};
     inline static constexpr Field<Tag,std::uint16_t> area{layout, 0x10}; // u16
 };
-// buildings.def | Ubisoft | module-parent-unique-registry-20261215.md
-template<const char (&Hash)[65]> struct UniqueGameRecord {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | module-parent-unique-registry-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct UniqueGameRecord {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint16_t> type{layout, 0x4}; // u16
     inline static constexpr Field<Tag,std::uint64_t> identity{layout, 0x8}; // u64
 };
-// buildings.def | Ubisoft | module-parent-unique-registry-20261215.md
-template<const char (&Hash)[65]> struct UniqueParticipantProfile {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// buildings.def | Both | module-parent-unique-registry-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct UniqueParticipantProfile {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x78};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x78)
+                                                 : Layout<Tag>{Hash, 0x78};
     inline static constexpr Field<Tag,std::uintptr_t> handler{layout, 0x70}; // ptr
 };
-// enums.def | Ubisoft | enum-uniquetype-statechains-20261215.md
-template<const char (&Hash)[65]> struct UniqueReplacementTuple {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// enums.def | Both | enum-uniquetype-statechains-20261215.md
+template<const char (&Hash)[65], bool Paired = false> struct UniqueReplacementTuple {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint16_t> type{layout, 0x4}; // u16
     inline static constexpr Field<Tag,std::uint64_t> identity{layout, 0x8}; // u64
 };
-// simulation.def | Ubisoft | unlock-lifecycle.md
-template<const char (&Hash)[65]> struct UnlockConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | unlock-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct UnlockConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x1B};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1B)
+                                                 : Layout<Tag>{Hash, 0x1B};
     inline static constexpr Field<Tag,std::uint8_t> defaultLockedState{layout, 0x10}; // u8
     inline static constexpr Field<Tag,std::uint8_t> unpackable{layout, 0x11}; // u8
     inline static constexpr Field<Tag,std::uint32_t> dlcDependency{layout, 0x14}; // u32
     inline static constexpr Field<Tag,std::int16_t> scope{layout, 0x18}; // i16
     inline static constexpr Field<Tag,std::uint8_t> visibleWhenLocked{layout, 0x1A}; // u8
 };
-// simulation.def | Ubisoft | unlock-state.md
-template<const char (&Hash)[65]> struct UnlockHashMap {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | unlock-state.md
+template<const char (&Hash)[65], bool Paired = false> struct UnlockHashMap {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x38};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x38)
+                                                 : Layout<Tag>{Hash, 0x38};
     inline static constexpr Field<Tag,std::uintptr_t> sentinel{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> buckets{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> mask{layout, 0x30}; // u64
 };
-// simulation.def | Ubisoft | unlock-lifecycle.md
-template<const char (&Hash)[65]> struct UnlockManager {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | unlock-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct UnlockManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x198};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x198)
+                                                 : Layout<Tag>{Hash, 0x198};
     inline static constexpr Field<Tag,std::uintptr_t> trackingBegin{layout, 0x120}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> trackingEnd{layout, 0x128}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> trackingCapacity{layout, 0x130}; // ptr
@@ -3595,45 +4005,50 @@ template<const char (&Hash)[65]> struct UnlockManager {
     inline static constexpr Field<Tag,std::uintptr_t> relockEnd{layout, 0x188}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> relockCapacity{layout, 0x190}; // ptr
 };
-// simulation.def | Ubisoft | unlock-lifecycle.md
-template<const char (&Hash)[65]> struct UnlockNode {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | unlock-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct UnlockNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x18};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x10}; // u32
     inline static constexpr Field<Tag,std::int32_t> state{layout, 0x14}; // i32
 };
-// simulation.def | Ubisoft | unlock-bootstrap-persistence.md
-template<const char (&Hash)[65]> struct UnlockSelectorRecord {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | unlock-bootstrap-persistence.md
+template<const char (&Hash)[65], bool Paired = false> struct UnlockSelectorRecord {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x2};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
+                                                 : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::int16_t> selector{layout, 0x0}; // i16
 };
 // ore.def | Both | ../../NativeModBase/slot_ore_assets.h
-template<const char (&Hash)[65]> struct VariationGeometry {
+template<const char (&Hash)[65], bool Paired = false> struct VariationGeometry {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x90};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x90)
+                                                 : Layout<Tag>{Hash, 0x90};
     inline static constexpr Field<Tag,float> lowX{layout, 0x80}; // f32
     inline static constexpr Field<Tag,float> lowY{layout, 0x84}; // f32
     inline static constexpr Field<Tag,float> highX{layout, 0x88}; // f32
     inline static constexpr Field<Tag,float> highY{layout, 0x8C}; // f32
 };
 // ore.def | Both | ../../NativeModBase/slot_ore_assets.h
-template<const char (&Hash)[65]> struct VariationName {
+template<const char (&Hash)[65], bool Paired = false> struct VariationName {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x20};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::array<std::byte,16>> storage{layout, 0x0}; // b16
     inline static constexpr Field<Tag,std::uint64_t> length{layout, 0x10}; // u64
     inline static constexpr Field<Tag,std::uint64_t> capacity{layout, 0x18}; // u64
 };
-// vanilla.def | Ubisoft | vanilla-render-state-20261214.md
-template<const char (&Hash)[65]> struct ViewDistanceSettings {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// vanilla.def | Both | vanilla-render-state-20261214.md
+template<const char (&Hash)[65], bool Paired = false> struct ViewDistanceSettings {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x58};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x58)
+                                                 : Layout<Tag>{Hash, 0x58};
     inline static constexpr Field<Tag,float> view{layout, 0x0}; // f32
     inline static constexpr Field<Tag,float> viewSquared{layout, 0x4}; // f32
     inline static constexpr Field<Tag,float> object{layout, 0x8}; // f32
@@ -3657,63 +4072,914 @@ template<const char (&Hash)[65]> struct ViewDistanceSettings {
     inline static constexpr Field<Tag,float> lod3Squared{layout, 0x50}; // f32
     inline static constexpr Field<Tag,float> lod4Squared{layout, 0x54}; // f32
 };
-// simulation.def | Ubisoft | economy-storage-lifecycle.md
-template<const char (&Hash)[65]> struct WarehouseConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-storage-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct WarehouseConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x16};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x16)
+                                                 : Layout<Tag>{Hash, 0x16};
     inline static constexpr Field<Tag,std::int32_t> storageMax{layout, 0x10}; // i32
     inline static constexpr Field<Tag,std::int16_t> storageType{layout, 0x14}; // i16
 };
-// simulation.def | Ubisoft | economy-storage-lifecycle.md
-template<const char (&Hash)[65]> struct WarehouseProvider {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-storage-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct WarehouseProvider {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x6C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x6C)
+                                                 : Layout<Tag>{Hash, 0x6C};
     inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> storage{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,std::int32_t> contribution{layout, 0x20}; // i32
     inline static constexpr Field<Tag,std::int32_t> modifier{layout, 0x68}; // i32
 };
-// simulation.def | Ubisoft | economy-storage-lifecycle.md
-template<const char (&Hash)[65]> struct WarehouseUpgradeConfig {
-    static_assert(&Hash == &profiles::ubisoft34203, "Unsupported profile");
+// simulation.def | Both | economy-storage-lifecycle.md
+template<const char (&Hash)[65], bool Paired = false> struct WarehouseUpgradeConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x14};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
     inline static constexpr Field<Tag,std::int32_t> capacityModifier{layout, 0x10}; // i32
 };
 // simulation.def | Both | dlc-slot-persistence-design.md
-template<const char (&Hash)[65]> struct WorldArea {
+template<const char (&Hash)[65], bool Paired = false> struct WorldArea {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0xA};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA)
+                                                 : Layout<Tag>{Hash, 0xA};
     inline static constexpr Field<Tag,std::uint16_t> roleKey{layout, 0x8}; // u16
 };
 // simulation.def | Both | dlc-slot-persistence-design.md
-template<const char (&Hash)[65]> struct WorldAreaEntry {
+template<const char (&Hash)[65], bool Paired = false> struct WorldAreaEntry {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x10};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
     inline static constexpr Field<Tag,std::uintptr_t> area{layout, 0x8}; // ptr
 };
 // simulation.def | Both | dlc-slot-persistence-design.md
-template<const char (&Hash)[65]> struct WorldAreaTable {
+template<const char (&Hash)[65], bool Paired = false> struct WorldAreaTable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x68};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x68)
+                                                 : Layout<Tag>{Hash, 0x68};
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x58}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x60}; // ptr
 };
 // simulation.def | Both | dlc-slot-persistence-design.md
-template<const char (&Hash)[65]> struct WorldUpdateVtable {
+template<const char (&Hash)[65], bool Paired = false> struct WorldUpdateVtable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr Layout<Tag> layout{Hash, 0x190};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x190)
+                                                 : Layout<Tag>{Hash, 0x190};
     inline static constexpr Field<Tag,std::uintptr_t> phase178{layout, 0x178}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> phase180{layout, 0x180}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> phase188{layout, 0x188}; // ptr
 };
 } // namespace detail
+using ActionObjectFilter = detail::ActionObjectFilter<profiles::ubisoft34203, true>;
+static_assert(ActionObjectFilter::layout.extent > 0);
+using AdditionalOutput = detail::AdditionalOutput<profiles::ubisoft34203, true>;
+static_assert(AdditionalOutput::layout.extent > 0);
+using AdditionalOutputConfig = detail::AdditionalOutputConfig<profiles::ubisoft34203, true>;
+static_assert(AdditionalOutputConfig::layout.extent > 0);
+using AiBalanceComponent = detail::AiBalanceComponent<profiles::ubisoft34203, true>;
+static_assert(AiBalanceComponent::layout.extent > 0);
+using AiBalanceDeltaNode = detail::AiBalanceDeltaNode<profiles::ubisoft34203, true>;
+static_assert(AiBalanceDeltaNode::layout.extent > 0);
+using AiBalanceIsland = detail::AiBalanceIsland<profiles::ubisoft34203, true>;
+static_assert(AiBalanceIsland::layout.extent > 0);
+using AiBalanceResourceNode = detail::AiBalanceResourceNode<profiles::ubisoft34203, true>;
+static_assert(AiBalanceResourceNode::layout.extent > 0);
+using AiBalanceSession = detail::AiBalanceSession<profiles::ubisoft34203, true>;
+static_assert(AiBalanceSession::layout.extent > 0);
+using AiBalanceTransferVtable = detail::AiBalanceTransferVtable<profiles::ubisoft34203, true>;
+static_assert(AiBalanceTransferVtable::layout.extent > 0);
+using AiBudgetRow = detail::AiBudgetRow<profiles::ubisoft34203, true>;
+static_assert(AiBudgetRow::layout.extent > 0);
+using AiBuildingCommand = detail::AiBuildingCommand<profiles::ubisoft34203, true>;
+static_assert(AiBuildingCommand::layout.extent > 0);
+using AiBuildingOrientation = detail::AiBuildingOrientation<profiles::ubisoft34203, true>;
+static_assert(AiBuildingOrientation::layout.extent > 0);
+using AiChildNode = detail::AiChildNode<profiles::ubisoft34203, true>;
+static_assert(AiChildNode::layout.extent > 0);
+using AiConstructionAssetCache = detail::AiConstructionAssetCache<profiles::ubisoft34203, true>;
+static_assert(AiConstructionAssetCache::layout.extent > 0);
+using AiConstructionCallbackVtable = detail::AiConstructionCallbackVtable<profiles::ubisoft34203, true>;
+static_assert(AiConstructionCallbackVtable::layout.extent > 0);
+using AiConstructionCollector = detail::AiConstructionCollector<profiles::ubisoft34203, true>;
+static_assert(AiConstructionCollector::layout.extent > 0);
+using AiConstructionConfig = detail::AiConstructionConfig<profiles::ubisoft34203, true>;
+static_assert(AiConstructionConfig::layout.extent > 0);
+using AiConstructionDescriptor = detail::AiConstructionDescriptor<profiles::ubisoft34203, true>;
+static_assert(AiConstructionDescriptor::layout.extent > 0);
+using AiConstructionIsland = detail::AiConstructionIsland<profiles::ubisoft34203, true>;
+static_assert(AiConstructionIsland::layout.extent > 0);
+using AiConstructionJob = detail::AiConstructionJob<profiles::ubisoft34203, true>;
+static_assert(AiConstructionJob::layout.extent > 0);
+using AiConstructionJobVtable = detail::AiConstructionJobVtable<profiles::ubisoft34203, true>;
+static_assert(AiConstructionJobVtable::layout.extent > 0);
+using AiConstructionManager = detail::AiConstructionManager<profiles::ubisoft34203, true>;
+static_assert(AiConstructionManager::layout.extent > 0);
+using AiConstructionManagerVtable = detail::AiConstructionManagerVtable<profiles::ubisoft34203, true>;
+static_assert(AiConstructionManagerVtable::layout.extent > 0);
+using AiConstructionNotification = detail::AiConstructionNotification<profiles::ubisoft34203, true>;
+static_assert(AiConstructionNotification::layout.extent > 0);
+using AiConstructionRow = detail::AiConstructionRow<profiles::ubisoft34203, true>;
+static_assert(AiConstructionRow::layout.extent > 0);
+using AiConstructionState = detail::AiConstructionState<profiles::ubisoft34203, true>;
+static_assert(AiConstructionState::layout.extent > 0);
+using AiContainedBuilding = detail::AiContainedBuilding<profiles::ubisoft34203, true>;
+static_assert(AiContainedBuilding::layout.extent > 0);
+using AiCostRow = detail::AiCostRow<profiles::ubisoft34203, true>;
+static_assert(AiCostRow::layout.extent > 0);
+using AiCostVector = detail::AiCostVector<profiles::ubisoft34203, true>;
+static_assert(AiCostVector::layout.extent > 0);
+using AiManagerContext = detail::AiManagerContext<profiles::ubisoft34203, true>;
+static_assert(AiManagerContext::layout.extent > 0);
+using AiManagerContextVtable = detail::AiManagerContextVtable<profiles::ubisoft34203, true>;
+static_assert(AiManagerContextVtable::layout.extent > 0);
+using AiManagerCreator = detail::AiManagerCreator<profiles::ubisoft34203, true>;
+static_assert(AiManagerCreator::layout.extent > 0);
+using AiManagerFactoryVtable = detail::AiManagerFactoryVtable<profiles::ubisoft34203, true>;
+static_assert(AiManagerFactoryVtable::layout.extent > 0);
+using AiParentNode = detail::AiParentNode<profiles::ubisoft34203, true>;
+static_assert(AiParentNode::layout.extent > 0);
+using AiParticipantBudgetState = detail::AiParticipantBudgetState<profiles::ubisoft34203, true>;
+static_assert(AiParticipantBudgetState::layout.extent > 0);
+using AiRegionalRequirement = detail::AiRegionalRequirement<profiles::ubisoft34203, true>;
+static_assert(AiRegionalRequirement::layout.extent > 0);
+using AiRetainedSessionEntry = detail::AiRetainedSessionEntry<profiles::ubisoft34203, true>;
+static_assert(AiRetainedSessionEntry::layout.extent > 0);
+using AiSlotAsset = detail::AiSlotAsset<profiles::ubisoft34203, true>;
+static_assert(AiSlotAsset::layout.extent > 0);
+using AiStorageAvailabilityNode = detail::AiStorageAvailabilityNode<profiles::ubisoft34203, true>;
+static_assert(AiStorageAvailabilityNode::layout.extent > 0);
+using AiStreetNotification = detail::AiStreetNotification<profiles::ubisoft34203, true>;
+static_assert(AiStreetNotification::layout.extent > 0);
+using AiWorldBindingNode = detail::AiWorldBindingNode<profiles::ubisoft34203, true>;
+static_assert(AiWorldBindingNode::layout.extent > 0);
+using AllocationCategoryRow = detail::AllocationCategoryRow<profiles::ubisoft34203, true>;
+static_assert(AllocationCategoryRow::layout.extent > 0);
+using AllocationDivingBellUpgrade = detail::AllocationDivingBellUpgrade<profiles::ubisoft34203, true>;
+static_assert(AllocationDivingBellUpgrade::layout.extent > 0);
+using AllocationIconRow = detail::AllocationIconRow<profiles::ubisoft34203, true>;
+static_assert(AllocationIconRow::layout.extent > 0);
+using AllocationItem = detail::AllocationItem<profiles::ubisoft34203, true>;
+static_assert(AllocationItem::layout.extent > 0);
+using AllocationItemConfig = detail::AllocationItemConfig<profiles::ubisoft34203, true>;
+static_assert(AllocationItemConfig::layout.extent > 0);
+using AllocationItemContainer = detail::AllocationItemContainer<profiles::ubisoft34203, true>;
+static_assert(AllocationItemContainer::layout.extent > 0);
+using AllocationItemContainerVtable = detail::AllocationItemContainerVtable<profiles::ubisoft34203, true>;
+static_assert(AllocationItemContainerVtable::layout.extent > 0);
+using AllocationItemFilter = detail::AllocationItemFilter<profiles::ubisoft34203, true>;
+static_assert(AllocationItemFilter::layout.extent > 0);
+using AllocationItemReference = detail::AllocationItemReference<profiles::ubisoft34203, true>;
+static_assert(AllocationItemReference::layout.extent > 0);
+using AllocationRewardContext = detail::AllocationRewardContext<profiles::ubisoft34203, true>;
+static_assert(AllocationRewardContext::layout.extent > 0);
+using AllocationSocketRow = detail::AllocationSocketRow<profiles::ubisoft34203, true>;
+static_assert(AllocationSocketRow::layout.extent > 0);
+using AllocationTextRow = detail::AllocationTextRow<profiles::ubisoft34203, true>;
+static_assert(AllocationTextRow::layout.extent > 0);
+using ArchivePair = detail::ArchivePair<profiles::ubisoft34203, true>;
+static_assert(ArchivePair::layout.extent > 0);
+using AreaAttractivity = detail::AreaAttractivity<profiles::ubisoft34203, true>;
+static_assert(AreaAttractivity::layout.extent > 0);
+using AreaEconomy = detail::AreaEconomy<profiles::ubisoft34203, true>;
+static_assert(AreaEconomy::layout.extent > 0);
+using AreaEnumerator = detail::AreaEnumerator<profiles::ubisoft34203, true>;
+static_assert(AreaEnumerator::layout.extent > 0);
+using AreaHappiness = detail::AreaHappiness<profiles::ubisoft34203, true>;
+static_assert(AreaHappiness::layout.extent > 0);
+using AreaHappinessManager = detail::AreaHappinessManager<profiles::ubisoft34203, true>;
+static_assert(AreaHappinessManager::layout.extent > 0);
+using AreaHappinessRegionConfig = detail::AreaHappinessRegionConfig<profiles::ubisoft34203, true>;
+static_assert(AreaHappinessRegionConfig::layout.extent > 0);
+using AreaHappinessVtable = detail::AreaHappinessVtable<profiles::ubisoft34203, true>;
+static_assert(AreaHappinessVtable::layout.extent > 0);
+using AssetAttackable = detail::AssetAttackable<profiles::ubisoft34203, true>;
+static_assert(AssetAttackable::layout.extent > 0);
+using AssetAttackableStrength = detail::AssetAttackableStrength<profiles::ubisoft34203, true>;
+static_assert(AssetAttackableStrength::layout.extent > 0);
+using AssetAttacker = detail::AssetAttacker<profiles::ubisoft34203, true>;
+static_assert(AssetAttacker::layout.extent > 0);
+using AssetCommandQueueStrength = detail::AssetCommandQueueStrength<profiles::ubisoft34203, true>;
+static_assert(AssetCommandQueueStrength::layout.extent > 0);
+using AssetManager = detail::AssetManager<profiles::ubisoft34203, true>;
+static_assert(AssetManager::layout.extent > 0);
+using AssetManagerVtable = detail::AssetManagerVtable<profiles::ubisoft34203, true>;
+static_assert(AssetManagerVtable::layout.extent > 0);
+using AssetProjectile = detail::AssetProjectile<profiles::ubisoft34203, true>;
+static_assert(AssetProjectile::layout.extent > 0);
+using AttackNotificationPayload = detail::AttackNotificationPayload<profiles::ubisoft34203, true>;
+static_assert(AttackNotificationPayload::layout.extent > 0);
+using AttackableStrength = detail::AttackableStrength<profiles::ubisoft34203, true>;
+static_assert(AttackableStrength::layout.extent > 0);
+using AttractivenessBalancing = detail::AttractivenessBalancing<profiles::ubisoft34203, true>;
+static_assert(AttractivenessBalancing::layout.extent > 0);
+using AttractivenessEffectRow = detail::AttractivenessEffectRow<profiles::ubisoft34203, true>;
+static_assert(AttractivenessEffectRow::layout.extent > 0);
+using AttractivenessNotificationRow = detail::AttractivenessNotificationRow<profiles::ubisoft34203, true>;
+static_assert(AttractivenessNotificationRow::layout.extent > 0);
+using AttractivenessPolicyRow = detail::AttractivenessPolicyRow<profiles::ubisoft34203, true>;
+static_assert(AttractivenessPolicyRow::layout.extent > 0);
+using AttractivenessPoolRow = detail::AttractivenessPoolRow<profiles::ubisoft34203, true>;
+static_assert(AttractivenessPoolRow::layout.extent > 0);
+using AttractivenessPopulationRow = detail::AttractivenessPopulationRow<profiles::ubisoft34203, true>;
+static_assert(AttractivenessPopulationRow::layout.extent > 0);
+using AutosaveContext = detail::AutosaveContext<profiles::ubisoft34203, true>;
+static_assert(AutosaveContext::layout.extent > 0);
+using AutosaveContextOwner = detail::AutosaveContextOwner<profiles::ubisoft34203, true>;
+static_assert(AutosaveContextOwner::layout.extent > 0);
+using AutosaveLoader = detail::AutosaveLoader<profiles::ubisoft34203, true>;
+static_assert(AutosaveLoader::layout.extent > 0);
+using AutosaveRequest = detail::AutosaveRequest<profiles::ubisoft34203, true>;
+static_assert(AutosaveRequest::layout.extent > 0);
+using AutosaveSetting = detail::AutosaveSetting<profiles::ubisoft34203, true>;
+static_assert(AutosaveSetting::layout.extent > 0);
+using AuxiliaryNode = detail::AuxiliaryNode<profiles::ubisoft34203, true>;
+static_assert(AuxiliaryNode::layout.extent > 0);
+using AuxiliaryTotal = detail::AuxiliaryTotal<profiles::ubisoft34203, true>;
+static_assert(AuxiliaryTotal::layout.extent > 0);
+using BlueprintEncoderConfiguration = detail::BlueprintEncoderConfiguration<profiles::ubisoft34203, true>;
+static_assert(BlueprintEncoderConfiguration::layout.extent > 0);
+using BuildModeManager = detail::BuildModeManager<profiles::ubisoft34203, true>;
+static_assert(BuildModeManager::layout.extent > 0);
+using BuildSelectionVtable = detail::BuildSelectionVtable<profiles::ubisoft34203, true>;
+static_assert(BuildSelectionVtable::layout.extent > 0);
+using BuildingAsset = detail::BuildingAsset<profiles::ubisoft34203, true>;
+static_assert(BuildingAsset::layout.extent > 0);
+using BuildingUnique = detail::BuildingUnique<profiles::ubisoft34203, true>;
+static_assert(BuildingUnique::layout.extent > 0);
+using CameraSequenceEventIdentifier = detail::CameraSequenceEventIdentifier<profiles::ubisoft34203, true>;
+static_assert(CameraSequenceEventIdentifier::layout.extent > 0);
+using ChangeMineMenuVtable = detail::ChangeMineMenuVtable<profiles::ubisoft34203, true>;
+static_assert(ChangeMineMenuVtable::layout.extent > 0);
+using ChangeMineRow = detail::ChangeMineRow<profiles::ubisoft34203, true>;
+static_assert(ChangeMineRow::layout.extent > 0);
+using ChangeMineScene = detail::ChangeMineScene<profiles::ubisoft34203, true>;
+static_assert(ChangeMineScene::layout.extent > 0);
+using CityPopulationVtable = detail::CityPopulationVtable<profiles::ubisoft34203, true>;
+static_assert(CityPopulationVtable::layout.extent > 0);
+using CitySizeRequirement = detail::CitySizeRequirement<profiles::ubisoft34203, true>;
+static_assert(CitySizeRequirement::layout.extent > 0);
+using ClassificationMetaObject = detail::ClassificationMetaObject<profiles::ubisoft34203, true>;
+static_assert(ClassificationMetaObject::layout.extent > 0);
+using ClassificationProfile = detail::ClassificationProfile<profiles::ubisoft34203, true>;
+static_assert(ClassificationProfile::layout.extent > 0);
+using ClockContext = detail::ClockContext<profiles::ubisoft34203, true>;
+static_assert(ClockContext::layout.extent > 0);
+using ClockTimer = detail::ClockTimer<profiles::ubisoft34203, true>;
+static_assert(ClockTimer::layout.extent > 0);
+using CombatArchiveContext = detail::CombatArchiveContext<profiles::ubisoft34203, true>;
+static_assert(CombatArchiveContext::layout.extent > 0);
+using CombatAreaObjectManagerVtable = detail::CombatAreaObjectManagerVtable<profiles::ubisoft34203, true>;
+static_assert(CombatAreaObjectManagerVtable::layout.extent > 0);
+using CombatAttackType = detail::CombatAttackType<profiles::ubisoft34203, true>;
+static_assert(CombatAttackType::layout.extent > 0);
+using CombatAttackable = detail::CombatAttackable<profiles::ubisoft34203, true>;
+static_assert(CombatAttackable::layout.extent > 0);
+using CombatAttacker = detail::CombatAttacker<profiles::ubisoft34203, true>;
+static_assert(CombatAttacker::layout.extent > 0);
+using CombatAttackerProjectile = detail::CombatAttackerProjectile<profiles::ubisoft34203, true>;
+static_assert(CombatAttackerProjectile::layout.extent > 0);
+using CombatAttackerVtable = detail::CombatAttackerVtable<profiles::ubisoft34203, true>;
+static_assert(CombatAttackerVtable::layout.extent > 0);
+using CombatBlockingVtable = detail::CombatBlockingVtable<profiles::ubisoft34203, true>;
+static_assert(CombatBlockingVtable::layout.extent > 0);
+using CombatChainEntry = detail::CombatChainEntry<profiles::ubisoft34203, true>;
+static_assert(CombatChainEntry::layout.extent > 0);
+using CombatChainList = detail::CombatChainList<profiles::ubisoft34203, true>;
+static_assert(CombatChainList::layout.extent > 0);
+using CombatChainStep = detail::CombatChainStep<profiles::ubisoft34203, true>;
+static_assert(CombatChainStep::layout.extent > 0);
+using CombatCommandQueue = detail::CombatCommandQueue<profiles::ubisoft34203, true>;
+static_assert(CombatCommandQueue::layout.extent > 0);
+using CombatComponent = detail::CombatComponent<profiles::ubisoft34203, true>;
+static_assert(CombatComponent::layout.extent > 0);
+using CombatCounterpart = detail::CombatCounterpart<profiles::ubisoft34203, true>;
+static_assert(CombatCounterpart::layout.extent > 0);
+using CombatDamageRow = detail::CombatDamageRow<profiles::ubisoft34203, true>;
+static_assert(CombatDamageRow::layout.extent > 0);
+using CombatDangerRegistration = detail::CombatDangerRegistration<profiles::ubisoft34203, true>;
+static_assert(CombatDangerRegistration::layout.extent > 0);
+using CombatDefenseActual = detail::CombatDefenseActual<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseActual::layout.extent > 0);
+using CombatDefenseAssetAttackable = detail::CombatDefenseAssetAttackable<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseAssetAttackable::layout.extent > 0);
+using CombatDefenseCache = detail::CombatDefenseCache<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseCache::layout.extent > 0);
+using CombatDefenseCachedWeight = detail::CombatDefenseCachedWeight<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseCachedWeight::layout.extent > 0);
+using CombatDefenseCandidate = detail::CombatDefenseCandidate<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseCandidate::layout.extent > 0);
+using CombatDefenseContext = detail::CombatDefenseContext<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseContext::layout.extent > 0);
+using CombatDefenseDemand = detail::CombatDefenseDemand<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseDemand::layout.extent > 0);
+using CombatDefenseEvaluation = detail::CombatDefenseEvaluation<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseEvaluation::layout.extent > 0);
+using CombatDefenseEvent = detail::CombatDefenseEvent<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseEvent::layout.extent > 0);
+using CombatDefenseNode = detail::CombatDefenseNode<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseNode::layout.extent > 0);
+using CombatDefensePotential = detail::CombatDefensePotential<profiles::ubisoft34203, true>;
+static_assert(CombatDefensePotential::layout.extent > 0);
+using CombatDefenseRegionRow = detail::CombatDefenseRegionRow<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseRegionRow::layout.extent > 0);
+using CombatDefenseRequest = detail::CombatDefenseRequest<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseRequest::layout.extent > 0);
+using CombatDefenseSource = detail::CombatDefenseSource<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseSource::layout.extent > 0);
+using CombatDefenseState = detail::CombatDefenseState<profiles::ubisoft34203, true>;
+static_assert(CombatDefenseState::layout.extent > 0);
+using CombatGrid = detail::CombatGrid<profiles::ubisoft34203, true>;
+static_assert(CombatGrid::layout.extent > 0);
+using CombatGridManager = detail::CombatGridManager<profiles::ubisoft34203, true>;
+static_assert(CombatGridManager::layout.extent > 0);
+using CombatGridRow = detail::CombatGridRow<profiles::ubisoft34203, true>;
+static_assert(CombatGridRow::layout.extent > 0);
+using CombatGroundDefenseRegionRow = detail::CombatGroundDefenseRegionRow<profiles::ubisoft34203, true>;
+static_assert(CombatGroundDefenseRegionRow::layout.extent > 0);
+using CombatMilitaryAIConfig = detail::CombatMilitaryAIConfig<profiles::ubisoft34203, true>;
+static_assert(CombatMilitaryAIConfig::layout.extent > 0);
+using CombatMilitaryManager = detail::CombatMilitaryManager<profiles::ubisoft34203, true>;
+static_assert(CombatMilitaryManager::layout.extent > 0);
+using CombatModeRecord = detail::CombatModeRecord<profiles::ubisoft34203, true>;
+static_assert(CombatModeRecord::layout.extent > 0);
+using CombatObjectLoadVtable = detail::CombatObjectLoadVtable<profiles::ubisoft34203, true>;
+static_assert(CombatObjectLoadVtable::layout.extent > 0);
+using CombatOrderQueue = detail::CombatOrderQueue<profiles::ubisoft34203, true>;
+static_assert(CombatOrderQueue::layout.extent > 0);
+using CombatPathContext = detail::CombatPathContext<profiles::ubisoft34203, true>;
+static_assert(CombatPathContext::layout.extent > 0);
+using CombatPathManager = detail::CombatPathManager<profiles::ubisoft34203, true>;
+static_assert(CombatPathManager::layout.extent > 0);
+using CombatPermissionDescriptor = detail::CombatPermissionDescriptor<profiles::ubisoft34203, true>;
+static_assert(CombatPermissionDescriptor::layout.extent > 0);
+using CombatProfile = detail::CombatProfile<profiles::ubisoft34203, true>;
+static_assert(CombatProfile::layout.extent > 0);
+using CombatProjectile = detail::CombatProjectile<profiles::ubisoft34203, true>;
+static_assert(CombatProjectile::layout.extent > 0);
+using CombatPropertyDescriptor = detail::CombatPropertyDescriptor<profiles::ubisoft34203, true>;
+static_assert(CombatPropertyDescriptor::layout.extent > 0);
+using CombatRelation = detail::CombatRelation<profiles::ubisoft34203, true>;
+static_assert(CombatRelation::layout.extent > 0);
+using CombatRelationChanged = detail::CombatRelationChanged<profiles::ubisoft34203, true>;
+static_assert(CombatRelationChanged::layout.extent > 0);
+using CombatRemovalCommand = detail::CombatRemovalCommand<profiles::ubisoft34203, true>;
+static_assert(CombatRemovalCommand::layout.extent > 0);
+using CombatRentable = detail::CombatRentable<profiles::ubisoft34203, true>;
+static_assert(CombatRentable::layout.extent > 0);
+using CombatRetainedBuilding = detail::CombatRetainedBuilding<profiles::ubisoft34203, true>;
+static_assert(CombatRetainedBuilding::layout.extent > 0);
+using CombatSelectionContext = detail::CombatSelectionContext<profiles::ubisoft34203, true>;
+static_assert(CombatSelectionContext::layout.extent > 0);
+using CombatSessionLoaderJob = detail::CombatSessionLoaderJob<profiles::ubisoft34203, true>;
+static_assert(CombatSessionLoaderJob::layout.extent > 0);
+using CombatStrategyRow = detail::CombatStrategyRow<profiles::ubisoft34203, true>;
+static_assert(CombatStrategyRow::layout.extent > 0);
+using CombatTargetHandle = detail::CombatTargetHandle<profiles::ubisoft34203, true>;
+static_assert(CombatTargetHandle::layout.extent > 0);
+using CombatUpgradeList = detail::CombatUpgradeList<profiles::ubisoft34203, true>;
+static_assert(CombatUpgradeList::layout.extent > 0);
+using CombatUpgradeRecord = detail::CombatUpgradeRecord<profiles::ubisoft34203, true>;
+static_assert(CombatUpgradeRecord::layout.extent > 0);
+using CombatVisibilityCache = detail::CombatVisibilityCache<profiles::ubisoft34203, true>;
+static_assert(CombatVisibilityCache::layout.extent > 0);
+using CombatWalking = detail::CombatWalking<profiles::ubisoft34203, true>;
+static_assert(CombatWalking::layout.extent > 0);
+using CombatWalkingConfig = detail::CombatWalkingConfig<profiles::ubisoft34203, true>;
+static_assert(CombatWalkingConfig::layout.extent > 0);
+using CombatWalkingVtable = detail::CombatWalkingVtable<profiles::ubisoft34203, true>;
+static_assert(CombatWalkingVtable::layout.extent > 0);
+using CombatWeaponConfig = detail::CombatWeaponConfig<profiles::ubisoft34203, true>;
+static_assert(CombatWeaponConfig::layout.extent > 0);
+using CombatWorldDimensions = detail::CombatWorldDimensions<profiles::ubisoft34203, true>;
+static_assert(CombatWorldDimensions::layout.extent > 0);
+using ConditionAction = detail::ConditionAction<profiles::ubisoft34203, true>;
+static_assert(ConditionAction::layout.extent > 0);
+using ConditionActionVtable = detail::ConditionActionVtable<profiles::ubisoft34203, true>;
+static_assert(ConditionActionVtable::layout.extent > 0);
+using ConditionConfig = detail::ConditionConfig<profiles::ubisoft34203, true>;
+static_assert(ConditionConfig::layout.extent > 0);
+using ConditionCreationContext = detail::ConditionCreationContext<profiles::ubisoft34203, true>;
+static_assert(ConditionCreationContext::layout.extent > 0);
+using ConditionCreatorVtable = detail::ConditionCreatorVtable<profiles::ubisoft34203, true>;
+static_assert(ConditionCreatorVtable::layout.extent > 0);
+using ConditionEvaluationVtable = detail::ConditionEvaluationVtable<profiles::ubisoft34203, true>;
+static_assert(ConditionEvaluationVtable::layout.extent > 0);
+using ConditionManager = detail::ConditionManager<profiles::ubisoft34203, true>;
+static_assert(ConditionManager::layout.extent > 0);
+using ConditionShipsInRange = detail::ConditionShipsInRange<profiles::ubisoft34203, true>;
+static_assert(ConditionShipsInRange::layout.extent > 0);
+using CounterProposal = detail::CounterProposal<profiles::ubisoft34203, true>;
+static_assert(CounterProposal::layout.extent > 0);
+using DiplomacyAsset = detail::DiplomacyAsset<profiles::ubisoft34203, true>;
+static_assert(DiplomacyAsset::layout.extent > 0);
+using DiplomacyConfig = detail::DiplomacyConfig<profiles::ubisoft34203, true>;
+static_assert(DiplomacyConfig::layout.extent > 0);
+using DlcReplacementEntry = detail::DlcReplacementEntry<profiles::ubisoft34203, true>;
+static_assert(DlcReplacementEntry::layout.extent > 0);
+using DlcReplacementProperty = detail::DlcReplacementProperty<profiles::ubisoft34203, true>;
+static_assert(DlcReplacementProperty::layout.extent > 0);
+using EconomyArea = detail::EconomyArea<profiles::ubisoft34203, true>;
+static_assert(EconomyArea::layout.extent > 0);
+using EventCallback = detail::EventCallback<profiles::ubisoft34203, true>;
+static_assert(EventCallback::layout.extent > 0);
+using EventSelectorNode = detail::EventSelectorNode<profiles::ubisoft34203, true>;
+static_assert(EventSelectorNode::layout.extent > 0);
+using EventWrapper = detail::EventWrapper<profiles::ubisoft34203, true>;
+static_assert(EventWrapper::layout.extent > 0);
+using EventWrapperVtable = detail::EventWrapperVtable<profiles::ubisoft34203, true>;
+static_assert(EventWrapperVtable::layout.extent > 0);
+using FightRecord = detail::FightRecord<profiles::ubisoft34203, true>;
+static_assert(FightRecord::layout.extent > 0);
+using FileDb = detail::FileDb<profiles::ubisoft34203, true>;
+static_assert(FileDb::layout.extent > 0);
+using FileDbBytes = detail::FileDbBytes<profiles::ubisoft34203, true>;
+static_assert(FileDbBytes::layout.extent > 0);
+using FileDbFrame = detail::FileDbFrame<profiles::ubisoft34203, true>;
+static_assert(FileDbFrame::layout.extent > 0);
+using FileDbKey = detail::FileDbKey<profiles::ubisoft34203, true>;
+static_assert(FileDbKey::layout.extent > 0);
+using FileDbNode = detail::FileDbNode<profiles::ubisoft34203, true>;
+static_assert(FileDbNode::layout.extent > 0);
+using FirstPartyUnlockOwner = detail::FirstPartyUnlockOwner<profiles::ubisoft34203, true>;
+static_assert(FirstPartyUnlockOwner::layout.extent > 0);
+using FleeThresholds = detail::FleeThresholds<profiles::ubisoft34203, true>;
+static_assert(FleeThresholds::layout.extent > 0);
+using GameClock = detail::GameClock<profiles::ubisoft34203, true>;
+static_assert(GameClock::layout.extent > 0);
+using GameObject = detail::GameObject<profiles::ubisoft34203, true>;
+static_assert(GameObject::layout.extent > 0);
+using GameObjectVtable = detail::GameObjectVtable<profiles::ubisoft34203, true>;
+static_assert(GameObjectVtable::layout.extent > 0);
+using GameSetupActiveDlc = detail::GameSetupActiveDlc<profiles::ubisoft34203, true>;
+static_assert(GameSetupActiveDlc::layout.extent > 0);
+using GameSetupManager = detail::GameSetupManager<profiles::ubisoft34203, true>;
+static_assert(GameSetupManager::layout.extent > 0);
+using GameSetupRouting = detail::GameSetupRouting<profiles::ubisoft34203, true>;
+static_assert(GameSetupRouting::layout.extent > 0);
+using GameThreadBlock = detail::GameThreadBlock<profiles::ubisoft34203, true>;
+static_assert(GameThreadBlock::layout.extent > 0);
+using GuidUnlockedEvent = detail::GuidUnlockedEvent<profiles::ubisoft34203, true>;
+static_assert(GuidUnlockedEvent::layout.extent > 0);
+using HappinessFeature = detail::HappinessFeature<profiles::ubisoft34203, true>;
+static_assert(HappinessFeature::layout.extent > 0);
+using HappinessSummary = detail::HappinessSummary<profiles::ubisoft34203, true>;
+static_assert(HappinessSummary::layout.extent > 0);
+using HarbourClassification = detail::HarbourClassification<profiles::ubisoft34203, true>;
+static_assert(HarbourClassification::layout.extent > 0);
+using IslandManager = detail::IslandManager<profiles::ubisoft34203, true>;
+static_assert(IslandManager::layout.extent > 0);
+using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::ubisoft34203, true>;
+static_assert(LuaAudioTextRecord::layout.extent > 0);
+using LuaNativeClosure = detail::LuaNativeClosure<profiles::ubisoft34203, true>;
+static_assert(LuaNativeClosure::layout.extent > 0);
+using MeshPlacementAsset = detail::MeshPlacementAsset<profiles::ubisoft34203, true>;
+static_assert(MeshPlacementAsset::layout.extent > 0);
+using MetaCollector = detail::MetaCollector<profiles::ubisoft34203, true>;
+static_assert(MetaCollector::layout.extent > 0);
+using MetaEconomy = detail::MetaEconomy<profiles::ubisoft34203, true>;
+static_assert(MetaEconomy::layout.extent > 0);
+using MetaEconomyEntry = detail::MetaEconomyEntry<profiles::ubisoft34203, true>;
+static_assert(MetaEconomyEntry::layout.extent > 0);
+using MetaEconomyManager = detail::MetaEconomyManager<profiles::ubisoft34203, true>;
+static_assert(MetaEconomyManager::layout.extent > 0);
+using MetaFrame = detail::MetaFrame<profiles::ubisoft34203, true>;
+static_assert(MetaFrame::layout.extent > 0);
+using MetaGameLoader = detail::MetaGameLoader<profiles::ubisoft34203, true>;
+static_assert(MetaGameLoader::layout.extent > 0);
+using MetaGameManager = detail::MetaGameManager<profiles::ubisoft34203, true>;
+static_assert(MetaGameManager::layout.extent > 0);
+using MetaMessageManager = detail::MetaMessageManager<profiles::ubisoft34203, true>;
+static_assert(MetaMessageManager::layout.extent > 0);
+using MetaReader = detail::MetaReader<profiles::ubisoft34203, true>;
+static_assert(MetaReader::layout.extent > 0);
+using MetaSlot = detail::MetaSlot<profiles::ubisoft34203, true>;
+static_assert(MetaSlot::layout.extent > 0);
+using MilitaryFeature = detail::MilitaryFeature<profiles::ubisoft34203, true>;
+static_assert(MilitaryFeature::layout.extent > 0);
+using ModLoaderManager = detail::ModLoaderManager<profiles::ubisoft34203, true>;
+static_assert(ModLoaderManager::layout.extent > 0);
+using ModuleOwner = detail::ModuleOwner<profiles::ubisoft34203, true>;
+static_assert(ModuleOwner::layout.extent > 0);
+using ModuleParentReference = detail::ModuleParentReference<profiles::ubisoft34203, true>;
+static_assert(ModuleParentReference::layout.extent > 0);
+using Negotiation = detail::Negotiation<profiles::ubisoft34203, true>;
+static_assert(Negotiation::layout.extent > 0);
+using Notification = detail::Notification<profiles::ubisoft34203, true>;
+static_assert(Notification::layout.extent > 0);
+using NotificationBlockNode = detail::NotificationBlockNode<profiles::ubisoft34203, true>;
+static_assert(NotificationBlockNode::layout.extent > 0);
+using NotificationClock = detail::NotificationClock<profiles::ubisoft34203, true>;
+static_assert(NotificationClock::layout.extent > 0);
+using NotificationJumpTarget = detail::NotificationJumpTarget<profiles::ubisoft34203, true>;
+static_assert(NotificationJumpTarget::layout.extent > 0);
+using NotificationManager = detail::NotificationManager<profiles::ubisoft34203, true>;
+static_assert(NotificationManager::layout.extent > 0);
+using NotificationManagerTick = detail::NotificationManagerTick<profiles::ubisoft34203, true>;
+static_assert(NotificationManagerTick::layout.extent > 0);
+using NotificationRemovalRecord = detail::NotificationRemovalRecord<profiles::ubisoft34203, true>;
+static_assert(NotificationRemovalRecord::layout.extent > 0);
+using ObjectBuiltEvent = detail::ObjectBuiltEvent<profiles::ubisoft34203, true>;
+static_assert(ObjectBuiltEvent::layout.extent > 0);
+using ObjectDestroyedEvent = detail::ObjectDestroyedEvent<profiles::ubisoft34203, true>;
+static_assert(ObjectDestroyedEvent::layout.extent > 0);
+using ObjectGuidChangedEvent = detail::ObjectGuidChangedEvent<profiles::ubisoft34203, true>;
+static_assert(ObjectGuidChangedEvent::layout.extent > 0);
+using ObjectId = detail::ObjectId<profiles::ubisoft34203, true>;
+static_assert(ObjectId::layout.extent > 0);
+using ObjectLookupComponent = detail::ObjectLookupComponent<profiles::ubisoft34203, true>;
+static_assert(ObjectLookupComponent::layout.extent > 0);
+using ObjectLookupContext = detail::ObjectLookupContext<profiles::ubisoft34203, true>;
+static_assert(ObjectLookupContext::layout.extent > 0);
+using ObjectLookupNode = detail::ObjectLookupNode<profiles::ubisoft34203, true>;
+static_assert(ObjectLookupNode::layout.extent > 0);
+using ObjectSelectedEvent = detail::ObjectSelectedEvent<profiles::ubisoft34203, true>;
+static_assert(ObjectSelectedEvent::layout.extent > 0);
+using OnlineManager = detail::OnlineManager<profiles::ubisoft34203, true>;
+static_assert(OnlineManager::layout.extent > 0);
+using ParticipantAttackerPoolSlot = detail::ParticipantAttackerPoolSlot<profiles::ubisoft34203, true>;
+static_assert(ParticipantAttackerPoolSlot::layout.extent > 0);
+using ParticipantCharacterInteractionConfig = detail::ParticipantCharacterInteractionConfig<profiles::ubisoft34203, true>;
+static_assert(ParticipantCharacterInteractionConfig::layout.extent > 0);
+using ParticipantClassificationCache = detail::ParticipantClassificationCache<profiles::ubisoft34203, true>;
+static_assert(ParticipantClassificationCache::layout.extent > 0);
+using ParticipantExpedition = detail::ParticipantExpedition<profiles::ubisoft34203, true>;
+static_assert(ParticipantExpedition::layout.extent > 0);
+using ParticipantIncidentConfiguration = detail::ParticipantIncidentConfiguration<profiles::ubisoft34203, true>;
+static_assert(ParticipantIncidentConfiguration::layout.extent > 0);
+using ParticipantLevel = detail::ParticipantLevel<profiles::ubisoft34203, true>;
+static_assert(ParticipantLevel::layout.extent > 0);
+using ParticipantMessagesEntry = detail::ParticipantMessagesEntry<profiles::ubisoft34203, true>;
+static_assert(ParticipantMessagesEntry::layout.extent > 0);
+using ParticipantMetaObject = detail::ParticipantMetaObject<profiles::ubisoft34203, true>;
+static_assert(ParticipantMetaObject::layout.extent > 0);
+using ParticipantMusicSoundSubview = detail::ParticipantMusicSoundSubview<profiles::ubisoft34203, true>;
+static_assert(ParticipantMusicSoundSubview::layout.extent > 0);
+using ParticipantPopulationLevel = detail::ParticipantPopulationLevel<profiles::ubisoft34203, true>;
+static_assert(ParticipantPopulationLevel::layout.extent > 0);
+using ParticipantRandomIsland = detail::ParticipantRandomIsland<profiles::ubisoft34203, true>;
+static_assert(ParticipantRandomIsland::layout.extent > 0);
+using ParticipantRegion = detail::ParticipantRegion<profiles::ubisoft34203, true>;
+static_assert(ParticipantRegion::layout.extent > 0);
+using ParticipantScope = detail::ParticipantScope<profiles::ubisoft34203, true>;
+static_assert(ParticipantScope::layout.extent > 0);
+using ParticipantSeason = detail::ParticipantSeason<profiles::ubisoft34203, true>;
+static_assert(ParticipantSeason::layout.extent > 0);
+using ParticipantSelection = detail::ParticipantSelection<profiles::ubisoft34203, true>;
+static_assert(ParticipantSelection::layout.extent > 0);
+using ParticipantSellable = detail::ParticipantSellable<profiles::ubisoft34203, true>;
+static_assert(ParticipantSellable::layout.extent > 0);
+using ParticipantSellablePoolSlot = detail::ParticipantSellablePoolSlot<profiles::ubisoft34203, true>;
+static_assert(ParticipantSellablePoolSlot::layout.extent > 0);
+using ParticipantUnlockOwner = detail::ParticipantUnlockOwner<profiles::ubisoft34203, true>;
+static_assert(ParticipantUnlockOwner::layout.extent > 0);
+using PauseManager = detail::PauseManager<profiles::ubisoft34203, true>;
+static_assert(PauseManager::layout.extent > 0);
+using PauseRequestNode = detail::PauseRequestNode<profiles::ubisoft34203, true>;
+static_assert(PauseRequestNode::layout.extent > 0);
+using Pirate = detail::Pirate<profiles::ubisoft34203, true>;
+static_assert(Pirate::layout.extent > 0);
+using PirateArea = detail::PirateArea<profiles::ubisoft34203, true>;
+static_assert(PirateArea::layout.extent > 0);
+using PirateAsset = detail::PirateAsset<profiles::ubisoft34203, true>;
+static_assert(PirateAsset::layout.extent > 0);
+using PirateAttackMovement = detail::PirateAttackMovement<profiles::ubisoft34203, true>;
+static_assert(PirateAttackMovement::layout.extent > 0);
+using PirateRelation = detail::PirateRelation<profiles::ubisoft34203, true>;
+static_assert(PirateRelation::layout.extent > 0);
+using PirateRelationEntry = detail::PirateRelationEntry<profiles::ubisoft34203, true>;
+static_assert(PirateRelationEntry::layout.extent > 0);
+using PirateVtable = detail::PirateVtable<profiles::ubisoft34203, true>;
+static_assert(PirateVtable::layout.extent > 0);
+using ProductConfig = detail::ProductConfig<profiles::ubisoft34203, true>;
+static_assert(ProductConfig::layout.extent > 0);
+using ProductRecord = detail::ProductRecord<profiles::ubisoft34203, true>;
+static_assert(ProductRecord::layout.extent > 0);
+using ProvidedNeedConfig = detail::ProvidedNeedConfig<profiles::ubisoft34203, true>;
+static_assert(ProvidedNeedConfig::layout.extent > 0);
+using PythonAdapterVtable = detail::PythonAdapterVtable<profiles::ubisoft34203, true>;
+static_assert(PythonAdapterVtable::layout.extent > 0);
+using PythonBackend = detail::PythonBackend<profiles::ubisoft34203, true>;
+static_assert(PythonBackend::layout.extent > 0);
+using PythonBindingDescriptor = detail::PythonBindingDescriptor<profiles::ubisoft34203, true>;
+static_assert(PythonBindingDescriptor::layout.extent > 0);
+using PythonInvocationContext = detail::PythonInvocationContext<profiles::ubisoft34203, true>;
+static_assert(PythonInvocationContext::layout.extent > 0);
+using PythonNamespace = detail::PythonNamespace<profiles::ubisoft34203, true>;
+static_assert(PythonNamespace::layout.extent > 0);
+using PythonOwnerChangeActionVtable = detail::PythonOwnerChangeActionVtable<profiles::ubisoft34203, true>;
+static_assert(PythonOwnerChangeActionVtable::layout.extent > 0);
+using PythonTimerRegistry = detail::PythonTimerRegistry<profiles::ubisoft34203, true>;
+static_assert(PythonTimerRegistry::layout.extent > 0);
+using PythonUpgradeComponent = detail::PythonUpgradeComponent<profiles::ubisoft34203, true>;
+static_assert(PythonUpgradeComponent::layout.extent > 0);
+using PythonVariableOptionsOwner = detail::PythonVariableOptionsOwner<profiles::ubisoft34203, true>;
+static_assert(PythonVariableOptionsOwner::layout.extent > 0);
+using QuestCollectable = detail::QuestCollectable<profiles::ubisoft34203, true>;
+static_assert(QuestCollectable::layout.extent > 0);
+using QuestCondition = detail::QuestCondition<profiles::ubisoft34203, true>;
+static_assert(QuestCondition::layout.extent > 0);
+using QuestGiverAsset = detail::QuestGiverAsset<profiles::ubisoft34203, true>;
+static_assert(QuestGiverAsset::layout.extent > 0);
+using QuestInstance = detail::QuestInstance<profiles::ubisoft34203, true>;
+static_assert(QuestInstance::layout.extent > 0);
+using QuestManager = detail::QuestManager<profiles::ubisoft34203, true>;
+static_assert(QuestManager::layout.extent > 0);
+using QuestObjectCollectedEvent = detail::QuestObjectCollectedEvent<profiles::ubisoft34203, true>;
+static_assert(QuestObjectCollectedEvent::layout.extent > 0);
+using QuestObjectiveContainer = detail::QuestObjectiveContainer<profiles::ubisoft34203, true>;
+static_assert(QuestObjectiveContainer::layout.extent > 0);
+using QuestParticipantPacket = detail::QuestParticipantPacket<profiles::ubisoft34203, true>;
+static_assert(QuestParticipantPacket::layout.extent > 0);
+using QuestRuntime = detail::QuestRuntime<profiles::ubisoft34203, true>;
+static_assert(QuestRuntime::layout.extent > 0);
+using RegionAnimalBase = detail::RegionAnimalBase<profiles::ubisoft34203, true>;
+static_assert(RegionAnimalBase::layout.extent > 0);
+using RegionAsset = detail::RegionAsset<profiles::ubisoft34203, true>;
+static_assert(RegionAsset::layout.extent > 0);
+using RegionAttractivenessRow = detail::RegionAttractivenessRow<profiles::ubisoft34203, true>;
+static_assert(RegionAttractivenessRow::layout.extent > 0);
+using RegionBuilding = detail::RegionBuilding<profiles::ubisoft34203, true>;
+static_assert(RegionBuilding::layout.extent > 0);
+using RegionColorConfig = detail::RegionColorConfig<profiles::ubisoft34203, true>;
+static_assert(RegionColorConfig::layout.extent > 0);
+using RegionCommuterHarbourScene = detail::RegionCommuterHarbourScene<profiles::ubisoft34203, true>;
+static_assert(RegionCommuterHarbourScene::layout.extent > 0);
+using RegionConstructionAI = detail::RegionConstructionAI<profiles::ubisoft34203, true>;
+static_assert(RegionConstructionAI::layout.extent > 0);
+using RegionConstructionLimitRow = detail::RegionConstructionLimitRow<profiles::ubisoft34203, true>;
+static_assert(RegionConstructionLimitRow::layout.extent > 0);
+using RegionConstructionMenu = detail::RegionConstructionMenu<profiles::ubisoft34203, true>;
+static_assert(RegionConstructionMenu::layout.extent > 0);
+using RegionCrafterRow = detail::RegionCrafterRow<profiles::ubisoft34203, true>;
+static_assert(RegionCrafterRow::layout.extent > 0);
+using RegionCraftingPopup = detail::RegionCraftingPopup<profiles::ubisoft34203, true>;
+static_assert(RegionCraftingPopup::layout.extent > 0);
+using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::ubisoft34203, true>;
+static_assert(RegionGlobalConfig::layout.extent > 0);
+using RegionGlobalConstructionAIBalancing = detail::RegionGlobalConstructionAIBalancing<profiles::ubisoft34203, true>;
+static_assert(RegionGlobalConstructionAIBalancing::layout.extent > 0);
+using RegionGoodFilterRow = detail::RegionGoodFilterRow<profiles::ubisoft34203, true>;
+static_assert(RegionGoodFilterRow::layout.extent > 0);
+using RegionGoodValueBalancing = detail::RegionGoodValueBalancing<profiles::ubisoft34203, true>;
+static_assert(RegionGoodValueBalancing::layout.extent > 0);
+using RegionGuidCacheNode = detail::RegionGuidCacheNode<profiles::ubisoft34203, true>;
+static_assert(RegionGuidCacheNode::layout.extent > 0);
+using RegionGuidGroup = detail::RegionGuidGroup<profiles::ubisoft34203, true>;
+static_assert(RegionGuidGroup::layout.extent > 0);
+using RegionHappinessFeature = detail::RegionHappinessFeature<profiles::ubisoft34203, true>;
+static_assert(RegionHappinessFeature::layout.extent > 0);
+using RegionHarborPropFeature = detail::RegionHarborPropFeature<profiles::ubisoft34203, true>;
+static_assert(RegionHarborPropFeature::layout.extent > 0);
+using RegionIncident = detail::RegionIncident<profiles::ubisoft34203, true>;
+static_assert(RegionIncident::layout.extent > 0);
+using RegionIncidentConfiguration = detail::RegionIncidentConfiguration<profiles::ubisoft34203, true>;
+static_assert(RegionIncidentConfiguration::layout.extent > 0);
+using RegionIncidentFestival = detail::RegionIncidentFestival<profiles::ubisoft34203, true>;
+static_assert(RegionIncidentFestival::layout.extent > 0);
+using RegionIslandSettledNewsTracker = detail::RegionIslandSettledNewsTracker<profiles::ubisoft34203, true>;
+static_assert(RegionIslandSettledNewsTracker::layout.extent > 0);
+using RegionItemCrafter = detail::RegionItemCrafter<profiles::ubisoft34203, true>;
+static_assert(RegionItemCrafter::layout.extent > 0);
+using RegionItemFiltersScene = detail::RegionItemFiltersScene<profiles::ubisoft34203, true>;
+static_assert(RegionItemFiltersScene::layout.extent > 0);
+using RegionItemSocketSet = detail::RegionItemSocketSet<profiles::ubisoft34203, true>;
+static_assert(RegionItemSocketSet::layout.extent > 0);
+using RegionKontorScene = detail::RegionKontorScene<profiles::ubisoft34203, true>;
+static_assert(RegionKontorScene::layout.extent > 0);
+using RegionMapGenerator = detail::RegionMapGenerator<profiles::ubisoft34203, true>;
+static_assert(RegionMapGenerator::layout.extent > 0);
+using RegionMapGeneratorInput = detail::RegionMapGeneratorInput<profiles::ubisoft34203, true>;
+static_assert(RegionMapGeneratorInput::layout.extent > 0);
+using RegionMapTemplate = detail::RegionMapTemplate<profiles::ubisoft34203, true>;
+static_assert(RegionMapTemplate::layout.extent > 0);
+using RegionMetaSoundConfig = detail::RegionMetaSoundConfig<profiles::ubisoft34203, true>;
+static_assert(RegionMetaSoundConfig::layout.extent > 0);
+using RegionMineSlots = detail::RegionMineSlots<profiles::ubisoft34203, true>;
+static_assert(RegionMineSlots::layout.extent > 0);
+using RegionMonumentRow = detail::RegionMonumentRow<profiles::ubisoft34203, true>;
+static_assert(RegionMonumentRow::layout.extent > 0);
+using RegionNewspaperBalancing = detail::RegionNewspaperBalancing<profiles::ubisoft34203, true>;
+static_assert(RegionNewspaperBalancing::layout.extent > 0);
+using RegionObjectPoolRow = detail::RegionObjectPoolRow<profiles::ubisoft34203, true>;
+static_assert(RegionObjectPoolRow::layout.extent > 0);
+using RegionPopulationGroup = detail::RegionPopulationGroup<profiles::ubisoft34203, true>;
+static_assert(RegionPopulationGroup::layout.extent > 0);
+using RegionProduct = detail::RegionProduct<profiles::ubisoft34203, true>;
+static_assert(RegionProduct::layout.extent > 0);
+using RegionProductionRow = detail::RegionProductionRow<profiles::ubisoft34203, true>;
+static_assert(RegionProductionRow::layout.extent > 0);
+using RegionRandomIsland = detail::RegionRandomIsland<profiles::ubisoft34203, true>;
+static_assert(RegionRandomIsland::layout.extent > 0);
+using RegionRandomMapObject = detail::RegionRandomMapObject<profiles::ubisoft34203, true>;
+static_assert(RegionRandomMapObject::layout.extent > 0);
+using RegionResolverEntry = detail::RegionResolverEntry<profiles::ubisoft34203, true>;
+static_assert(RegionResolverEntry::layout.extent > 0);
+using RegionResourceSetCondition = detail::RegionResourceSetCondition<profiles::ubisoft34203, true>;
+static_assert(RegionResourceSetCondition::layout.extent > 0);
+using RegionRewardPool = detail::RegionRewardPool<profiles::ubisoft34203, true>;
+static_assert(RegionRewardPool::layout.extent > 0);
+using RegionRightClickMenu = detail::RegionRightClickMenu<profiles::ubisoft34203, true>;
+static_assert(RegionRightClickMenu::layout.extent > 0);
+using RegionShortageNotificationRow = detail::RegionShortageNotificationRow<profiles::ubisoft34203, true>;
+static_assert(RegionShortageNotificationRow::layout.extent > 0);
+using RegionStreetOverlayFeature = detail::RegionStreetOverlayFeature<profiles::ubisoft34203, true>;
+static_assert(RegionStreetOverlayFeature::layout.extent > 0);
+using RegionThirdParty = detail::RegionThirdParty<profiles::ubisoft34203, true>;
+static_assert(RegionThirdParty::layout.extent > 0);
+using RegionTourismFeature = detail::RegionTourismFeature<profiles::ubisoft34203, true>;
+static_assert(RegionTourismFeature::layout.extent > 0);
+using RegionTradeRoutesScene = detail::RegionTradeRoutesScene<profiles::ubisoft34203, true>;
+static_assert(RegionTradeRoutesScene::layout.extent > 0);
+using RegionWorkforceRow = detail::RegionWorkforceRow<profiles::ubisoft34203, true>;
+static_assert(RegionWorkforceRow::layout.extent > 0);
+using RegionWorkforceTier = detail::RegionWorkforceTier<profiles::ubisoft34203, true>;
+static_assert(RegionWorkforceTier::layout.extent > 0);
+using RegionWorkforceTransferFeature = detail::RegionWorkforceTransferFeature<profiles::ubisoft34203, true>;
+static_assert(RegionWorkforceTransferFeature::layout.extent > 0);
+using RenderCoordinator = detail::RenderCoordinator<profiles::ubisoft34203, true>;
+static_assert(RenderCoordinator::layout.extent > 0);
+using Residence = detail::Residence<profiles::ubisoft34203, true>;
+static_assert(Residence::layout.extent > 0);
+using RuntimeBuilding = detail::RuntimeBuilding<profiles::ubisoft34203, true>;
+static_assert(RuntimeBuilding::layout.extent > 0);
+using RuntimeBuildingVtable = detail::RuntimeBuildingVtable<profiles::ubisoft34203, true>;
+static_assert(RuntimeBuildingVtable::layout.extent > 0);
+using RuntimeCondition = detail::RuntimeCondition<profiles::ubisoft34203, true>;
+static_assert(RuntimeCondition::layout.extent > 0);
+using SaveContext = detail::SaveContext<profiles::ubisoft34203, true>;
+static_assert(SaveContext::layout.extent > 0);
+using SaveRequest = detail::SaveRequest<profiles::ubisoft34203, true>;
+static_assert(SaveRequest::layout.extent > 0);
+using SceneRenderTarget = detail::SceneRenderTarget<profiles::ubisoft34203, true>;
+static_assert(SceneRenderTarget::layout.extent > 0);
+using ScriptManager = detail::ScriptManager<profiles::ubisoft34203, true>;
+static_assert(ScriptManager::layout.extent > 0);
+using ScriptManagerVtable = detail::ScriptManagerVtable<profiles::ubisoft34203, true>;
+static_assert(ScriptManagerVtable::layout.extent > 0);
+using SelectionEventElement = detail::SelectionEventElement<profiles::ubisoft34203, true>;
+static_assert(SelectionEventElement::layout.extent > 0);
+using SelectionEventNode = detail::SelectionEventNode<profiles::ubisoft34203, true>;
+static_assert(SelectionEventNode::layout.extent > 0);
+using SessionContextManager = detail::SessionContextManager<profiles::ubisoft34203, true>;
+static_assert(SessionContextManager::layout.extent > 0);
+using SessionDescriptor = detail::SessionDescriptor<profiles::ubisoft34203, true>;
+static_assert(SessionDescriptor::layout.extent > 0);
+using SessionEnteredContext = detail::SessionEnteredContext<profiles::ubisoft34203, true>;
+static_assert(SessionEnteredContext::layout.extent > 0);
+using SessionEventInterfaceVtable = detail::SessionEventInterfaceVtable<profiles::ubisoft34203, true>;
+static_assert(SessionEventInterfaceVtable::layout.extent > 0);
+using SessionEventOwner = detail::SessionEventOwner<profiles::ubisoft34203, true>;
+static_assert(SessionEventOwner::layout.extent > 0);
+using SessionEventOwnerVtable = detail::SessionEventOwnerVtable<profiles::ubisoft34203, true>;
+static_assert(SessionEventOwnerVtable::layout.extent > 0);
+using SessionHolder = detail::SessionHolder<profiles::ubisoft34203, true>;
+static_assert(SessionHolder::layout.extent > 0);
+using SessionJobVtable = detail::SessionJobVtable<profiles::ubisoft34203, true>;
+static_assert(SessionJobVtable::layout.extent > 0);
+using SessionLoadJob = detail::SessionLoadJob<profiles::ubisoft34203, true>;
+static_assert(SessionLoadJob::layout.extent > 0);
+using SessionLoadNode = detail::SessionLoadNode<profiles::ubisoft34203, true>;
+static_assert(SessionLoadNode::layout.extent > 0);
+using SessionLoadedContext = detail::SessionLoadedContext<profiles::ubisoft34203, true>;
+static_assert(SessionLoadedContext::layout.extent > 0);
+using SessionLookupOwner = detail::SessionLookupOwner<profiles::ubisoft34203, true>;
+static_assert(SessionLookupOwner::layout.extent > 0);
+using SessionSavePayload = detail::SessionSavePayload<profiles::ubisoft34203, true>;
+static_assert(SessionSavePayload::layout.extent > 0);
+using SessionWriteHolder = detail::SessionWriteHolder<profiles::ubisoft34203, true>;
+static_assert(SessionWriteHolder::layout.extent > 0);
+using ShadowDeviceVtable = detail::ShadowDeviceVtable<profiles::ubisoft34203, true>;
+static_assert(ShadowDeviceVtable::layout.extent > 0);
+using ShadowEffect = detail::ShadowEffect<profiles::ubisoft34203, true>;
+static_assert(ShadowEffect::layout.extent > 0);
+using ShadowOwner = detail::ShadowOwner<profiles::ubisoft34203, true>;
+static_assert(ShadowOwner::layout.extent > 0);
+using ShadowPass = detail::ShadowPass<profiles::ubisoft34203, true>;
+static_assert(ShadowPass::layout.extent > 0);
+using SlotBindingNode = detail::SlotBindingNode<profiles::ubisoft34203, true>;
+static_assert(SlotBindingNode::layout.extent > 0);
+using SlotLedgerNode = detail::SlotLedgerNode<profiles::ubisoft34203, true>;
+static_assert(SlotLedgerNode::layout.extent > 0);
+using SlotManager = detail::SlotManager<profiles::ubisoft34203, true>;
+static_assert(SlotManager::layout.extent > 0);
+using SlotManagerVtable = detail::SlotManagerVtable<profiles::ubisoft34203, true>;
+static_assert(SlotManagerVtable::layout.extent > 0);
+using SlotProperty = detail::SlotProperty<profiles::ubisoft34203, true>;
+static_assert(SlotProperty::layout.extent > 0);
+using SlotRegistryBucket = detail::SlotRegistryBucket<profiles::ubisoft34203, true>;
+static_assert(SlotRegistryBucket::layout.extent > 0);
+using SlotRelation = detail::SlotRelation<profiles::ubisoft34203, true>;
+static_assert(SlotRelation::layout.extent > 0);
+using SlotSelectedContext = detail::SlotSelectedContext<profiles::ubisoft34203, true>;
+static_assert(SlotSelectedContext::layout.extent > 0);
+using SlotVariants = detail::SlotVariants<profiles::ubisoft34203, true>;
+static_assert(SlotVariants::layout.extent > 0);
+using SlotVisitorWrapper = detail::SlotVisitorWrapper<profiles::ubisoft34203, true>;
+static_assert(SlotVisitorWrapper::layout.extent > 0);
+using SlowdownConfig = detail::SlowdownConfig<profiles::ubisoft34203, true>;
+static_assert(SlowdownConfig::layout.extent > 0);
+using SpawnAreaAsset = detail::SpawnAreaAsset<profiles::ubisoft34203, true>;
+static_assert(SpawnAreaAsset::layout.extent > 0);
+using SpawnAreaRequest = detail::SpawnAreaRequest<profiles::ubisoft34203, true>;
+static_assert(SpawnAreaRequest::layout.extent > 0);
+using Squad = detail::Squad<profiles::ubisoft34203, true>;
+static_assert(Squad::layout.extent > 0);
+using SquadCommandQueue = detail::SquadCommandQueue<profiles::ubisoft34203, true>;
+static_assert(SquadCommandQueue::layout.extent > 0);
+using SquadCommandVtable = detail::SquadCommandVtable<profiles::ubisoft34203, true>;
+static_assert(SquadCommandVtable::layout.extent > 0);
+using SquadFleeTask = detail::SquadFleeTask<profiles::ubisoft34203, true>;
+static_assert(SquadFleeTask::layout.extent > 0);
+using SquadMember = detail::SquadMember<profiles::ubisoft34203, true>;
+static_assert(SquadMember::layout.extent > 0);
+using SquadMoveResult = detail::SquadMoveResult<profiles::ubisoft34203, true>;
+static_assert(SquadMoveResult::layout.extent > 0);
+using SquadTaskVtable = detail::SquadTaskVtable<profiles::ubisoft34203, true>;
+static_assert(SquadTaskVtable::layout.extent > 0);
+using StorageVtable = detail::StorageVtable<profiles::ubisoft34203, true>;
+static_assert(StorageVtable::layout.extent > 0);
+using TerrainCache = detail::TerrainCache<profiles::ubisoft34203, true>;
+static_assert(TerrainCache::layout.extent > 0);
+using TerrainCallbackVtable = detail::TerrainCallbackVtable<profiles::ubisoft34203, true>;
+static_assert(TerrainCallbackVtable::layout.extent > 0);
+using TerrainData = detail::TerrainData<profiles::ubisoft34203, true>;
+static_assert(TerrainData::layout.extent > 0);
+using TerrainManager = detail::TerrainManager<profiles::ubisoft34203, true>;
+static_assert(TerrainManager::layout.extent > 0);
+using TerrainManagerVtable = detail::TerrainManagerVtable<profiles::ubisoft34203, true>;
+static_assert(TerrainManagerVtable::layout.extent > 0);
+using TerrainRequest = detail::TerrainRequest<profiles::ubisoft34203, true>;
+static_assert(TerrainRequest::layout.extent > 0);
+using TerrainRequestVtable = detail::TerrainRequestVtable<profiles::ubisoft34203, true>;
+static_assert(TerrainRequestVtable::layout.extent > 0);
+using TerrainSession = detail::TerrainSession<profiles::ubisoft34203, true>;
+static_assert(TerrainSession::layout.extent > 0);
+using TerrainSizeReport = detail::TerrainSizeReport<profiles::ubisoft34203, true>;
+static_assert(TerrainSizeReport::layout.extent > 0);
+using TerrainTile = detail::TerrainTile<profiles::ubisoft34203, true>;
+static_assert(TerrainTile::layout.extent > 0);
+using ToolOneCache = detail::ToolOneCache<profiles::ubisoft34203, true>;
+static_assert(ToolOneCache::layout.extent > 0);
+using ToolOneDataHelper = detail::ToolOneDataHelper<profiles::ubisoft34203, true>;
+static_assert(ToolOneDataHelper::layout.extent > 0);
+using ToolOneWorker = detail::ToolOneWorker<profiles::ubisoft34203, true>;
+static_assert(ToolOneWorker::layout.extent > 0);
+using TriggerConfig = detail::TriggerConfig<profiles::ubisoft34203, true>;
+static_assert(TriggerConfig::layout.extent > 0);
+using TriggerCreator = detail::TriggerCreator<profiles::ubisoft34203, true>;
+static_assert(TriggerCreator::layout.extent > 0);
+using UniqueBucket = detail::UniqueBucket<profiles::ubisoft34203, true>;
+static_assert(UniqueBucket::layout.extent > 0);
+using UniqueBucketNode = detail::UniqueBucketNode<profiles::ubisoft34203, true>;
+static_assert(UniqueBucketNode::layout.extent > 0);
+using UniqueBuildingHandler = detail::UniqueBuildingHandler<profiles::ubisoft34203, true>;
+static_assert(UniqueBuildingHandler::layout.extent > 0);
+using UniqueEntry = detail::UniqueEntry<profiles::ubisoft34203, true>;
+static_assert(UniqueEntry::layout.extent > 0);
+using UniqueGameAreaRecord = detail::UniqueGameAreaRecord<profiles::ubisoft34203, true>;
+static_assert(UniqueGameAreaRecord::layout.extent > 0);
+using UniqueGameRecord = detail::UniqueGameRecord<profiles::ubisoft34203, true>;
+static_assert(UniqueGameRecord::layout.extent > 0);
+using UniqueParticipantProfile = detail::UniqueParticipantProfile<profiles::ubisoft34203, true>;
+static_assert(UniqueParticipantProfile::layout.extent > 0);
+using UniqueReplacementTuple = detail::UniqueReplacementTuple<profiles::ubisoft34203, true>;
+static_assert(UniqueReplacementTuple::layout.extent > 0);
+using UnlockConfig = detail::UnlockConfig<profiles::ubisoft34203, true>;
+static_assert(UnlockConfig::layout.extent > 0);
+using UnlockHashMap = detail::UnlockHashMap<profiles::ubisoft34203, true>;
+static_assert(UnlockHashMap::layout.extent > 0);
+using UnlockManager = detail::UnlockManager<profiles::ubisoft34203, true>;
+static_assert(UnlockManager::layout.extent > 0);
+using UnlockNode = detail::UnlockNode<profiles::ubisoft34203, true>;
+static_assert(UnlockNode::layout.extent > 0);
+using UnlockSelectorRecord = detail::UnlockSelectorRecord<profiles::ubisoft34203, true>;
+static_assert(UnlockSelectorRecord::layout.extent > 0);
+using VariationGeometry = detail::VariationGeometry<profiles::ubisoft34203, true>;
+static_assert(VariationGeometry::layout.extent > 0);
+using VariationName = detail::VariationName<profiles::ubisoft34203, true>;
+static_assert(VariationName::layout.extent > 0);
+using ViewDistanceSettings = detail::ViewDistanceSettings<profiles::ubisoft34203, true>;
+static_assert(ViewDistanceSettings::layout.extent > 0);
+using WarehouseConfig = detail::WarehouseConfig<profiles::ubisoft34203, true>;
+static_assert(WarehouseConfig::layout.extent > 0);
+using WarehouseProvider = detail::WarehouseProvider<profiles::ubisoft34203, true>;
+static_assert(WarehouseProvider::layout.extent > 0);
+using WarehouseUpgradeConfig = detail::WarehouseUpgradeConfig<profiles::ubisoft34203, true>;
+static_assert(WarehouseUpgradeConfig::layout.extent > 0);
+using WorldArea = detail::WorldArea<profiles::ubisoft34203, true>;
+static_assert(WorldArea::layout.extent > 0);
+using WorldAreaEntry = detail::WorldAreaEntry<profiles::ubisoft34203, true>;
+static_assert(WorldAreaEntry::layout.extent > 0);
+using WorldAreaTable = detail::WorldAreaTable<profiles::ubisoft34203, true>;
+static_assert(WorldAreaTable::layout.extent > 0);
+using WorldUpdateVtable = detail::WorldUpdateVtable<profiles::ubisoft34203, true>;
+static_assert(WorldUpdateVtable::layout.extent > 0);
 namespace ubisoft34203 {
 using ActionObjectFilter = detail::ActionObjectFilter<profiles::ubisoft34203>;
 static_assert(ActionObjectFilter::layout.extent > 0);
@@ -4561,14 +5827,174 @@ using WorldUpdateVtable = detail::WorldUpdateVtable<profiles::ubisoft34203>;
 static_assert(WorldUpdateVtable::layout.extent > 0);
 }
 namespace steam34201 {
+using ActionObjectFilter = detail::ActionObjectFilter<profiles::steam34201>;
+static_assert(ActionObjectFilter::layout.extent > 0);
+using AdditionalOutput = detail::AdditionalOutput<profiles::steam34201>;
+static_assert(AdditionalOutput::layout.extent > 0);
+using AdditionalOutputConfig = detail::AdditionalOutputConfig<profiles::steam34201>;
+static_assert(AdditionalOutputConfig::layout.extent > 0);
+using AiBalanceComponent = detail::AiBalanceComponent<profiles::steam34201>;
+static_assert(AiBalanceComponent::layout.extent > 0);
+using AiBalanceDeltaNode = detail::AiBalanceDeltaNode<profiles::steam34201>;
+static_assert(AiBalanceDeltaNode::layout.extent > 0);
+using AiBalanceIsland = detail::AiBalanceIsland<profiles::steam34201>;
+static_assert(AiBalanceIsland::layout.extent > 0);
+using AiBalanceResourceNode = detail::AiBalanceResourceNode<profiles::steam34201>;
+static_assert(AiBalanceResourceNode::layout.extent > 0);
+using AiBalanceSession = detail::AiBalanceSession<profiles::steam34201>;
+static_assert(AiBalanceSession::layout.extent > 0);
+using AiBalanceTransferVtable = detail::AiBalanceTransferVtable<profiles::steam34201>;
+static_assert(AiBalanceTransferVtable::layout.extent > 0);
+using AiBudgetRow = detail::AiBudgetRow<profiles::steam34201>;
+static_assert(AiBudgetRow::layout.extent > 0);
+using AiBuildingCommand = detail::AiBuildingCommand<profiles::steam34201>;
+static_assert(AiBuildingCommand::layout.extent > 0);
+using AiBuildingOrientation = detail::AiBuildingOrientation<profiles::steam34201>;
+static_assert(AiBuildingOrientation::layout.extent > 0);
+using AiChildNode = detail::AiChildNode<profiles::steam34201>;
+static_assert(AiChildNode::layout.extent > 0);
+using AiConstructionAssetCache = detail::AiConstructionAssetCache<profiles::steam34201>;
+static_assert(AiConstructionAssetCache::layout.extent > 0);
+using AiConstructionCallbackVtable = detail::AiConstructionCallbackVtable<profiles::steam34201>;
+static_assert(AiConstructionCallbackVtable::layout.extent > 0);
+using AiConstructionCollector = detail::AiConstructionCollector<profiles::steam34201>;
+static_assert(AiConstructionCollector::layout.extent > 0);
+using AiConstructionConfig = detail::AiConstructionConfig<profiles::steam34201>;
+static_assert(AiConstructionConfig::layout.extent > 0);
+using AiConstructionDescriptor = detail::AiConstructionDescriptor<profiles::steam34201>;
+static_assert(AiConstructionDescriptor::layout.extent > 0);
+using AiConstructionIsland = detail::AiConstructionIsland<profiles::steam34201>;
+static_assert(AiConstructionIsland::layout.extent > 0);
+using AiConstructionJob = detail::AiConstructionJob<profiles::steam34201>;
+static_assert(AiConstructionJob::layout.extent > 0);
+using AiConstructionJobVtable = detail::AiConstructionJobVtable<profiles::steam34201>;
+static_assert(AiConstructionJobVtable::layout.extent > 0);
+using AiConstructionManager = detail::AiConstructionManager<profiles::steam34201>;
+static_assert(AiConstructionManager::layout.extent > 0);
+using AiConstructionManagerVtable = detail::AiConstructionManagerVtable<profiles::steam34201>;
+static_assert(AiConstructionManagerVtable::layout.extent > 0);
+using AiConstructionNotification = detail::AiConstructionNotification<profiles::steam34201>;
+static_assert(AiConstructionNotification::layout.extent > 0);
+using AiConstructionRow = detail::AiConstructionRow<profiles::steam34201>;
+static_assert(AiConstructionRow::layout.extent > 0);
+using AiConstructionState = detail::AiConstructionState<profiles::steam34201>;
+static_assert(AiConstructionState::layout.extent > 0);
+using AiContainedBuilding = detail::AiContainedBuilding<profiles::steam34201>;
+static_assert(AiContainedBuilding::layout.extent > 0);
+using AiCostRow = detail::AiCostRow<profiles::steam34201>;
+static_assert(AiCostRow::layout.extent > 0);
+using AiCostVector = detail::AiCostVector<profiles::steam34201>;
+static_assert(AiCostVector::layout.extent > 0);
+using AiManagerContext = detail::AiManagerContext<profiles::steam34201>;
+static_assert(AiManagerContext::layout.extent > 0);
+using AiManagerContextVtable = detail::AiManagerContextVtable<profiles::steam34201>;
+static_assert(AiManagerContextVtable::layout.extent > 0);
+using AiManagerCreator = detail::AiManagerCreator<profiles::steam34201>;
+static_assert(AiManagerCreator::layout.extent > 0);
+using AiManagerFactoryVtable = detail::AiManagerFactoryVtable<profiles::steam34201>;
+static_assert(AiManagerFactoryVtable::layout.extent > 0);
+using AiParentNode = detail::AiParentNode<profiles::steam34201>;
+static_assert(AiParentNode::layout.extent > 0);
+using AiParticipantBudgetState = detail::AiParticipantBudgetState<profiles::steam34201>;
+static_assert(AiParticipantBudgetState::layout.extent > 0);
+using AiRegionalRequirement = detail::AiRegionalRequirement<profiles::steam34201>;
+static_assert(AiRegionalRequirement::layout.extent > 0);
+using AiRetainedSessionEntry = detail::AiRetainedSessionEntry<profiles::steam34201>;
+static_assert(AiRetainedSessionEntry::layout.extent > 0);
+using AiSlotAsset = detail::AiSlotAsset<profiles::steam34201>;
+static_assert(AiSlotAsset::layout.extent > 0);
+using AiStorageAvailabilityNode = detail::AiStorageAvailabilityNode<profiles::steam34201>;
+static_assert(AiStorageAvailabilityNode::layout.extent > 0);
+using AiStreetNotification = detail::AiStreetNotification<profiles::steam34201>;
+static_assert(AiStreetNotification::layout.extent > 0);
+using AiWorldBindingNode = detail::AiWorldBindingNode<profiles::steam34201>;
+static_assert(AiWorldBindingNode::layout.extent > 0);
+using AllocationCategoryRow = detail::AllocationCategoryRow<profiles::steam34201>;
+static_assert(AllocationCategoryRow::layout.extent > 0);
+using AllocationDivingBellUpgrade = detail::AllocationDivingBellUpgrade<profiles::steam34201>;
+static_assert(AllocationDivingBellUpgrade::layout.extent > 0);
+using AllocationIconRow = detail::AllocationIconRow<profiles::steam34201>;
+static_assert(AllocationIconRow::layout.extent > 0);
+using AllocationItem = detail::AllocationItem<profiles::steam34201>;
+static_assert(AllocationItem::layout.extent > 0);
+using AllocationItemConfig = detail::AllocationItemConfig<profiles::steam34201>;
+static_assert(AllocationItemConfig::layout.extent > 0);
+using AllocationItemContainer = detail::AllocationItemContainer<profiles::steam34201>;
+static_assert(AllocationItemContainer::layout.extent > 0);
+using AllocationItemContainerVtable = detail::AllocationItemContainerVtable<profiles::steam34201>;
+static_assert(AllocationItemContainerVtable::layout.extent > 0);
+using AllocationItemFilter = detail::AllocationItemFilter<profiles::steam34201>;
+static_assert(AllocationItemFilter::layout.extent > 0);
+using AllocationItemReference = detail::AllocationItemReference<profiles::steam34201>;
+static_assert(AllocationItemReference::layout.extent > 0);
+using AllocationRewardContext = detail::AllocationRewardContext<profiles::steam34201>;
+static_assert(AllocationRewardContext::layout.extent > 0);
+using AllocationSocketRow = detail::AllocationSocketRow<profiles::steam34201>;
+static_assert(AllocationSocketRow::layout.extent > 0);
+using AllocationTextRow = detail::AllocationTextRow<profiles::steam34201>;
+static_assert(AllocationTextRow::layout.extent > 0);
 using ArchivePair = detail::ArchivePair<profiles::steam34201>;
 static_assert(ArchivePair::layout.extent > 0);
+using AreaAttractivity = detail::AreaAttractivity<profiles::steam34201>;
+static_assert(AreaAttractivity::layout.extent > 0);
+using AreaEconomy = detail::AreaEconomy<profiles::steam34201>;
+static_assert(AreaEconomy::layout.extent > 0);
+using AreaEnumerator = detail::AreaEnumerator<profiles::steam34201>;
+static_assert(AreaEnumerator::layout.extent > 0);
+using AreaHappiness = detail::AreaHappiness<profiles::steam34201>;
+static_assert(AreaHappiness::layout.extent > 0);
+using AreaHappinessManager = detail::AreaHappinessManager<profiles::steam34201>;
+static_assert(AreaHappinessManager::layout.extent > 0);
+using AreaHappinessRegionConfig = detail::AreaHappinessRegionConfig<profiles::steam34201>;
+static_assert(AreaHappinessRegionConfig::layout.extent > 0);
+using AreaHappinessVtable = detail::AreaHappinessVtable<profiles::steam34201>;
+static_assert(AreaHappinessVtable::layout.extent > 0);
+using AssetAttackable = detail::AssetAttackable<profiles::steam34201>;
+static_assert(AssetAttackable::layout.extent > 0);
+using AssetAttackableStrength = detail::AssetAttackableStrength<profiles::steam34201>;
+static_assert(AssetAttackableStrength::layout.extent > 0);
+using AssetAttacker = detail::AssetAttacker<profiles::steam34201>;
+static_assert(AssetAttacker::layout.extent > 0);
+using AssetCommandQueueStrength = detail::AssetCommandQueueStrength<profiles::steam34201>;
+static_assert(AssetCommandQueueStrength::layout.extent > 0);
 using AssetManager = detail::AssetManager<profiles::steam34201>;
 static_assert(AssetManager::layout.extent > 0);
 using AssetManagerVtable = detail::AssetManagerVtable<profiles::steam34201>;
 static_assert(AssetManagerVtable::layout.extent > 0);
+using AssetProjectile = detail::AssetProjectile<profiles::steam34201>;
+static_assert(AssetProjectile::layout.extent > 0);
 using AttackNotificationPayload = detail::AttackNotificationPayload<profiles::steam34201>;
 static_assert(AttackNotificationPayload::layout.extent > 0);
+using AttackableStrength = detail::AttackableStrength<profiles::steam34201>;
+static_assert(AttackableStrength::layout.extent > 0);
+using AttractivenessBalancing = detail::AttractivenessBalancing<profiles::steam34201>;
+static_assert(AttractivenessBalancing::layout.extent > 0);
+using AttractivenessEffectRow = detail::AttractivenessEffectRow<profiles::steam34201>;
+static_assert(AttractivenessEffectRow::layout.extent > 0);
+using AttractivenessNotificationRow = detail::AttractivenessNotificationRow<profiles::steam34201>;
+static_assert(AttractivenessNotificationRow::layout.extent > 0);
+using AttractivenessPolicyRow = detail::AttractivenessPolicyRow<profiles::steam34201>;
+static_assert(AttractivenessPolicyRow::layout.extent > 0);
+using AttractivenessPoolRow = detail::AttractivenessPoolRow<profiles::steam34201>;
+static_assert(AttractivenessPoolRow::layout.extent > 0);
+using AttractivenessPopulationRow = detail::AttractivenessPopulationRow<profiles::steam34201>;
+static_assert(AttractivenessPopulationRow::layout.extent > 0);
+using AutosaveContext = detail::AutosaveContext<profiles::steam34201>;
+static_assert(AutosaveContext::layout.extent > 0);
+using AutosaveContextOwner = detail::AutosaveContextOwner<profiles::steam34201>;
+static_assert(AutosaveContextOwner::layout.extent > 0);
+using AutosaveLoader = detail::AutosaveLoader<profiles::steam34201>;
+static_assert(AutosaveLoader::layout.extent > 0);
+using AutosaveRequest = detail::AutosaveRequest<profiles::steam34201>;
+static_assert(AutosaveRequest::layout.extent > 0);
+using AutosaveSetting = detail::AutosaveSetting<profiles::steam34201>;
+static_assert(AutosaveSetting::layout.extent > 0);
+using AuxiliaryNode = detail::AuxiliaryNode<profiles::steam34201>;
+static_assert(AuxiliaryNode::layout.extent > 0);
+using AuxiliaryTotal = detail::AuxiliaryTotal<profiles::steam34201>;
+static_assert(AuxiliaryTotal::layout.extent > 0);
+using BlueprintEncoderConfiguration = detail::BlueprintEncoderConfiguration<profiles::steam34201>;
+static_assert(BlueprintEncoderConfiguration::layout.extent > 0);
 using BuildModeManager = detail::BuildModeManager<profiles::steam34201>;
 static_assert(BuildModeManager::layout.extent > 0);
 using BuildSelectionVtable = detail::BuildSelectionVtable<profiles::steam34201>;
@@ -4577,46 +6003,190 @@ using BuildingAsset = detail::BuildingAsset<profiles::steam34201>;
 static_assert(BuildingAsset::layout.extent > 0);
 using BuildingUnique = detail::BuildingUnique<profiles::steam34201>;
 static_assert(BuildingUnique::layout.extent > 0);
+using CameraSequenceEventIdentifier = detail::CameraSequenceEventIdentifier<profiles::steam34201>;
+static_assert(CameraSequenceEventIdentifier::layout.extent > 0);
 using ChangeMineMenuVtable = detail::ChangeMineMenuVtable<profiles::steam34201>;
 static_assert(ChangeMineMenuVtable::layout.extent > 0);
 using ChangeMineRow = detail::ChangeMineRow<profiles::steam34201>;
 static_assert(ChangeMineRow::layout.extent > 0);
 using ChangeMineScene = detail::ChangeMineScene<profiles::steam34201>;
 static_assert(ChangeMineScene::layout.extent > 0);
+using CityPopulationVtable = detail::CityPopulationVtable<profiles::steam34201>;
+static_assert(CityPopulationVtable::layout.extent > 0);
+using CitySizeRequirement = detail::CitySizeRequirement<profiles::steam34201>;
+static_assert(CitySizeRequirement::layout.extent > 0);
+using ClassificationMetaObject = detail::ClassificationMetaObject<profiles::steam34201>;
+static_assert(ClassificationMetaObject::layout.extent > 0);
+using ClassificationProfile = detail::ClassificationProfile<profiles::steam34201>;
+static_assert(ClassificationProfile::layout.extent > 0);
+using ClockContext = detail::ClockContext<profiles::steam34201>;
+static_assert(ClockContext::layout.extent > 0);
+using ClockTimer = detail::ClockTimer<profiles::steam34201>;
+static_assert(ClockTimer::layout.extent > 0);
+using CombatArchiveContext = detail::CombatArchiveContext<profiles::steam34201>;
+static_assert(CombatArchiveContext::layout.extent > 0);
+using CombatAreaObjectManagerVtable = detail::CombatAreaObjectManagerVtable<profiles::steam34201>;
+static_assert(CombatAreaObjectManagerVtable::layout.extent > 0);
 using CombatAttackType = detail::CombatAttackType<profiles::steam34201>;
 static_assert(CombatAttackType::layout.extent > 0);
 using CombatAttackable = detail::CombatAttackable<profiles::steam34201>;
 static_assert(CombatAttackable::layout.extent > 0);
+using CombatAttacker = detail::CombatAttacker<profiles::steam34201>;
+static_assert(CombatAttacker::layout.extent > 0);
 using CombatAttackerProjectile = detail::CombatAttackerProjectile<profiles::steam34201>;
 static_assert(CombatAttackerProjectile::layout.extent > 0);
+using CombatAttackerVtable = detail::CombatAttackerVtable<profiles::steam34201>;
+static_assert(CombatAttackerVtable::layout.extent > 0);
+using CombatBlockingVtable = detail::CombatBlockingVtable<profiles::steam34201>;
+static_assert(CombatBlockingVtable::layout.extent > 0);
 using CombatChainEntry = detail::CombatChainEntry<profiles::steam34201>;
 static_assert(CombatChainEntry::layout.extent > 0);
 using CombatChainList = detail::CombatChainList<profiles::steam34201>;
 static_assert(CombatChainList::layout.extent > 0);
 using CombatChainStep = detail::CombatChainStep<profiles::steam34201>;
 static_assert(CombatChainStep::layout.extent > 0);
+using CombatCommandQueue = detail::CombatCommandQueue<profiles::steam34201>;
+static_assert(CombatCommandQueue::layout.extent > 0);
 using CombatComponent = detail::CombatComponent<profiles::steam34201>;
 static_assert(CombatComponent::layout.extent > 0);
+using CombatCounterpart = detail::CombatCounterpart<profiles::steam34201>;
+static_assert(CombatCounterpart::layout.extent > 0);
 using CombatDamageRow = detail::CombatDamageRow<profiles::steam34201>;
 static_assert(CombatDamageRow::layout.extent > 0);
 using CombatDangerRegistration = detail::CombatDangerRegistration<profiles::steam34201>;
 static_assert(CombatDangerRegistration::layout.extent > 0);
+using CombatDefenseActual = detail::CombatDefenseActual<profiles::steam34201>;
+static_assert(CombatDefenseActual::layout.extent > 0);
+using CombatDefenseAssetAttackable = detail::CombatDefenseAssetAttackable<profiles::steam34201>;
+static_assert(CombatDefenseAssetAttackable::layout.extent > 0);
+using CombatDefenseCache = detail::CombatDefenseCache<profiles::steam34201>;
+static_assert(CombatDefenseCache::layout.extent > 0);
+using CombatDefenseCachedWeight = detail::CombatDefenseCachedWeight<profiles::steam34201>;
+static_assert(CombatDefenseCachedWeight::layout.extent > 0);
+using CombatDefenseCandidate = detail::CombatDefenseCandidate<profiles::steam34201>;
+static_assert(CombatDefenseCandidate::layout.extent > 0);
+using CombatDefenseContext = detail::CombatDefenseContext<profiles::steam34201>;
+static_assert(CombatDefenseContext::layout.extent > 0);
+using CombatDefenseDemand = detail::CombatDefenseDemand<profiles::steam34201>;
+static_assert(CombatDefenseDemand::layout.extent > 0);
+using CombatDefenseEvaluation = detail::CombatDefenseEvaluation<profiles::steam34201>;
+static_assert(CombatDefenseEvaluation::layout.extent > 0);
+using CombatDefenseEvent = detail::CombatDefenseEvent<profiles::steam34201>;
+static_assert(CombatDefenseEvent::layout.extent > 0);
+using CombatDefenseNode = detail::CombatDefenseNode<profiles::steam34201>;
+static_assert(CombatDefenseNode::layout.extent > 0);
+using CombatDefensePotential = detail::CombatDefensePotential<profiles::steam34201>;
+static_assert(CombatDefensePotential::layout.extent > 0);
+using CombatDefenseRegionRow = detail::CombatDefenseRegionRow<profiles::steam34201>;
+static_assert(CombatDefenseRegionRow::layout.extent > 0);
+using CombatDefenseRequest = detail::CombatDefenseRequest<profiles::steam34201>;
+static_assert(CombatDefenseRequest::layout.extent > 0);
+using CombatDefenseSource = detail::CombatDefenseSource<profiles::steam34201>;
+static_assert(CombatDefenseSource::layout.extent > 0);
+using CombatDefenseState = detail::CombatDefenseState<profiles::steam34201>;
+static_assert(CombatDefenseState::layout.extent > 0);
+using CombatGrid = detail::CombatGrid<profiles::steam34201>;
+static_assert(CombatGrid::layout.extent > 0);
+using CombatGridManager = detail::CombatGridManager<profiles::steam34201>;
+static_assert(CombatGridManager::layout.extent > 0);
+using CombatGridRow = detail::CombatGridRow<profiles::steam34201>;
+static_assert(CombatGridRow::layout.extent > 0);
+using CombatGroundDefenseRegionRow = detail::CombatGroundDefenseRegionRow<profiles::steam34201>;
+static_assert(CombatGroundDefenseRegionRow::layout.extent > 0);
+using CombatMilitaryAIConfig = detail::CombatMilitaryAIConfig<profiles::steam34201>;
+static_assert(CombatMilitaryAIConfig::layout.extent > 0);
+using CombatMilitaryManager = detail::CombatMilitaryManager<profiles::steam34201>;
+static_assert(CombatMilitaryManager::layout.extent > 0);
 using CombatModeRecord = detail::CombatModeRecord<profiles::steam34201>;
 static_assert(CombatModeRecord::layout.extent > 0);
+using CombatObjectLoadVtable = detail::CombatObjectLoadVtable<profiles::steam34201>;
+static_assert(CombatObjectLoadVtable::layout.extent > 0);
 using CombatOrderQueue = detail::CombatOrderQueue<profiles::steam34201>;
 static_assert(CombatOrderQueue::layout.extent > 0);
+using CombatPathContext = detail::CombatPathContext<profiles::steam34201>;
+static_assert(CombatPathContext::layout.extent > 0);
+using CombatPathManager = detail::CombatPathManager<profiles::steam34201>;
+static_assert(CombatPathManager::layout.extent > 0);
+using CombatPermissionDescriptor = detail::CombatPermissionDescriptor<profiles::steam34201>;
+static_assert(CombatPermissionDescriptor::layout.extent > 0);
+using CombatProfile = detail::CombatProfile<profiles::steam34201>;
+static_assert(CombatProfile::layout.extent > 0);
+using CombatProjectile = detail::CombatProjectile<profiles::steam34201>;
+static_assert(CombatProjectile::layout.extent > 0);
+using CombatPropertyDescriptor = detail::CombatPropertyDescriptor<profiles::steam34201>;
+static_assert(CombatPropertyDescriptor::layout.extent > 0);
+using CombatRelation = detail::CombatRelation<profiles::steam34201>;
+static_assert(CombatRelation::layout.extent > 0);
+using CombatRelationChanged = detail::CombatRelationChanged<profiles::steam34201>;
+static_assert(CombatRelationChanged::layout.extent > 0);
+using CombatRemovalCommand = detail::CombatRemovalCommand<profiles::steam34201>;
+static_assert(CombatRemovalCommand::layout.extent > 0);
+using CombatRentable = detail::CombatRentable<profiles::steam34201>;
+static_assert(CombatRentable::layout.extent > 0);
+using CombatRetainedBuilding = detail::CombatRetainedBuilding<profiles::steam34201>;
+static_assert(CombatRetainedBuilding::layout.extent > 0);
+using CombatSelectionContext = detail::CombatSelectionContext<profiles::steam34201>;
+static_assert(CombatSelectionContext::layout.extent > 0);
+using CombatSessionLoaderJob = detail::CombatSessionLoaderJob<profiles::steam34201>;
+static_assert(CombatSessionLoaderJob::layout.extent > 0);
+using CombatStrategyRow = detail::CombatStrategyRow<profiles::steam34201>;
+static_assert(CombatStrategyRow::layout.extent > 0);
 using CombatTargetHandle = detail::CombatTargetHandle<profiles::steam34201>;
 static_assert(CombatTargetHandle::layout.extent > 0);
 using CombatUpgradeList = detail::CombatUpgradeList<profiles::steam34201>;
 static_assert(CombatUpgradeList::layout.extent > 0);
 using CombatUpgradeRecord = detail::CombatUpgradeRecord<profiles::steam34201>;
 static_assert(CombatUpgradeRecord::layout.extent > 0);
+using CombatVisibilityCache = detail::CombatVisibilityCache<profiles::steam34201>;
+static_assert(CombatVisibilityCache::layout.extent > 0);
+using CombatWalking = detail::CombatWalking<profiles::steam34201>;
+static_assert(CombatWalking::layout.extent > 0);
+using CombatWalkingConfig = detail::CombatWalkingConfig<profiles::steam34201>;
+static_assert(CombatWalkingConfig::layout.extent > 0);
+using CombatWalkingVtable = detail::CombatWalkingVtable<profiles::steam34201>;
+static_assert(CombatWalkingVtable::layout.extent > 0);
 using CombatWeaponConfig = detail::CombatWeaponConfig<profiles::steam34201>;
 static_assert(CombatWeaponConfig::layout.extent > 0);
+using CombatWorldDimensions = detail::CombatWorldDimensions<profiles::steam34201>;
+static_assert(CombatWorldDimensions::layout.extent > 0);
+using ConditionAction = detail::ConditionAction<profiles::steam34201>;
+static_assert(ConditionAction::layout.extent > 0);
+using ConditionActionVtable = detail::ConditionActionVtable<profiles::steam34201>;
+static_assert(ConditionActionVtable::layout.extent > 0);
+using ConditionConfig = detail::ConditionConfig<profiles::steam34201>;
+static_assert(ConditionConfig::layout.extent > 0);
+using ConditionCreationContext = detail::ConditionCreationContext<profiles::steam34201>;
+static_assert(ConditionCreationContext::layout.extent > 0);
+using ConditionCreatorVtable = detail::ConditionCreatorVtable<profiles::steam34201>;
+static_assert(ConditionCreatorVtable::layout.extent > 0);
+using ConditionEvaluationVtable = detail::ConditionEvaluationVtable<profiles::steam34201>;
+static_assert(ConditionEvaluationVtable::layout.extent > 0);
+using ConditionManager = detail::ConditionManager<profiles::steam34201>;
+static_assert(ConditionManager::layout.extent > 0);
+using ConditionShipsInRange = detail::ConditionShipsInRange<profiles::steam34201>;
+static_assert(ConditionShipsInRange::layout.extent > 0);
+using CounterProposal = detail::CounterProposal<profiles::steam34201>;
+static_assert(CounterProposal::layout.extent > 0);
+using DiplomacyAsset = detail::DiplomacyAsset<profiles::steam34201>;
+static_assert(DiplomacyAsset::layout.extent > 0);
+using DiplomacyConfig = detail::DiplomacyConfig<profiles::steam34201>;
+static_assert(DiplomacyConfig::layout.extent > 0);
 using DlcReplacementEntry = detail::DlcReplacementEntry<profiles::steam34201>;
 static_assert(DlcReplacementEntry::layout.extent > 0);
 using DlcReplacementProperty = detail::DlcReplacementProperty<profiles::steam34201>;
 static_assert(DlcReplacementProperty::layout.extent > 0);
+using EconomyArea = detail::EconomyArea<profiles::steam34201>;
+static_assert(EconomyArea::layout.extent > 0);
+using EventCallback = detail::EventCallback<profiles::steam34201>;
+static_assert(EventCallback::layout.extent > 0);
+using EventSelectorNode = detail::EventSelectorNode<profiles::steam34201>;
+static_assert(EventSelectorNode::layout.extent > 0);
+using EventWrapper = detail::EventWrapper<profiles::steam34201>;
+static_assert(EventWrapper::layout.extent > 0);
+using EventWrapperVtable = detail::EventWrapperVtable<profiles::steam34201>;
+static_assert(EventWrapperVtable::layout.extent > 0);
+using FightRecord = detail::FightRecord<profiles::steam34201>;
+static_assert(FightRecord::layout.extent > 0);
 using FileDb = detail::FileDb<profiles::steam34201>;
 static_assert(FileDb::layout.extent > 0);
 using FileDbBytes = detail::FileDbBytes<profiles::steam34201>;
@@ -4627,6 +6197,12 @@ using FileDbKey = detail::FileDbKey<profiles::steam34201>;
 static_assert(FileDbKey::layout.extent > 0);
 using FileDbNode = detail::FileDbNode<profiles::steam34201>;
 static_assert(FileDbNode::layout.extent > 0);
+using FirstPartyUnlockOwner = detail::FirstPartyUnlockOwner<profiles::steam34201>;
+static_assert(FirstPartyUnlockOwner::layout.extent > 0);
+using FleeThresholds = detail::FleeThresholds<profiles::steam34201>;
+static_assert(FleeThresholds::layout.extent > 0);
+using GameClock = detail::GameClock<profiles::steam34201>;
+static_assert(GameClock::layout.extent > 0);
 using GameObject = detail::GameObject<profiles::steam34201>;
 static_assert(GameObject::layout.extent > 0);
 using GameObjectVtable = detail::GameObjectVtable<profiles::steam34201>;
@@ -4635,18 +6211,56 @@ using GameSetupActiveDlc = detail::GameSetupActiveDlc<profiles::steam34201>;
 static_assert(GameSetupActiveDlc::layout.extent > 0);
 using GameSetupManager = detail::GameSetupManager<profiles::steam34201>;
 static_assert(GameSetupManager::layout.extent > 0);
+using GameSetupRouting = detail::GameSetupRouting<profiles::steam34201>;
+static_assert(GameSetupRouting::layout.extent > 0);
 using GameThreadBlock = detail::GameThreadBlock<profiles::steam34201>;
 static_assert(GameThreadBlock::layout.extent > 0);
+using GuidUnlockedEvent = detail::GuidUnlockedEvent<profiles::steam34201>;
+static_assert(GuidUnlockedEvent::layout.extent > 0);
+using HappinessFeature = detail::HappinessFeature<profiles::steam34201>;
+static_assert(HappinessFeature::layout.extent > 0);
+using HappinessSummary = detail::HappinessSummary<profiles::steam34201>;
+static_assert(HappinessSummary::layout.extent > 0);
+using HarbourClassification = detail::HarbourClassification<profiles::steam34201>;
+static_assert(HarbourClassification::layout.extent > 0);
 using IslandManager = detail::IslandManager<profiles::steam34201>;
 static_assert(IslandManager::layout.extent > 0);
+using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::steam34201>;
+static_assert(LuaAudioTextRecord::layout.extent > 0);
+using LuaNativeClosure = detail::LuaNativeClosure<profiles::steam34201>;
+static_assert(LuaNativeClosure::layout.extent > 0);
+using MeshPlacementAsset = detail::MeshPlacementAsset<profiles::steam34201>;
+static_assert(MeshPlacementAsset::layout.extent > 0);
+using MetaCollector = detail::MetaCollector<profiles::steam34201>;
+static_assert(MetaCollector::layout.extent > 0);
+using MetaEconomy = detail::MetaEconomy<profiles::steam34201>;
+static_assert(MetaEconomy::layout.extent > 0);
+using MetaEconomyEntry = detail::MetaEconomyEntry<profiles::steam34201>;
+static_assert(MetaEconomyEntry::layout.extent > 0);
+using MetaEconomyManager = detail::MetaEconomyManager<profiles::steam34201>;
+static_assert(MetaEconomyManager::layout.extent > 0);
+using MetaFrame = detail::MetaFrame<profiles::steam34201>;
+static_assert(MetaFrame::layout.extent > 0);
 using MetaGameLoader = detail::MetaGameLoader<profiles::steam34201>;
 static_assert(MetaGameLoader::layout.extent > 0);
 using MetaGameManager = detail::MetaGameManager<profiles::steam34201>;
 static_assert(MetaGameManager::layout.extent > 0);
+using MetaMessageManager = detail::MetaMessageManager<profiles::steam34201>;
+static_assert(MetaMessageManager::layout.extent > 0);
+using MetaReader = detail::MetaReader<profiles::steam34201>;
+static_assert(MetaReader::layout.extent > 0);
+using MetaSlot = detail::MetaSlot<profiles::steam34201>;
+static_assert(MetaSlot::layout.extent > 0);
+using MilitaryFeature = detail::MilitaryFeature<profiles::steam34201>;
+static_assert(MilitaryFeature::layout.extent > 0);
+using ModLoaderManager = detail::ModLoaderManager<profiles::steam34201>;
+static_assert(ModLoaderManager::layout.extent > 0);
 using ModuleOwner = detail::ModuleOwner<profiles::steam34201>;
 static_assert(ModuleOwner::layout.extent > 0);
 using ModuleParentReference = detail::ModuleParentReference<profiles::steam34201>;
 static_assert(ModuleParentReference::layout.extent > 0);
+using Negotiation = detail::Negotiation<profiles::steam34201>;
+static_assert(Negotiation::layout.extent > 0);
 using Notification = detail::Notification<profiles::steam34201>;
 static_assert(Notification::layout.extent > 0);
 using NotificationBlockNode = detail::NotificationBlockNode<profiles::steam34201>;
@@ -4657,18 +6271,264 @@ using NotificationJumpTarget = detail::NotificationJumpTarget<profiles::steam342
 static_assert(NotificationJumpTarget::layout.extent > 0);
 using NotificationManager = detail::NotificationManager<profiles::steam34201>;
 static_assert(NotificationManager::layout.extent > 0);
+using NotificationManagerTick = detail::NotificationManagerTick<profiles::steam34201>;
+static_assert(NotificationManagerTick::layout.extent > 0);
+using NotificationRemovalRecord = detail::NotificationRemovalRecord<profiles::steam34201>;
+static_assert(NotificationRemovalRecord::layout.extent > 0);
+using ObjectBuiltEvent = detail::ObjectBuiltEvent<profiles::steam34201>;
+static_assert(ObjectBuiltEvent::layout.extent > 0);
+using ObjectDestroyedEvent = detail::ObjectDestroyedEvent<profiles::steam34201>;
+static_assert(ObjectDestroyedEvent::layout.extent > 0);
+using ObjectGuidChangedEvent = detail::ObjectGuidChangedEvent<profiles::steam34201>;
+static_assert(ObjectGuidChangedEvent::layout.extent > 0);
+using ObjectId = detail::ObjectId<profiles::steam34201>;
+static_assert(ObjectId::layout.extent > 0);
+using ObjectLookupComponent = detail::ObjectLookupComponent<profiles::steam34201>;
+static_assert(ObjectLookupComponent::layout.extent > 0);
+using ObjectLookupContext = detail::ObjectLookupContext<profiles::steam34201>;
+static_assert(ObjectLookupContext::layout.extent > 0);
 using ObjectLookupNode = detail::ObjectLookupNode<profiles::steam34201>;
 static_assert(ObjectLookupNode::layout.extent > 0);
+using ObjectSelectedEvent = detail::ObjectSelectedEvent<profiles::steam34201>;
+static_assert(ObjectSelectedEvent::layout.extent > 0);
 using OnlineManager = detail::OnlineManager<profiles::steam34201>;
 static_assert(OnlineManager::layout.extent > 0);
+using ParticipantAttackerPoolSlot = detail::ParticipantAttackerPoolSlot<profiles::steam34201>;
+static_assert(ParticipantAttackerPoolSlot::layout.extent > 0);
+using ParticipantCharacterInteractionConfig = detail::ParticipantCharacterInteractionConfig<profiles::steam34201>;
+static_assert(ParticipantCharacterInteractionConfig::layout.extent > 0);
+using ParticipantClassificationCache = detail::ParticipantClassificationCache<profiles::steam34201>;
+static_assert(ParticipantClassificationCache::layout.extent > 0);
+using ParticipantExpedition = detail::ParticipantExpedition<profiles::steam34201>;
+static_assert(ParticipantExpedition::layout.extent > 0);
+using ParticipantIncidentConfiguration = detail::ParticipantIncidentConfiguration<profiles::steam34201>;
+static_assert(ParticipantIncidentConfiguration::layout.extent > 0);
+using ParticipantLevel = detail::ParticipantLevel<profiles::steam34201>;
+static_assert(ParticipantLevel::layout.extent > 0);
+using ParticipantMessagesEntry = detail::ParticipantMessagesEntry<profiles::steam34201>;
+static_assert(ParticipantMessagesEntry::layout.extent > 0);
+using ParticipantMetaObject = detail::ParticipantMetaObject<profiles::steam34201>;
+static_assert(ParticipantMetaObject::layout.extent > 0);
+using ParticipantMusicSoundSubview = detail::ParticipantMusicSoundSubview<profiles::steam34201>;
+static_assert(ParticipantMusicSoundSubview::layout.extent > 0);
+using ParticipantPopulationLevel = detail::ParticipantPopulationLevel<profiles::steam34201>;
+static_assert(ParticipantPopulationLevel::layout.extent > 0);
+using ParticipantRandomIsland = detail::ParticipantRandomIsland<profiles::steam34201>;
+static_assert(ParticipantRandomIsland::layout.extent > 0);
+using ParticipantRegion = detail::ParticipantRegion<profiles::steam34201>;
+static_assert(ParticipantRegion::layout.extent > 0);
+using ParticipantScope = detail::ParticipantScope<profiles::steam34201>;
+static_assert(ParticipantScope::layout.extent > 0);
+using ParticipantSeason = detail::ParticipantSeason<profiles::steam34201>;
+static_assert(ParticipantSeason::layout.extent > 0);
+using ParticipantSelection = detail::ParticipantSelection<profiles::steam34201>;
+static_assert(ParticipantSelection::layout.extent > 0);
+using ParticipantSellable = detail::ParticipantSellable<profiles::steam34201>;
+static_assert(ParticipantSellable::layout.extent > 0);
+using ParticipantSellablePoolSlot = detail::ParticipantSellablePoolSlot<profiles::steam34201>;
+static_assert(ParticipantSellablePoolSlot::layout.extent > 0);
+using ParticipantUnlockOwner = detail::ParticipantUnlockOwner<profiles::steam34201>;
+static_assert(ParticipantUnlockOwner::layout.extent > 0);
+using PauseManager = detail::PauseManager<profiles::steam34201>;
+static_assert(PauseManager::layout.extent > 0);
+using PauseRequestNode = detail::PauseRequestNode<profiles::steam34201>;
+static_assert(PauseRequestNode::layout.extent > 0);
+using Pirate = detail::Pirate<profiles::steam34201>;
+static_assert(Pirate::layout.extent > 0);
+using PirateArea = detail::PirateArea<profiles::steam34201>;
+static_assert(PirateArea::layout.extent > 0);
+using PirateAsset = detail::PirateAsset<profiles::steam34201>;
+static_assert(PirateAsset::layout.extent > 0);
+using PirateAttackMovement = detail::PirateAttackMovement<profiles::steam34201>;
+static_assert(PirateAttackMovement::layout.extent > 0);
+using PirateRelation = detail::PirateRelation<profiles::steam34201>;
+static_assert(PirateRelation::layout.extent > 0);
+using PirateRelationEntry = detail::PirateRelationEntry<profiles::steam34201>;
+static_assert(PirateRelationEntry::layout.extent > 0);
+using PirateVtable = detail::PirateVtable<profiles::steam34201>;
+static_assert(PirateVtable::layout.extent > 0);
+using ProductConfig = detail::ProductConfig<profiles::steam34201>;
+static_assert(ProductConfig::layout.extent > 0);
+using ProductRecord = detail::ProductRecord<profiles::steam34201>;
+static_assert(ProductRecord::layout.extent > 0);
+using ProvidedNeedConfig = detail::ProvidedNeedConfig<profiles::steam34201>;
+static_assert(ProvidedNeedConfig::layout.extent > 0);
+using PythonAdapterVtable = detail::PythonAdapterVtable<profiles::steam34201>;
+static_assert(PythonAdapterVtable::layout.extent > 0);
+using PythonBackend = detail::PythonBackend<profiles::steam34201>;
+static_assert(PythonBackend::layout.extent > 0);
+using PythonBindingDescriptor = detail::PythonBindingDescriptor<profiles::steam34201>;
+static_assert(PythonBindingDescriptor::layout.extent > 0);
+using PythonInvocationContext = detail::PythonInvocationContext<profiles::steam34201>;
+static_assert(PythonInvocationContext::layout.extent > 0);
+using PythonNamespace = detail::PythonNamespace<profiles::steam34201>;
+static_assert(PythonNamespace::layout.extent > 0);
+using PythonOwnerChangeActionVtable = detail::PythonOwnerChangeActionVtable<profiles::steam34201>;
+static_assert(PythonOwnerChangeActionVtable::layout.extent > 0);
+using PythonTimerRegistry = detail::PythonTimerRegistry<profiles::steam34201>;
+static_assert(PythonTimerRegistry::layout.extent > 0);
+using PythonUpgradeComponent = detail::PythonUpgradeComponent<profiles::steam34201>;
+static_assert(PythonUpgradeComponent::layout.extent > 0);
+using PythonVariableOptionsOwner = detail::PythonVariableOptionsOwner<profiles::steam34201>;
+static_assert(PythonVariableOptionsOwner::layout.extent > 0);
+using QuestCollectable = detail::QuestCollectable<profiles::steam34201>;
+static_assert(QuestCollectable::layout.extent > 0);
+using QuestCondition = detail::QuestCondition<profiles::steam34201>;
+static_assert(QuestCondition::layout.extent > 0);
+using QuestGiverAsset = detail::QuestGiverAsset<profiles::steam34201>;
+static_assert(QuestGiverAsset::layout.extent > 0);
+using QuestInstance = detail::QuestInstance<profiles::steam34201>;
+static_assert(QuestInstance::layout.extent > 0);
+using QuestManager = detail::QuestManager<profiles::steam34201>;
+static_assert(QuestManager::layout.extent > 0);
+using QuestObjectCollectedEvent = detail::QuestObjectCollectedEvent<profiles::steam34201>;
+static_assert(QuestObjectCollectedEvent::layout.extent > 0);
+using QuestObjectiveContainer = detail::QuestObjectiveContainer<profiles::steam34201>;
+static_assert(QuestObjectiveContainer::layout.extent > 0);
+using QuestParticipantPacket = detail::QuestParticipantPacket<profiles::steam34201>;
+static_assert(QuestParticipantPacket::layout.extent > 0);
+using QuestRuntime = detail::QuestRuntime<profiles::steam34201>;
+static_assert(QuestRuntime::layout.extent > 0);
+using RegionAnimalBase = detail::RegionAnimalBase<profiles::steam34201>;
+static_assert(RegionAnimalBase::layout.extent > 0);
+using RegionAsset = detail::RegionAsset<profiles::steam34201>;
+static_assert(RegionAsset::layout.extent > 0);
+using RegionAttractivenessRow = detail::RegionAttractivenessRow<profiles::steam34201>;
+static_assert(RegionAttractivenessRow::layout.extent > 0);
+using RegionBuilding = detail::RegionBuilding<profiles::steam34201>;
+static_assert(RegionBuilding::layout.extent > 0);
+using RegionColorConfig = detail::RegionColorConfig<profiles::steam34201>;
+static_assert(RegionColorConfig::layout.extent > 0);
+using RegionCommuterHarbourScene = detail::RegionCommuterHarbourScene<profiles::steam34201>;
+static_assert(RegionCommuterHarbourScene::layout.extent > 0);
+using RegionConstructionAI = detail::RegionConstructionAI<profiles::steam34201>;
+static_assert(RegionConstructionAI::layout.extent > 0);
+using RegionConstructionLimitRow = detail::RegionConstructionLimitRow<profiles::steam34201>;
+static_assert(RegionConstructionLimitRow::layout.extent > 0);
+using RegionConstructionMenu = detail::RegionConstructionMenu<profiles::steam34201>;
+static_assert(RegionConstructionMenu::layout.extent > 0);
+using RegionCrafterRow = detail::RegionCrafterRow<profiles::steam34201>;
+static_assert(RegionCrafterRow::layout.extent > 0);
+using RegionCraftingPopup = detail::RegionCraftingPopup<profiles::steam34201>;
+static_assert(RegionCraftingPopup::layout.extent > 0);
+using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::steam34201>;
+static_assert(RegionGlobalConfig::layout.extent > 0);
+using RegionGlobalConstructionAIBalancing = detail::RegionGlobalConstructionAIBalancing<profiles::steam34201>;
+static_assert(RegionGlobalConstructionAIBalancing::layout.extent > 0);
+using RegionGoodFilterRow = detail::RegionGoodFilterRow<profiles::steam34201>;
+static_assert(RegionGoodFilterRow::layout.extent > 0);
+using RegionGoodValueBalancing = detail::RegionGoodValueBalancing<profiles::steam34201>;
+static_assert(RegionGoodValueBalancing::layout.extent > 0);
+using RegionGuidCacheNode = detail::RegionGuidCacheNode<profiles::steam34201>;
+static_assert(RegionGuidCacheNode::layout.extent > 0);
+using RegionGuidGroup = detail::RegionGuidGroup<profiles::steam34201>;
+static_assert(RegionGuidGroup::layout.extent > 0);
+using RegionHappinessFeature = detail::RegionHappinessFeature<profiles::steam34201>;
+static_assert(RegionHappinessFeature::layout.extent > 0);
+using RegionHarborPropFeature = detail::RegionHarborPropFeature<profiles::steam34201>;
+static_assert(RegionHarborPropFeature::layout.extent > 0);
+using RegionIncident = detail::RegionIncident<profiles::steam34201>;
+static_assert(RegionIncident::layout.extent > 0);
+using RegionIncidentConfiguration = detail::RegionIncidentConfiguration<profiles::steam34201>;
+static_assert(RegionIncidentConfiguration::layout.extent > 0);
+using RegionIncidentFestival = detail::RegionIncidentFestival<profiles::steam34201>;
+static_assert(RegionIncidentFestival::layout.extent > 0);
+using RegionIslandSettledNewsTracker = detail::RegionIslandSettledNewsTracker<profiles::steam34201>;
+static_assert(RegionIslandSettledNewsTracker::layout.extent > 0);
+using RegionItemCrafter = detail::RegionItemCrafter<profiles::steam34201>;
+static_assert(RegionItemCrafter::layout.extent > 0);
+using RegionItemFiltersScene = detail::RegionItemFiltersScene<profiles::steam34201>;
+static_assert(RegionItemFiltersScene::layout.extent > 0);
+using RegionItemSocketSet = detail::RegionItemSocketSet<profiles::steam34201>;
+static_assert(RegionItemSocketSet::layout.extent > 0);
+using RegionKontorScene = detail::RegionKontorScene<profiles::steam34201>;
+static_assert(RegionKontorScene::layout.extent > 0);
+using RegionMapGenerator = detail::RegionMapGenerator<profiles::steam34201>;
+static_assert(RegionMapGenerator::layout.extent > 0);
+using RegionMapGeneratorInput = detail::RegionMapGeneratorInput<profiles::steam34201>;
+static_assert(RegionMapGeneratorInput::layout.extent > 0);
+using RegionMapTemplate = detail::RegionMapTemplate<profiles::steam34201>;
+static_assert(RegionMapTemplate::layout.extent > 0);
+using RegionMetaSoundConfig = detail::RegionMetaSoundConfig<profiles::steam34201>;
+static_assert(RegionMetaSoundConfig::layout.extent > 0);
 using RegionMineSlots = detail::RegionMineSlots<profiles::steam34201>;
 static_assert(RegionMineSlots::layout.extent > 0);
+using RegionMonumentRow = detail::RegionMonumentRow<profiles::steam34201>;
+static_assert(RegionMonumentRow::layout.extent > 0);
+using RegionNewspaperBalancing = detail::RegionNewspaperBalancing<profiles::steam34201>;
+static_assert(RegionNewspaperBalancing::layout.extent > 0);
+using RegionObjectPoolRow = detail::RegionObjectPoolRow<profiles::steam34201>;
+static_assert(RegionObjectPoolRow::layout.extent > 0);
+using RegionPopulationGroup = detail::RegionPopulationGroup<profiles::steam34201>;
+static_assert(RegionPopulationGroup::layout.extent > 0);
+using RegionProduct = detail::RegionProduct<profiles::steam34201>;
+static_assert(RegionProduct::layout.extent > 0);
+using RegionProductionRow = detail::RegionProductionRow<profiles::steam34201>;
+static_assert(RegionProductionRow::layout.extent > 0);
+using RegionRandomIsland = detail::RegionRandomIsland<profiles::steam34201>;
+static_assert(RegionRandomIsland::layout.extent > 0);
+using RegionRandomMapObject = detail::RegionRandomMapObject<profiles::steam34201>;
+static_assert(RegionRandomMapObject::layout.extent > 0);
+using RegionResolverEntry = detail::RegionResolverEntry<profiles::steam34201>;
+static_assert(RegionResolverEntry::layout.extent > 0);
+using RegionResourceSetCondition = detail::RegionResourceSetCondition<profiles::steam34201>;
+static_assert(RegionResourceSetCondition::layout.extent > 0);
+using RegionRewardPool = detail::RegionRewardPool<profiles::steam34201>;
+static_assert(RegionRewardPool::layout.extent > 0);
+using RegionRightClickMenu = detail::RegionRightClickMenu<profiles::steam34201>;
+static_assert(RegionRightClickMenu::layout.extent > 0);
+using RegionShortageNotificationRow = detail::RegionShortageNotificationRow<profiles::steam34201>;
+static_assert(RegionShortageNotificationRow::layout.extent > 0);
+using RegionStreetOverlayFeature = detail::RegionStreetOverlayFeature<profiles::steam34201>;
+static_assert(RegionStreetOverlayFeature::layout.extent > 0);
+using RegionThirdParty = detail::RegionThirdParty<profiles::steam34201>;
+static_assert(RegionThirdParty::layout.extent > 0);
+using RegionTourismFeature = detail::RegionTourismFeature<profiles::steam34201>;
+static_assert(RegionTourismFeature::layout.extent > 0);
+using RegionTradeRoutesScene = detail::RegionTradeRoutesScene<profiles::steam34201>;
+static_assert(RegionTradeRoutesScene::layout.extent > 0);
+using RegionWorkforceRow = detail::RegionWorkforceRow<profiles::steam34201>;
+static_assert(RegionWorkforceRow::layout.extent > 0);
+using RegionWorkforceTier = detail::RegionWorkforceTier<profiles::steam34201>;
+static_assert(RegionWorkforceTier::layout.extent > 0);
+using RegionWorkforceTransferFeature = detail::RegionWorkforceTransferFeature<profiles::steam34201>;
+static_assert(RegionWorkforceTransferFeature::layout.extent > 0);
+using RenderCoordinator = detail::RenderCoordinator<profiles::steam34201>;
+static_assert(RenderCoordinator::layout.extent > 0);
+using Residence = detail::Residence<profiles::steam34201>;
+static_assert(Residence::layout.extent > 0);
+using RuntimeBuilding = detail::RuntimeBuilding<profiles::steam34201>;
+static_assert(RuntimeBuilding::layout.extent > 0);
+using RuntimeBuildingVtable = detail::RuntimeBuildingVtable<profiles::steam34201>;
+static_assert(RuntimeBuildingVtable::layout.extent > 0);
+using RuntimeCondition = detail::RuntimeCondition<profiles::steam34201>;
+static_assert(RuntimeCondition::layout.extent > 0);
 using SaveContext = detail::SaveContext<profiles::steam34201>;
 static_assert(SaveContext::layout.extent > 0);
 using SaveRequest = detail::SaveRequest<profiles::steam34201>;
 static_assert(SaveRequest::layout.extent > 0);
+using SceneRenderTarget = detail::SceneRenderTarget<profiles::steam34201>;
+static_assert(SceneRenderTarget::layout.extent > 0);
+using ScriptManager = detail::ScriptManager<profiles::steam34201>;
+static_assert(ScriptManager::layout.extent > 0);
+using ScriptManagerVtable = detail::ScriptManagerVtable<profiles::steam34201>;
+static_assert(ScriptManagerVtable::layout.extent > 0);
+using SelectionEventElement = detail::SelectionEventElement<profiles::steam34201>;
+static_assert(SelectionEventElement::layout.extent > 0);
+using SelectionEventNode = detail::SelectionEventNode<profiles::steam34201>;
+static_assert(SelectionEventNode::layout.extent > 0);
+using SessionContextManager = detail::SessionContextManager<profiles::steam34201>;
+static_assert(SessionContextManager::layout.extent > 0);
 using SessionDescriptor = detail::SessionDescriptor<profiles::steam34201>;
 static_assert(SessionDescriptor::layout.extent > 0);
+using SessionEnteredContext = detail::SessionEnteredContext<profiles::steam34201>;
+static_assert(SessionEnteredContext::layout.extent > 0);
+using SessionEventInterfaceVtable = detail::SessionEventInterfaceVtable<profiles::steam34201>;
+static_assert(SessionEventInterfaceVtable::layout.extent > 0);
+using SessionEventOwner = detail::SessionEventOwner<profiles::steam34201>;
+static_assert(SessionEventOwner::layout.extent > 0);
+using SessionEventOwnerVtable = detail::SessionEventOwnerVtable<profiles::steam34201>;
+static_assert(SessionEventOwnerVtable::layout.extent > 0);
 using SessionHolder = detail::SessionHolder<profiles::steam34201>;
 static_assert(SessionHolder::layout.extent > 0);
 using SessionJobVtable = detail::SessionJobVtable<profiles::steam34201>;
@@ -4677,10 +6537,22 @@ using SessionLoadJob = detail::SessionLoadJob<profiles::steam34201>;
 static_assert(SessionLoadJob::layout.extent > 0);
 using SessionLoadNode = detail::SessionLoadNode<profiles::steam34201>;
 static_assert(SessionLoadNode::layout.extent > 0);
+using SessionLoadedContext = detail::SessionLoadedContext<profiles::steam34201>;
+static_assert(SessionLoadedContext::layout.extent > 0);
+using SessionLookupOwner = detail::SessionLookupOwner<profiles::steam34201>;
+static_assert(SessionLookupOwner::layout.extent > 0);
 using SessionSavePayload = detail::SessionSavePayload<profiles::steam34201>;
 static_assert(SessionSavePayload::layout.extent > 0);
 using SessionWriteHolder = detail::SessionWriteHolder<profiles::steam34201>;
 static_assert(SessionWriteHolder::layout.extent > 0);
+using ShadowDeviceVtable = detail::ShadowDeviceVtable<profiles::steam34201>;
+static_assert(ShadowDeviceVtable::layout.extent > 0);
+using ShadowEffect = detail::ShadowEffect<profiles::steam34201>;
+static_assert(ShadowEffect::layout.extent > 0);
+using ShadowOwner = detail::ShadowOwner<profiles::steam34201>;
+static_assert(ShadowOwner::layout.extent > 0);
+using ShadowPass = detail::ShadowPass<profiles::steam34201>;
+static_assert(ShadowPass::layout.extent > 0);
 using SlotBindingNode = detail::SlotBindingNode<profiles::steam34201>;
 static_assert(SlotBindingNode::layout.extent > 0);
 using SlotLedgerNode = detail::SlotLedgerNode<profiles::steam34201>;
@@ -4701,14 +6573,96 @@ using SlotVariants = detail::SlotVariants<profiles::steam34201>;
 static_assert(SlotVariants::layout.extent > 0);
 using SlotVisitorWrapper = detail::SlotVisitorWrapper<profiles::steam34201>;
 static_assert(SlotVisitorWrapper::layout.extent > 0);
+using SlowdownConfig = detail::SlowdownConfig<profiles::steam34201>;
+static_assert(SlowdownConfig::layout.extent > 0);
+using SpawnAreaAsset = detail::SpawnAreaAsset<profiles::steam34201>;
+static_assert(SpawnAreaAsset::layout.extent > 0);
+using SpawnAreaRequest = detail::SpawnAreaRequest<profiles::steam34201>;
+static_assert(SpawnAreaRequest::layout.extent > 0);
+using Squad = detail::Squad<profiles::steam34201>;
+static_assert(Squad::layout.extent > 0);
+using SquadCommandQueue = detail::SquadCommandQueue<profiles::steam34201>;
+static_assert(SquadCommandQueue::layout.extent > 0);
+using SquadCommandVtable = detail::SquadCommandVtable<profiles::steam34201>;
+static_assert(SquadCommandVtable::layout.extent > 0);
+using SquadFleeTask = detail::SquadFleeTask<profiles::steam34201>;
+static_assert(SquadFleeTask::layout.extent > 0);
+using SquadMember = detail::SquadMember<profiles::steam34201>;
+static_assert(SquadMember::layout.extent > 0);
+using SquadMoveResult = detail::SquadMoveResult<profiles::steam34201>;
+static_assert(SquadMoveResult::layout.extent > 0);
+using SquadTaskVtable = detail::SquadTaskVtable<profiles::steam34201>;
+static_assert(SquadTaskVtable::layout.extent > 0);
+using StorageVtable = detail::StorageVtable<profiles::steam34201>;
+static_assert(StorageVtable::layout.extent > 0);
 using TerrainCache = detail::TerrainCache<profiles::steam34201>;
 static_assert(TerrainCache::layout.extent > 0);
+using TerrainCallbackVtable = detail::TerrainCallbackVtable<profiles::steam34201>;
+static_assert(TerrainCallbackVtable::layout.extent > 0);
+using TerrainData = detail::TerrainData<profiles::steam34201>;
+static_assert(TerrainData::layout.extent > 0);
+using TerrainManager = detail::TerrainManager<profiles::steam34201>;
+static_assert(TerrainManager::layout.extent > 0);
+using TerrainManagerVtable = detail::TerrainManagerVtable<profiles::steam34201>;
+static_assert(TerrainManagerVtable::layout.extent > 0);
+using TerrainRequest = detail::TerrainRequest<profiles::steam34201>;
+static_assert(TerrainRequest::layout.extent > 0);
+using TerrainRequestVtable = detail::TerrainRequestVtable<profiles::steam34201>;
+static_assert(TerrainRequestVtable::layout.extent > 0);
+using TerrainSession = detail::TerrainSession<profiles::steam34201>;
+static_assert(TerrainSession::layout.extent > 0);
+using TerrainSizeReport = detail::TerrainSizeReport<profiles::steam34201>;
+static_assert(TerrainSizeReport::layout.extent > 0);
+using TerrainTile = detail::TerrainTile<profiles::steam34201>;
+static_assert(TerrainTile::layout.extent > 0);
+using ToolOneCache = detail::ToolOneCache<profiles::steam34201>;
+static_assert(ToolOneCache::layout.extent > 0);
+using ToolOneDataHelper = detail::ToolOneDataHelper<profiles::steam34201>;
+static_assert(ToolOneDataHelper::layout.extent > 0);
+using ToolOneWorker = detail::ToolOneWorker<profiles::steam34201>;
+static_assert(ToolOneWorker::layout.extent > 0);
+using TriggerConfig = detail::TriggerConfig<profiles::steam34201>;
+static_assert(TriggerConfig::layout.extent > 0);
+using TriggerCreator = detail::TriggerCreator<profiles::steam34201>;
+static_assert(TriggerCreator::layout.extent > 0);
+using UniqueBucket = detail::UniqueBucket<profiles::steam34201>;
+static_assert(UniqueBucket::layout.extent > 0);
+using UniqueBucketNode = detail::UniqueBucketNode<profiles::steam34201>;
+static_assert(UniqueBucketNode::layout.extent > 0);
+using UniqueBuildingHandler = detail::UniqueBuildingHandler<profiles::steam34201>;
+static_assert(UniqueBuildingHandler::layout.extent > 0);
 using UniqueEntry = detail::UniqueEntry<profiles::steam34201>;
 static_assert(UniqueEntry::layout.extent > 0);
+using UniqueGameAreaRecord = detail::UniqueGameAreaRecord<profiles::steam34201>;
+static_assert(UniqueGameAreaRecord::layout.extent > 0);
+using UniqueGameRecord = detail::UniqueGameRecord<profiles::steam34201>;
+static_assert(UniqueGameRecord::layout.extent > 0);
+using UniqueParticipantProfile = detail::UniqueParticipantProfile<profiles::steam34201>;
+static_assert(UniqueParticipantProfile::layout.extent > 0);
+using UniqueReplacementTuple = detail::UniqueReplacementTuple<profiles::steam34201>;
+static_assert(UniqueReplacementTuple::layout.extent > 0);
+using UnlockConfig = detail::UnlockConfig<profiles::steam34201>;
+static_assert(UnlockConfig::layout.extent > 0);
+using UnlockHashMap = detail::UnlockHashMap<profiles::steam34201>;
+static_assert(UnlockHashMap::layout.extent > 0);
+using UnlockManager = detail::UnlockManager<profiles::steam34201>;
+static_assert(UnlockManager::layout.extent > 0);
+using UnlockNode = detail::UnlockNode<profiles::steam34201>;
+static_assert(UnlockNode::layout.extent > 0);
+using UnlockSelectorRecord = detail::UnlockSelectorRecord<profiles::steam34201>;
+static_assert(UnlockSelectorRecord::layout.extent > 0);
 using VariationGeometry = detail::VariationGeometry<profiles::steam34201>;
 static_assert(VariationGeometry::layout.extent > 0);
 using VariationName = detail::VariationName<profiles::steam34201>;
 static_assert(VariationName::layout.extent > 0);
+using ViewDistanceSettings = detail::ViewDistanceSettings<profiles::steam34201>;
+static_assert(ViewDistanceSettings::layout.extent > 0);
+using WarehouseConfig = detail::WarehouseConfig<profiles::steam34201>;
+static_assert(WarehouseConfig::layout.extent > 0);
+using WarehouseProvider = detail::WarehouseProvider<profiles::steam34201>;
+static_assert(WarehouseProvider::layout.extent > 0);
+using WarehouseUpgradeConfig = detail::WarehouseUpgradeConfig<profiles::steam34201>;
+static_assert(WarehouseUpgradeConfig::layout.extent > 0);
 using WorldArea = detail::WorldArea<profiles::steam34201>;
 static_assert(WorldArea::layout.extent > 0);
 using WorldAreaEntry = detail::WorldAreaEntry<profiles::steam34201>;

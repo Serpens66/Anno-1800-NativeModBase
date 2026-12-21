@@ -1,5 +1,7 @@
 # Native discrepancies and unclosed contracts
 
+[Storage parity](../reverse-engineering/layout-parity.md) closes the catalog profile gap for two images. Code and table RVAs differ. No general cross-build ABI or gameplay equivalence follows.
+
 [Catalog boundaries](../reverse-engineering/native-modbase-development.md#shared-layout-catalog) apply to field widths and receiver bases. Partial views never imply a complete class, a valid live pointer or Steam equivalence.
 
 

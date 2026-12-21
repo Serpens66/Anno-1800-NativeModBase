@@ -18,6 +18,27 @@ int main() {
     static_assert(!std::is_same_v<Object,SteamObject>);
     static_assert(Object::guid.offset==8 && Object::identity.offset==0x28);
     std::array<unsigned char,Object::layout.extent> objectBytes{};
+    using Shared = catalog::GameObject;
+    static_assert(!std::is_same_v<Shared, Object> && !std::is_same_v<Shared, SteamObject>);
+    static_assert(Shared::layout.extent == Object::layout.extent);
+    for (const char* hash : {profiles::ubisoft34203, profiles::steam34201}) {
+        auto view = Shared::layout.edit(objectBytes.data(), hash);
+        CHECK(view && view->write(Shared::guid, std::uint32_t{42}));
+        auto readOnly = Shared::layout.inspect(std::as_const(objectBytes).data(), hash);
+        CHECK(readOnly && readOnly->read(Shared::guid) == 42u);
+    }
+    char unknown[66]{};
+    for (const char* hash : {profiles::ubisoft34203, profiles::steam34201}) {
+        std::memcpy(unknown, hash, 65);
+        unknown[64] = 'a';
+        CHECK(!Shared::layout.inspect(objectBytes.data(), unknown));
+        unknown[64] = 0;
+        unknown[63] = unknown[63] == '0' ? '1' : '0';
+        CHECK(!Shared::layout.edit(objectBytes.data(), unknown));
+    }
+    CHECK(!Shared::layout.inspect(objectBytes.data(), nullptr));
+    CHECK(!Shared::layout.edit(objectBytes.data(), "c323"));
+    CHECK(!Shared::layout.inspect(nullptr, profiles::steam34201));
     objectBytes[8]=73;
     const auto obj=Object::layout.inspect(objectBytes.data(),profiles::ubisoft34203);
     CHECK(obj && obj->read(Object::guid)==73u);
@@ -27,6 +48,15 @@ int main() {
     const auto clockView=Clock::layout.edit(clockBytes.data(),profiles::ubisoft34203);
     CHECK(clockView && clockView->read(Clock::deltaRing)->size()==40);
     CHECK(clockView->write(Clock::speedFactor,1.25f) && clockView->read(Clock::speedFactor)==1.25f);
+    using SteamClock = catalog::steam34201::GameClock;
+    static_assert(Clock::layout.extent == SteamClock::layout.extent);
+    static_assert(!std::is_same_v<Clock, SteamClock>);
+    const auto steamClock = SteamClock::layout.inspect(clockBytes.data(), profiles::steam34201);
+    CHECK(steamClock && steamClock->read(SteamClock::speedFactor) == 1.25f);
+    CHECK(steamClock->read(SteamClock::deltaRing)->size() == 40);
+    CHECK(!SteamClock::layout.inspect(clockBytes.data(), profiles::ubisoft34203));
+    static_assert(catalog::steam34201::TerrainTile::accounted.offset == 0x40);
+    static_assert(catalog::steam34201::UniqueGameAreaRecord::area.offset == 0x10);
     // All bytes are synthetic. Hashes exercise selection only.
     static constexpr Layout<Fixture> a{profiles::ubisoft34203, 5};
     static constexpr Layout<Fixture> b{profiles::steam34201, 5};

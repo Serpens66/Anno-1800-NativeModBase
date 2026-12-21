@@ -1,6 +1,7 @@
 """Generate the standalone header snapshot or verify it without writing."""
 from pathlib import Path
 import argparse
+import hashlib
 import re
 import sys
 
@@ -23,6 +24,17 @@ def storage(kind):
     if kind.startswith('f'):
         return ('float' if width == 32 else 'double'), width // 8
     return 'std::' + ('u' if kind.startswith('u') else '') + f'int{width}_t', width // 8
+
+
+def fingerprint(source, fields):
+    # Bind each parity review to its original declaration without copying offsets.
+    return hashlib.sha256(repr((source, sorted(fields.items()))).encode()).hexdigest()[:20]
+
+
+def witnesses():
+    for line in (project / 'tools/witnesses.tsv').read_text(encoding='ascii').splitlines():
+        name, stamp, sites = line.split('\t')
+        yield name, stamp, [int(site, 16) for site in sites.split()]
 
 
 def load():
@@ -71,6 +83,14 @@ def load():
         for owner, key in re.findall(r'\b(?:off|offsets|fields)::(\w+)::(\w+)', code):
             if owner not in records or key not in records[owner][2] or records[owner][0] != 'Both':
                 raise ValueError(f'{path.name}: missing shared contract for {owner}::{key}')
+    seen = set()
+    for name, stamp, sites in witnesses():
+        scope, source, fields, _ = records[name]
+        if name in seen or not sites or scope != 'Both' or fingerprint(source, fields) != stamp:
+            raise ValueError(f'{name}: review the paired build evidence before regenerating')
+        seen.add(name)
+    if len(seen) != 344:
+        raise ValueError('Incomplete Steam parity witness set')
     return records
 
 
@@ -89,14 +109,22 @@ def render(records):
         permitted = ' || '.join(f'&Hash == &profiles::{value}' for key, value in builds.items()
                                  if scope in ('Both', key))
         output.extend([f'// {origin} | {scope} | {source}',
-                       f'template<const char (&Hash)[65]> struct {name} {{',
-                       f'    static_assert({permitted}, "Unsupported profile");',
-                       '    struct Tag;',
-                       f'    inline static constexpr Layout<Tag> layout{{Hash, 0x{extent:X}}};'])
+                       f'template<const char (&Hash)[65], bool Paired = false> struct {name} {{',
+                       f'    static_assert({permitted}, "Unsupported profile");'])
+        if scope != 'Both':
+            output.append('    static_assert(!Paired, "Single-profile layout");')
+        output.extend(['    struct Tag;',
+                       f'    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x{extent:X})',
+                       f'                                                 : Layout<Tag>{{Hash, 0x{extent:X}}};'])
         for key, (pos, ctype, _, kind) in fields.items():
             output.append(f'    inline static constexpr Field<Tag,{ctype}> {key}{{layout, 0x{pos:X}}}; // {kind}')
         output.append('};')
     output.append('} // namespace detail')
+    # Only paired evidence creates an unqualified public type.
+    for name, (scope, *_) in sorted(records.items()):
+        if scope == 'Both':
+            output.append(f'using {name} = detail::{name}<profiles::ubisoft34203, true>;')
+            output.append(f'static_assert({name}::layout.extent > 0);')
     for scope, profile in builds.items():
         output.append(f'namespace {profile} {{')
         for name, (supported, *_) in sorted(records.items()):
@@ -110,10 +138,12 @@ def render(records):
 
 def write_index(path, records):
     rows = ['# Anno 1800 | Layout index', '',
-            'Generated from the same records as catalog.h. Both means Ubisoft 34203 and Steam 34201.',
+            'Generated from the same records as catalog.h. Both means Ubisoft 34203 and Steam 34201. '
+            'Use anno1800::catalog::ViewName with the host executable hash for these shared views.',
             'Offsets are hexadecimal relative to the named view. Storage codes i/u/f use bits, ptr is 64-bit and bN denotes N opaque bytes. '
             'A view can cover only a small part of an object. Read the audit before using it.',
             'Sources are relative to Documentation/reverse-engineering in the Native repository.',
+            'For paired static checks see reverse-engineering/layout-parity.md in Documentation.',
             'The public repository may lag the local source files.', '']
     for origin in sorted({r[3] for r in records.values()}):
         rows.extend(['## ' + origin, '', '| View | Profile | Fields (offset / storage) | Primary source |',
