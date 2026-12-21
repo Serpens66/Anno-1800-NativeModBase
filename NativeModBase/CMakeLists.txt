@@ -51,13 +51,14 @@ set_target_properties(NativeModBaseOreTrace PROPERTIES SUFFIX ".asi")
 
 install(TARGETS NativeModBase RUNTIME DESTINATION scripts COMPONENT NativeMods LIBRARY DESTINATION scripts COMPONENT NativeMods)
 install(FILES "${minhook_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME MinHook.txt COMPONENT NativeMods)
-install(FILES docs/session-data.md DESTINATION docs COMPONENT NativeMods)
+install(FILES docs/shared-hooks.md docs/session-data.md DESTINATION docs COMPONENT NativeMods)
 install(FILES package-readme.md DESTINATION . RENAME README.md COMPONENT NativeMods)
 install(FILES api.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h module_parent_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)
 
 include(CTest)
 
 if(BUILD_TESTING)
+    add_subdirectory(tests/shared)
     add_executable(NmbArchitectureTests tests/architecture.cpp)
     target_compile_features(NmbArchitectureTests PRIVATE cxx_std_20)
     target_compile_options(NmbArchitectureTests PRIVATE /W4 /EHsc)
@@ -184,7 +185,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
         COMMAND "${CMAKE_CTEST_COMMAND}" -C "$<CONFIG>" --output-on-failure
         COMMAND "${CMAKE_COMMAND}" "-DNMB_BUILD_DIR=${CMAKE_BINARY_DIR}" "-DNMB_CONFIG=$<CONFIG>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
-        DEPENDS NativeModBase NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
+        DEPENDS NativeModBase NmbSharedProof NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
             NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotOreModeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests
             NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)

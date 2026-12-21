@@ -1,5 +1,7 @@
 # Native discrepancies and unclosed contracts
 
+[SDK 2 shared entry tests](../reverse-engineering/native-fixes-tests.md#sdk-2-offline-review) use a fixture. Each real target still needs its own build, signature, side-effect and runtime evidence.
+
 [Session music](../reverse-engineering/lua-multiplayer-audit.md#local-session-music-and-lua-audio) still needs per-bank playback, local session timing and two-peer checks. Local sound observations do not cover notification actions.
 
 Source identity, semantics and ABI certainty remain separate. Signatures can survive incompatible revisions; normalized functions can match a wrong semantic target. Keep the rejected mapping in the [build comparison](../reverse-engineering/build-comparison.md) and do not infer one global relocation delta.

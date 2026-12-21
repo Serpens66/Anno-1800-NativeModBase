@@ -30,6 +30,64 @@ uint32_t __cdecl observeSaveSnapshot(const NmbEvent* event, void* seen) {
     return NMB_VOTE_NONE;
 }
 
+uint32_t __cdecl checkStore(const NmbEvent*, void* expected) {
+    const auto* store = nmb::Policies::currentStore;
+    check(expected ? store && *store == "mod.owner" : !store, "session access scoped to requesting group with module namespace");
+    return 0;
+}
+void checkGroupNamespace() {
+    const std::vector<NmbCapability> caps{
+        {sizeof(NmbCapability), NMB_CAP_PREPARED, NMB_CAP_SESSION_DATA, 1, 0, 0, 0, "test"},
+        {sizeof(NmbCapability), NMB_CAP_PREPARED, "event", 1, 0, 0, 0, "test"}};
+    nmb::Policies p(caps);
+    check(p.begin("mod.owner") && p.begin_group("store")
+        && p.subscribe(NMB_CAP_SESSION_DATA,NmbSessionNoVote,nullptr)
+        && p.subscribe("event",checkStore,&p) && p.submit_group()
+        && p.begin_group("other") && p.subscribe("event",checkStore,nullptr)
+        && p.submit_group() && p.finish(true), "session group and sibling registered");
+    p.publish();
+    p.dispatch({sizeof(NmbEvent),0,"event",1,nullptr});
+    check(!nmb::Policies::currentStore, "session access ends on return");
+}
+
+void checkGroups() {
+    std::vector<NmbCapability> caps{
+        {sizeof(NmbCapability), NMB_CAP_PREPARED, "x", 1, NMB_VOTE_DENY, 0, 0, "test"},
+        {sizeof(NmbCapability), NMB_CAP_PREPARED, "y", 1, NMB_VOTE_DENY, 0, 0, "test"},
+        {sizeof(NmbCapability), NMB_CAP_PREPARED, "z", 1, NMB_VOTE_DENY, 0, 0, "test"}};
+    nmb::Policies p(caps);
+    check(p.begin("mod.a") && p.begin_group("x") && p.subscribe("x", allow, nullptr)
+        && p.submit_group() && p.finish(true), "module A requests X independently");
+    check(p.begin("mod.b") && p.begin_group("xy") && p.subscribe("x", deny, nullptr)
+        && p.subscribe("y", deny, nullptr) && p.external(), "module B requests X+Y and detour");
+    const auto xy = p.current_group();
+    check(p.submit_group() && !p.begin_group("xy") && !p.external() && !p.subscribe("x", deny, nullptr),
+        "duplicate groups and ungrouped additions rejected");
+    check(p.begin_group("retry") && p.subscribe("x", allow, nullptr)
+        && !p.subscribe("missing", allow, nullptr) && !p.submit_group(), "failed group rolls back");
+    check(p.begin_group("z") && p.subscribe("z", deny, nullptr), "sibling group can register");
+    const auto z = p.current_group();
+    check(!z->toggleable && p.submit_group() && p.finish(true), "built-in operation pinned");
+    check(p.begin("mod.c") && p.begin_group("external") && p.external(), "external registration");
+    const auto rolledBack = p.current_group();
+    check(p.submit_group() && !p.finish(false) && !rolledBack->valid() && p.groups().size() == 4,
+        "failure after provisional submit invalidates detached group");
+    caps[1].state = NMB_CAP_UNAVAILABLE;
+    p.reject_unavailable();
+    check(!xy->valid() && !xy->reason.empty() && p.size() == 2 && !p.wants("y") && !z->active(),
+        "late failure only removes XY, leaving A/X and B/Z pending");
+    p.publish();
+    calls.clear();
+    check(z->active() && !xy->active() && p.dispatch({sizeof(NmbEvent),0,"x",1,nullptr}) == 0
+        && p.dispatch({sizeof(NmbEvent),0,"z",2,nullptr}) == NMB_VOTE_DENY && calls == "ad",
+        "delivery and status both follow surviving groups");
+    size_t bindingCount = 0;
+    p.visit_bindings([&](const nmb::Group& group, const char* cap) {
+        if (group.active() && group.id == cap) ++bindingCount;
+    });
+    check(bindingCount == 2, "diagnostics match the remaining bindings");
+}
+
 void checkSaveObservers() {
     static_assert(sizeof(NmbBeforeSaveJobs) == 24);
     static_assert(offsetof(NmbBeforeSaveJobs, world_generation) == 8);
@@ -84,6 +142,8 @@ int main() {
     event.capability = "unknown";
     check(p.dispatch(event) == 0, "unknown capability preserves original behavior");
     checkSaveObservers();
+    checkGroups();
+    checkGroupNamespace();
     std::printf("%d failure(s)\n", failures);
     return failures ? 1 : 0;
 }

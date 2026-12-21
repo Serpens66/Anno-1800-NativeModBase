@@ -2,8 +2,8 @@
 #include <stdint.h>
 
 /* Versioned C ABI: no STL, allocator ownership or native addresses cross it.
-   api.h/AnnoHookModInit remains the unchanged legacy observer interface. */
-enum { NMB_ABI_VERSION = 1, NMB_VOTE_NONE = 0, NMB_VOTE_DENY = 1, NMB_MAX_PAYLOAD = 512 };
+   api.h names the read-only events on this same registration path. */
+enum { NMB_ABI_VERSION = 2, NMB_VOTE_NONE = 0, NMB_VOTE_DENY = 1, NMB_MAX_PAYLOAD = 512 };
 enum { NMB_CAP_UNAVAILABLE = 0, NMB_CAP_PREPARED = 1, NMB_CAP_ACTIVE = 2 };
 enum { NMB_EVIDENCE_STATIC = 1, NMB_EVIDENCE_OFFLINE = 2, NMB_EVIDENCE_LIVE = 4 };
 
@@ -35,6 +35,46 @@ typedef struct NmbEvent {
 /* Votes are OR-reduced: no subscriber can undo another's denial. Invalid votes
    and C++ exceptions contribute nothing and are counted. */
 typedef uint32_t (__cdecl *NmbPolicy)(const NmbEvent*, void* user);
+enum { NMB_GROUP_UNKNOWN, NMB_GROUP_PENDING, NMB_GROUP_ACTIVE, NMB_GROUP_DISABLED, NMB_GROUP_REJECTED };
+enum { NMB_I32_I32_I32 = 1, NMB_VOID_I32 = 2 };
+enum { NMB_EDIT_ARGS = 1, NMB_SKIP = 2, NMB_EDIT_RESULT = 4 };
+typedef struct NmbCall {
+    uint32_t size, signature, post, skipped;
+    int32_t args[2], result;
+    uint32_t has_result;
+    uint64_t state; /* private to this participant and invocation */
+} NmbCall;
+
+/* An explicit replacement distinguishes an intentional zero from a missing result. */
+static inline int NmbSkipWithResult(NmbCall* call,int32_t result) {
+    if (!call || call->post || call->signature!=NMB_I32_I32_I32) return 0;
+    call->result=result;
+    call->has_result=call->skipped=1;
+    return 1;
+}
+static inline int NmbSkip(NmbCall* call) {
+    if (!call || call->post || call->signature!=NMB_VOID_I32) return 0;
+    call->skipped=1;
+    return 1;
+}
+typedef void (__cdecl *NmbCallback)(NmbCall*, void* user);
+typedef struct NmbDetour {
+    uint32_t size, rva, signature, permissions;
+    const char* sha256;
+    const uint8_t* bytes;
+    uint32_t length;
+    const char* id;
+    int32_t order;
+    NmbCallback pre, post;
+    void* user;
+} NmbDetour;
+typedef struct NmbHookStatus {
+    uint32_t size, state, rva, signature;
+    int32_t order;
+    const char *owner, *group, *id, *reason;
+    uint32_t installed, toggleable;
+    uint64_t callback_faults;
+} NmbHookStatus;
 typedef struct NmbApi {
     uint32_t size, version;
     const NmbHostInfo* (__cdecl *host_info)(void);
@@ -47,6 +87,18 @@ typedef struct NmbApi {
     /* Global activation state; descriptor addresses are stable. Dependency
        availability is finalized after registration, before activation. */
     uint32_t (__cdecl *activation_state)(void);
+    /* During init, open a named group, register its requirements, then
+       submit_group(1) or withdraw with submit_group(0). A nonzero token is
+       process-local. Only use tokens returned to your own module. */
+    uint64_t (__cdecl *begin_group)(const char* id);
+    int (__cdecl *submit_group)(int accepted);
+    uint32_t (__cdecl *group_status)(uint64_t token);
+    int (__cdecl *set_enabled)(uint64_t token, int enabled);
+    int (__cdecl *add_detour)(const NmbDetour*);
+    /* Published after planning. Set out->size before calling hook_at.
+       Host-owned strings remain valid until process exit. */
+    uint32_t (__cdecl *hook_count)(void);
+    int (__cdecl *hook_at)(uint32_t index, NmbHookStatus* out);
 } NmbApi;
 
 /* Optional export NativeModBaseCheckHooksV1. Explicit in-process diagnostics

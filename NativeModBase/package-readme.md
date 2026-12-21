@@ -7,6 +7,8 @@ This package demonstrates the shared-host/consumer structure. Its policies are d
 - sdk/NativeModBase/: versioned C headers for other consumers.
 - licenses/MinHook.txt: upstream hook-library notice.
 
+Rebuild modules for ABI 2. See [shared hooks and migration](docs/shared-hooks.md) for observers and policy DLLs.
+
 Close the game before adding or removing native files. The ASI loader is separate. If no loader is installed and version.dll is absent, extract version.dll from the [official Ultimate ASI Loader Win64 ZIP](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/x64-latest/version-x64.zip) beside Anno1800.exe once. Keep any existing version.dll and check its source before proceeding. Preserve the scripts/NativeModBase.asi path when extracting this package. Staging does not install anything into the game.
 
 If the optional NativeFixes consumer is included, its options can be disabled individually in its INI; changes require restart. FlakTargeting is provisional and off by default because it also affects mortar-item attacks. The pirate-loop fix remains under investigation. DLC deposit persistence is opt-in. Back up your profile and enable `DlcSlotOrePersistence=1` under `[Fixes]` before launching. Multiplayer and co-op testing requires identical installations on every peer and synchronized changes. Ubisoft gameplay tests covered the script setter, reload and later activation. Steam has offline coverage only. Saving with the option disabled can discard the extra field. Previously lost edits cannot be recovered.

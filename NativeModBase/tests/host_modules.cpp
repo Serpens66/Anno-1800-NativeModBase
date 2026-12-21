@@ -7,16 +7,17 @@
 
 namespace {
 int testChecks=0, testFailures=0;
-AnnoHookEvent beforeMutation{}, afterMutation{};
-
-void __cdecl MutateLegacySnapshot(const AnnoHookEvent* event) {
-    beforeMutation = *event;
-    // Simulate a consumer violating the read-only callback contract.
-    *const_cast<AnnoHookEvent*>(event) = {0, 0, 0};
+uint64_t beforeMutation{}, afterMutation{};
+uint32_t observedGuid{};
+uint32_t __cdecl MutateLegacySnapshot(const NmbEvent* event,void*) {
+    beforeMutation=event->sequence;
+    *const_cast<uint32_t*>(static_cast<const uint32_t*>(event->payload))=0;
+    return NMB_VOTE_DENY;
 }
-
-void __cdecl InspectLegacySnapshot(const AnnoHookEvent* event) {
-    afterMutation = *event;
+uint32_t __cdecl InspectLegacySnapshot(const NmbEvent* event,void*) {
+    afterMutation=event->sequence;
+    observedGuid=*static_cast<const uint32_t*>(event->payload);
+    return NMB_VOTE_NONE;
 }
 void TestCheck(bool ok,const char* text) {
     ++testChecks;
@@ -69,7 +70,9 @@ void PrepareFixtureCaps() {
     hostInfo.profile_id="offline-fixture";
     hostInfo.executable_sha256="not-a-game-process";
     hostInfo.executable_version="test";
-    legacyAvailable={true,true};
+    for(auto id:{NMB_CAP_LOADER_PASS,NMB_CAP_ATTACK_NOTIFICATION})
+        capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,id,1,NMB_VOTE_NONE,
+            NMB_EVIDENCE_OFFLINE,0,"fixture observer"});
     activation.store(NMB_CAP_PREPARED,std::memory_order_release);
 }
 } // namespace
@@ -78,12 +81,11 @@ int wmain(int argc,wchar_t** argv) {
     try {
         const auto sources=std::filesystem::absolute(argv[1]);
         const auto root=TestDirectory();
-        const auto modules=root/L"modules", legacy=root/L"observers";
+        const auto modules=root/L"modules";
         std::filesystem::create_directory(modules);
-        std::filesystem::create_directory(legacy);
         for (const auto& fixture:fixtures)
             std::filesystem::copy_file(sources/fixture.source,modules/fixture.staged);
-        const auto legacyDll=legacy/L"observer.dll";
+        const auto legacyDll=modules/L"001-observer.dll";
         std::filesystem::copy_file(sources/L"legacy_observer.dll",legacyDll);
         logFile=CreateFileW((root/L"host-fixture.log").c_str(),FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,
             nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
@@ -105,19 +107,18 @@ int wmain(int argc,wchar_t** argv) {
             && message.find(firstRange) != std::string::npos && message.find(secondRange) != std::string::npos,
             "host rejection message identifies both hooks and their guarded ranges");
         PrepareFixtureCaps();
-        LoadObservers(legacy);
-        TestCheck(observers.size()==1 && FixtureHandle(legacyDll),"actual legacy observer DLL registers and stays loaded");
         LoadModules(modules);
+        TestCheck(FixtureHandle(legacyDll)!=nullptr,"observer registers through the module SDK");
         TestCheck(policies.wants(NMB_CAP_DLC_SLOT_ORE_PERSISTENCE),
             "two independent SDK consumers request the same host operation");
-        TestCheck(policies.size()==9,"only complete accepted module transactions retain their subscriptions");
-        TestCheck(!moduleRegistration && registration==nullptr,"registration scope cleared after rejected/throwing init");
+        TestCheck(policies.size()==10,"only complete accepted module transactions retain their subscriptions");
+        TestCheck(!moduleRegistration,"registration scope cleared after rejected/throwing init");
         for (const auto& fixture:fixtures)
             TestCheck((FixtureHandle(modules/fixture.staged)!=nullptr)==fixture.accepted,
                 fixture.accepted?"accepted module retained":"rejected module unloaded after provisional callbacks removed");
         TestCheck(policies.begin("fixture.dupreg") && !policies.finish(false),
             "rejected duplicate-registration module did not reserve its identity");
-        TestCheck(policies.size()==9,"rejected registration retry leaves accepted registry unchanged");
+        TestCheck(policies.size()==10,"rejected registration retry leaves accepted registry unchanged");
         const auto allow=modules/L"010-allow.dll", deny=modules/L"020-deny.dll", retry=modules/L"070-retry.dll";
         NmbFireTarget fire{sizeof fire,1,1,0};
         TestCheck(DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire)==0
@@ -130,13 +131,19 @@ int wmain(int argc,wchar_t** argv) {
         const auto client = extra/L"save_client.dll";
         std::filesystem::copy_file(sources/L"save_client.dll", client);
         LoadModules(extra);
-        TestCheck(!FixtureHandle(client) && policies.size() == 9, "no save API without provider");
+        TestCheck(!FixtureHandle(client) && policies.size()==10, "no save API without provider");
         for (auto id : {NMB_CAP_SAVE_DATA, NMB_CAP_BEFORE_SAVE_JOBS})
             capabilities.push_back({sizeof(NmbCapability), NMB_CAP_PREPARED, id, 1, NMB_VOTE_NONE,
                 NMB_EVIDENCE_OFFLINE, 0, "offline request provider"});
         LoadModules(extra);
-        TestCheck(FixtureHandle(client) && policies.size() == 11, "typed save API and pre-job observer registered");
+        TestCheck(FixtureHandle(client) && policies.size() == 12, "typed save API and pre-job observer registered");
+        TestCheck(policies.begin("fixture.mutator") && policies.subscribe(NMB_CAP_ATTACK_NOTIFICATION,MutateLegacySnapshot,nullptr)
+            && policies.finish(true) && policies.begin("fixture.reader") && policies.subscribe(NMB_CAP_ATTACK_NOTIFICATION,InspectLegacySnapshot,nullptr)
+            && policies.finish(true),"both read-only attack observers registered");
+        sharedHost.describe();
         policies.publish();
+        sharedHost.publish(true);
+        TestCheck(sharedHost.count()==policies.size(),"published subscriptions visible in shared diagnostics");
         activation.store(NMB_CAP_ACTIVE,std::memory_order_release);
         nmb::deliveryEnabled.store(true);
         nmb::save_data::Provider provider(policies, DispatchPolicy);
@@ -167,11 +174,8 @@ int wmain(int argc,wchar_t** argv) {
         TestCheck(policies.faults()==faults+2,"actual throwing/invalid-vote DLL callbacks isolated and counted");
         Observe(ANNO_HOOK_MOD_LOADER_PASS,0);
         TestCheck(Probe<uint32_t>(legacyDll,"FixtureCalls")==1,"legacy observer delivers once when active");
-        observers.push_back({"fixture.mutator", ANNO_HOOK_ATTACK_NOTIFICATION, MutateLegacySnapshot});
-        observers.push_back({"fixture.reader", ANNO_HOOK_ATTACK_NOTIFICATION, InspectLegacySnapshot});
         Observe(ANNO_HOOK_ATTACK_NOTIFICATION, 42);
-        TestCheck(beforeMutation.sequence && afterMutation.sequence == beforeMutation.sequence
-            && afterMutation.hook == ANNO_HOOK_ATTACK_NOTIFICATION && afterMutation.notification_guid == 42,
+        TestCheck(beforeMutation && afterMutation == beforeMutation && observedGuid == 42,
             "legacy observers get independent snapshots of the same original event");
         TestCheck(NativeModBaseCheckHooksV1() == UINT32_MAX, "integrity query has no published fixture spans");
         unsigned char patchBytes[]{0xe9, 0x01, 0x02, 0x03, 0x04};

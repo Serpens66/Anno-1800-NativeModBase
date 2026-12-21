@@ -2,7 +2,7 @@
 
 Windows x64 shared native hook host for the exact Ubisoft and Steam Anno 1800 profiles in profiles.h. It owns
 native interception, original calls, build-specific layouts and audited helper operations. Consumers receive a
-versioned C API with value snapshots and composable decisions. Existing observation modules keep their separate API.
+versioned C API with value snapshots and composable decisions. SDK 2 unifies read-only observation and policy registration. See [shared hooks and migration](docs/shared-hooks.md).
 An exact executable SHA-256 selects the profile; loaded target/helper/caller bytes are checked before and after
 external module initialization. Unsupported images and conflicting bytes leave the relevant capabilities unavailable.
 This is a development build with offline evidence; live gameplay, save and multiplayer acceptance remain separate.
@@ -44,10 +44,10 @@ The [module-parent SDK](module_parent_api.h) lets cooperating consumers request 
 
 Modules declare ABI range, unique ID and version. Registration is transactional. Capability descriptor addresses
 remain stable, but availability can finalize after external module initialization; registration success is provisional
-until requested dependencies are revalidated. Modules affected by an unavailable dependency lose all their callbacks;
+until requested dependencies are revalidated. A group with an unavailable dependency loses its callbacks;
 unrelated consumers remain registered. Descriptors freeze before activation. activation_state() reports whether the
 remaining requested set actually activated. Independent DENY votes combine monotonically in module-ID order and are applied once by the base.
-Unknown payload versions/capabilities reject an enabled feature's module. Exceptions/invalid votes are isolated,
+Unsupported payloads or capabilities reject the affected group. Exceptions/invalid votes are isolated,
 counted and logged. Each callback receives its own value copy (at most NMB_MAX_PAYLOAD bytes); a mutated snapshot
 discards only that callback's vote. A bounded per-capability guard suppresses same-capability recursion without
 blanket-dropping a different capability. This is not permission to re-enter gameplay: registration/callbacks must not
@@ -77,36 +77,16 @@ under the build directory's package/. It does not install into the game. A direc
 passed release gate. The staged scripts/NativeModBase.asi still needs the separately obtained existing ASI bootstrap;
 this project does not ship a new competing version.dll. Any game installation is a separate authorized action.
 
-## Observer modules
+## Observation modules in ABI 2
 
-Put trusted x64 observer DLLs in NativeModBase/observers/ beside the executable. An observer exports AnnoHookModInit,
-takes a pointer to AnnoHookApi from api.h, checks its version and uses subscribe during initialization. Return 1 after
-all required registrations succeed. Use one unique module ID per DLL and register each event at most once. A failed registration rejects
-the entire module. Rejections are recorded in host.log. Observers initialize at startup and run in module-ID order. They are expected to return promptly on the invoking game thread. Event values are
-read-only, private to each observer and valid only during the callback. The sequence identifies one original call across all observers.
-The host suppresses nested observer delivery on the same thread while still passing the nested call to the original.
-
-An observer registers through the C ABI in [api.h](api.h):
-
-```cpp
-#include "api.h"
-
-void __cdecl ObserveLoaderPass(const AnnoHookEvent* event);
-
-extern "C" __declspec(dllexport) int __cdecl AnnoHookModInit(const AnnoHookApi* api) {
-    if (api->version != ANNO_HOOK_API_VERSION) {
-        return 0;
-    }
-    return api->subscribe("yourname.example", ANNO_HOOK_MOD_LOADER_PASS, ObserveLoaderPass);
-}
-```
-
-Build the module as an x64 DLL and implement the callback in that DLL.
+Rebuild observers as NativeModDescribe modules in NativeModBase/modules/ and use subscribe.
+The [migration example](docs/shared-hooks.md) shows the event payload, registration and group lifecycle.
+Each callback gets an isolated value snapshot. Return NMB_VOTE_NONE. Re-entry is bounded per event.
 
 | Event | When it is sent |
 | --- | --- |
-| ANNO_HOOK_MOD_LOADER_PASS | Before the integrated loader enters the audited patch pass. The event precedes the loader's completion message. |
-| ANNO_HOOK_ATTACK_NOTIFICATION | Before the audited damage path dispatches the ship or building warning, identified by GUID. This measures dispatch attempts. |
+| NMB_CAP_LOADER_PASS | Before the integrated loader enters the audited patch pass. The event precedes the loader's completion message. |
+| NMB_CAP_ATTACK_NOTIFICATION | Before the audited damage path dispatches the ship or building warning, identified by GUID. This measures dispatch attempts. |
 
 Legacy observation stubs preserve register arguments and tail-jump to the original MinHook trampolines. The new
 semantic adapters support only their documented, typed reductions and once-only operations; they expose no generic

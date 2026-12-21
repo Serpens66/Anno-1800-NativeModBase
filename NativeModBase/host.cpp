@@ -1,6 +1,7 @@
 #include "api.h"
 #include "module_api.h"
 #include "policies.h"
+#include "shared_host.h"
 #include "profiles.h"
 #include "blueprint_api.h"
 #include "blueprint_hooks.h"
@@ -92,17 +93,11 @@ constexpr unsigned char LoaderBytes[] = {0x48, 0x8b, 0xc4, 0x4c, 0x89, 0x40, 0x1
 constexpr unsigned char AttackBytes[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x54, 0x24, 0x10};
 constexpr unsigned char AttackCall[] = {0xe8, 0x22, 0xa5, 0x09, 0x00};
 
-struct Observer {
-    std::string modId;
-    uint32_t hook;
-    AnnoHookObserver callback;
-};
-
 HANDLE logFile = INVALID_HANDLE_VALUE;
-std::vector<Observer> observers;
+
 std::atomic<uint64_t> nextSequence{0};
 std::atomic<uint32_t> activation{NMB_CAP_UNAVAILABLE};
-NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.4.0", "unsupported", "", "", 0, 0};
+NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.5.0", "unsupported", "", "", 0, 0};
 std::vector<NmbCapability> capabilities;
 // Written during startup and published by activation's release store.
 std::vector<nmb::HookPatch> installedPatches;
@@ -111,19 +106,7 @@ nmb::Policies policies(capabilities);
 nmb::HostClaim processClaim;
 std::atomic<uint64_t> recursionFaults{0};
 thread_local bool moduleRegistration = false;
-struct Registration {
-    size_t first;
-    const char* error = nullptr;
-
-    int Reject(const char* reason) noexcept {
-        error = reason;
-        return 0;
-    }
-};
-
-thread_local Registration* registration = nullptr;
-thread_local bool notifying = false;
-std::array<bool,2> legacyAvailable{};
+nmb::SharedHost sharedHost(policies);
 
 void Log(std::string_view message) {
     if (logFile == INVALID_HANDLE_VALUE) {
@@ -215,7 +198,14 @@ void LoadModules(const fs::path& directory) {
     }
     std::ranges::sort(paths);
     static const NmbApi api{sizeof(NmbApi), NMB_ABI_VERSION, HostInfo, CapabilityCount,
-        CapabilityAt, FindCapability, SubscribePolicy, ModuleLog, ActivationState};
+        CapabilityAt, FindCapability, SubscribePolicy, ModuleLog, ActivationState,
+        +[](const char* id) -> uint64_t { return moduleRegistration ? sharedHost.begin(id) : 0; },
+        +[](int ok) -> int { return moduleRegistration && policies.submit_group(ok==1); },
+        +[](uint64_t token) { return sharedHost.status(token); },
+        +[](uint64_t token,int on) -> int { return sharedHost.toggle(token,on!=0); },
+        +[](const NmbDetour* d) -> int { return moduleRegistration && sharedHost.add(d); },
+        +[] { return sharedHost.count(); },
+        +[](uint32_t i,NmbHookStatus* out) -> int { return sharedHost.at(i,out); }};
     static const NmbSaveDataApiV1 saveTable{sizeof(NmbSaveDataApiV1), NMB_SAVE_DATA_VERSION, RegisterSaveData};
     static const NmbSessionDataApiV1 sessionTable{sizeof(NmbSessionDataApiV1), NMB_SESSION_DATA_VERSION,
         nmb::session_data::get,nmb::session_data::put};
@@ -246,7 +236,6 @@ void LoadModules(const fs::path& directory) {
             const NmbModule* info = describe ? describe() : nullptr;
             if (info && info->size >= sizeof(NmbModule) && info->min_abi <= NMB_ABI_VERSION
                 && info->max_abi >= NMB_ABI_VERSION && info->init && info->id
-                && !std::any_of(observers.begin(), observers.end(), [&](const Observer& o) { return o.modId == info->id; })
                 && policies.begin(info->id)) {
                 transaction = true;
                 identity = info->id;
@@ -268,105 +257,12 @@ void LoadModules(const fs::path& directory) {
     }
 }
 
-int __cdecl Subscribe(const char* id, uint32_t hook, AnnoHookObserver callback) {
-    auto* const current = registration;
-    if (!current || current->error) {
-        return 0;
-    }
-    if (!id || !callback
-        || (hook != ANNO_HOOK_MOD_LOADER_PASS && hook != ANNO_HOOK_ATTACK_NOTIFICATION)) {
-        return current->Reject("invalid hook or callback");
-    }
-    if (!legacyAvailable[hook-1]) return current->Reject("legacy capability unavailable");
-
-    const std::string_view modId(id);
-    if (modId.empty() || modId.size() > 64
-        || modId.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789.-_") != modId.npos) {
-        return current->Reject("invalid module ID");
-    }
-
-    // One ID belongs to one module, which may subscribe to multiple hooks.
-    const auto first = observers.begin() + current->first;
-    if (first != observers.end() && first->modId != modId) {
-        return current->Reject("a module must use one ID for all callbacks");
-    }
-    if (std::any_of(observers.begin(), first, [&](const Observer& observer) {
-            return observer.modId == modId;
-        })) {
-        return current->Reject("module ID already in use");
-    }
-    if (std::any_of(first, observers.end(), [&](const Observer& observer) {
-            return observer.hook == hook;
-        })) {
-        return current->Reject("hook already subscribed");
-    }
-
-    try {
-        observers.push_back({std::string(modId), hook, callback});
-        return 1;
-    } catch (...) {
-        return current->Reject("could not store subscription");
-    }
-}
-
 void LogRejectedModule(const fs::path& path, std::string_view reason) {
     const auto name = path.filename().u8string();
-    auto message = std::string("observer module rejected: ");
+    auto message = std::string("native module rejected: ");
     message.append(reinterpret_cast<const char*>(name.data()), name.size());
     message.append(": ").append(reason).append("\r\n");
     Log(message);
-}
-
-void LoadObservers(const fs::path& directory) {
-    if (!fs::is_directory(directory)) {
-        return;
-    }
-
-    std::vector<fs::path> modules;
-    for (const auto& entry : fs::directory_iterator(directory)) {
-        if (entry.is_regular_file() && _wcsicmp(entry.path().extension().c_str(), L".dll") == 0) {
-            modules.push_back(entry.path());
-        }
-    }
-    std::ranges::sort(modules);
-    static const AnnoHookApi api{ANNO_HOOK_API_VERSION, Subscribe};
-    for (const auto& path : modules) {
-        const auto module = LoadLibraryExW(path.c_str(), nullptr,
-            LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
-        if (!module) {
-            const DWORD error = GetLastError();
-            LogRejectedModule(path, "LoadLibraryExW error " + std::to_string(error));
-            continue;
-        }
-
-        const auto init = reinterpret_cast<AnnoHookModInitFn>(GetProcAddress(module, "AnnoHookModInit"));
-        Registration attempt{observers.size()};
-        if (init) {
-            registration = &attempt;
-            try {
-                if (init(&api) != 1 && !attempt.error) {
-                    attempt.Reject("initialization failed");
-                }
-            } catch (...) {
-                attempt.Reject("initialization threw an exception");
-            }
-            registration = nullptr;
-        } else {
-            attempt.Reject("missing AnnoHookModInit export");
-        }
-
-        if (!attempt.error && observers.size() == attempt.first) {
-            attempt.Reject("no subscriptions");
-        }
-        if (attempt.error) {
-            // Callbacks from a rejected module must be erased before its code is unloaded.
-            observers.resize(attempt.first);
-            FreeLibrary(module);
-            LogRejectedModule(path, attempt.error);
-        }
-        // Keep accepted modules loaded for the entire process.
-    }
-    std::ranges::sort(observers, {}, &Observer::modId);
 }
 
 std::string DescribeHook(const nmb::HookSpec& spec) {
@@ -437,6 +333,12 @@ void Initialize() {
         return;
     }
     Log("ASI initialized; pid=" + std::to_string(GetCurrentProcessId()) + "\r\n");
+    // Loaded filenames are observations, never proof of ownership of a patch.
+    for (const auto name : {L"version.dll",L"dxgi.dll",L"xinput9_1_0.dll"}) {
+        const auto candidate = executable.parent_path()/name;
+        if (GetModuleHandleW(candidate.c_str()))
+            Log("local library present: "+candidate.filename().string()+"\r\n");
+    }
     const auto fingerprint = Fingerprint(executable);
     const auto* profile = nmb::select_profile(fingerprint.c_str());
     if (!profile) {
@@ -452,8 +354,10 @@ void Initialize() {
     auto* const loader = base + profile->loader;
     auto* const attack = base + profile->attack_dispatch;
     const auto* const attackCall = base + profile->attack_call;
-    legacyAvailable={std::memcmp(loader,LoaderBytes,sizeof LoaderBytes)==0,
-        std::memcmp(attack,AttackBytes,sizeof AttackBytes)==0 && std::memcmp(attackCall,AttackCall,sizeof AttackCall)==0};
+    const auto observerReady = [&](bool attackEvent) {
+        return attackEvent ? std::memcmp(attack,AttackBytes,sizeof AttackBytes)==0 &&
+            std::memcmp(attackCall,AttackCall,sizeof AttackCall)==0 : std::memcmp(loader,LoaderBytes,sizeof LoaderBytes)==0;
+    };
     const bool steam=std::strcmp(profile->id,"steam-34201")==0;
     struct Provider {
         const char* id;
@@ -481,7 +385,7 @@ void Initialize() {
         {NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Experimental MP/coop requires identical providers, assets and synchronized edits on all peers.",NMB_VOTE_NONE}
     };
-    capabilities.clear(); capabilities.reserve(std::size(providers) + 3);
+    capabilities.clear(); capabilities.reserve(std::size(providers) + 4);
     for(const auto& provider:providers) {
         const bool available=provider.prepare(provider.id,steam,base);
         capabilities.push_back({sizeof(NmbCapability),available ? uint32_t(NMB_CAP_PREPARED) : uint32_t(NMB_CAP_UNAVAILABLE),
@@ -493,6 +397,11 @@ void Initialize() {
     capabilities.push_back({sizeof(NmbCapability),NMB_CAP_UNAVAILABLE,
         NMB_CAP_BEFORE_SAVE_JOBS,NMB_BEFORE_SAVE_JOBS_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_STATIC,0,
         "Native save origin and world ownership are pending"});
+    const auto observerStart=capabilities.size();
+    for (const char* id : {NMB_CAP_LOADER_PASS,NMB_CAP_ATTACK_NOTIFICATION})
+        capabilities.push_back({sizeof(NmbCapability),observerReady(capabilities.size()!=observerStart) ?
+            uint32_t(NMB_CAP_PREPARED) : uint32_t(NMB_CAP_UNAVAILABLE),id,1,NMB_VOTE_NONE,
+            NMB_EVIDENCE_STATIC,0,"Read-only notification"});
     nmb::SetBlueprintDispatch(DispatchPolicy);
     nmb::SetCombatDispatch(DispatchPolicy);
     nmb::SetNotifyDispatch(DispatchPolicy);
@@ -503,9 +412,6 @@ void Initialize() {
             LogCapabilityStatus(cap.id, "unavailable",
                 i < std::size(providers) ? "native_preflight_failed" : "provider_pending");
     }
-#ifndef NMB_ORE_TRACE
-    LoadObservers(directory/L"observers");
-#endif
     activation.store(NMB_CAP_PREPARED,std::memory_order_release);
 #ifndef NMB_ORE_TRACE
     LoadModules(directory/L"modules");
@@ -513,23 +419,15 @@ void Initialize() {
     Log("ore trace diagnostic only, observer and module loading disabled\r\n");
 #endif
     // Recheck only requested dependencies after external initialization. A
-    // failed dependency rejects its whole module, not unrelated consumers.
+    // failed dependency rejects the group requiring it.
     for(size_t i=0;i<std::size(providers);++i) if(policies.wants(providers[i].id)
         && !providers[i].prepare(providers[i].id,steam,base)) {
         capabilities[i].state=NMB_CAP_UNAVAILABLE;
         LogCapabilityStatus(providers[i].id, "unavailable", "native_preflight_failed_after_module_init");
     }
+    for (size_t i=0;i<2;++i)
+        if (!observerReady(i!=0)) capabilities[observerStart+i].state=NMB_CAP_UNAVAILABLE;
     policies.reject_unavailable();
-    legacyAvailable={std::memcmp(loader,LoaderBytes,sizeof LoaderBytes)==0,
-        std::memcmp(attack,AttackBytes,sizeof AttackBytes)==0 && std::memcmp(attackCall,AttackCall,sizeof AttackCall)==0};
-    std::vector<std::string> rejectedLegacy;
-    for(const auto& observer:observers) if(!legacyAvailable[observer.hook-1]) rejectedLegacy.push_back(observer.modId);
-    observers.erase(std::remove_if(observers.begin(),observers.end(),[&](const Observer& observer){
-        return std::find(rejectedLegacy.begin(),rejectedLegacy.end(),observer.modId)!=rejectedLegacy.end();
-    }),observers.end());
-    const auto wantsObserver=[&](uint32_t hook){return std::any_of(observers.begin(),observers.end(),[&](const Observer& o){return o.hook==hook;});};
-    const bool wantsLoader = wantsObserver(ANNO_HOOK_MOD_LOADER_PASS);
-    const bool wantsAttack = wantsObserver(ANNO_HOOK_ATTACK_NOTIFICATION);
     const auto reportCapabilities = [&](const char* reason) {
         const auto report = [&](const char* id, bool wanted) {
             if (!wanted) LogCapabilityStatus(id, "unused", "no_accepted_subscription");
@@ -538,10 +436,6 @@ void Initialize() {
         };
         for (const auto& cap : capabilities)
             if (cap.state != NMB_CAP_UNAVAILABLE) report(cap.id, policies.wants(cap.id));
-        if (legacyAvailable[0]) report("legacy.loader", wantsLoader);
-        else LogCapabilityStatus("legacy.loader", "unavailable", "native_preflight_failed");
-        if (legacyAvailable[1]) report("legacy.attack", wantsAttack);
-        else LogCapabilityStatus("legacy.attack", "unavailable", "native_preflight_failed");
     };
 
     nmb::HookRegistry hooks;
@@ -561,19 +455,50 @@ void Initialize() {
         return;
     }
 #endif
-    if(wantsLoader) hooks.require({"legacy.loader",loader,reinterpret_cast<void*>(&LoaderDetour),&LoaderOriginal});
-    if(wantsAttack) {
+    const nmb::HookSpec loaderSite{"observer.loader",loader,reinterpret_cast<void*>(&LoaderDetour),&LoaderOriginal};
+    const nmb::HookSpec attackSite{"observer.attack",attack,reinterpret_cast<void*>(&AttackDetour),&AttackOriginal};
+    // Reserve built-in sites before resolving mod-supplied descriptions. Only
+    // surviving subscriptions contribute to the actual installation below.
+    nmb::HookRegistry reserved;
+    reserved.require(loaderSite);
+    reserved.require(attackSite);
+    for (size_t i=0;i<std::size(providers);++i)
+        if (capabilities[i].state!=NMB_CAP_UNAVAILABLE)
+            for (const auto& spec : providers[i].hooks(providers[i].id)) reserved.require(spec);
+    MODULEINFO bounds{};
+    if (!K32GetModuleInformation(GetCurrentProcess(),GetModuleHandleW(nullptr),&bounds,sizeof bounds)
+        || bounds.lpBaseOfDll!=base) bounds.SizeOfImage=0;
+    sharedHost.detours.validate(base,bounds.SizeOfImage,profile->hash,reserved);
+    sharedHost.describe();
+    policies.prune();
+    struct Completion {
+        ~Completion() {
+            if (activation.load()!=NMB_CAP_ACTIVE) {
+                activation.store(NMB_CAP_UNAVAILABLE);
+                sharedHost.publish(false);
+            }
+        }
+    } completion;
+    for (const auto& g:policies.groups()) if (!g->valid())
+        PolicyFault(g->owner.c_str(),g->id.c_str(),g->reason.c_str());
+    if (policies.wants(NMB_CAP_LOADER_PASS)) hooks.require(loaderSite);
+    if (policies.wants(NMB_CAP_ATTACK_NOTIFICATION)) {
         AttackCallerReturn=attackCall+sizeof AttackCall;
-        hooks.require({"legacy.attack",attack,reinterpret_cast<void*>(&AttackDetour),&AttackOriginal});
+        hooks.require(attackSite);
     }
     if (policies.wants(NMB_CAP_SESSION_DATA) || policies.wants(NMB_CAP_DLC_SLOT_ORE_PERSISTENCE))
         nmb::session_data::enable();
     for(const auto& provider:providers) if(policies.wants(provider.id))
         for(const auto& hook:provider.hooks(provider.id)) hooks.require(hook);
+    const bool bound=sharedHost.detours.require(hooks);
     if (const auto& rejection = hooks.rejection()) {
         activation.store(NMB_CAP_UNAVAILABLE);
         Log(HookRejectionMessage(*rejection));
         reportCapabilities("hook_ownership_rejected");
+        return;
+    }
+    if (!bound) {
+        Log("shared detour binding failed\r\n");
         return;
     }
     if (hooks.hooks().empty()) {
@@ -623,7 +548,10 @@ void Initialize() {
 #endif
     if (status == MH_OK) {
         phase = "backend_activation_failed";
-        status = MH_ApplyQueued();
+        if (!sharedHost.detours.verify()) {
+            phase = "shared_target_changed";
+            status = MH_UNKNOWN;
+        } else status = MH_ApplyQueued();
     }
     if (status == MH_OK && CheckHookIntegrity(patches, imageBase)) {
         phase = "published_patch_mismatch";
@@ -647,12 +575,16 @@ void Initialize() {
     installedPatches = std::move(patches);
     patchImageBase = imageBase;
     policies.publish();
+    sharedHost.publish(true);
     activation.store(NMB_CAP_ACTIVE, std::memory_order_release);
 #ifdef NMB_ORE_TRACE
     nmb::trace::Probe{}.emit("active",{hooks.hooks().size()});
 #endif
     nmb::deliveryEnabled.store(true, std::memory_order_release);
+    sharedHost.detours.publish();
     reportCapabilities(nullptr);
+    Log(std::format("groups={} registrations={} shared_faults={}\r\n",
+        policies.groups().size(),sharedHost.count(),sharedHost.detours.faults()));
     Log("requested physical hooks enabled="+std::to_string(hooks.hooks().size())+"\r\n");
 }
 } // namespace
@@ -672,25 +604,9 @@ extern "C" __declspec(dllexport) uint32_t __cdecl NativeModBaseCheckHooksV1() no
 }
 
 extern "C" void Observe(uint32_t hook, uint32_t guid) noexcept {
-    if (notifying || activation.load(std::memory_order_acquire) != NMB_CAP_ACTIVE) {
-        return;
-    }
-    const DWORD lastError = GetLastError();
-    notifying = true;
-    const AnnoHookEvent event{hook, guid, ++nextSequence};
-    for (const auto& observer : observers) {
-        if (observer.hook == hook) {
-            try {
-                auto snapshot = event;
-                observer.callback(&snapshot);
-            } catch (...) {
-                Log(observer.modId);
-                Log(" observer threw\r\n");
-            }
-        }
-    }
-    notifying = false;
-    SetLastError(lastError);
+    if (hook!=ANNO_HOOK_MOD_LOADER_PASS && hook!=ANNO_HOOK_ATTACK_NOTIFICATION) return;
+    DispatchPolicy(hook==ANNO_HOOK_MOD_LOADER_PASS ? NMB_CAP_LOADER_PASS : NMB_CAP_ATTACK_NOTIFICATION,
+                   &guid,sizeof guid);
 }
 
 extern "C" __declspec(dllexport) void InitializeASI() noexcept {

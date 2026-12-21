@@ -17,6 +17,20 @@
 namespace {
 struct Subscription { const char* id; NmbPolicy policy; void* user; };
 std::vector<Subscription> subscriptions;
+bool missingDanger{}, openGroup{};
+size_t groupStart{};
+uint64_t __cdecl BeginGroup(const char* id) {
+    if (!id || !*id || openGroup) return 0;
+    openGroup = true;
+    groupStart = subscriptions.size();
+    return 1;
+}
+int __cdecl SubmitGroup(int ok) {
+    if (!openGroup) return 0;
+    openGroup = false;
+    if (!ok) subscriptions.resize(groupStart);
+    return ok;
+}
 enum class SlotSupport { Missing, Unavailable, WrongVersion, Ready };
 SlotSupport slotSupport = SlotSupport::Missing;
 SlotSupport parentSupport = SlotSupport::Missing;
@@ -24,6 +38,7 @@ const NmbHostInfo info{sizeof info,NMB_ABI_VERSION,"fixture","test","fixture-onl
 const NmbHostInfo* __cdecl Host() { return &info; }
 uint32_t __cdecl Count() { return 7; }
 const NmbCapability* __cdecl Cap(const char* id) {
+    if (missingDanger && id && !std::strcmp(id,NMB_CAP_DANGER_ACTIVATION)) return nullptr;
     if (id && !std::strcmp(id,NMB_CAP_MODULE_PARENT)) {
         static NmbCapability parent{sizeof(NmbCapability),NMB_CAP_PREPARED,
             NMB_CAP_MODULE_PARENT,NMB_MODULE_PARENT_VERSION,NMB_VOTE_NONE,0,0,"synthetic registration only"};
@@ -58,7 +73,7 @@ const NmbCapability* __cdecl At(uint32_t index) {
         NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET,NMB_CAP_MOVING_NOTIFICATION_TARGET};
     return index<7?Cap(ids[index]):nullptr;
 }
-int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) { subscriptions.push_back({id,policy,user}); return 1; }
+int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) { if (!openGroup) return 0; subscriptions.push_back({id,policy,user}); return 1; }
 void __cdecl Log(const char*) {}
 uint32_t __cdecl State() { return NMB_CAP_PREPARED; }
 }
@@ -99,14 +114,14 @@ int wmain(int argc,wchar_t**argv) {
         const auto library=LoadLibraryW(dll.c_str());if(!library) return 2;
         const auto describe=reinterpret_cast<NmbDescribe>(GetProcAddress(library,"NativeModDescribe"));
         const auto* module=describe?describe():nullptr;
-        const NmbApi api{sizeof api,NMB_ABI_VERSION,Host,Count,At,Cap,Subscribe,Log,State};
+        NmbApi api{sizeof api,NMB_ABI_VERSION,Host,Count,At,Cap,Subscribe,Log,State};
+        api.begin_group = BeginGroup;
+        api.submit_group = SubmitGroup;
         if (!module || module->size < sizeof(NmbModule) || !module->init) return 1;
         const int initialized = module->init(&api);
-        if (slotRequested && slotSupport != SlotSupport::Ready)
-            return initialized == 0 && subscriptions.empty() ? 0 : 1;
-        if (parentRequested && parentSupport != SlotSupport::Ready)
-            return initialized == 0 && subscriptions.empty() ? 0 : 1;
-        if (initialized != 1 || subscriptions.size() != 5u + unsigned(slotRequested) + unsigned(los) + unsigned(parentRequested)) return 1;
+        const bool slotEnabled = slotRequested && slotSupport == SlotSupport::Ready;
+        const bool parentEnabled = parentRequested && parentSupport == SlotSupport::Ready;
+        if (initialized != 1 || openGroup || subscriptions.size() != 5u + unsigned(slotEnabled) + unsigned(los) + unsigned(parentEnabled)) return 1;
         bool sawFire = false;
         for (const auto& sub : subscriptions) {
             if (!std::strcmp(sub.id,NMB_CAP_ORDERED_TARGET)) return 1;
@@ -119,12 +134,12 @@ int wmain(int argc,wchar_t**argv) {
             if (sub.policy(&lookup,sub.user) != NMB_VOTE_NONE) return 1;
         }
         if (sawFire != los) return 1;
-        if (slotRequested) {
+        if (slotEnabled) {
             const auto& slot = subscriptions.front();
             if (std::strcmp(slot.id,NMB_CAP_DLC_SLOT_ORE_PERSISTENCE) ||
                 slot.policy(nullptr,slot.user) != NMB_VOTE_NONE) return 1;
         }
-        if (parentRequested) {
+        if (parentEnabled) {
             const auto& parent = subscriptions.front();
             if (std::strcmp(parent.id,NMB_CAP_MODULE_PARENT) || parent.policy(nullptr,parent.user) != NMB_VOTE_NONE) return 1;
         }
@@ -135,6 +150,14 @@ int wmain(int argc,wchar_t**argv) {
             facts.state_flags=1;
             if(subscription.policy(&event,subscription.user)!=NMB_VOTE_NONE) return 1;
         }
+        // Lose the third dependency after two successful Blueprint requests.
+        subscriptions.clear();
+        missingDanger = true;
+        if (!module->init(&api) || openGroup ||
+            subscriptions.size() != 2u + unsigned(slotEnabled) + unsigned(los) + unsigned(parentEnabled)) return 1;
+        for (const auto& sub : subscriptions)
+            if (!std::strcmp(sub.id,NMB_CAP_TARGET_ELIGIBILITY) || !std::strcmp(sub.id,NMB_CAP_OBJECT_STRENGTH)
+                || !std::strcmp(sub.id,NMB_CAP_DANGER_ACTIVATION)) return 1;
         std::puts("PASS real consumer DLL registers and executes through SDK-only mock host");
         return 0;
     } catch(...) {return 2;}

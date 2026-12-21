@@ -25,6 +25,7 @@ bool enabled(const wchar_t* name, bool fallback, const std::filesystem::path& pa
 int __cdecl Initialize(const NmbApi* api) {
     if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION) return 0;
     if (!api->host_info || !api->find_capability || !api->subscribe || !api->log || !api->activation_state) return 0;
+    if (!api->begin_group || !api->submit_group) return 0;
     const auto* host = api->host_info();
     if (!host || host->size < sizeof(NmbHostInfo) || host->abi_version != NMB_ABI_VERSION) return 0;
     const auto path = ConfigPath();
@@ -35,37 +36,46 @@ int __cdecl Initialize(const NmbApi* api) {
     options.flak_targeting = enabled(L"FlakTargeting", false, path);
     options.notification_identity = enabled(L"NotificationIdentity", true, path);
     const bool module_parent = enabled(L"ModuleParentSelection", false, path);
-    if (module_parent && !NmbRequestModuleParent(api)) {
-        api->log("serp.nativefixes: ModuleParentSelection unavailable or incompatible; rejecting whole module");
-        return 0;
-    }
     const bool slot_persistence = enabled(L"DlcSlotOrePersistence", false, path);
-    if (slot_persistence && !NmbRequestDlcSlotOrePersistence(api)) {
-        api->log("serp.nativefixes: DlcSlotOrePersistence unavailable or incompatible; rejecting whole module");
-        return 0;
+
+    // Every INI feature is a transaction. A missing dependency must not leave
+    // part of Blueprint active or suppress independent fixes in this DLL.
+    bool subscribed = false;
+    const auto group = [&](const char* id, auto request) {
+        if (!api->begin_group(id)) return false;
+        const bool ok = api->submit_group(request() ? 1 : 0) != 0;
+        subscribed |= ok;
+        return ok;
+    };
+    const auto policy = [&](const char* id) {
+        const auto* cap = api->find_capability(id);
+        return cap && cap->size >= sizeof(NmbCapability) && cap->state != NMB_CAP_UNAVAILABLE
+            && cap->payload_version == 1 && (cap->allowed_votes & NMB_VOTE_DENY)
+            && api->subscribe(id, Decide, nullptr);
+    };
+    if (module_parent && !group("module-parent", [&] { return NmbRequestModuleParent(api); }))
+        api->log("serp.nativefixes: ModuleParentSelection unavailable");
+    if (slot_persistence && !group("dlc-slot-ore", [&] { return NmbRequestDlcSlotOrePersistence(api); }))
+        api->log("serp.nativefixes: DlcSlotOrePersistence unavailable");
+    if (options.blueprint && !group("blueprint", [&] {
+            return policy(NMB_CAP_TARGET_ELIGIBILITY) && policy(NMB_CAP_OBJECT_STRENGTH)
+                && policy(NMB_CAP_DANGER_ACTIVATION);
+        })) api->log("serp.nativefixes: Blueprint unavailable");
+    if (options.status_chains && !group("status-chains", [&] { return policy(NMB_CAP_CHAIN_REPLACEMENT); }))
+        api->log("serp.nativefixes: StatusChains unavailable");
+    if (options.line_of_sight) {
+        if (group("line-of-sight", [&] { return policy(NMB_CAP_FIRE_TARGET); }))
+            api->log("serp.nativefixes: extra shooter-side LOS check requested; stored target and orders remain unchanged");
+        else api->log("serp.nativefixes: LineOfSight unavailable");
     }
-    struct Request { const char* id; bool enabled; };
-    const Request requests[]{
-        {NMB_CAP_TARGET_ELIGIBILITY, options.blueprint}, {NMB_CAP_OBJECT_STRENGTH, options.blueprint},
-        {NMB_CAP_DANGER_ACTIVATION, options.blueprint},
-        {NMB_CAP_CHAIN_REPLACEMENT, options.status_chains}, {NMB_CAP_FIRE_TARGET, options.line_of_sight},
-        {NMB_CAP_ORDERED_TARGET, options.flak_targeting},
-        {NMB_CAP_MOVING_NOTIFICATION_TARGET, options.notification_identity}};
-    bool subscribed = slot_persistence || module_parent;
-    for (const auto& request : requests) {
-        if (!request.enabled) continue;
-        const auto* cap = api->find_capability(request.id);
-        if (!cap || cap->size < sizeof(NmbCapability) || cap->state == NMB_CAP_UNAVAILABLE
-            || cap->payload_version != 1 || !(cap->allowed_votes & NMB_VOTE_DENY)) {
-            api->log("serp.nativefixes: enabled feature unavailable; rejecting whole module");
-            return 0;
-        }
-        if (!api->subscribe(request.id, Decide, nullptr)) return 0;
-        subscribed = true;
+    if (options.flak_targeting) {
+        if (group("flak-targeting", [&] { return policy(NMB_CAP_ORDERED_TARGET); }))
+            api->log("serp.nativefixes: provisional flak policy requested; mortar-item trade-off applies");
+        else api->log("serp.nativefixes: FlakTargeting unavailable");
     }
-    api->log("serp.nativefixes: registered policies; activation is owned by NativeModBase");
-    if (options.line_of_sight) api->log("serp.nativefixes: extra shooter-side LOS check enabled; stored target and orders remain unchanged");
-    if (options.flak_targeting) api->log("serp.nativefixes: provisional flak policy enabled; mortar-item trade-off applies");
+    if (options.notification_identity && !group("notification-identity", [&] { return policy(NMB_CAP_MOVING_NOTIFICATION_TARGET); }))
+        api->log("serp.nativefixes: NotificationIdentity unavailable");
+    if (subscribed) api->log("serp.nativefixes: registered groups; activation is owned by NativeModBase");
     return subscribed ? 1 : 0;
 }
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,

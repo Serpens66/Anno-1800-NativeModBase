@@ -1,5 +1,7 @@
 # Native coverage and current work
 
+The [SDK 2 offline review](../reverse-engineering/native-fixes-tests.md#sdk-2-offline-review) covers shared function entries, independent feature groups and observer migration.
+
 [Session music](../reverse-engineering/lua-multiplayer-audit.md#local-session-music-and-lua-audio) traces Lua play and stop calls to the sound engine and distinguishes AudioText.
 
 The curated catalogue currently contains 435 function dossiers, 240 field records and 377 typed relationships. Counts are inventory/curation scope, not whole-game understanding. Read the [baseline](../reverse-engineering/baseline/README.md) and original dossiers for exact closure and limits.
