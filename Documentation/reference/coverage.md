@@ -125,3 +125,15 @@ The [new danger continuation](../reverse-engineering/combat-danger-lifecycle-202
 Typed diplomacy production/payload, directional recipient-vector changes, Blocking/Walking owner filters, explicit participant removal and immediate/deferred captured-context delivery are now connected. The all-selector re-enumerates current eligible hostile participants rather than old registered bits. Runtimecomponent106B8D0 creates threat rows at virtual8; constructor/subscription do not prove row readiness.
 
 The indirect load chain now reaches object+30/C0DA70 ->ordered property visitor ->member thunk ->property+28/BlockingCFFF70 andWalkingDDCD20, with the earlier property20 military route kept separate. A local modeE materializer positively orders both object passes. World loader manager visitation is established; its complete per-session composite membership and universal fresh-grid replacement/first-ready order remain bounded unknowns. CPathManager+220/+78 grid ownership, zero-only-on-missing row insertion, unstable vector-element addresses and bulk cell freeing distinguish live-source subtraction from generation retirement. [Validation](validation/combat-danger-lifecycle-20261216.json) pins complete selected exports, original bytes and unchanged historical dependencies. No mod/game/save/MP implementation or acceptance.
+
+## NonNetwork event delivery
+
+[The delivery inventory](../reverse-engineering/nonnetwork-event-delivery.md) maps 27 subscriptions and 35 dispatch sites across 25 keys. It distinguishes notification queue, archive and display paths and records two unresolved producers.
+
+## SessionLeave trigger timing
+
+[SessionEnter compared with SessionLeave](../reverse-engineering/session-leave-conditions.md#why-sessionenter-differs-from-sessionleave) traces the entry command and listener on the B02B build.
+
+[NonNetwork conditions](../reverse-engineering/nonnetwork-conditions.md) covers the 129 condition dispatch slots, 129 SimpleEventType mappings, 27 explicit IsNetSafe clears, NotificationRemoved and the trace payload path to the per-step comparison.
+
+[SessionLeave and child conditions](../reverse-engineering/session-leave-conditions.md) traces direct and network delivery, NonNetwork setup, child activation and negated mode evaluation on the B02B build.

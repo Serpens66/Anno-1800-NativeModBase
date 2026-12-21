@@ -15,6 +15,7 @@ Public entry points: [repository](https://github.com/Serpens66/Anno-1800-NativeM
 
 | Task | Entry |
 | --- | --- |
+| Trigger activation and multiplayer sync checks | [NonNetwork condition inventory](reverse-engineering/nonnetwork-conditions.md), [delivery of all 27 events](reverse-engineering/nonnetwork-event-delivery.md) and [SessionLeave](reverse-engineering/session-leave-conditions.md) |
 | Both danger state changes, removal and actual post-load callbacks | [Idle/upgrade/diplomacy transitions, reconstruction and grid generation](reverse-engineering/combat-danger-lifecycle-20261216.md) |
 | Complete scoped Both ship capability: permission modes, native search and dual danger state | [Combination readiness and portable requirements ledger](reverse-engineering/combat-type-combination-readiness-20261216.md) |
 | Early construction failures, dependent objects and actual AI refund ownership | [Failure outcomes, hierarchy and resource reconciliation](reverse-engineering/construction-failure-reconciliation-20261216.md) |

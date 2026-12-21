@@ -163,3 +163,15 @@ Separate integrity finding: the unchanged historical435-function catalogue's ver
 Force1 bypasses one context gate; it does not clear membership, supply missing rows or prove writes. The ordered-property visitor can report success when the danger inner call performed no update. Current source layer/radius and current enemies are not retained old-footprint geometry/cohort. Ordinary upgrade callbacks remove before effective-list publication, but dependency bookkeeping can reconcile that list earlier and invalidate a universal ordering claim. Explicit post-diplomacy participant removal is real; its delivery can be deferred and is direction/profile/context gated. No blanket pirateflag/expiry/owner-transfer coverage follows.
 
 8C7EE0 returns the named CPathManager through context338; E9320 returns the world through context208. CPathManager220 is an owned path-context pointer, while the world220 value used by row initialization is packed dimensions. New row dimensions use signed truncation by8 (positive floor), not ceiling; existing keys are not zeroed. Entire owner destruction frees cells and invalidates their generation. A fresh-constructor proof is not a universal same-save load/reset proof, and sourceOID/allocator reuse is not generation identity. Preserve old pinned chapters/receipts; the continuation narrows their generic rebuild obligations without inventing a public reset API or live correctness certificate.
+
+## NonNetwork event delivery
+
+[IniFileChanged and OnlineStateChanged](../reverse-engineering/nonnetwork-event-delivery.md#two-unresolved-producers) lack confirmed emission to the subscribed lists. The similarly named online event uses a different address. Client-side findings are bounded by the static caller search. No per-step peer equality was tested.
+
+## SessionLeave trigger timing
+
+The [entry dispatch audit](../reverse-engineering/session-leave-conditions.md#why-sessionenter-differs-from-sessionleave) found no second direct local SessionEnter producer. Indirect paths and per-mod runtime timing remain open.
+
+[The sync comparison](../reverse-engineering/nonnetwork-conditions.md) is traced through the same-step mismatch flag. A specific incident still needs paired raw values and delivery timing. Constructor defaults cannot classify every restored instance or certify downstream actions.
+
+[SessionLeave and child conditions](../reverse-engineering/session-leave-conditions.md) leaves cross-peer timing, actual checksum divergence and multiplayer reproduction open. An activation record alone cannot prove completion.
