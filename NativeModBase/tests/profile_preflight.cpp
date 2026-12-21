@@ -10,6 +10,7 @@
 #include "../combat_hooks.h"
 #include "../notify_hooks.h"
 #include "../hook_diagnostics.h"
+#include "../reserved_sites.h"
 #include <Windows.h>
 #include <bcrypt.h>
 #include <MinHook.h>
@@ -125,13 +126,39 @@ void TestProfile(const std::filesystem::path& path, size_t profileIndex) {
     std::printf("fixture %s SHA256 %s\n",profile->id,hash.c_str());
     MappedImage image(bytes,profile);
     const bool steam=profileIndex==1;
+    const auto ownership = [&] {
+        nmb::HookRegistry reserved;
+        nmb::reserve_builtin_sites(reserved,image.base,steam);
+        return reserved;
+    };
+    const auto contains = [](const nmb::HookRegistry& reserved, const void* target) {
+        const auto address = reinterpret_cast<uintptr_t>(target);
+        return std::count_if(reserved.reservations().begin(),reserved.reservations().end(),
+            [address](const auto& range){ return range.begin == address-5 && range.end == address+16; }) == 1;
+    };
+    const auto reserved = ownership();
+    Check(!reserved.rejection() && reserved.hooks().empty() && reserved.reservations().size()==23,
+        "all internal sites except observers reserved before provider preparation without registering hooks");
+    for (const auto& range : reserved.reservations()) {
+        const auto first = reinterpret_cast<uintptr_t>(image.base);
+        MEMORY_BASIC_INFORMATION memory{};
+        const auto target = reinterpret_cast<const void*>(range.begin+5);
+        Check(range.begin>=first && range.end<=first+image.size && contains(reserved,target)
+            && VirtualQuery(target,&memory,sizeof(memory)) && memory.Protect==PAGE_EXECUTE_READ,
+            "unique internal reservation in executable fixture section");
+    }
+    Check(nmb::PrepareModuleParent(steam,image.base) && nmb::ModuleParentHooks().size()==1 &&
+        contains(reserved,nmb::ModuleParentHooks().front().target),"module-parent entry reserved");
     Check(nmb::PrepareBlueprint(steam,image.base),"correct profile validates complete blueprint spans");
     Check(nmb::PrepareCombat(steam,image.base),"correct profile validates combat entries/helpers/call contexts");
     Check(nmb::PrepareNotify(steam,image.base),"correct profile validates notification consumer/comparer/caller");
+    for (auto list : {nmb::BlueprintTargets(),nmb::CombatTargets(),nmb::NotifyTargets()})
+        for (auto target : list) Check(contains(reserved,target),"prepared service entry already reserved");
     DecoderOnly();
     const auto orderRva=steam ? 0xd2c0f0u : 0xd28750u;
     image.ToggleByte(orderRva);
     Check(!nmb::PrepareCombatCapability(NMB_CAP_ORDERED_TARGET,steam,image.base),"changed order hook disables its capability");
+    Check(contains(ownership(),image.base+orderRva),"unavailable ordered target stays reserved");
     Check(nmb::PrepareCombatCapability(NMB_CAP_FIRE_TARGET,steam,image.base)
         && nmb::CombatHooks(NMB_CAP_FIRE_TARGET).size()==1,"unrelated fire capability remains independently usable");
     image.ToggleByte(orderRva);

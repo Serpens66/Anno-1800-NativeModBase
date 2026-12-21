@@ -1,14 +1,14 @@
 # Session data for native modules
 
-Request `session_data.v1` through `session_data_api.h` once during module initialization. The C table is optional and its pointer remains valid for the loaded module. Also subscribe to the gameplay event where your module needs the state. Registration is provisional until host activation. This works independently of NativeFixes. The host needs seven shared sites for storage alone. Requesting the DLC operation adds the deposit hooks once.
+Request `session_data.v1` through `session_data_api.h` once per group that needs access during module initialization. The C table is optional and its pointer remains valid for the loaded module. Subscribe to the gameplay event in that same group. With no explicit groups, subscriptions belong to the implicit default group. Sibling groups must request access separately. Shared detour callbacks cannot use this store. Registration is provisional until host activation. This works independently of NativeFixes. The host needs seven shared sites for storage alone. Requesting the DLC operation adds the deposit hooks once.
 
-Each module has one versioned byte string per game session (region), keyed by its registered module ID. A mod could remember a regional configuration or the version of a migration. The host derives the key from the executing policy, including nested dispatch. No module ID, region pointer or filename is supplied by the caller. Native modules remain trusted code.
+Each module has one versioned byte string per game session (region), keyed by its registered module ID. All requesting groups in the module share that record. Coordinate the schema and writes within the module. A mod could remember a regional configuration or the version of a migration. The host derives the key from the executing policy, including nested dispatch. No module ID, region pointer or filename is supplied by the caller. Native modules remain trusted code.
 
 ```c
 #include "session_data_api.h"
 static const NmbSessionDataApiV1* store;
 
-/* Inside init, before registering the gameplay policy */
+/* Inside init, within the same group as the gameplay policy */
 static int request_store(const NmbApi* api) {
     store = NmbRequestSessionData(api);
     return store != 0;

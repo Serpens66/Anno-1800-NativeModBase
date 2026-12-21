@@ -4,4 +4,5 @@ EXPORTS
     RecordValue
     Countdown
     Spare
+    TooShort
     counts DATA

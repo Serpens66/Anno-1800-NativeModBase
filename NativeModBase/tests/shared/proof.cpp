@@ -11,7 +11,7 @@
 namespace {
 // ABI is consumed by separately compiled x64 modules.
 static_assert(sizeof(NmbCall)==40 && offsetof(NmbCall,state)==32);
-static_assert(sizeof(NmbDetour)==80 && offsetof(NmbDetour,pre)==56);
+static_assert(sizeof(NmbDetour)==232 && offsetof(NmbDetour,pre)==56);
 static_assert(sizeof(NmbHookStatus)==72 && offsetof(NmbHookStatus,callback_faults)==64);
 [[noreturn]] void fail(const char* expression, int line) {
     std::fprintf(stderr,"Proof failed at line %d: %s\n",line,expression);
@@ -233,6 +233,92 @@ void exclusions(HMODULE image) {
     CHECK(!engine.verify()); // Backend has not populated an original-call slot.
 }
 
+void groupCapacity(HMODULE image) {
+    auto spare=symbol<unsigned char*>(image,"Spare");
+    auto large=std::make_shared<nmb::Group>("a","large");
+    for (unsigned i=0;i<33;++i) {
+        const auto id="item"+std::to_string(i);
+        auto ptr=spare+64*i;
+        CHECK(engine.add(large,{sizeof(NmbDetour),rva(ptr),NMB_I32_I32_I32,0,
+            info.executable_sha256,ptr,20,id.c_str(),0,noop,nullptr,nullptr}));
+    }
+    auto small=request(99,spare+64*33,NMB_I32_I32_I32);
+    std::vector<nmb::GroupPtr> peers;
+    for (unsigned i=0;i<65;++i) peers.push_back(request(i,spare+64*34,NMB_I32_I32_I32));
+    nmb::HookRegistry registry;
+    engine.validate(base,imageSize,info.executable_sha256,registry);
+    CHECK(large->valid() && small->valid());
+    CHECK(std::count_if(peers.begin(),peers.end(),[](auto& g){return g->valid();})==64);
+    CHECK(engine.require(registry) && registry.hooks().size()==35);
+}
+
+void sharedContract(HMODULE image) {
+    auto spare=symbol<unsigned char*>(image,"Spare");
+    auto x=request(0,spare,NMB_I32_I32_I32);
+    auto readonly=std::make_shared<nmb::Group>("watch","observe");
+    int observed=0;
+    CHECK(engine.add(readonly,{sizeof(NmbDetour),rva(spare),NMB_I32_I32_I32,0,
+        info.executable_sha256,spare,64,"watch",0,[](NmbCall* c,void* context){
+            ++*static_cast<int*>(context);
+            c->args[0]=100; // The peer's permissions must not leak into this listener.
+        },nullptr,&observed}));
+    // Reserved metadata starts outside the displaced prefix but within the fingerprint.
+    nmb::HookRegistry reserved, actual;
+    void* original=nullptr;
+    CHECK(reserved.require({"reserved",spare+32,reinterpret_cast<void*>(&noop),&original}));
+    engine.validate(base,imageSize,info.executable_sha256,reserved);
+    CHECK(x->valid() && readonly->valid());
+    CHECK(engine.require(actual) && actual.hooks().size()==1);
+    CHECK(actual.hooks()[0].guarded_after==20);
+    CHECK(MH_Initialize()==MH_OK);
+    CHECK(actual.create_all([](const nmb::HookSpec& spec){
+        return MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK &&
+            MH_QueueEnableHook(spec.target)==MH_OK;
+    }));
+    CHECK(engine.verify() && MH_ApplyQueued()==MH_OK);
+    readonly->state.store(NMB_GROUP_ACTIVE);
+    x->state.store(NMB_GROUP_ACTIVE);
+    engine.publish();
+    CHECK(reinterpret_cast<Binary>(spare)(2,3)==6);
+    CHECK(observed==1 && engine.faults(*readonly,"watch")==1);
+}
+
+void preparationFailure(HMODULE image) {
+    auto spare=symbol<unsigned char*>(image,"Spare");
+    auto healthy=request(1,spare,NMB_I32_I32_I32);
+    auto failed=std::make_shared<nmb::Group>("failed","together");
+    auto unsupported=symbol<unsigned char*>(image,"TooShort");
+    int stale=0;
+    for (unsigned i=0;i<3;++i) {
+        const auto id="item"+std::to_string(i);
+        auto ptr=i==1 ? unsupported : spare+64*i;
+        CHECK(engine.add(failed,{sizeof(NmbDetour),rva(ptr),NMB_I32_I32_I32,NMB_EDIT_ARGS,
+            info.executable_sha256,ptr,20,id.c_str(),0,[](NmbCall*,void* n){++*static_cast<int*>(n);},nullptr,&stale}));
+    }
+    nmb::HookRegistry actual;
+    engine.validate(base,imageSize,info.executable_sha256,actual);
+    CHECK(engine.require(actual) && actual.hooks().size()==3);
+    CHECK(!engine.reject_site(spare+192,"unknown"));
+    CHECK(MH_Initialize()==MH_OK);
+    for (const auto& spec:actual.hooks()) if (spec.target==unsupported) {
+        const auto failure=MH_CreateHook(spec.target,spec.detour,spec.original);
+        CHECK(failure==MH_ERROR_UNSUPPORTED_FUNCTION);
+        CHECK(engine.reject_site(spec.target,MH_StatusToString(failure)));
+    }
+    CHECK(healthy->valid() && !failed->valid());
+    CHECK(engine.needed(spare) && !engine.needed(unsupported) && !engine.needed(spare+128));
+    CHECK(actual.create_all([](const nmb::HookSpec& spec){
+        if (!engine.needed(spec.target)) return true;
+        return MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK &&
+            MH_QueueEnableHook(spec.target)==MH_OK;
+    }));
+    CHECK(engine.verify() && MH_ApplyQueued()==MH_OK);
+    healthy->state.store(NMB_GROUP_ACTIVE);
+    engine.publish();
+    CHECK(!engine.reject_site(spare,"late rejection"));
+    CHECK(reinterpret_cast<Binary>(spare)(1,2)==4 && !stale);
+}
+
 void rejectCases(HMODULE image, bool conflict) {
     nmb::HookRegistry registry;
     auto spare=symbol<unsigned char*>(image,"Spare");
@@ -249,11 +335,25 @@ void rejectCases(HMODULE image, bool conflict) {
             CHECK(std::memcmp(spare,spare+64*i,20)==0);
             sites.push_back(request(i,spare+64*i,NMB_I32_I32_I32));
         }
+        NmbDetour typed{sizeof(NmbDetour),rva(spare),NMB_GENERIC,NMB_EDIT_RESULT,
+            info.executable_sha256,spare,24,"typed"};
+        typed.layout={2,NMB_I32,{NMB_I32,NMB_I32}};
+        typed.after=[](NmbFrame* c,void*) { ++c->result; };
+        CHECK(engine.add(sites.front(),typed));
         engine.validate(base,imageSize,info.executable_sha256,registry);
         CHECK(engine.require(registry));
         const auto rejected=std::count_if(sites.begin(),sites.end(),[](auto& g){return !g->valid() && !g->reason.empty();});
-        CHECK(rejected>0 && registry.hooks().size()+rejected==sites.size());
-        for (unsigned i=0;i<65;++i) CHECK(std::memcmp(spare,spare+64*i,20)==0);
+        CHECK(!rejected && registry.hooks().size()==sites.size());
+        CHECK(MH_Initialize()==MH_OK);
+        CHECK(registry.create_all([](const nmb::HookSpec& spec){
+            return MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK &&
+                MH_QueueEnableHook(spec.target)==MH_OK;
+        }));
+        CHECK(engine.verify() && MH_ApplyQueued()==MH_OK);
+        for (const auto& g:sites) g->state.store(NMB_GROUP_ACTIVE);
+        engine.publish();
+        for (unsigned i=0;i<65;++i)
+            CHECK(reinterpret_cast<Binary>(spare+64*i)(-10,2)==(i==0 ? -6 : -7));
     }
 }
 }
@@ -268,6 +368,9 @@ int wmain(int argc,wchar_t** argv) {
     base=reinterpret_cast<unsigned char*>(image);
     const auto* dos=reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
     imageSize=reinterpret_cast<const IMAGE_NT_HEADERS64*>(base+dos->e_lfanew)->OptionalHeader.SizeOfImage;
+    if (mode==L"group_capacity") { groupCapacity(image); return 0; }
+    if (mode==L"contract") { sharedContract(image); return 0; }
+    if (mode==L"preparation") { preparationFailure(image); return 0; }
     if (mode==L"exclusions") { exclusions(image); return 0; }
     if (mode==L"groups") { grouped(image); return 0; }
     if (mode==L"nested") { nested(image); return 0; }

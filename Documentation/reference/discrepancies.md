@@ -1,5 +1,7 @@
 # Native discrepancies and unclosed contracts
 
+[SDK 3 adapter evidence](../reverse-engineering/native-fixes-tests.md#sdk-3-offline-review) is synthetic. A matching fingerprint and agreed scalar signature alone cannot establish gameplay semantics or a valid native ABI.
+
 [SDK 2 shared entry tests](../reverse-engineering/native-fixes-tests.md#sdk-2-offline-review) use a fixture. Each real target still needs its own build, signature, side-effect and runtime evidence.
 
 [Session music](../reverse-engineering/lua-multiplayer-audit.md#local-session-music-and-lua-audio) still needs per-bank playback, local session timing and two-peer checks. Local sound observations do not cover notification actions.

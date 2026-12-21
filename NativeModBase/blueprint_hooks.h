@@ -4,6 +4,7 @@
 #include <span>
 
 namespace nmb {
+void ReserveBlueprintSites(HookRegistry& reserved, unsigned char* base, bool steam);
 bool PrepareBlueprintCapability(const char* id, bool steam, unsigned char* base) noexcept;
 std::span<const HookSpec> BlueprintHooks(const char* id) noexcept;
 

@@ -1,5 +1,15 @@
 # NativeFixes open problems, alternatives and test plan
 
+## SDK 3 offline review
+
+NativeModBase 0.6.0 uses the pinned MinHook backend and statically linked libffi 3.4.8. The local MSVC 19.41 x64 Release native_release runs passed 41 tests from an isolated host source tree and 54 including NativeFixes. Both used the Ubisoft 34203 and Steam 34201 offline inputs. The separate trace target built. The earlier SDK 2 results below are historical.
+
+NativeModBase/tests/shared/generic_proof.cpp and generic_mod.cpp exercise two separate SDK DLLs individually and together in both orders across 48 controlled entries. Cases include integer widths, void, bool, floating-point, seven mixed arguments, pointer preservation and rejected edits, vetoes and conflicting layouts. The compact suite in proof.cpp calls 65 simultaneous targets, including a mixed generic/compact site. TooShort in targets.asm produces a real unsupported-function failure before queueing. The fixture verifies group rejection and survival of a peer. This does not simulate an uncertain partial backend installation. Such a failure still disables the batch. The module and policy suites check rejected group diagnostics and publication. Profile tests check built-in reservations independently of preparation.
+
+A separate local adapter microbenchmark (ModDrafts/NmbAdapterComparison/out/compare_static.cpp and results_static.txt, outside the checkout) used MSVC /O2, 10,000 warmups and 11 rotating rounds of 200,000 calls. Median nanoseconds for compiled C++ versus a closure with ffi_call were 5.28 vs 20.54 for int32, 5.87 vs 28.17 for seven mixed arguments, 4.09 vs 18.96 for void, 5.22 vs 19.67 for uint64, 5.66 vs 22.56 for int8 and 5.65 vs 27.20 for float. These figures exclude the dispatcher, backend installation and game. The host retains compact fast paths. Describing additional scalar layouts in the SDK leaves lifetime, pointer isolation and original invocation under host control.
+
+No new game targets were introduced. These fixtures establish neither a particular game ABI nor performance under load. Every real target still needs its own build and caller audit. Live startup, concurrency with external modifications, gameplay, saves and multiplayer remain unverified for this revision.
+
 This plan accompanies the [shared native contracts](native-fixes.md). The user clarified that the current task is the correct host/consumer structure, not completion of every fix. Policies/adapters are developmental, and no table below implies a passed game test. Follow [root-cause decision rules](AGENTS.md): prefer the faulty producer/state decision; justify a workaround only by an evidence-based benefit/risk comparison.
 
 ## SDK 2 offline review

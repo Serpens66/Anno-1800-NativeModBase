@@ -4,10 +4,10 @@ This package demonstrates the shared-host/consumer structure. Its policies are d
 
 - scripts/NativeModBase.asi: sole native hook owner, exact Ubisoft/Steam build profiles.
 - NativeModBase/modules/: optional consumers. A host-only package contains no consumer; repository integration may add NativeFixes.dll and its INI.
-- sdk/NativeModBase/: versioned C headers for other consumers.
-- licenses/MinHook.txt: upstream hook-library notice.
+- sdk/NativeModBase/: versioned C headers and the optional C++17 signature helper typed_hook.h.
+- licenses/MinHook.txt and licenses/libffi.txt contain the upstream notices. The host links libffi statically.
 
-Rebuild modules for ABI 2. See [shared hooks and migration](docs/shared-hooks.md) for observers and policy DLLs.
+Rebuild modules for ABI 3. See [shared hooks and migration](docs/shared-hooks.md) for observers and policy DLLs.
 
 Close the game before adding or removing native files. The ASI loader is separate. If no loader is installed and version.dll is absent, extract version.dll from the [official Ultimate ASI Loader Win64 ZIP](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/x64-latest/version-x64.zip) beside Anno1800.exe once. Keep any existing version.dll and check its source before proceeding. Preserve the scripts/NativeModBase.asi path when extracting this package. Staging does not install anything into the game.
 

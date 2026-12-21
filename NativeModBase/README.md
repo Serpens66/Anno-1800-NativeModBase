@@ -2,7 +2,7 @@
 
 Windows x64 shared native hook host for the exact Ubisoft and Steam Anno 1800 profiles in profiles.h. It owns
 native interception, original calls, build-specific layouts and audited helper operations. Consumers receive a
-versioned C API with value snapshots and composable decisions. SDK 2 unifies read-only observation and policy registration. See [shared hooks and migration](docs/shared-hooks.md).
+versioned C API with value snapshots and composable decisions. SDK 3 supports new Win64 scalar signatures through [typed_hook.h](typed_hook.h), alongside read-only observation and policy registration. See [shared hooks and migration](docs/shared-hooks.md).
 An exact executable SHA-256 selects the profile; loaded target/helper/caller bytes are checked before and after
 external module initialization. Unsupported images and conflicting bytes leave the relevant capabilities unavailable.
 This is a development build with offline evidence; live gameplay, save and multiplayer acceptance remain separate.
@@ -19,7 +19,7 @@ Build with Visual Studio 2022 C++ Build Tools, the Windows SDK, Python 3 and CMa
     cmake --build ../Documentation/out/native-mod-base/host-build --config Release
 
 CMake obtains a pinned MinHook v1.3.4 source archive and checks its SHA-256. A hash-pinned script generates a build-local hook.c with checked thread/protection failure paths; the verified upstream source is not edited. A verified local source tree can be
-supplied through FETCHCONTENT_SOURCE_DIR_MINHOOK. The result is Release/NativeModBase.asi in the build directory.
+supplied through FETCHCONTENT_SOURCE_DIR_MINHOOK. The host also links SHA-256-pinned libffi 3.4.8 statically. Use FETCHCONTENT_SOURCE_DIR_LIBFFI for its extracted upstream source. The build uses MSVC and MASM. The result is Release/NativeModBase.asi in the build directory.
 
 See the [ASI installation guide](../ASILoader/README.md) ([Deutsch](../ASILoader/README_DE.md)) for existing loader checks and the [official Win64 download](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/x64-latest/version-x64.zip).
 Close the game before adding or removing the host. With the documented setup, place NativeModBase.asi in scripts/ beside Anno1800.exe.
@@ -77,7 +77,7 @@ under the build directory's package/. It does not install into the game. A direc
 passed release gate. The staged scripts/NativeModBase.asi still needs the separately obtained existing ASI bootstrap;
 this project does not ship a new competing version.dll. Any game installation is a separate authorized action.
 
-## Observation modules in ABI 2
+## Observation modules in ABI 3
 
 Rebuild observers as NativeModDescribe modules in NativeModBase/modules/ and use subscribe.
 The [migration example](docs/shared-hooks.md) shows the event payload, registration and group lifecycle.

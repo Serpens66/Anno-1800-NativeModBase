@@ -46,7 +46,7 @@ public:
     const std::vector<GroupPtr>& groups() const noexcept { return groups_; }
     template<class F>
     void visit_bindings(F f) const {
-        for (const auto& entry : entries_) f(*entry.group, entry.capability.c_str());
+        for (const auto& binding : bindings_) f(*binding.group, binding.capability.c_str());
     }
     bool external() noexcept {
         if (!explicitGroups_ || !current_ || !current_->valid()) return false;
@@ -99,6 +99,13 @@ private:
         // A module using subscribe alone gets one implicit all-or-nothing group.
         if (!current_) start("default");
         if (!current_->valid()) return false;
+        // Record the attempted binding before validation. Only host-owned data
+        // survives a rollback, including for implicit groups whose DLL unloads.
+        const char* name = id ? id : "";
+        if (std::none_of(bindings_.begin(), bindings_.end(), [&](const Binding& b) {
+                return b.group == current_ && b.capability == name;
+            })) bindings_.push_back({current_, name});
+        current_->toggleable = false; // Built-in operations may outlive individual calls.
         const auto* cap = find(id);
         const bool valid = cap && (!std::strcmp(id, NMB_CAP_SAVE_DATA)
             ? load && capture && cap->payload_version == NMB_SAVE_DATA_VERSION : callback != nullptr);
@@ -115,7 +122,6 @@ private:
         }
         try {
             entries_.push_back({owner_, id, callback, user, load, capture, current_});
-            current_->toggleable = false; // Built-in operations may outlive individual calls.
             return true;
         } catch (...) {
             current_->reject("subscription allocation failed");
@@ -212,6 +218,10 @@ public:
         if (!published_.load()) faultSink_ = sink;
     }
 private:
+    struct Binding {
+        GroupPtr group;
+        std::string capability;
+    };
     struct Entry {
         std::string owner, capability;
         NmbPolicy callback;
@@ -227,6 +237,7 @@ private:
     }
     const std::vector<NmbCapability>& caps_;
     std::vector<Entry> entries_;
+    std::vector<Binding> bindings_;
     std::vector<std::string> ids_;
     std::string owner_;
     std::vector<GroupPtr> groups_;

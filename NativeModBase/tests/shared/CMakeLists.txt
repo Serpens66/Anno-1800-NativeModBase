@@ -12,9 +12,11 @@ foreach(target IN ITEMS NmbProofA NmbProofB NmbSharedProof)
     target_compile_definitions(${target} PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 endforeach()
-target_link_libraries(NmbSharedProof PRIVATE minhook bcrypt)
+target_link_libraries(NmbSharedProof PRIVATE minhook bcrypt nmb_ffi)
 add_dependencies(NmbSharedProof NmbProofImage NmbProofA NmbProofB)
-foreach(case IN ITEMS A B AB BA conflict capacity nested groups exclusions)
+foreach(case IN ITEMS A B AB BA conflict capacity nested groups exclusions group_capacity contract preparation)
     add_test(NAME shared_detour_${case} COMMAND NmbSharedProof ${case}
         "$<TARGET_FILE:NmbProofImage>" "$<TARGET_FILE:NmbProofA>" "$<TARGET_FILE:NmbProofB>")
 endforeach()
+
+include(generic.cmake)

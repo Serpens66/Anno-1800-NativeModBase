@@ -92,6 +92,8 @@ int main() {
     Check(nmb::read_patch(patch, live) == nmb::PatchIntegrity::changed
         && live[1] == 0x02 && published[1] == 0x02, "integrity check detects and preserves a foreign write");
     patch.address = nullptr;
+    constexpr unsigned char sample[]{1,2,3};
+    Check(nmb::matches_bytes(sample,sample) && !nmb::matches_bytes(nullptr,sample),"safe observer preflight");
     Check(nmb::read_patch(patch, live) == nmb::PatchIntegrity::unreadable, "unreadable patch differs from a match");
     { nmb::EventScope a("cap.a"); nmb::EventScope b("cap.b"); nmb::EventScope cycle("cap.a");
       Check(a && b && !cycle,"another capability may nest while same-capability recursion is rejected"); }

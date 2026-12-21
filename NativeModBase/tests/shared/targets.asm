@@ -54,4 +54,12 @@ REPEAT 65
     DB 57 DUP (090h)
 ENDM
 Spare ENDP
+
+; Too short for a jump, with neither trailing nor leading hotpatch padding.
+DB 1,2,3,4,5
+TooShort PROC
+    ret
+TooShort ENDP
+DB 1,2,3,4
+DB 64 DUP (090h)
 END

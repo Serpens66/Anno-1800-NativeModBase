@@ -40,6 +40,13 @@ struct HookRejection {
 
 class HookRegistry {
 public:
+    // Reserve ownership independently of a successful provider preflight.
+    void reserve(void* target, size_t before=5, size_t after=16) {
+        const HookSpec spec{"reserved",target,nullptr,nullptr,before,after};
+        if (const auto range=guarded_range(spec)) reservations_.push_back(*range);
+        else reject(HookRejectionReason::invalid_spec,spec);
+    }
+    const std::vector<HookRange>& reservations() const noexcept { return reservations_; }
     bool require(const HookSpec& spec) {
         if (frozen_ || failed_) return false;
         const auto range = guarded_range(spec);
@@ -79,6 +86,7 @@ private:
         return false;
     }
 
+    std::vector<HookRange> reservations_;
     std::vector<HookSpec> hooks_;
     std::optional<HookRejection> rejection_;
     bool frozen_=false, failed_=false;

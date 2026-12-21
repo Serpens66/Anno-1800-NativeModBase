@@ -80,6 +80,12 @@ bool BranchTo(const unsigned char* base, size_t rva, unsigned char opcode, size_
 }
 } // namespace
 
+void ReserveNotifySites(HookRegistry& reserved, unsigned char* base, bool steam) {
+    const auto& p = steam ? steamProfile : ubisoft;
+    reserved.reserve(base + p.consume);
+    reserved.reserve(base + p.compare);
+}
+
 bool PrepareNotify(bool steam, unsigned char* base) noexcept {
     prepared = false;
     targets.fill(nullptr);

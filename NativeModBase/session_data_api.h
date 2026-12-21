@@ -9,7 +9,7 @@ enum NmbSessionResult {
     NMB_SESSION_OK = 2, NMB_SESSION_BUFFER_SMALL = 3
 };
 
-/* Only during this module's policy callback in a unique active session.
+/* Only during a requesting group's policy callback in a unique active session.
    No borrowed output, implicit load notification or live replication.
    put(0, NULL, 0) deletes. Use synchronized events for simulation data. */
 typedef struct NmbSessionDataApiV1 {
@@ -29,7 +29,9 @@ static inline uint32_t __cdecl NmbSessionNoVote(const NmbEvent* event, void* use
     return NMB_VOTE_NONE;
 }
 
-/* Once during init, alongside an ordinary gameplay policy subscription. */
+/* Request once in each group that needs storage, alongside its gameplay policy.
+   Ungrouped subscriptions share the implicit default group. The module ID
+   remains the storage key across groups. Detour callbacks have no access. */
 static inline const NmbSessionDataApiV1* NmbRequestSessionData(const NmbApi* api) {
     const NmbSessionDataApiV1* table;
     if (!api || api->version != NMB_ABI_VERSION || api->size < sizeof(NmbApiWithSessionData)

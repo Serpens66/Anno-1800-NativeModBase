@@ -207,7 +207,17 @@ void __fastcall DangerHook(void* attacker, uint8_t active, uint16_t participant,
     // tracking bits prevent double removal; event7 re-adds a completed tower.
     originalDanger(attacker, vote & NMB_VOTE_DENY ? uint8_t{0} : active, participant, force);
 }
+constexpr std::array<size_t,3> BlueprintEntries(bool steam) {
+    const size_t targetRva=steam ? 0xCF2BD0 : 0xCEF230;
+    const size_t strengthRva=steam ? 0x10896A0 : 0x1085D00;
+    const std::array<size_t,3> rvas{targetRva,strengthRva,steam ? size_t(0xCFED70) : size_t(0xCFB3D0)};
+    return rvas;
+}
 } // namespace
+
+void ReserveBlueprintSites(HookRegistry& reserved, unsigned char* base, bool steam) {
+    for (auto rva : BlueprintEntries(steam)) reserved.reserve(base + rva);
+}
 
 bool PrepareBlueprintCapability(const char* id, bool steam, unsigned char* base) noexcept {
     size_t index=3;
@@ -218,17 +228,15 @@ bool PrepareBlueprintCapability(const char* id, bool steam, unsigned char* base)
     ready[index]=false; targets[index]=nullptr;
     prepared=false;
     if (!base) return false;
-    const size_t targetRva=steam ? 0xCF2BD0 : 0xCEF230;
-    const size_t strengthRva=steam ? 0x10896A0 : 0x1085D00;
+    const auto rvas=BlueprintEntries(steam);
     const size_t stateRva=steam ? 0xB20E70 : 0xB1D4D0;
     if (std::memcmp(base+stateRva,steam ? SteamState : UbisoftState,sizeof SteamState)) return false;
-    if (index==0 && std::memcmp(base+targetRva,steam ? SteamTarget : UbisoftTarget,sizeof SteamTarget)) return false;
-    if (index==1 && std::memcmp(base+strengthRva,steam ? SteamStrength : UbisoftStrength,sizeof SteamStrength)) return false;
+    if (index==0 && std::memcmp(base+rvas[0],steam ? SteamTarget : UbisoftTarget,sizeof SteamTarget)) return false;
+    if (index==1 && std::memcmp(base+rvas[1],steam ? SteamStrength : UbisoftStrength,sizeof SteamStrength)) return false;
     if (index==2) {
         const auto spans=steam ? std::span<const CheckedSpan>(SteamDangerSpans) : std::span<const CheckedSpan>(UbisoftDangerSpans);
         for (const auto& span:spans) if (!MatchesSpan(base,span)) return false;
     }
-    const std::array<size_t,3> rvas{targetRva,strengthRva,steam ? size_t(0xCFED70) : size_t(0xCFB3D0)};
     targets[index]=base+rvas[index]; ready[index]=true;
     hookSpecs={HookSpec{"attackable.eligibility",targets[0],reinterpret_cast<void*>(&TargetHook),reinterpret_cast<void**>(&originalTarget)},
         HookSpec{"object.strength",targets[1],reinterpret_cast<void*>(&StrengthHook),reinterpret_cast<void**>(&originalStrength)},

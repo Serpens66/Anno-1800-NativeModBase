@@ -8,6 +8,7 @@
 #include <span>
 
 namespace nmb {
+void ReserveNotifySites(HookRegistry& reserved, unsigned char* base, bool steam);
 std::span<const HookSpec> NotifyHooks() noexcept;
 
 using NotifyDispatch = uint32_t (*)(const char*, const void*, uint32_t) noexcept;

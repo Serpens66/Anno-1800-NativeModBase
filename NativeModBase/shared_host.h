@@ -1,5 +1,6 @@
 #pragma once
 #include "policies.h"
+#include "delivery.h"
 #include "shared_detours.h"
 #include <algorithm>
 #include <atomic>
@@ -21,10 +22,19 @@ class SharedHost {
     Policies& policies;
     std::vector<GroupPtr> tokens;
     std::vector<Row> rows;
-    std::atomic<bool> ready{};
+    const bool useGlobalGate_;
+    enum class Publication { pending, failed, complete };
+    std::atomic<Publication> publication_{Publication::pending};
+    bool visible() const noexcept {
+        const auto state = publication_.load(std::memory_order_acquire);
+        // Installation failures must remain diagnosable without delivery.
+        return state == Publication::failed || (state == Publication::complete
+            && (!useGlobalGate_ || delivery_active()));
+    }
 public:
     SharedDetours detours;
-    explicit SharedHost(Policies& p) : policies(p) {}
+    explicit SharedHost(Policies& p, bool useGlobalGate=false)
+        : policies(p), useGlobalGate_(useGlobalGate), detours(useGlobalGate) {}
     uint64_t begin(const char* id) {
         if (!policies.begin_group(id)) return 0;
         tokens.push_back(policies.current_group());
@@ -38,17 +48,19 @@ public:
         return false;
     }
     uint32_t status(uint64_t token) const noexcept {
-        if (!ready.load(std::memory_order_acquire)) return NMB_GROUP_PENDING;
+        if (!visible()) return NMB_GROUP_PENDING;
         return token && token <= tokens.size() ? tokens[token-1]->state.load() : uint32_t(NMB_GROUP_UNKNOWN);
     }
     bool toggle(uint64_t token,bool enable) noexcept {
-        if (!ready.load(std::memory_order_acquire) || !token || token > tokens.size()) return false;
+        if (!visible() || !token || token > tokens.size()) return false;
         auto& g = *tokens[token-1];
         if (!g.toggleable || !g.valid()) return false;
         g.state.store(enable ? NMB_GROUP_ACTIVE : NMB_GROUP_DISABLED,std::memory_order_release);
         return true;
     }
     void describe() {
+        if (publication_.load() != Publication::pending) return;
+        rows.clear();
         policies.visit_bindings([&](const Group& group,const char* cap) {
             rows.push_back({&group,cap,0,0,0,false});
         });
@@ -69,14 +81,16 @@ public:
             for (const auto& g : policies.groups()) g->reject(failure);
         } else {
             for (auto& row : rows) {
-                row.installed = row.group->valid() || (row.rva && std::any_of(rows.begin(),rows.end(),
-                    [&](const Row& other){return other.rva==row.rva && other.group->valid();}));
+                row.installed = row.group->valid() || std::any_of(rows.begin(), rows.end(), [&](const Row& other) {
+                    return other.group->valid() && other.rva == row.rva &&
+                        (row.rva || (!row.id.empty() && row.id == other.id));
+                });
             }
         }
-        ready.store(true,std::memory_order_release);
+        publication_.store(success ? Publication::complete : Publication::failed, std::memory_order_release);
     }
     uint32_t count() const noexcept {
-        return ready.load(std::memory_order_acquire) ? static_cast<uint32_t>(rows.size()) : 0;
+        return visible() ? static_cast<uint32_t>(rows.size()) : 0;
     }
     bool at(uint32_t index,NmbHookStatus* out) const noexcept {
         if (!out || out->size<sizeof(*out) || index>=count()) return false;

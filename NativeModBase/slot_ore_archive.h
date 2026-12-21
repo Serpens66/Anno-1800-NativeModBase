@@ -209,10 +209,12 @@ inline void Hook(void* manager, void* db, void* context) {
     original(manager, db, context);
 }
 
+inline constexpr size_t component_rva(bool steam) { return steam ? 0x26ab60 : 0x267870; }
+
 inline bool Prepare(std::span<unsigned char> image, bool steam, HookRegistry& hooks,
                     Snapshot save = nullptr, Restore load = nullptr) {
     if ((!save) != (!load)) return false;
-    const size_t component = steam ? 0x26ab60 : 0x267870;
+    const size_t component = component_rva(steam);
     constexpr unsigned char entry[]{0x48,0x8b,0xc4,0x48,0x89,0x58,0x10,0x4c,0x89,0x40,0x18};
     constexpr unsigned char mode[]{0x41,0x8b,0x46,0x10,0x83,0xc0,0xf9,0xa9,0xfb,0xff,0xff,0xff,0x75,0x47};
     constexpr unsigned char writer[]{0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x74,0x24,0x10};

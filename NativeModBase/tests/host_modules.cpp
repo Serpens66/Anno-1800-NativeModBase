@@ -56,6 +56,50 @@ Result Probe(const std::filesystem::path& path,const char* name) {
     if (!proc) throw std::runtime_error("accepted fixture probe unavailable");
     return reinterpret_cast<Result (__cdecl*)()>(proc)();
 }
+void CheckGroupDiagnostics(bool success) {
+    std::vector<NmbCapability> caps{
+        {sizeof(NmbCapability),NMB_CAP_PREPARED,"shared",1,NMB_VOTE_DENY,0,0,"fixture"},
+        {sizeof(NmbCapability),NMB_CAP_PREPARED,"later",1,NMB_VOTE_DENY,0,0,"fixture"}};
+    nmb::Policies p(caps);
+    nmb::SharedHost host(p,true);
+    TestCheck(p.begin("owner"), "begin diagnostics module");
+    const auto rejected=host.begin("lost");
+    TestCheck(rejected && p.subscribe("shared",InspectLegacySnapshot,nullptr) &&
+        p.subscribe("later",InspectLegacySnapshot,nullptr) && p.submit_group(),
+        "group initially registered on both capabilities");
+    const auto valid=host.begin("kept");
+    TestCheck(valid && p.subscribe("shared",InspectLegacySnapshot,nullptr) && p.submit_group() &&
+        p.finish(true), "independent subscription accepted");
+    caps.back().state=NMB_CAP_UNAVAILABLE;
+    p.reject_unavailable();
+    host.describe();
+    host.describe();
+    if (success) p.publish();
+    host.publish(success);
+    if (success) {
+        TestCheck(host.count()==0 && host.status(valid)==NMB_GROUP_PENDING && !host.toggle(valid,false),
+            "status and diagnostics await global delivery gate");
+        nmb::deliveryEnabled.store(true);
+    }
+    TestCheck(host.count()==3 && host.status(rejected)==NMB_GROUP_REJECTED &&
+        host.status(valid)==uint32_t(success ? NMB_GROUP_ACTIVE : NMB_GROUP_REJECTED),
+        "rejected bindings remain visible, including on global failure");
+    unsigned lostShared=0,lostLater=0,kept=0;
+    for (uint32_t i=0;i<host.count();++i) {
+        NmbHookStatus row{};
+        row.size=sizeof(row);
+        if (!host.at(i,&row)) continue;
+        const bool shared=!std::strcmp(row.id,"shared");
+        if (row.installed!=uint32_t(success && shared)) continue;
+        if (!std::strcmp(row.group,"lost") && *row.reason) {
+            if (shared) ++lostShared;
+            if (!std::strcmp(row.id,"later")) ++lostLater;
+        }
+        if (!std::strcmp(row.group,"kept") && shared) ++kept;
+    }
+    TestCheck(lostShared==1 && lostLater==1 && kept==1, "one row per binding with independent installation status");
+    nmb::deliveryEnabled.store(false);
+}
 void PrepareFixtureCaps() {
     capabilities.clear();
     for (const char* id:{NMB_CAP_TARGET_ELIGIBILITY,NMB_CAP_OBJECT_STRENGTH,NMB_CAP_DANGER_ACTIVATION,NMB_CAP_CHAIN_REPLACEMENT,
@@ -106,6 +150,8 @@ int wmain(int argc,wchar_t** argv) {
         TestCheck(rejected && message.find("fixture.first") != std::string::npos && message.find("fixture.second") != std::string::npos
             && message.find(firstRange) != std::string::npos && message.find(secondRange) != std::string::npos,
             "host rejection message identifies both hooks and their guarded ranges");
+        CheckGroupDiagnostics(false);
+        CheckGroupDiagnostics(true);
         PrepareFixtureCaps();
         LoadModules(modules);
         TestCheck(FixtureHandle(legacyDll)!=nullptr,"observer registers through the module SDK");
@@ -143,9 +189,24 @@ int wmain(int argc,wchar_t** argv) {
         sharedHost.describe();
         policies.publish();
         sharedHost.publish(true);
-        TestCheck(sharedHost.count()==policies.size(),"published subscriptions visible in shared diagnostics");
         activation.store(NMB_CAP_ACTIVE,std::memory_order_release);
+        TestCheck(ActivationState()==NMB_CAP_PREPARED && !sharedHost.count(),"publication waits for delivery");
         nmb::deliveryEnabled.store(true);
+        unsigned live=0,duplicate=0,throwing=0,missing=0;
+        for (uint32_t i=0;i<sharedHost.count();++i) {
+            NmbHookStatus row{};
+            row.size=sizeof(row);
+            if (!sharedHost.at(i,&row)) continue;
+            if (row.state==NMB_GROUP_ACTIVE) ++live;
+            if (row.state!=NMB_GROUP_REJECTED || !*row.reason || std::strcmp(row.group,"default")) continue;
+            if (!std::strcmp(row.id,NMB_CAP_FIRE_TARGET) && row.installed) {
+                if (!std::strcmp(row.owner,"fixture.dupreg")) ++duplicate;
+                if (!std::strcmp(row.owner,"fixture.throwinit")) ++throwing;
+            }
+            if (!std::strcmp(row.id,"fixture.unavailable") && !row.installed) ++missing;
+        }
+        TestCheck(live==policies.size() && duplicate==1 && throwing==1 && missing==1,
+            "implicit rejected bindings survive DLL unload without duplicate rows");
         nmb::save_data::Provider provider(policies, DispatchPolicy);
         const auto token = provider.accept_load();
         constexpr uint64_t tickets[]{11};
@@ -157,7 +218,6 @@ int wmain(int argc,wchar_t** argv) {
         TestCheck(snapshot && nmb::save_data::Decode(snapshot->bytes, records) &&
             records == nmb::save_data::Records{{"fixture.data",{3,{77}}}},
             "host-assigned namespace and matching save snapshot reach the SDK DLL");
-        nmb::deliveryEnabled.store(false);
         const auto faults=policies.faults();
         SetLastError(0x123456);
         const auto vote=DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire);

@@ -164,6 +164,11 @@ bool CallTo(const unsigned char* base, size_t call, size_t target) {
 }
 } // namespace
 
+void ReserveCombatSites(HookRegistry& reserved, unsigned char* base, bool steam) {
+    const auto& p = steam ? steamProfile : ubisoft;
+    for (auto rva : {p.endStep,p.primary,p.order}) reserved.reserve(base + rva);
+}
+
 bool PrepareCombatCapability(const char* id, bool steam, unsigned char* base) {
     size_t index=3;
     if(id && !std::strcmp(id,NMB_CAP_CHAIN_REPLACEMENT)) index=0;

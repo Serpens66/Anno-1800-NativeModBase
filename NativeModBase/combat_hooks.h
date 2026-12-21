@@ -6,6 +6,7 @@
 #include <utility>
 
 namespace nmb {
+void ReserveCombatSites(HookRegistry& reserved, unsigned char* base, bool steam);
 bool PrepareCombatCapability(const char* id, bool steam, unsigned char* base);
 std::span<const HookSpec> CombatHooks(const char* id) noexcept;
 

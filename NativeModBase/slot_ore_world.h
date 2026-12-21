@@ -218,11 +218,15 @@ inline capture::Selection select(void* object, capture::Origin origin, uint32_t 
     return {};
 }
 
+inline constexpr size_t dtor_rva(bool steam) { return steam ? 0x26a780 : 0x267490; }
+
+inline constexpr size_t allocate_rva(bool steam) { return steam ? 0x26ffe0 : 0x26ccf0; }
+
 inline bool Prepare(std::span<unsigned char> image, bool steam, HookRegistry& hooks,
                     Epoch active, Compatible validate, bool deposits = true) {
     const size_t table = steam ? 0x5076068 : 0x50729e8;
-    const size_t dtor = steam ? 0x26a780 : 0x267490;
-    const size_t allocate = steam ? 0x26ffe0 : 0x26ccf0;
+    const size_t dtor = dtor_rva(steam);
+    const size_t allocate = allocate_rva(steam);
     auto* base = image.data();
     constexpr unsigned char dt[]{0x48,0x89,0x4c,0x24,8,0x53,0x56,0x57,0x48,0x83,0xec,0x30,0x8b,0xf2,0x48,0x8b};
     constexpr unsigned char entry[]{0x48,0x89,0x4c,0x24,8,0x55,0x53,0x56,0x57,0x41,0x54,0x41,0x55,0x41,0x56,0x41};

@@ -6,6 +6,7 @@ if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8 OR NOT CMAKE_VS_PLATFORM_NAME STR
 endif()
 
 include(FetchContent)
+include(cmake/libffi.cmake)
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 set(BUILD_SHARED_LIBS OFF)
 FetchContent_Declare(minhook
@@ -38,7 +39,7 @@ add_library(NativeModBase MODULE host.cpp hooks.asm blueprint_hooks.cpp combat_h
 target_compile_features(NativeModBase PRIVATE cxx_std_20)
 target_compile_options(NativeModBase PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
 target_compile_definitions(NativeModBase PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
-target_link_libraries(NativeModBase PRIVATE minhook bcrypt)
+target_link_libraries(NativeModBase PRIVATE minhook bcrypt nmb_ffi)
 set_target_properties(NativeModBase PROPERTIES SUFFIX ".asi")
 
 # Built only by explicit request. Never install this in the normal package.
@@ -46,14 +47,15 @@ add_library(NativeModBaseOreTrace MODULE EXCLUDE_FROM_ALL host.cpp hooks.asm blu
 target_compile_features(NativeModBaseOreTrace PRIVATE cxx_std_20)
 target_compile_options(NativeModBaseOreTrace PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
 target_compile_definitions(NativeModBaseOreTrace PRIVATE NMB_ORE_TRACE WIN32_LEAN_AND_MEAN NOMINMAX)
-target_link_libraries(NativeModBaseOreTrace PRIVATE minhook bcrypt)
+target_link_libraries(NativeModBaseOreTrace PRIVATE minhook bcrypt nmb_ffi)
 set_target_properties(NativeModBaseOreTrace PROPERTIES SUFFIX ".asi")
 
 install(TARGETS NativeModBase RUNTIME DESTINATION scripts COMPONENT NativeMods LIBRARY DESTINATION scripts COMPONENT NativeMods)
 install(FILES "${minhook_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME MinHook.txt COMPONENT NativeMods)
 install(FILES docs/shared-hooks.md docs/session-data.md DESTINATION docs COMPONENT NativeMods)
 install(FILES package-readme.md DESTINATION . RENAME README.md COMPONENT NativeMods)
-install(FILES api.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h module_parent_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)
+install(FILES "${libffi_SOURCE_DIR}/LICENSE" DESTINATION licenses RENAME libffi.txt COMPONENT NativeMods)
+install(FILES api.h typed_hook.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h module_parent_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)
 
 include(CTest)
 
@@ -153,7 +155,7 @@ if(BUILD_TESTING)
     target_compile_features(NmbHostModuleTests PRIVATE cxx_std_20)
     target_compile_options(NmbHostModuleTests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4> $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
     target_compile_definitions(NmbHostModuleTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
-    target_link_libraries(NmbHostModuleTests PRIVATE minhook bcrypt)
+    target_link_libraries(NmbHostModuleTests PRIVATE minhook bcrypt nmb_ffi)
     add_dependencies(NmbHostModuleTests ${NMB_FIXTURE_TARGETS})
     add_test(NAME module_loading_and_composition COMMAND NmbHostModuleTests
         "$<TARGET_FILE_DIR:NmbFixture_allow>")
@@ -185,7 +187,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
         COMMAND "${CMAKE_CTEST_COMMAND}" -C "$<CONFIG>" --output-on-failure
         COMMAND "${CMAKE_COMMAND}" "-DNMB_BUILD_DIR=${CMAKE_BINARY_DIR}" "-DNMB_CONFIG=$<CONFIG>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
-        DEPENDS NativeModBase NmbSharedProof NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
+        DEPENDS NativeModBase NmbGenericProof NmbSharedProof NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
             NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotOreModeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests
             NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)

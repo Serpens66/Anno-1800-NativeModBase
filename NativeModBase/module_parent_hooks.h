@@ -3,6 +3,7 @@
 #include <span>
 
 namespace nmb {
+void ReserveModuleParentSites(HookRegistry& reserved, unsigned char* base, bool steam);
 bool PrepareModuleParent(bool steam, unsigned char* image) noexcept;
 std::span<const HookSpec> ModuleParentHooks() noexcept;
 

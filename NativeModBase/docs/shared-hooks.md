@@ -1,13 +1,15 @@
-# Shared hooks and migration to SDK 2
+# Shared hooks and migration to SDK 3
 
 Players install the Win64 ASI loader separately. Keep a working loader and never replace someone else's version.dll. Independent ASIs remain independent. Only cooperating modules in NativeModBase/modules/ participate in these rules.
 
 ## Migrating a DLL
 
-Rebuild x64 modules against module_api.h, export NativeModDescribe and advertise ABI 2. Use one stable module ID. Accepted DLLs remain resident. Never start threads, modify gameplay or attempt physical interception in initialization. A failed initialization invalidates all provisional registrations from that DLL.
+Rebuild x64 modules against module_api.h, export NativeModDescribe and advertise ABI 3. Use one stable module ID. Accepted DLLs remain resident. Never start threads, modify gameplay or attempt physical interception in initialization. A failed initialization invalidates all provisional registrations from that DLL.
 
 The old observers directory and AnnoHookModInit entry point have been retired. Include api.h for the read-only capability IDs. For example, register this callback from a module initializer.
 
+    #include "module_api.h"
+    #include "api.h"
     static uint32_t __cdecl OnWarning(const NmbEvent* event, void*) {
         if (event->payload_size == sizeof(uint32_t)) {
             const auto guid = *static_cast<const uint32_t*>(event->payload);
@@ -42,11 +44,43 @@ Registration is provisional. After initialization use group_status with the toke
 
 Supply an audited descriptor with add_detour inside an explicit group. A profile identifies the exact main executable by SHA-256. Use the audited relative entry address and 20 to 64 expected original bytes from that build. Do not derive expected bytes by copying live memory. The test image in tests/shared is a controlled fixture only. Verify function boundaries, callers, thread, parameters, return semantics, side effects and safe omission of the original independently for every build. The host cannot infer those facts from a matching byte sequence.
 
-The supported Win64 forms are NMB_I32_I32_I32 for int32_t(int32_t,int32_t) and NMB_VOID_I32 for void(int32_t). There are 32 physical entries per form, 64 participants per entry and a nesting limit of 16. The decoder requires at least 40 readable executable bytes. Patching above the supplied entry is disallowed. IDs contain 1 to 64 lowercase ASCII letters, digits, dots, hyphens or underscores. Use a unique registration ID within each module.
+### Declaring a signature in SDK 3
 
-At one entry the signature, byte sequence, length and permission mask must agree. Disagreeing or overlapping new descriptions reject the affected groups before installation. Known host sites take precedence. An incompatible external change is left untouched. No automatic chaining of foreign patches is attempted.
+Use the C++17 header typed_hook.h or fill NmbSignature directly from C. The example assumes an open group and previously verified profile data. The function type is an example, with no associated game address.
 
-Each participant receives a private NmbCall for the duration of a callback. Set state in Pre to pass a private 64-bit value to the same participant in Post. The user pointer remains module-owned. Pre and Post each run in ascending signed order, then by module ID and registration ID. For example, declare these callbacks only on a compatible two-integer target with the appropriate permissions.
+    #include "typed_hook.h"
+    using Target = double(int32_t, float, double, void*, uint64_t, double, float);
+    static int Register(const NmbApi* api, uint32_t rva, const char* hash,
+                        const uint8_t (&expected)[24]) {
+        NmbDetour d{};
+        d.size = sizeof(d);
+        d.rva = rva;
+        d.sha256 = hash;
+        d.bytes = expected;
+        d.length = sizeof(expected);
+        d.id = "example.scale";
+        d.signature = NMB_GENERIC;
+        d.layout = nmb::signature<Target>();
+        d.permissions = NMB_EDIT_ARGS;
+        d.before = [](NmbFrame* frame, void*) {
+            if (!frame->skipped && nmb::argument<float>(*frame, 1) > 10.0f)
+                nmb::set_argument(*frame, 1, 10.0f);
+        };
+        return api->add_detour(&d);
+    }
+
+The host builds one libffi Win64 closure per generic entry and owns the original call. A new combination of supported types needs no host change. The module needs no libffi dependency. Use before and after with NmbFrame. The SDK also supplies result<T>, set_result and skip (with a replacement for a non-void result). A mismatched getter returns zero and a mismatched setter returns false. Use exact types. Access the low bytes of each slot for a C implementation, with unused bits zero.
+
+- Standard Windows x64, 0 to 32 fixed arguments, signed and unsigned 8/16/32/64-bit integers, bool, enums by underlying type, float, double and pointers. Void is a result only.
+- Pointers are forwarded intact by the host. A callback sees only zero or one for null or non-null. It cannot change a pointer, veto a pointer-returning function or inspect an object. A verified implicit object argument must be described explicitly as a pointer.
+- Unsupported contracts include variadic calls, vectorcall, aggregates passed or returned by value, hidden result buffers, C++ exceptions crossing the adapter and arbitrary instruction sites. A wrong declaration can crash the process even if every participant agrees.
+- The compact NMB_I32_I32_I32 and NMB_VOID_I32 forms still use pre/post with NmbCall. Each has 32 precompiled fast entries. Additional entries and mixed compact/generic registrations use the dynamic path. There is no fixed total site count. Each entry allows 64 listeners and dispatch nests up to 16 levels.
+
+The decoder requires at least 40 readable executable bytes. Patching above the supplied entry is disallowed. IDs contain 1 to 64 lowercase ASCII letters, digits, dots, hyphens or underscores. Use a unique registration ID within each module.
+
+At one entry the normalized types must agree. Each listener's own expected bytes must match. Different lengths and permissions are allowed. The conflict range covers the first 20 bytes independently of fingerprint length. Incompatible or overlapping candidate groups are rejected together. Known host sites remain reserved even if their provider fails. A local unsupported entry rejects its dependent groups before activation. Capacity is assigned by module ID then group ID, with each group admitted as a unit. An incompatible external change is left untouched. No automatic chaining of foreign patches is attempted.
+
+Each participant receives a private NmbFrame or compact NmbCall for the duration of a callback. Set state in Pre to pass a private 64-bit value to the same participant in Post. The user pointer remains module-owned. Pre and Post each run in ascending signed order, then by module ID and registration ID. For example, declare these callbacks only on a compatible two-integer target with the appropriate permissions.
 
     static void __cdecl Pre(NmbCall* call, void*) {
         if (!call->skipped && call->args[0] == 99) NmbSkipWithResult(call, 100);

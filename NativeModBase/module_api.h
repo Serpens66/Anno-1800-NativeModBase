@@ -3,7 +3,7 @@
 
 /* Versioned C ABI: no STL, allocator ownership or native addresses cross it.
    api.h names the read-only events on this same registration path. */
-enum { NMB_ABI_VERSION = 2, NMB_VOTE_NONE = 0, NMB_VOTE_DENY = 1, NMB_MAX_PAYLOAD = 512 };
+enum { NMB_ABI_VERSION = 3, NMB_VOTE_NONE = 0, NMB_VOTE_DENY = 1, NMB_MAX_PAYLOAD = 512 };
 enum { NMB_CAP_UNAVAILABLE = 0, NMB_CAP_PREPARED = 1, NMB_CAP_ACTIVE = 2 };
 enum { NMB_EVIDENCE_STATIC = 1, NMB_EVIDENCE_OFFLINE = 2, NMB_EVIDENCE_LIVE = 4 };
 
@@ -36,7 +36,7 @@ typedef struct NmbEvent {
    and C++ exceptions contribute nothing and are counted. */
 typedef uint32_t (__cdecl *NmbPolicy)(const NmbEvent*, void* user);
 enum { NMB_GROUP_UNKNOWN, NMB_GROUP_PENDING, NMB_GROUP_ACTIVE, NMB_GROUP_DISABLED, NMB_GROUP_REJECTED };
-enum { NMB_I32_I32_I32 = 1, NMB_VOID_I32 = 2 };
+enum { NMB_I32_I32_I32 = 1, NMB_VOID_I32 = 2, NMB_GENERIC = 3 };
 enum { NMB_EDIT_ARGS = 1, NMB_SKIP = 2, NMB_EDIT_RESULT = 4 };
 typedef struct NmbCall {
     uint32_t size, signature, post, skipped;
@@ -58,6 +58,20 @@ static inline int NmbSkip(NmbCall* call) {
     return 1;
 }
 typedef void (__cdecl *NmbCallback)(NmbCall*, void* user);
+/* Win64 scalar signatures. Pointer values never cross the callback ABI.
+   Scalars occupy their native low bytes with all unused bits zero. */
+enum { NMB_VOID, NMB_BOOL, NMB_I8, NMB_U8, NMB_I16, NMB_U16, NMB_I32,
+       NMB_U32, NMB_I64, NMB_U64, NMB_F32, NMB_F64, NMB_POINTER };
+enum { NMB_MAX_ARGS=32 };
+typedef struct NmbSignature {
+    uint32_t count, result, args[NMB_MAX_ARGS];
+} NmbSignature;
+typedef struct NmbFrame {
+    uint32_t size, post, skipped, has_result;
+    NmbSignature layout;
+    uint64_t args[NMB_MAX_ARGS], result, state;
+} NmbFrame;
+typedef void (__cdecl *NmbValueCallback)(NmbFrame*, void* user);
 typedef struct NmbDetour {
     uint32_t size, rva, signature, permissions;
     const char* sha256;
@@ -67,6 +81,9 @@ typedef struct NmbDetour {
     int32_t order;
     NmbCallback pre, post;
     void* user;
+    /* NMB_GENERIC uses only before/after. Zero-initialize the whole descriptor. */
+    NmbSignature layout;
+    NmbValueCallback before, after;
 } NmbDetour;
 typedef struct NmbHookStatus {
     uint32_t size, state, rva, signature;

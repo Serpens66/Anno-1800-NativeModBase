@@ -1,5 +1,7 @@
 # Native coverage and current work
 
+The [SDK 3 offline review](../reverse-engineering/native-fixes-tests.md#sdk-3-offline-review) covers Win64 scalar layouts, group isolation and mixed registration paths.
+
 The [SDK 2 offline review](../reverse-engineering/native-fixes-tests.md#sdk-2-offline-review) covers shared function entries, independent feature groups and observer migration.
 
 [Session music](../reverse-engineering/lua-multiplayer-audit.md#local-session-music-and-lua-audio) traces Lua play and stop calls to the sound engine and distinguishes AudioText.

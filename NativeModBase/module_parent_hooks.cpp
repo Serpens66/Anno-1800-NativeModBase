@@ -131,6 +131,10 @@ uint64_t module_parent::FindAreaParent(const Services& api, uint32_t module, uin
     return 0;
 }
 
+void ReserveModuleParentSites(HookRegistry& reserved, unsigned char* base, bool steam) {
+    reserved.reserve(base + (steam ? Steam : Ubisoft).entry.rva);
+}
+
 bool PrepareModuleParent(bool steam, unsigned char* image) noexcept {
     hook = {};
     if (!image) return false;

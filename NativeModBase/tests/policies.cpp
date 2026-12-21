@@ -81,11 +81,13 @@ void checkGroups() {
     check(z->active() && !xy->active() && p.dispatch({sizeof(NmbEvent),0,"x",1,nullptr}) == 0
         && p.dispatch({sizeof(NmbEvent),0,"z",2,nullptr}) == NMB_VOTE_DENY && calls == "ad",
         "delivery and status both follow surviving groups");
-    size_t bindingCount = 0;
+    size_t bindingCount = 0, rejectedCount = 0;
     p.visit_bindings([&](const nmb::Group& group, const char* cap) {
         if (group.active() && group.id == cap) ++bindingCount;
+        if (!group.valid() && !group.reason.empty()) ++rejectedCount;
     });
-    check(bindingCount == 2, "diagnostics match the remaining bindings");
+    check(bindingCount == 2 && rejectedCount == 4,
+        "diagnostics retain active, withdrawn and subsequently pruned bindings");
 }
 
 void checkSaveObservers() {

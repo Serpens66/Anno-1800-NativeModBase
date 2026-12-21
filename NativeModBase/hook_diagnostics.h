@@ -7,6 +7,14 @@ extern "C" BOOL WINAPI NmbMinHookGetPatch(void* target, const void** address, un
     size_t capacity, size_t* size);
 
 namespace nmb {
+template<size_t N>
+inline bool matches_bytes(const void* address,const unsigned char (&expected)[N]) noexcept {
+    unsigned char live[N];
+    SIZE_T size=0;
+    return ReadProcessMemory(GetCurrentProcess(),address,live,N,&size) && size==N
+        && std::memcmp(live,expected,N)==0;
+}
+
 using PatchBytes = std::array<unsigned char, 7>; // Near jump and optional entry short jump.
 
 struct HookPatch {
