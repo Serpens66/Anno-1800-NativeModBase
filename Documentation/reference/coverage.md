@@ -150,3 +150,31 @@ The indirect load chain now reaches object+30/C0DA70 ->ordered property visitor 
 [NonNetwork conditions](../reverse-engineering/nonnetwork-conditions.md) covers the 129 condition dispatch slots, 129 SimpleEventType mappings, 27 explicit IsNetSafe clears, NotificationRemoved and the trace payload path to the per-step comparison.
 
 [SessionLeave and child conditions](../reverse-engineering/session-leave-conditions.md) traces direct and network delivery, NonNetwork setup, child activation and negated mode evaluation on the B02B build.
+
+## DLC geometry selection, 2026-12-23
+
+The [ChangeGUID input check](../reverse-engineering/dlc-slot-vanilla-lifecycle-audit.md#geometry-input-selection-2026-12-23) confirms first-entry geometry inputs on both profiles.
+
+## Flak firing and mixed orders, 2026-12-23
+
+[Paired command and firing audit](../reverse-engineering/flak-fire-20261223.md) follows selected player and squad orders into assignment, retention and ordinary fire. It distinguishes live upgrade sources and includes bounded original-code controls.
+
+## Orders, retention and firing, 2026-12-23
+
+[Paired LOS audit](../reverse-engineering/los-command-and-fire-20261223.md) traces direct and formation orders, squad assignments, geometric retention, tracking and both launch paths. Includes 28 isolated ranking controls per image.
+
+## Water and building targets, 2026-12-23
+
+[Paired reachability analysis](../reverse-engineering/water-building-reachability-20261223.md) covers direct admission, retention, grid comparisons and eight isolated checks per profile.
+
+## Range and grid controls, 2026-12-23
+
+[Paired experiment](../reverse-engineering/water-building-reachability-20261223.md#effective-weapon-range-and-ring-search-controls) covers live range arithmetic and bounded grid cost on both images.
+
+## Water grids and item reach, 2026-12-23
+
+[Paired navigation and weapon audit](../reverse-engineering/water-and-item-limits-20261223.md) follows the Water callback, coarse clearing, packed cells, equipment effects, item admission and splash. Includes isolated cell and radius controls and a finite spread model.
+
+## Water and equipment lifetimes, 2026-12-23
+
+[Paired follow-up](../reverse-engineering/water-updates-and-current-range-20261223.md) covers full and partial Water reads, object update masks, a campaign deletion and same-storage upgrade controls.

@@ -188,3 +188,31 @@ The [entry dispatch audit](../reverse-engineering/session-leave-conditions.md#wh
 [The sync comparison](../reverse-engineering/nonnetwork-conditions.md) is traced through the same-step mismatch flag. A specific incident still needs paired raw values and delivery timing. Constructor defaults cannot classify every restored instance or certify downstream actions.
 
 [SessionLeave and child conditions](../reverse-engineering/session-leave-conditions.md) leaves cross-peer timing, actual checksum divergence and multiplayer reproduction open. An activation record alone cannot prove completion.
+
+## DLC variation scope, 2026-12-23
+
+[First-entry geometry inputs](../reverse-engineering/dlc-slot-vanilla-lifecycle-audit.md#geometry-input-selection-2026-12-23) agree with the host for the checked loads. Equivalence across other variation-dependent paths and changed mod packs remains open.
+
+## Firing and command boundaries, 2026-12-23
+
+[Mixed orders](../reverse-engineering/flak-fire-20261223.md) pass queue +40 as a substructure with OID at +50. A setter veto can follow earlier writes. A configured ActiveBuff does not establish a live shooter override for TargetRadius actions. Deferred projectile changes, indirect callers and gameplay remain open.
+
+## Command attribution, 2026-12-23
+
+[Paired LOS audit](../reverse-engineering/los-command-and-fire-20261223.md) shows that even PassiveAttack can carry a squad target. InvokedByHuman is insufficient to classify a chase. An obstructed primary can reserve a firing slot before LOS. Live pursuit and firing remain untested.
+
+## Water and building targets, 2026-12-23
+
+[Paired reachability analysis](../reverse-engineering/water-building-reachability-20261223.md) shows why Water and absent Walking both yield zero. Passing admission or finding a nearby point does not prove a reachable firing position.
+
+## Range and grid controls, 2026-12-23
+
+[Paired experiment](../reverse-engineering/water-building-reachability-20261223.md#effective-weapon-range-and-ring-search-controls) demonstrates that the first successful ring can miss a closer in-range point. A failed distance test on its result cannot certify permanent exclusion.
+
+## Interpreting blocked cells and range, 2026-12-23
+
+[Water and weapon limits](../reverse-engineering/water-and-item-limits-20261223.md) distinguish archived Water, padded coastlines and the final mutable grid. Blocked cells can include absent pages. Item admission, spread and actual explosion have distinct origins. Neither XML ActionDistance nor the base AttackRange maximum certifies damage exclusion.
+
+## Water and equipment lifetimes, 2026-12-23
+
+[Paired follow-up](../reverse-engineering/water-updates-and-current-range-20261223.md) corrects the earlier single-caller claim for the padding producer. Both map contents and live range can change at stable addresses. The pending work mask is reset, so equal samples do not certify freshness.

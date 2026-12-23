@@ -3,6 +3,7 @@
 #include "combat_api.h"
 #include "module_api.h"
 #include <Windows.h>
+#include <bcrypt.h>
 #include <MinHook.h>
 #include <intrin.h>
 #include <array>
@@ -31,9 +32,9 @@ GetAttackType getAttackType = nullptr;
 ResolveHandle resolveHandle = nullptr;
 detail::StepDestroy destroySteps = nullptr;
 CombatDispatch dispatch = nullptr;
-std::array<void*, 3> targets{};
-std::array<bool,3> ready{};
-std::array<HookSpec,3> hookSpecs{};
+std::array<void*, 4> targets{};
+std::array<bool,4> ready{};
+std::array<HookSpec,4> hookSpecs{};
 std::array<uintptr_t, 2> replacementGuards{};
 std::array<uintptr_t, 1> fireGuards{};
 bool prepared = false;
@@ -142,6 +143,143 @@ __declspec(noinline) bool OrderHook(void* queue, void* handle) {
     return orderOriginal(queue, handle);
 }
 
+// A successful mode-5 check still includes the area-only column. Resolve
+// the same live rows and first upgrade as Vanilla, without caching across ticks.
+namespace fire {
+namespace fields = anno1800::game;
+using Getter = const void* (*)(const void*);
+struct Services {
+    GetAttackType type;
+    int16_t (*targetType)(void*);
+    const void* (*military)();
+    Getter upgrade, item, buff;
+};
+Services api{};
+CanAttack original{};
+std::array<uintptr_t,2> returns{};
+
+template<class T> T Read(const void* ptr, size_t offset) noexcept {
+    T value;
+    std::memcpy(&value, static_cast<const unsigned char*>(ptr) + offset, sizeof value);
+    return value;
+}
+
+void* Component(void* object, uint16_t id) {
+    auto* table = Read<void**>(object, fields::GameObject::vtable.offset);
+    return reinterpret_cast<GetProperty>(table[fields::GameObjectVtable::property.offset / sizeof(void*)])(object,id,true);
+}
+
+bool Override(void* source, NmbAreaOnlyFire& event) {
+    const auto* list = Component(source,0x34e);
+    if (!list) return true;
+    const auto begin = Read<uintptr_t>(list,fields::CombatUpgradeList::begin.offset);
+    const auto end = Read<uintptr_t>(list,fields::CombatUpgradeList::end.offset);
+    if (begin == end) return true;
+    if (!begin || end < begin || begin % alignof(void*) || end % alignof(void*)) return false;
+    for (auto pos=begin; pos<end; pos+=sizeof(void*)) {
+        const auto* asset = Read<const void*>(reinterpret_cast<const void*>(pos),0);
+        if (!asset) return false;
+        const auto* upgrade = api.upgrade(asset);
+        if (!upgrade) continue;
+        const auto projectile = Read<uint32_t>(upgrade,fields::CombatUpgradeRecord::projectileOverride.offset);
+        if (!projectile) continue;
+        event.projectile_override = projectile;
+        event.override_is_item = api.item(asset) ? 1u : 0u;
+        event.override_is_buff = api.buff(asset) ? 1u : 0u;
+        break;
+    }
+    return true;
+}
+
+bool Allow(void* source, void* target) {
+    AttackType type{-1,0,0};
+    api.type(&type,source,5);
+    if (!type.valid || type.value < 0 || type.value > 5) return true;
+    auto* attackable = Component(target,0x13b);
+    if (!attackable) return true;
+    const auto ordinal = api.targetType(attackable);
+    if (ordinal < 0 || ordinal > 4) return true;
+    const auto* military = api.military();
+    if (!military) return true;
+    using Row = fields::CombatDamageRow;
+    constexpr size_t stride = Row::untargeted.offset + sizeof(uint32_t);
+    const auto* row = static_cast<const unsigned char*>(military)
+        + fields::MilitaryFeature::canAttackRows.offset + stride * type.value;
+    const auto bit = 1u << ordinal;
+    if ((Read<uint32_t>(row,Row::targeted.offset) | Read<uint32_t>(row,Row::targetedAuto.offset)) & bit) return true;
+    if (!(Read<uint32_t>(row,Row::untargeted.offset) & bit)) return true;
+    NmbAreaOnlyFire event{sizeof event,type.value,static_cast<uint32_t>(ordinal),0,0,0};
+    if (!Override(source,event)) return true;
+    return !Vote(NMB_CAP_AREA_ONLY_FIRE,&event,sizeof event);
+}
+
+bool Invoke(uintptr_t caller, void* source, void* target, int mode) {
+    const bool allowed = original(source,target,mode);
+    if (!allowed || mode != 5 || !source || !target || !detail::AuditedCaller(caller,returns)) return allowed;
+    const auto error = GetLastError();
+    const bool result = Allow(source,target);
+    SetLastError(error);
+    return result;
+}
+
+__declspec(noinline) bool Hook(void* source, void* target, int mode) {
+    if (!delivery_active()) return original(source,target,mode);
+    return Invoke(reinterpret_cast<uintptr_t>(_ReturnAddress()),source,target,mode);
+}
+
+// Both callers include the mode, direct call and branch on result bit 8.
+// The CanAttack span includes the six jump-table entries after RET.
+struct Span { size_t rva; ULONG length; const char* hash; };
+struct Sites { Span check, type, target, military, upgrade, item, buff, primary, secondary; };
+constexpr Sites Ubisoft{
+    {0x13b14c0,0x2ac,"fa7a184617f6bb884601f4c35cb31ce1c374dff256a0a42b995d177a98902d61"},
+    {0x13b1770,0xed,"7fff8b9781c2e36eb2dbdebd22f77c44963129864e2ad5513458acf2d0f269f9"},
+    {0xcef330,0x2e,"58ff4fcf813f32a084bcbb05b783cb7c7d11d200d6aa6940511d8d2810e13335"},
+    {0x22bfba0,0x2c,"e0badf4ff93b2733316326265a86f90086a1d57bb72afb94d7ab94755187b6f8"},
+    {0x20297e0,0xfd,"de2529e27d53ef422989060931f28342618fab08aeacf6cc320afe0bf0d28815"},
+    {0x20249e0,0xfd,"c28939fb8bf269f82ca33e661a3f3aa3fa720c62c9b9bd70328ac1106ffba4ba"},
+    {0x20298e0,0xfd,"f350c5c9ef97796985487f65785c3df61b454297db3b40f244daf0a1a02721c4"},
+    {0xcf6a2a,0x2c,"e679d2625ec4de0d8925bf8b441c61640b44f43d487294042e0700c6cd3f1b7e"},
+    {0xcf67ca,0x2f,"6e1ea9d10a17c757c06008b9614ab2c342dfcb6431b5e4e6bd920d6bcd963293"},
+};
+constexpr Sites Steam{
+    {0x13b4e60,0x2ac,"1cc25beb1beefe52f8a38913deb8cb3456f7dbbbea2c86f334146b403f74ddbe"},
+    {0x13b5110,0xed,"83ee6b04a465cb6f3b159b865b84e021b48f50a86d14dc05af1f1042014a88ea"},
+    {0xcf2cd0,0x2e,"a8350ce54efe41969db055cd776d51526d3ec796c13c01416d39f142f5bcb1b7"},
+    {0x22c3550,0x2c,"d7de3f2d0da647c5b7de670ca063fde2c7c6352831c11f0840edd96bab2f7bf4"},
+    {0x202d190,0xfd,"775c464df8cabdaad6ad12ddd0f1aa68d1b1e35a29785bc860d8ec24fe0126e8"},
+    {0x2028390,0xfd,"58ceed39b1db91ee7003e30a9fc467486b28755fd7cadf6e7b4f70e79ec2422a"},
+    {0x202d290,0xfd,"afcb160ac25ba152e97618fce73a4fed415f8492ab70833fe1a36974f438b327"},
+    {0xcfa3ca,0x2c,"e679d2625ec4de0d8925bf8b441c61640b44f43d487294042e0700c6cd3f1b7e"},
+    {0xcfa16a,0x2f,"6e1ea9d10a17c757c06008b9614ab2c342dfcb6431b5e4e6bd920d6bcd963293"},
+};
+
+bool Prepare(bool steam, unsigned char* base) {
+    const auto& p = steam ? Steam : Ubisoft;
+    BCRYPT_ALG_HANDLE alg{};
+    if (BCryptOpenAlgorithmProvider(&alg,BCRYPT_SHA256_ALGORITHM,nullptr,0) < 0) return false;
+    const auto matches = [&](const Span& s) {
+        unsigned char digest[32]{};
+        if (BCryptHash(alg,nullptr,0,base+s.rva,s.length,digest,sizeof digest) < 0) return false;
+        constexpr char hex[] = "0123456789abcdef";
+        for (size_t i=0;i<sizeof digest;++i)
+            if (s.hash[2*i]!=hex[digest[i]>>4] || s.hash[2*i+1]!=hex[digest[i]&15]) return false;
+        return true;
+    };
+    const bool valid = matches(p.check) && matches(p.type) && matches(p.target) && matches(p.military)
+        && matches(p.upgrade) && matches(p.item) && matches(p.buff) && matches(p.primary) && matches(p.secondary);
+    if (BCryptCloseAlgorithmProvider(alg,0) < 0 || !valid) return false;
+    api = {reinterpret_cast<GetAttackType>(base+p.type.rva),
+        reinterpret_cast<decltype(api.targetType)>(base+p.target.rva),
+        reinterpret_cast<decltype(api.military)>(base+p.military.rva),
+        reinterpret_cast<Getter>(base+p.upgrade.rva),reinterpret_cast<Getter>(base+p.item.rva),
+        reinterpret_cast<Getter>(base+p.buff.rva)};
+    returns = {reinterpret_cast<uintptr_t>(base+p.primary.rva+0x12),
+        reinterpret_cast<uintptr_t>(base+p.secondary.rva+0x19)};
+    return true;
+}
+} // namespace fire
+
 struct Profile {
     size_t endStep, primary, order, hasLos, canAttack, attackType, resolve;
     std::array<size_t, 2> replacementCalls;
@@ -166,15 +304,16 @@ bool CallTo(const unsigned char* base, size_t call, size_t target) {
 
 void ReserveCombatSites(HookRegistry& reserved, unsigned char* base, bool steam) {
     const auto& p = steam ? steamProfile : ubisoft;
-    for (auto rva : {p.endStep,p.primary,p.order}) reserved.reserve(base + rva);
+    for (auto rva : {p.endStep,p.primary,p.order,p.canAttack}) reserved.reserve(base + rva);
 }
 
 bool PrepareCombatCapability(const char* id, bool steam, unsigned char* base) {
-    size_t index=3;
+    size_t index=ready.size();
     if(id && !std::strcmp(id,NMB_CAP_CHAIN_REPLACEMENT)) index=0;
     if(id && !std::strcmp(id,NMB_CAP_FIRE_TARGET)) index=1;
     if(id && !std::strcmp(id,NMB_CAP_ORDERED_TARGET)) index=2;
-    if(index==3) return false;
+    if(id && !std::strcmp(id,NMB_CAP_AREA_ONLY_FIRE)) index=3;
+    if(index==ready.size()) return false;
     prepared=false; ready[index]=false; targets[index]=nullptr;
     if (!base) return false;
     const auto& p = steam ? steamProfile : ubisoft;
@@ -204,7 +343,8 @@ bool PrepareCombatCapability(const char* id, bool steam, unsigned char* base) {
         || !Check(base,p.primary,primaryBytes) || !Check(base,p.hasLos,losBytes) || !CallTo(base,p.fireCall,p.primary))) return false;
     if(index==2 && (!Check(base,p.order,orderBytes) || !Check(base,p.canAttack,attackBytes)
         || !Check(base,p.attackType,typeBytes) || !Check(base,p.resolve,resolveBytes))) return false;
-    const std::array<size_t,3> rvas{p.endStep,p.primary,p.order};
+    if(index==3 && (!fire::Prepare(steam,base) || p.canAttack != (steam ? fire::Steam : fire::Ubisoft).check.rva)) return false;
+    const std::array<size_t,4> rvas{p.endStep,p.primary,p.order,p.canAttack};
     targets[index]=base+rvas[index];
     if(index==0) {
         for(size_t i=0;i<replacementGuards.size();++i) replacementGuards[i]=reinterpret_cast<uintptr_t>(base+p.replacementCalls[i]+5);
@@ -222,8 +362,9 @@ bool PrepareCombatCapability(const char* id, bool steam, unsigned char* base) {
     ready[index]=true;
     hookSpecs={HookSpec{"attackable.end-step",targets[0],reinterpret_cast<void*>(&EndHook),reinterpret_cast<void**>(&endOriginal)},
         HookSpec{"attacker.primary",targets[1],reinterpret_cast<void*>(&PrimaryHook),reinterpret_cast<void**>(&primaryOriginal)},
-        HookSpec{"command.ordered-target",targets[2],reinterpret_cast<void*>(&OrderHook),reinterpret_cast<void**>(&orderOriginal)}};
-    prepared=ready[0] && ready[1] && ready[2];
+        HookSpec{"command.ordered-target",targets[2],reinterpret_cast<void*>(&OrderHook),reinterpret_cast<void**>(&orderOriginal)},
+        HookSpec{"combat.can-attack",targets[3],reinterpret_cast<void*>(&fire::Hook),reinterpret_cast<void**>(&fire::original)}};
+    prepared=ready[0] && ready[1] && ready[2] && ready[3];
     return true;
 }
 bool PrepareCombat(bool steam, unsigned char* base) {
@@ -231,19 +372,20 @@ bool PrepareCombat(bool steam, unsigned char* base) {
     const bool chain=PrepareCombatCapability(NMB_CAP_CHAIN_REPLACEMENT,steam,base);
     const bool fire=PrepareCombatCapability(NMB_CAP_FIRE_TARGET,steam,base);
     const bool order=PrepareCombatCapability(NMB_CAP_ORDERED_TARGET,steam,base);
-    return chain && fire && order;
+    const bool area=PrepareCombatCapability(NMB_CAP_AREA_ONLY_FIRE,steam,base);
+    return chain && fire && order && area;
 }
 std::span<const HookSpec> CombatHooks(const char* id) noexcept {
-    const char* ids[]{NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET};
+    const char* ids[]{NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE};
     for(size_t i=0;i<ready.size();++i) if(id && !std::strcmp(id,ids[i]) && ready[i]) return {&hookSpecs[i],1};
     return {};
 }
 
 bool CreateCombatHooks() {
     if (!prepared) return false;
-    if (MH_CreateHook(targets[0], reinterpret_cast<void*>(&EndHook), reinterpret_cast<void**>(&endOriginal)) != MH_OK) return false;
-    if (MH_CreateHook(targets[1], reinterpret_cast<void*>(&PrimaryHook), reinterpret_cast<void**>(&primaryOriginal)) != MH_OK) return false;
-    return MH_CreateHook(targets[2], reinterpret_cast<void*>(&OrderHook), reinterpret_cast<void**>(&orderOriginal)) == MH_OK;
+    for (const auto& spec : hookSpecs)
+        if (MH_CreateHook(spec.target,spec.detour,spec.original) != MH_OK) return false;
+    return true;
 }
 void SetCombatDispatch(CombatDispatch callback) { dispatch = callback; }
 std::span<void* const> CombatTargets() { return prepared ? std::span<void* const>(targets) : std::span<void* const>{}; }

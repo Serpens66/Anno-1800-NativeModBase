@@ -98,7 +98,7 @@ HANDLE logFile = INVALID_HANDLE_VALUE;
 
 std::atomic<uint64_t> nextSequence{0};
 std::atomic<uint32_t> activation{NMB_CAP_UNAVAILABLE};
-NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.7.0", "unsupported", "", "", 0, 0};
+NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.8.0", "unsupported", "", "", 0, 0};
 std::vector<NmbCapability> capabilities;
 // Written during startup and published by activation's release store.
 std::vector<nmb::HookPatch> installedPatches;
@@ -379,6 +379,7 @@ void Initialize() {
         {NMB_CAP_DANGER_ACTIVATION,nmb::PrepareBlueprintCapability,nmb::BlueprintHooks,NMB_EVIDENCE_STATIC,"Native danger lifecycle; live acceptance pending"},
         {NMB_CAP_CHAIN_REPLACEMENT,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Bounded chain transition; live acceptance pending"},
         {NMB_CAP_FIRE_TARGET,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Native primary-fire LOS; live acceptance pending"},
+        {NMB_CAP_AREA_ONLY_FIRE,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Area-only admission at ordinary fire checks; live acceptance pending"},
         {NMB_CAP_ORDERED_TARGET,nmb::PrepareCombatCapability,nmb::CombatHooks,NMB_EVIDENCE_STATIC,"Native ordered targeting; live acceptance pending"},
         {NMB_CAP_MOVING_NOTIFICATION_TARGET,prepareNotify,notifyHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Native notification comparison; live outcome pending"},
         {NMB_CAP_MODULE_PARENT,+[](const char*,bool s,unsigned char* image){return nmb::PrepareModuleParent(s,image);},

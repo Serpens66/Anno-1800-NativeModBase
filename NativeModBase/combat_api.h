@@ -5,6 +5,7 @@
    or allocator crosses the module ABI. DENY is monotonic across subscribers. */
 #define NMB_CAP_CHAIN_REPLACEMENT "combat.status_chain_replacement.v1"
 #define NMB_CAP_FIRE_TARGET "combat.fire_target.v1"
+#define NMB_CAP_AREA_ONLY_FIRE "combat.area_only_fire.v1"
 #define NMB_CAP_ORDERED_TARGET "combat.ordered_target.v1"
 enum { NMB_ATTACK_HUNTER_AIRSHIP = 1, NMB_ATTACK_FLAK = 4 };
 
@@ -25,3 +26,14 @@ typedef struct NmbOrderedTarget {
     int32_t attack_type;
     uint32_t attack_type_valid, native_can_attack;
 } NmbOrderedTarget; /* DENY refuses this order before native queue mutation. */
+
+/* Only successful primary/secondary mode-5 checks admitted solely by the
+   untargeted column. DENY removes this firing permission, never the order.
+   Override flags describe the first effective UseProjectile asset, not the
+   action that installed it. No borrowed pointers or persisted state. */
+typedef struct NmbAreaOnlyFire {
+    uint32_t size;
+    int32_t attack_type;
+    uint32_t target_type, projectile_override;
+    uint32_t override_is_item, override_is_buff;
+} NmbAreaOnlyFire;

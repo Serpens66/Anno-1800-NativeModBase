@@ -45,10 +45,13 @@ inline uint32_t evaluate(const NmbEvent* event, const Options& options) noexcept
         const auto* p = payload<NmbFireTarget>(event);
         return p && !p->native_has_los ? NMB_VOTE_DENY : NMB_VOTE_NONE;
     }
-    if (options.flak_targeting && std::strcmp(event->capability, NMB_CAP_ORDERED_TARGET) == 0) {
-        const auto* p = payload<NmbOrderedTarget>(event);
-        return p && p->attack_type_valid && (p->attack_type == NMB_ATTACK_HUNTER_AIRSHIP || p->attack_type == NMB_ATTACK_FLAK)
-            && !p->native_can_attack ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    if (options.flak_targeting && std::strcmp(event->capability, NMB_CAP_AREA_ONLY_FIRE) == 0) {
+        const auto* p = payload<NmbAreaOnlyFire>(event);
+        if (!p || p->attack_type != NMB_ATTACK_FLAK) return NMB_VOTE_NONE;
+        // Passive ammunition keeps normal targeting. A live buff can supply
+        // the very same projectile. Leave ambiguous modded sources to Vanilla.
+        if (p->projectile_override && (!p->override_is_item || p->override_is_buff)) return NMB_VOTE_NONE;
+        return NMB_VOTE_DENY;
     }
     if (options.notification_identity && std::strcmp(event->capability, NMB_CAP_MOVING_NOTIFICATION_TARGET) == 0) {
         const auto* p = payload<NmbMovingNotificationTarget>(event);

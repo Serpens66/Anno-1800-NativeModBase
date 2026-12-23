@@ -101,3 +101,11 @@ experimental. The deposit and session storage paths admit multiplayer tests. Liv
 ## Development and review requirements
 
 Read the [development guide](../Documentation/reverse-engineering/native-modbase-development.md), [AGENTS.md](AGENTS.md) and the maintained [native safety and release gates](../Documentation/reverse-engineering/native-safety.md) before extending this host or adding native modules. They cover build identity, ABI/layout, hook failure handling, initialization, lifecycle and evidence requirements. The checklist identifies pending checks; it is not a claim that the current host has passed them.
+
+## Area-only fire admission in 0.8.0
+
+ABI 4 adds the optional [combat.area_only_fire.v1](combat_api.h) value event. The existing ordered-target contract remains available independently. The [adapter](combat_hooks.cpp) owns the CanAttack entry and calls its original once. Only successful mode-5 results at the two ordinary firing returns are eligible. It rechecks the current source and target ordinals and MilitaryFeature row, dispatching only when neither targeted column permits the target and the area column does. A DENY clears firing permission for this check only. Multiple votes reduce once. Assignment, retention, other callers and failed original checks remain native.
+
+The synchronous snapshot describes the first nonzero projectile override and its Item and Buff properties. Neither flag is an item activation history. There is no cache or retained pointer. Invalid list bounds or unresolved categories leave the result unchanged. Helpers run after the original on its calling thread and before subscriber delivery. Callbacks must not re-enter gameplay. The [paired audit](../Documentation/reverse-engineering/flak-fire-20261223.md) explains the original paths.
+
+The physical entry starts with a five-byte stack spill on both builds. The disabled relocation fixture checks backend creation without writes to the original entry. Both profiles guard the full decision body and jump table, the two argument/call/result spans and the six helper bodies. Conflict or missing evidence disables the affected capability. No claim of live hook activation, peer consistency or save compatibility follows from these checks.

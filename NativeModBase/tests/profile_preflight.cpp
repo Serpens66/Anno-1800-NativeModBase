@@ -94,14 +94,14 @@ void DecoderOnly() {
     std::vector<void*> targets;
     for (auto list : {nmb::BlueprintTargets(),nmb::CombatTargets(),nmb::NotifyTargets()})
         targets.insert(targets.end(),list.begin(),list.end());
-    Check(targets.size()==8,"all eight native service targets are inventoried");
+    Check(targets.size()==9,"all nine native service targets are inventoried");
     std::vector<std::array<unsigned char,32>> original(targets.size());
     for (size_t i=0;i<targets.size();++i) std::memcpy(original[i].data(),targets[i],original[i].size());
     const auto initialized=MH_Initialize();
     Check(initialized==MH_OK,"initialize decoder-only MinHook fixture");
     if (initialized!=MH_OK) return;
     Check(nmb::CreateBlueprintHooks(),"decode/relocate all three blueprint entries, disabled");
-    Check(nmb::CreateCombatHooks(),"decode/relocate all three combat entries, disabled");
+    Check(nmb::CreateCombatHooks(),"decode/relocate all four combat entries, disabled");
     Check(nmb::CreateNotifyHooks(),"decode/relocate both notification entries, disabled");
     for (size_t i=0;i<targets.size();++i) {
         Check(std::memcmp(original[i].data(),targets[i],original[i].size())==0,"disabled hook creation preserves native target bytes");
@@ -137,7 +137,7 @@ void TestProfile(const std::filesystem::path& path, size_t profileIndex) {
             [address](const auto& range){ return range.begin == address-5 && range.end == address+16; }) == 1;
     };
     const auto reserved = ownership();
-    Check(!reserved.rejection() && reserved.hooks().empty() && reserved.reservations().size()==23,
+    Check(!reserved.rejection() && reserved.hooks().empty() && reserved.reservations().size()==24,
         "all internal sites except observers reserved before provider preparation without registering hooks");
     for (const auto& range : reserved.reservations()) {
         const auto first = reinterpret_cast<uintptr_t>(image.base);
@@ -162,6 +162,20 @@ void TestProfile(const std::filesystem::path& path, size_t profileIndex) {
     Check(nmb::PrepareCombatCapability(NMB_CAP_FIRE_TARGET,steam,image.base)
         && nmb::CombatHooks(NMB_CAP_FIRE_TARGET).size()==1,"unrelated fire capability remains independently usable");
     image.ToggleByte(orderRva);
+    const size_t fireSpans[]{steam?0x13b4e60u:0x13b14c0u,steam?0x13b50f4u:0x13b1754u,
+        steam?0x13b5110u:0x13b1770u,steam?0xcf2cd0u:0xcef330u,steam?0x22c3550u:0x22bfba0u,
+        steam?0x202d1a7u:0x20297f7u,steam?0x20283a7u:0x20249f7u,steam?0x202d2a7u:0x20298f7u,
+        steam?0xcfa3d7u:0xcf6a37u,steam?0xcfa17eu:0xcf67deu};
+    for (auto rva:fireSpans) {
+        image.ToggleByte(rva);
+        Check(!nmb::PrepareCombatCapability(NMB_CAP_AREA_ONLY_FIRE,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_AREA_ONLY_FIRE).empty(),"reject changed fire dependency");
+        Check(nmb::PrepareCombatCapability(NMB_CAP_CHAIN_REPLACEMENT,steam,image.base),
+            "fire capability failure leaves unrelated chains available");
+        image.ToggleByte(rva);
+        Check(nmb::PrepareCombatCapability(NMB_CAP_AREA_ONLY_FIRE,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_AREA_ONLY_FIRE).size()==1,"restore isolated fire capability");
+    }
     const auto dangerRva=steam ? 0xcfed70u : 0xcfb3d0u;
     image.ToggleByte(dangerRva);
     Check(!nmb::PrepareBlueprintCapability(NMB_CAP_DANGER_ACTIVATION,steam,image.base),"changed danger producer disables only its capability");

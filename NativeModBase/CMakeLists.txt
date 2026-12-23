@@ -78,6 +78,12 @@ if(BUILD_TESTING)
     target_include_directories(NmbPolicyTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_compile_options(NmbPolicyTests PRIVATE /W4 /EHsc)
     add_test(NAME policy_composition COMMAND NmbPolicyTests)
+    add_executable(NmbFireAdapterTests tests/fire_adapters.cpp)
+    target_compile_features(NmbFireAdapterTests PRIVATE cxx_std_20)
+    target_compile_options(NmbFireAdapterTests PRIVATE /W4 /EHsc)
+    target_compile_definitions(NmbFireAdapterTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(NmbFireAdapterTests PRIVATE minhook bcrypt)
+    add_test(NAME fire_adapters COMMAND NmbFireAdapterTests)
     add_executable(NmbBlueprintAdapterTests tests/blueprint_adapters.cpp)
     target_compile_features(NmbBlueprintAdapterTests PRIVATE cxx_std_20)
     target_compile_options(NmbBlueprintAdapterTests PRIVATE /W4 /EHsc)
@@ -188,7 +194,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
         COMMAND "${CMAKE_COMMAND}" "-DNMB_BUILD_DIR=${CMAKE_BINARY_DIR}" "-DNMB_CONFIG=$<CONFIG>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
         DEPENDS NativeModBase NmbGenericProof NmbSharedProof NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
-            NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotOreModeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests
+            NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotOreModeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests NmbFireAdapterTests
             NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
 else()

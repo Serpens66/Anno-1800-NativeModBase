@@ -101,8 +101,8 @@ int __cdecl Initialize(const NmbApi* api) {
         else api->log("serp.nativefixes: LineOfSight unavailable");
     }
     if (options.flak_targeting) {
-        if (group("flak-targeting", [&] { return policy(NMB_CAP_ORDERED_TARGET); }))
-            api->log("serp.nativefixes: provisional flak policy requested; mortar-item trade-off applies");
+        if (group("flak-targeting", [&] { return policy(NMB_CAP_AREA_ONLY_FIRE); }))
+            api->log("serp.nativefixes: FlakTargeting requested at ordinary fire admission");
         else api->log("serp.nativefixes: FlakTargeting unavailable");
     }
     if (options.notification_identity && !group("notification-identity", [&] { return policy(NMB_CAP_MOVING_NOTIFICATION_TARGET); }))
@@ -111,7 +111,7 @@ int __cdecl Initialize(const NmbApi* api) {
     return subscribed ? 1 : 0;
 }
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-    "serp.nativefixes", "0.2.0", Initialize};
+    "serp.nativefixes", "0.3.0", Initialize};
 }
 
 extern "C" __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe() { return &module; }

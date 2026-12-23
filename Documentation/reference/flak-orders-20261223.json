@@ -1,0 +1,363 @@
+{
+  "scope": "Static selected order and firing paths. Ranges exclusive of end. No installation, runtime, save, multiplayer or gameplay claim. Identity of a PE slice is not semantic proof. The paired branches and field uses were checked separately.",
+  "tools": {
+    "capstone": "5.0.7",
+    "pefile": "2023.2.7"
+  },
+  "profiles": {
+    "ubisoft": {
+      "sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+      "spans": {
+        "selected": [
+          "0x271a00",
+          "0x271a9b",
+          "c737f53e8a535807438c656a830786b97e8d3e95b16d32da931e5d54be3b7db3"
+        ],
+        "selectionPredicate": [
+          "0x2c32d0",
+          "0x2c336d",
+          "a8daa3f47d0684dbfe1ce2c6883f1f74a839d0813ef6dc86865bed3bda8b94e7"
+        ],
+        "action8": [
+          "0x271fd0",
+          "0x272830",
+          "470f9d326307069042cbc6664eb7cea1c299e9c885d5163fb5b25b8ba6c936c9"
+        ],
+        "switch": [
+          "0x273114",
+          "0x2731ac",
+          "e11fa0073d4c7c01aadf2be6703cf4d5228a09dedd3121865245c00dab512c01"
+        ],
+        "dispatchCase": [
+          "0x2a7940",
+          "0x2a79d5",
+          "1e1b18e8787b9b2bb7d5a71684ef491471a2f4b692a3094096e5ab2a17ab869d"
+        ],
+        "attack": [
+          "0x8c20f0",
+          "0x8c27dc",
+          "608e3382108b9088471b5fcc3b1d559e39b51fa4f97e110a19922ef9072bc993"
+        ],
+        "receive": [
+          "0x14fba20",
+          "0x14fbdc6",
+          "05a0ea4707205f9e78411dac028b1042538b3bac5f70d3dd1eaa9efe60f76867"
+        ],
+        "destroy": [
+          "0x18d97d0",
+          "0x18da011",
+          "22bdabd3fff9237e25eeed00bc569f24efedc2af17f98602d866938bea98c2be"
+        ],
+        "request": [
+          "0x18d3840",
+          "0x18d4667",
+          "6312610feb36018cd8ecb22bf2c91dc6efab6204d9147a4528b3d5f1ea02f644"
+        ],
+        "member": [
+          "0x18e1630",
+          "0x18e18ce",
+          "66ee4bf944b59d095bbbfd5f3e801a08158e5c86a679408b849073393d84d3d8"
+        ],
+        "queueTick": [
+          "0xd23cc0",
+          "0xd244a4",
+          "29ad71c8d61f5a0a5ac477bf54628bee51e18d613c7d7f9157846bb4a8e27201"
+        ],
+        "moveCommand": [
+          "0xd246b0",
+          "0xd24992",
+          "e9387b36a00d79705c6016722209c776e718c4240da5de0a7e47b2d46be02799"
+        ],
+        "objectCommand": [
+          "0xd25a90",
+          "0xd25d16",
+          "713d5d3e5577e6dbbeb96ffa8287092d87619bf9d9b91cd3563b5f4da9f253f6"
+        ],
+        "setter": [
+          "0xd28750",
+          "0xd28a52",
+          "45ff3defcffb967e5497d4a2ee3eec5187a1dc8a248460a6bc900658d738928d"
+        ],
+        "reachability": [
+          "0xd296d0",
+          "0xd298cb",
+          "a4948e6721e3dfc1a4dc8c9f045d367578f4c4018e352a4e92fefa4cfe334043"
+        ],
+        "retention": [
+          "0xd298d0",
+          "0xd29c2c",
+          "ec937e5e0652cf8221a36a6ac48f5a800c06b7af9cdb6ccc3fb9dde7d5c4593f"
+        ],
+        "range": [
+          "0xd29c30",
+          "0xd29dce",
+          "374cd57991b1de344d4b9d65a8f2aa8a6f44d79fe86b1ba6cc783d5e2e8ca9c3"
+        ],
+        "queueAppend": [
+          "0xd2aa70",
+          "0xd2aeaf",
+          "540f456f299755f2e580fba6f600a697743bfdd3499270fc1e1a284286ca8fbd"
+        ],
+        "queueReplace": [
+          "0xd2aeb0",
+          "0xd2b033",
+          "946ae6fd300f3be49d30ebbf77aaf9ecff50ccd9a851da2a145634300d6e5a5b"
+        ],
+        "commandHelpers": [
+          "0xd2d380",
+          "0xd2da9d",
+          "401935b3d9e1c2fa342a7514887c97c34bfed3e7a0b838b18db0f489b0d945a0"
+        ],
+        "behaviour": [
+          "0xd302c0",
+          "0xd31f8a",
+          "3006df1d217c317ab7792d446626fd916c602eb38baad9466e728e0fa564ea8c"
+        ],
+        "queueMemberWriter": [
+          "0xd38630",
+          "0xd386ce",
+          "7c2506815be8efeebdb67d5eaeb48ff61f1eadaf0d7ace8289afa8b52cfe6855"
+        ],
+        "command5Start": [
+          "0x13b3690",
+          "0x13b3747",
+          "e3fcc042972cc7e21da0455d847dda353d77e7594b2b4e6290cc49afa857451b"
+        ],
+        "command1Create": [
+          "0x13b7e10",
+          "0x13b7fa5",
+          "3c43ed4c0872a8874d581635f375d7f3152b47093cae823c63b194ded698df22"
+        ],
+        "command1Start": [
+          "0x13b9700",
+          "0x13b9a89",
+          "490a9109f1d8369fa9bbf5009f2bc5f0e7d97327074b62474a0811a988bbf283"
+        ],
+        "formation": [
+          "0x13c4c90",
+          "0x13c5032",
+          "9f6af47c411086894fce82336ace662b00f6677323d31cdbd9f3febddd30a4cf"
+        ],
+        "formationInputs": [
+          "0x13c53b0",
+          "0x13c59df",
+          "ea33c458b549f1df1edcc3775c86d4c2f66b9dfbcdc5b8eb252b33e3739c3c12"
+        ],
+        "fire": [
+          "0xcf5fe0",
+          "0xcf69c0",
+          "ed57b571f7b89f921b711c53d27bc3f7631f0e827c04f0147c146ab389f2da4d"
+        ],
+        "primaryAdmission": [
+          "0xcf69c0",
+          "0xcf6b57",
+          "105da4fa0c3a6e36d10dc359dc959d9ccfff6b8e5c7b0a1eaf675debfbc3de8a"
+        ]
+      },
+      "setterCalls": {
+        "0xd299e3": "empty",
+        "0xd29b28": "empty",
+        "0xd29be5": "empty",
+        "0xd2d466": "object",
+        "0xd2d59b": "object",
+        "0xd2d702": "object",
+        "0xd2d842": "object",
+        "0xd2d919": "empty",
+        "0xd2da29": "empty",
+        "0xd31006": "object",
+        "0xd311c4": "empty",
+        "0xd31942": "object",
+        "0xd319c9": "empty",
+        "0xda5df1": "object",
+        "0xda5f1a": "empty"
+      },
+      "dispatch": {
+        "5": [
+          "0x516a970",
+          "0x13b3690"
+        ],
+        "1": [
+          "0x516a698",
+          "0x13b9700"
+        ]
+      }
+    },
+    "steam": {
+      "sha256": "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7",
+      "spans": {
+        "selected": [
+          "0x274cf0",
+          "0x274d8b",
+          "914100f3b4012f7af60996892f72f53cf8380433a3b4667d3772aadcf8b2533d"
+        ],
+        "selectionPredicate": [
+          "0x2c65c0",
+          "0x2c665d",
+          "ff0d0eb155021438cbb95e0f32ade558c095b63b2dd95bc396594cac05b01097"
+        ],
+        "action8": [
+          "0x2752c0",
+          "0x275b20",
+          "09a959a979957d24a450a7a1fa3d98b438ea4dfa7528122ff80b14472b63921b"
+        ],
+        "switch": [
+          "0x276404",
+          "0x27649c",
+          "5bbbafe59d8f9dacafe38cbc60787bd2f6bc632140dfb44e9a3074b538b02e53"
+        ],
+        "dispatchCase": [
+          "0x2aac30",
+          "0x2aacc5",
+          "c13523f621310d8e38f337dd84405f469624a4cb5907cc1271dbdfcdc14bd05c"
+        ],
+        "attack": [
+          "0x8c5a40",
+          "0x8c612c",
+          "bced5fd282e17b591774371177032882defe90071d1614ce0657a1746b99e3cf"
+        ],
+        "receive": [
+          "0x14ff3e0",
+          "0x14ff786",
+          "d1f79781f12b06dad9e8bf435b4ae772256f3271a64b7e36661025435c1cbf77"
+        ],
+        "destroy": [
+          "0x18dd190",
+          "0x18dd9d1",
+          "5aee9a72557176fa8fc25aea9ff6a068d2c2214d6390bd68095bc23325bb0386"
+        ],
+        "request": [
+          "0x18d7200",
+          "0x18d8027",
+          "27da37af2fe6bc858e877807170e3f0c59164d2c5e362b916441ebb5499aa478"
+        ],
+        "member": [
+          "0x18e4ff0",
+          "0x18e528e",
+          "53384afb8dffd7154d5d530b8b2cf5e207c9a0cf34a633b0f893f7269da8aee2"
+        ],
+        "queueTick": [
+          "0xd27660",
+          "0xd27e44",
+          "198828810b3da28fea1d335da24948980f1ebf92b75ffd36ce6c0f90e423753b"
+        ],
+        "moveCommand": [
+          "0xd28050",
+          "0xd28332",
+          "43a833dee9a17ec1077ba675e79951516070a9c908f8b6627397f12c1fdc0d40"
+        ],
+        "objectCommand": [
+          "0xd29430",
+          "0xd296b6",
+          "5ce7b4044fd343c191e0d90ed314091827ab19ab23707d78138dc7aed2498a44"
+        ],
+        "setter": [
+          "0xd2c0f0",
+          "0xd2c3f2",
+          "97cf2a462c1e7ec1602529ecf6b4123c979b4ffb4036dce9caac015f08385766"
+        ],
+        "reachability": [
+          "0xd2d070",
+          "0xd2d26b",
+          "267380fec7050d6e775ad4cf5a80a0a01b6e86a6087adb3dfd52fec9a8b3f22c"
+        ],
+        "retention": [
+          "0xd2d270",
+          "0xd2d5cc",
+          "ec937e5e0652cf8221a36a6ac48f5a800c06b7af9cdb6ccc3fb9dde7d5c4593f"
+        ],
+        "range": [
+          "0xd2d5d0",
+          "0xd2d76e",
+          "374cd57991b1de344d4b9d65a8f2aa8a6f44d79fe86b1ba6cc783d5e2e8ca9c3"
+        ],
+        "queueAppend": [
+          "0xd2e410",
+          "0xd2e84f",
+          "cc807b5c03a44850d23c080bb7c88c8669d64b776890f7eea9b9f2df549abb8f"
+        ],
+        "queueReplace": [
+          "0xd2e850",
+          "0xd2e9d3",
+          "a67a34cd5a66ab7a562c5f137eca4c4662942b3181e63c9e3c2ceb8b1041e023"
+        ],
+        "commandHelpers": [
+          "0xd30d20",
+          "0xd3143d",
+          "55084f8b04a15199dcdf274c9419b6f1941d3cd98c27db0d5dc2fc4d89fd5c94"
+        ],
+        "behaviour": [
+          "0xd33c60",
+          "0xd3592a",
+          "971c1c1a77095ce39f56e44ae57684bbc1fdb9a2131f786a994b2876711d2c04"
+        ],
+        "queueMemberWriter": [
+          "0xd3bfd0",
+          "0xd3c06e",
+          "91f9e8415ba81a988d1a04190e2b4d70f92f241e32db1c7e44aedd07ff00bc19"
+        ],
+        "command5Start": [
+          "0x13b7030",
+          "0x13b70e7",
+          "0ae1961e21a47c8f0037aa1928b54e5e41fbd4eb03cfd9bbd7cfee2b6870b932"
+        ],
+        "command1Create": [
+          "0x13bb7b0",
+          "0x13bb945",
+          "c038fe8284d962b6540fbbbf43a7359e5c84cd85e70d23bbd8584bcbac7acc2a"
+        ],
+        "command1Start": [
+          "0x13bd0a0",
+          "0x13bd429",
+          "9dac21fbf32e17e3243547ce0ca9812379948b5559a38530db15ffca6e03f4a7"
+        ],
+        "formation": [
+          "0x13c8630",
+          "0x13c89d2",
+          "ca5fd95778c0dff3f7eda9db6cb7dbac56e96f6516a579130f0a0ce0b0905cb0"
+        ],
+        "formationInputs": [
+          "0x13c8d50",
+          "0x13c937f",
+          "467f3c4c593365658ba4a274fc820590a57f605a09da04a576239cc0d3fb14c5"
+        ],
+        "fire": [
+          "0xcf9980",
+          "0xcfa360",
+          "75054e3e3ebd1b1ceb6c3cf541ff46dff6b6c34cbe34a8e1ea529af1d88f1dd5"
+        ],
+        "primaryAdmission": [
+          "0xcfa360",
+          "0xcfa4f7",
+          "793331b4959d161634d26dd3ce9de0a639513365192032af063d248fcf743f42"
+        ]
+      },
+      "setterCalls": {
+        "0xd2d383": "empty",
+        "0xd2d4c8": "empty",
+        "0xd2d585": "empty",
+        "0xd30e06": "object",
+        "0xd30f3b": "object",
+        "0xd310a2": "object",
+        "0xd311e2": "object",
+        "0xd312b9": "empty",
+        "0xd313c9": "empty",
+        "0xd349a6": "object",
+        "0xd34b64": "empty",
+        "0xd352e2": "object",
+        "0xd35369": "empty",
+        "0xda9791": "object",
+        "0xda98ba": "empty"
+      },
+      "dispatch": {
+        "5": [
+          "0x516bf98",
+          "0x13b7030"
+        ],
+        "1": [
+          "0x516bcc0",
+          "0x13bd0a0"
+        ]
+      }
+    }
+  }
+}

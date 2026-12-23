@@ -4,6 +4,7 @@
 - Read and follow [native reverse-engineering decisions](../Documentation/reverse-engineering/AGENTS.md), [native safety](../Documentation/reverse-engineering/native-safety.md) and [NativeModBase development instructions](../NativeModBase/AGENTS.md).
 - This project consumes the NativeModBase ABI 4 public SDK. Verify the module against mock hosts with and without the optional generic detour entry. Do not install hooks, scan signatures, encode EXE RVAs/native object layouts, load a second host or write game memory here. Request typed capabilities and contribute documented decisions through the versioned C API.
 - Keep fix policies independent and explicit about their intended scope. Use the base's build/capability information, not storefront guesses. An unavailable or incompatible capability must be reported, not replaced by a private detour.
+- Read the [decision register](docs/review.md) before reviewing or changing any option. Update its decision, rationale, evidence and remaining tests after each change. An opt-in default does not establish an accepted exception.
 - Correct verified root causes. Compensating or post-load repairs require the benefit/risk comparison specified above. Preserve original call/side-effect ownership in NativeModBase.
 - Text is UTF-8/CRLF; keep build outputs in the configured ignored Documentation output directory. No installation, commit or publication without authorization.
 

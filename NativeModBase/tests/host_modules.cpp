@@ -103,7 +103,7 @@ void CheckGroupDiagnostics(bool success) {
 void PrepareFixtureCaps() {
     capabilities.clear();
     for (const char* id:{NMB_CAP_TARGET_ELIGIBILITY,NMB_CAP_OBJECT_STRENGTH,NMB_CAP_DANGER_ACTIVATION,NMB_CAP_CHAIN_REPLACEMENT,
-            NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET,NMB_CAP_MOVING_NOTIFICATION_TARGET}) {
+            NMB_CAP_FIRE_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_ORDERED_TARGET,NMB_CAP_MOVING_NOTIFICATION_TARGET}) {
         capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,id,1,NMB_VOTE_DENY,NMB_EVIDENCE_OFFLINE,0,
             "synthetic scalar integration fixture; no native hooks"});
     }

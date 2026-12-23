@@ -52,18 +52,30 @@ int main() {
     check(evaluate(&e, options) == NMB_VOTE_DENY, "Walking presence alone does not guarantee visibility");
     fire.native_has_los = 1; fire.stationary = 0;
     check(evaluate(&e, options) == 0, "native Walking shortcut is preserved");
-    NmbOrderedTarget order{sizeof order, 4, 1, 0};
-    e = event(NMB_CAP_ORDERED_TARGET, order);
-    check(evaluate(&e, options) == 0, "provisional flak restriction is opt-in");
+    NmbAreaOnlyFire shot{sizeof shot,NMB_ATTACK_FLAK,0,0,0,0};
+    e = event(NMB_CAP_AREA_ONLY_FIRE, shot);
+    check(evaluate(&e, options) == 0, "flak restriction is opt-in");
     options.flak_targeting = true;
     for (int type = -1; type <= 6; ++type) {
-        order.attack_type = type;
-        check(evaluate(&e, options) == ((type == 1 || type == 4) ? uint32_t(NMB_VOTE_DENY) : 0u), "air-only type scope");
+        shot.attack_type = type;
+        check(evaluate(&e, options) == (type == NMB_ATTACK_FLAK ? uint32_t(NMB_VOTE_DENY) : 0u),
+              "only ordinary Flak needs this correction");
     }
-    order.attack_type = 4; order.attack_type_valid = 0;
-    check(evaluate(&e, options) == 0, "invalid native type does not index a table");
-    order.attack_type_valid = 1; order.native_can_attack = 1;
-    check(evaluate(&e, options) == 0, "native/data-mod CanAttack decision respected");
+    shot.attack_type = NMB_ATTACK_FLAK;
+    shot.projectile_override = 111134;
+    shot.override_is_item = 1;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "passive ammunition keeps normal Flak permissions");
+    shot.override_is_buff = 1;
+    check(evaluate(&e, options) == 0, "mixed source is ambiguous");
+    shot.override_is_item = 0;
+    check(evaluate(&e, options) == 0, "same projectile supplied by a buff remains native");
+    shot.override_is_buff = 0;
+    check(evaluate(&e, options) == 0, "unknown modded source remains native");
+    shot.projectile_override = 0;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "buff expiry restores normal targeting");
+    NmbOrderedTarget order{sizeof order,NMB_ATTACK_FLAK,1,0};
+    e = event(NMB_CAP_ORDERED_TARGET, order);
+    check(evaluate(&e, options) == 0, "never veto a fleet order at assignment");
     NmbMovingNotificationTarget notification{sizeof notification, 500694, 123, 180023, 0, 0};
     e = event(NMB_CAP_MOVING_NOTIFICATION_TARGET, notification);
     check(evaluate(&e, options) == NMB_VOTE_DENY, "moving attack warning retains object identity");
