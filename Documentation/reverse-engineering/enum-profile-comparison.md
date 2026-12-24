@@ -44,6 +44,12 @@ Paired static evidence, Ubisoft / Steam. The initial jump at DF3E9 / DF689 prese
 
 Diagnostic ASI SHA-256 for the second run was 644f278657332e131b7a1120aa97e529f60312d0eaa6430371487fe356808ca9. Logs and diagnostic source are local test artifacts. Remaining cases include empty selections, repeated browser reloads, duplicate and disabled copies, subscriptions, actual cache hits and Steam runtime.
 
+## Global registry access during reload
+
+A later local Ubisoft diagnostic recorded a read access violation at 25E1A57 while registration work delayed the second cache startup. The original 25E1A50 loads RCX from 62D5060 and 25E1A57 immediately reads [RCX] before looking up GUID 7A3D3. The other thread has no null guard at this site. A second checksum can still appear after this fault. Both short and long mod names reproduced premature exit. No Steam crash claim.
+
+Do not insert work between clearing the registry and starting its replacement. On the observed startup route, returning from the second sort at A6B56 still precedes scheduling the reload. A bounded normal-control-flow traversal from A5160 to A703F on both original images requires A6B51. This is a timing boundary only. It does not imply quiescence. Existing published pointers, ordinals and IDs must survive the transition. A local Ubisoft run using this earlier boundary reached gameplay, saved, reloaded and built a module using a new 25-byte name.
+
 ## Active mod source
 
 The first sort applies ID and version selection (170BA7 / 171B27 and subsequent comparison) before A6950 resolves each path to a mod object. The first two activation predicates at A59CF and A5D96 precede this step. At A6A64 the selected object becomes the second argument of A3AC0 at A6A85. A3AFD keeps it in R15. A3B79 passes that object to B7400 in RCX. Only a nonzero AL on return to A3B81 takes the processing branch at A3B92. Recursive parent checks return elsewhere. B7400 consumes its selection copies. Do not invoke it again. The later list insertion alone does not prove a positive result.

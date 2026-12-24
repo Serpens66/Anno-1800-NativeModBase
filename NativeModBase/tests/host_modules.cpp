@@ -123,6 +123,25 @@ void PrepareFixtureCaps() {
 int wmain(int argc,wchar_t** argv) {
     if (argc!=2) { std::fprintf(stderr,"usage: host_modules <fixture DLL directory>\n"); return 2; }
     try {
+        // Test a rejected registration before loading the independent fixtures.
+        for (auto id : {NMB_CAP_MODULE_PARENT,NMB_CAP_UNIQUE_TYPES,NMB_CAP_ENUM_SOURCES})
+            capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,id,1,NMB_VOTE_NONE,0,0,"fixture"});
+        moduleRegistration=true;
+        TestCheck(policies.begin("enum-check") && policies.begin_group("missing") &&
+            !SubscribePolicy(NMB_CAP_ENUM_SOURCES,InspectLegacySnapshot,nullptr) &&
+            !policies.submit_group(), "enum callback requires both dependencies");
+        TestCheck(policies.begin_group("parent") && SubscribePolicy(NMB_CAP_MODULE_PARENT,InspectLegacySnapshot,nullptr)
+            && policies.submit_group() && policies.begin_group("split") &&
+            SubscribePolicy(NMB_CAP_UNIQUE_TYPES,InspectLegacySnapshot,nullptr) &&
+            !SubscribePolicy(NMB_CAP_ENUM_SOURCES,InspectLegacySnapshot,nullptr) &&
+            !policies.submit_group(), "parent in another group cannot satisfy enum source request");
+        TestCheck(policies.begin_group("full") && SubscribePolicy(NMB_CAP_MODULE_PARENT,InspectLegacySnapshot,nullptr)
+            && SubscribePolicy(NMB_CAP_UNIQUE_TYPES,InspectLegacySnapshot,nullptr)
+            && SubscribePolicy(NMB_CAP_ENUM_SOURCES,InspectLegacySnapshot,nullptr) &&
+            policies.submit_group() && !policies.finish(false) && !policies.size(),
+            "complete enum group accepted and module rollback removes all subscriptions");
+        moduleRegistration=false;
+        capabilities.clear();
         const auto sources=std::filesystem::absolute(argv[1]);
         const auto root=TestDirectory();
         const auto modules=root/L"modules";

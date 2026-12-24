@@ -20,6 +20,7 @@
 #include "host_claim.h"
 #include "hook_diagnostics.h"
 #include "unique_types.h"
+#include "enum_sources.h"
 
 #include <Windows.h>
 #include <bcrypt.h>
@@ -167,6 +168,11 @@ const NmbCapability* __cdecl CapabilityAt(uint32_t index) {
 const NmbCapability* __cdecl FindCapability(const char* id) { return policies.find(id); }
 int __cdecl SubscribePolicy(const char* id, NmbPolicy callback, void* user) {
     if (!moduleRegistration) return 0;
+    if (id && !strcmp(id,NMB_CAP_ENUM_SOURCES) &&
+        (!policies.requested_here(NMB_CAP_MODULE_PARENT) || !policies.requested_here(NMB_CAP_UNIQUE_TYPES))) {
+        if(auto group=policies.current_group()) group->reject("enum sources require parent and UniqueType in this group");
+        return 0;
+    }
     const bool accepted = policies.subscribe(id, callback, user);
     if (!accepted && !policies.find(id))
         PolicyFault("module registration", id ? id : "<null>", "unknown capability");
@@ -391,6 +397,8 @@ void Initialize() {
         {NMB_CAP_MODULE_PARENT,+[](const char*,bool s,unsigned char* image){return nmb::PrepareModuleParent(s,image);},
          +[](const char*){return nmb::ModuleParentHooks();},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Area-scoped published mod types build-menu selection; live acceptance pending",NMB_VOTE_NONE},
+        {NMB_CAP_ENUM_SOURCES,nmb::enum_sources::prepare,nmb::enum_sources::hooks,NMB_EVIDENCE_STATIC,
+         "Accepted filesystem sources before a full ToolOne reload. Experimental single-player.",NMB_VOTE_NONE},
         {NMB_CAP_UNIQUE_TYPES,nmb::unique_types::prepare,
          +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
          "Fixed Mod21/22 mapping required on reload. Experimental single-player.",NMB_VOTE_NONE},
@@ -478,6 +486,9 @@ void Initialize() {
     reserved.require(attackSite);
     reserved.reserve(base+profile->attack_call,0,sizeof AttackCall);
     nmb::reserve_builtin_sites(reserved,base,steam);
+    for(auto offset:nmb::enum_sources::targets(steam)) reserved.reserve(base+offset);
+    for(auto rva:{0xa65d5u,0xa6b51u,0xa3b7cu,0xa6a85u,steam ? 0xa67effu : 0xa645afu})
+        reserved.reserve(base+rva,0,5);
     if (policies.wants(NMB_CAP_UNIQUE_TYPES)) nmb::unique_types::reserve(reserved,base,nmb::unique_types::layout(steam));
     MODULEINFO bounds{};
     if (!K32GetModuleInformation(GetCurrentProcess(),GetModuleHandleW(nullptr),&bounds,sizeof bounds)
@@ -613,7 +624,10 @@ void Initialize() {
 #endif
     if (status == MH_OK) {
         phase = "backend_activation_failed";
-        if (!sharedHost.detours.verify()) {
+        if (policies.wants(NMB_CAP_ENUM_SOURCES) && !nmb::enum_sources::prepare(nullptr,steam,base)) {
+            phase = "enum_loader_target_changed";
+            status = MH_UNKNOWN;
+        } else if (!sharedHost.detours.verify()) {
             phase = "shared_target_changed";
             status = MH_UNKNOWN;
         } else status = MH_ApplyQueued();
@@ -623,7 +637,7 @@ void Initialize() {
         status = MH_UNKNOWN;
     }
     if (status==MH_OK && policies.wants(NMB_CAP_UNIQUE_TYPES)) {
-        nmb::unique_types::Plan plan{base,nmb::unique_types::layout(steam)};
+        auto& plan=nmb::enum_sources::installed.emplace(base,nmb::unique_types::layout(steam));
         phase="unique_type_startup_failed";
         status=plan.build() ? NmbStartupEdit(plan.apply,&plan) : MH_ERROR_MEMORY_ALLOC;
         if (status==MH_OK && plan.matches()) {
@@ -661,6 +675,18 @@ void Initialize() {
     sharedHost.detours.publish();
     activation.store(NMB_CAP_ACTIVE, std::memory_order_release);
     nmb::deliveryEnabled.store(true, std::memory_order_release);
+    if (policies.wants(NMB_CAP_ENUM_SOURCES) && policies.wants(NMB_CAP_UNIQUE_TYPES) &&
+        policies.wants(NMB_CAP_MODULE_PARENT)) {
+        nmb::enum_sources::logLine=ModuleLog;
+        nmb::enum_sources::dispatch=[](const char* id,const void* payload,uint32_t size) noexcept {
+            nmb::EventScope scope(id);
+            if (!scope || ActivationState()!=NMB_CAP_ACTIVE) return false;
+            bool clean=false;
+            policies.dispatch({sizeof(NmbEvent),size,id,++nextSequence,payload},&clean);
+            return clean;
+        };
+        nmb::enum_sources::enabled.store(true,std::memory_order_release);
+    }
 #ifdef NMB_ORE_TRACE
     nmb::trace::Probe{}.emit("active",{installedPatches.size()});
 #endif

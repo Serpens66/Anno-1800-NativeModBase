@@ -82,13 +82,17 @@ inline bool read(const void* src,void* out,size_t n) noexcept {
     SIZE_T got{};
     return ReadProcessMemory(GetCurrentProcess(),src,out,n,&got) && got==n;
 }
+inline bool registryMatches(Byte* base,const Layout& l,uintptr_t expected) noexcept {
+    uintptr_t live{};
+    return read(base+l.registry,&live,sizeof live) && live==expected;
+}
 inline bool early(Byte* base,const Layout& l) noexcept {
     // ToolOne publishes the asset registry before submitting stage zero.
     uintptr_t registry{};
     return read(base+l.registry,&registry,sizeof registry) && !registry;
 }
-inline bool originalData(Byte* base,Original& t,const Layout& l) noexcept {
-    if (!early(base,l) || !read(base+l.text,t.text,sizeof t.text) ||
+inline bool originalData(Byte* base,Original& t,const Layout& l,uintptr_t registry=0) noexcept {
+    if (!registryMatches(base,l,registry) || !read(base+l.text,t.text,sizeof t.text) ||
         !read(base+l.id,t.id,sizeof t.id) || memcmp(t.id,ids,sizeof t.id)) return false;
     for (unsigned i=0;i<baseCount;++i) {
         char value[64];
@@ -248,15 +252,17 @@ struct Plan {
 
     // A second ToolOne pass may add families. Old pointers and ordinals are
     // permanent, so only the unused tail and the eight imm8 operands may change.
-    bool extend(std::span<const Addition> tail) noexcept {
+    // The loader's final sort still owns the old published registry. Keep it
+    // unchanged throughout. A null registry is only valid in startup tests.
+    bool extend(std::span<const Addition> tail,uintptr_t registry=0) noexcept {
         if (extending.test_and_set(std::memory_order_acquire)) return false;
         struct Release {
             std::atomic_flag& flag;
             ~Release() { flag.clear(std::memory_order_release); }
         } release{extending};
         if (!written || !restored || count<=baseCount || count>=maxCount || tail.empty() ||
-            tail.size()>static_cast<size_t>(maxCount-count) || !canExtend()) return false;
-        Extension edit{*this};
+            tail.size()>static_cast<size_t>(maxCount-count) || !canExtend(registry)) return false;
+        Extension edit{*this,registry};
         memcpy(&edit.next,&expected,sizeof expected);
         memcpy(edit.code,updated,sizeof updated);
         for (auto item:tail) {
@@ -299,12 +305,13 @@ private:
         }
         return true;
     }
-    bool canExtend() const noexcept {
+    bool canExtend(uintptr_t registry) const noexcept {
         Original copy{};
-        return originalData(base,copy,l) && !memcmp(copy.text,expected.text,sizeof copy.text) && matches();
+        return originalData(base,copy,l,registry) && !memcmp(copy.text,expected.text,sizeof copy.text) && matches();
     }
     struct Extension {
         Plan& p;
+        uintptr_t registry;
         uint16_t end{p.count};
         Tables next{};
         Instructions code{};
@@ -337,7 +344,7 @@ private:
         static BOOL WINAPI apply(void* context) noexcept {
             auto& e=*static_cast<Extension*>(context);
             auto& plan=e.p;
-            if (!plan.canExtend()) return FALSE;
+            if (!plan.canExtend(e.registry)) return FALSE;
             DWORD old[std::size(ubisoft.sites)]{};
             unsigned i=0;
             for (;i<std::size(plan.l.sites);++i) {
@@ -346,9 +353,9 @@ private:
                     PAGE_EXECUTE_READWRITE,&old[i])) break;
             }
             bool ok=false;
-            if (i==std::size(plan.l.sites) && early(plan.base,plan.l)) {
-                if (e.writeTail(e.next) && plan.codeMatches(plan.updated) && early(plan.base,plan.l)) {
-                    ok=e.writeBounds(e.code) && early(plan.base,plan.l);
+            if (i==std::size(plan.l.sites) && registryMatches(plan.base,plan.l,e.registry)) {
+                if (e.writeTail(e.next) && plan.codeMatches(plan.updated) && registryMatches(plan.base,plan.l,e.registry)) {
+                    ok=e.writeBounds(e.code) && registryMatches(plan.base,plan.l,e.registry);
                     // Never clear a slot which could still be reachable.
                     if (!ok && (!plan.codeMatches(e.code) || !e.writeBounds(plan.updated)))
                         plan.restored=false;

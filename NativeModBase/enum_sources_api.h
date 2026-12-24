@@ -1,0 +1,37 @@
+#pragma once
+#include "module_api.h"
+#include <string.h>
+#include <stddef.h>
+
+#define NMB_CAP_ENUM_SOURCES "enum.active_sources.v1"
+#define NMB_ENUM_SOURCES_VERSION 1u
+
+/* Subscribe after requesting parent selection and UniqueType in this group.
+   Called before the modded ToolOne pass. Borrowed functions work only during
+   this callback and on this thread. Copy source data before returning.
+   Source indices contain only filesystem mods accepted by the final filter.
+   The registered prefix includes the 38 original and two fixed names.
+   Submit the whole new tail once. The host checks it again before publishing.
+   No persistent state may be committed on the strength of submit alone. */
+typedef struct NmbEnumAddition {
+    char name[64];
+    uint16_t id;
+} NmbEnumAddition;
+
+typedef struct NmbEnumSources {
+    uint32_t size, version, sources, registered, limit;
+    int (__cdecl *source)(uint32_t index, char* id, uint32_t idBytes,
+                          wchar_t* root, uint32_t rootChars);
+    int (__cdecl *entry)(uint32_t index, NmbEnumAddition* out);
+    int (__cdecl *submit)(const NmbEnumAddition* rows, uint32_t count);
+} NmbEnumSources;
+
+static inline int NmbRequestEnumSources(const NmbApi* api,NmbPolicy callback,void* user) {
+    if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION ||
+        !api->find_capability || !api->subscribe || !callback) return 0;
+    const NmbCapability* cap=api->find_capability(NMB_CAP_ENUM_SOURCES);
+    if (!cap || cap->size < sizeof(NmbCapability) || !cap->id ||
+        strcmp(cap->id,NMB_CAP_ENUM_SOURCES) || cap->state!=NMB_CAP_PREPARED ||
+        cap->payload_version!=NMB_ENUM_SOURCES_VERSION || cap->allowed_votes!=NMB_VOTE_NONE) return 0;
+    return api->subscribe(NMB_CAP_ENUM_SOURCES,callback,user);
+}

@@ -53,6 +53,10 @@ public:
         external_ = true;
         return true;
     }
+    bool requested_here(const char* capability) const noexcept {
+        return registering_ && current_ && std::any_of(entries_.begin()+firstEntry_,entries_.end(),
+            [&](const Entry& e){ return e.capability==capability; });
+    }
     bool submit_group(bool accepted = true) {
         if (!explicitGroups_ || !current_) return false;
         return close(accepted);
@@ -159,7 +163,8 @@ public:
         for (const auto& g : groups_) if (g->valid()) g->state.store(NMB_GROUP_ACTIVE, std::memory_order_release);
         published_.store(true, std::memory_order_release);
     }
-    uint32_t dispatch(const NmbEvent& event) noexcept {
+    uint32_t dispatch(const NmbEvent& event, bool* clean=nullptr) noexcept {
+        if (clean) *clean=false;
         if (!published_.load(std::memory_order_acquire)) return 0;
         const auto* cap = find(event.capability);
         if (!cap || cap->state == NMB_CAP_UNAVAILABLE) return 0;
@@ -169,6 +174,8 @@ public:
         if (event.payload_size>MaxPayload || (event.payload_size && !event.payload)) { ++faults_; return 0; }
         alignas(std::max_align_t) std::array<unsigned char,MaxPayload> baseline{}, copy{};
         if (event.payload_size) std::memcpy(baseline.data(),event.payload,event.payload_size);
+        bool ok=true;
+        const auto failure=[&](const Entry& e,const char* why) { ok=false; fault(e,why); };
         uint32_t votes = 0;
         for (const auto& entry : entries_) {
             if (!entry.callback || entry.capability != event.capability) continue;
@@ -181,11 +188,12 @@ public:
                 if (snapshot.size!=event.size || snapshot.payload_size!=event.payload_size
                     || snapshot.capability!=event.capability || snapshot.sequence!=event.sequence
                     || snapshot.payload!=(event.payload_size ? copy.data() : nullptr)
-                    || (event.payload_size && std::memcmp(copy.data(),baseline.data(),event.payload_size))) fault(entry,"mutated snapshot");
-                else if (vote & ~cap->allowed_votes) fault(entry, "invalid vote");
+                    || (event.payload_size && std::memcmp(copy.data(),baseline.data(),event.payload_size))) failure(entry,"mutated snapshot");
+                else if (vote & ~cap->allowed_votes) failure(entry, "invalid vote");
                 else votes |= vote;
-            } catch (...) { fault(entry, "C++ exception"); }
+            } catch (...) { failure(entry, "C++ exception"); }
         }
+        if (clean) *clean=ok;
         return votes;
     }
     const NmbCapability* find(const char* id) const noexcept {
