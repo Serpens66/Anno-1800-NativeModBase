@@ -11,6 +11,18 @@ The original 38 triples stay unchanged. These IDs are fixed for this experiment.
 
 The module automatically requests the Area parent correction, then the fixed extensions. If the correction is unavailable at registration, the module declines initialization. The extension group also requests the same parent hook. If hook preparation fails during later host validation, both groups are withdrawn. If the table edit alone is rejected cleanly, the independent correction remains available for Mod1 through Mod20. The host installs one shared hook. Identical subscriptions share the same fixed mapping. No callback changes gameplay. The host checks the executable SHA-256, five entries, 14 instructions, all original names and IDs, and the unpublished ToolOne registry. It copies the original pointers and IDs to read-only storage near the image, appends the two pairs and redirects six table operands with eight bounds. The row reader uses image-relative addressing. Other table references are RIP-relative. Neither the EXE file nor UniqueScope changes. The count moves to 40 and FFFF remains invalid. The host exposes the enlarged contiguous family range to the parent finder only after verifying the edit. The finder uses ordinals and retains the island, participant, object identity, scope and module compatibility checks. There is no NativeFixes option.
 
+## Registration input under development
+
+The isolated EnumRegistration library reads an optional enums.xml next to modinfo.json for each absolute mod root and ID supplied by the caller. The current DLL still uses the fixed pair above. The parser has no independent mod discovery or save reader.
+
+    <Enums>
+      <UniqueType Name="My_Family"/>
+    </Enums>
+
+Use an ASCII letter or underscore first, followed by ASCII letters, digits or underscores, up to 63 bytes overall. Use the same spelling in assets. Names compare case-insensitively for ASCII registration. The caller must reserve built-in and fixed names and subtract stored owners from the available capacity. Another mod may reference a name without declaring it. Conflicting new declarations are all rejected. A saved owner retains its spelling and priority.
+
+Absent files are silent. DTDs, files larger than 1 MiB and malformed documents are rejected per file. Unknown categories and invalid entries generate contextual diagnostics while independent valid siblings remain eligible. The parser returns diagnostics to the caller. No dialog is opened.
+
 ## Build and verification
 
 From Native with MSVC x64 and CMake 3.24 or newer. For a separate SDK checkout set NATIVE_MOD_BASE_SDK to its header directory.

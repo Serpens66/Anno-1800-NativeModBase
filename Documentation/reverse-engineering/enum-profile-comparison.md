@@ -20,6 +20,12 @@ Run [verify_enum_inventory.py](../tools/verify_enum_inventory.py) with --json fr
 
 Check each instruction against the selected image in [the host layout](../../NativeModBase/unique_types.h). Indexed and RIP-relative references, bounds and function entries were compared separately. Steam 207C743 calls 2141950, default forwarding FBC2C2B reaches 207DE10. Steam 20478D1 publishes the registry before stage zero. The two offline image tests execute the original short-string inverse paths before and after the edit. The [parent tests](../../NativeModBase/tests/module_parent.cpp) exercise the original menu with fixture services. Neither test runs a Steam game.
 
+## Name comparison and upper bound
+
+On the same two images, Building calls the forward converter at 2078D93 / 207C743 and stores AX at +150. The independent row reader at 207A460 / 207DE10 writes its WORD at 207A5BB / 207DF6B. Both paths special-case the exact six bytes [NONE] as FFFF and preserve the previous field on an unknown ordinary name. The forward converter uses 50C20. Both scans compare byte lengths and fold individual bytes through 51370. This uses a locale facet from 4F6C0, slot +20. The default table 4ECC5F0 / 4ECF670 leads via 4CC70 to 43B2A18 / 43B62F8. The unnamed-locale branch maps ASCII A–Z to a–z. A named locale can follow another path. This does not establish Unicode equivalence or all runtime locales.
+
+The inverse converters produce count, invalid or unknown(%i) outside the ordinary range. E19DBC / E1D75C compare with a sign-extended immediate byte. Keeping this instruction form sets a ceiling of 127 total values. This is not a tested capacity.
+
 ## Two passes on the modded startup path
 
 Two muted Ubisoft title-screen runs with a single local test mod (ordinary Mod9), no consumer DLLs. A temporary diagnostic host used the existing hook registry and backend. Matching SHA-256, 16 original bytes per entry, both direct sort calls and a null registry were required before activation. Entry observers preserved argument registers and tail-jumped to the original. Sort was observed on return with the original output vector still owned by the caller. Sequence numbers are observations across threads, not a synchronization mechanism. In the second run parser sampling restarted at each worker. The game was closed normally after each measurement.
