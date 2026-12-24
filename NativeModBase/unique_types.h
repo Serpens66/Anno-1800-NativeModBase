@@ -3,6 +3,7 @@
 #include "hook_diagnostics.h"
 #include <MinHook.h>
 #include <span>
+#include <atomic>
 #include <cstdint>
 
 extern "C" MH_STATUS WINAPI NmbStartupEdit(BOOL (WINAPI*)(void*),void*);
@@ -86,7 +87,7 @@ inline bool early(Byte* base,const Layout& l) noexcept {
     uintptr_t registry{};
     return read(base+l.registry,&registry,sizeof registry) && !registry;
 }
-inline bool original(Byte* base,Original& t,const Layout& l) noexcept {
+inline bool originalData(Byte* base,Original& t,const Layout& l) noexcept {
     if (!early(base,l) || !read(base+l.text,t.text,sizeof t.text) ||
         !read(base+l.id,t.id,sizeof t.id) || memcmp(t.id,ids,sizeof t.id)) return false;
     for (unsigned i=0;i<baseCount;++i) {
@@ -98,6 +99,10 @@ inline bool original(Byte* base,Original& t,const Layout& l) noexcept {
         uint64_t live{};
         if (!read(base+f.begin,&live,8) || live!=f.first) return false;
     }
+    return true;
+}
+inline bool original(Byte* base,Original& t,const Layout& l) noexcept {
+    if (!originalData(base,t,l)) return false;
     for (auto& s:l.sites) {
         Byte live[8];
         if (!read(base+s.rva,live,s.length) || memcmp(live,s.bytes,s.length)) return false;
@@ -130,8 +135,10 @@ inline bool append(Tables& t,unsigned index,Addition item) noexcept {
               (j && c>='0' && c<='9'))) return false;
     }
     if (!j || j==sizeof dst || sameName(dst,"count") || sameName(dst,"invalid")) return false;
+    // Staged pointers target the eventual live slots, not the scratch copy.
+    // Compare the staged bytes to catch collisions within a single extension.
     for (unsigned prior=0;prior<index;++prior)
-        if (item.id==t.id[prior] || sameName(dst,prior<baseCount ? names[prior] : t.text[prior])) return false;
+        if (item.id==t.id[prior] || sameName(dst,prior<baseCount ? names[prior] : t.owned[prior-baseCount])) return false;
     t.text[index]=dst;
     t.id[index]=item.id;
     return true;
@@ -145,7 +152,8 @@ struct Plan {
     const Layout& l;
     Tables* table{};
     uint16_t count{};
-    Byte updated[std::size(ubisoft.sites)][8]{};
+    using Instructions=Byte[std::size(ubisoft.sites)][8];
+    Instructions updated{};
     bool written{}, restored{true};
     bool build() noexcept {
         constexpr Addition demo[]{{names[38],ids[38]},{names[39],ids[39]}};
@@ -186,15 +194,18 @@ struct Plan {
                 memcpy(dst+s.length-4,&displacement,4);
             }
         }
+        memcpy(&expected,table,sizeof expected);
         count=static_cast<uint16_t>(index);
         return true;
     }
     bool matches() const noexcept {
-        if (!count) return false;
+        return count && restored && tableMatches(expected) && codeMatches(updated);
+    }
+    bool codeMatches(const Instructions& code) const noexcept {
         for (unsigned i=0;i<std::size(ubisoft.sites);++i) {
             const auto& s=l.sites[i];
             Byte live[8];
-            if (!read(base+s.rva,live,s.length) || memcmp(live,updated[i],s.length)) return false;
+            if (!read(base+s.rva,live,s.length) || memcmp(live,code[i],s.length)) return false;
         }
         return true;
     }
@@ -203,7 +214,8 @@ struct Plan {
         auto& p=*static_cast<Plan*>(context);
         const auto& layoutRef=p.l;
         Original copy{};
-        if (!p.count || !original(p.base,copy,layoutRef) || memcmp(copy.text,p.table->text,sizeof copy.text)) return FALSE;
+        if (!p.count || !p.tableMatches(p.expected) || !original(p.base,copy,layoutRef) ||
+            memcmp(copy.text,p.expected.text,sizeof copy.text)) return FALSE;
         DWORD old[std::size(ubisoft.sites)]{};
         unsigned protectedSites=0;
         for (auto& s:layoutRef.sites) {
@@ -233,5 +245,126 @@ struct Plan {
         return ok && p.restored;
     }
     ~Plan() { if (table && !written && restored) VirtualFree(table,0,MEM_RELEASE); }
+
+    // A second ToolOne pass may add families. Old pointers and ordinals are
+    // permanent, so only the unused tail and the eight imm8 operands may change.
+    bool extend(std::span<const Addition> tail) noexcept {
+        if (extending.test_and_set(std::memory_order_acquire)) return false;
+        struct Release {
+            std::atomic_flag& flag;
+            ~Release() { flag.clear(std::memory_order_release); }
+        } release{extending};
+        if (!written || !restored || count<=baseCount || count>=maxCount || tail.empty() ||
+            tail.size()>static_cast<size_t>(maxCount-count) || !canExtend()) return false;
+        Extension edit{*this};
+        memcpy(&edit.next,&expected,sizeof expected);
+        memcpy(edit.code,updated,sizeof updated);
+        for (auto item:tail) {
+            if (!append(edit.next,edit.end,item)) return false;
+            edit.next.text[edit.end]=table->owned[edit.end-baseCount];
+            ++edit.end;
+        }
+        for (unsigned i=0;i<std::size(l.sites);++i) {
+            const auto& s=l.sites[i];
+            if (s.kind==Bound) edit.code[i][s.length-1]+=static_cast<Byte>(tail.size());
+        }
+        const auto status=NmbStartupEdit(Extension::apply,&edit);
+        if (status==MH_UNKNOWN) restored=false;
+        if (status!=MH_OK || !restored) return false;
+        if (!tableMatches(edit.next) || !codeMatches(edit.code)) {
+            restored=false;
+            return false;
+        }
+        memcpy(&expected,&edit.next,sizeof expected);
+        memcpy(updated,edit.code,sizeof updated);
+        count=edit.end;
+        return true;
+    }
+
+private:
+    // Independent snapshot detects changes even when someone restores page
+    // protections after modifying the published table.
+    Tables expected{};
+    std::atomic_flag extending=ATOMIC_FLAG_INIT;
+    bool tableMatches(const Tables& snapshot) const noexcept {
+        MEMORY_BASIC_INFORMATION m{};
+        if (!VirtualQuery(table,&m,sizeof m) || m.AllocationBase!=table || m.BaseAddress!=table ||
+            m.State!=MEM_COMMIT || m.RegionSize<sizeof(Tables) || m.Protect!=PAGE_READONLY) return false;
+        Byte live[512];
+        for (size_t offset=0;offset<sizeof(Tables);offset+=sizeof live) {
+            size_t n=sizeof(Tables)-offset;
+            if (n>sizeof live) n=sizeof live;
+            if (!read(reinterpret_cast<const Byte*>(table)+offset,live,n) ||
+                memcmp(live,reinterpret_cast<const Byte*>(&snapshot)+offset,n)) return false;
+        }
+        return true;
+    }
+    bool canExtend() const noexcept {
+        Original copy{};
+        return originalData(base,copy,l) && !memcmp(copy.text,expected.text,sizeof copy.text) && matches();
+    }
+    struct Extension {
+        Plan& p;
+        uint16_t end{p.count};
+        Tables next{};
+        Instructions code{};
+
+        bool writeTail(const Tables& src) noexcept {
+            DWORD old{},ignored{};
+            if (!VirtualProtect(p.table,sizeof(Tables),PAGE_READWRITE,&old)) return false;
+            if (old==PAGE_READONLY) {
+                for (unsigned i=p.count;i<end;++i) {
+                    const unsigned k=i-baseCount;
+                    memcpy(p.table->owned[k],src.owned[k],sizeof src.owned[k]);
+                    p.table->id[i]=src.id[i];
+                    p.table->text[i]=src.text[i];
+                }
+            }
+            if (!VirtualProtect(p.table,sizeof(Tables),old,&ignored) || old!=PAGE_READONLY)
+                p.restored=false;
+            return p.restored && p.tableMatches(src);
+        }
+
+        bool writeBounds(const Instructions& target) noexcept {
+            for (unsigned i=0;i<std::size(p.l.sites);++i) {
+                const auto& s=p.l.sites[i];
+                if (s.kind==Bound) p.base[s.rva+s.length-1]=target[i][s.length-1];
+            }
+            return FlushInstructionCache(GetCurrentProcess(),nullptr,0) && p.codeMatches(target);
+        }
+
+        // All scratch storage and validation of caller inputs precede suspension.
+        static BOOL WINAPI apply(void* context) noexcept {
+            auto& e=*static_cast<Extension*>(context);
+            auto& plan=e.p;
+            if (!plan.canExtend()) return FALSE;
+            DWORD old[std::size(ubisoft.sites)]{};
+            unsigned i=0;
+            for (;i<std::size(plan.l.sites);++i) {
+                const auto& s=plan.l.sites[i];
+                if (s.kind==Bound && !VirtualProtect(plan.base+s.rva+s.length-1,1,
+                    PAGE_EXECUTE_READWRITE,&old[i])) break;
+            }
+            bool ok=false;
+            if (i==std::size(plan.l.sites) && early(plan.base,plan.l)) {
+                if (e.writeTail(e.next) && plan.codeMatches(plan.updated) && early(plan.base,plan.l)) {
+                    ok=e.writeBounds(e.code) && early(plan.base,plan.l);
+                    // Never clear a slot which could still be reachable.
+                    if (!ok && (!plan.codeMatches(e.code) || !e.writeBounds(plan.updated)))
+                        plan.restored=false;
+                }
+                if (!ok && plan.restored && (!plan.codeMatches(plan.updated) ||
+                    (!plan.tableMatches(plan.expected) && !e.writeTail(plan.expected))))
+                    plan.restored=false;
+            }
+            while (i) {
+                const auto& s=plan.l.sites[--i];
+                DWORD ignored{};
+                if (s.kind==Bound && !VirtualProtect(plan.base+s.rva+s.length-1,1,old[i],&ignored))
+                    plan.restored=false;
+            }
+            return ok && plan.restored;
+        }
+    };
 };
 } // namespace nmb::unique_types

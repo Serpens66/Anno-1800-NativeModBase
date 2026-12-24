@@ -1,6 +1,17 @@
 #include "offline_image.h"
 #include "../profiles.h"
+// Test-only error injection after the actual OS flush. MinHook itself and
+// the image loader use their real imports. No live process is instrumented.
+static unsigned failFlushes{};
+static BOOL testFlush(HANDLE process,LPCVOID address,SIZE_T length) {
+    if (!FlushInstructionCache(process,address,length)) return FALSE;
+    if (!failFlushes) return TRUE;
+    --failFlushes;
+    return FALSE;
+}
+#define FlushInstructionCache testFlush
 #include "../unique_types.h"
+#undef FlushInstructionCache
 #include <cstdio>
 
 namespace {
@@ -35,6 +46,79 @@ bool rejectBadInput(Byte* b,const Layout& l) {
     return reject(repeatedName) && reject(repeatedId);
 }
 
+bool flipByte(void* address) {
+    DWORD old{},unused{};
+    if (!VirtualProtect(address,1,PAGE_READWRITE,&old)) return false;
+    *static_cast<Byte*>(address)^=1;
+    return !!VirtualProtect(address,1,old,&unused);
+}
+
+int appendPasses(Byte* b,const Layout& l) {
+    Plan p{b,l};
+    Addition first[]{{"Seed",65}};
+    char input[]="Added";
+    Addition more[]{{input,99},{"Next",100}};
+    if (!p.build(first) || p.extend(more) || NmbStartupEdit(p.apply,&p)!=MH_OK) return 21;
+    auto* const initial=p.table;
+    Tables snapshot{};
+    memcpy(&snapshot,initial,sizeof snapshot);
+    auto unchanged=[&] {
+        return p.written && p.restored && p.count==39 && p.matches() && p.table==initial &&
+            !memcmp(&snapshot,initial,sizeof snapshot);
+    };
+    auto conflict=[&](void* address) {
+        return flipByte(address) && !p.extend(more) && flipByte(address) && unchanged();
+    };
+    for (const auto& s:l.sites)
+        if (!conflict(b+s.rva+s.length-1)) return 22;
+    for (auto rva:{l.registry,l.text,l.id,l.functions[0].begin})
+        if (!conflict(b+rva)) return 23;
+    if (!conflict(&initial->text[38]) || !conflict(&initial->id[38]) ||
+        !conflict(initial->owned[0]) || !conflict(&initial->id[0]) ||
+        !conflict(initial->owned[88])) return 24;
+    DWORD old{},unused{};
+    if (!VirtualProtect(initial->owned[88],1,PAGE_READWRITE,&old) || p.extend(more) ||
+        !VirtualProtect(initial->owned[88],1,old,&unused) || !unchanged()) return 25;
+
+    Addition invalid[]{{"SEED",68},{"Clash",65},{"nOnE",70},{"invalid",75},{"Oops",65535}};
+    for (auto& item:invalid) if (p.extend({&item,1}) || !unchanged()) return 26;
+    Addition duplicate[]{{"More",66},{"moRE",67}};
+    if (p.extend({}) || p.extend(duplicate) || !unchanged()) return 27;
+    if (MH_Uninitialize()!=MH_OK || p.extend(more) || !unchanged() || MH_Initialize()!=MH_OK) return 28;
+
+    failFlushes=1;
+    if (p.extend(more) || failFlushes || !unchanged()) return 37;
+
+    Plan::Instructions before{};
+    for (unsigned i=0;i<14;++i) memcpy(before[i],b+l.sites[i].rva,l.sites[i].length);
+    if (!p.extend(more) || !p.matches() || p.count!=41 || p.table!=initial) return 29;
+    memset(input,0,sizeof input);
+    if (strcmp(initial->text[39],"Added") || initial->id[39]!=99 ||
+        strcmp(initial->text[40],"Next") || initial->id[40]!=100) return 30;
+    auto added=initial->text[39];
+    for (unsigned i=0;i<39;++i)
+        if (snapshot.text[i]!=initial->text[i] || snapshot.id[i]!=initial->id[i]) return 31;
+    if (memcmp(snapshot.owned[0],initial->owned[0],64)) return 32;
+    for (unsigned i=0;i<14;++i) {
+        const auto& s=l.sites[i];
+        if (s.kind==Bound) before[i][s.length-1]+=2;
+        if (memcmp(before[i],b+s.rva,s.length)) return 33;
+        MEMORY_BASIC_INFORMATION m{};
+        if (!VirtualQuery(b+s.rva,&m,sizeof m) || m.Protect!=PAGE_EXECUTE_READ) return 34;
+    }
+    Addition last[87]{};
+    char tokens[87][8]{};
+    for (unsigned i=0;i<87;++i) {
+        sprintf_s(tokens[i],"L%03u",i);
+        last[i]={tokens[i],static_cast<uint16_t>(101+i)};
+    }
+    if (p.extend(last) || !p.matches() || !p.extend({last,86}) || p.count!=127 ||
+        p.extend({last+86,1}) || !p.matches() || p.table!=initial || added!=initial->text[39] ||
+        strcmp(added,"Added") || strcmp(initial->text[126],"L085") || initial->id[126]!=186 ||
+        !readOnly(initial) || !readOnly(initial->text[126])) return 35;
+    return 0;
+}
+
 int install(Byte* b,bool steam,unsigned total) {
     const auto& l=layout(steam);
     const bool fixed=total==40;
@@ -54,12 +138,7 @@ int install(Byte* b,bool steam,unsigned total) {
         memset(input,0,sizeof input);
     }
     if (p.count!=total || p.build() || !readOnly(p.table) || !readOnly(p.table->owned[88]+63)) return 16;
-    auto flip=[&](unsigned rva) {
-        DWORD old{},unused{};
-        if (!VirtualProtect(b+rva,1,PAGE_READWRITE,&old)) return false;
-        b[rva]^=1;
-        return !!VirtualProtect(b+rva,1,old,&unused);
-    };
+    auto flip=[&](unsigned rva) { return flipByte(b+rva); };
     for (auto& s:l.sites) {
         if (!flip(s.rva) || p.apply(&p) || !flip(s.rva) || !prepare(nullptr,steam,b)) return 4;
     }
@@ -91,6 +170,15 @@ int install(Byte* b,bool steam,unsigned total) {
         }
         if (i>=38 && !readOnly(p.table->text[i])) return 18;
     }
+    if (total==39) {
+        // An unverified rollback retains potentially reachable storage and
+        // rejects all future attempts, even if a subsequent OS flush works.
+        Addition extra[]{{"Test",65}};
+        failFlushes=2;
+        if (p.extend(extra) || failFlushes || p.restored || p.matches() || p.extend(extra) ||
+            !p.written || !p.table->text[39] || strcmp(p.table->text[39],"Test")) return 38;
+        puts("Verified failed flush and uncertain rollback keep the table resident");
+    }
     return 0;
 }
 
@@ -110,6 +198,13 @@ int exercise(const wchar_t* path,bool steam,unsigned total) {
     };
     if (!check(0,"None") || !check(37,"Mod20") || !check(38,"count") || !check(65535,"invalid")) return 12;
     const bool fixed=total==40;
+    if (!total) {
+        if (auto failure=appendPasses(b,layout(steam))) return failure;
+        if (!check(0,"None") || !check(37,"Mod20") || !check(38,"Seed") || !check(39,"Added") ||
+            !check(40,"Next") || !check(126,"L085") || !check(127,"count") || !check(65535,"invalid")) return 36;
+        puts("Verified append 39 -> 41 -> 127, conflicts, failed backend, stable names and original pointers");
+        return 0;
+    }
     if (fixed && !rejectBadInput(b,layout(steam))) return 14;
     if (auto failure=install(b,steam,total)) return failure;
     // A published table must outlive the plan and all source buffers.
@@ -126,7 +221,7 @@ int wmain(int argc,wchar_t** argv) {
     if (argc!=3) return 1;
     const bool steam=!wcscmp(argv[2],L"steam");
     if ((!steam && wcscmp(argv[2],L"ubisoft")) || MH_Initialize()!=MH_OK) return 1;
-    for (unsigned total:{40u,39u,127u})
+    for (unsigned total:{40u,39u,127u,0u})
         if (auto failure=exercise(argv[1],steam,total)) return failure;
     return MH_Uninitialize()==MH_OK ? 0 : 20;
 }
