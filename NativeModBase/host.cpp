@@ -627,7 +627,7 @@ void Initialize() {
         phase="unique_type_startup_failed";
         status=plan.build() ? NmbStartupEdit(plan.apply,&plan) : MH_ERROR_MEMORY_ALLOC;
         if (status==MH_OK && plan.matches()) {
-            nmb::module_parent::typeCount.store(static_cast<uint16_t>(std::size(plan.table->text)),std::memory_order_release);
+            nmb::module_parent::typeCount.store(plan.count,std::memory_order_release);
             Log("UniqueType installed before ToolOne registry publication; 14 sites verified; Mod21=38/65 Mod22=39/66\r\n");
         } else if (!plan.written && plan.restored && status!=MH_UNKNOWN) {
             for (auto& cap:capabilities)

@@ -24,7 +24,7 @@ Check each instruction against the selected image in [the host layout](../../Nat
 
 On the same two images, Building calls the forward converter at 2078D93 / 207C743 and stores AX at +150. The independent row reader at 207A460 / 207DE10 writes its WORD at 207A5BB / 207DF6B. Both paths special-case the exact six bytes [NONE] as FFFF and preserve the previous field on an unknown ordinary name. The forward converter uses 50C20. Both scans compare byte lengths and fold individual bytes through 51370. This uses a locale facet from 4F6C0, slot +20. The default table 4ECC5F0 / 4ECF670 leads via 4CC70 to 43B2A18 / 43B62F8. The unnamed-locale branch maps ASCII A–Z to a–z. A named locale can follow another path. This does not establish Unicode equivalence or all runtime locales.
 
-The inverse converters produce count, invalid or unknown(%i) outside the ordinary range. E19DBC / E1D75C compare with a sign-extended immediate byte. Keeping this instruction form sets a ceiling of 127 total values. This is not a tested capacity.
+The inverse converters produce count, invalid or unknown(%i) outside the ordinary range. E19DBC / E1D75C compare with a sign-extended immediate byte. Keeping this instruction form sets a ceiling of 127 total values. Offline image tests exercised totals of 39, 40 and 127 and the original inverse routine for short names up to ordinal 126. The 63-byte name check covered table storage only. These tests do not establish live gameplay capacity or save compatibility.
 
 ## Two passes on the modded startup path
 

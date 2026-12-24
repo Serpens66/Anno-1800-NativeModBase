@@ -68,7 +68,15 @@ inline constexpr const char* names[]{"None","VisitorHarbor","Monument01","Headqu
     "Mod1","Mod2","Mod3","Mod4","Mod5","Mod6","Mod7","Mod8","Mod9","Mod10","Mod11","Mod12","Mod13","Mod14","Mod15",
     "Mod16","Mod17","Mod18","Mod19","Mod20","Mod21","Mod22"};
 inline constexpr uint16_t ids[]{0,1,2,7,17,18,21,30,33,34,36,37,38,39,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66};
-struct Tables { const char* text[40]; uint16_t id[40]; };
+// The existing cmp r/m, imm8 instructions sign-extend their operand.
+inline constexpr uint16_t baseCount=38, maxCount=127;
+struct Addition { const char* name; uint16_t id; };
+struct Original { const char* text[baseCount]; uint16_t id[baseCount]; };
+struct Tables {
+    const char* text[maxCount];
+    uint16_t id[maxCount];
+    char owned[maxCount-baseCount][64];
+};
 inline bool read(const void* src,void* out,size_t n) noexcept {
     SIZE_T got{};
     return ReadProcessMemory(GetCurrentProcess(),src,out,n,&got) && got==n;
@@ -78,10 +86,10 @@ inline bool early(Byte* base,const Layout& l) noexcept {
     uintptr_t registry{};
     return read(base+l.registry,&registry,sizeof registry) && !registry;
 }
-inline bool original(Byte* base,Tables& t,const Layout& l) noexcept {
-    if (!early(base,l) || !read(base+l.text,t.text,38*sizeof(void*)) ||
-        !read(base+l.id,t.id,38*sizeof(uint16_t)) || memcmp(t.id,ids,76)) return false;
-    for (unsigned i=0;i<38;++i) {
+inline bool original(Byte* base,Original& t,const Layout& l) noexcept {
+    if (!early(base,l) || !read(base+l.text,t.text,sizeof t.text) ||
+        !read(base+l.id,t.id,sizeof t.id) || memcmp(t.id,ids,sizeof t.id)) return false;
+    for (unsigned i=0;i<baseCount;++i) {
         char value[64];
         const size_t n=strlen(names[i])+1;
         if (n>sizeof value || !read(t.text[i],value,n) || memcmp(value,names[i],n)) return false;
@@ -97,20 +105,55 @@ inline bool original(Byte* base,Tables& t,const Layout& l) noexcept {
     return true;
 }
 inline bool prepare(const char*,bool steam,Byte* base) {
-    Tables t{};
+    Original t{};
     return original(base,t,layout(steam));
 }
 inline void reserve(HookRegistry& r,Byte* base,const Layout& l) {
     for (auto& f:l.functions) r.reserve(base+f.begin,0,f.end-f.begin);
 }
+inline bool sameName(const char* a,const char* b) noexcept {
+    auto fold=[](char c){ return c>='A' && c<='Z' ? c+32 : c; };
+    for (;fold(*a)==fold(*b);++a,++b) if (!*a) return true;
+    return false;
+}
+
+inline bool append(Tables& t,unsigned index,Addition item) noexcept {
+    if (index<baseCount || index>=maxCount || !item.name || item.id<65 || item.id==UINT16_MAX) return false;
+    auto& dst=t.owned[index-baseCount];
+    // Validate the copy, never retain a consumer's string after build().
+    size_t j=0;
+    for (;j<sizeof dst;++j) {
+        if (!read(item.name+j,&dst[j],1)) return false;
+        const char c=dst[j];
+        if (!c) break;
+        if (!(c=='_' || (c>='A' && c<='Z') || (c>='a' && c<='z') ||
+              (j && c>='0' && c<='9'))) return false;
+    }
+    if (!j || j==sizeof dst || sameName(dst,"count") || sameName(dst,"invalid")) return false;
+    for (unsigned prior=0;prior<index;++prior)
+        if (item.id==t.id[prior] || sameName(dst,prior<baseCount ? names[prior] : t.text[prior])) return false;
+    t.text[index]=dst;
+    t.id[index]=item.id;
+    return true;
+}
+
 struct Plan {
+    Plan(Byte* image,const Layout& profile) noexcept : base(image),l(profile) {}
+    Plan(const Plan&)=delete;
+    Plan& operator=(const Plan&)=delete;
     Byte* base;
     const Layout& l;
     Tables* table{};
+    uint16_t count{};
     Byte updated[std::size(ubisoft.sites)][8]{};
     bool written{}, restored{true};
     bool build() noexcept {
-        Tables copy{};
+        constexpr Addition demo[]{{names[38],ids[38]},{names[39],ids[39]}};
+        return build(demo);
+    }
+    bool build(std::span<const Addition> extra) noexcept {
+        if (table || extra.empty() || extra.size()>maxCount-baseCount) return false;
+        Original copy{};
         if (!original(base,copy,l)) return false;
         // The generated row parser uses a signed image-relative displacement.
         const auto origin=reinterpret_cast<uintptr_t>(base);
@@ -118,21 +161,23 @@ struct Plan {
             MEMORY_BASIC_INFORMATION m{};
             if (!VirtualQuery(reinterpret_cast<void*>(p),&m,sizeof m)) break;
             if (m.State==MEM_FREE) {
-                table=static_cast<Tables*>(VirtualAlloc(reinterpret_cast<void*>(p),4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
+                table=static_cast<Tables*>(VirtualAlloc(reinterpret_cast<void*>(p),sizeof(Tables),MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
                 if (table) break;
             }
             p=(reinterpret_cast<uintptr_t>(m.BaseAddress)+m.RegionSize+65535)&~uintptr_t(65535);
         }
         if (!table) return false;
-        *table=copy;
-        for (unsigned i=38;i<40;++i) { table->text[i]=names[i]; table->id[i]=ids[i]; }
+        memcpy(table->text,copy.text,sizeof copy.text);
+        memcpy(table->id,copy.id,sizeof copy.id);
+        unsigned index=baseCount;
+        for (const auto& item:extra) if (!append(*table,index++,item)) return false;
         DWORD old{};
-        if (!VirtualProtect(table,4096,PAGE_READONLY,&old)) return false;
+        if (!VirtualProtect(table,sizeof(Tables),PAGE_READONLY,&old)) return false;
         for (unsigned i=0;i<std::size(ubisoft.sites);++i) {
             const auto& s=l.sites[i];
             auto dst=updated[i];
             memcpy(dst,s.bytes,s.length);
-            if (s.kind==Bound) dst[s.length-1]+=2;
+            if (s.kind==Bound) dst[s.length-1]+=static_cast<Byte>(extra.size());
             else {
                 const auto target=s.kind==Ids ? reinterpret_cast<uintptr_t>(table->id) : reinterpret_cast<uintptr_t>(table);
                 const auto delta=target-origin-(s.kind==Indexed ? 0 : s.rva+s.length);
@@ -141,9 +186,11 @@ struct Plan {
                 memcpy(dst+s.length-4,&displacement,4);
             }
         }
+        count=static_cast<uint16_t>(index);
         return true;
     }
     bool matches() const noexcept {
+        if (!count) return false;
         for (unsigned i=0;i<std::size(ubisoft.sites);++i) {
             const auto& s=l.sites[i];
             Byte live[8];
@@ -155,17 +202,17 @@ struct Plan {
     static BOOL WINAPI apply(void* context) noexcept {
         auto& p=*static_cast<Plan*>(context);
         const auto& layoutRef=p.l;
-        Tables copy{};
-        if (!original(p.base,copy,layoutRef) || memcmp(copy.text,p.table->text,38*sizeof(void*))) return FALSE;
+        Original copy{};
+        if (!p.count || !original(p.base,copy,layoutRef) || memcmp(copy.text,p.table->text,sizeof copy.text)) return FALSE;
         DWORD old[std::size(ubisoft.sites)]{};
-        unsigned count=0;
+        unsigned protectedSites=0;
         for (auto& s:layoutRef.sites) {
-            if (!VirtualProtect(p.base+s.rva,s.length,PAGE_EXECUTE_READWRITE,&old[count])) break;
-            ++count;
+            if (!VirtualProtect(p.base+s.rva,s.length,PAGE_EXECUTE_READWRITE,&old[protectedSites])) break;
+            ++protectedSites;
         }
         bool ok=false;
-        if (count==std::size(ubisoft.sites) && early(p.base,layoutRef)) {
-            for (unsigned i=0;i<count;++i) {
+        if (protectedSites==std::size(ubisoft.sites) && early(p.base,layoutRef)) {
+            for (unsigned i=0;i<protectedSites;++i) {
                 auto& s=layoutRef.sites[i];
                 unsigned width=s.kind==Bound ? 1 : 4;
                 memcpy(p.base+s.rva+s.length-width,p.updated[i]+s.length-width,width);
@@ -178,10 +225,10 @@ struct Plan {
             p.written=ok;
         }
         // Several instructions share a page. Undo nested protection changes in reverse.
-        while (count) {
-            auto& s=layoutRef.sites[--count];
+        while (protectedSites) {
+            auto& s=layoutRef.sites[--protectedSites];
             DWORD ignored{};
-            if (!VirtualProtect(p.base+s.rva,s.length,old[count],&ignored)) p.restored=false;
+            if (!VirtualProtect(p.base+s.rva,s.length,old[protectedSites],&ignored)) p.restored=false;
         }
         return ok && p.restored;
     }
