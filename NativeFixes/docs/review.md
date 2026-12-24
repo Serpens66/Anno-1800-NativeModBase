@@ -10,7 +10,6 @@ Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd163837
 | [StatusChains](#statuschains) | On | Accept for new replacements | Live effects and reload |
 | [NotificationIdentity](#notificationidentity) | On | Accept for moving target identity | Repeated delivery and player feedback |
 | [DlcSlotOrePersistence](#dlcslotorepersistence) | Off | Accept for bound edits | Historical Ubisoft single-player evidence only in game |
-| [ModuleParentSelection](#moduleparentselection) | Off | Accept as a menu extension | Real mod pair and placement |
 
 Acceptance here concerns the mechanism within the stated scope. No feature has multiplayer sign-off. An unresolved report stays open even when one contributing defect is understood. No workaround exception has been granted.
 
@@ -80,7 +79,9 @@ Check the [alternatives](../../Documentation/reverse-engineering/dlc-slot-ore-ro
 
 ## ModuleParentSelection
 
-The [menu adapter](../../NativeModBase/module_parent_hooks.cpp) supplements an empty native finder result only at the direct menu caller. It reuses the Area lookup for Mod1–Mod20 and checks participant, island, identity, uniqueness, construction options and live property. A native match wins and the manual route stays intact. The [build contract](../../Documentation/reverse-engineering/module-parent-build-contract.md) includes offline controls. Check a real mod pair, wrong island or participant, absent and blueprint parents, manual choice, placement and reload.
+**Removed from NativeFixes.** [NativeEnumExtensions](../../NativeEnumExtensions/README.md) requests automatic parent selection without an INI switch. NativeModBase owns the [menu adapter](../../NativeModBase/module_parent_hooks.cpp) and knows which custom UniqueType values are active. This keeps the permitted types in sync with registration. NativeFixes no longer requests the capability or interprets the old key. There is no compatibility setting.
+
+The [build contract](../../Documentation/reverse-engineering/module-parent-build-contract.md) and seven-option runs below describe the earlier Mod1–Mod20 implementation. The [single-player run](#targeted-fixlab-single-player-run-2026-12-24) exercised Mod9. The [paired run](#paired-fixlab-run-2026-12-24) observed automatic parent selection on both PCs. These results do not establish support for new names or the handoff. Verify the new owner independently, including direct menu selection with a matching Area parent, missing or foreign parents, manual choice, placement and reload.
 
 ## Evidence for the initial review and 0.3.0
 

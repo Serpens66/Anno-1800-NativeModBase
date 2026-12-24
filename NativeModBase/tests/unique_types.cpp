@@ -6,20 +6,23 @@
 int wmain(int argc,wchar_t** argv) {
     using namespace nmb::unique_types;
     nmb_test::OfflineImage image;
-    if (argc!=2 || !image.Load(argv[1],nmb::Profiles[0].hash,true)) return 1;
+    if (argc!=3) return 1;
+    const bool steam=!wcscmp(argv[2],L"steam");
+    if ((!steam && wcscmp(argv[2],L"ubisoft")) || !image.Load(argv[1],nmb::Profiles[steam].hash,true)) return 1;
+    const auto& l=layout(steam);
     auto b=image.base;
-    if (prepare(nullptr,true,b) || !prepare(nullptr,false,b)) return 2;
+    if (prepare(nullptr,!steam,b) || !prepare(nullptr,steam,b)) return 2;
     // Only the audited short-string branches (4, 5 or 7 bytes). No heap,
     // locale initialization, unknown-number formatting or imported helpers.
     struct ShortString { char bytes[16]; uint64_t size,capacity; };
-    const auto format=reinterpret_cast<ShortString*(*)(ShortString*,uint16_t)>(b+0x213e050);
+    const auto format=reinterpret_cast<ShortString*(*)(ShortString*,uint16_t)>(b+(steam ? 0x2141a00 : 0x213e050));
     auto check=[&](uint16_t value,const char* expected) {
         ShortString output{};
         return format(&output,value)==&output && output.capacity==15 &&
             output.size==strlen(expected) && !memcmp(output.bytes,expected,output.size+1);
     };
     if (!check(0,"None") || !check(37,"Mod20") || !check(38,"count") || !check(65535,"invalid")) return 12;
-    Plan p{b};
+    Plan p{b,l};
     if (!p.build()) return 3;
     auto flip=[&](unsigned rva) {
         DWORD old{},unused{};
@@ -27,15 +30,15 @@ int wmain(int argc,wchar_t** argv) {
         b[rva]^=1;
         return !!VirtualProtect(b+rva,1,old,&unused);
     };
-    for (auto& s:sites) {
-        if (!flip(s.rva) || p.apply(&p) || !flip(s.rva) || !prepare(nullptr,false,b)) return 4;
+    for (auto& s:l.sites) {
+        if (!flip(s.rva) || p.apply(&p) || !flip(s.rva) || !prepare(nullptr,steam,b)) return 4;
     }
-    for (auto rva:{0x62d5060u,0x512db20u,0x52bf130u}) {
+    for (auto rva:{l.registry,l.id,l.text}) {
         if (!flip(rva) || p.apply(&p) || !flip(rva)) return 5;
     }
     if (MH_Initialize()!=MH_OK || NmbStartupEdit(p.apply,&p)!=MH_OK || !p.matches()) return 6;
-    if (prepare(nullptr,false,b) || p.apply(&p)) return 7;
-    for (auto& s:sites) {
+    if (prepare(nullptr,steam,b) || p.apply(&p)) return 7;
+    for (auto& s:l.sites) {
         auto end=b+s.rva+s.length;
         if (s.kind==Bound) {
             if (end[-1]!=s.bytes[s.length-1]+2) return 8;

@@ -95,10 +95,10 @@ uint64_t module_parent::FindAreaParent(const Services& api, uint32_t module, uin
     if (!area || participant > 0xa8) return 0;
     const auto* asset = Asset(api, module);
     const auto* building = asset ? api.building(asset) : nullptr;
-    constexpr uint16_t buildingModule = 6, mod1 = 18, mod20 = 37;
+    constexpr uint16_t buildingModule = 6, mod1 = 18;
     if (!building || Read<uint16_t>(building, fields::BuildingAsset::buildingType.offset) != buildingModule) return 0;
     const auto family = Read<uint16_t>(building, fields::BuildingAsset::moduleParentType.offset);
-    if (family < mod1 || family > mod20) return 0;
+    if (family < mod1 || family >= module_parent::typeCount.load(std::memory_order_acquire)) return 0;
 
     const auto* registry = api.handler(participant);
     if (!registry) return 0;

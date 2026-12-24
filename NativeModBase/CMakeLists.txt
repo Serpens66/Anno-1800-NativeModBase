@@ -179,6 +179,7 @@ if(BUILD_TESTING)
         add_test(NAME dlc_slot_codec_steam COMMAND NmbSlotOreNativeTests "${NMB_STEAM_EXE}" steam)
         foreach(profile IN ITEMS ubisoft steam)
             string(TOUPPER "${profile}" store)
+            add_test(NAME unique_type_${profile} COMMAND NmbUniqueTypeTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME module_parent_${profile} COMMAND NmbModuleParentTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME dlc_mode_${profile} COMMAND NmbSlotOreModeTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME dlc_trace_${profile} COMMAND "${Python3_EXECUTABLE}" -B

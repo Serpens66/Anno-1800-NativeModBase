@@ -390,10 +390,10 @@ void Initialize() {
         {NMB_CAP_MOVING_NOTIFICATION_TARGET,prepareNotify,notifyHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Native notification comparison; live outcome pending"},
         {NMB_CAP_MODULE_PARENT,+[](const char*,bool s,unsigned char* image){return nmb::PrepareModuleParent(s,image);},
          +[](const char*){return nmb::ModuleParentHooks();},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
-         "Area-scoped Mod1-Mod20 build-menu selection; live acceptance pending",NMB_VOTE_NONE},
+         "Area-scoped published mod types build-menu selection; live acceptance pending",NMB_VOTE_NONE},
         {NMB_CAP_UNIQUE_TYPES,nmb::unique_types::prepare,
          +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
-         "Ubisoft only. Fixed Mod21/22 mapping required on reload. Experimental single-player.",NMB_VOTE_NONE},
+         "Fixed Mod21/22 mapping required on reload. Experimental single-player.",NMB_VOTE_NONE},
         {NMB_CAP_SESSION_DATA,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Current session policy callbacks only. Save transfer only. No live replication.",NMB_VOTE_NONE},
         {NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
@@ -478,7 +478,7 @@ void Initialize() {
     reserved.require(attackSite);
     reserved.reserve(base+profile->attack_call,0,sizeof AttackCall);
     nmb::reserve_builtin_sites(reserved,base,steam);
-    if (!steam && policies.wants(NMB_CAP_UNIQUE_TYPES)) nmb::unique_types::reserve(reserved,base);
+    if (policies.wants(NMB_CAP_UNIQUE_TYPES)) nmb::unique_types::reserve(reserved,base,nmb::unique_types::layout(steam));
     MODULEINFO bounds{};
     if (!K32GetModuleInformation(GetCurrentProcess(),GetModuleHandleW(nullptr),&bounds,sizeof bounds)
         || bounds.lpBaseOfDll!=base) bounds.SizeOfImage=0;
@@ -623,10 +623,11 @@ void Initialize() {
         status = MH_UNKNOWN;
     }
     if (status==MH_OK && policies.wants(NMB_CAP_UNIQUE_TYPES)) {
-        nmb::unique_types::Plan plan{base};
+        nmb::unique_types::Plan plan{base,nmb::unique_types::layout(steam)};
         phase="unique_type_startup_failed";
         status=plan.build() ? NmbStartupEdit(plan.apply,&plan) : MH_ERROR_MEMORY_ALLOC;
         if (status==MH_OK && plan.matches()) {
+            nmb::module_parent::typeCount.store(static_cast<uint16_t>(std::size(plan.table->text)),std::memory_order_release);
             Log("UniqueType installed before ToolOne registry publication; 14 sites verified; Mod21=38/65 Mod22=39/66\r\n");
         } else if (!plan.written && plan.restored && status!=MH_UNKNOWN) {
             for (auto& cap:capabilities)

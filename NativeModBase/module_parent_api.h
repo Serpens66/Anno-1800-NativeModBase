@@ -6,7 +6,7 @@
 #define NMB_MODULE_PARENT_VERSION 1u
 
 /* A subscription requests the fixed, host-owned Area-parent correction for
-   Mod1 through Mod20. The host resolves at most one candidate per menu call,
+   Mod1 through Mod20 and published ordinary extensions. The host resolves at most one candidate per menu call,
    regardless of the number or order of subscribers. There is no payload,
    gameplay callback or vote. Registration is provisional until activation. */
 static inline uint32_t __cdecl NmbModuleParentNoVote(const NmbEvent* event, void* user) {

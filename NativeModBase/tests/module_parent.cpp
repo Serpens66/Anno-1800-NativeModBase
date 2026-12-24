@@ -213,6 +213,13 @@ void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s) {
     for (const uint16_t family : {uint16_t{0},uint16_t{17},uint16_t{38},uint16_t{53},uint16_t{0xffff}}) {
         f.Reset(family); menu(Module,0); Check(untouched() && !f.handlerCalls,"None, non-Mod, out of range and XML ID bypass Area lookup");
     }
+    nmb::module_parent::typeCount.store(40);
+    for (const uint16_t family : {uint16_t{38},uint16_t{39}}) {
+        f.Reset(family); menu(Module,1); Check(chosen() && f.handlerCalls == 1,"published extension selects its Area parent");
+    }
+    for (const uint16_t family : {uint16_t{40},uint16_t{65},uint16_t{66},uint16_t{0xffff}}) {
+        f.Reset(family); menu(Module,0); Check(untouched() && !f.handlerCalls,"count, persistent IDs and invalid rejected");
+    }
     f.Reset(26); Put(f.building.data(),0x10,uint16_t{2}); menu(Module,0);
     Check(untouched() && !f.handlerCalls,"BuildingType is a separate gate");
     f.Reset(26); f.area = OtherArea; menu(Module,0); Check(untouched(),"wrong island");

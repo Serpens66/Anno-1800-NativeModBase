@@ -2,6 +2,7 @@
 #include "layouts/offsets.h"
 #include "hook_registry.h"
 #include <span>
+#include <atomic>
 
 namespace nmb {
 void ReserveModuleParentSites(HookRegistry& reserved, unsigned char* base, bool steam);
@@ -9,6 +10,8 @@ bool PrepareModuleParent(bool steam, unsigned char* image) noexcept;
 std::span<const HookSpec> ModuleParentHooks() noexcept;
 
 namespace module_parent {
+// Only expose the contiguous mod range after all UniqueType readers agree.
+inline std::atomic<uint16_t> typeCount{38};
 struct Reference {
     uint64_t identity;
     const void* cached;

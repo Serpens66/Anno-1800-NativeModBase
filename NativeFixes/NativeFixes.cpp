@@ -1,6 +1,5 @@
 #include "fixes.h"
 #include "slot_api.h"
-#include "module_parent_api.h"
 #include <Windows.h>
 #include <filesystem>
 
@@ -66,7 +65,6 @@ int __cdecl Initialize(const NmbApi* api) {
     options.line_of_sight = enabled(L"LineOfSight", nativefixes::Options{}.line_of_sight, path);
     options.flak_targeting = enabled(L"FlakTargeting", false, path);
     options.notification_identity = enabled(L"NotificationIdentity", true, path);
-    const bool module_parent = enabled(L"ModuleParentSelection", false, path);
     const bool slot_persistence = enabled(L"DlcSlotOrePersistence", false, path);
 
     // Every INI feature is a transaction. A missing dependency must not leave
@@ -85,8 +83,6 @@ int __cdecl Initialize(const NmbApi* api) {
             && cap->payload_version == 1 && (cap->allowed_votes & NMB_VOTE_DENY)
             && api->subscribe(id, Decide, nullptr);
     };
-    if (module_parent && !group("module-parent", [&] { return NmbRequestModuleParent(api); }))
-        api->log("serp.nativefixes: ModuleParentSelection unavailable");
     if (slot_persistence && !group("dlc-slot-ore", [&] { return NmbRequestDlcSlotOrePersistence(api); }))
         api->log("serp.nativefixes: DlcSlotOrePersistence unavailable");
     if (options.blueprint && !group("blueprint", [&] {

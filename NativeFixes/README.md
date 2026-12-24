@@ -4,7 +4,7 @@ NativeFixes is a native Anno 1800 module consuming NativeModBase. It contains fi
 
 Public sources: [this consumer](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeFixes), [NativeModBase SDK](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeModBase), and [fix contracts and open problems](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/reverse-engineering/native-fixes.md).
 
-See the [decision register](docs/review.md) for accepted scopes, required revisions and separate test status for all seven options.
+See the [decision register](docs/review.md) for accepted scopes, required revisions and separate test status for all six options.
 
 ## Build and configuration
 
@@ -20,7 +20,6 @@ Place NativeFixes.dll and NativeFixes.ini together in NativeModBase/modules/ bes
 | NotificationIdentity | 1 | Prevent changed jump coordinates of the same moving object/session from splitting attack-notification identity. Keep native configured duration and remaining matching. The stock ship warning has a 15-minute block. Buildings have no timed block by default. |
 | FlakTargeting | 0 | Restrict ordinary Flak shots to targeted or automatic permissions. Requires NativeModBase 0.8.0 or a compatible host with combat.area_only_fire.v1. |
 | DlcSlotOrePersistence | 0 | Preserve edits to allocated DLC deposits across reloads and later activation. Single-player and experimental multiplayer tests require the [host operation](../NativeModBase/docs/dlc-slot-ore.md). |
-| ModuleParentSelection | 0 | Enable automatic build-menu selection for an Area-unique Mod1–Mod20 main building with the matching module in its construction options. [Build contract and verification](../Documentation/reverse-engineering/module-parent-build-contract.md). |
 
 NativeFixes 0.8.0 requires ABI 4. It uses typed capability snapshots and fixed host operations only. The integrated build checks copied state flags, chain fields and notification values against `anno1800::catalog` at compile time. The same policies consume ABI snapshots on both builds. A snapshot has its own layout and must never be treated as a game object. SDK-only builds still need no Anno1800Types headers, direct pointer access or generic detours. The SDK-only mock loads the real DLL, checks mismatched API and host versions, rejects initialization outside the prepared phase and checks that the module requests no generic detours.
 
@@ -50,9 +49,9 @@ The old pirate target-danger veto is not carried over: positive danger at a targ
 
 Set `DlcSlotOrePersistence=1` under `[Fixes]` before launching with a matching host. Keep a separate backup. The host tracks changes to the same allocated object and supplies the edited asset to the normal reconstruction call. Vanilla retains its original allocation for quotas. A save made after disabling the operation can lose the additional field. Older saves cannot recover changes already lost. See the [tested scope and limits](../NativeModBase/docs/dlc-slot-ore.md).
 
-`ModuleParentSelection=1` uses the module's `Building/ModuleParentType` and matches the main building's `BuildingUnique` entry of the same type with `UniqueScope=Area`. Add the module asset to the main building's `ModuleOwner/ConstructionOptions`. The search is limited to the active island and participant. With no valid match, the usual build-menu behavior applies. This option is provisional on both audited EXEs. In-game reproduction, blueprint placement, save/reload and multiplayer are pending.
+**Automatic module parent selection** now belongs to [NativeEnumExtensions](../NativeEnumExtensions/README.md). It requests the build-menu correction automatically for Mod1–Mod20 and successfully registered custom UniqueType values. NativeModBase owns the hook. NativeFixes no longer reads `ModuleParentSelection`. An old INI key has no effect, and installing NativeFixes alone does not enable the correction.
 
-Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. Multiplayer and co-op tests require identical versions, assets and settings on every peer and a synchronized edit. A [two-PC Ubisoft co-op run with all seven options](docs/review.md#combined-private-co-op-test-2026-12-24) covered a small battle and a blueprint save/reload. General multiplayer and Steam acceptance remain open.
+Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. Multiplayer and co-op tests require identical versions, assets and settings on every peer and a synchronized edit. A [historical two-PC Ubisoft co-op run with the former seven options](docs/review.md#combined-private-co-op-test-2026-12-24) covered a small battle and a blueprint save/reload. General multiplayer and Steam acceptance remain open.
 
 
 ## Credits

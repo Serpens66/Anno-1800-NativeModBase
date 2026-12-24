@@ -11,7 +11,13 @@ namespace nmb::unique_types {
 using Byte = unsigned char;
 enum Kind { Indexed, Names, Ids, Bound };
 struct Site { unsigned rva, length; Kind kind; Byte bytes[8]; };
-inline constexpr Site sites[]{
+struct Entry { unsigned begin,end; uint64_t first; };
+struct Layout {
+    unsigned registry, text, id;
+    Site sites[14];
+    Entry functions[5];
+};
+inline constexpr Layout ubisoft{0x62d5060,0x52bf130,0x512db20,{
     {0x207a523,8,Indexed,{0x48,0x8b,0xb4,0xc6,0x30,0xf1,0x2b,5}},
     {0x207a5a6,4,Bound,{0x41,0x83,0xfc,38}},
     {0x213e002,7,Names,{0x4c,0x8d,0x35,0x27,0x11,0x18,3}},
@@ -26,15 +32,36 @@ inline constexpr Site sites[]{
     {0xe19daa,7,Ids,{0x48,0x8d,0x0d,0x6f,0x3d,0x31,4}},
     {0xe19dbc,3,Bound,{0x83,0xff,38}},
     {0xe19dda,4,Bound,{0x66,0x83,0xf8,37}}
-};
-struct Entry { unsigned begin,end; uint64_t first; };
-inline constexpr Entry functions[]{
+},{
     {0x207a460,0x207a7a0,0x44894c20245c8948},
     {0x213dfa0,0x213e050,0x74894810245c8948},
     {0x213e050,0x213e190,0x83485308244c8948},
     {0xe191f0,0xe19ae0,0x894c20244c894466},
     {0xe19ae0,0xe19e20,0x894c20244c894466}
-};
+}};
+inline constexpr Layout steamLayout{0x62da330,0x52c29f0,0x51311b0,{
+    {0x207ded3,8,Indexed,{0x48,0x8b,0xb4,0xc6,0xf0,0x29,0x2c,0x05}},
+    {0x207df56,4,Bound,{0x41,0x83,0xfc,0x26}},
+    {0x21419b2,7,Names,{0x4c,0x8d,0x35,0x37,0x10,0x18,0x03}},
+    {0x21419d5,3,Bound,{0x83,0xfb,0x26}},
+    {0x2141a15,4,Bound,{0x66,0x83,0xfa,0x25}},
+    {0x2141a1f,7,Names,{0x48,0x8d,0x05,0xca,0x0f,0x18,0x03}},
+    {0x2141a65,4,Bound,{0x66,0x83,0xfa,0x26}},
+    {0xe1d40b,4,Bound,{0x66,0x83,0xf8,0x25}},
+    {0xe1d414,7,Names,{0x48,0x8d,0x05,0xd5,0x55,0x4a,0x04}},
+    {0xe1d4bd,7,Ids,{0x48,0x8d,0x0d,0xec,0x3c,0x31,0x04}},
+    {0xe1d4c4,4,Bound,{0x66,0x83,0xfe,0x25}},
+    {0xe1d74a,7,Ids,{0x48,0x8d,0x0d,0x5f,0x3a,0x31,0x04}},
+    {0xe1d75c,3,Bound,{0x83,0xff,0x26}},
+    {0xe1d77a,4,Bound,{0x66,0x83,0xf8,0x25}}
+},{
+    {0x207de10,0x207e150,0x44894c20245c8948},
+    {0x2141950,0x2141a00,0x74894810245c8948},
+    {0x2141a00,0x2141b40,0x83485308244c8948},
+    {0xe1cb90,0xe1d480,0x894c20244c894466},
+    {0xe1d480,0xe1d7c0,0x894c20244c894466}
+}};
+inline constexpr const Layout& layout(bool steam) { return steam ? steamLayout : ubisoft; }
 inline constexpr const char* names[]{"None","VisitorHarbor","Monument01","Headquarter","CoalHarbor","OilHarbor",
     "WorkforceConnector","Palace","PalaceMinistry","ResearchCenter","Dockland","TourismMonument","HighLifeMonument",
     "Hacienda","AirshipPlatform","PostModule","AirshipPlatformItemTransferModule","AirshipPlatformWorkforceTransferModule",
@@ -46,24 +73,24 @@ inline bool read(const void* src,void* out,size_t n) noexcept {
     SIZE_T got{};
     return ReadProcessMemory(GetCurrentProcess(),src,out,n,&got) && got==n;
 }
-inline bool early(Byte* base) noexcept {
+inline bool early(Byte* base,const Layout& l) noexcept {
     // ToolOne publishes the asset registry before submitting stage zero.
     uintptr_t registry{};
-    return read(base+0x62d5060,&registry,sizeof registry) && !registry;
+    return read(base+l.registry,&registry,sizeof registry) && !registry;
 }
-inline bool original(Byte* base,Tables& t) noexcept {
-    if (!early(base) || !read(base+0x52bf130,t.text,38*sizeof(void*)) ||
-        !read(base+0x512db20,t.id,38*sizeof(uint16_t)) || memcmp(t.id,ids,76)) return false;
+inline bool original(Byte* base,Tables& t,const Layout& l) noexcept {
+    if (!early(base,l) || !read(base+l.text,t.text,38*sizeof(void*)) ||
+        !read(base+l.id,t.id,38*sizeof(uint16_t)) || memcmp(t.id,ids,76)) return false;
     for (unsigned i=0;i<38;++i) {
         char value[64];
         const size_t n=strlen(names[i])+1;
         if (n>sizeof value || !read(t.text[i],value,n) || memcmp(value,names[i],n)) return false;
     }
-    for (auto& f:functions) {
+    for (auto& f:l.functions) {
         uint64_t live{};
         if (!read(base+f.begin,&live,8) || live!=f.first) return false;
     }
-    for (auto& s:sites) {
+    for (auto& s:l.sites) {
         Byte live[8];
         if (!read(base+s.rva,live,s.length) || memcmp(live,s.bytes,s.length)) return false;
     }
@@ -71,19 +98,20 @@ inline bool original(Byte* base,Tables& t) noexcept {
 }
 inline bool prepare(const char*,bool steam,Byte* base) {
     Tables t{};
-    return !steam && original(base,t);
+    return original(base,t,layout(steam));
 }
-inline void reserve(HookRegistry& r,Byte* base) {
-    for (auto& f:functions) r.reserve(base+f.begin,0,f.end-f.begin);
+inline void reserve(HookRegistry& r,Byte* base,const Layout& l) {
+    for (auto& f:l.functions) r.reserve(base+f.begin,0,f.end-f.begin);
 }
 struct Plan {
     Byte* base;
+    const Layout& l;
     Tables* table{};
-    Byte updated[std::size(sites)][8]{};
+    Byte updated[std::size(ubisoft.sites)][8]{};
     bool written{}, restored{true};
     bool build() noexcept {
         Tables copy{};
-        if (!original(base,copy)) return false;
+        if (!original(base,copy,l)) return false;
         // The generated row parser uses a signed image-relative displacement.
         const auto origin=reinterpret_cast<uintptr_t>(base);
         for (auto p=origin+0x1a060000;p<origin+0x7fff0000;) {
@@ -100,8 +128,8 @@ struct Plan {
         for (unsigned i=38;i<40;++i) { table->text[i]=names[i]; table->id[i]=ids[i]; }
         DWORD old{};
         if (!VirtualProtect(table,4096,PAGE_READONLY,&old)) return false;
-        for (unsigned i=0;i<std::size(sites);++i) {
-            const auto& s=sites[i];
+        for (unsigned i=0;i<std::size(ubisoft.sites);++i) {
+            const auto& s=l.sites[i];
             auto dst=updated[i];
             memcpy(dst,s.bytes,s.length);
             if (s.kind==Bound) dst[s.length-1]+=2;
@@ -116,8 +144,8 @@ struct Plan {
         return true;
     }
     bool matches() const noexcept {
-        for (unsigned i=0;i<std::size(sites);++i) {
-            const auto& s=sites[i];
+        for (unsigned i=0;i<std::size(ubisoft.sites);++i) {
+            const auto& s=l.sites[i];
             Byte live[8];
             if (!read(base+s.rva,live,s.length) || memcmp(live,updated[i],s.length)) return false;
         }
@@ -126,31 +154,32 @@ struct Plan {
     // Called with the backend's enumerated threads stopped. No allocation or logging.
     static BOOL WINAPI apply(void* context) noexcept {
         auto& p=*static_cast<Plan*>(context);
+        const auto& layoutRef=p.l;
         Tables copy{};
-        if (!original(p.base,copy) || memcmp(copy.text,p.table->text,38*sizeof(void*))) return FALSE;
-        DWORD old[std::size(sites)]{};
+        if (!original(p.base,copy,layoutRef) || memcmp(copy.text,p.table->text,38*sizeof(void*))) return FALSE;
+        DWORD old[std::size(ubisoft.sites)]{};
         unsigned count=0;
-        for (auto& s:sites) {
+        for (auto& s:layoutRef.sites) {
             if (!VirtualProtect(p.base+s.rva,s.length,PAGE_EXECUTE_READWRITE,&old[count])) break;
             ++count;
         }
         bool ok=false;
-        if (count==std::size(sites) && early(p.base)) {
+        if (count==std::size(ubisoft.sites) && early(p.base,layoutRef)) {
             for (unsigned i=0;i<count;++i) {
-                auto& s=sites[i];
+                auto& s=layoutRef.sites[i];
                 unsigned width=s.kind==Bound ? 1 : 4;
                 memcpy(p.base+s.rva+s.length-width,p.updated[i]+s.length-width,width);
             }
-            ok=p.matches() && early(p.base) && FlushInstructionCache(GetCurrentProcess(),nullptr,0);
+            ok=p.matches() && early(p.base,layoutRef) && FlushInstructionCache(GetCurrentProcess(),nullptr,0);
             if (!ok) {
-                for (auto& s:sites) memcpy(p.base+s.rva,s.bytes,s.length);
-                if (!FlushInstructionCache(GetCurrentProcess(),nullptr,0) || !original(p.base,copy)) p.restored=false;
+                for (auto& s:layoutRef.sites) memcpy(p.base+s.rva,s.bytes,s.length);
+                if (!FlushInstructionCache(GetCurrentProcess(),nullptr,0) || !original(p.base,copy,layoutRef)) p.restored=false;
             }
             p.written=ok;
         }
         // Several instructions share a page. Undo nested protection changes in reverse.
         while (count) {
-            auto& s=sites[--count];
+            auto& s=layoutRef.sites[--count];
             DWORD ignored{};
             if (!VirtualProtect(p.base+s.rva,s.length,old[count],&ignored)) p.restored=false;
         }
