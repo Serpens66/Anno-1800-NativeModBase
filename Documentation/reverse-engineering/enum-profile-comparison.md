@@ -44,6 +44,14 @@ Paired static evidence, Ubisoft / Steam. The initial jump at DF3E9 / DF689 prese
 
 Diagnostic ASI SHA-256 for the second run was 644f278657332e131b7a1120aa97e529f60312d0eaa6430371487fe356808ca9. Logs and diagnostic source are local test artifacts. Remaining cases include empty selections, repeated browser reloads, duplicate and disabled copies, subscriptions, actual cache hits and Steam runtime.
 
+## Active mod source
+
+The first sort applies ID and version selection (170BA7 / 171B27 and subsequent comparison) before A6950 resolves each path to a mod object. The first two activation predicates at A59CF and A5D96 precede this step. At A6A64 the selected object becomes the second argument of A3AC0 at A6A85. A3AFD keeps it in R15. A3B79 passes that object to B7400 in RCX. Only a nonzero AL on return to A3B81 takes the processing branch at A3B92. Recursive parent checks return elsewhere. B7400 consumes its selection copies. Do not invoke it again. The later list insertion alone does not prove a positive result.
+
+On both images the LoaderModSource view covers three borrowed 32-byte string objects. The path at +48 is copied at A5C02 through 4E7F0 and used again at A3BDB. The ID at +D8 feeds the sorter at A5DF9 and the load message at A3C01. Length and capacity are unsigned 64-bit values at +10 and +18. Capacities below 8 wide or 16 narrow code units select inline storage, otherwise the first pointer addresses the data. Treat IDs as opaque bytes and validate UTF-8 before conversion. These records establish no ownership beyond the synchronous call. The second sort at A6B51 uses a different list, including potential exclusions.
+
+B7C4E through B7C69 bind ModID to +D8. For modinfo.json the checks at B9854 and B94B9 distinguish a provider pointer at +68 from a filesystem root. With a null provider, B99A6 through B99CE join the wide root at +48, the wide relative subpath at +1D0 and then the filename. A non-null provider uses its own file access. Never fall back to a similarly named folder.
+
 ## Ordering constraints
 
 The integrated loader returns a first sorted vector at A65DA in both profiles. Its 98-byte (hex) records carry path, name and ID at +0, +20 and +40. A6B56 belongs to a separate sort. Startup paths through 2037DB0 / 203B760 can publish the registry independently of the loader pass from 3BCAE9 / 3BFDD9. The first sort is not proven to precede the current startup gate. Measure first use and reload separately before enabling dynamic content.

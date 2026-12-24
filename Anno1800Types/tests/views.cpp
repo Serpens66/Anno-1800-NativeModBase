@@ -12,6 +12,21 @@ static_assert(!writable<View<Fixture,false>> && writable<View<Fixture,true>>);
 
 #define CHECK(expr) do { if (!(expr)) return __LINE__; } while (false)
 int main() {
+    using Source = catalog::LoaderModSource;
+    static_assert(Source::pathWide.offset==0x48 && Source::idUtf8.offset==0xd8 && Source::layout.extent==0x1f0);
+    std::array<unsigned char,Source::layout.extent> source{};
+    source[0x48]=42;
+    source[0xd8]=11;
+    source[0x1d0]=21;
+    source[0x68]=3;
+    for (auto hash : {profiles::ubisoft34203,profiles::steam34201}) {
+        auto view=Source::layout.inspect(source.data(),hash);
+        CHECK(view && view->read(Source::pathWide)->at(0)==std::byte{42}
+            && view->read(Source::idUtf8)->at(0)==std::byte{11}
+            && view->read(Source::subPathWide)->at(0)==std::byte{21}
+            && view->read(Source::provider)==3u);
+    }
+    CHECK(!Source::layout.inspect(source.data(),"unsupported"));
     using Tree = catalog::CombatWaterTree;
     static_assert(Tree::stride.offset==0x8c && Tree::layout.extent==0x90);
     static_assert(catalog::CombatWaterLayer::kind.offset==0x39);

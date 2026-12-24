@@ -2141,6 +2141,17 @@ template<const char (&Hash)[65], bool Paired = false> struct IslandManager {
                                                  : Layout<Tag>{Hash, 0x159};
     inline static constexpr Field<Tag,std::uint8_t> alternateMode{layout, 0x158}; // u8
 };
+// loader.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct LoaderModSource {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1F0)
+                                                 : Layout<Tag>{Hash, 0x1F0};
+    inline static constexpr Field<Tag,std::array<std::byte,32>> pathWide{layout, 0x48}; // b32
+    inline static constexpr Field<Tag,std::uintptr_t> provider{layout, 0x68}; // ptr
+    inline static constexpr Field<Tag,std::array<std::byte,32>> idUtf8{layout, 0xD8}; // b32
+    inline static constexpr Field<Tag,std::array<std::byte,32>> subPathWide{layout, 0x1D0}; // b32
+};
 // scripting.def | Both | lua-multiplayer-audit.md
 template<const char (&Hash)[65], bool Paired = false> struct LuaAudioTextRecord {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -4720,6 +4731,8 @@ using HarbourClassification = detail::HarbourClassification<profiles::ubisoft342
 static_assert(HarbourClassification::layout.extent > 0);
 using IslandManager = detail::IslandManager<profiles::ubisoft34203, true>;
 static_assert(IslandManager::layout.extent > 0);
+using LoaderModSource = detail::LoaderModSource<profiles::ubisoft34203, true>;
+static_assert(LoaderModSource::layout.extent > 0);
 using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::ubisoft34203, true>;
 static_assert(LuaAudioTextRecord::layout.extent > 0);
 using LuaNativeClosure = detail::LuaNativeClosure<profiles::ubisoft34203, true>;
@@ -5597,6 +5610,8 @@ using HarbourClassification = detail::HarbourClassification<profiles::ubisoft342
 static_assert(HarbourClassification::layout.extent > 0);
 using IslandManager = detail::IslandManager<profiles::ubisoft34203>;
 static_assert(IslandManager::layout.extent > 0);
+using LoaderModSource = detail::LoaderModSource<profiles::ubisoft34203>;
+static_assert(LoaderModSource::layout.extent > 0);
 using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::ubisoft34203>;
 static_assert(LuaAudioTextRecord::layout.extent > 0);
 using LuaNativeClosure = detail::LuaNativeClosure<profiles::ubisoft34203>;
@@ -6475,6 +6490,8 @@ using HarbourClassification = detail::HarbourClassification<profiles::steam34201
 static_assert(HarbourClassification::layout.extent > 0);
 using IslandManager = detail::IslandManager<profiles::steam34201>;
 static_assert(IslandManager::layout.extent > 0);
+using LoaderModSource = detail::LoaderModSource<profiles::steam34201>;
+static_assert(LoaderModSource::layout.extent > 0);
 using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::steam34201>;
 static_assert(LuaAudioTextRecord::layout.extent > 0);
 using LuaNativeClosure = detail::LuaNativeClosure<profiles::steam34201>;

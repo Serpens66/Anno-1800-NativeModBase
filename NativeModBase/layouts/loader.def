@@ -1,0 +1,7 @@
+// Borrowed only inside the final activation check for a sorted mod.
+NMB_LAYOUT(LoaderModSource, Both, "enum-profile-comparison.md")
+NMB_FIELD(pathWide, 0x48, b32)
+NMB_FIELD(provider, 0x68, ptr)
+NMB_FIELD(idUtf8, 0xD8, b32)
+NMB_FIELD(subPathWide, 0x1D0, b32)
+NMB_END()
