@@ -20,6 +20,24 @@ Run [verify_enum_inventory.py](../tools/verify_enum_inventory.py) with --json fr
 
 Check each instruction against the selected image in [the host layout](../../NativeModBase/unique_types.h). Indexed and RIP-relative references, bounds and function entries were compared separately. Steam 207C743 calls 2141950, default forwarding FBC2C2B reaches 207DE10. Steam 20478D1 publishes the registry before stage zero. The two offline image tests execute the original short-string inverse paths before and after the edit. The [parent tests](../../NativeModBase/tests/module_parent.cpp) exercise the original menu with fixture services. Neither test runs a Steam game.
 
+## Two passes on the modded startup path
+
+Two muted Ubisoft title-screen runs with a single local test mod (ordinary Mod9), no consumer DLLs. A temporary diagnostic host used the existing hook registry and backend. Matching SHA-256, 16 original bytes per entry, both direct sort calls and a null registry were required before activation. Entry observers preserved argument registers and tail-jumped to the original. Sort was observed on return with the original output vector still owned by the caller. Sequence numbers are observations across threads, not a synchronization mechanism. In the second run parser sampling restarted at each worker. The game was closed normally after each measurement.
+
+| Second run, sequence | Thread role | Observation |
+| --- | --- | --- |
+| 0–1 | startup | Cache entry returns to E0424, worker entered with registry null |
+| 2–10 | data tasks | Registry present. Stage 0, row from 7339D70, Building from 1FF0D1B, forward from 2078D98, stages 1 and 2 |
+| 11–13 | loader | A5160 from 3BCAEE, A65DA then A6B56. One record each. First vector +00 path and +40 ID both end in the expected 12-byte fixture ID |
+| 14–15 | original startup thread | Cache entry returns to A645B4, worker entered with registry null |
+| 16–24 | data tasks | Stage 0, same row, Building and forward sites, stage 1 and another row from 207ADAA, stage 2 |
+
+The first run also saw a second worker after both sorts. Its parser sampling limit was per process. Keeping the same mod selection in the second run does not establish a cache hit. Neither trace proves that an arbitrary active mod has finished patching or identifies the first access on every possible path.
+
+Paired static evidence, Ubisoft / Steam. The initial jump at DF3E9 / DF689 preserves E0424 / E139C as the return site. The loader schedules a reload at 3BD20D / 3C04FD and 3BD214 / 3C0504. The due-time handler A5FDE0 / A63730 checks A619A0 / A652F0. A zero result leads to the reload at A5FFBD / A6390D, one cancels and two postpones. The old registry passes through the worker's deferred deletion task (52A7280 / 52ABE58 slot +10, 2045930 / 20492E0). A64598 / A67EE8 clears worker+40 and 204473E / 20480EE clears the global. The cache restarts at A645AF / A67EFF, before further property dispatch. The null global does not prove old users have quiesced. Preserve existing mappings and storage. A sort alone cannot authorize a table change.
+
+Diagnostic ASI SHA-256 for the second run was 644f278657332e131b7a1120aa97e529f60312d0eaa6430371487fe356808ca9. Logs and diagnostic source are local test artifacts. Remaining cases include empty selections, repeated browser reloads, duplicate and disabled copies, subscriptions, actual cache hits and Steam runtime.
+
 ## Ordering constraints
 
 The integrated loader returns a first sorted vector at A65DA in both profiles. Its 98-byte (hex) records carry path, name and ID at +0, +20 and +40. A6B56 belongs to a separate sort. Startup paths through 2037DB0 / 203B760 can publish the registry independently of the loader pass from 3BCAE9 / 3BFDD9. The first sort is not proven to precede the current startup gate. Measure first use and reload separately before enabling dynamic content.

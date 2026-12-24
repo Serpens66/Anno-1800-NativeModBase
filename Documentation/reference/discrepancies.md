@@ -1,6 +1,6 @@
 # Native discrepancies and unclosed contracts
 
-[Enum load order](../reverse-engineering/enum-profile-comparison.md) remains open for dynamic registrations. The sorted loader vector can arrive after registry publication and session callbacks follow meta objects.
+[Enum load order](../reverse-engineering/enum-profile-comparison.md) remains open for dynamic registrations. Two Ubisoft starts reached the sorted loader vector between two registry initializations. A null registry does not establish a lifetime fence. Session callbacks follow meta objects.
 
 [Storage parity](../reverse-engineering/layout-parity.md) closes the catalog profile gap for two images. Code and table RVAs differ. No general cross-build ABI or gameplay equivalence follows.
 
