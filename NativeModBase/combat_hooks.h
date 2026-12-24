@@ -15,6 +15,7 @@ using CombatDispatch = uint32_t (*)(const char*, const void*, uint32_t) noexcept
 bool PrepareCombat(bool steam, unsigned char* base);
 bool CreateCombatHooks(); /* Creates disabled hooks; host owns activation/rollback. */
 void SetCombatDispatch(CombatDispatch dispatch);
+void SetIdleSearchDelivery(bool stationary,bool water,bool inlandSearch=false,bool winner=false) noexcept;
 std::span<void* const> CombatTargets();
 
 namespace detail {

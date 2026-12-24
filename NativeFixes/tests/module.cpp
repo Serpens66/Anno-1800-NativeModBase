@@ -17,7 +17,7 @@
 namespace {
 struct Subscription { const char* id; NmbPolicy policy; void* user; };
 std::vector<Subscription> subscriptions;
-bool missingDanger{}, missingFire{}, openGroup{};
+bool missingDanger{}, missingFire{}, missingReservation{}, missingWinner{}, openGroup{};
 size_t groupStart{};
 uint64_t __cdecl BeginGroup(const char* id) {
     if (!id || !*id || openGroup) return 0;
@@ -36,8 +36,10 @@ SlotSupport slotSupport = SlotSupport::Missing;
 SlotSupport parentSupport = SlotSupport::Missing;
 NmbHostInfo info{sizeof info,NMB_ABI_VERSION,"fixture","test","fixture-only","test",0,0};
 const NmbHostInfo* __cdecl Host() { return &info; }
-uint32_t __cdecl Count() { return 8; }
+uint32_t __cdecl Count() { return 12; }
 const NmbCapability* __cdecl Cap(const char* id) {
+    if (missingWinner && id && !std::strcmp(id,NMB_CAP_IDLE_WINNER)) return nullptr;
+    if (missingReservation && id && !std::strcmp(id,NMB_CAP_FIRE_RESERVATION)) return nullptr;
     if (missingFire && id && !std::strcmp(id,NMB_CAP_AREA_ONLY_FIRE)) return nullptr;
     if (missingDanger && id && !std::strcmp(id,NMB_CAP_DANGER_ACTIVATION)) return nullptr;
     if (id && !std::strcmp(id,NMB_CAP_MODULE_PARENT)) {
@@ -61,9 +63,9 @@ const NmbCapability* __cdecl Cap(const char* id) {
         return &slot;
     }
     static const char* ids[]{NMB_CAP_TARGET_ELIGIBILITY,NMB_CAP_OBJECT_STRENGTH,NMB_CAP_DANGER_ACTIVATION,
-        NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_MOVING_NOTIFICATION_TARGET};
-    static NmbCapability caps[8]{};
-    for(size_t i=0;i<8;++i) {
+        NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_RESERVATION,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_MOVING_NOTIFICATION_TARGET,NMB_CAP_IDLE_SEARCH,NMB_CAP_IDLE_WATER_SEARCH,NMB_CAP_IDLE_INLAND_SEARCH,NMB_CAP_IDLE_WINNER};
+    static NmbCapability caps[12]{};
+    for(size_t i=0;i<12;++i) {
         caps[i]={sizeof(NmbCapability),NMB_CAP_PREPARED,ids[i],1,NMB_VOTE_DENY,0,0,"scalar fixture"};
         if(id && !std::strcmp(id,ids[i])) return &caps[i];
     }
@@ -71,8 +73,8 @@ const NmbCapability* __cdecl Cap(const char* id) {
 }
 const NmbCapability* __cdecl At(uint32_t index) {
     static const char* ids[]{NMB_CAP_TARGET_ELIGIBILITY,NMB_CAP_OBJECT_STRENGTH,NMB_CAP_DANGER_ACTIVATION,
-        NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_MOVING_NOTIFICATION_TARGET};
-    return index<8?Cap(ids[index]):nullptr;
+        NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_RESERVATION,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_MOVING_NOTIFICATION_TARGET,NMB_CAP_IDLE_SEARCH,NMB_CAP_IDLE_WATER_SEARCH,NMB_CAP_IDLE_INLAND_SEARCH,NMB_CAP_IDLE_WINNER};
+    return index<12?Cap(ids[index]):nullptr;
 }
 int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) { if (!openGroup) return 0; subscriptions.push_back({id,policy,user}); return 1; }
 void __cdecl Log(const char*) {}
@@ -145,8 +147,8 @@ int wmain(int argc,wchar_t**argv) {
         api.add_detour = nullptr;
         const bool slotEnabled = slotRequested && slotSupport == SlotSupport::Ready;
         const bool parentEnabled = parentRequested && parentSupport == SlotSupport::Ready;
-        if (initialized != 1 || openGroup || subscriptions.size() != 5u + unsigned(slotEnabled) + unsigned(los) + unsigned(parentEnabled) + unsigned(flakOn)) return 1;
-        bool sawFire = false, sawAreaFire = false;
+        if (initialized != 1 || openGroup || subscriptions.size() != 5u + unsigned(slotEnabled) + 2u*unsigned(los) + unsigned(parentEnabled) + unsigned(flakOn)) return 1;
+        bool sawFire = false, sawWinner = false, sawAreaFire = false;
         for (const auto& sub : subscriptions) {
             if (!std::strcmp(sub.id,NMB_CAP_ORDERED_TARGET)) return 1;
             if (!std::strcmp(sub.id,NMB_CAP_AREA_ONLY_FIRE)) {
@@ -159,15 +161,24 @@ int wmain(int argc,wchar_t**argv) {
                 shot.override_is_buff = 1;
                 if (sub.policy(&request,sub.user) != NMB_VOTE_NONE) return 1;
             }
-            if (std::strcmp(sub.id,NMB_CAP_FIRE_TARGET)) continue;
+            if (!std::strcmp(sub.id,NMB_CAP_IDLE_WINNER)) {
+                if (!los || sawWinner) return 1;
+                sawWinner=true;
+                NmbIdleWinner search{sizeof search,16,1,0};
+                NmbEvent request{sizeof request,sizeof search,sub.id,1,&search};
+                if (sub.policy(&request,sub.user)!=NMB_VOTE_DENY) return 1;
+                search.sight_queries=17;
+                if (sub.policy(&request,sub.user)!=NMB_VOTE_NONE) return 1;
+            }
+            if (std::strcmp(sub.id,NMB_CAP_FIRE_RESERVATION)) continue;
             sawFire = true;
-            NmbFireTarget fire{sizeof fire,0,1,0};
+            NmbFireReservation fire{sizeof fire,2,0,0};
             NmbEvent lookup{sizeof lookup,sizeof fire,sub.id,1,&fire};
             if (sub.policy(&lookup,sub.user) != NMB_VOTE_DENY) return 1;
             fire.native_has_los = 1;
             if (sub.policy(&lookup,sub.user) != NMB_VOTE_NONE) return 1;
         }
-        if (sawFire != los || sawAreaFire != flakOn) return 1;
+        if (sawWinner != los || sawFire != los || sawAreaFire != flakOn) return 1;
         if (slotEnabled) {
             const auto& slot = subscriptions.front();
             if (std::strcmp(slot.id,NMB_CAP_DLC_SLOT_ORE_PERSISTENCE) ||
@@ -184,6 +195,26 @@ int wmain(int argc,wchar_t**argv) {
             facts.state_flags=1;
             if(subscription.policy(&event,subscription.user)!=NMB_VOTE_NONE) return 1;
         }
+        if (losOn) {
+            subscriptions.clear();
+            missingReservation = true;
+            if (!module->init(&api) || openGroup || subscriptions.size()!=6u) return 1;
+            for (const auto& sub : subscriptions)
+                if (!std::strcmp(sub.id,NMB_CAP_FIRE_TARGET) || !std::strcmp(sub.id,NMB_CAP_FIRE_RESERVATION)) return 1;
+            missingReservation = false;
+            subscriptions.clear();
+            missingWinner = true;
+            if (!module->init(&api) || openGroup || subscriptions.size()!=8u) return 1;
+            for (const auto& sub : subscriptions) {
+                if (!std::strcmp(sub.id,NMB_CAP_IDLE_INLAND_SEARCH) || !std::strcmp(sub.id,NMB_CAP_IDLE_WINNER)) return 1;
+                else if (!std::strcmp(sub.id,NMB_CAP_IDLE_SEARCH) || !std::strcmp(sub.id,NMB_CAP_IDLE_WATER_SEARCH)) {
+                    NmbIdleSearch search{sizeof search,3,2,0};
+                    NmbEvent request{sizeof request,sizeof search,sub.id,1,&search};
+                    if (sub.policy(&request,sub.user)!=NMB_VOTE_DENY) return 1;
+                }
+            }
+            missingWinner = false;
+        }
         if (flakOn) {
             // An older host must never silently reactivate the order veto.
             subscriptions.clear();
@@ -197,7 +228,7 @@ int wmain(int argc,wchar_t**argv) {
         subscriptions.clear();
         missingDanger = true;
         if (!module->init(&api) || openGroup ||
-            subscriptions.size() != 2u + unsigned(slotEnabled) + unsigned(los) + unsigned(parentEnabled) + unsigned(flakOn)) return 1;
+            subscriptions.size() != 2u + unsigned(slotEnabled) + 2u*unsigned(los) + unsigned(parentEnabled) + unsigned(flakOn)) return 1;
         for (const auto& sub : subscriptions)
             if (!std::strcmp(sub.id,NMB_CAP_TARGET_ELIGIBILITY) || !std::strcmp(sub.id,NMB_CAP_OBJECT_STRENGTH)
                 || !std::strcmp(sub.id,NMB_CAP_DANGER_ACTIVATION)) return 1;

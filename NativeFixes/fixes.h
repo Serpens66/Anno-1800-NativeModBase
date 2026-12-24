@@ -41,9 +41,19 @@ inline uint32_t evaluate(const NmbEvent* event, const Options& options) noexcept
         const auto* p = payload<NmbChainReplacement>(event);
         return p && p->exclusive_group != 0 ? NMB_VOTE_DENY : NMB_VOTE_NONE;
     }
-    if (options.line_of_sight && std::strcmp(event->capability, NMB_CAP_FIRE_TARGET) == 0) {
-        const auto* p = payload<NmbFireTarget>(event);
-        return p && !p->native_has_los ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    if (options.line_of_sight && std::strcmp(event->capability, NMB_CAP_IDLE_WINNER) == 0) {
+        const auto* p = payload<NmbIdleWinner>(event);
+        return p && !p->reserved && p->remote_building<=1 && p->sight_queries<=16 &&
+            p->sight_queries>=(p->remote_building?1u:2u) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    if (options.line_of_sight && (std::strcmp(event->capability, NMB_CAP_IDLE_SEARCH) == 0 ||
+            std::strcmp(event->capability, NMB_CAP_IDLE_WATER_SEARCH) == 0)) {
+        const auto* p = payload<NmbIdleSearch>(event);
+        return p && !p->reserved && p->visible && p->visible < p->candidates ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    if (options.line_of_sight && std::strcmp(event->capability, NMB_CAP_FIRE_RESERVATION) == 0) {
+        const auto* p = payload<NmbFireReservation>(event);
+        return p && p->slot<=2 && !p->reserved && !p->native_has_los ? NMB_VOTE_DENY : NMB_VOTE_NONE;
     }
     if (options.flak_targeting && std::strcmp(event->capability, NMB_CAP_AREA_ONLY_FIRE) == 0) {
         const auto* p = payload<NmbAreaOnlyFire>(event);

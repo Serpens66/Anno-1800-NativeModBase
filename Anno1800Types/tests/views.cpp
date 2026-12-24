@@ -12,6 +12,17 @@ static_assert(!writable<View<Fixture,false>> && writable<View<Fixture,true>>);
 
 #define CHECK(expr) do { if (!(expr)) return __LINE__; } while (false)
 int main() {
+    using Tree = catalog::CombatWaterTree;
+    static_assert(Tree::stride.offset==0x8c && Tree::layout.extent==0x90);
+    static_assert(catalog::CombatWaterLayer::kind.offset==0x39);
+    static_assert(catalog::CombatWaterManager::initialized.offset==0x238);
+    std::array<unsigned char,Tree::layout.extent> water{};
+    water[0x8c]=4;
+    for (auto hash : {profiles::ubisoft34203,profiles::steam34201}) {
+        auto tree=Tree::layout.inspect(water.data(),hash);
+        CHECK(tree && tree->read(Tree::stride)==4u);
+    }
+    CHECK(!catalog::steam34201::CombatWaterTree::layout.inspect(water.data(),profiles::ubisoft34203));
     using Object = catalog::ubisoft34203::GameObject;
     using SteamObject = catalog::steam34201::GameObject;
     using Clock = catalog::ubisoft34203::GameClock;

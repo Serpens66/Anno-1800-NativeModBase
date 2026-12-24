@@ -96,9 +96,16 @@ int __cdecl Initialize(const NmbApi* api) {
     if (options.status_chains && !group("status-chains", [&] { return policy(NMB_CAP_CHAIN_REPLACEMENT); }))
         api->log("serp.nativefixes: StatusChains unavailable");
     if (options.line_of_sight) {
-        if (group("line-of-sight", [&] { return policy(NMB_CAP_FIRE_TARGET); }))
-            api->log("serp.nativefixes: extra shooter-side LOS check requested; stored target and orders remain unchanged");
-        else api->log("serp.nativefixes: LineOfSight unavailable");
+        if (group("line-of-sight", [&] { return policy(NMB_CAP_FIRE_RESERVATION); }))
+            api->log("serp.nativefixes: scheduled fallback for blocked primary fire requested");
+        else api->log("serp.nativefixes: LineOfSight fallback unavailable");
+        if (!group("idle-winner", [&] { return policy(NMB_CAP_IDLE_WINNER); })) {
+            api->log("serp.nativefixes: inland preference unavailable, requesting legacy in-range searches only");
+            if (!group("idle-water-search", [&] { return policy(NMB_CAP_IDLE_WATER_SEARCH); }))
+                api->log("serp.nativefixes: idle water target preference unavailable");
+            if (!group("idle-search", [&] { return policy(NMB_CAP_IDLE_SEARCH); }))
+                api->log("serp.nativefixes: idle stationary target preference unavailable");
+        }
     }
     if (options.flak_targeting) {
         if (group("flak-targeting", [&] { return policy(NMB_CAP_AREA_ONLY_FIRE); }))
@@ -111,7 +118,7 @@ int __cdecl Initialize(const NmbApi* api) {
     return subscribed ? 1 : 0;
 }
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-    "serp.nativefixes", "0.3.0", Initialize};
+    "serp.nativefixes", "0.8.0", Initialize};
 }
 
 extern "C" __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe() { return &module; }

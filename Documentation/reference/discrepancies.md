@@ -216,3 +216,27 @@ The [entry dispatch audit](../reverse-engineering/session-leave-conditions.md#wh
 ## Water and equipment lifetimes, 2026-12-23
 
 [Paired follow-up](../reverse-engineering/water-updates-and-current-range-20261223.md) corrects the earlier single-caller claim for the padding producer. Both map contents and live range can change at stable addresses. The pending work mask is reset, so equal samples do not certify freshness.
+
+## Navigation and weapon state
+
+A [queue drain](../reverse-engineering/water-updates-and-current-range-20261223.md#navigation-update-timing) does not certify a stable navigation snapshot. A returned position can follow an aborted search. [Side firing passes](../reverse-engineering/los-command-and-fire-20261223.md#firetick-frame-and-reservation-outputs) reuse readiness snapshots.
+
+The [idle search](../reverse-engineering/los-command-and-fire-20261223.md#idle-stationary-search) can precede assignment. It cannot certify the origin of a retained target. The [manager byte](../reverse-engineering/water-updates-and-current-range-20261223.md#manager-byte-and-incremental-updates) is not a verified revision counter.
+
+[Equal-ID assignments](../reverse-engineering/los-command-and-fire-20261223.md#observable-writers) can bypass primary mutation. A setter-only history misses other queue writes. No complete assignment serial or synchronized restoration of acquisition history has been established.
+
+[Restored equal combat IDs](../reverse-engineering/los-command-and-fire-20261223.md#read-only-archive-census) occur with matching orders, an unrelated command and empty lists. Missing InvokedByHuman defaults to zero on the inspected reader. [Transfer and recovery events](../reverse-engineering/los-command-and-fire-20261223.md#multiplayer-boundaries) do not certify a synchronized publication or history of every assignment.
+
+[Command insertion](../reverse-engineering/los-command-and-fire-20261223.md#command-admission-and-recovery-without-a-history-record) can precede execution and squad transitions can bypass it. A conditional desync report is insufficient evidence of synchronized world replacement.
+
+[Replacement and phase 5](../reverse-engineering/los-command-and-fire-20261223.md#locked-commands-and-recovery-phases) can retain a locked command and modify pending setup respectively. Neither admission nor local recovery success proves a shared change of combat authority.
+
+[Local step gates](../reverse-engineering/los-command-and-fire-20261223.md#selection-and-commit-are-distinct) separate recovery state, ordinary scheduling and clock commit. The regional registration callback alone cannot certify common peer resumption.
+
+[Session scheduling](../reverse-engineering/los-command-and-fire-20261223.md#scheduling-and-local-combat) allows a separately submitted session job. A local command drain before area combat cannot certify that all peers consumed a recovery message before that decision.
+
+[Recovery recipient selection](../reverse-engineering/los-command-and-fire-20261223.md#recovery-recipients-and-scheduling-queues) does not establish a common delivery tick. A shared queue index is insufficient to order completion.
+
+[World-space ring counterexample](../reverse-engineering/water-building-reachability-20261223.md#world-coordinates-and-ordinary-fire) shows an out-of-range answer despite a closer available cell. Current grid exclusion alone cannot prove permanent inability to fire.
+
+[Water snapshot boundaries](../reverse-engineering/water-building-reachability-20261223.md#synchronous-water-layer-reads-during-initial-selection) remain local to the current session call. Initialization and pending-work checks cannot certify synchronized peer snapshots or future weapon reach.

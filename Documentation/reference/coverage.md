@@ -178,3 +178,31 @@ The [ChangeGUID input check](../reverse-engineering/dlc-slot-vanilla-lifecycle-a
 ## Water and equipment lifetimes, 2026-12-23
 
 [Paired follow-up](../reverse-engineering/water-updates-and-current-range-20261223.md) covers full and partial Water reads, object update masks, a campaign deletion and same-storage upgrade controls.
+
+## Firing positions and tick state
+
+[Navigation timing and position samples](../reverse-engineering/water-updates-and-current-range-20261223.md#navigation-update-timing) and [primary reservation outputs](../reverse-engineering/los-command-and-fire-20261223.md#firetick-frame-and-reservation-outputs) cover both profiles.
+
+[Idle stationary searches](../reverse-engineering/los-command-and-fire-20261223.md#idle-stationary-search) include paired original ranking with substituted visibility and range. [Manager byte and incremental updates](../reverse-engineering/water-updates-and-current-range-20261223.md#manager-byte-and-incremental-updates) separate the observed post-call write from tick processing.
+
+[Reissuing the same target and water searches](../reverse-engineering/los-command-and-fire-20261223.md#reissuing-the-same-target-and-water-searches) covers two inner writers on 1,000 fixtures per image, direct StateParams callers and stationary assignment limits.
+
+[Target lifetime, FileDB restore, three archive fixtures and multiplayer boundaries](../reverse-engineering/los-command-and-fire-20261223.md#assignment-lifetime-across-restore-and-multiplayer) cover paired component and handle paths. The original FileDB helper controls passed on both pinned executables.
+
+[Command admission and recovery](../reverse-engineering/los-command-and-fire-20261223.md#command-admission-and-recovery-without-a-history-record) traces append, replacement, a fourth StateParams call and the conditional online report callback.
+
+[Locked command retention and recovery phases](../reverse-engineering/los-command-and-fire-20261223.md#locked-commands-and-recovery-phases) include isolated original cancellation predicates and bounded recovery transitions for both builds.
+
+[Recovery and simulation resumption](../reverse-engineering/los-command-and-fire-20261223.md#recovery-and-simulation-resumption) connects detection, phase 5, load callback, network readiness, step selection and commit with 194 isolated checks per profile.
+
+[Network messages and combat update order](../reverse-engineering/los-command-and-fire-20261223.md#network-messages-and-combat-update-order) traces regional attack dispatch to the combat property update and records isolated batch and ordering controls on both profiles.
+
+[Recovery recipients and scheduling queues](../reverse-engineering/los-command-and-fire-20261223.md#recovery-recipients-and-scheduling-queues) traces local and remote sender branches. [Identity rejection](../reverse-engineering/los-command-and-fire-20261223.md#identity-rejection-before-visibility) includes original execution on both profiles.
+
+[World coordinates and ordinary fire](../reverse-engineering/water-building-reachability-20261223.md#world-coordinates-and-ordinary-fire) covers both profiles from the class-based lookup through original dense cell selection and conversion back to world coordinates.
+
+[Initial water selection](../reverse-engineering/water-building-reachability-20261223.md#synchronous-water-layer-reads-during-initial-selection) includes paired mask, layer and tree reads and 30,000 original grid comparisons per profile.
+
+[Ungated empty-ID ranking](../reverse-engineering/water-building-reachability-20261223.md#ungated-ranking-with-an-empty-primary-and-queue-target) covers Attacker priority, stable ties and 5,000 filtered original comparisons per profile.
+
+[Initial selection return and priority controls](../reverse-engineering/water-building-reachability-20261223.md#initial-selection-return-and-priority-controls) compare stable priority under a bounded visibility search against repeated original subset ranking on both images.

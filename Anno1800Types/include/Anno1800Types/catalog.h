@@ -1474,6 +1474,49 @@ template<const char (&Hash)[65], bool Paired = false> struct CombatRetainedBuild
     inline static constexpr Field<Tag,float> y{layout, 0x14}; // f32
     inline static constexpr Field<Tag,std::uint32_t> variant{layout, 0x18}; // u32
 };
+// combat.def | Both | los-command-and-fire-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatSearchAttackable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x3D)
+                                                 : Layout<Tag>{Hash, 0x3D};
+    inline static constexpr Field<Tag,std::uint8_t> assignmentFlags{layout, 0x3C}; // u8
+};
+// combat.def | Both | los-command-and-fire-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatSearchAttacker {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
+    inline static constexpr Field<Tag,std::uint64_t> primary{layout, 0x18}; // u64
+};
+// combat.def | Both | los-command-and-fire-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatSearchCandidates {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x48)
+                                                 : Layout<Tag>{Hash, 0x48};
+    inline static constexpr Field<Tag,std::uintptr_t> range{layout, 0x40}; // ptr
+};
+// combat.def | Both | los-command-and-fire-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatSearchOwner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
+    inline static constexpr Field<Tag,std::uintptr_t> asset{layout, 0x18}; // ptr
+};
+// combat.def | Both | los-command-and-fire-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatSearchQueue {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x58)
+                                                 : Layout<Tag>{Hash, 0x58};
+    inline static constexpr Field<Tag,std::uintptr_t> sentinel{layout, 0x18}; // ptr
+    inline static constexpr Field<Tag,std::uint64_t> count{layout, 0x20}; // u64
+    inline static constexpr Field<Tag,std::uint8_t> executing{layout, 0x28}; // u8
+    inline static constexpr Field<Tag,std::uint64_t> target{layout, 0x50}; // u64
+};
 // combat.def | Both | combat-enum-ai-routing-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct CombatSelectionContext {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -1567,6 +1610,117 @@ template<const char (&Hash)[65], bool Paired = false> struct CombatWalkingVtable
                                                  : Layout<Tag>{Hash, 0xA0};
     inline static constexpr Field<Tag,std::uintptr_t> laterPass{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> archive{layout, 0x98}; // ptr
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterDense {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x40)
+                                                 : Layout<Tag>{Hash, 0x40};
+    inline static constexpr Field<Tag,std::uintptr_t> cells{layout, 0x38}; // ptr
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterGrid {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
+    inline static constexpr Field<Tag,std::uintptr_t> table{layout, 0x0}; // ptr
+    inline static constexpr Field<Tag,std::uint32_t> columns{layout, 0x20}; // u32
+    inline static constexpr Field<Tag,std::uint32_t> rows{layout, 0x24}; // u32
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterLayer {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x3A)
+                                                 : Layout<Tag>{Hash, 0x3A};
+    inline static constexpr Field<Tag,std::uint32_t> scale{layout, 0x8}; // u32
+    inline static constexpr Field<Tag,float> width{layout, 0xC}; // f32
+    inline static constexpr Field<Tag,float> half{layout, 0x10}; // f32
+    inline static constexpr Field<Tag,std::uintptr_t> grid{layout, 0x18}; // ptr
+    inline static constexpr Field<Tag,std::uint32_t> columns{layout, 0x28}; // u32
+    inline static constexpr Field<Tag,std::uint32_t> rows{layout, 0x2C}; // u32
+    inline static constexpr Field<Tag,std::uint8_t> kind{layout, 0x39}; // u8
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x239)
+                                                 : Layout<Tag>{Hash, 0x239};
+    inline static constexpr Field<Tag,std::uint8_t> initialized{layout, 0x238}; // u8
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterMask {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
+    inline static constexpr Field<Tag,std::uint32_t> width{layout, 0x8}; // u32
+    inline static constexpr Field<Tag,std::uint32_t> height{layout, 0xC}; // u32
+    inline static constexpr Field<Tag,std::uint32_t> stride{layout, 0x10}; // u32
+    inline static constexpr Field<Tag,std::uintptr_t> words{layout, 0x18}; // ptr
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
+    inline static constexpr Field<Tag,std::uint32_t> flags{layout, 0x0}; // u32
+    inline static constexpr Field<Tag,std::uintptr_t> children{layout, 0x8}; // ptr
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterPlanner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xD4)
+                                                 : Layout<Tag>{Hash, 0xD4};
+    inline static constexpr Field<Tag,std::uintptr_t> mapping{layout, 0xA8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0xB0}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0xB8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> updates{layout, 0xC8}; // ptr
+    inline static constexpr Field<Tag,std::uint32_t> pending{layout, 0xD0}; // u32
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterSparse {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x50)
+                                                 : Layout<Tag>{Hash, 0x50};
+    inline static constexpr Field<Tag,std::uint32_t> stride{layout, 0x3C}; // u32
+    inline static constexpr Field<Tag,std::uintptr_t> pages{layout, 0x48}; // ptr
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterTree {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x90)
+                                                 : Layout<Tag>{Hash, 0x90};
+    inline static constexpr Field<Tag,std::uintptr_t> roots{layout, 0x38}; // ptr
+    inline static constexpr Field<Tag,std::uint32_t> depth{layout, 0x80}; // u32
+    inline static constexpr Field<Tag,std::uint32_t> shift{layout, 0x88}; // u32
+    inline static constexpr Field<Tag,std::uint32_t> stride{layout, 0x8C}; // u32
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterUpdates {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
+    inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x0}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x8}; // ptr
+};
+// combat.def | Both | water-building-reachability-20261223.md
+template<const char (&Hash)[65], bool Paired = false> struct CombatWaterWorld {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xA8)
+                                                 : Layout<Tag>{Hash, 0xA8};
+    inline static constexpr Field<Tag,std::uintptr_t> base{layout, 0x70}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> padded{layout, 0x78}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> coarse{layout, 0xA0}; // ptr
 };
 // combat.def | Both | nativefixes-combat-audit-20261214.md
 template<const char (&Hash)[65], bool Paired = false> struct CombatWeaponConfig {
@@ -4434,6 +4588,16 @@ using CombatRentable = detail::CombatRentable<profiles::ubisoft34203, true>;
 static_assert(CombatRentable::layout.extent > 0);
 using CombatRetainedBuilding = detail::CombatRetainedBuilding<profiles::ubisoft34203, true>;
 static_assert(CombatRetainedBuilding::layout.extent > 0);
+using CombatSearchAttackable = detail::CombatSearchAttackable<profiles::ubisoft34203, true>;
+static_assert(CombatSearchAttackable::layout.extent > 0);
+using CombatSearchAttacker = detail::CombatSearchAttacker<profiles::ubisoft34203, true>;
+static_assert(CombatSearchAttacker::layout.extent > 0);
+using CombatSearchCandidates = detail::CombatSearchCandidates<profiles::ubisoft34203, true>;
+static_assert(CombatSearchCandidates::layout.extent > 0);
+using CombatSearchOwner = detail::CombatSearchOwner<profiles::ubisoft34203, true>;
+static_assert(CombatSearchOwner::layout.extent > 0);
+using CombatSearchQueue = detail::CombatSearchQueue<profiles::ubisoft34203, true>;
+static_assert(CombatSearchQueue::layout.extent > 0);
 using CombatSelectionContext = detail::CombatSelectionContext<profiles::ubisoft34203, true>;
 static_assert(CombatSelectionContext::layout.extent > 0);
 using CombatSessionLoaderJob = detail::CombatSessionLoaderJob<profiles::ubisoft34203, true>;
@@ -4454,6 +4618,28 @@ using CombatWalkingConfig = detail::CombatWalkingConfig<profiles::ubisoft34203, 
 static_assert(CombatWalkingConfig::layout.extent > 0);
 using CombatWalkingVtable = detail::CombatWalkingVtable<profiles::ubisoft34203, true>;
 static_assert(CombatWalkingVtable::layout.extent > 0);
+using CombatWaterDense = detail::CombatWaterDense<profiles::ubisoft34203, true>;
+static_assert(CombatWaterDense::layout.extent > 0);
+using CombatWaterGrid = detail::CombatWaterGrid<profiles::ubisoft34203, true>;
+static_assert(CombatWaterGrid::layout.extent > 0);
+using CombatWaterLayer = detail::CombatWaterLayer<profiles::ubisoft34203, true>;
+static_assert(CombatWaterLayer::layout.extent > 0);
+using CombatWaterManager = detail::CombatWaterManager<profiles::ubisoft34203, true>;
+static_assert(CombatWaterManager::layout.extent > 0);
+using CombatWaterMask = detail::CombatWaterMask<profiles::ubisoft34203, true>;
+static_assert(CombatWaterMask::layout.extent > 0);
+using CombatWaterNode = detail::CombatWaterNode<profiles::ubisoft34203, true>;
+static_assert(CombatWaterNode::layout.extent > 0);
+using CombatWaterPlanner = detail::CombatWaterPlanner<profiles::ubisoft34203, true>;
+static_assert(CombatWaterPlanner::layout.extent > 0);
+using CombatWaterSparse = detail::CombatWaterSparse<profiles::ubisoft34203, true>;
+static_assert(CombatWaterSparse::layout.extent > 0);
+using CombatWaterTree = detail::CombatWaterTree<profiles::ubisoft34203, true>;
+static_assert(CombatWaterTree::layout.extent > 0);
+using CombatWaterUpdates = detail::CombatWaterUpdates<profiles::ubisoft34203, true>;
+static_assert(CombatWaterUpdates::layout.extent > 0);
+using CombatWaterWorld = detail::CombatWaterWorld<profiles::ubisoft34203, true>;
+static_assert(CombatWaterWorld::layout.extent > 0);
 using CombatWeaponConfig = detail::CombatWeaponConfig<profiles::ubisoft34203, true>;
 static_assert(CombatWeaponConfig::layout.extent > 0);
 using CombatWorldDimensions = detail::CombatWorldDimensions<profiles::ubisoft34203, true>;
@@ -5279,6 +5465,16 @@ using CombatRentable = detail::CombatRentable<profiles::ubisoft34203>;
 static_assert(CombatRentable::layout.extent > 0);
 using CombatRetainedBuilding = detail::CombatRetainedBuilding<profiles::ubisoft34203>;
 static_assert(CombatRetainedBuilding::layout.extent > 0);
+using CombatSearchAttackable = detail::CombatSearchAttackable<profiles::ubisoft34203>;
+static_assert(CombatSearchAttackable::layout.extent > 0);
+using CombatSearchAttacker = detail::CombatSearchAttacker<profiles::ubisoft34203>;
+static_assert(CombatSearchAttacker::layout.extent > 0);
+using CombatSearchCandidates = detail::CombatSearchCandidates<profiles::ubisoft34203>;
+static_assert(CombatSearchCandidates::layout.extent > 0);
+using CombatSearchOwner = detail::CombatSearchOwner<profiles::ubisoft34203>;
+static_assert(CombatSearchOwner::layout.extent > 0);
+using CombatSearchQueue = detail::CombatSearchQueue<profiles::ubisoft34203>;
+static_assert(CombatSearchQueue::layout.extent > 0);
 using CombatSelectionContext = detail::CombatSelectionContext<profiles::ubisoft34203>;
 static_assert(CombatSelectionContext::layout.extent > 0);
 using CombatSessionLoaderJob = detail::CombatSessionLoaderJob<profiles::ubisoft34203>;
@@ -5299,6 +5495,28 @@ using CombatWalkingConfig = detail::CombatWalkingConfig<profiles::ubisoft34203>;
 static_assert(CombatWalkingConfig::layout.extent > 0);
 using CombatWalkingVtable = detail::CombatWalkingVtable<profiles::ubisoft34203>;
 static_assert(CombatWalkingVtable::layout.extent > 0);
+using CombatWaterDense = detail::CombatWaterDense<profiles::ubisoft34203>;
+static_assert(CombatWaterDense::layout.extent > 0);
+using CombatWaterGrid = detail::CombatWaterGrid<profiles::ubisoft34203>;
+static_assert(CombatWaterGrid::layout.extent > 0);
+using CombatWaterLayer = detail::CombatWaterLayer<profiles::ubisoft34203>;
+static_assert(CombatWaterLayer::layout.extent > 0);
+using CombatWaterManager = detail::CombatWaterManager<profiles::ubisoft34203>;
+static_assert(CombatWaterManager::layout.extent > 0);
+using CombatWaterMask = detail::CombatWaterMask<profiles::ubisoft34203>;
+static_assert(CombatWaterMask::layout.extent > 0);
+using CombatWaterNode = detail::CombatWaterNode<profiles::ubisoft34203>;
+static_assert(CombatWaterNode::layout.extent > 0);
+using CombatWaterPlanner = detail::CombatWaterPlanner<profiles::ubisoft34203>;
+static_assert(CombatWaterPlanner::layout.extent > 0);
+using CombatWaterSparse = detail::CombatWaterSparse<profiles::ubisoft34203>;
+static_assert(CombatWaterSparse::layout.extent > 0);
+using CombatWaterTree = detail::CombatWaterTree<profiles::ubisoft34203>;
+static_assert(CombatWaterTree::layout.extent > 0);
+using CombatWaterUpdates = detail::CombatWaterUpdates<profiles::ubisoft34203>;
+static_assert(CombatWaterUpdates::layout.extent > 0);
+using CombatWaterWorld = detail::CombatWaterWorld<profiles::ubisoft34203>;
+static_assert(CombatWaterWorld::layout.extent > 0);
 using CombatWeaponConfig = detail::CombatWeaponConfig<profiles::ubisoft34203>;
 static_assert(CombatWeaponConfig::layout.extent > 0);
 using CombatWorldDimensions = detail::CombatWorldDimensions<profiles::ubisoft34203>;
@@ -6125,6 +6343,16 @@ using CombatRentable = detail::CombatRentable<profiles::steam34201>;
 static_assert(CombatRentable::layout.extent > 0);
 using CombatRetainedBuilding = detail::CombatRetainedBuilding<profiles::steam34201>;
 static_assert(CombatRetainedBuilding::layout.extent > 0);
+using CombatSearchAttackable = detail::CombatSearchAttackable<profiles::steam34201>;
+static_assert(CombatSearchAttackable::layout.extent > 0);
+using CombatSearchAttacker = detail::CombatSearchAttacker<profiles::steam34201>;
+static_assert(CombatSearchAttacker::layout.extent > 0);
+using CombatSearchCandidates = detail::CombatSearchCandidates<profiles::steam34201>;
+static_assert(CombatSearchCandidates::layout.extent > 0);
+using CombatSearchOwner = detail::CombatSearchOwner<profiles::steam34201>;
+static_assert(CombatSearchOwner::layout.extent > 0);
+using CombatSearchQueue = detail::CombatSearchQueue<profiles::steam34201>;
+static_assert(CombatSearchQueue::layout.extent > 0);
 using CombatSelectionContext = detail::CombatSelectionContext<profiles::steam34201>;
 static_assert(CombatSelectionContext::layout.extent > 0);
 using CombatSessionLoaderJob = detail::CombatSessionLoaderJob<profiles::steam34201>;
@@ -6145,6 +6373,28 @@ using CombatWalkingConfig = detail::CombatWalkingConfig<profiles::steam34201>;
 static_assert(CombatWalkingConfig::layout.extent > 0);
 using CombatWalkingVtable = detail::CombatWalkingVtable<profiles::steam34201>;
 static_assert(CombatWalkingVtable::layout.extent > 0);
+using CombatWaterDense = detail::CombatWaterDense<profiles::steam34201>;
+static_assert(CombatWaterDense::layout.extent > 0);
+using CombatWaterGrid = detail::CombatWaterGrid<profiles::steam34201>;
+static_assert(CombatWaterGrid::layout.extent > 0);
+using CombatWaterLayer = detail::CombatWaterLayer<profiles::steam34201>;
+static_assert(CombatWaterLayer::layout.extent > 0);
+using CombatWaterManager = detail::CombatWaterManager<profiles::steam34201>;
+static_assert(CombatWaterManager::layout.extent > 0);
+using CombatWaterMask = detail::CombatWaterMask<profiles::steam34201>;
+static_assert(CombatWaterMask::layout.extent > 0);
+using CombatWaterNode = detail::CombatWaterNode<profiles::steam34201>;
+static_assert(CombatWaterNode::layout.extent > 0);
+using CombatWaterPlanner = detail::CombatWaterPlanner<profiles::steam34201>;
+static_assert(CombatWaterPlanner::layout.extent > 0);
+using CombatWaterSparse = detail::CombatWaterSparse<profiles::steam34201>;
+static_assert(CombatWaterSparse::layout.extent > 0);
+using CombatWaterTree = detail::CombatWaterTree<profiles::steam34201>;
+static_assert(CombatWaterTree::layout.extent > 0);
+using CombatWaterUpdates = detail::CombatWaterUpdates<profiles::steam34201>;
+static_assert(CombatWaterUpdates::layout.extent > 0);
+using CombatWaterWorld = detail::CombatWaterWorld<profiles::steam34201>;
+static_assert(CombatWaterWorld::layout.extent > 0);
 using CombatWeaponConfig = detail::CombatWeaponConfig<profiles::steam34201>;
 static_assert(CombatWeaponConfig::layout.extent > 0);
 using CombatWorldDimensions = detail::CombatWorldDimensions<profiles::steam34201>;

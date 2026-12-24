@@ -1,11 +1,11 @@
 # NativeFixes decision register
 
-Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd1638374d43200 (0.2.0). The Flak entry reflects the subsequent local 0.3.0 change. Start with the [current configuration](../NativeFixes.ini), [registration](../NativeFixes.cpp), [policy](../fixes.h) and host operations below. The [historical report map](../../Documentation/reverse-engineering/nativefixes-vanilla-review-20261214.md) predates the LOS default change and the menu extension.
+Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd1638374d43200 (0.2.0). The Flak and LineOfSight entries reflect local changes in 0.3.0 through 0.8.0. Start with the [current configuration](../NativeFixes.ini), [registration](../NativeFixes.cpp), [policy](../fixes.h) and host operations below. The [historical report map](../../Documentation/reverse-engineering/nativefixes-vanilla-review-20261214.md) predates the LOS default change and the menu extension.
 
 | Option | Default | Technical decision | Remaining evidence |
 | --- | --- | --- | --- |
 | [FlakTargeting](#flaktargeting) | Off | Accept for ordinary fire | Live mixed fleets, buff timing, saves and peers |
-| [LineOfSight](#lineofsight) | Off | Rework next | Obstruction, command retention and fallback |
+| [LineOfSight](#lineofsight) | Off | Partial correction | Live fallback, bounded initial selection and unreachable orders. History-based replacement deferred by user |
 | [Blueprint](#blueprint) | On | Accept for combat exclusion | Broad callers and live transitions |
 | [StatusChains](#statuschains) | On | Accept for new replacements | Live effects and reload |
 | [NotificationIdentity](#notificationidentity) | On | Accept for moving target identity | Repeated delivery and player feedback |
@@ -32,15 +32,31 @@ The previous queue veto was the first priority because it could reject useful co
 
 ## LineOfSight
 
-The [getter hook](../../NativeModBase/combat_hooks.cpp) hides a resolved primary for one FireTick lookup. Its extra query uses the shooter's Walking shortcut and mutable visibility cache before normal firing checks. Vanilla checks from the candidate on both firing paths. A null result leaves the stored target and order intact and cannot guarantee another shot.
+**0.8.0** — [Bounded initial selection](reachability.md#bounded-initial-selection-in-080) replaces the 8/2 list limits in NativeFixes. The host checks only the actual distant winner for water and tests up to 16 sight positions in total. Original rank, caller and order ownership stay intact. The approved trade-off can miss a visible tail. Treat the old count-based findings below as version-specific.
 
-The [paired order and firing audit](../../Documentation/reverse-engineering/los-command-and-fire-20261223.md) identifies two separate problems. In-range retention can skip a search and ranking can prefer either stored identity. FireTick reserves the weapon before checking sight. A confirmed sight failure (flags 2F from 03) leaves the slot unavailable for other targets. The current getter workaround remains unaccepted.
+**0.7.0** — [Initial water preference](reachability.md#initial-water-preference-in-070) corrects the candidate set passed to Vanilla before a target is assigned. Approved scope is current ordinary fire with a visible alternative. No order rejection, retained-target replacement or persistent history. Live map, fleet and peer qualification remains pending.
+
+**0.6.0** — Extend first acquisition to unassigned idle Water ships using a separately requested capability at the same physical ranker. A stationary owner now also requires Walking on every candidate. A native assignment flag or uncertain input preserves the whole list. [Fleet checks and release gates](fleet-release.md) cover the 1,000-ship scenario and the experimental attribution model. The model is deliberately outside production. A missed reissue could cancel a human or AI assignment. No persistent target change or command veto is authorized by the current evidence.
+
+**0.5.0** — [Idle stationary search](../../Documentation/reverse-engineering/los-command-and-fire-20261223.md#idle-stationary-search) addresses the initial ranking decision. Under LineOfSight, request combat.idle_search.v1 independently of fallback. Only an unassigned idle owner without Walking, commands or stored targets qualifies. Keep Vanilla ranking within the visible subset of two to eight candidates if all have existing visibility caches and are in current ordinary weapon range. No candidate is removed from the live collection. All blocked, uncertain inputs, out-of-range candidates, larger lists and direct retaliation bypasses keep the original behavior. The cap bounds extra visibility work. Queries can expand existing caches. Verify actual frequency, assignment and retention in game, including a cold start and an automatic stationary acquisition after loss of a previous target.
+
+**0.4.0** — Retired the shooter-side getter workaround from this module. The [host](../../NativeModBase/combat_hooks.cpp) corrects the reservation before Vanilla computes the secondary budget. The [paired audit](../../Documentation/reverse-engineering/los-command-and-fire-20261223.md) distinguishes this transition from target retention. Only a scheduled, ready, aligned primary with an existing visibility cache and a negative target-side check qualifies. This can run an extra cache query before final admission. The native secondary loop owns all actual shots. The user limits broadside fallback to one pass because both passes would reuse the old readiness snapshots. No new shot is requested when the caller or inputs are uncertain.
+
+**Still open** — The [position selector and navigation update audit](../../Documentation/reverse-engineering/water-updates-and-current-range-20261223.md#navigation-update-timing) found no reliable failure signal for all possible approaches. Do not hook order admission on that evidence. PassiveAttack can represent a squad order. The fallback changes no stored identity, so automatic B is not sticky yet. Do not treat this partial correction as completion of the full target policy.
 
 **User decisions** — Preserve manual targets and AI pursuits. While A is obstructed allow temporary fire on eligible B, then resume A when possible. For autonomous acquisition switch to a valid reachable B and keep B while valid and reachable even if A reappears. Respect subsequent commands and native invalidation. Do not equate an absent human bit, an empty queue or PassiveAttack with autonomous selection. Squad assignments can enter either attack state directly. Check movement capability separately from weapon tracking. Even stationary towers can receive manual orders.
 
-**Inland target report** — [Water and absent Walking compare equal](../../Documentation/reverse-engineering/water-building-reachability-20261223.md). Do not globally disable equality or assume every HarbourBuilding is coastal. Distinguish a shot available now, a firing position reachable by movement, proven impossibility and unresolved searches. A single failed approach or blocked sight is insufficient to cancel a pursuit. Check connected water, effective weapon range and sight at the same position. Compare a coastal tower, an inland target within range, one beyond all accessible water, an isolated lake and a route around an obstacle. Check player, squad, ordinary acquisition, retaliation and retention separately. **User decision** — Reject or end even manual and AI assignments only for an immobile target with conclusive evidence that no firing position is possible. Uncertainty preserves the order, especially InvokedByHuman. Include extended range from items, special projectiles and actions. See the [fresh mask and range controls](reachability.md#fresh-checks-before-any-rejection-2026-12-23). A periodic cache cannot authorize a rejection. Use the current mode and loaded data, with separate mortar action distance and ordinary weapon range.
+**Inland target report** — [Current firing window](reachability.md#current-ordinary-firing-window) tested offline. The original adjusted point can be outside range even with another cell inside. No runtime veto. [Water and absent Walking compare equal](../../Documentation/reverse-engineering/water-building-reachability-20261223.md). Do not globally disable equality or assume every HarbourBuilding is coastal. Distinguish a shot available now, a firing position reachable by movement, proven impossibility and unresolved searches. A single failed approach or blocked sight is insufficient to cancel a pursuit. Check connected water, effective weapon range and sight at the same position. Compare a coastal tower, an inland target within range, one beyond all accessible water, an isolated lake and a route around an obstacle. Check player, squad, ordinary acquisition, retaliation and retention separately. **User decision** — Reject or end even manual and AI assignments only for an immobile target with conclusive evidence that no firing position is possible. Uncertainty preserves the order, especially InvokedByHuman. Include extended range from items, special projectiles and actions. See the [fresh mask and range controls](reachability.md#fresh-checks-before-any-rejection-2026-12-23). A periodic cache cannot authorize a rejection. Use the current mode and loaded data, with separate mortar action distance and ordinary weapon range.
 
-**Open implementation** — Distinguish proven autonomous acquisition from assignments after both reach the same state. Do not overwrite an unresolved pursuit. Verify same-slot fallback after confirmed LOS failure, readiness, scheduling and no double fire on side weapons. Test an AI pursuit with and without a command node, an automatic switch with A returning, an ordered tower, formation attack and a move with incidental fire. Test save/load and peers.
+**No extra save data required for current behaviour** — [Reset trade-offs](fleet-release.md#operating-without-extra-save-data) apply to future history. A synchronized reset would lose automatic switching for restored targets until fresh acquisition.
+
+**Host 0.11.1** — [Identity guard](fleet-release.md#target-identity-guard-in-nativemodbase-0111) preserves primary reservation when target identity is missing or bit 62 bypasses terrain evaluation. No policy change in NativeFixes 0.6.0. Other negative sight cases and live multiplayer remain open.
+
+**Temporary history deferred by user** — Keep the experimental table out of gameplay and leave further work on it paused until explicitly resumed. The user accepts discarding automatic markers on load. No extra save record. [Locked orders](fleet-release.md#temporary-history-acceptance) and the [first combat decision after recovery](fleet-release.md#recovery-and-first-combat-decision) remain open. Local network readiness is insufficient to establish a common reset. [Command timing](fleet-release.md#command-timing-across-sessions) establishes local processing order for staged regional attacks. Recovery delivery relative to the separately submitted session remains unverified across peers.
+
+**Retargeting based on history** — See the [restore and peer tests](fleet-release.md#assignment-history-decision-for-060). A missed same-target order can make a stale automatic marker appear valid. Protect existing orders on ships and towers. Keep history out of gameplay until assignment coverage and synchronized recovery are proven.
+
+**Open implementation** — Distinguish proven autonomous acquisition from assignments after both reach the same state. Do not overwrite an unresolved pursuit. Verify in-game same-slot fallback after confirmed LOS failure, readiness, scheduling and no double fire on side weapons. Test an AI pursuit with and without a command node, an automatic switch with A returning, an ordered tower, formation attack and a move with incidental fire. Test save/load and peers.
 
  Compare a tower with and without an island obstacle, a moving target, a temporary obstruction and a second eligible target. Record order, stored primary and actual launch independently. Changing projectile trajectory or pirate navigation would expand scope. See the [combat audit](../../Documentation/reverse-engineering/nativefixes-combat-audit-20261214.md), [early return controls](../../Documentation/reverse-engineering/nativefixes-los-controls.md) and [target selection](../../Documentation/reverse-engineering/projectile-target-selection-20261215.md).
 
@@ -66,7 +82,7 @@ Check the [alternatives](../../Documentation/reverse-engineering/dlc-slot-ore-ro
 
 The [menu adapter](../../NativeModBase/module_parent_hooks.cpp) supplements an empty native finder result only at the direct menu caller. It reuses the Area lookup for Mod1–Mod20 and checks participant, island, identity, uniqueness, construction options and live property. A native match wins and the manual route stays intact. The [build contract](../../Documentation/reverse-engineering/module-parent-build-contract.md) includes offline controls. Check a real mod pair, wrong island or participant, absent and blueprint parents, manual choice, placement and reload.
 
-## Evidence for this review
+## Evidence for the initial review and 0.3.0
 
 Rechecked the full local Ubisoft and Steam EXE hashes against the linked audits, respectively b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535 and c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7. Checked main asset, template, property, ToolOne and dataset inputs and reviewed the current host and consumer against the relevant original paths. Historical source hashes describe their own revisions. File checks cannot certify loaded instructions.
 
@@ -78,3 +94,36 @@ Local integrated SHA-256 values for this run
 - NativeFixes.dll c58c1eaabdb7a381cc2bcb4b9667d4f216cc6033280a32f68bda9eeb690c8d63
 - combat_hooks.cpp c24468fd85dbc7570507857acff92c0a3531420258ef7925d495d7085650b04d
 - fixes.h 760b9fa5f3d8d4d2d6b14fcde9b2bac5013f506694c850ae0ead1f71ee4bf636
+
+## 0.4.0 with NativeModBase 0.9.0
+
+Release passed 59 integrated tests, 43 isolated host tests and 14 consumer tests against the isolated SDK. Suites overlap. The [adapter tests](../../NativeModBase/tests/fire_adapters.cpp) use synthetic callers. The [original code analysis](../../Documentation/reverse-engineering/los-command-and-fire-20261223.md#firetick-frame-and-reservation-outputs) covers the budget and loop on both pinned profiles. Local bounded branch model in ModDrafts/NativeFixesReview/out/los-rank/Reservation.py. Live launch, cache behavior, frame validation in a loaded process, saves and peer behavior remain unverified.
+
+Local integrated SHA-256 values
+
+- NativeModBase.asi 8640a33e4171f969c5952b80b45d4ba6c1915e2621126aa81e9d2b82a1b5208e
+- NativeFixes.dll fedb5478ac527d8a2df2d2c6a247d5e8d229e3e8437ac987d9367a6539ebfce5
+- combat_hooks.cpp 5fb513842fcae7db035bf73e8c1be52b82debe346ed113b4a25344ea38d92186
+- fixes.h 7fd4ed4810b8dc7faa2108e0cf3589a5e77b3343b08578380d04f549e0817806
+
+## 0.5.0 with NativeModBase 0.10.0
+
+Release passed 59 integrated, 43 isolated host and 14 isolated SDK consumer tests. Suites overlap. Both pinned profiles also passed [42 ranker controls each](../../Documentation/reverse-engineering/los-command-and-fire-20261223.md#idle-stationary-search), including the original 28. Synthetic controls include an out-of-range alternative, a flagged identity, an oversized list, a missing cache, prior assignments and independent policy votes. Live targeting, saves and peer behavior remain open.
+
+Local integrated SHA-256 values
+
+- NativeModBase.asi a507fc08b40c062e613036b77329a567b16e545abe595cb7bb044d701c576f03
+- NativeFixes.dll d40afe41587b2667c507a0f4f6f536e2edc90be874c765f9109fff04c67cdab8
+- combat_hooks.cpp 58bd136c3b054627951a6e907af9a89f12f9c42a2c043b3055633a4eb29ac939
+- fixes.h f6dbc6690940c612fb7c46a0618b62df717ebe6a410314dbca5886c95aca37c0
+
+## 0.6.0 with NativeModBase 0.11.0
+
+Release passed 59 integrated, 43 isolated host and 14 isolated SDK consumer tests. Suites overlap. Both pinned profiles passed 42 stationary ranking checks each plus [fleet controls](fleet-release.md) with substituted services. Changes to the Walking getter fail the water capability independently. Neither game installation nor live validation was performed.
+
+Local integrated SHA-256 values
+
+- NativeModBase.asi af62ab73f56db61139d07de1a1d3f3598853b0f39a1ebf8ab19b3bb9139ae472
+- NativeFixes.dll 0bfedeae5af592bd54437eaa1ccd09d701afd2b77cc05fcd7acde3666711c366
+- combat_hooks.cpp c603396214fbe0d54c82ab5507a6f27f4d56a500390c850932310ce1f6167b4c
+- fixes.h 83f709bf8a23eb069dd099e8b2a3c5ad84b2a0e5f540e79a1902af5324197364

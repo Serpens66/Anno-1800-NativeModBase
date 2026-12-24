@@ -1,4 +1,5 @@
 #include "combat_hooks.h"
+#include "inland_water.h"
 #include "delivery.h"
 #include "combat_api.h"
 #include "module_api.h"
@@ -7,6 +8,8 @@
 #include <MinHook.h>
 #include <intrin.h>
 #include <array>
+#include <cmath>
+#include <initializer_list>
 #include <cstring>
 #include <limits>
 
@@ -32,9 +35,9 @@ GetAttackType getAttackType = nullptr;
 ResolveHandle resolveHandle = nullptr;
 detail::StepDestroy destroySteps = nullptr;
 CombatDispatch dispatch = nullptr;
-std::array<void*, 4> targets{};
-std::array<bool,4> ready{};
-std::array<HookSpec,4> hookSpecs{};
+std::array<void*, 6> targets{};
+std::array<bool,6> ready{};
+std::array<HookSpec,6> hookSpecs{};
 std::array<uintptr_t, 2> replacementGuards{};
 std::array<uintptr_t, 1> fireGuards{};
 bool prepared = false;
@@ -254,8 +257,7 @@ constexpr Sites Steam{
     {0xcfa16a,0x2f,"6e1ea9d10a17c757c06008b9614ab2c342dfcb6431b5e4e6bd920d6bcd963293"},
 };
 
-bool Prepare(bool steam, unsigned char* base) {
-    const auto& p = steam ? Steam : Ubisoft;
+bool Verified(unsigned char* base,std::initializer_list<Span> spans) {
     BCRYPT_ALG_HANDLE alg{};
     if (BCryptOpenAlgorithmProvider(&alg,BCRYPT_SHA256_ALGORITHM,nullptr,0) < 0) return false;
     const auto matches = [&](const Span& s) {
@@ -266,9 +268,14 @@ bool Prepare(bool steam, unsigned char* base) {
             if (s.hash[2*i]!=hex[digest[i]>>4] || s.hash[2*i+1]!=hex[digest[i]&15]) return false;
         return true;
     };
-    const bool valid = matches(p.check) && matches(p.type) && matches(p.target) && matches(p.military)
-        && matches(p.upgrade) && matches(p.item) && matches(p.buff) && matches(p.primary) && matches(p.secondary);
-    if (BCryptCloseAlgorithmProvider(alg,0) < 0 || !valid) return false;
+    bool valid=true;
+    for (const auto& entry:spans) if (!matches(entry)) { valid=false; break; }
+    return BCryptCloseAlgorithmProvider(alg,0)>=0 && valid;
+}
+
+bool Prepare(bool steam, unsigned char* base) {
+    const auto& p = steam ? Steam : Ubisoft;
+    if (!Verified(base,{p.check,p.type,p.target,p.military,p.upgrade,p.item,p.buff,p.primary,p.secondary})) return false;
     api = {reinterpret_cast<GetAttackType>(base+p.type.rva),
         reinterpret_cast<decltype(api.targetType)>(base+p.target.rva),
         reinterpret_cast<decltype(api.military)>(base+p.military.rva),
@@ -279,6 +286,377 @@ bool Prepare(bool steam, unsigned char* base) {
     return true;
 }
 } // namespace fire
+
+// HasLOS rejects bit 62 before it examines terrain. A missing identity
+// also gives us no basis to change the native target or reservation.
+bool SightTargetEligible(const void* target) {
+    const auto id=fire::Read<uint64_t>(target,anno1800::game::GameObject::identity.offset);
+    return id && !(id & (uint64_t{1}<<62));
+}
+
+// The only admitted caller owns both local outputs. A secondary query has
+// a different return address and no reservation byte.
+namespace reservation {
+using Track = bool (*)(void*,void*,int32_t*,uint8_t*);
+Track original{};
+HasLos sight{};
+uint32_t (*nextIndex)(void*){};
+unsigned char* clockSlot{};
+uintptr_t returnSite{};
+
+bool Eligible(uintptr_t caller, uintptr_t frame, void* attacker, void* target,
+              int32_t* slot, uint8_t* reserved) {
+    // FireTick RSP after its prologue. Verify both stack arguments before
+    // reading snapshots. The diagnostic branch never reaches this call.
+    if (!returnSite || caller!=returnSite || !frame || !attacker || !target ||
+        reinterpret_cast<uintptr_t>(slot)!=frame+0x64 ||
+        reinterpret_cast<uintptr_t>(reserved)!=frame+0x61) return false;
+    const auto* locals=reinterpret_cast<const void*>(frame);
+    if (*slot<0 || *slot>2 || *reserved!=1 || fire::Read<void*>(locals,0x58)!=target ||
+        fire::Read<void*>(locals,0x360)!=attacker ||
+        fire::Read<uint8_t>(locals,0x368)!=1 ||
+        (*slot!=1 && fire::Read<uint8_t>(locals,0x44)!=1) ||
+        (*slot!=0 && fire::Read<uint8_t>(locals,0x378)!=1)) return false;
+    auto* owner=fire::Read<void*>(attacker,anno1800::game::CombatComponent::owner.offset);
+    auto* clock=fire::Read<void*>(clockSlot,0);
+    if (!owner || !clock) return false;
+    // Match the native unsigned 32-bit schedule. No new polling loop.
+    const auto id=fire::Read<uint32_t>(owner,anno1800::game::GameObject::identity.offset);
+    if ((13u*id + nextIndex(clock))%12u) return false;
+    if (!SightTargetEligible(target)) return false;
+    auto* victim=Property(target,0x13b);
+    if (!victim || fire::Read<void*>(victim,anno1800::game::CombatComponent::owner.offset)!=target ||
+        !fire::Read<void*>(victim,anno1800::game::CombatAttackable::cache.offset)) return false;
+    const float position[]{fire::Read<float>(owner,anno1800::game::GameObject::positionX.offset),
+                           fire::Read<float>(owner,anno1800::game::GameObject::positionZ.offset)};
+    if (!std::isfinite(position[0]) || !std::isfinite(position[1]) ||
+        !std::isfinite(fire::Read<float>(target,anno1800::game::GameObject::positionX.offset)) ||
+        !std::isfinite(fire::Read<float>(target,anno1800::game::GameObject::positionZ.offset))) return false;
+    if (sight(victim,position,0,owner)) return false;
+    const NmbFireReservation event{sizeof event,static_cast<uint32_t>(*slot),0,0};
+    return Vote(NMB_CAP_FIRE_RESERVATION,&event,sizeof event)!=0;
+}
+
+bool Invoke(uintptr_t caller,uintptr_t frame,void* attacker,void* target,int32_t* slot,uint8_t* reserved) {
+    const bool aligned=original(attacker,target,slot,reserved);
+    if (!aligned || caller!=returnSite) return aligned;
+    const auto error=GetLastError();
+    const bool release=Eligible(caller,frame,attacker,target,slot,reserved);
+    SetLastError(error);
+    if (!release) return aligned;
+    // Front/TurretFixed get one pass with no slot. For Side, slot 2 and
+    // reserved=1 grant one pass but exclude neither real broadside (0/1).
+    // No primary launch can consume this sentinel because alignment is false.
+    *slot=(*slot==2) ? -1 : 2;
+    return false;
+}
+
+__declspec(noinline) bool Hook(void* attacker,void* target,int32_t* slot,uint8_t* reserved) {
+    if (!delivery_active()) return original(attacker,target,slot,reserved);
+    return Invoke(reinterpret_cast<uintptr_t>(_ReturnAddress()),
+        reinterpret_cast<uintptr_t>(_AddressOfReturnAddress())+sizeof(void*),attacker,target,slot,reserved);
+}
+
+struct Sites {
+    fire::Span tick,tracking,los,index;
+    size_t clock;
+};
+constexpr Sites Ubisoft{
+    {0xcf5fe0,0x9ac,"3f191bc5a7601fb92555226d74ac5024261b8d1903be6b884da29a0fad251a93"},
+    {0xcfc790,0x395,"235f5b8bd6e541faaf8c965115874ff44aed55327c7b8944c7f5379e5b0a65c7"},
+    {0xcf3550,0x762,"77a44213a11cd561de28bd745c43cf3e33652f6b77786ca3e892a1f239dcc065"},
+    {0x720ea0,0x4b,"0d606fb26981cbc0ee4c0b2768146be1710a5c82ff56eed4ba5a476a6fd2ad0e"},0x62b6f68};
+constexpr Sites Steam{
+    {0xcf9980,0x9ac,"b19b79178b84ee78a7b391196caadae2b8f4b6c92449091f4a14e8fbad2e428d"},
+    {0xd00130,0x395,"fd014b64f7e7df9aa2882c7f43580bff9202a360f02e00e3257ccf362096ad98"},
+    {0xcf6ef0,0x762,"25f897d21de3b5f8886ee702b6d622486662844fedc5003e7bc7104385d442d0"},
+    {0x724180,0x4b,"0d606fb26981cbc0ee4c0b2768146be1710a5c82ff56eed4ba5a476a6fd2ad0e"},0x62bc248};
+bool Prepare(bool steam,unsigned char* base) {
+    const auto& p=steam?Steam:Ubisoft;
+    if (!fire::Verified(base,{p.tick,p.tracking,p.los,p.index})) return false;
+    returnSite=reinterpret_cast<uintptr_t>(base+p.tick.rva+0x427);
+    sight=reinterpret_cast<HasLos>(base+p.los.rva);
+    clockSlot=base+p.clock;
+    nextIndex=reinterpret_cast<decltype(nextIndex)>(base+p.index.rva);
+    return true;
+}
+} // namespace reservation
+
+namespace idle {
+using Rank = void* (*)(void*,void*,uintptr_t,uintptr_t,uint8_t);
+Rank original{};
+bool stationaryEnabled{}, waterEnabled{}, waterReady{};
+bool inlandReady{},inlandEnabled{},winnerEnabled{};
+inland::Services maps{};
+bool PrepareInland(bool steam,unsigned char* base) {
+    const fire::Span world=steam
+        ? fire::Span{0x231c50,0x5d,"0bf504a2db42174120d777d9cc1f026970580b320a1a17992d82e29e6ee662f8"}
+        : fire::Span{0x22e860,0x5d,"2f109d7a15b361bcecea1b55158051ef43c352d3d8642527acce718d097a7c6d"};
+    const fire::Span path=steam
+        ? fire::Span{0x8cb830,0x5d,"2dc6fe5d6fda9cb24ace77e1fab731df88c03844a2eb63e934ea0cc420786217"}
+        : fire::Span{0x8c7ee0,0x5d,"13b36bac8a3dc83442451d9fafc8196823d9f5520f4058659f1cd4aee55b0c66"};
+    const fire::Span building=steam
+        ? fire::Span{0x200b690,0xfd,"0612a77eec2803dd34fa0c6c2c2ffda3d700a7f057b42e83bd7d54bc346dc812"}
+        : fire::Span{0x2007ce0,0xfd,"e39619fcebd7ceed1a90526639f447f897e80cb3ed1e660a33e97a337c27bb70"};
+    if (!fire::Verified(base,{world,path,building,
+        {steam?0x1be4060u:0x1be06a0u,0x1a,"a97406da87612bc9b920fe891a58913eae29f56eaec0657d59ade501b76615fc"},
+        {steam?0x1be4120u:0x1be0760u,0x80,"a1832a8318fe1f6dafa3e3bfda1c49171c77996a7459849f79ec4d9ce046ac78"},
+        {steam?0x1c038b0u:0x1bffef0u,0xc6,"32f7368d6b6b4943f9cf1a6ed9ffdea7262efd50ccae1d46d04b9bfef24b5837"}})) return false;
+    maps={reinterpret_cast<decltype(maps.world)>(base+world.rva),
+          reinterpret_cast<decltype(maps.manager)>(base+path.rva),
+          reinterpret_cast<decltype(maps.building)>(base+building.rva),
+          base+(steam?0x51e3188:0x51dfa88),base+(steam?0x51e30b8:0x51dfb78),base+(steam?0x51e31e0:0x51dfae0)};
+    return true;
+}
+const void* (*walkingConfig)(const void*){};
+constexpr fire::Span walkingUbi{0x200d7e0,0xfd,"95e05d5660d1414a3f5a89e15d4f2e65f0ea71d9a1c0526fc7e447d65c3c0a23"};
+constexpr fire::Span walkingSteam{0x2011190,0xfd,"3442053d104f2b3c849abef3b20e2c68b2553bf405f3858039f2edd3036462ad"};
+HasLos sight{};
+float (*rangeOf)(void*){};
+uintptr_t returnSite{};
+
+struct Sites { fire::Span rank, search, collect, range, config, arithmetic; };
+constexpr Sites Ubisoft{
+    {0xcf6b80,0x2f9,"8594ed0751f6607a3d818157d8c125552815d386fdce980d1815069ea6e93e05"},
+    {0xd29f40,0x80e,"4b0b5ebf9e9f0bc69836b3a877138b8ee7d409b4c72d750b29191e4b008029bc"},
+    {0xcf7b40,0x924,"fc51baacaa5e0c997f05537a98953d8b1d3ac26c6f238f534a968a0a024df305"},
+    {0xcf7230,0x6b,"868a3c6da7f6b8ee237dd3e5556dd5e3ddc934dd96085a2a43c2c1e71974b8bb"},
+    {0x200a4e0,0xfd,"e296a6674c635d516ade6abdf66fb0121493986888e4077fcbff797c1cc97cdd"},
+    {0x20677c0,0x1db,"0f13fc4995caab83acfb1f88573fd8dbcfd6c0bd30087b527db1d5254cc63556"}};
+constexpr Sites Steam{
+    {0xcfa520,0x2f9,"021cd55480d92cea7ce01574f1e3ad85761f4b9d56dcc6bbcb427f5b6d4de93c"},
+    {0xd2d8e0,0x80e,"ebc8ab186c510dfc1b9e7f7e05b44e5f725f605eafbbd13c73c896711c99d825"},
+    {0xcfb4e0,0x924,"1b2b81deb0100c7a9e71730952144b37aadcc93b0bdc4a6db28b5b5d7584ac48"},
+    {0xcfabd0,0x6b,"4311367e6d6a1dd552f5df3b514a0b560c181839849159755283a2c0d2ba1f7d"},
+    {0x200de90,0xfd,"41bf9099b8a8c74943306289ed37292af0cff54d5f6b35f643e9a337bab8de5e"},
+    {0x206b170,0x1db,"39092a5b509a22155801b3abe429da5bb982e5f21ff11a88acf9dbc0efb2dea4"}};
+
+bool Prepare(bool steam,unsigned char* base) {
+    const auto& p=steam?Steam:Ubisoft;
+    const auto& los=(steam?reservation::Steam:reservation::Ubisoft).los;
+    if (!fire::Verified(base,{p.rank,p.search,p.collect,p.range,p.config,p.arithmetic,los})) return false;
+    returnSite=reinterpret_cast<uintptr_t>(base+p.search.rva+0x22a);
+    sight=reinterpret_cast<HasLos>(base+los.rva);
+    rangeOf=reinterpret_cast<decltype(rangeOf)>(base+p.range.rva);
+    return true;
+}
+
+// The original ranker only reads +40 and its begin/end pair. Keep the
+// native container and the order of its entries untouched.
+struct Candidates {
+    void* items[8]{};
+    void* bounds[2]{};
+    struct View { unsigned char pad[0x40]; void* range; } view{};
+};
+static_assert(offsetof(Candidates::View,range)==anno1800::game::CombatSearchCandidates::range.offset);
+
+bool Unassigned(void* owner) {
+    using namespace anno1800::game;
+    using fire::Read;
+    // Keep active orders off the asset, range and visibility paths.
+    auto* queue=Property(owner,0x141);
+    if (!queue || Read<void*>(queue,CombatOrderQueue::owner.offset)!=owner ||
+        Read<uint8_t>(queue,CombatCommandQueue::commandMode.offset) ||
+        Read<uint64_t>(queue,CombatSearchQueue::target.offset) ||
+        Read<uint64_t>(queue,CombatSearchQueue::count.offset) ||
+        Read<uint8_t>(queue,CombatSearchQueue::executing.offset)) return false;
+    auto* head=Read<void*>(queue,CombatSearchQueue::sentinel.offset);
+    if (!head || Read<void*>(head,0)!=head) return false;
+    return true;
+}
+
+// Legacy subscriptions retain their count snapshot. A shared invocation
+// must never spend a second map or visibility budget on a post-rank retry.
+bool Filter(void* attacker,void* input,Candidates& out,uint8_t gate,bool& spent) {
+    using namespace anno1800::game;
+    using fire::Read;
+    if (!attacker || !input || Read<uint64_t>(attacker,CombatSearchAttacker::primary.offset)) return false;
+    auto* list=Read<void*>(input,CombatSearchCandidates::range.offset);
+    if (!list) return false;
+    const auto first=Read<uintptr_t>(list,0), last=Read<uintptr_t>(list,sizeof(void*));
+    if (!first || last<=first || first%alignof(void*) || last%alignof(void*) ||
+        last-first>sizeof out.items || last-first<2*sizeof(void*)) return false;
+    const auto count=static_cast<uint32_t>((last-first)/sizeof(void*));
+    auto* owner=Read<void*>(attacker,CombatComponent::owner.offset);
+    if (!owner) return false;
+    if (!Unassigned(owner)) return false;
+    auto* asset=Read<void*>(owner,CombatSearchOwner::asset.offset);
+    if (!asset) return false;
+    auto* walking=Property(owner,0x16f);
+    if (walking) {
+        if ((!waterEnabled && !inlandEnabled) || !walkingConfig || Read<void*>(walking,CombatComponent::owner.offset)!=owner) return false;
+        const auto* config=walkingConfig(asset);
+        // PathPlannerLayer Water is index 2. A missing component is not a water vessel.
+        if (!config || Read<int16_t>(config,CombatWalkingConfig::tableIndex.offset)!=2) return false;
+    } else if (!stationaryEnabled) return false;
+
+    const float pos[]{Read<float>(owner,GameObject::positionX.offset),Read<float>(owner,GameObject::positionZ.offset)};
+    const float range=rangeOf(attacker);
+    if (!(range>0) || !std::isfinite(range*range)) return false;
+    void* victims[8]{};
+    void* distant[2]{};
+    unsigned farCount=0;
+    // Validate the whole list before any query can expand an existing cache.
+    for (uint32_t i=0;i<count;++i) {
+        auto* obj=Read<void*>(reinterpret_cast<void*>(first),i*sizeof(void*));
+        if (!obj || obj==owner) return false;
+        // The assignment setter requires Walking on at least one endpoint.
+        if (!walking && !Property(obj,0x16f)) return false;
+        if (!SightTargetEligible(obj)) return false;
+        const float x=Read<float>(obj,GameObject::positionX.offset)-pos[0];
+        const float z=Read<float>(obj,GameObject::positionZ.offset)-pos[1];
+        const float squared=x*x+z*z;
+        if (!std::isfinite(squared)) return false;
+        const bool outsideRange=squared>range*range;
+        // A nonzero ranker gate already excludes distant candidates.
+        if (outsideRange && (!walking || !inlandEnabled || gate || farCount>=2)) return false;
+        auto* victim=Property(obj,0x13b);
+        if (!victim || Read<void*>(victim,CombatComponent::owner.offset)!=obj ||
+            (Read<uint8_t>(victim,CombatSearchAttackable::assignmentFlags.offset)&4)) return false;
+        if (outsideRange) {
+            if (Property(obj,0x16f)) return false;
+            distant[farCount++]=obj;
+        } else {
+            if (!Read<void*>(victim,CombatAttackable::cache.offset)) return false;
+            victims[i]=victim;
+        }
+    }
+    if (walking && !farCount && !waterEnabled) return false;
+    if (farCount==count || (winnerEnabled && farCount>1)) return false;
+    spent=true;
+    // Keep the entire native batch on any uncertain or potentially reachable candidate.
+    for (unsigned i=0;i<farCount;++i) {
+        const auto* obj=distant[i];
+        const auto* config=Read<void*>(obj,CombatSearchOwner::asset.offset);
+        if (!config || !maps.building(config) || !inland::NoWater(maps,
+                Read<float>(obj,GameObject::positionX.offset),Read<float>(obj,GameObject::positionZ.offset),range)) return false;
+    }
+    uint32_t kept=0;
+    for (uint32_t i=0;i<count;++i)
+        if (victims[i] && sight(victims[i],pos,0,owner))
+            out.items[kept++]=Read<void*>(victims[i],CombatComponent::owner.offset);
+    if (!kept || kept==count) return false;
+    const NmbIdleSearch event{sizeof event,count,kept,0};
+    const char* capability=farCount?NMB_CAP_IDLE_INLAND_SEARCH:
+        (walking?NMB_CAP_IDLE_WATER_SEARCH:NMB_CAP_IDLE_SEARCH);
+    if (!Vote(capability,&event,sizeof event)) return false;
+    out.bounds[0]=out.items;
+    out.bounds[1]=out.items+kept;
+    out.view.range=out.bounds;
+    return true;
+}
+
+// The original has already ranked the full list once. These records are
+// borrowed only until the synchronous return to FindNewAttackTarget.
+struct Alternative { void* object; float squared; bool armed; };
+constexpr unsigned SightBudget=16;
+
+void* PreferVisible(void* attacker,void* input,void* winner,uint8_t gate) {
+    using namespace anno1800::game;
+    using fire::Read;
+    if (!winner || !attacker || !input || Read<uint64_t>(attacker,CombatSearchAttacker::primary.offset)) return winner;
+    auto* owner=Read<void*>(attacker,CombatComponent::owner.offset);
+    if (!owner || owner==winner || !Unassigned(owner)) return winner;
+    auto* list=Read<void*>(input,CombatSearchCandidates::range.offset);
+    if (!list) return winner;
+    const auto first=Read<uintptr_t>(list,0), last=Read<uintptr_t>(list,sizeof(void*));
+    if (!first || last<=first || first%alignof(void*) || last%alignof(void*) ||
+        last-first<2*sizeof(void*)) return winner;
+    const auto count=(last-first)/sizeof(void*);
+    auto* asset=Read<void*>(owner,CombatSearchOwner::asset.offset);
+    if (!asset || !SightTargetEligible(winner)) return winner;
+    auto* walking=Property(owner,0x16f);
+    if (walking) {
+        if (Read<void*>(walking,CombatComponent::owner.offset)!=owner) return winner;
+        auto* config=walkingConfig(asset);
+        if (!config || Read<int16_t>(config,CombatWalkingConfig::tableIndex.offset)!=2) return winner;
+    }
+    const float pos[]{Read<float>(owner,GameObject::positionX.offset),Read<float>(owner,GameObject::positionZ.offset)};
+    const float range=rangeOf(attacker), limit=range*range;
+    if (!(range>0) || !std::isnormal(limit)) return winner;
+    auto distance=[&](void* obj) {
+        const float x=Read<float>(obj,GameObject::positionX.offset)-pos[0];
+        const float z=Read<float>(obj,GameObject::positionZ.offset)-pos[1];
+        return x*x+z*z;
+    };
+    auto target=[&](void* obj,bool needSight)->void* {
+        if (!SightTargetEligible(obj) || (!walking && !Property(obj,0x16f))) return nullptr;
+        auto* victim=Property(obj,0x13b);
+        if (!victim || Read<void*>(victim,CombatComponent::owner.offset)!=obj ||
+            (Read<uint8_t>(victim,CombatSearchAttackable::assignmentFlags.offset)&4) ||
+            (needSight && !Read<void*>(victim,CombatAttackable::cache.offset))) return nullptr;
+        return victim;
+    };
+    const float distanceToWinner=distance(winner);
+    if (!std::isfinite(distanceToWinner)) return winner;
+    const bool remote=distanceToWinner>limit;
+    unsigned queries=0;
+    if (remote) {
+        if (gate || !walking || Property(winner,0x16f) || !target(winner,false)) return winner;
+        auto* config=Read<void*>(winner,CombatSearchOwner::asset.offset);
+        if (!config || !maps.building(config)) return winner;
+    } else {
+        auto* victim=target(winner,true);
+        if (!victim || sight(victim,pos,0,owner)) return winner;
+        ++queries;
+    }
+
+    // Empty IDs leave Attacker priority, squared distance and stable input
+    // order. If a distant candidate won, every nearer candidate is unarmed.
+    Alternative best[SightBudget];
+    unsigned used=0;
+    const unsigned capacity=SightBudget-queries;
+    for (size_t i=0;i<count;++i) {
+        auto* obj=Read<void*>(reinterpret_cast<void*>(first),i*sizeof(void*));
+        if (!obj || obj==owner) return winner;
+        if (obj==winner) continue;
+        const float d=distance(obj);
+        if (!std::isfinite(d)) return winner;
+        if (d>limit) continue;
+        const bool armed=!remote && fire::Component(obj,0x13c)!=nullptr;
+        auto better=[&](const Alternative& other) {
+            return armed!=other.armed ? armed : d<other.squared;
+        };
+        if (used==capacity && !better(best[used-1])) continue;
+        unsigned j=used<capacity ? used++ : capacity-1;
+        while (j && better(best[j-1])) { best[j]=best[j-1]; --j; }
+        best[j]={obj,d,armed};
+    }
+    if (!used) return winner;
+    if (remote && !inland::NoWater(maps,Read<float>(winner,GameObject::positionX.offset),
+            Read<float>(winner,GameObject::positionZ.offset),range)) return winner;
+    for (unsigned i=0;i<used;++i) {
+        auto* victim=target(best[i].object,true);
+        if (!victim) return winner;
+        ++queries;
+        if (!sight(victim,pos,0,owner)) continue;
+        const NmbIdleWinner event{sizeof event,queries,unsigned(remote),0};
+        return Vote(NMB_CAP_IDLE_WINNER,&event,sizeof event) ? best[i].object : winner;
+    }
+    return winner;
+}
+
+void* Invoke(uintptr_t caller,void* attacker,void* list,uintptr_t a,uintptr_t b,uint8_t gate) {
+    if (caller!=returnSite || !returnSite || gate>1) return original(attacker,list,a,b,gate);
+    Candidates local{};
+    bool spent=false;
+    if (stationaryEnabled || waterEnabled || inlandEnabled) {
+        const auto error=GetLastError();
+        if (Filter(attacker,list,local,gate,spent)) list=&local.view;
+        SetLastError(error);
+    }
+    void* winner=original(attacker,list,a,b,gate);
+    if (!winnerEnabled || spent || !winner) return winner;
+    const auto error=GetLastError();
+    auto* result=PreferVisible(attacker,list,winner,gate);
+    SetLastError(error);
+    return result;
+}
+__declspec(noinline) void* Hook(void* attacker,void* list,uintptr_t a,uintptr_t b,uint8_t gate) {
+    if (!delivery_active()) return original(attacker,list,a,b,gate);
+    return Invoke(reinterpret_cast<uintptr_t>(_ReturnAddress()),attacker,list,a,b,gate);
+}
+} // namespace idle
 
 struct Profile {
     size_t endStep, primary, order, hasLos, canAttack, attackType, resolve;
@@ -305,14 +683,31 @@ bool CallTo(const unsigned char* base, size_t call, size_t target) {
 void ReserveCombatSites(HookRegistry& reserved, unsigned char* base, bool steam) {
     const auto& p = steam ? steamProfile : ubisoft;
     for (auto rva : {p.endStep,p.primary,p.order,p.canAttack}) reserved.reserve(base + rva);
+    reserved.reserve(base+(steam?reservation::Steam:reservation::Ubisoft).tracking.rva);
+    reserved.reserve(base+(steam?idle::Steam:idle::Ubisoft).rank.rva);
 }
 
 bool PrepareCombatCapability(const char* id, bool steam, unsigned char* base) {
+    if (id && (!std::strcmp(id,NMB_CAP_IDLE_INLAND_SEARCH) || !std::strcmp(id,NMB_CAP_IDLE_WINNER))) {
+        idle::inlandReady=base && idle::PrepareInland(steam,base) &&
+            PrepareCombatCapability(NMB_CAP_IDLE_WATER_SEARCH,steam,base);
+        return idle::inlandReady;
+    }
+    if (id && !std::strcmp(id,NMB_CAP_IDLE_WATER_SEARCH)) {
+        idle::waterReady=false;
+        const auto& getter=steam?idle::walkingSteam:idle::walkingUbi;
+        if (!base || !fire::Verified(base,{getter}) || !PrepareCombatCapability(NMB_CAP_IDLE_SEARCH,steam,base)) return false;
+        idle::walkingConfig=reinterpret_cast<decltype(idle::walkingConfig)>(base+getter.rva);
+        idle::waterReady=true;
+        return true;
+    }
     size_t index=ready.size();
     if(id && !std::strcmp(id,NMB_CAP_CHAIN_REPLACEMENT)) index=0;
     if(id && !std::strcmp(id,NMB_CAP_FIRE_TARGET)) index=1;
     if(id && !std::strcmp(id,NMB_CAP_ORDERED_TARGET)) index=2;
     if(id && !std::strcmp(id,NMB_CAP_AREA_ONLY_FIRE)) index=3;
+    if(id && !std::strcmp(id,NMB_CAP_FIRE_RESERVATION)) index=4;
+    if(id && !std::strcmp(id,NMB_CAP_IDLE_SEARCH)) index=5;
     if(index==ready.size()) return false;
     prepared=false; ready[index]=false; targets[index]=nullptr;
     if (!base) return false;
@@ -344,7 +739,10 @@ bool PrepareCombatCapability(const char* id, bool steam, unsigned char* base) {
     if(index==2 && (!Check(base,p.order,orderBytes) || !Check(base,p.canAttack,attackBytes)
         || !Check(base,p.attackType,typeBytes) || !Check(base,p.resolve,resolveBytes))) return false;
     if(index==3 && (!fire::Prepare(steam,base) || p.canAttack != (steam ? fire::Steam : fire::Ubisoft).check.rva)) return false;
-    const std::array<size_t,4> rvas{p.endStep,p.primary,p.order,p.canAttack};
+    if(index==4 && !reservation::Prepare(steam,base)) return false;
+    if(index==5 && !idle::Prepare(steam,base)) return false;
+    const std::array<size_t,6> rvas{p.endStep,p.primary,p.order,p.canAttack,
+        (steam?reservation::Steam:reservation::Ubisoft).tracking.rva,(steam?idle::Steam:idle::Ubisoft).rank.rva};
     targets[index]=base+rvas[index];
     if(index==0) {
         for(size_t i=0;i<replacementGuards.size();++i) replacementGuards[i]=reinterpret_cast<uintptr_t>(base+p.replacementCalls[i]+5);
@@ -363,8 +761,10 @@ bool PrepareCombatCapability(const char* id, bool steam, unsigned char* base) {
     hookSpecs={HookSpec{"attackable.end-step",targets[0],reinterpret_cast<void*>(&EndHook),reinterpret_cast<void**>(&endOriginal)},
         HookSpec{"attacker.primary",targets[1],reinterpret_cast<void*>(&PrimaryHook),reinterpret_cast<void**>(&primaryOriginal)},
         HookSpec{"command.ordered-target",targets[2],reinterpret_cast<void*>(&OrderHook),reinterpret_cast<void**>(&orderOriginal)},
-        HookSpec{"combat.can-attack",targets[3],reinterpret_cast<void*>(&fire::Hook),reinterpret_cast<void**>(&fire::original)}};
-    prepared=ready[0] && ready[1] && ready[2] && ready[3];
+        HookSpec{"combat.can-attack",targets[3],reinterpret_cast<void*>(&fire::Hook),reinterpret_cast<void**>(&fire::original)},
+        HookSpec{"attacker.tracking",targets[4],reinterpret_cast<void*>(&reservation::Hook),reinterpret_cast<void**>(&reservation::original)},
+        HookSpec{"attacker.idle-rank",targets[5],reinterpret_cast<void*>(&idle::Hook),reinterpret_cast<void**>(&idle::original)}};
+    prepared=ready[0] && ready[1] && ready[2] && ready[3] && ready[4] && ready[5];
     return true;
 }
 bool PrepareCombat(bool steam, unsigned char* base) {
@@ -373,10 +773,16 @@ bool PrepareCombat(bool steam, unsigned char* base) {
     const bool fire=PrepareCombatCapability(NMB_CAP_FIRE_TARGET,steam,base);
     const bool order=PrepareCombatCapability(NMB_CAP_ORDERED_TARGET,steam,base);
     const bool area=PrepareCombatCapability(NMB_CAP_AREA_ONLY_FIRE,steam,base);
-    return chain && fire && order && area;
+    const bool tracking=PrepareCombatCapability(NMB_CAP_FIRE_RESERVATION,steam,base);
+    const bool search=PrepareCombatCapability(NMB_CAP_IDLE_SEARCH,steam,base);
+    const bool water=PrepareCombatCapability(NMB_CAP_IDLE_WATER_SEARCH,steam,base);
+    const bool inland=PrepareCombatCapability(NMB_CAP_IDLE_INLAND_SEARCH,steam,base);
+    return chain && fire && order && area && tracking && search && water && inland;
 }
 std::span<const HookSpec> CombatHooks(const char* id) noexcept {
-    const char* ids[]{NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE};
+    if (id && (!std::strcmp(id,NMB_CAP_IDLE_INLAND_SEARCH) || !std::strcmp(id,NMB_CAP_IDLE_WINNER)) && idle::inlandReady && idle::waterReady && ready[5]) return {&hookSpecs[5],1};
+    if (id && !std::strcmp(id,NMB_CAP_IDLE_WATER_SEARCH) && idle::waterReady && ready[5]) return {&hookSpecs[5],1};
+    const char* ids[]{NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_TARGET,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_FIRE_RESERVATION,NMB_CAP_IDLE_SEARCH};
     for(size_t i=0;i<ready.size();++i) if(id && !std::strcmp(id,ids[i]) && ready[i]) return {&hookSpecs[i],1};
     return {};
 }
@@ -386,6 +792,12 @@ bool CreateCombatHooks() {
     for (const auto& spec : hookSpecs)
         if (MH_CreateHook(spec.target,spec.detour,spec.original) != MH_OK) return false;
     return true;
+}
+void SetIdleSearchDelivery(bool stationary,bool water,bool inlandSearch,bool winner) noexcept {
+    idle::winnerEnabled=winner && idle::inlandReady && idle::waterReady;
+    idle::inlandEnabled=inlandSearch && idle::inlandReady && idle::waterReady;
+    idle::stationaryEnabled=stationary;
+    idle::waterEnabled=water && idle::waterReady;
 }
 void SetCombatDispatch(CombatDispatch callback) { dispatch = callback; }
 std::span<void* const> CombatTargets() { return prepared ? std::span<void* const>(targets) : std::span<void* const>{}; }

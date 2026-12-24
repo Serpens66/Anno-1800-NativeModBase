@@ -94,14 +94,14 @@ void DecoderOnly() {
     std::vector<void*> targets;
     for (auto list : {nmb::BlueprintTargets(),nmb::CombatTargets(),nmb::NotifyTargets()})
         targets.insert(targets.end(),list.begin(),list.end());
-    Check(targets.size()==9,"all nine native service targets are inventoried");
+    Check(targets.size()==11,"all eleven native service targets are inventoried");
     std::vector<std::array<unsigned char,32>> original(targets.size());
     for (size_t i=0;i<targets.size();++i) std::memcpy(original[i].data(),targets[i],original[i].size());
     const auto initialized=MH_Initialize();
     Check(initialized==MH_OK,"initialize decoder-only MinHook fixture");
     if (initialized!=MH_OK) return;
     Check(nmb::CreateBlueprintHooks(),"decode/relocate all three blueprint entries, disabled");
-    Check(nmb::CreateCombatHooks(),"decode/relocate all four combat entries, disabled");
+    Check(nmb::CreateCombatHooks(),"decode/relocate all six combat entries, disabled");
     Check(nmb::CreateNotifyHooks(),"decode/relocate both notification entries, disabled");
     for (size_t i=0;i<targets.size();++i) {
         Check(std::memcmp(original[i].data(),targets[i],original[i].size())==0,"disabled hook creation preserves native target bytes");
@@ -137,7 +137,7 @@ void TestProfile(const std::filesystem::path& path, size_t profileIndex) {
             [address](const auto& range){ return range.begin == address-5 && range.end == address+16; }) == 1;
     };
     const auto reserved = ownership();
-    Check(!reserved.rejection() && reserved.hooks().empty() && reserved.reservations().size()==24,
+    Check(!reserved.rejection() && reserved.hooks().empty() && reserved.reservations().size()==26,
         "all internal sites except observers reserved before provider preparation without registering hooks");
     for (const auto& range : reserved.reservations()) {
         const auto first = reinterpret_cast<uintptr_t>(image.base);
@@ -162,6 +162,58 @@ void TestProfile(const std::filesystem::path& path, size_t profileIndex) {
     Check(nmb::PrepareCombatCapability(NMB_CAP_FIRE_TARGET,steam,image.base)
         && nmb::CombatHooks(NMB_CAP_FIRE_TARGET).size()==1,"unrelated fire capability remains independently usable");
     image.ToggleByte(orderRva);
+    for (auto rva:{steam?0x231c50u:0x22e860u,steam?0x8cb830u:0x8c7ee0u,
+                   steam?0x200b690u:0x2007ce0u,steam?0x1be4060u:0x1be06a0u,
+                   steam?0x1be4120u:0x1be0760u,steam?0x1c038b0u:0x1bffef0u}) {
+        image.ToggleByte(rva);
+        Check(!nmb::PrepareCombatCapability(NMB_CAP_IDLE_WINNER,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_IDLE_WINNER).empty(),"winner requires verified map readers");
+        Check(!nmb::PrepareCombatCapability(NMB_CAP_IDLE_INLAND_SEARCH,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_IDLE_INLAND_SEARCH).empty()
+            && nmb::CombatHooks(NMB_CAP_IDLE_WATER_SEARCH).size()==1,"inland failure isolates existing water preference");
+        image.ToggleByte(rva);
+        Check(nmb::PrepareCombatCapability(NMB_CAP_IDLE_WINNER,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_IDLE_WINNER).size()==1
+            && nmb::CombatHooks(NMB_CAP_IDLE_WINNER).data()==nmb::CombatHooks(NMB_CAP_IDLE_SEARCH).data(),
+            "winner shares the original ranker");
+        Check(nmb::PrepareCombatCapability(NMB_CAP_IDLE_INLAND_SEARCH,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_IDLE_INLAND_SEARCH).size()==1
+            && nmb::CombatHooks(NMB_CAP_IDLE_INLAND_SEARCH).data()==nmb::CombatHooks(NMB_CAP_IDLE_SEARCH).data(),
+            "inland preference shares ranker");
+    }
+    const auto walking=steam?0x2011190u:0x200d7e0u;
+    image.ToggleByte(walking);
+    Check(!nmb::PrepareCombatCapability(NMB_CAP_IDLE_WATER_SEARCH,steam,image.base)
+        && nmb::CombatHooks(NMB_CAP_IDLE_WATER_SEARCH).empty()
+        && nmb::CombatHooks(NMB_CAP_IDLE_SEARCH).size()==1,"water getter failure preserves stationary search");
+    image.ToggleByte(walking);
+    Check(nmb::PrepareCombatCapability(NMB_CAP_IDLE_WATER_SEARCH,steam,image.base)
+        && nmb::CombatHooks(NMB_CAP_IDLE_WATER_SEARCH).size()==1
+        && nmb::CombatHooks(NMB_CAP_IDLE_WATER_SEARCH).data()==nmb::CombatHooks(NMB_CAP_IDLE_SEARCH).data(),
+        "one physical ranker for both searches");
+    const size_t idleSpans[]{steam?0xcfa520u:0xcf6b80u,steam?0xd2db05u:0xd2a165u,
+        steam?0xcfb4e0u:0xcf7b40u,steam?0xcfabd0u:0xcf7230u,steam?0x200de90u:0x200a4e0u,steam?0x206b170u:0x20677c0u,
+        steam?0xcf6ef0u:0xcf3550u};
+    for (auto rva:idleSpans) {
+        image.ToggleByte(rva);
+        Check(!nmb::PrepareCombatCapability(NMB_CAP_IDLE_SEARCH,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_IDLE_SEARCH).empty(),"reject changed idle search dependency");
+        image.ToggleByte(rva);
+        Check(nmb::PrepareCombatCapability(NMB_CAP_IDLE_SEARCH,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_IDLE_SEARCH).size()==1,"restore idle search");
+    }
+    const size_t reservationSpans[]{steam?0xd00130u:0xcfc790u,steam?0xcf9da2u:0xcf6402u,
+        steam?0xcf9ad5u:0xcf6135u,steam?0xcfa11fu:0xcf677fu,steam?0x724180u:0x720ea0u,
+        steam?0xcf6ef0u:0xcf3550u};
+    for (auto rva:reservationSpans) {
+        image.ToggleByte(rva);
+        Check(!nmb::PrepareCombatCapability(NMB_CAP_FIRE_RESERVATION,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_FIRE_RESERVATION).empty(),"reject changed reservation dependency");
+        Check(nmb::PrepareCombatCapability(NMB_CAP_AREA_ONLY_FIRE,steam,image.base),"area check remains independent");
+        image.ToggleByte(rva);
+        Check(nmb::PrepareCombatCapability(NMB_CAP_FIRE_RESERVATION,steam,image.base)
+            && nmb::CombatHooks(NMB_CAP_FIRE_RESERVATION).size()==1,"restore reservation capability");
+    }
     const size_t fireSpans[]{steam?0x13b4e60u:0x13b14c0u,steam?0x13b50f4u:0x13b1754u,
         steam?0x13b5110u:0x13b1770u,steam?0xcf2cd0u:0xcef330u,steam?0x22c3550u:0x22bfba0u,
         steam?0x202d1a7u:0x20297f7u,steam?0x20283a7u:0x20249f7u,steam?0x202d2a7u:0x20298f7u,

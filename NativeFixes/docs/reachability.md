@@ -1,6 +1,6 @@
 # Conservative inland checks
 
-Research only, 2026-12-23. [Decision register](review.md#lineofsight) and [paired range and navigation controls](../../Documentation/reverse-engineering/water-building-reachability-20261223.md#effective-weapon-range-and-ring-search-controls).
+Order rejection remains research only. See [bounded initial selection](#bounded-initial-selection-in-080) for the current automatic preference. [Decision register](review.md#lineofsight) and [paired range and navigation controls](../../Documentation/reverse-engineering/water-building-reachability-20261223.md#effective-weapon-range-and-ring-search-controls).
 
 ## Short circuit before considering an order rejection
 
@@ -38,3 +38,69 @@ MSVC x64 /O2 /fp:strict /W4 /WX. Packed.cpp compared 50,000 random boxes and sin
 **Mode selection** — Read the live weapon range for ordinary fire. Read the actual command's item action distance for mortar mode with its native source adjustment. Do not assign the largest equipped action distance to every shot. For permanent rejection keep the separate conservative check across relevant alternatives and effects. If that check is incomplete, preserve the order. Re-read after publication, switching ammunition, approach, delayed actions and loads. Never cap values by the vanilla catalog.
 
 **In-game controls still needed** — Inspect an actual 101831 instance across the end of 150860, including an old and a new order. Compare a scripted blocking switch without a map reload. Record +70, +78, +A0, pending rectangles, final Water cells, current weapon and action distances, movement, order and launch independently. Repeat with a modded weapon above vanilla ranges, an expiring negative upgrade, a mortar, an AI pursuit and peers. Do not infer permanent inaccessibility from temporary objects.
+
+## Current ordinary firing window
+
+[Original world-coordinate tests](../../Documentation/reverse-engineering/water-building-reachability-20261223.md#world-coordinates-and-ordinary-fire) extend the single-ring counterexample through the original planner wrapper. Keep the existing equal-class gate intact until rejection has a sound alternative. Merely forcing the unequal-class branch could discard reachable coastal targets.
+
+Local ModDrafts/NativeFixesReview/CurrentWater.h SHA-256 233f80fa77e9a760d58da72d8d806cd0244c9e1de1034579206fd14344282fbb builds on PackedWater.h. Run out/los-rank/CompileInland.cmd with sibling los-build present and pass the pinned image and ubi or steam to Inland.exe. Inland.cpp SHA-256 4028f91fa9485817d3c0ab9f53af88e731926511149c0e46046f5fd4bf37e6a5. MSVC x64 /O2 /fp:strict /W4 /WX. Both profiles passed 78 wrapper checks, 15,000 one-cell cases each and uncertainty controls.
+
+The draft requires coherent unit-scale masks and a complete dense grid. Expand a square by one cell beyond rounded-up range, check the excluded half planes against squared range, then require all three masks and every final cell to agree. Preserve even disconnected possible water. A missing page, unsupported layout, pending changes, edge clipping, invalid coordinates or excessive cost cannot authorize a denial. The 128-unit test budget is a skip threshold. Keep item modes separate. NoCurrentWaterCell is scoped to the supplied ordinary range and snapshot only. It is not a permanent order verdict.
+
+Local 31-batch warm medians for 1,000 all-blocked windows at radii 40, 84 and 128 were 0.78–0.80, 3.07–3.11 and 5.81–5.87 ms after SSE2 row checks, compared with about 2.5, 10 and 22.5 ms scalar. Reused synthetic grids exclude live acquisition, dispatch and native pathfinding. Avoid running for each fleet member on each tick.
+
+The standalone draft has no runtime hook. Outstanding evidence for refusing an order includes movement exceptions, coherent grid access at the exact call, possible future range changes and independent item attacks. An automatic first-choice preference would be a different decision from refusing an order. Keep the latter allowed under uncertainty.
+
+## Initial water preference in 0.7.0
+
+User-approved scope under LineOfSight, off by default. [Host filter](../../NativeModBase/combat_hooks.cpp) and [water checks](../../NativeModBase/inland_water.h) in NativeModBase 0.12.0 use the existing automatic selection entry. The separate combat.idle_inland_search.v1 subscription leaves the original water and stationary votes unchanged. Older hosts lack this extension. No new hook or stored marker.
+
+Only an idle Water owner with no primary, stored target, command, executing state or pending queue entry qualifies. The original gated ranker already excludes distant candidates. For the ungated mixed batch of two to eight candidates, require one or two out-of-range buildings with a Building asset and no Walking. Every such building must pass the current water exclusion checks. All other candidates must be within ordinary range with usable target-side sight caches. Pass only visible in-range candidates in original order to the original ranker if at least one exists and the capability votes for the preference. Otherwise pass the complete native batch. Assignment, weapon eligibility, actual fire, special actions, manual commands and pursuit remain native. No order veto, including if the building is the only candidate.
+
+The checks use an enclosing square, current effective range, all three masks and an audited dense, sparse or tree grid in the calling session. Early exits include any possible water cell, pending edits, missing storage, unsupported maps, clipped windows and effective range above 128. These are conservative work limits. No wall clock, shared search budget, path request, memoization or additional save data. Input pointers are borrowed during one call only. Original sight queries may expand an existing cache.
+
+Local out/los-rank/CompileInlandFleet.cmd and CompileWaterCells.cmd use sibling inland-build with integrated Release under all. Invoke each output with the pinned executable path and ubi or steam. InlandFleet.cpp SHA-256 51aa2f7eae0cad66eae0e98511c3f03576a4a8deb9a5fe17138d149ab84daced. A preliminary harness initialized original services over its test doubles and failed before timing. Final fixture prepares first, then substitutes services. Both original rankers picked the closer visible alternative over the distant armed building on fully blocked maps. Opening one water cell at range 40 restored native priority. Reversing owner traversal preserved results. Per 1,000 synthetic searches (two candidates, 201 timed batches), median Ubisoft/Steam microseconds were 687/686 for inland, 472/471 for possible water and 20/20 for a pending order. The latter made zero added map, range or sight calls. These figures exclude actual collection, original LOS, map acquisition, group dispatch and combat. [Original cell controls](../../Documentation/reverse-engineering/water-building-reachability-20261223.md#synchronous-water-layer-reads-during-initial-selection) covered 30,000 windows per profile.
+
+Live gates remain open. On matching peers compare chosen IDs and actual fire at the same simulation tick for inland and coastal placement, map changes, disjoint session views, restored saves, expired and boosted ranges, item actions, AI pursuit, reissued manual orders and a fleet of 1,000 ships. A local initialization flag and an empty pending list alone cannot certify map publication or peer agreement. Keep disabled for general multiplayer until validated.
+
+Offline Release passed 59 integrated, 43 standalone host, 14 SDK-only consumer and one standalone catalog test. Suites overlap. Local NativeFixes-0.7.0-NativeModBase-0.12.0.zip SHA-256 4ff88b15a48e6b76bd43211ead37d3f24d0d13fe8d6a69f691c0197c35a8b3c1.
+
+## Large island battles after 0.7.0
+
+Historical comparison before 0.8.0. The limits of eight total and two distant objects bound scratch storage, visibility queries and whole water windows per idle search. They are host policy, not a limit in the original ranker. Exceeding either preserves the entire list. An extra reachable distant building also keeps the entire list, so raising the limits alone misses mixed coastal cases.
+
+Local out/los-rank/Large.cpp SHA-256 1dc7c04979205824ed71d15578a7f0790d8fef1c779e17e9ab021f1e4c51e3c1. CompileLarge.cmd with sibling los-build present and the same pinned EXE and ubi or steam arguments. MSVC x64 /O2 /fp:strict. Methods 0, 1, 2, 3 and 4–6 respectively run the original, every building, an enclosing square, winner only and winner with nearest 8/16/32. The prototypes call the original once before considering a different result. Prequalified fixture inputs, ordinary range 40, clustered armed buildings on a dense blocked grid and one closer visible unarmed target. Median milliseconds per 1,000 synthetic searches, Ubisoft / Steam, two warmups and eleven timed batches (five for every building). Each column includes original ranking.
+
+| Candidates per ship | Original | Every building | Enclosing square | Winner only |
+| --- | --- | --- | --- | --- |
+| 16 | 0.107 / 0.103 | 9.80 / 9.63 | 0.98 / 0.97 | 0.78 / 0.76 |
+| 64 | 0.43 / 0.40 | 41.28 / 40.63 | 1.74 / 1.73 | 1.11 / 1.10 |
+| 256 | 1.63 / 1.57 | 165.59 / 163.98 | 3.42 / 3.38 | 2.50 / 2.45 |
+| 1024 | 6.51 / 6.28 | unmeasured | 10.04 / 9.85 | 8.00 / 7.77 |
+
+Original property responses and visibility are stubs. No live LOS, command dispatch, cache growth, grid acquisition, eligibility checks or networking was timed. One thousand owners do not necessarily search at once. Performance comparison is internal to this experiment. A window covering several buildings can include irrelevant water or exceed the work threshold. The winner method checks at most one window even on scattered islands. The mixed control demonstrates a behavior change when a different distant building has possible water. A reachable native winner always stays native.
+
+**Proposed scope** — For a separately versioned large-list preference, keep the same unassigned guards, run native ranking once and consider intervention only on a verified distant fixed winner without current water. Preserve that winner on uncertainty. Use [the narrow rank ordering](../../Documentation/reverse-engineering/water-building-reachability-20261223.md#ungated-ranking-with-an-empty-primary-and-queue-target) and preserve input order on ties. Compare only valid in-range alternatives. Keep manual and AI assignments, existing targets and other search cases outside this change. The existing v1 count snapshot describes all distant entries and visible candidates. Do not silently reinterpret its meaning or call the original twice.
+
+With 255 hidden alternatives, exhaustive visibility can reach 255,000 queries per 1,000 owners. Stable nearest 8, 16 or 32 lists bound queries independently of total candidate count. They missed 17, 0 and 0 alternatives respectively in the same 5,000 shuffled controls per image. All finite prefixes can miss a visible tail. The last-only test demonstrated this with eight. No empirical claim about real fleet distributions follows. For multiplayer avoid wall-clock budgets, shared counters and cross-call caches. Preserve deterministic tie order and test peer agreement, including cache expansion. This prototype does not modify runtime behavior.
+
+## Bounded initial selection in 0.8.0
+
+Approved limit per idle search with NativeModBase 0.13.0 is one water window and at most 16 additional sight calls. [Host implementation](../../NativeModBase/combat_hooks.cpp) and [SDK snapshot](../../NativeModBase/combat_api.h). With combat.idle_winner.v1 the original ranks the entire list exactly once. No size cutoff. An in-range winner uses one probe and stays selected when visible. A distant winner needs a Water owner, no distance gate, a Building configuration, no Walking on the target and a positive current NoWater check. Ignore unrelated distant entries. A reachable distant winner, uncertain evidence or a sole candidate stays native. No window is scanned if no alternative is in range. The 128-unit water scan work limit remains independent of list size.
+
+Scan the complete candidate array for the best in-range alternatives with fixed stack storage. Preserve native Attacker priority and strictly smaller squared distance, then enumeration order. For an ungated remote winner, closer candidates cannot have Attacker under the [empty-ID ranking rules](../../Documentation/reverse-engineering/water-building-reachability-20261223.md#initial-selection-return-and-priority-controls). Stop at the first visible alternative. With a local winner probe at most 15 others, with a remote winner at most 16. Even a visible candidate beyond this prefix stays untested. Failed assignment guards, unknown caches, missing substitution vote or exhaustion preserve the native result. Only the return value is selected. No assignment setter, pursuit change, action mutation or stored history. No wall clock, shared quota, heap allocation for the shortlist or cross-call cache.
+
+The current module requests the new winner vote instead of the legacy prefilters. Without it only older in-range preferences are requested, with a log entry. Legacy subscriptions from other modules can still use their own count snapshots at the same physical ranker. A legacy pass that starts checking visibility or maps precludes a second pass. Two-window legacy filtering is skipped when the winner subscription is active. Maintain identical host, module, settings, assets and subscriptions across peers. Verify active capability logs, list order, pending navigation, cold sight caches, assignment and first shot across a paired reload and reconnect before multiplayer approval.
+
+Local out/los-rank/WinnerFleet.cpp SHA-256 124c5b41a83455c74cd6e429fc02e5cafcb46282581de57e40a964f12feac5bf. Run CompileWinnerFleet.cmd with sibling winner-build/all integrated Release and pass the pinned executable path and ubi or steam to WinnerFleet.exe. Both profiles passed 5,000 original priority comparisons, reversed fleet order and 1,000 pending owners with no added walking config, range, water or sight queries. Synthetic all-hidden case exhausted exactly 16,000 probes for 1,000 ships. The host fixture also checks the 16th and 17th positions, active IDs, pending work, equal distances and no vote. A first boundary fixture retained an earlier tie setup. The corrected test restores the last entry before counting local alternatives.
+
+Median milliseconds per 1,000 simulated owners, 21 timed batches after two warmups. One visible in-range unarmed alternative and distant armed buildings, range 40, blocked synthetic dense grid. Original ranker and production adapter, substituted game services including property access and visibility. No live collection, real cache expansion, command dispatch, hook backend, multiplayer or frame timing.
+
+| Candidates | Ubisoft original / enabled | Steam original / enabled |
+| --- | --- | --- |
+| 16 | 0.116 / 0.808 | 0.111 / 0.808 |
+| 64 | 0.462 / 1.207 | 0.441 / 1.195 |
+| 256 | 1.784 / 2.813 | 1.698 / 2.723 |
+| 1024 | 7.121 / 9.238 | 6.778 / 8.878 |
+
+Release checks passed 59 integrated, 43 standalone host, 14 standalone SDK consumer and one standalone catalog test. Overlapping suites. Local NativeFixes-0.8.0-NativeModBase-0.13.0.zip SHA-256 131399dff2e9a0328c81c7f28467d860f751b3a0bb08116caddfe06403917cac.
