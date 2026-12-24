@@ -102,6 +102,25 @@ s = s.replace('Unfreeze(&threads);', 'if (!Unfreeze(&threads)) status = MH_UNKNO
 # Describe the same bytes EnableHookLL writes using its internal relay and
 # patchAbove flag. Never use live bytes as the expected post-activation image.
 s += '''
+/* Only after ApplyQueued. Reuse its checked suspension/cleanup path. */
+MH_STATUS WINAPI NmbStartupEdit(BOOL (WINAPI *edit)(void*), void* context)
+{
+    MH_STATUS status = MH_ERROR_NOT_INITIALIZED;
+    EnterSpinLock();
+    if (g_hHeap != NULL)
+    {
+        FROZEN_THREADS threads;
+        status = Freeze(&threads, ALL_HOOKS_POS, ACTION_APPLY_QUEUED);
+        if (status == MH_OK)
+        {
+            if (!edit(context)) status = MH_ERROR_MEMORY_PROTECT;
+            if (!Unfreeze(&threads)) status = MH_UNKNOWN;
+        }
+    }
+    LeaveSpinLock();
+    return status;
+}
+
 /* Private host helper. The backend still owns all code writes. */
 BOOL WINAPI NmbMinHookGetPatch(LPVOID target, LPCVOID* address, LPBYTE expected,
     SIZE_T capacity, SIZE_T* size)

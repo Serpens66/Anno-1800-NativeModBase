@@ -19,6 +19,7 @@
 #include "event_scope.h"
 #include "host_claim.h"
 #include "hook_diagnostics.h"
+#include "unique_types.h"
 
 #include <Windows.h>
 #include <bcrypt.h>
@@ -390,6 +391,9 @@ void Initialize() {
         {NMB_CAP_MODULE_PARENT,+[](const char*,bool s,unsigned char* image){return nmb::PrepareModuleParent(s,image);},
          +[](const char*){return nmb::ModuleParentHooks();},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Area-scoped Mod1-Mod20 build-menu selection; live acceptance pending",NMB_VOTE_NONE},
+        {NMB_CAP_UNIQUE_TYPES,nmb::unique_types::prepare,
+         +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
+         "Ubisoft only. Fixed Mod21/22 mapping required on reload. Experimental single-player.",NMB_VOTE_NONE},
         {NMB_CAP_SESSION_DATA,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Current session policy callbacks only. Save transfer only. No live replication.",NMB_VOTE_NONE},
         {NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
@@ -474,6 +478,7 @@ void Initialize() {
     reserved.require(attackSite);
     reserved.reserve(base+profile->attack_call,0,sizeof AttackCall);
     nmb::reserve_builtin_sites(reserved,base,steam);
+    if (!steam && policies.wants(NMB_CAP_UNIQUE_TYPES)) nmb::unique_types::reserve(reserved,base);
     MODULEINFO bounds{};
     if (!K32GetModuleInformation(GetCurrentProcess(),GetModuleHandleW(nullptr),&bounds,sizeof bounds)
         || bounds.lpBaseOfDll!=base) bounds.SizeOfImage=0;
@@ -509,7 +514,7 @@ void Initialize() {
         Log("shared detour binding failed\r\n");
         return;
     }
-    if (hooks.hooks().empty()) {
+    if (hooks.hooks().empty() && !policies.wants(NMB_CAP_UNIQUE_TYPES)) {
         reportCapabilities("no_physical_hook_requested");
         return;
     }
@@ -589,7 +594,7 @@ void Initialize() {
     if (status == MH_OK) {
         phase = "backend_hook_queue_failed";
         std::erase_if(patches,[&](const auto& p){return !needed(p.spec);});
-        if (patches.empty()) {
+        if (patches.empty() && !policies.wants(NMB_CAP_UNIQUE_TYPES)) {
             reportCapabilities("no_remaining_hook");
             return;
         }
@@ -616,6 +621,20 @@ void Initialize() {
     if (status == MH_OK && CheckHookIntegrity(patches, imageBase)) {
         phase = "published_patch_mismatch";
         status = MH_UNKNOWN;
+    }
+    if (status==MH_OK && policies.wants(NMB_CAP_UNIQUE_TYPES)) {
+        nmb::unique_types::Plan plan{base};
+        phase="unique_type_startup_failed";
+        status=plan.build() ? NmbStartupEdit(plan.apply,&plan) : MH_ERROR_MEMORY_ALLOC;
+        if (status==MH_OK && plan.matches()) {
+            Log("UniqueType installed before ToolOne registry publication; 14 sites verified; Mod21=38/65 Mod22=39/66\r\n");
+        } else if (!plan.written && plan.restored && status!=MH_UNKNOWN) {
+            for (auto& cap:capabilities)
+                if (!strcmp(cap.id,NMB_CAP_UNIQUE_TYPES)) cap.state=NMB_CAP_UNAVAILABLE;
+            policies.reject_unavailable();
+            Log("UniqueType unavailable; startup edit rejected\r\n");
+            status=MH_OK;
+        } else status=MH_UNKNOWN;
     }
     if (status != MH_OK) {
         activation.store(NMB_CAP_UNAVAILABLE, std::memory_order_release);

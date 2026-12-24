@@ -6,7 +6,7 @@
 - Keep fix policies independent and explicit about their intended scope. Use the base's build/capability information, not storefront guesses. An unavailable or incompatible capability must be reported, not replaced by a private detour.
 - Read the [decision register](docs/review.md) before reviewing or changing any option. Update its decision, rationale, evidence and remaining tests after each change. An opt-in default does not establish an accepted exception.
 - Correct verified root causes. Compensating or post-load repairs require the benefit/risk comparison specified above. Preserve original call/side-effect ownership in NativeModBase.
-- Text is UTF-8/CRLF; keep build outputs in the configured ignored Documentation output directory. No installation, commit or publication without authorization.
+- Text is UTF-8/CRLF; keep build outputs in the configured ignored Documentation output directory. Mod installation and testing are pre-authorized under the [project rules](../AGENTS.md). Commits and publication still require authorization.
 
 ## Optional local shared tools and guidance
 

@@ -4,6 +4,10 @@
 
 Read these repository-wide rules first, then [documentation entry](Documentation/README.md), [coverage](Documentation/reference/coverage.md), [open contracts](Documentation/reference/discrepancies.md) and the affected directory's AGENTS.md. Before host/SDK/module architecture work, read the [independence review](Documentation/reverse-engineering/native-host-independence.md). These instructions and linked contracts are available in this repository; a surrounding workspace or the author's local tools are not prerequisites.
 
+### Local multiplayer tests
+
+In the Anno workspace, first read the [local isolated Connect procedure](../ModDrafts/AnnoLos/README.md#isolated-connect-invitations) when available. Start with host Connect fully closed. Never take over the user's launcher, touch their work desktop, switch desktops or use global input. Start Connect and then Anno on the same hidden host desktop. If needed, invoke UbisoftConnect.exe again there after game startup. With the private lobby open, use the authorized friend's Connect context menu to invite even if Anno reports them offline. Use the client watcher to verify receipt and team assignment. No presence toggle was needed. Separate teams were tested, same-team co-op and reload remain open for this route.
+
 ## Required host and consumer boundaries
 
 These are architectural contracts for all current and future consumers, not just NativeFixes. Preserve them in implementation, build scripts, packaging and tests:
@@ -33,12 +37,12 @@ Use existing relevant regression tests and extend them for a concrete missing ca
 - NativeModBase must configure/build/test/package without NativeFixes or any sibling module. Aggregate consumer integration belongs at repository level and remains optional. Do not weaken build/profile rejection or safety gates to make an example module load.
 - Read each project's AGENTS.md before modifying it. Preserve encoding, CRLF, structure and useful comments. Use existing tools; consult the configured central tool instructions before general downloads/installations. No lasting PATH/system changes.
 - Put generated binaries, executable references, decompilations and native databases under ignored Documentation/out, with local source paths in ignored Documentation/local.json. Protect retained reference inputs from cleanup. Retain historical receipts/hashes and source snapshots rather than silently rewriting their evidence.
-- Do not install into the game, commit, publish or send messages without authorization. Local creation/testing is not deployment. Ask about material alternative solutions; necessary questions have no timeout. Git/Lua use the prescribed outside-sandbox route.
+- The project owner authorizes chats and subagents to install and test Anno 1800 mods and required test components without separate approval on the project host and designated test client. Coordinate concurrent tests, protect existing files and saves, and restore temporary changes after testing. Commits, publication and messages still require authorization. Ask about material alternative solutions; necessary questions have no timeout. Git/Lua use the prescribed outside-sandbox route.
 
 ## Optional local shared tools and guidance
 
 When useful, consult [AI Agent Tools](<D:/CDesktopLink/Unterlagen/AI Agent Tools/AGENTS.md>) for general guidance, program notes and existing tools. This optional reference applies only when that local directory is accessible; it is not a prerequisite for cloud/GitHub-only chats. The project-specific instructions in this file remain unchanged.
 
-For local ASI tests, check for the optional, Git-ignored `Documentation/out/ASILoader/version.dll` first. It is a test input only. Never bundle it with NativeModBase or require it for builds. See the [loader guide](ASILoader/README.md) for the official source. Game installation requires separate authorization.
+For local ASI tests, check for the optional, Git-ignored `Documentation/out/ASILoader/version.dll` first. It is a test input only. Never bundle it with NativeModBase or require it for builds. See the [loader guide](ASILoader/README.md) for the official source. The project test authorization above includes the verified local ASI loader.
 
 Local retained modder tools and donor analysis, when available: [import inventory](Documentation/out/modder-tools/IMPORT.md). Resolve paths via ignored `Documentation/local.json` under `retainedImports.modderTools`; these are protected reference inputs, not disposable build output or audited Vanilla contracts.

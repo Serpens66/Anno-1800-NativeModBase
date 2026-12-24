@@ -1,0 +1,42 @@
+# NativeEnumExtensions 0.1.0
+
+Experimental SDK 4 module for ordinary **UniqueType** keys on Ubisoft 21.35902.2.34203 only. Requires the matching [NativeModBase](../NativeModBase) with the [fixed capability](../NativeModBase/unique_types_api.h). NativeFixes is independent. No XML is necessary to register the names. Content mods must use them explicitly.
+
+| XML name | Ordinal | Persistent WORD ID |
+| --- | ---: | ---: |
+| Mod21 | 38 | 65 |
+| Mod22 | 39 | 66 |
+
+The original 38 triples stay unchanged. These IDs are fixed for this experiment. Keep the same host, extension and asset definitions on every load. There is no global mod-ID coordination, save migration or enforcement if a DLL is missing. **Do not load an extended save without the same mapping.** A skipped or rejected module cannot stop Anno loading XML or a save. Test only with disposable single-player profiles.
+
+The module requests one versioned capability during initialization. Identical subscriptions share the same fixed mapping. No callback changes gameplay. The host checks the executable SHA-256, five entries, 14 instructions, all original names and IDs, and the unpublished ToolOne registry. It copies the original pointers and IDs to read-only storage near the image, appends the two pairs and redirects six table operands with eight bounds. The row reader uses image-relative addressing. Other table references are RIP-relative. Neither the EXE file nor UniqueScope changes. The count moves to 40 and FFFF remains invalid. No automatic module-parent selection is added.
+
+## Build and verification
+
+From Native with MSVC x64 and CMake 3.24 or newer. For a separate SDK checkout set NATIVE_MOD_BASE_SDK to its header directory.
+
+    cmake -S NativeModBase -B Documentation/out/enum-host -G "Visual Studio 17 2022" -A x64
+    cmake --build Documentation/out/enum-host --config Release
+    ctest --test-dir Documentation/out/enum-host -C Release --output-on-failure
+    Documentation/out/enum-host/Release/NmbUniqueTypeTests.exe "<absolute path to the audited Ubisoft EXE>"
+    cmake -S NativeEnumExtensions -B Documentation/out/enum-prep -G "Visual Studio 17 2022" -A x64
+    cmake --build Documentation/out/enum-prep --config Release
+    ctest --test-dir Documentation/out/enum-prep -C Release --output-on-failure
+
+Use a local ASI loader, scripts/NativeModBase.asi and NativeModBase/modules/NativeEnumExtensions.dll beside the EXE. Check the current process in NativeModBase/host.log for the 14 verified sites and active enum.unique_type.mod21_mod22 before using test content. Zero enabled function hooks is expected for this module alone. Exit completely before removing test files.
+
+## Review and evidence, 2026-12-24
+
+[Category contracts](../Documentation/reverse-engineering/enum-extension-specification-20261215.md), [UniqueType consumers](../Documentation/reverse-engineering/enum-uniquetype-specification-20261215.md), [ToolOne ordering](../Documentation/reverse-engineering/enum-toolone-initialization-20261215.md), [combat routing](../Documentation/reverse-engineering/combat-enum-functional-routing-20261215.md).
+
+UniqueType was the only reviewed candidate with two scalar bindings and dynamic registries requiring no owner expansion. ItemAllocation needs fixed text, weight and reward rows despite mask space. Region requires 55 bindings and fixed arrays including persistent UI state. ParticipantID requires 65 bindings, sentinel changes and archive migration. AttackType requires physical arrays, AI ALL and role routing. AttackableType also needs shared owner changes, target masks and danger lookups. No other category is enabled.
+
+- Standalone host build and package, 31 CTests passed. The separate descriptor test checks rejected APIs, missing capabilities, payload versions and subscription results. The hash-gated image test checked all mappings, 14 modified operands, page protections, rejection at each changed instruction, changed tables, late startup, duplicate activation and Steam rejection. Executed the original inverse routine for short names and sentinels before and after the edit.
+- Two background single-player runs with only the local test mod. Both logged the early edit before registry publication. For Area, Trade Union 1010516 and Town Hall 100415 each built once and independently blocked duplicates after reload. The save contained two-byte IDs 65 and 66. Demolishing and rebuilding the union changed its object ID and retained the town hall.
+- Second fresh game with two rows per building. Trade Union used Session Mod21 plus Area Mod20. Town Hall used Game Mod22 plus Area Mod19. The save and post-reload session backup retained the same GUID, object ID and persistent ID per scope, including 64 and 63 for the controls. The town hall showed a profile limit. The union showed an island limit, so the session record alone does not establish cross-island enforcement.
+
+## Safety limits
+
+The startup edit reuses the hardened backend's thread snapshot after queued hooks. The host reserves the five function ranges against generic detours, checks the inputs again while stopped, acquires all protections before writing, verifies the result and attempts restoration before resuming on a failed check. Successful tables remain resident for process lifetime. No hot unload, live retry, full rollback guarantee, concurrent thread-creation exclusion or detection of all third-party modifications. Restart after any incomplete activation. The existing hook diagnostic covers detour jumps only. OS failure injection for this edit, combined-provider activation and startup races remain open.
+
+No live certification of ModuleParentType, custom defaults or inheritance, named/legacy archive fallback, old-save migration, intentionally changed mappings, GUID changes, cross-island or cross-session limits, Steam or multiplayer. The tests exercised ordinary BuildingUnique rows. The game can synchronize session backups automatically.

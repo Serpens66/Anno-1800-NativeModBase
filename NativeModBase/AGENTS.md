@@ -17,7 +17,7 @@ These instructions apply to this directory and its descendants, including future
 - Every native change must address the applicable safety checklist and retain a review record of evidence, tests, unsupported cases and open gates. Mark a gate not applicable only with a reason; unavailable evidence is pending, never passed.
 - Do not claim atomic installation, safe unload, save compatibility, multiplayer support or a completed fix from successful loading or model tests alone. Report the exact evidence tier and unresolved failure paths.
 - Keep initialization completion distinct from initialization started, publish shared state with synchronization, and define the lifetime/reset of every cache or cooldown. Match every native field's width, signedness and layout; exercise padding in layout tests.
-- Preserve existing encoding, CRLF, structure and useful comments. Keep build/research outputs under the configured ignored Documentation output directory. Do not install, commit or publish without authorization.
+- Preserve existing encoding, CRLF, structure and useful comments. Keep build/research outputs under the configured ignored Documentation output directory. Mod installation and testing are pre-authorized under the [project rules](../AGENTS.md). Commits and publication still require authorization.
 
 ## Optional local shared tools and guidance
 

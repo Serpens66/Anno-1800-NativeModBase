@@ -180,3 +180,15 @@ These results supersede the corresponding open SP cases above. Reproduction, loc
 - LineOfSight. With all seven options, the independent Fleet200LOSBase range-95 case repeated the idle switch at step 7704. The replacement passed the following two primary visibility checks. Remote inland replacement remains separate.
 - FlakTargeting. On 720, the passive 111126 was equipped and 192164 in cargo. The mixed attack order on 102449 produced fire vetoes. With only 192164 equipped, a deliberate water shot produced an impact. Damage attribution and a valid airborne target remain separate controls.
 - No new MP session in this follow-up. The private XML fixtures and single-player saves are not multiplayer qualification.
+
+## Paired FixLab run, 2026-12-24
+
+Two Ubisoft peers on the same co-op team, all seven options enabled, private instrumented host and XML fixture. The SP profiles were absent from the MP filter, so the scenarios were rebuilt in one new game. Local evidence in ModDrafts/FixLab/out/coop. Run check.py beforeLoad from the workspace using its full relative path.
+
+- Both recorded the same ordered 3688 events including step, owner, target and decision. 1703 blocked and 282 visible primary checks, 1703 release votes. No recorded idle winner or alternate. Separate aggregate counts per peer were 99 chain vetoes and erasures, 112 regular fire vetoes with passive ammo and one notification veto. Mortar impact visible on host. No shot count or timing equivalence inferred from aggregate counters.
+- Each peer independently selected the automatic terminal parent once. Host built first, client rebuilt after removal. Four defense plans produced inactive requests on each peer. No positive blueprint veto in this engagement.
+- Both recorded one changed ore with snapshot_digest 4994433364592694302 on saving LabKoopErz. No desync or fatal logged before leaving for reload. Each log included a connection failure. This does not qualify every save, load, DLC or mod combination.
+
+### Same-process co-op reload
+
+Both peers rejoined LabKoopErz and reported read_digest 4994433364592694302 and substitute 1386. Both displayed iron at the original helium site. Inactive plan requests progressed 4 / 12 / 13 / 14 before reload, after rejoining, after construction and after cancelling another plan. Both saw the built gun and the removed plan. Other inactive requests differed by six after rejoining. No additional combat events. No desync or fatal logged. Four new client OnBigDataFractionMessage errors, also observed on an earlier reload, remain unexplained. No general MP clearance or positive MP blueprint combat exclusion established.
