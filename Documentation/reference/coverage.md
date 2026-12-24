@@ -1,5 +1,7 @@
 # Native coverage and current work
 
+[Enum profile comparison](../reverse-engineering/enum-profile-comparison.md) covers 12 name inventories, the two ordinary UniqueType layouts and original offline paths.
+
 [Paired layout evidence](../reverse-engineering/layout-parity.md) covers the remaining 344 partial views on Steam 34201.
 
 The [shared layout catalog](../reverse-engineering/native-modbase-development.md#shared-layout-catalog) covers exact-build storage slices, their sources and standalone SDK generation.
