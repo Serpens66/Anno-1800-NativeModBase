@@ -1,0 +1,59 @@
+#pragma once
+#include "registration.h"
+#include <cstdint>
+#include <optional>
+
+namespace nee::saved {
+using registration::Definition;
+using Reserved = std::span<const char* const>;
+using Bytes = std::vector<std::uint8_t>;
+
+inline constexpr std::uint32_t FirstOrdinal = 40, FirstId = 67, CountLimit = 127;
+inline constexpr std::size_t MaxEntries = CountLimit - FirstOrdinal;
+inline constexpr std::size_t MaxOwnerBytes = 255;
+
+struct Entry {
+    Definition definition;
+    std::uint32_t id, ordinal;
+    std::uint64_t mask = 0;
+    bool operator==(const Entry&) const = default;
+};
+using Directory = std::vector<Entry>;
+
+enum class Status {
+    Ok, InvalidBase, UnsupportedVersion, UnsupportedCategory, Malformed,
+    InvalidEntry, Duplicate, OwnerConflict, Full, IdExhausted
+};
+
+// Supply the preflighted base table (38 stock names and the two fixed names).
+// All calls preserve the previous output on failure. Missing payload is a
+// separate host state. Never treat a failed Decode as an empty directory.
+Status Encode(const Directory& saved, Reserved reserved, Bytes& output);
+Status Decode(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& output);
+
+struct Numbers {
+    std::uint32_t id, ordinal;
+    bool operator==(const Numbers&) const = default;
+};
+
+struct Mapping {
+    const Directory& Saved() const { return saved_; }
+    const Directory& Process() const { return process_; }
+    // Dynamic entries only. A null result must never fall back to a
+    // different identity just because the two numbers happen to match.
+    std::optional<Numbers> FromSavedId(std::uint32_t id) const;
+    std::optional<Numbers> FromSavedOrdinal(std::uint32_t ordinal) const;
+    std::optional<Numbers> FromProcessId(std::uint32_t id) const;
+    std::optional<Numbers> FromProcessOrdinal(std::uint32_t ordinal) const;
+private:
+    Directory saved_, process_;
+    std::vector<Numbers> toProcess_, toSaved_;
+    friend Status Reconcile(const Directory&, const Directory&, std::span<const Definition>, Reserved, Mapping&);
+};
+
+// process contains all previously allocated process slots, including inactive
+// names used by other saves. Only active claims may extend the selected save.
+// The result is provisional until the caller validates the load generation.
+Status Reconcile(const Directory& saved, const Directory& process,
+                 std::span<const Definition> active, Reserved reserved, Mapping& output);
+}

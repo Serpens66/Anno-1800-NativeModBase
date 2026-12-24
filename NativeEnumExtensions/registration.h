@@ -24,6 +24,7 @@ struct Result {
 
 // ASCII key shared by duplicate checks, allocation and saved-owner lookup.
 // Keep the original spelling in the table for XML and inverse conversion.
+bool Identifier(std::string_view value);
 std::string NameKey(std::string_view name);
 
 // sources must already be selected by the loader. reservedUniqueTypes holds

@@ -23,6 +23,12 @@ Use an ASCII letter or underscore first, followed by ASCII letters, digits or un
 
 Absent files are silent. DTDs, files larger than 1 MiB and malformed documents are rejected per file. Unknown categories and invalid entries generate contextual diagnostics while independent valid siblings remain eligible. The parser returns diagnostics to the caller. No dialog is opened.
 
+## Saved directory under development
+
+The separate directory codec records owner, category, spelling, ID, ordinal and a zero mask per UniqueType. Version 1 uses little-endian fields and a CRC32. The 40 reserved values leave 87 additional entries under the current instruction limit. The directory uses at most 30,205 bytes with 255-byte owner IDs. Runtime capacity and persistence still require in-game verification.
+
+Reconciliation retains missing owners and translates both IDs and ordinals between a selected save and the process. It leaves the previous result intact on validation failure. The codec tests exercise damaged data and switching saves. The game archive reader and writer have yet to be connected.
+
 ## Build and verification
 
 From Native with MSVC x64 and CMake 3.24 or newer. For a separate SDK checkout set NATIVE_MOD_BASE_SDK to its header directory.

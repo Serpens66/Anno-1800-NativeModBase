@@ -14,15 +14,15 @@ std::string NameKey(std::string_view name) {
     return key;
 }
 
-namespace {
-using Microsoft::WRL::ComPtr;
-constexpr auto category = "UniqueType";
-
 bool Identifier(std::string_view value) {
     auto letter = [](char c) { return ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '_'; };
     return !value.empty() && value.size() <= 63 && letter(value.front()) &&
         std::all_of(value.begin() + 1, value.end(), [&](char c) { return letter(c) || ('0' <= c && c <= '9'); });
 }
+
+namespace {
+using Microsoft::WRL::ComPtr;
+constexpr auto category = "UniqueType";
 
 std::string Utf8(const wchar_t* text) {
     if (!text || !*text) return {};
