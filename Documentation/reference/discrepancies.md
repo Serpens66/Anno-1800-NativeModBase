@@ -240,3 +240,7 @@ The [idle search](../reverse-engineering/los-command-and-fire-20261223.md#idle-s
 [World-space ring counterexample](../reverse-engineering/water-building-reachability-20261223.md#world-coordinates-and-ordinary-fire) shows an out-of-range answer despite a closer available cell. Current grid exclusion alone cannot prove permanent inability to fire.
 
 [Water snapshot boundaries](../reverse-engineering/water-building-reachability-20261223.md#synchronous-water-layer-reads-during-initial-selection) remain local to the current session call. Initialization and pending-work checks cannot certify synchronized peer snapshots or future weapon reach.
+
+## LOS fleet cost (2026-12-24)
+
+A fixed number of calls does not bound expansion cost tightly. Reversed inputs on one fixed mask do not certify peer agreement after mask changes. See [test boundaries](../reverse-engineering/projectile-terrain-visibility-20261215.md#offline-fleet-measurements-2026-12-24).

@@ -206,3 +206,7 @@ The [ChangeGUID input check](../reverse-engineering/dlc-slot-vanilla-lifecycle-a
 [Ungated empty-ID ranking](../reverse-engineering/water-building-reachability-20261223.md#ungated-ranking-with-an-empty-primary-and-queue-target) covers Attacker priority, stable ties and 5,000 filtered original comparisons per profile.
 
 [Initial selection return and priority controls](../reverse-engineering/water-building-reachability-20261223.md#initial-selection-return-and-priority-controls) compare stable priority under a bounded visibility search against repeated original subset ranking on both images.
+
+## LOS fleet cost (2026-12-24)
+
+Ubisoft original HasLOSTo and expansion ran offline with live single-player lookup tables and synthetic fleet inputs. See [measurements and scope](../reverse-engineering/projectile-terrain-visibility-20261215.md#offline-fleet-measurements-2026-12-24).

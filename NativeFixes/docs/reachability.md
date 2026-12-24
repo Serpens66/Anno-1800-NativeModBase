@@ -104,3 +104,7 @@ Median milliseconds per 1,000 simulated owners, 21 timed batches after two warmu
 | 1024 | 7.121 / 9.238 | 6.778 / 8.878 |
 
 Release checks passed 59 integrated, 43 standalone host, 14 standalone SDK consumer and one standalone catalog test. Overlapping suites. Local NativeFixes-0.8.0-NativeModBase-0.13.0.zip SHA-256 131399dff2e9a0328c81c7f28467d860f751b3a0bb08116caddfe06403917cac.
+
+## Native sight cost (2026-12-24)
+
+[Original Ubisoft sight function measurements](../../Documentation/reverse-engineering/projectile-terrain-visibility-20261215.md#offline-fleet-measurements-2026-12-24) isolate the additional calls from ranking. The 16-call cap is per idle search. Shared targets amortize expansion. Widely separated groups attacking different targets can cost much more. Keep deterministic candidate order and limits. Do not select based on elapsed time, pointer order or peer-local cache state. Other reservation and fallback paths need separate accounting. Verify real fleet counts, simulation steps, orders, cache invalidation and rejoin on both peers before claiming multiplayer qualification.

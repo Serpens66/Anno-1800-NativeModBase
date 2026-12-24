@@ -82,3 +82,22 @@ Ordinary firing already uses **candidate-target Attackable with shooter position
 This LOS can produce a terrain veto insensitive to a higher projectile arc: its ordinary cache path has no arc input and uses the coarse source mask above. It cannot certify which actual shot clears an island, later projectile collision, or replacement of a blocked canonical target.
 
 Remaining work is specific: selected ordinary-shot muzzle/target and effective resource, motion/trajectory collision evaluator, second-grid producer, mask rebuild timing, and target-retention/reacquisition writers. Bypassing the current bit before those joins would not establish the requested actual-trajectory rule. No implementation or gameplay acceptance is claimed here.
+
+## Offline fleet measurements (2026-12-24)
+
+Follow-up on the same Ubisoft SHA-256. A separate local single-player run of The Silver Cage supplied only lookup data. Two matching reads of the initialized record and index arrays above yielded 2444 records and 109 indices, with R=55. The front end alone gave zero sizes. Local input SHA-256 2028e21b989cd7aeb46709039a2babc9e1ed46257250d8494487c59c7835a336 covers three little-endian DWORDs (55,48880,872), then records and indices. No game memory writes. The input is local only.
+
+OfflineImage ran original CF3550 including CF1800 and 8B95B0 when needed. Fixtures supplied a test TLS context for 22EF70, no optional property 16F, diagnostics off, finite coordinates, 256-square synthetic source mask and preallocated 111-square packed grids. Cold means empty bits and expansion -1 at the correct cell. Allocation, clearing, cell changes, map construction, scheduling and candidate ranking were outside the timed interval.
+
+Local MSVC /O2 /fp:strict, one thread. 1000 distinct synthetic callers in a 40 by 25 formation queried the same 16 targets each, regardless of earlier successes. Across 51 forward and 51 reverse traversals on a mixed mask, 11728 of 16000 results were visible. Every individual result matched on reversal and immediate repetition. Final packed grids matched. Median and p95 milliseconds per batch were 0.644 and 0.666 starting empty, 0.455 and 0.474 warm. No real fleet, Steam equivalence or peer simulation is implied.
+
+Separate sensitivity sweep over 16000 calls at fixed distance using one reused caller, 11 samples per case. Each range spans the medians on fully blocked and fully open masks, in milliseconds.
+
+| Distance | 16 empty grids | 1000 empty grids | 16000 empty grids |
+| --- | --- | --- | --- |
+| 20 | 0.469–0.471 | 1.707–2.016 | 24.954–30.890 |
+| 40 | 0.516–0.530 | 4.454–5.424 | 70.538–87.624 |
+| 80 | 0.664–0.721 | 14.214–18.439 | 233.059–290.632 |
+| 106 | 0.809–0.932 | 24.192–30.400 | 385.190–491.204 |
+
+The last column is an extreme synthetic workload. Warm medians across the sweep were 0.442–0.945 ms. These timings depend on this machine. Query order agreement on a fixed mask does not establish agreement across terrain changes, load, rejoin or differing cache invalidations. Keep wall time and locally observed cache warmth out of simulation decisions.

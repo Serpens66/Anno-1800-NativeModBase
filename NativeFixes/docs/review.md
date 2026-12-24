@@ -127,3 +127,11 @@ Local integrated SHA-256 values
 - NativeFixes.dll 0bfedeae5af592bd54437eaa1ccd09d701afd2b77cc05fcd7acde3666711c366
 - combat_hooks.cpp c603396214fbe0d54c82ab5507a6f27f4d56a500390c850932310ce1f6167b4c
 - fixes.h 83f709bf8a23eb069dd099e8b2a3c5ad84b2a0e5f540e79a1902af5324197364
+
+## LOS qualification update (2026-12-24)
+
+[Offline original sight cost](reachability.md#native-sight-cost-2026-12-24) measured for 1000 synthetic callers. No policy change. The background scenario smoke test covered game control only. Real fleet timing with the mod and synchronized multiplayer remain open.
+
+## LOS single-player fleet comparison (2026-12-24)
+
+Ubisoft 34203, same local Fleet200LOSBase.a7s SHA-256 3d8a32fb9c751c8e190af6810bb46ed6455b20a70483311567da066a8c30a78b. The clean save loaded without the setup mod. 200 real ships with human commands on the same pirate Puckle gun against 3 Puckle guns, 6 cannon towers and 1 heavy gun. One normal-speed run without ASI and one with only LineOfSight on 0.8.0/0.13.0. Both capabilities active in the actual game PID. After 65 wall seconds both snapshots contained 197 ships and five dead defenses including the assigned target. Ship types lost and remaining HP differed. Local receipts in ModDrafts/Fleet200/out. This verifies a live battle under load. It does not isolate a blocked LOS branch, prove order lifetime until destruction, establish performance equivalence or qualify MP. Keep the existing scope and pending acceptance checks.
