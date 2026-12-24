@@ -135,3 +135,48 @@ Local integrated SHA-256 values
 ## LOS single-player fleet comparison (2026-12-24)
 
 Ubisoft 34203, same local Fleet200LOSBase.a7s SHA-256 3d8a32fb9c751c8e190af6810bb46ed6455b20a70483311567da066a8c30a78b. The clean save loaded without the setup mod. 200 real ships with human commands on the same pirate Puckle gun against 3 Puckle guns, 6 cannon towers and 1 heavy gun. One normal-speed run without ASI and one with only LineOfSight on 0.8.0/0.13.0. Both capabilities active in the actual game PID. After 65 wall seconds both snapshots contained 197 ships and five dead defenses including the assigned target. Ship types lost and remaining HP differed. Local receipts in ModDrafts/Fleet200/out. This verifies a live battle under load. It does not isolate a blocked LOS branch, prove order lifetime until destruction, establish performance equivalence or qualify MP. Keep the existing scope and pending acceptance checks.
+
+## Blocked LOS observations (2026-12-24)
+
+Follow-up on the same Fleet200LOSBase and 65-second schedule. Local diagnostic copies only. Two runs agreed on all 271 direct sight outcomes and 213 releases. Direct sight time 0.142–0.148 ms total. Ten blocked idle winners had no other candidate inside the range circle. No idle substitution exercised. Instrumented original decisions versus enabled policy gave 177 versus 3237 secondary LOS calls and 126 versus 158 successful branches to launch. Stationary guns accounted for 2935 of the enabled calls and 21 successes, consuming 25.85 of 26.04 ms of secondary LOS time. These are aggregate timings over the battle, excluding candidate gathering. Not hits, attributable extra projectiles or a synchronized comparison. Filtered results matched the earlier enabled run. The original-policy control differed from the earlier uninstrumented vanilla snapshot in positions and a few damage/fire fields. Local evidence and limits in ModDrafts/Fleet200/README.md. Keep the 16-call idle budget separate from native secondary search. Test dense defense before scaling up and test positive idle replacements separately. MP remains unqualified.
+
+## Follow-up with 1,000 orders and a range variant (2026-12-24)
+
+Keep the current policy pending multiplayer validation. [Paired native analysis](../../Documentation/reverse-engineering/secondary-sight-20261224.md) explains why repeated gun checks are possible. Even in the original 200-ship Detail sample six initially blocked gun-target pairs later cleared. The 17 immediately repeated gun checks after release used only 0.0026 ms. A cross-tick rejection cache risks losing real shots. Do not truncate or reorder the secondary fire loop.
+
+Local Fleet1000LOSBase contains 1,000 human orders on the same target. In the recorded approach the formation arrived in waves (93 ships within 100 units at Wave). One stock-range frigate returned a visible alternate tower. Through WaveC the 490 direct checks took 0.4015 ms total and 4,900 secondary checks took 29.2980 ms. No matched 1,000-ship vanilla control or simultaneous 1,000-shooter measurement. A separate 65-second Fleet200LOSBase trial with frigate range 95 exercised 583 alternative checks, up to six per blocked winner. One replacement was confirmed by two subsequent primary checks. No evidence yet for multiple simultaneously clear choices, remote replacement or the 16-call boundary in game. Local fixtures, timing scope and trace analysis in ModDrafts/Fleet200/README.md. No release code changes. Require tick-aligned peer comparison before MP qualification.
+
+## Combined private co-op test (2026-12-24)
+
+All seven options enabled together on two Ubisoft 34203 PCs with identical game assets, NativeFixes 0.8.0 and a private instrumented NativeModBase. Both active processes reported 10 matching active capabilities, 24 enabled hooks and zero shared startup faults. Both loaded the attack save, saved as host, rejoined a private lobby and reloaded the new save in the same processes. Neither game log reported a desync or fatal error before intentional disconnects. Other network log entries were present. The 14 standalone tests passed separately. This is limited co-op evidence, not release approval. No change to policy decisions or defaults.
+
+| Option | Observed together | Still needed |
+| --- | --- | --- |
+| LineOfSight | All 70 ordered rows matched across both peers and the prior LOS-only replay. Of 37 primary checks, 33 blocked checks were followed by matching positive release votes. | Actual fallback shots, idle alternatives and inland selection, large fleets. Scheduling indices do not prove global tick identity. |
+| Blueprint | Warehouse plan visible on both sides, persisted after rejoin and completed on both with timber falling from 40 to 30. | Combat exclusion, danger registration and cancellation under attack. |
+| NotificationIdentity | Ship attack and loss notifications seen. | Repeated moving victim versus distinct victims and sessions. |
+| DlcSlotOrePersistence | Both multiplayer loads reported zero changed rows on both PCs. | Nonempty synchronized ore edit, matching digests, reconstruction and later DLC activation. |
+| StatusChains | Active on both PCs. | Controlled grouped replacement and expiry. |
+| FlakTargeting | Active on both PCs. | Mixed targets, passive ammo and active item paths. |
+| ModuleParentSelection | Active on both PCs. | A qualifying modded area parent and module. |
+
+Local evidence only in the workspace under ModDrafts/AnnoLos/out/paired/all-seven (host and client logs, binary traces, diagnostics, screenshots and CTest output). Only LOS decisions were traced. No whole-simulation checksum, Steam, cross-store or long-session qualification.
+
+## Targeted FixLab single-player run (2026-12-24)
+
+Private Ubisoft sandbox with all seven options and an instrumented host. Local-only replay instructions and evidence in ModDrafts/FixLab/README.md and out/check.py. No change to release defaults or multiplayer qualification.
+
+- StatusChains recorded 121 vetoes and 121 completed removals. ModuleParentSelection found one Mod9 parent followed by successful construction.
+- LineOfSight recorded 290 visible and 1,943 blocked primary queries. All blocked records matched release votes by step and both object IDs. No idle winner replacement.
+- FlakTargeting recorded 338 vetoes in the mixed fleet trial. NotificationIdentity recorded one veto after disengagement and renewed combat. Counts are decisions, not shots or audible notifications. Item delivery was unconfirmed.
+- DlcSlotOrePersistence restored iron (1386) on a changed helium deposit after reload and restart. Save/read digest 17620925692508921063 agreed.
+- Blueprint reload, construction and cancellation preserved inactive requests with the plan flag and an active request without it. No positive combat exclusion observed, even with extended pirate tower range. Keep the positive veto, moving enemy, item controls, idle winner and paired replay open.
+
+## Local follow-up with archived attack and item controls (2026-12-24)
+
+These results supersede the corresponding open SP cases above. Reproduction, local recordings and checks are in ModDrafts/FixLab/README.md, out/check.py and out/bug26/compare.py. No production code or default changed.
+
+- Blueprint. Starting from the same six cannon plans in a copy of Vanilla AI attacks, only Blueprint differed between launches. After approximately 45 seconds on Normal, both warships retained the order on 36567351560766 with the fix, and both cleared it without the fix. Target HP went from 3212 to 1047 enabled versus 2880 disabled. Eligibility vetoes occurred, no strength or danger veto was observed. This is a scenario-specific result, not a tick-aligned proof of every retreat.
+- LineOfSight. With all seven options, the independent Fleet200LOSBase range-95 case repeated the idle switch at step 7704. The replacement passed the following two primary visibility checks. Remote inland replacement remains separate.
+- FlakTargeting. On 720, the passive 111126 was equipped and 192164 in cargo. The mixed attack order on 102449 produced fire vetoes. With only 192164 equipped, a deliberate water shot produced an impact. Damage attribution and a valid airborne target remain separate controls.
+- No new MP session in this follow-up. The private XML fixtures and single-player saves are not multiplayer qualification.

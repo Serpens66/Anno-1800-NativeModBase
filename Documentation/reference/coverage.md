@@ -210,3 +210,7 @@ The [ChangeGUID input check](../reverse-engineering/dlc-slot-vanilla-lifecycle-a
 ## LOS fleet cost (2026-12-24)
 
 Ubisoft original HasLOSTo and expansion ran offline with live single-player lookup tables and synthetic fleet inputs. See [measurements and scope](../reverse-engineering/projectile-terrain-visibility-20261215.md#offline-fleet-measurements-2026-12-24).
+
+## Secondary sight (2026-12-24)
+
+Paired original fire, stance search, rank and sight windows checked against Steam Binary Ninja working view and original PE files. The secondary loop consumes a pass on success or exhaustion, not after a fixed number of failed candidates. See [evidence and limits](../reverse-engineering/secondary-sight-20261224.md).

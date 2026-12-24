@@ -52,7 +52,7 @@ Set `DlcSlotOrePersistence=1` under `[Fixes]` before launching with a matching h
 
 `ModuleParentSelection=1` uses the module's `Building/ModuleParentType` and matches the main building's `BuildingUnique` entry of the same type with `UniqueScope=Area`. Add the module asset to the main building's `ModuleOwner/ConstructionOptions`. The search is limited to the active island and participant. With no valid match, the usual build-menu behavior applies. This option is provisional on both audited EXEs. In-game reproduction, blueprint placement, save/reload and multiplayer are pending.
 
-Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. Multiplayer and co-op tests require identical versions, assets and settings on every peer and a synchronized edit. Live multiplayer and Steam acceptance remain open.
+Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. Multiplayer and co-op tests require identical versions, assets and settings on every peer and a synchronized edit. A [two-PC Ubisoft co-op run with all seven options](docs/review.md#combined-private-co-op-test-2026-12-24) covered a small battle and a blueprint save/reload. General multiplayer and Steam acceptance remain open.
 
 
 ## Credits

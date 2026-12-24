@@ -1,0 +1,75 @@
+{
+  "method": "Static analysis. RVAs and sizes hexadecimal. Contiguous windows may include data or split functions. Steam windows independently matched with the Binary Ninja working view.",
+  "images": {
+    "ubisoft": {
+      "sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+      "windows": [
+        {
+          "rva": "0xcf5fe0",
+          "size": "0x9ac",
+          "sha256": "3f191bc5a7601fb92555226d74ac5024261b8d1903be6b884da29a0fad251a93"
+        },
+        {
+          "rva": "0xcf7b40",
+          "size": "0x924",
+          "sha256": "fc51baacaa5e0c997f05537a98953d8b1d3ac26c6f238f534a968a0a024df305"
+        },
+        {
+          "rva": "0xcf3550",
+          "size": "0x762",
+          "sha256": "77a44213a11cd561de28bd745c43cf3e33652f6b77786ca3e892a1f239dcc065"
+        },
+        {
+          "rva": "0xcf6b80",
+          "size": "0x2f9",
+          "sha256": "8594ed0751f6607a3d818157d8c125552815d386fdce980d1815069ea6e93e05"
+        },
+        {
+          "rva": "0xd29f40",
+          "size": "0x80e",
+          "sha256": "4b0b5ebf9e9f0bc69836b3a877138b8ee7d409b4c72d750b29191e4b008029bc"
+        },
+        {
+          "rva": "0x8b95b0",
+          "size": "0x3c9",
+          "sha256": "625335e5a95add2f4286229feba2bf3a7659314b47314957b3f0afcaf2c5cedd"
+        }
+      ]
+    },
+    "steam": {
+      "sha256": "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7",
+      "windows": [
+        {
+          "rva": "0xcf9980",
+          "size": "0x9ac",
+          "sha256": "b19b79178b84ee78a7b391196caadae2b8f4b6c92449091f4a14e8fbad2e428d"
+        },
+        {
+          "rva": "0xcfb4e0",
+          "size": "0x924",
+          "sha256": "1b2b81deb0100c7a9e71730952144b37aadcc93b0bdc4a6db28b5b5d7584ac48"
+        },
+        {
+          "rva": "0xcf6ef0",
+          "size": "0x762",
+          "sha256": "25f897d21de3b5f8886ee702b6d622486662844fedc5003e7bc7104385d442d0"
+        },
+        {
+          "rva": "0xcfa520",
+          "size": "0x2f9",
+          "sha256": "021cd55480d92cea7ce01574f1e3ad85761f4b9d56dcc6bbcb427f5b6d4de93c"
+        },
+        {
+          "rva": "0xd2d8e0",
+          "size": "0x80e",
+          "sha256": "ebc8ab186c510dfc1b9e7f7e05b44e5f725f605eafbbd13c73c896711c99d825"
+        },
+        {
+          "rva": "0x8bcf00",
+          "size": "0x3c9",
+          "sha256": "ea526620641a2791612627aaf8b8b104450b0a582c2f86947640b12fef0f35ac"
+        }
+      ]
+    }
+  }
+}

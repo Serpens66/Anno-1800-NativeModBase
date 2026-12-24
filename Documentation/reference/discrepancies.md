@@ -244,3 +244,7 @@ The [idle search](../reverse-engineering/los-command-and-fire-20261223.md#idle-s
 ## LOS fleet cost (2026-12-24)
 
 A fixed number of calls does not bound expansion cost tightly. Reversed inputs on one fixed mask do not certify peer agreement after mask changes. See [test boundaries](../reverse-engineering/projectile-terrain-visibility-20261215.md#offline-fleet-measurements-2026-12-24).
+
+## Secondary sight (2026-12-24)
+
+Do not identify the idle ranking cap with the secondary loop. The working database matches Steam windows, not the Ubisoft live profile. A repeated pair can change visibility, and a successful final sight test does not certify damage. See [evidence and limits](../reverse-engineering/secondary-sight-20261224.md).
