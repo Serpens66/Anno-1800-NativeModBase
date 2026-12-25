@@ -26,13 +26,3 @@ NMB_LAYOUT(Popup, Both, "lookup-foundations.md")
 NMB_FIELD(type, 0x28, u16)
 NMB_END()
 
-// GenericPopupConfig of asset 500115. One 0x28-byte entry per window type.
-NMB_LAYOUT(PopupSettings, Both, "lookup-foundations.md")
-NMB_FIELD(entries, 0x10, ptr)
-NMB_END()
-
-NMB_LAYOUT(PopupSettingsEntry, Both, "lookup-foundations.md")
-NMB_FIELD(header, 0x0, u32)
-NMB_FIELD(mainText, 0x4, u32)
-NMB_FIELD(buttons, 0x8, ptr)
-NMB_END()

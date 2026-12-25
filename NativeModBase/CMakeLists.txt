@@ -52,7 +52,7 @@ set_target_properties(NativeModBaseOreTrace PROPERTIES SUFFIX ".asi")
 
 install(TARGETS NativeModBase RUNTIME DESTINATION scripts COMPONENT NativeMods LIBRARY DESTINATION scripts COMPONENT NativeMods)
 install(FILES "${minhook_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME MinHook.txt COMPONENT NativeMods)
-install(FILES docs/shared-hooks.md docs/session-data.md docs/place.md docs/match.md DESTINATION docs COMPONENT NativeMods)
+install(FILES docs/shared-hooks.md docs/session-data.md docs/place.md docs/match.md docs/mod-modules.md DESTINATION docs COMPONENT NativeMods)
 install(FILES package-readme.md DESTINATION . RENAME README.md COMPONENT NativeMods)
 install(FILES "${libffi_SOURCE_DIR}/LICENSE" DESTINATION licenses RENAME libffi.txt COMPONENT NativeMods)
 install(FILES api.h typed_hook.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h place_api.h match_api.h module_parent_api.h unique_types_api.h enum_sources_api.h enum_archive_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)

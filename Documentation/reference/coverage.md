@@ -289,7 +289,7 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 
 [Lua library loading](../reverse-engineering/lua-loadlib.md) traces `package.loadlib` to the Windows loader on the Ubisoft build and records one live single-player run with a minimal DLL. Steam, multiplayer, reload and VM teardown remain open.
 
-[Mod selection pass](../reverse-engineering/modloader-startup.md#mod-selection-pass-on-both-builds) lists the direct callers and the final acceptance site of the integrated loader on both builds. Static evidence. Disabled copies, real subscriptions and the Steam runtime remain open.
+[Mod selection pass](../reverse-engineering/modloader-startup.md#mod-selection-pass-on-both-builds) lists the direct callers and the final acceptance site of the integrated loader on both builds. Static evidence on both builds, live evidence for local mods on Ubisoft. Real subscriptions and the Steam runtime remain open.
 
 [RegionRewardPool startup and call pairing](../reverse-engineering/enum-profile-comparison.md#regionrewardpool-startup-and-call-pairing) separates the cache owner from the reloadable registry and verifies the three dedicated calls with the general getter hook disabled on both profiles.
 

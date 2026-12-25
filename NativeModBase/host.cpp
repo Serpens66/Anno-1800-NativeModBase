@@ -830,6 +830,9 @@ extern "C" void Observe(uint32_t hook, uint32_t guid) noexcept {
 }
 
 extern "C" __declspec(dllexport) void InitializeASI() noexcept {
+    // The in-game mod browser runs Chromium helper processes from this same
+    // executable. They contain no game, so nothing belongs in there.
+    if (wcsstr(GetCommandLineW(),L" --type=")) return;
     static std::atomic_flag initialized{};
     if (!initialized.test_and_set()) {
         try {

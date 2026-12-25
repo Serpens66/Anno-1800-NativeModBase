@@ -77,6 +77,8 @@ The game's TLS slot `+1578` points to a block for short-lived strings.
 
 Live: changing the stored string in place changed a building name in the construction menu. A label that was already on screen kept its old text.
 
+With `create` set, a missing GUID is only added as `TextID %d Added` when the second container at `+28` exists. Live on Ubisoft in the normal game it does not, so the call returns 0 and own GUIDs cannot be created this way.
+
 ## Popups
 
 `355E50/359140` `(manager, WORD type, std::function*)` opens a GenericPopup on this computer only. It copies the settings of the type, checks `356AA0` (protected code) and may refuse.
@@ -90,6 +92,7 @@ Live: changing the stored string in place changed a building name in the constru
 - `355680/358970` `(manager, button)` closes the top entry, then runs its `<Command>` locally. Type `38h` ignores a close without button.
 - `NotImplemented` (type 2) is not opened by any of the 48 callers with a constant type. Dynamic callers were not traced to the end.
 - Live: a header, a text and buttons set at runtime appeared. The scene shows at most three buttons. A popup opened during pause. A session change removed the popup from the vector without running a command.
+- Live on Ubisoft: type 24 (`RestartRequired`, texts 16776 and 16777, one close button) opened on the title screen and in the main menu, called from the main loop after `A5FDE0/A63730`. Text 16777 extended in place before the call was shown with `<br/>` and escaped `<`, `>`.
 
 ## Keys
 

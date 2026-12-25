@@ -4,6 +4,7 @@ This package demonstrates the shared-host/consumer structure. Its policies are d
 
 - scripts/NativeModBase.asi: sole native hook owner, exact Ubisoft/Steam build profiles.
 - NativeModBase/modules/: optional consumers. A host-only package contains no consumer; repository integration may add NativeFixes.dll and its INI.
+- Ordinary mods can carry modules too, see [native modules in mods](docs/mod-modules.md).
 - sdk/NativeModBase/: versioned C headers and the optional C++17 signature helper typed_hook.h.
 - licenses/MinHook.txt and licenses/libffi.txt contain the upstream notices. The host links libffi statically.
 

@@ -202,7 +202,7 @@ inline std::wstring question(const std::vector<Entry>& mods) {
     size_t shown=0;
     for (const auto& mod:mods) {
         if (++shown>12) { out+=L"\n..."; break; }
-        out+=L"\n"+wide(localName(mod,windowsLanguage()))+L" ("+wide(mod.id)+L")\n    "+mod.root+L"\n";
+        out+=L"\n"+wide(localName(mod,windowsLanguage()))+L" ("+wide(mod.id)+L")\n    "+fs::path(mod.root).make_preferred().native()+L"\n";
     }
     return out+(german() ?
         L"\nNative Module haben dieselben Rechte wie jedes andere Programm auf deinem Rechner. Lade sie nur, wenn du den Autoren vertraust.\n\nModule laden?" :
@@ -381,17 +381,16 @@ inline void observe(enum_sources::Stage stage,const Byte* mod) noexcept {
 // --- The game's own "restart required" window -----------------------------
 struct Addresses {
     uint32_t handler,call;                   // main loop, once per iteration
-    uint32_t reload,mods,popups,labels,assets; // globals
-    uint32_t open,label,append,settings,settingsCall;
+    uint32_t reload,mods,popups,labels; // globals
+    uint32_t open,label,append;
 };
-inline constexpr Addresses Ubisoft{0xa5fde0,0xe4d8f,0x62b6f88,0x62d1520,0x62d14c0,0x62d08b8,0x62d5060,
-    0x355e50,0x4024d00,0x4e610,0x201d9e0,0x356dc1};
-inline constexpr Addresses Steam{0xa63730,0xe5d0f,0x62bc268,0x62d6800,0x62d67a0,0x62d5b80,0x62da330,
-    0x359140,0x40285e0,0x4e610,0x2021390,0x35a0b1};
-// RestartRequired and its text in all game languages. NoticeText is ours: a
-// GUID from Serp's range that exists only in memory.
-inline constexpr uint32_t PopupType=24, PopupAsset=500115, RestartText=16777, CloseText=145006, NoticeText=1500009985;
-inline constexpr size_t Room=4096, SettingsStride=0x28;
+inline constexpr Addresses Ubisoft{0xa5fde0,0xe4d8f,0x62b6f88,0x62d1520,0x62d14c0,0x62d08b8,
+    0x355e50,0x4024d00,0x4e610};
+inline constexpr Addresses Steam{0xa63730,0xe5d0f,0x62bc268,0x62d6800,0x62d67a0,0x62d5b80,
+    0x359140,0x40285e0,0x4e610};
+// RestartRequired and its text in all game languages.
+inline constexpr uint32_t PopupType=24, RestartText=16777, CloseText=145006;
+inline constexpr size_t Room=4096;
 inline constexpr ptrdiff_t PopupStride=0x88;
 inline const Addresses* at{};
 inline Byte* image{};
@@ -464,41 +463,44 @@ inline const char* language(const std::wstring& word) {
     for (const auto& [text,name]:words) if (word==text) return name;
     return "English";
 }
+// The mod names stay attached to the game's own text while the window is open.
+// The game only adds text entries of its own in developer setups, so a separate
+// text is no option. A language change loads the text anew, without the names.
+inline std::wstring attached;
+inline Byte* restartLabel() noexcept {
+    auto* labels=object(at->labels);
+    return labels ? reinterpret_cast<Byte*(*)(Byte*,uint32_t,Byte)>(image+at->label)(labels+0x30,RestartText,0) : nullptr;
+}
+inline void detach() {
+    std::wstring current;
+    auto* text=restartLabel();
+    if (text && copyString(text,current,Room+1) && current.ends_with(attached))
+        setLabel(text,current.substr(0,current.size()-attached.size()));
+    attached.clear();
+}
 // Returns null, or what went wrong.
 inline const char* showNotice(const std::vector<Entry>& mods) {
-    using Settings=anno1800::game::PopupSettings;
-    using Row=anno1800::game::PopupSettingsEntry;
     using Label=Byte*(*)(Byte*,uint32_t,Byte);
-    const auto label=reinterpret_cast<Label>(image+at->label);
     auto* labels=object(at->labels);
-    auto* assets=load<Byte*>(image+at->assets);
     auto* popups=object(at->popups);
-    if (!labels || !assets || !popups) return "not ready";
+    if (!labels || !popups) return "not ready";
+    if (!attached.empty()) detach();
     std::wstring vanilla,word;
-    const auto* stored=label(labels+0x30,RestartText,0);
-    if (!stored || !copyString(stored,vanilla,Room) || vanilla.empty()) return "game text missing";
-    if (const auto* close=label(labels+0x30,CloseText,0)) copyString(close,word,64);
+    auto* text=restartLabel();
+    if (!text || !copyString(text,vanilla,Room) || vanilla.empty()) return "game text missing";
+    if (const auto* close=reinterpret_cast<Label>(image+at->label)(labels+0x30,CloseText,0)) copyString(close,word,64);
     std::vector<std::string> names;
     for (const auto& mod:mods) names.push_back(localName(mod,language(word)));
-    auto* text=label(labels+0x30,NoticeText,1);
-    if (!text) return "text entry refused";
-    if (!setLabel(text,notice(vanilla,names))) return "text not stored";
-    const auto lookup=load<void*(*)(Byte*,uint32_t)>(load<Byte*>(assets),0x18);
-    auto* asset=lookup ? lookup(assets,PopupAsset) : nullptr;
-    auto* settings=asset ? reinterpret_cast<Byte*(*)(void*)>(image+at->settings)(asset) : nullptr;
-    if (!settings) return "window settings missing";
-    auto* row=settings+Settings::entries.offset+PopupType*SettingsStride;
-    auto* main=reinterpret_cast<uint32_t*>(row+Row::mainText.offset);
-    if (load<uint32_t>(main)!=RestartText) return "window settings changed";
-    // The game copies the settings while opening, so its own later uses of
-    // this window keep the original text.
+    const auto full=notice(vanilla,names);
+    if (!setLabel(text,full)) return "text not stored";
+    attached=full.substr(vanilla.size());
     const Byte none[0x40]{}; // an empty std::function
-    *main=NoticeText;
     reinterpret_cast<void(*)(Byte*,uint16_t,const void*)>(image+at->open)(popups,uint16_t(PopupType),none);
-    *main=RestartText;
     bool ours=false;
     windows(ours);
-    return ours ? nullptr : "window refused";
+    if (ours) return nullptr;
+    detach();
+    return "window refused";
 }
 // Wait for a quiet moment: selection done, reload finished (the same test as
 // the game's own "waitForReload" task) and no other window open.
@@ -507,8 +509,12 @@ inline void tick(void* reload) {
     static std::string failed;
     const auto now=GetTickCount64();
     const bool wanted=pendingSince.load()!=0;
-    if (!wanted && passed.load()) return;
     bool ours=false;
+    if (!attached.empty()) {
+        windows(ours);
+        if (!ours) detach();
+    }
+    if (!wanted && passed.load()) return;
     if (load<uint32_t>(reload,anno1800::game::ReloadManager::state.offset) || windows(ours)!=0) { quietSince=0; return; }
     if (!quietSince) quietSince=now;
     if (!wanted) {
@@ -556,7 +562,7 @@ inline bool prepare(const char* id,bool steam,Byte* exe) {
     at=steam ? &Steam : &Ubisoft;
     if (!exe || !matches_bytes(exe+at->handler,handlerBytes) || !matches_bytes(exe+at->open,openBytes)
         || !matches_bytes(exe+at->label,labelBytes) || !matches_bytes(exe+at->append,appendBytes)
-        || !direct(exe,at->call,at->handler) || !direct(exe,at->settingsCall,at->settings)) return false;
+        || !direct(exe,at->call,at->handler)) return false;
     image=exe;
     noticeSites={{{"mods.notice",exe+at->handler,reinterpret_cast<void*>(&handlerHook),reinterpret_cast<void**>(&handlerOriginal)}}};
     return true;

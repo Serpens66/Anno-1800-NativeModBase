@@ -2854,24 +2854,6 @@ template<const char (&Hash)[65], bool Paired = false> struct PopupManager {
                                                  : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::uintptr_t> queue{layout, 0x38}; // ptr
 };
-// loader.def | Both | lookup-foundations.md
-template<const char (&Hash)[65], bool Paired = false> struct PopupSettings {
-    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
-    struct Tag;
-    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
-                                                 : Layout<Tag>{Hash, 0x18};
-    inline static constexpr Field<Tag,std::uintptr_t> entries{layout, 0x10}; // ptr
-};
-// loader.def | Both | lookup-foundations.md
-template<const char (&Hash)[65], bool Paired = false> struct PopupSettingsEntry {
-    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
-    struct Tag;
-    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
-                                                 : Layout<Tag>{Hash, 0x10};
-    inline static constexpr Field<Tag,std::uint32_t> header{layout, 0x0}; // u32
-    inline static constexpr Field<Tag,std::uint32_t> mainText{layout, 0x4}; // u32
-    inline static constexpr Field<Tag,std::uintptr_t> buttons{layout, 0x8}; // ptr
-};
 // simulation.def | Both | economy-storage-lifecycle.md
 template<const char (&Hash)[65], bool Paired = false> struct ProductConfig {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5290,10 +5272,6 @@ using Popup = detail::Popup<profiles::ubisoft34203, true>;
 static_assert(Popup::layout.extent > 0);
 using PopupManager = detail::PopupManager<profiles::ubisoft34203, true>;
 static_assert(PopupManager::layout.extent > 0);
-using PopupSettings = detail::PopupSettings<profiles::ubisoft34203, true>;
-static_assert(PopupSettings::layout.extent > 0);
-using PopupSettingsEntry = detail::PopupSettingsEntry<profiles::ubisoft34203, true>;
-static_assert(PopupSettingsEntry::layout.extent > 0);
 using ProductConfig = detail::ProductConfig<profiles::ubisoft34203, true>;
 static_assert(ProductConfig::layout.extent > 0);
 using ProductRecord = detail::ProductRecord<profiles::ubisoft34203, true>;
@@ -6251,10 +6229,6 @@ using Popup = detail::Popup<profiles::ubisoft34203>;
 static_assert(Popup::layout.extent > 0);
 using PopupManager = detail::PopupManager<profiles::ubisoft34203>;
 static_assert(PopupManager::layout.extent > 0);
-using PopupSettings = detail::PopupSettings<profiles::ubisoft34203>;
-static_assert(PopupSettings::layout.extent > 0);
-using PopupSettingsEntry = detail::PopupSettingsEntry<profiles::ubisoft34203>;
-static_assert(PopupSettingsEntry::layout.extent > 0);
 using ProductConfig = detail::ProductConfig<profiles::ubisoft34203>;
 static_assert(ProductConfig::layout.extent > 0);
 using ProductRecord = detail::ProductRecord<profiles::ubisoft34203>;
@@ -7213,10 +7187,6 @@ using Popup = detail::Popup<profiles::steam34201>;
 static_assert(Popup::layout.extent > 0);
 using PopupManager = detail::PopupManager<profiles::steam34201>;
 static_assert(PopupManager::layout.extent > 0);
-using PopupSettings = detail::PopupSettings<profiles::steam34201>;
-static_assert(PopupSettings::layout.extent > 0);
-using PopupSettingsEntry = detail::PopupSettingsEntry<profiles::steam34201>;
-static_assert(PopupSettingsEntry::layout.extent > 0);
 using ProductConfig = detail::ProductConfig<profiles::steam34201>;
 static_assert(ProductConfig::layout.extent > 0);
 using ProductRecord = detail::ProductRecord<profiles::steam34201>;
