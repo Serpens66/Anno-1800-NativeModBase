@@ -149,6 +149,29 @@ public:
         registering_ = false;
         return ok;
     }
+    // An archive callback receives private bytes. Its companion source
+    // callback must belong to exactly the same group, with no other readers.
+    const Group* exclusive_pair(const char* primary,const char* companion) const noexcept {
+        if (registering_ || !primary || !companion) return nullptr;
+        const Group* first=nullptr;
+        const Group* second=nullptr;
+        for (const auto& entry:entries_) {
+            if (entry.capability!=primary && entry.capability!=companion) continue;
+            auto& found=entry.capability==primary ? first : second;
+            if (found || !entry.callback || !entry.group->valid()) return nullptr;
+            found=entry.group.get();
+        }
+        return first==second ? first : nullptr;
+    }
+    void require_exclusive_pair(const char* primary,const char* companion) {
+        if (registering_ || published_.load() || !primary || !companion) return;
+        prune();
+        if (exclusive_pair(primary,companion)) return;
+        for (auto& entry:entries_)
+            if (entry.capability==primary || entry.capability==companion)
+                entry.group->reject("expected one shared owner group");
+        prune();
+    }
     void publish() {
         if (registering_ || published_.load()) return;
         prune();

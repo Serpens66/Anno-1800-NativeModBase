@@ -31,12 +31,21 @@ enum class Status {
 Status Encode(const Directory& saved, Reserved reserved, Bytes& output);
 Status Decode(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& output);
 
+// Keep the two namespaces distinct even if owner, spelling or ID coincide.
+// The single-category API rejects any input it cannot return in full.
+Status EncodeAll(const Directory& uniqueTypes, const Directory& regions, Reserved reserved, Bytes& output);
+Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& uniqueTypes, Directory& regions);
+
 struct Numbers {
     std::uint32_t id, ordinal;
     bool operator==(const Numbers&) const = default;
 };
 
 struct Mapping {
+    // The input domain excludes names allocated during this load. Only
+    // these lookups may be used for objects from the original archive.
+    std::optional<Numbers> ReadId(std::uint32_t id) const;
+    std::optional<Numbers> ReadOrdinal(std::uint32_t ordinal) const;
     const Directory& Saved() const { return saved_; }
     const Directory& Process() const { return process_; }
     // Dynamic entries only. A null result must never fall back to a
@@ -46,6 +55,11 @@ struct Mapping {
     std::optional<Numbers> FromProcessId(std::uint32_t id) const;
     std::optional<Numbers> FromProcessOrdinal(std::uint32_t ordinal) const;
 private:
+    friend class RegionMapping;
+    static Status Build(const Directory&, const Directory&, std::span<const Definition>,
+                        Reserved, Mapping&, bool regions);
+    std::uint32_t first_ = FirstOrdinal;
+    std::size_t inputCount_{};
     Directory saved_, process_;
     std::vector<Numbers> toProcess_, toSaved_;
     friend Status Reconcile(const Directory&, const Directory&, std::span<const Definition>, Reserved, Mapping&);

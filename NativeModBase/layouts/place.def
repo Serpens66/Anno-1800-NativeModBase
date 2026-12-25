@@ -1,0 +1,26 @@
+// Current session, area map and island template. Island identity audit.
+// Byte extent is only the minimum prefix required by the listed fields.
+NMB_LAYOUT(GameSessionManager, Both, "island-identity-20261224.md")
+NMB_FIELD(vtable, 0x0, ptr)
+// Embedded receiver of the tile and cursor lookups
+NMB_FIELD(areaMap, 0x50, b338)
+NMB_END()
+
+NMB_LAYOUT(GameSessionManagerVtable, Both, "island-identity-20261224.md")
+NMB_FIELD(sessionGuid, 0x1E8, ptr)
+NMB_END()
+
+NMB_LAYOUT(Island, Both, "island-identity-20261224.md")
+NMB_FIELD(element, 0x8, ptr)
+NMB_END()
+
+// MSVC strings: std::wstring and std::string
+NMB_LAYOUT(IslandTemplateElement, Both, "island-identity-20261224.md")
+NMB_FIELD(mapFilePath, 0x18, b32)
+NMB_FIELD(islandLabel, 0x68, b32)
+NMB_END()
+
+// Region asset property. 20 rows of 12 bytes, building GUID first.
+NMB_LAYOUT(RegionProperty, Both, "construction-build-paths-20261224.md")
+NMB_FIELD(planters, 0x1140, b240)
+NMB_END()

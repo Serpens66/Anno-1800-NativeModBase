@@ -11,7 +11,70 @@ template<class V> constexpr bool writable<V, std::void_t<decltype(
 static_assert(!writable<View<Fixture,false>> && writable<View<Fixture,true>>);
 
 #define CHECK(expr) do { if (!(expr)) return __LINE__; } while (false)
+template<class Owner,class Value=std::uint32_t,class F>
+int regionField(F field,size_t offset) {
+    std::array<unsigned char,Owner::layout.extent+2> data{};
+    CHECK(field.offset==offset && Owner::layout.extent>=offset+sizeof(Value));
+    for(auto hash:{profiles::ubisoft34203,profiles::steam34201}) {
+        data.fill(0x5a);
+        auto writer=Owner::layout.edit(data.data()+1,hash);
+        auto view=Owner::layout.inspect(data.data()+1,hash);
+        constexpr auto value=static_cast<Value>(0x80000101u);
+        CHECK(writer && writer->write(field,value));
+        CHECK(view && view->read(field)==value);
+        CHECK(data[offset]==0x5a && data[offset+1+sizeof(Value)]==0x5a);
+    }
+    CHECK(!Owner::layout.inspect(data.data(),"unsupported"));
+    CHECK(!Owner::layout.edit(data.data(),"unsupported"));
+    return 0;
+}
 int main() {
+    CHECK((!regionField<catalog::RegionAsset,std::uint16_t>(catalog::RegionAsset::regionId,0x18)));
+    CHECK((!regionField<catalog::RegionMapTemplate,std::uint16_t>(catalog::RegionMapTemplate::templateRegion,0x42)));
+    CHECK((!regionField<catalog::RegionMapGeneratorInput,std::uint16_t>(catalog::RegionMapGeneratorInput::setRegion,0x1a)));
+    CHECK((!regionField<catalog::RegionPopulationGroup,std::uint16_t>(catalog::RegionPopulationGroup::regional,0x28)));
+    CHECK((!regionField<catalog::RegionGoodFilterRow,std::uint16_t>(catalog::RegionGoodFilterRow::region,0x8)));
+    CHECK((!regionField<catalog::RegionCrafterRow,std::uint16_t>(catalog::RegionCrafterRow::region,0x4)));
+    CHECK((!regionField<catalog::RegionMonumentRow,std::uint16_t>(catalog::RegionMonumentRow::region,0x4)));
+    CHECK((!regionField<catalog::RegionProductionRow,std::uint16_t>(catalog::RegionProductionRow::regionType,0x0)));
+    CHECK(!regionField<catalog::RegionAnimalBase>(catalog::RegionAnimalBase::autoSpawnRegions,0x30));
+    CHECK(!regionField<catalog::RegionBuilding>(catalog::RegionBuilding::associatedRegions,0x70));
+    CHECK(!regionField<catalog::RegionNewspaperBalancing>(catalog::RegionNewspaperBalancing::activeInRegion,0x178));
+    CHECK((!regionField<catalog::RegionBuildingRegistryTable,std::uintptr_t>(catalog::RegionBuildingRegistryTable::enumerate,0x28)));
+    CHECK((!regionField<catalog::RegionBuildingRange,std::uintptr_t>(catalog::RegionBuildingRange::first,0x0)));
+    CHECK((!regionField<catalog::RegionBuildingRange,std::uintptr_t>(catalog::RegionBuildingRange::last,0x8)));
+    CHECK((!regionField<catalog::RegionBuildingStandard,std::uint32_t>(catalog::RegionBuildingStandard::guid,0x10)));
+    CHECK((!regionField<catalog::RegionBuildingFilter,std::uint32_t>(catalog::RegionBuildingFilter::key,0x50)));
+    CHECK((!regionField<catalog::RegionBuildingFilter,std::uint8_t>(catalog::RegionBuildingFilter::tag,0x5C)));
+    CHECK((!regionField<catalog::RegionBuildingFilter,std::uint8_t>(catalog::RegionBuildingFilter::flag4,0x5D)));
+    CHECK((!regionField<catalog::RegionBuildingFilter,std::uint8_t>(catalog::RegionBuildingFilter::excluded,0x5E)));
+    CHECK((!regionField<catalog::RegionBuildingFilter,std::uint8_t>(catalog::RegionBuildingFilter::flag6,0x62)));
+    CHECK((!regionField<catalog::RegionBuildingFilter,std::uint8_t>(catalog::RegionBuildingFilter::flag7,0x63)));
+    CHECK((!regionField<catalog::RegionBuildingFilter,std::uint8_t>(catalog::RegionBuildingFilter::flag5,0x69)));
+    CHECK((!regionField<catalog::RegionBuildingCriteria,std::uint8_t>(catalog::RegionBuildingCriteria::key,0x20)));
+    CHECK((!regionField<catalog::RegionBuildingCriteria,std::uint8_t>(catalog::RegionBuildingCriteria::firstPair,0x34)));
+    CHECK((!regionField<catalog::RegionBuildingCriteria,std::uint8_t>(catalog::RegionBuildingCriteria::secondPair,0x35)));
+    CHECK((!regionField<catalog::RegionBuildingList,std::uintptr_t>(catalog::RegionBuildingList::first,0x0)));
+    CHECK((!regionField<catalog::RegionBuildingList,std::uintptr_t>(catalog::RegionBuildingList::last,0x8)));
+    CHECK((!regionField<catalog::RegionBuildingList,std::uintptr_t>(catalog::RegionBuildingList::limit,0x10)));
+    CHECK((!regionField<catalog::RegionBuildingEntry,std::uint32_t>(catalog::RegionBuildingEntry::guid,0x0)));
+    CHECK((!regionField<catalog::RegionBuildingEntry,std::uintptr_t>(catalog::RegionBuildingEntry::filter,0x8)));
+    static_assert(catalog::MetaGameLoader::teardown.offset==0xc8);
+    using Dict = catalog::FileDbDictionary;
+    static_assert(Dict::nextId.offset==0x90 && Dict::layout.extent==0x92);
+    std::array<unsigned char,Dict::layout.extent+1> dictionary{};
+    dictionary[0x8f]=17;
+    dictionary[0x92]=23;
+    for (auto hash : {profiles::ubisoft34203,profiles::steam34201}) {
+        auto writer=Dict::layout.edit(dictionary.data(),hash);
+        CHECK(writer && writer->write(Dict::nextId,std::uint16_t{0xfffe}));
+        auto reader=Dict::layout.inspect(dictionary.data(),hash);
+        CHECK(reader && reader->read(Dict::nextId)==0xfffe);
+        CHECK(dictionary[0x8f]==17 && dictionary[0x92]==23);
+    }
+    CHECK(!Dict::layout.inspect(dictionary.data(),"unsupported"));
+    CHECK(!Dict::layout.edit(dictionary.data(),"unsupported"));
+    CHECK(!catalog::steam34201::FileDbDictionary::layout.inspect(dictionary.data(),profiles::ubisoft34203));
     using Source = catalog::LoaderModSource;
     static_assert(Source::pathWide.offset==0x48 && Source::idUtf8.offset==0xd8 && Source::layout.extent==0x1f0);
     std::array<unsigned char,Source::layout.extent> source{};

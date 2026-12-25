@@ -1,5 +1,5 @@
 #include "slot_api.h"
-#include "session_data_api.h"
+#include "match_api.h"
 #include "combat_api.h"
 #include <Windows.h>
 #include <stdexcept>
@@ -16,7 +16,12 @@ uint32_t __cdecl Policy(const NmbEvent* event,void*) {
     SetLastError(0xBEEF);
     return NMB_VOTE_NONE;
 }
-int __cdecl Init(const NmbApi* api) { return NmbRequestSessionData(api) && NmbRequestDlcSlotOrePersistence(api) && api->subscribe(NMB_CAP_FIRE_TARGET,Policy,nullptr); }
+int __cdecl Init(const NmbApi* api) {
+    const auto* match = NmbGetMatch(api);
+    if (!match || match->setting("Rule","on") != 1 || match->setting("Rule","off") || match->setting("Bad|label","1")
+        || match->setting_data("Data","abc",3) != 1) return 0;
+    return NmbRequestSessionData(api) && NmbRequestPlace(api) && NmbRequestDlcSlotOrePersistence(api) && api->subscribe(NMB_CAP_FIRE_TARGET,Policy,nullptr);
+}
 const NmbModule module{sizeof(NmbModule),NMB_ABI_VERSION,NMB_ABI_VERSION,0,"z.fixture.allow","test",Init};
 }
 extern "C" __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe() { return &module; }

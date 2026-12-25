@@ -16,7 +16,15 @@ public:
     const std::vector<registration::Definition>& ProposedActive() const { return active_; }
 
 private:
-    void Collect(const NmbEnumSources& pass);
+    friend class WorldDirectory;
+    uint64_t revision_{};
+    uint32_t limit_{};
+    uint32_t confirmed_ = saved::FirstOrdinal;
+    bool submitted_{}, archiveTail_{};
+    void Collect(const NmbEnumSources& pass,const NmbRegionSources* regions);
+    size_t regionConfirmed_{};
+    saved::Directory regionProcess_;
+    std::vector<registration::Definition> regionActive_;
     Log log_;
     std::atomic_flag collecting_{};
     std::vector<NmbEnumAddition> prefix_;

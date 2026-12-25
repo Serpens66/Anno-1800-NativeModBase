@@ -252,6 +252,8 @@ class SharedDetours {
     }
 public:
     explicit SharedDetours(bool useGlobalGate = false) : useGlobalGate_(useGlobalGate) {}
+    // False again while the original function of the innermost site runs.
+    static bool in_callback() noexcept { return current_ && current_->inCallbacks; }
     bool add(GroupPtr group, const NmbDetour& d) {
         if (!group || !group->valid() || validated_) return false;
         const bool generic=d.signature==NMB_GENERIC;

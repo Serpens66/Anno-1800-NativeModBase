@@ -28,6 +28,9 @@ class SaveRequest {
 public:
     SaveRequest(const SaveRequest&) = delete;
     SaveRequest& operator=(const SaveRequest&) = delete;
+    bool belongs_to(uint64_t generation) const noexcept {
+        return id_ && generation && generation_ == generation;
+    }
 private:
     friend class Provider;
     SaveRequest(const Provider* owner, uint64_t generation, uint64_t id)

@@ -11,6 +11,7 @@ static BOOL testFlush(HANDLE process,LPCVOID address,SIZE_T length) {
 }
 #define FlushInstructionCache testFlush
 #include "../unique_types.h"
+#include "../region_bounds.h"
 #undef FlushInstructionCache
 #include <cstdio>
 
@@ -182,11 +183,59 @@ int install(Byte* b,bool steam,unsigned total) {
     return 0;
 }
 
+int maskBounds(Byte* b,bool steam,bool doubleFailure) {
+    namespace a=nmb::region::bounds;
+    auto& sites=steam?a::steam:a::ubisoft;
+    a::Plan plan(b,steam);
+    nmb::HookRegistry registry,conflict;
+    if (!plan.ready() || a::Plan(b,!steam).ready() || plan.install(registry)==MH_OK) return 50;
+    conflict.reserve(b+sites.back().operand);
+    if (plan.reserve(conflict) || conflict.reservations().size()!=1 ||
+        !plan.reserve(registry) || plan.reserve(registry) || registry.reservations().size()!=sites.size()) return 51;
+    auto competing=registry;
+    a::Plan stranger(b,steam);
+    if (stranger.install(registry)==MH_OK || plan.install(competing)==MH_OK) return 59;
+    void* previous=nullptr;
+    a::Plan late(b,steam);
+    nmb::HookRegistry lateRegistry;
+    if (!late.reserve(lateRegistry) || !lateRegistry.require({"competitor",b+sites.front().start,b,&previous}) ||
+        late.install(lateRegistry)==MH_OK || !plan.ready()) return 52;
+    for (auto& site:sites) {
+        if (site.maximum && (!flipByte(b+site.maximum) || plan.install(registry)==MH_OK ||
+            !flipByte(b+site.maximum) || !plan.ready())) return 60;
+        for (auto pos:{site.start,site.operand,site.end-1}) {
+            if (!flipByte(b+pos) || plan.install(registry)==MH_OK ||
+                !flipByte(b+pos) || !plan.ready()) return 53;
+        }
+    }
+    auto registryCell=b+layout(steam).registry;
+    if (!flipByte(registryCell) || plan.install(registry)==MH_OK ||
+        !flipByte(registryCell) || !plan.ready()) return 54;
+    failFlushes=doubleFailure?2:1;
+    auto failure=plan.install(registry);
+    if (failure==MH_OK || failFlushes || !plan.matches(8)) return 55;
+    for (auto& site:sites) {
+        MEMORY_BASIC_INFORMATION memory{};
+        if (!VirtualQuery(b+site.operand,&memory,sizeof memory) || memory.Protect!=PAGE_EXECUTE_READ) return 61;
+    }
+    if (doubleFailure) return failure==MH_UNKNOWN && !plan.ready() ? 0 : 56;
+    if (failure==MH_UNKNOWN || !plan.ready() || plan.install(registry)!=MH_OK ||
+        !plan.matches(32) || plan.install(registry)==MH_OK) return 57;
+    for (auto& site:sites) {
+        MEMORY_BASIC_INFORMATION memory{};
+        if (!VirtualQuery(b+site.operand,&memory,sizeof memory) || memory.Protect!=PAGE_EXECUTE_READ ||
+            b[site.operand]!=32 || (site.maximum && b[site.maximum]!=31)) return 58;
+    }
+    return 0;
+}
+
 int exercise(const wchar_t* path,bool steam,unsigned total) {
     nmb_test::OfflineImage image;
     if (!image.Load(path,nmb::Profiles[steam].hash,true)) return 1;
     auto b=image.base;
     if (prepare(nullptr,!steam,b) || !prepare(nullptr,steam,b)) return 2;
+    if (total==40 || total==127)
+        if (int rc=maskBounds(b,steam,total==127)) return rc;
     // Only the audited short-string branches (4, 5 or 7 bytes). No heap,
     // locale initialization, unknown-number formatting or imported helpers.
     struct ShortString { char bytes[16]; uint64_t size,capacity; };

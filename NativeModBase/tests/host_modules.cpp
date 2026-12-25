@@ -111,6 +111,8 @@ void PrepareFixtureCaps() {
         NMB_DLC_SLOT_ORE_PERSISTENCE_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_OFFLINE,0,"fixture operation"});
     capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_SESSION_DATA,
         NMB_SESSION_DATA_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_OFFLINE,0,"fixture store"});
+    capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_PLACE,
+        NMB_PLACE_VERSION,NMB_VOTE_NONE,NMB_EVIDENCE_OFFLINE,0,"fixture queries"});
     hostInfo.profile_id="offline-fixture";
     hostInfo.executable_sha256="not-a-game-process";
     hostInfo.executable_version="test";
@@ -124,7 +126,7 @@ int wmain(int argc,wchar_t** argv) {
     if (argc!=2) { std::fprintf(stderr,"usage: host_modules <fixture DLL directory>\n"); return 2; }
     try {
         // Test a rejected registration before loading the independent fixtures.
-        for (auto id : {NMB_CAP_MODULE_PARENT,NMB_CAP_UNIQUE_TYPES,NMB_CAP_ENUM_SOURCES})
+        for (auto id : {NMB_CAP_MODULE_PARENT,NMB_CAP_UNIQUE_TYPES,NMB_CAP_ENUM_SOURCES,NMB_CAP_ENUM_ARCHIVE})
             capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,id,1,NMB_VOTE_NONE,0,0,"fixture"});
         moduleRegistration=true;
         TestCheck(policies.begin("enum-check") && policies.begin_group("missing") &&
@@ -135,9 +137,13 @@ int wmain(int argc,wchar_t** argv) {
             SubscribePolicy(NMB_CAP_UNIQUE_TYPES,InspectLegacySnapshot,nullptr) &&
             !SubscribePolicy(NMB_CAP_ENUM_SOURCES,InspectLegacySnapshot,nullptr) &&
             !policies.submit_group(), "parent in another group cannot satisfy enum source request");
+        TestCheck(policies.begin_group("archive-alone") &&
+            !SubscribePolicy(NMB_CAP_ENUM_ARCHIVE,InspectLegacySnapshot,nullptr) &&
+            !policies.submit_group(), "enum archive requires the same source group");
         TestCheck(policies.begin_group("full") && SubscribePolicy(NMB_CAP_MODULE_PARENT,InspectLegacySnapshot,nullptr)
             && SubscribePolicy(NMB_CAP_UNIQUE_TYPES,InspectLegacySnapshot,nullptr)
-            && SubscribePolicy(NMB_CAP_ENUM_SOURCES,InspectLegacySnapshot,nullptr) &&
+            && SubscribePolicy(NMB_CAP_ENUM_SOURCES,InspectLegacySnapshot,nullptr)
+            && SubscribePolicy(NMB_CAP_ENUM_ARCHIVE,InspectLegacySnapshot,nullptr) &&
             policies.submit_group() && !policies.finish(false) && !policies.size(),
             "complete enum group accepted and module rollback removes all subscriptions");
         moduleRegistration=false;
@@ -176,14 +182,21 @@ int wmain(int argc,wchar_t** argv) {
         TestCheck(FixtureHandle(legacyDll)!=nullptr,"observer registers through the module SDK");
         TestCheck(policies.wants(NMB_CAP_DLC_SLOT_ORE_PERSISTENCE),
             "two independent SDK consumers request the same host operation");
-        TestCheck(policies.size()==10,"only complete accepted module transactions retain their subscriptions");
+        TestCheck(policies.size()==11,"only complete accepted module transactions retain their subscriptions");
         TestCheck(!moduleRegistration,"registration scope cleared after rejected/throwing init");
+        const auto entries=nmb::match::lines();
+        const auto listed=[&](std::string_view prefix) {
+            return std::ranges::count_if(entries,[&](const auto& e){return e.starts_with(prefix);});
+        };
+        TestCheck(listed("DLL: z.fixture.allow test (")==1 && listed("DLL: z.fixture.allow | Rule = on")==1
+            && listed("DLL: z.fixture.allow | Data = ")==1 && listed("DLL: a.fixture.deny test (")==1
+            && !listed("DLL: fixture.dupreg"),"accepted modules and their settings enter the multiplayer comparison");
         for (const auto& fixture:fixtures)
             TestCheck((FixtureHandle(modules/fixture.staged)!=nullptr)==fixture.accepted,
                 fixture.accepted?"accepted module retained":"rejected module unloaded after provisional callbacks removed");
         TestCheck(policies.begin("fixture.dupreg") && !policies.finish(false),
             "rejected duplicate-registration module did not reserve its identity");
-        TestCheck(policies.size()==10,"rejected registration retry leaves accepted registry unchanged");
+        TestCheck(policies.size()==11,"rejected registration retry leaves accepted registry unchanged");
         const auto allow=modules/L"010-allow.dll", deny=modules/L"020-deny.dll", retry=modules/L"070-retry.dll";
         NmbFireTarget fire{sizeof fire,1,1,0};
         TestCheck(DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire)==0
@@ -196,12 +209,12 @@ int wmain(int argc,wchar_t** argv) {
         const auto client = extra/L"save_client.dll";
         std::filesystem::copy_file(sources/L"save_client.dll", client);
         LoadModules(extra);
-        TestCheck(!FixtureHandle(client) && policies.size()==10, "no save API without provider");
+        TestCheck(!FixtureHandle(client) && policies.size()==11, "no save API without provider");
         for (auto id : {NMB_CAP_SAVE_DATA, NMB_CAP_BEFORE_SAVE_JOBS})
             capabilities.push_back({sizeof(NmbCapability), NMB_CAP_PREPARED, id, 1, NMB_VOTE_NONE,
                 NMB_EVIDENCE_OFFLINE, 0, "offline request provider"});
         LoadModules(extra);
-        TestCheck(FixtureHandle(client) && policies.size() == 12, "typed save API and pre-job observer registered");
+        TestCheck(FixtureHandle(client) && policies.size() == 13, "typed save API and pre-job observer registered");
         TestCheck(policies.begin("fixture.mutator") && policies.subscribe(NMB_CAP_ATTACK_NOTIFICATION,MutateLegacySnapshot,nullptr)
             && policies.finish(true) && policies.begin("fixture.reader") && policies.subscribe(NMB_CAP_ATTACK_NOTIFICATION,InspectLegacySnapshot,nullptr)
             && policies.finish(true),"both read-only attack observers registered");

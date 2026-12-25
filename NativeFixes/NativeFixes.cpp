@@ -1,7 +1,9 @@
 #include "fixes.h"
+#include "match_api.h"
 #include "slot_api.h"
 #include <Windows.h>
 #include <filesystem>
+#include <utility>
 
 #ifdef NMB_SHARED_CATALOG
 #include <Anno1800Types/catalog.h>
@@ -66,6 +68,15 @@ int __cdecl Initialize(const NmbApi* api) {
     options.flak_targeting = enabled(L"FlakTargeting", false, path);
     options.notification_identity = enabled(L"NotificationIdentity", true, path);
     const bool slot_persistence = enabled(L"DlcSlotOrePersistence", false, path);
+
+    // All peers of a multiplayer lobby need the same options.
+    if (const auto* match = NmbGetMatch(api)) {
+        const std::pair<const char*, bool> settings[]{{"Blueprint", options.blueprint},
+            {"StatusChains", options.status_chains}, {"LineOfSight", options.line_of_sight},
+            {"FlakTargeting", options.flak_targeting}, {"NotificationIdentity", options.notification_identity},
+            {"DlcSlotOrePersistence", slot_persistence}};
+        for (const auto& [name, on] : settings) match->setting(name, on ? "1" : "0");
+    }
 
     // Every INI feature is a transaction. A missing dependency must not leave
     // part of Blueprint active or suppress independent fixes in this DLL.

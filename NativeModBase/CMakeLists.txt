@@ -52,10 +52,10 @@ set_target_properties(NativeModBaseOreTrace PROPERTIES SUFFIX ".asi")
 
 install(TARGETS NativeModBase RUNTIME DESTINATION scripts COMPONENT NativeMods LIBRARY DESTINATION scripts COMPONENT NativeMods)
 install(FILES "${minhook_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME MinHook.txt COMPONENT NativeMods)
-install(FILES docs/shared-hooks.md docs/session-data.md DESTINATION docs COMPONENT NativeMods)
+install(FILES docs/shared-hooks.md docs/session-data.md docs/place.md docs/match.md DESTINATION docs COMPONENT NativeMods)
 install(FILES package-readme.md DESTINATION . RENAME README.md COMPONENT NativeMods)
 install(FILES "${libffi_SOURCE_DIR}/LICENSE" DESTINATION licenses RENAME libffi.txt COMPONENT NativeMods)
-install(FILES api.h typed_hook.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h module_parent_api.h unique_types_api.h enum_sources_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)
+install(FILES api.h typed_hook.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h place_api.h match_api.h module_parent_api.h unique_types_api.h enum_sources_api.h enum_archive_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)
 
 include(CTest)
 
@@ -150,6 +150,16 @@ if(BUILD_TESTING)
     target_compile_features(NmbUniqueTypeTests PRIVATE cxx_std_20)
     target_compile_definitions(NmbUniqueTypeTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_link_libraries(NmbUniqueTypeTests PRIVATE minhook bcrypt)
+    add_executable(NmbPlaceTests tests/place.cpp)
+    target_compile_features(NmbPlaceTests PRIVATE cxx_std_20)
+    target_compile_options(NmbPlaceTests PRIVATE /W4 /EHsc)
+    target_compile_definitions(NmbPlaceTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(NmbPlaceTests PRIVATE minhook bcrypt nmb_ffi)
+    add_executable(NmbMatchTests tests/match.cpp)
+    target_compile_features(NmbMatchTests PRIVATE cxx_std_20)
+    target_compile_options(NmbMatchTests PRIVATE /W4 /EHsc)
+    target_compile_definitions(NmbMatchTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(NmbMatchTests PRIVATE minhook bcrypt)
     add_executable(NmbModuleParentTests tests/module_parent.cpp module_parent_hooks.cpp)
     target_compile_features(NmbModuleParentTests PRIVATE cxx_std_20)
     target_compile_options(NmbModuleParentTests PRIVATE /W4 /EHsc)
@@ -185,7 +195,12 @@ if(BUILD_TESTING)
         foreach(profile IN ITEMS ubisoft steam)
             string(TOUPPER "${profile}" store)
             add_test(NAME enum_sources_${profile} COMMAND NmbEnumSourcesTests "${NMB_${store}_EXE}" "${profile}")
+            add_test(NAME enum_bounds_${profile} COMMAND NmbEnumSourcesTests "${NMB_${store}_EXE}" "${profile}" bounds)
+            add_test(NAME enum_xml_${profile} COMMAND NmbEnumSourcesTests "${NMB_${store}_EXE}" "${profile}" xml)
+            add_test(NAME enum_pools_${profile} COMMAND NmbEnumSourcesTests "${NMB_${store}_EXE}" "${profile}" pools)
             add_test(NAME unique_type_${profile} COMMAND NmbUniqueTypeTests "${NMB_${store}_EXE}" "${profile}")
+            add_test(NAME place_${profile} COMMAND NmbPlaceTests "${NMB_${store}_EXE}" "${profile}")
+            add_test(NAME match_${profile} COMMAND NmbMatchTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME module_parent_${profile} COMMAND NmbModuleParentTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME dlc_mode_${profile} COMMAND NmbSlotOreModeTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME dlc_trace_${profile} COMMAND "${Python3_EXECUTABLE}" -B
@@ -206,7 +221,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
         DEPENDS NativeModBase NmbGenericProof NmbSharedProof NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
             NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotOreModeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests NmbFireAdapterTests
-            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests NmbUniqueTypeTests NmbEnumSourcesTests ${NMB_FIXTURE_TARGETS}
+            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests NmbPlaceTests NmbMatchTests NmbUniqueTypeTests NmbEnumSourcesTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
 else()
     add_custom_target(native_release

@@ -26,6 +26,21 @@ typedef struct NmbEnumSources {
     int (__cdecl *submit)(const NmbEnumAddition* rows, uint32_t count);
 } NmbEnumSources;
 
+/* Optional private extension for paired Region trials. Prefix rows exclude
+   Vanilla. A successful tail submission is provisional until the same
+   source sequence is published. Ordinary v1 passes omit this extension. */
+typedef struct NmbRegionAddition {
+    char owner[256], name[64];
+    uint16_t id, ordinal;
+} NmbRegionAddition;
+
+typedef struct NmbRegionSources {
+    NmbEnumSources base;
+    uint32_t region_version, regions;
+    int (__cdecl *region_entry)(uint32_t index, NmbRegionAddition* out);
+    int (__cdecl *region_submit)(const NmbRegionAddition* rows, uint32_t count);
+} NmbRegionSources;
+
 static inline int NmbRequestEnumSources(const NmbApi* api,NmbPolicy callback,void* user) {
     if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION ||
         !api->find_capability || !api->subscribe || !callback) return 0;

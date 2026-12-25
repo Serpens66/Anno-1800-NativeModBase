@@ -5,9 +5,11 @@
 #include "combat_api.h"
 #include "notify_api.h"
 #include "slot_api.h"
+#include "match_api.h"
 #include <Windows.h>
 #include <filesystem>
 #include <fstream>
+#include <string>
 #include <vector>
 #include <cstring>
 #include <cstdio>
@@ -71,6 +73,10 @@ void __cdecl Log(const char*) {}
 uint32_t activation = NMB_CAP_PREPARED;
 uint32_t __cdecl State() { return activation; }
 unsigned rawRequests{};
+std::vector<std::string> settings;
+int __cdecl LocalOnly() { settings.push_back("local"); return 1; }
+int __cdecl Setting(const char* label,const char* value) { settings.push_back(std::string(label)+"="+value); return 1; }
+int __cdecl SettingData(const char*,const void*,uint32_t) { return 0; }
 int __cdecl UnexpectedDetour(const NmbDetour*) { ++rawRequests; return 0; }
 }
 int wmain(int argc,wchar_t**argv) {
@@ -201,6 +207,17 @@ int wmain(int argc,wchar_t**argv) {
                 if (!std::strcmp(sub.id,NMB_CAP_ORDERED_TARGET) || !std::strcmp(sub.id,NMB_CAP_AREA_ONLY_FIRE)) return 1;
             missingFire = false;
         }
+        // Peers compare every option through hosts that offer it.
+        subscriptions.clear();
+        const NmbMatchApiV1 matchTable{sizeof(NmbMatchApiV1),NMB_MATCH_VERSION,LocalOnly,Setting,SettingData};
+        NmbApiWithMatch extended{};
+        extended.prefix.prefix.prefix.base = api;
+        extended.prefix.prefix.prefix.base.size = sizeof extended;
+        extended.match = &matchTable;
+        const auto on = [](bool value) { return value ? "1" : "0"; };
+        if (!settings.empty() || !module->init(&extended.prefix.prefix.prefix.base) || settings != std::vector<std::string>{
+                "Blueprint=1","StatusChains=1",std::string("LineOfSight=")+on(los),std::string("FlakTargeting=")+on(flakOn),
+                "NotificationIdentity=1",std::string("DlcSlotOrePersistence=")+on(slotRequested)}) return 1;
         // Lose the third dependency after two successful Blueprint requests.
         subscriptions.clear();
         missingDanger = true;

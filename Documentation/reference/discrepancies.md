@@ -250,3 +250,15 @@ A fixed number of calls does not bound expansion cost tightly. Reversed inputs o
 ## Secondary sight (2026-12-24)
 
 Do not identify the idle ranking cap with the secondary loop. The working database matches Steam windows, not the Ubisoft live profile. A repeated pair can change visibility, and a successful final sight test does not certify damage. See [evidence and limits](../reverse-engineering/secondary-sight-20261224.md).
+
+## Construction menu scope (2026-12-24)
+
+Hiding a menu entry does not prevent construction. List validation and BuildGameObject do not check AssociatedRegions. Streets, trees and upgrades use [separate execution paths](../reverse-engineering/construction-build-paths-20261224.md) without the unique-limit check. An AreaID is not portable between games, and one map file path can occur twice in a session. The menu update interval remains open. Production chain popups and the quick access bar do not follow the menu's leaf result, they use the region test `D15040` and the saved pin list. See [unaudited points](../reverse-engineering/construction-menu-scope-20261224.md#not-audited).
+
+## Multiplayer mod comparison (2026-12-25)
+
+The join popup and the refusal of "ready" are independent. The popup compares names, the refusal compares one checksum and names no mod. Joining a running game, reconnecting and quick match were not traced. See [evidence and limits](../reverse-engineering/multiplayer-mod-match-20261225.md).
+
+## Region building index (2026-12-25)
+
+The historical mask audit line 221 says QWORD +50. Both executables compare DWORD +50 with R8D for nonzero tags. The upper 24 token bits are ignored. See the [paired evidence](../reverse-engineering/enum-profile-comparison.md#region-building-index).

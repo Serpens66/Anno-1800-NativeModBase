@@ -1,4 +1,4 @@
-#include "../save_data_filedb.h"
+#include "../save_data_meta.h"
 
 #include <cstddef>
 #include <cstdio>
@@ -14,6 +14,46 @@ void Check(bool ok, const char* description) {
 }
 
 int __cdecl Register(NmbSaveDataLoad, NmbSaveDataCapture, void*) { return 1; }
+
+void CheckMeta() {
+    using namespace nmb::save_data;
+    using Buffer=std::vector<uint8_t>;
+    auto make=[](unsigned copies,bool duplicate=false,bool absent=false,bool repeatId=false) {
+        Buffer b;
+        auto pair=[&](uint32_t a,uint32_t c){ AppendWord(b,a); AppendWord(b,c); };
+        auto text=[&](std::string_view s){ b.insert(b.end(),s.begin(),s.end()); b.push_back(0); };
+        auto pad=[&]{ while(b.size()%8) b.push_back(0); };
+        pair(0,7); pair(0,1); pair(1,0x8003); pair(5,0); pair(0,0);
+        for(unsigned i=0;i<copies;++i) { pair(2,0x8003); pair(0x4241,0); }
+        pair(0,0); pair(0,0);
+        auto groups=static_cast<uint32_t>(b.size());
+        AppendWord(b,1); b.insert(b.end(),{7,0}); text("MetaGameManager"); pad();
+        auto fields=static_cast<uint32_t>(b.size());
+        pair(2,repeatId ? 0x80038003 : 0x80048003); text(absent ? "DifferentName" : "NativeModBase"); text(duplicate ? "NativeModBase" : "Other"); pad();
+        pair(0,1); pair(groups,fields); pair(8,0xfffffffd);
+        return b;
+    };
+    Buffer good=make(1);
+    auto result=InspectMetaField(good);
+    Check(result.status==FieldStatus::Present && result.manager==7 && result.field==0x8003 &&
+        result.bytes.size()==2 && result.bytes[0]=='A' && result.bytes[1]=='B',"meta dictionary and direct field");
+    Check(InspectMetaField(make(0)).status==FieldStatus::Missing,"nested field ignored");
+    Check(InspectMetaField(make(2)).status==FieldStatus::Unreadable,"duplicate meta field");
+    Check(InspectMetaField(make(1,true)).status==FieldStatus::Unreadable,"duplicate dictionary name");
+    auto absent=InspectMetaField(make(0,false,true));
+    Check(absent.status==FieldStatus::Missing && !absent.field,"no host dictionary entry");
+    Check(InspectMetaField(make(1,false,false,true)).status==FieldStatus::Unreadable,"duplicate dictionary ID");
+    auto shortened=good;
+    shortened.erase(shortened.end()-25);
+    Check(InspectMetaField(shortened).status==FieldStatus::Unreadable,"unaligned dictionary with intact footer");
+    for(size_t n=0;n<good.size();++n)
+        Check(InspectMetaField(std::span(good).first(n)).status==FieldStatus::Unreadable,"truncated current member");
+    for (size_t offset:{4u,20u,40u,44u,64u,72u}) {
+        auto corrupt=good;
+        corrupt[offset]=0x7f;
+        Check(InspectMetaField(corrupt).status==FieldStatus::Unreadable,"bad ID, size or root");
+    }
+}
 
 void CheckFileDbRead() {
     using namespace nmb::save_data;
@@ -68,6 +108,7 @@ void CheckFileDbRead() {
 
 int main() {
     using namespace nmb::save_data;
+    CheckMeta();
     CheckFileDbRead();
     const Records source{{"a.mod", {7, {0, 0x80, 0xff}}}, {"b.mod", {1, {}}}};
     std::vector<uint8_t> encoded;

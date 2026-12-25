@@ -216,3 +216,15 @@ Ubisoft original HasLOSTo and expansion ran offline with live single-player look
 ## Secondary sight (2026-12-24)
 
 Paired original fire, stance search, rank and sight windows checked against Steam Binary Ninja working view and original PE files. The secondary loop consumes a pass on success or exhaustion, not after a fixed number of failed candidates. See [evidence and limits](../reverse-engineering/secondary-sight-20261224.md).
+
+## Construction menu scope (2026-12-24)
+
+Static Ubisoft audit of menu state, placement preview, list validation, BuildGameObject admission, [streets, trees, upgrades and blueprints](../reverse-engineering/construction-build-paths-20261224.md) and [island identity](../reverse-engineering/island-identity-20261224.md), with uniquely located Steam entries. Three retained saves were read. A single-player run on the Ubisoft build confirmed menu, preview, upgrade and island reads. No multiplayer or live Steam run. See [evidence and limits](../reverse-engineering/construction-menu-scope-20261224.md).
+
+## Multiplayer mod comparison (2026-12-25)
+
+Static paired audit of the shared mod list, the join popup and the checksum gate for "ready". Publishing, comparison and the success path of the mod switch ran offline from both executables on synthetic objects. No live lobby. See [evidence and limits](../reverse-engineering/multiplayer-mod-match-20261225.md).
+
+## Region building index (2026-12-25)
+
+Original builder and selector exercised offline on both builds with synthetic assets. The extra lists are private test data. Inline readers and lifetime across asset changes remain open. See the [paired evidence](../reverse-engineering/enum-profile-comparison.md#region-building-index).

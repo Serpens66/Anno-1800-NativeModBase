@@ -1950,6 +1950,14 @@ template<const char (&Hash)[65], bool Paired = false> struct FileDbBytes {
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> capacity{layout, 0x10}; // ptr
 };
+// ore.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct FileDbDictionary {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x92)
+                                                 : Layout<Tag>{Hash, 0x92};
+    inline static constexpr Field<Tag,std::uint16_t> nextId{layout, 0x90}; // u16
+};
 // ore.def | Both | ../../NativeModBase/slot_ore_archive.h
 template<const char (&Hash)[65], bool Paired = false> struct FileDbFrame {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -2055,6 +2063,31 @@ template<const char (&Hash)[65], bool Paired = false> struct GameObjectVtable {
                                                  : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> property{layout, 0x18}; // ptr
 };
+// place.def | Both | island-identity-20261224.md
+template<const char (&Hash)[65], bool Paired = false> struct GameSessionManager {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1A2)
+                                                 : Layout<Tag>{Hash, 0x1A2};
+    inline static constexpr Field<Tag,std::uintptr_t> vtable{layout, 0x0}; // ptr
+    inline static constexpr Field<Tag,std::array<std::byte,338>> areaMap{layout, 0x50}; // b338
+};
+// place.def | Both | island-identity-20261224.md
+template<const char (&Hash)[65], bool Paired = false> struct GameSessionManagerVtable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1F0)
+                                                 : Layout<Tag>{Hash, 0x1F0};
+    inline static constexpr Field<Tag,std::uintptr_t> sessionGuid{layout, 0x1E8}; // ptr
+};
+// match.def | Both | multiplayer-mod-match-20261225.md
+template<const char (&Hash)[65], bool Paired = false> struct GameSetup {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x138)
+                                                 : Layout<Tag>{Hash, 0x138};
+    inline static constexpr Field<Tag,std::array<std::byte,24>> activeLocalMods{layout, 0x120}; // b24
+};
 // scripting.def | Both | vanilla-dlc-mine-followup.md
 template<const char (&Hash)[65], bool Paired = false> struct GameSetupActiveDlc {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -2071,7 +2104,9 @@ template<const char (&Hash)[65], bool Paired = false> struct GameSetupManager {
     inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x78)
                                                  : Layout<Tag>{Hash, 0x78};
     inline static constexpr Field<Tag,std::uintptr_t> secondaryVtable{layout, 0x8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> currentSetup{layout, 0x30}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> appliedRevision{layout, 0x48}; // u64
+    inline static constexpr Field<Tag,std::uintptr_t> pendingSetup{layout, 0x50}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> currentMultiplayer{layout, 0x62}; // u8
     inline static constexpr Field<Tag,std::uint8_t> pendingMultiplayer{layout, 0x63}; // u8
     inline static constexpr Field<Tag,std::uint64_t> pendingRevision{layout, 0x70}; // u64
@@ -2133,6 +2168,14 @@ template<const char (&Hash)[65], bool Paired = false> struct HarbourClassificati
     inline static constexpr Field<Tag,std::uint8_t> harbour{layout, 0x0}; // u8
     inline static constexpr Field<Tag,float> strength{layout, 0x4}; // f32
 };
+// place.def | Both | island-identity-20261224.md
+template<const char (&Hash)[65], bool Paired = false> struct Island {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
+    inline static constexpr Field<Tag,std::uintptr_t> element{layout, 0x8}; // ptr
+};
 // ore.def | Both | dlc-slot-vanilla-lifecycle-audit.md
 template<const char (&Hash)[65], bool Paired = false> struct IslandManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -2140,6 +2183,15 @@ template<const char (&Hash)[65], bool Paired = false> struct IslandManager {
     inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x159)
                                                  : Layout<Tag>{Hash, 0x159};
     inline static constexpr Field<Tag,std::uint8_t> alternateMode{layout, 0x158}; // u8
+};
+// place.def | Both | island-identity-20261224.md
+template<const char (&Hash)[65], bool Paired = false> struct IslandTemplateElement {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x88)
+                                                 : Layout<Tag>{Hash, 0x88};
+    inline static constexpr Field<Tag,std::array<std::byte,32>> mapFilePath{layout, 0x18}; // b32
+    inline static constexpr Field<Tag,std::array<std::byte,32>> islandLabel{layout, 0x68}; // b32
 };
 // loader.def | Both | enum-profile-comparison.md
 template<const char (&Hash)[65], bool Paired = false> struct LoaderModSource {
@@ -2237,6 +2289,7 @@ template<const char (&Hash)[65], bool Paired = false> struct MetaGameLoader {
     inline static constexpr Field<Tag,std::uint8_t> ready{layout, 0x8}; // u8
     inline static constexpr Field<Tag,std::uint8_t> missingOptional{layout, 0x9}; // u8
     inline static constexpr Field<Tag,std::uint32_t> state{layout, 0xC}; // u32
+    inline static constexpr Field<Tag,std::uint32_t> teardown{layout, 0xC8}; // u32
     inline static constexpr Field<Tag,std::uintptr_t> selected{layout, 0x110}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> selectedControl{layout, 0x118}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> pending{layout, 0x130}; // ptr
@@ -2953,7 +3006,7 @@ template<const char (&Hash)[65], bool Paired = false> struct QuestRuntime {
                                                  : Layout<Tag>{Hash, 0x23C};
     inline static constexpr Field<Tag,std::uint32_t> eventValue{layout, 0x238}; // u32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionAnimalBase {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -2961,7 +3014,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionAnimalBase {
                                                  : Layout<Tag>{Hash, 0x34};
     inline static constexpr Field<Tag,std::uint32_t> autoSpawnRegions{layout, 0x30}; // u32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionAsset {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -2981,13 +3034,81 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionAttractivenes
     inline static constexpr Field<Tag,std::uintptr_t> citySizesCapacity{layout, 0x18}; // ptr
     inline static constexpr Field<Tag,float> happinessPerAttractivenessLevelDif{layout, 0x20}; // f32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionBuilding {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
     inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x74)
                                                  : Layout<Tag>{Hash, 0x74};
     inline static constexpr Field<Tag,std::uint32_t> associatedRegions{layout, 0x70}; // u32
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionBuildingCriteria {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x36)
+                                                 : Layout<Tag>{Hash, 0x36};
+    inline static constexpr Field<Tag,std::uint8_t> key{layout, 0x20}; // u8
+    inline static constexpr Field<Tag,std::uint8_t> firstPair{layout, 0x34}; // u8
+    inline static constexpr Field<Tag,std::uint8_t> secondPair{layout, 0x35}; // u8
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionBuildingEntry {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
+    inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
+    inline static constexpr Field<Tag,std::uintptr_t> filter{layout, 0x8}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionBuildingFilter {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x6A)
+                                                 : Layout<Tag>{Hash, 0x6A};
+    inline static constexpr Field<Tag,std::uint32_t> key{layout, 0x50}; // u32
+    inline static constexpr Field<Tag,std::uint8_t> tag{layout, 0x5C}; // u8
+    inline static constexpr Field<Tag,std::uint8_t> flag4{layout, 0x5D}; // u8
+    inline static constexpr Field<Tag,std::uint8_t> excluded{layout, 0x5E}; // u8
+    inline static constexpr Field<Tag,std::uint8_t> flag6{layout, 0x62}; // u8
+    inline static constexpr Field<Tag,std::uint8_t> flag7{layout, 0x63}; // u8
+    inline static constexpr Field<Tag,std::uint8_t> flag5{layout, 0x69}; // u8
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionBuildingList {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
+    inline static constexpr Field<Tag,std::uintptr_t> first{layout, 0x0}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> last{layout, 0x8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> limit{layout, 0x10}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionBuildingRange {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
+    inline static constexpr Field<Tag,std::uintptr_t> first{layout, 0x0}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> last{layout, 0x8}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionBuildingRegistryTable {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x30)
+                                                 : Layout<Tag>{Hash, 0x30};
+    inline static constexpr Field<Tag,std::uintptr_t> enumerate{layout, 0x28}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionBuildingStandard {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
+    inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x10}; // u32
 };
 // enums.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionColorConfig {
@@ -3044,7 +3165,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionM
     inline static constexpr Field<Tag,std::array<std::byte,768>> regionMenu{layout, 0x10}; // b768
     inline static constexpr Field<Tag,std::array<std::byte,384>> pinButtonRegions{layout, 0x350}; // b384
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionCrafterRow {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3080,7 +3201,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionGlobalConstru
                                                  : Layout<Tag>{Hash, 0x1F8};
     inline static constexpr Field<Tag,std::array<std::byte,288>> regionStreets{layout, 0xD8}; // b288
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionGoodFilterRow {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3203,7 +3324,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionMapGenerator 
     inline static constexpr Field<Tag,std::array<std::byte,576>> mineSlotCountPerResourceAmount{layout, 0x28}; // b576
     inline static constexpr Field<Tag,std::array<std::byte,32>> maxDecorationIslands{layout, 0x268}; // b32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionMapGeneratorInput {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3211,7 +3332,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionMapGeneratorI
                                                  : Layout<Tag>{Hash, 0x1C};
     inline static constexpr Field<Tag,std::uint16_t> setRegion{layout, 0x1A}; // u16
 };
-// enums.def | Both | enum-region-statechains-20261215.md
+// region.def | Both | enum-region-statechains-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionMapTemplate {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3236,7 +3357,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionMineSlots {
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x1128}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x1130}; // ptr
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionMonumentRow {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3247,7 +3368,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionMonumentRow {
     inline static constexpr Field<Tag,std::uint16_t> sessionType{layout, 0x6}; // u16
     inline static constexpr Field<Tag,std::uint16_t> blockScore{layout, 0x8}; // u16
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionNewspaperBalancing {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3264,7 +3385,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionObjectPoolRow
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x0}; // u32
     inline static constexpr Field<Tag,std::uint32_t> region{layout, 0x4}; // u32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionPopulationGroup {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3282,13 +3403,21 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionProduct {
     inline static constexpr Field<Tag,std::uintptr_t> productionBegin{layout, 0x50}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> productionEnd{layout, 0x58}; // ptr
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionProductionRow {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
     inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
                                                  : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::uint16_t> regionType{layout, 0x0}; // u16
+};
+// place.def | Both | construction-build-paths-20261224.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionProperty {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1230)
+                                                 : Layout<Tag>{Hash, 0x1230};
+    inline static constexpr Field<Tag,std::array<std::byte,240>> planters{layout, 0x1140}; // b240
 };
 // enums.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionRandomIsland {
@@ -4697,6 +4826,8 @@ using FileDb = detail::FileDb<profiles::ubisoft34203, true>;
 static_assert(FileDb::layout.extent > 0);
 using FileDbBytes = detail::FileDbBytes<profiles::ubisoft34203, true>;
 static_assert(FileDbBytes::layout.extent > 0);
+using FileDbDictionary = detail::FileDbDictionary<profiles::ubisoft34203, true>;
+static_assert(FileDbDictionary::layout.extent > 0);
 using FileDbFrame = detail::FileDbFrame<profiles::ubisoft34203, true>;
 static_assert(FileDbFrame::layout.extent > 0);
 using FileDbKey = detail::FileDbKey<profiles::ubisoft34203, true>;
@@ -4713,6 +4844,12 @@ using GameObject = detail::GameObject<profiles::ubisoft34203, true>;
 static_assert(GameObject::layout.extent > 0);
 using GameObjectVtable = detail::GameObjectVtable<profiles::ubisoft34203, true>;
 static_assert(GameObjectVtable::layout.extent > 0);
+using GameSessionManager = detail::GameSessionManager<profiles::ubisoft34203, true>;
+static_assert(GameSessionManager::layout.extent > 0);
+using GameSessionManagerVtable = detail::GameSessionManagerVtable<profiles::ubisoft34203, true>;
+static_assert(GameSessionManagerVtable::layout.extent > 0);
+using GameSetup = detail::GameSetup<profiles::ubisoft34203, true>;
+static_assert(GameSetup::layout.extent > 0);
 using GameSetupActiveDlc = detail::GameSetupActiveDlc<profiles::ubisoft34203, true>;
 static_assert(GameSetupActiveDlc::layout.extent > 0);
 using GameSetupManager = detail::GameSetupManager<profiles::ubisoft34203, true>;
@@ -4729,8 +4866,12 @@ using HappinessSummary = detail::HappinessSummary<profiles::ubisoft34203, true>;
 static_assert(HappinessSummary::layout.extent > 0);
 using HarbourClassification = detail::HarbourClassification<profiles::ubisoft34203, true>;
 static_assert(HarbourClassification::layout.extent > 0);
+using Island = detail::Island<profiles::ubisoft34203, true>;
+static_assert(Island::layout.extent > 0);
 using IslandManager = detail::IslandManager<profiles::ubisoft34203, true>;
 static_assert(IslandManager::layout.extent > 0);
+using IslandTemplateElement = detail::IslandTemplateElement<profiles::ubisoft34203, true>;
+static_assert(IslandTemplateElement::layout.extent > 0);
 using LoaderModSource = detail::LoaderModSource<profiles::ubisoft34203, true>;
 static_assert(LoaderModSource::layout.extent > 0);
 using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::ubisoft34203, true>;
@@ -4905,6 +5046,20 @@ using RegionAttractivenessRow = detail::RegionAttractivenessRow<profiles::ubisof
 static_assert(RegionAttractivenessRow::layout.extent > 0);
 using RegionBuilding = detail::RegionBuilding<profiles::ubisoft34203, true>;
 static_assert(RegionBuilding::layout.extent > 0);
+using RegionBuildingCriteria = detail::RegionBuildingCriteria<profiles::ubisoft34203, true>;
+static_assert(RegionBuildingCriteria::layout.extent > 0);
+using RegionBuildingEntry = detail::RegionBuildingEntry<profiles::ubisoft34203, true>;
+static_assert(RegionBuildingEntry::layout.extent > 0);
+using RegionBuildingFilter = detail::RegionBuildingFilter<profiles::ubisoft34203, true>;
+static_assert(RegionBuildingFilter::layout.extent > 0);
+using RegionBuildingList = detail::RegionBuildingList<profiles::ubisoft34203, true>;
+static_assert(RegionBuildingList::layout.extent > 0);
+using RegionBuildingRange = detail::RegionBuildingRange<profiles::ubisoft34203, true>;
+static_assert(RegionBuildingRange::layout.extent > 0);
+using RegionBuildingRegistryTable = detail::RegionBuildingRegistryTable<profiles::ubisoft34203, true>;
+static_assert(RegionBuildingRegistryTable::layout.extent > 0);
+using RegionBuildingStandard = detail::RegionBuildingStandard<profiles::ubisoft34203, true>;
+static_assert(RegionBuildingStandard::layout.extent > 0);
 using RegionColorConfig = detail::RegionColorConfig<profiles::ubisoft34203, true>;
 static_assert(RegionColorConfig::layout.extent > 0);
 using RegionCommuterHarbourScene = detail::RegionCommuterHarbourScene<profiles::ubisoft34203, true>;
@@ -4973,6 +5128,8 @@ using RegionProduct = detail::RegionProduct<profiles::ubisoft34203, true>;
 static_assert(RegionProduct::layout.extent > 0);
 using RegionProductionRow = detail::RegionProductionRow<profiles::ubisoft34203, true>;
 static_assert(RegionProductionRow::layout.extent > 0);
+using RegionProperty = detail::RegionProperty<profiles::ubisoft34203, true>;
+static_assert(RegionProperty::layout.extent > 0);
 using RegionRandomIsland = detail::RegionRandomIsland<profiles::ubisoft34203, true>;
 static_assert(RegionRandomIsland::layout.extent > 0);
 using RegionRandomMapObject = detail::RegionRandomMapObject<profiles::ubisoft34203, true>;
@@ -5576,6 +5733,8 @@ using FileDb = detail::FileDb<profiles::ubisoft34203>;
 static_assert(FileDb::layout.extent > 0);
 using FileDbBytes = detail::FileDbBytes<profiles::ubisoft34203>;
 static_assert(FileDbBytes::layout.extent > 0);
+using FileDbDictionary = detail::FileDbDictionary<profiles::ubisoft34203>;
+static_assert(FileDbDictionary::layout.extent > 0);
 using FileDbFrame = detail::FileDbFrame<profiles::ubisoft34203>;
 static_assert(FileDbFrame::layout.extent > 0);
 using FileDbKey = detail::FileDbKey<profiles::ubisoft34203>;
@@ -5592,6 +5751,12 @@ using GameObject = detail::GameObject<profiles::ubisoft34203>;
 static_assert(GameObject::layout.extent > 0);
 using GameObjectVtable = detail::GameObjectVtable<profiles::ubisoft34203>;
 static_assert(GameObjectVtable::layout.extent > 0);
+using GameSessionManager = detail::GameSessionManager<profiles::ubisoft34203>;
+static_assert(GameSessionManager::layout.extent > 0);
+using GameSessionManagerVtable = detail::GameSessionManagerVtable<profiles::ubisoft34203>;
+static_assert(GameSessionManagerVtable::layout.extent > 0);
+using GameSetup = detail::GameSetup<profiles::ubisoft34203>;
+static_assert(GameSetup::layout.extent > 0);
 using GameSetupActiveDlc = detail::GameSetupActiveDlc<profiles::ubisoft34203>;
 static_assert(GameSetupActiveDlc::layout.extent > 0);
 using GameSetupManager = detail::GameSetupManager<profiles::ubisoft34203>;
@@ -5608,8 +5773,12 @@ using HappinessSummary = detail::HappinessSummary<profiles::ubisoft34203>;
 static_assert(HappinessSummary::layout.extent > 0);
 using HarbourClassification = detail::HarbourClassification<profiles::ubisoft34203>;
 static_assert(HarbourClassification::layout.extent > 0);
+using Island = detail::Island<profiles::ubisoft34203>;
+static_assert(Island::layout.extent > 0);
 using IslandManager = detail::IslandManager<profiles::ubisoft34203>;
 static_assert(IslandManager::layout.extent > 0);
+using IslandTemplateElement = detail::IslandTemplateElement<profiles::ubisoft34203>;
+static_assert(IslandTemplateElement::layout.extent > 0);
 using LoaderModSource = detail::LoaderModSource<profiles::ubisoft34203>;
 static_assert(LoaderModSource::layout.extent > 0);
 using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::ubisoft34203>;
@@ -5784,6 +5953,20 @@ using RegionAttractivenessRow = detail::RegionAttractivenessRow<profiles::ubisof
 static_assert(RegionAttractivenessRow::layout.extent > 0);
 using RegionBuilding = detail::RegionBuilding<profiles::ubisoft34203>;
 static_assert(RegionBuilding::layout.extent > 0);
+using RegionBuildingCriteria = detail::RegionBuildingCriteria<profiles::ubisoft34203>;
+static_assert(RegionBuildingCriteria::layout.extent > 0);
+using RegionBuildingEntry = detail::RegionBuildingEntry<profiles::ubisoft34203>;
+static_assert(RegionBuildingEntry::layout.extent > 0);
+using RegionBuildingFilter = detail::RegionBuildingFilter<profiles::ubisoft34203>;
+static_assert(RegionBuildingFilter::layout.extent > 0);
+using RegionBuildingList = detail::RegionBuildingList<profiles::ubisoft34203>;
+static_assert(RegionBuildingList::layout.extent > 0);
+using RegionBuildingRange = detail::RegionBuildingRange<profiles::ubisoft34203>;
+static_assert(RegionBuildingRange::layout.extent > 0);
+using RegionBuildingRegistryTable = detail::RegionBuildingRegistryTable<profiles::ubisoft34203>;
+static_assert(RegionBuildingRegistryTable::layout.extent > 0);
+using RegionBuildingStandard = detail::RegionBuildingStandard<profiles::ubisoft34203>;
+static_assert(RegionBuildingStandard::layout.extent > 0);
 using RegionColorConfig = detail::RegionColorConfig<profiles::ubisoft34203>;
 static_assert(RegionColorConfig::layout.extent > 0);
 using RegionCommuterHarbourScene = detail::RegionCommuterHarbourScene<profiles::ubisoft34203>;
@@ -5852,6 +6035,8 @@ using RegionProduct = detail::RegionProduct<profiles::ubisoft34203>;
 static_assert(RegionProduct::layout.extent > 0);
 using RegionProductionRow = detail::RegionProductionRow<profiles::ubisoft34203>;
 static_assert(RegionProductionRow::layout.extent > 0);
+using RegionProperty = detail::RegionProperty<profiles::ubisoft34203>;
+static_assert(RegionProperty::layout.extent > 0);
 using RegionRandomIsland = detail::RegionRandomIsland<profiles::ubisoft34203>;
 static_assert(RegionRandomIsland::layout.extent > 0);
 using RegionRandomMapObject = detail::RegionRandomMapObject<profiles::ubisoft34203>;
@@ -6456,6 +6641,8 @@ using FileDb = detail::FileDb<profiles::steam34201>;
 static_assert(FileDb::layout.extent > 0);
 using FileDbBytes = detail::FileDbBytes<profiles::steam34201>;
 static_assert(FileDbBytes::layout.extent > 0);
+using FileDbDictionary = detail::FileDbDictionary<profiles::steam34201>;
+static_assert(FileDbDictionary::layout.extent > 0);
 using FileDbFrame = detail::FileDbFrame<profiles::steam34201>;
 static_assert(FileDbFrame::layout.extent > 0);
 using FileDbKey = detail::FileDbKey<profiles::steam34201>;
@@ -6472,6 +6659,12 @@ using GameObject = detail::GameObject<profiles::steam34201>;
 static_assert(GameObject::layout.extent > 0);
 using GameObjectVtable = detail::GameObjectVtable<profiles::steam34201>;
 static_assert(GameObjectVtable::layout.extent > 0);
+using GameSessionManager = detail::GameSessionManager<profiles::steam34201>;
+static_assert(GameSessionManager::layout.extent > 0);
+using GameSessionManagerVtable = detail::GameSessionManagerVtable<profiles::steam34201>;
+static_assert(GameSessionManagerVtable::layout.extent > 0);
+using GameSetup = detail::GameSetup<profiles::steam34201>;
+static_assert(GameSetup::layout.extent > 0);
 using GameSetupActiveDlc = detail::GameSetupActiveDlc<profiles::steam34201>;
 static_assert(GameSetupActiveDlc::layout.extent > 0);
 using GameSetupManager = detail::GameSetupManager<profiles::steam34201>;
@@ -6488,8 +6681,12 @@ using HappinessSummary = detail::HappinessSummary<profiles::steam34201>;
 static_assert(HappinessSummary::layout.extent > 0);
 using HarbourClassification = detail::HarbourClassification<profiles::steam34201>;
 static_assert(HarbourClassification::layout.extent > 0);
+using Island = detail::Island<profiles::steam34201>;
+static_assert(Island::layout.extent > 0);
 using IslandManager = detail::IslandManager<profiles::steam34201>;
 static_assert(IslandManager::layout.extent > 0);
+using IslandTemplateElement = detail::IslandTemplateElement<profiles::steam34201>;
+static_assert(IslandTemplateElement::layout.extent > 0);
 using LoaderModSource = detail::LoaderModSource<profiles::steam34201>;
 static_assert(LoaderModSource::layout.extent > 0);
 using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::steam34201>;
@@ -6664,6 +6861,20 @@ using RegionAttractivenessRow = detail::RegionAttractivenessRow<profiles::steam3
 static_assert(RegionAttractivenessRow::layout.extent > 0);
 using RegionBuilding = detail::RegionBuilding<profiles::steam34201>;
 static_assert(RegionBuilding::layout.extent > 0);
+using RegionBuildingCriteria = detail::RegionBuildingCriteria<profiles::steam34201>;
+static_assert(RegionBuildingCriteria::layout.extent > 0);
+using RegionBuildingEntry = detail::RegionBuildingEntry<profiles::steam34201>;
+static_assert(RegionBuildingEntry::layout.extent > 0);
+using RegionBuildingFilter = detail::RegionBuildingFilter<profiles::steam34201>;
+static_assert(RegionBuildingFilter::layout.extent > 0);
+using RegionBuildingList = detail::RegionBuildingList<profiles::steam34201>;
+static_assert(RegionBuildingList::layout.extent > 0);
+using RegionBuildingRange = detail::RegionBuildingRange<profiles::steam34201>;
+static_assert(RegionBuildingRange::layout.extent > 0);
+using RegionBuildingRegistryTable = detail::RegionBuildingRegistryTable<profiles::steam34201>;
+static_assert(RegionBuildingRegistryTable::layout.extent > 0);
+using RegionBuildingStandard = detail::RegionBuildingStandard<profiles::steam34201>;
+static_assert(RegionBuildingStandard::layout.extent > 0);
 using RegionColorConfig = detail::RegionColorConfig<profiles::steam34201>;
 static_assert(RegionColorConfig::layout.extent > 0);
 using RegionCommuterHarbourScene = detail::RegionCommuterHarbourScene<profiles::steam34201>;
@@ -6732,6 +6943,8 @@ using RegionProduct = detail::RegionProduct<profiles::steam34201>;
 static_assert(RegionProduct::layout.extent > 0);
 using RegionProductionRow = detail::RegionProductionRow<profiles::steam34201>;
 static_assert(RegionProductionRow::layout.extent > 0);
+using RegionProperty = detail::RegionProperty<profiles::steam34201>;
+static_assert(RegionProperty::layout.extent > 0);
 using RegionRandomIsland = detail::RegionRandomIsland<profiles::steam34201>;
 static_assert(RegionRandomIsland::layout.extent > 0);
 using RegionRandomMapObject = detail::RegionRandomMapObject<profiles::steam34201>;

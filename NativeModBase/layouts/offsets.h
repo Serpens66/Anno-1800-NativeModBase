@@ -19,6 +19,9 @@ struct HostField { std::size_t offset; };
 #include "combat.def"
 #include "ore.def"
 #include "loader.def"
+#include "region.def"
+#include "place.def"
+#include "match.def"
 #undef NMB_END
 #undef NMB_FIELD
 #undef NMB_LAYOUT

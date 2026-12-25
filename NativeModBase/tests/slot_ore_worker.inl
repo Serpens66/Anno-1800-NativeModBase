@@ -86,9 +86,14 @@ void ReadOnWorker(const nmb_test::OfflineImage& image, bool steam, ReadJob& task
         // originally set +48 true. The first reader refuses its input.
         for (unsigned pass = 0; pass < 2; ++pass) {
             Put(blob.data(), 0, pass ? &task : nullptr);
+            enumWorld={};
+            enumWorld.job=loader.data();
+            enumWorld.queue.push_back(nmb::enum_archive::node(loader.data(),0));
+            CHECK(enumWorld.enter(loader.data(),false));
             CHECK(Guard(execute, loader.data()));
             if (failed) { std::printf("Execute fault %x\n", fault); return; }
             CHECK(loader[0x48] == pass && Get<uint32_t>(loader.data(), 0x4c) == 5);
+            CHECK(enumWorld.leave(loader.data(),false)==(pass!=0));
             CHECK(Get<uint32_t>(sessionContext.data(), 0x20) == 3 && !Get<void*>(sessionContext.data(), 0x28));
             CHECK(Get<uint32_t>(control.data(), 8) == 2);
             CHECK(MatchesFront());

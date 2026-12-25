@@ -1,0 +1,55 @@
+#pragma once
+#include "enum_sources_api.h"
+
+/* Capability v4 adds a named pin edit for an existing menu.
+   The borrowed callback layout and outer module record remain at version 1. */
+#define NMB_CAP_ENUM_ARCHIVE "enum.archive.v4"
+#define NMB_ENUM_ARCHIVE_VERSION 1u
+/* Header and CRC plus up to 87 UniqueType and 24 Region definitions.
+   This byte budget grants no additional live routes. */
+#define NMB_ENUM_DIRECTORY_LIMIT 38437u
+#define NMB_ENUM_RECORD_LIMIT 1048576u
+
+/* A single owner in the active sources group. Synchronous, thread-scoped
+   copies only. Stage supplies the module's own original record or version=0,
+   bytes=0 for a positively missing record. Confirm sees the published table.
+   The host owns the resulting immutable directory and numeric translations.
+   Confirmation alone does not publish the world or permit saving. */
+enum { NMB_ENUM_STAGE=1, NMB_ENUM_CONFIRM=2, NMB_ENUM_PIN=3 };
+typedef struct NmbEnumRoute {
+    uint16_t saved_id, saved_ordinal, process_ordinal, incoming;
+} NmbEnumRoute;
+
+typedef struct NmbEnumArchive {
+    uint32_t size, version, phase, registered;
+    uint64_t generation, source_sequence;
+    uint32_t record_version, bytes;
+    int (__cdecl *entry)(uint32_t index,NmbEnumAddition* out);
+    int (__cdecl *copy_record)(void* output,uint32_t bytes);
+    int (__cdecl *extend)(const NmbEnumAddition* rows,uint32_t count);
+    int (__cdecl *freeze)(const void* record,uint32_t bytes,const NmbEnumRoute* routes,uint32_t count);
+} NmbEnumArchive;
+
+/* PIN uses the same event capability with a larger value payload.
+   header.size is sizeof(NmbEnumPin). Only copy_record and freeze are
+   valid, once each, in that order. Return the complete owner record
+   with zero routes. No table access or live registration is granted.
+   owner and name are terminated UTF-8 ModID and ASCII Region name. */
+typedef struct NmbEnumPin {
+    NmbEnumArchive header;
+    char owner[256], name[64];
+    uint32_t peer, building;
+    int32_t index;
+    uint8_t left, production_chain;
+    uint16_t reserved;
+} NmbEnumPin;
+
+static inline int NmbRequestEnumArchive(const NmbApi* api,NmbPolicy callback,void* user) {
+    if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION ||
+        !api->find_capability || !api->subscribe || !callback) return 0;
+    const NmbCapability* cap=api->find_capability(NMB_CAP_ENUM_ARCHIVE);
+    if (!cap || cap->size < sizeof(NmbCapability) || !cap->id ||
+        strcmp(cap->id,NMB_CAP_ENUM_ARCHIVE) || cap->state!=NMB_CAP_PREPARED ||
+        cap->payload_version!=NMB_ENUM_ARCHIVE_VERSION || cap->allowed_votes!=NMB_VOTE_NONE) return 0;
+    return api->subscribe(NMB_CAP_ENUM_ARCHIVE,callback,user);
+}

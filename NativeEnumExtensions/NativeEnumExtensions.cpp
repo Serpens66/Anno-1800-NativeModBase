@@ -1,6 +1,6 @@
 #include "unique_types_api.h"
 #include "module_parent_api.h"
-#include "source_registration.h"
+#include "world_directory.h"
 
 namespace {
 int __cdecl Initialize(const NmbApi* api) {
@@ -12,9 +12,11 @@ int __cdecl Initialize(const NmbApi* api) {
     if (!parent) api->log("serp.nativeenumextensions: Area parent selection unavailable");
     // A late rejection of the shared parent hook must also withdraw the new families.
     static nee::SourceRegistration registration(api->log);
+    static nee::WorldDirectory worlds(registration);
     const bool types = parent && api->begin_group("unique-types") &&
         api->submit_group(NmbRequestModuleParent(api) && NmbRequestUniqueTypes(api) &&
-            NmbRequestEnumSources(api, nee::SourceRegistration::Receive, &registration) ? 1 : 0);
+            NmbRequestEnumSources(api, nee::SourceRegistration::Receive, &registration) &&
+            NmbRequestEnumArchive(api, nee::WorldDirectory::Receive, &worlds) ? 1 : 0);
     if (!types) api->log("serp.nativeenumextensions: UniqueType extension unavailable");
     return parent ? 1 : 0;
 }

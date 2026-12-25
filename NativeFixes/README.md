@@ -51,7 +51,7 @@ Set `DlcSlotOrePersistence=1` under `[Fixes]` before launching with a matching h
 
 **Automatic module parent selection** now belongs to [NativeEnumExtensions](../NativeEnumExtensions/README.md). It requests the build-menu correction automatically for Mod1–Mod20 and successfully registered custom UniqueType values. NativeModBase owns the hook. NativeFixes no longer reads `ModuleParentSelection`. An old INI key has no effect, and installing NativeFixes alone does not enable the correction.
 
-Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. Multiplayer and co-op tests require identical versions, assets and settings on every peer and a synchronized edit. A [historical two-PC Ubisoft co-op run with the former seven options](docs/review.md#combined-private-co-op-test-2026-12-24) covered a small battle and a blueprint save/reload. General multiplayer and Steam acceptance remain open.
+Tests, exact build identities, native contracts, evidence and remaining gates are maintained in Documentation/reverse-engineering/native-fixes.md. Multiplayer and co-op tests require identical versions, assets and settings on every peer and a synchronized edit. A [historical two-PC Ubisoft co-op run with the former seven options](docs/review.md#combined-private-co-op-test-2026-12-24) covered a small battle and a blueprint save/reload. General multiplayer and Steam acceptance remain open. On a host with the [multiplayer comparison](../NativeModBase/docs/match.md), different versions and options appear in the join popup. This was tested offline only.
 
 
 ## Credits

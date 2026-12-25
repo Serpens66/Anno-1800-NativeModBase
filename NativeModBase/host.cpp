@@ -13,6 +13,8 @@
 #include "module_parent_hooks.h"
 #include "save_data_api.h"
 #include "session_data.h"
+#include "place_context.h"
+#include "match.h"
 #include "slot_api.h"
 #include "delivery.h"
 #include "reserved_sites.h"
@@ -21,6 +23,7 @@
 #include "hook_diagnostics.h"
 #include "unique_types.h"
 #include "enum_sources.h"
+#include "enum_archive_live.h"
 
 #include <Windows.h>
 #include <bcrypt.h>
@@ -173,6 +176,10 @@ int __cdecl SubscribePolicy(const char* id, NmbPolicy callback, void* user) {
         if(auto group=policies.current_group()) group->reject("enum sources require parent and UniqueType in this group");
         return 0;
     }
+    if (id && !strcmp(id,NMB_CAP_ENUM_ARCHIVE) && !policies.requested_here(NMB_CAP_ENUM_SOURCES)) {
+        if(auto group=policies.current_group()) group->reject("enum archive requires sources in this group");
+        return 0;
+    }
     const bool accepted = policies.subscribe(id, callback, user);
     if (!accepted && !policies.find(id))
         PolicyFault("module registration", id ? id : "<null>", "unknown capability");
@@ -235,6 +242,24 @@ void LoadModules(const fs::path& directory) {
     const bool save = prepared(NMB_CAP_SAVE_DATA,NMB_SAVE_DATA_VERSION);
     const auto* offered = prepared(NMB_CAP_SESSION_DATA,NMB_SESSION_DATA_VERSION)
         ? &(save ? both : sessions).prefix.base : save ? &saves.prefix.base : &api;
+    static NmbApiWithPlace withPlace{};
+    if (prepared(NMB_CAP_PLACE,NMB_PLACE_VERSION)) {
+        withPlace.prefix = extend(save ? &saveTable : nullptr,
+            prepared(NMB_CAP_SESSION_DATA,NMB_SESSION_DATA_VERSION) ? &sessionTable : nullptr);
+        withPlace.prefix.prefix.base.size = sizeof withPlace;
+        withPlace.place = &nmb::place::table;
+        offered = &withPlace.prefix.prefix.base;
+    }
+    // Recording comparison entries needs no hook, so every module may do it.
+    // Tables of missing capabilities stay null and fail their own request.
+    static NmbApiWithMatch withMatch{};
+    withMatch.prefix.prefix = extend(save ? &saveTable : nullptr,
+        prepared(NMB_CAP_SESSION_DATA,NMB_SESSION_DATA_VERSION) ? &sessionTable : nullptr);
+    withMatch.prefix.prefix.prefix.base = api;
+    withMatch.prefix.prefix.prefix.base.size = sizeof withMatch;
+    withMatch.prefix.place = prepared(NMB_CAP_PLACE,NMB_PLACE_VERSION) ? &nmb::place::table : nullptr;
+    withMatch.match = &nmb::match::table;
+    offered = &withMatch.prefix.prefix.prefix.base;
     for (const auto& path : paths) {
         HMODULE module = LoadLibraryExW(path.c_str(), nullptr,
             LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
@@ -250,15 +275,18 @@ void LoadModules(const fs::path& directory) {
                 && policies.begin(info->id)) {
                 transaction = true;
                 identity = info->id;
+                nmb::match::begin(info->id, info->version, Fingerprint(path));
                 moduleRegistration = true;
                 const bool initialized = info->init(offered) == 1;
                 moduleRegistration = false;
                 accepted = policies.finish(initialized);
                 transaction = false;
+                nmb::match::finish(accepted);
             }
         } catch (...) {
             moduleRegistration = false;
             if (transaction) policies.finish(false);
+            nmb::match::finish(false);
         }
         if (!accepted) {
             // Provisional callbacks are gone; init must not have started workers.
@@ -266,6 +294,24 @@ void LoadModules(const fs::path& directory) {
             LogRejectedModule(path, "native ABI, identity, capability or registration rejected");
         } else Log("native module accepted: " + identity + "\r\n");
     }
+}
+
+// The host requests the comparison itself, so no module can forget it.
+void RequestMatch() {
+    if (!nmb::match::any()) return;
+    const auto* cap = policies.find(NMB_CAP_MATCH);
+    if (!cap || cap->state != NMB_CAP_PREPARED || !policies.begin("nativemodbase")) {
+        Log("match: unavailable, compare native modules and settings by hand before multiplayer\r\n");
+        return;
+    }
+    wchar_t file[32768];
+    HMODULE self = nullptr;
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+        reinterpret_cast<LPCWSTR>(&RequestMatch), &self);
+    const auto length = GetModuleFileNameW(self, file, static_cast<DWORD>(std::size(file)));
+    const auto hash = length && length < std::size(file) ? Fingerprint(file) : std::string();
+    nmb::match::hostLine = std::format("{}nativemodbase {} ({})", nmb::match::Prefix, hostInfo.host_version, hash.substr(0,8));
+    policies.finish(policies.subscribe(NMB_CAP_MATCH,NmbPlaceNoVote,nullptr));
 }
 
 void LogRejectedModule(const fs::path& path, std::string_view reason) {
@@ -397,6 +443,8 @@ void Initialize() {
         {NMB_CAP_MODULE_PARENT,+[](const char*,bool s,unsigned char* image){return nmb::PrepareModuleParent(s,image);},
          +[](const char*){return nmb::ModuleParentHooks();},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Area-scoped published mod types build-menu selection; live acceptance pending",NMB_VOTE_NONE},
+        {NMB_CAP_ENUM_ARCHIVE,nmb::enum_archive::live::prepare,nmb::enum_archive::live::hooks,NMB_EVIDENCE_STATIC,
+         "Single-player UniqueType archive only. Experimental. Ubisoft round trip, Steam offline.",NMB_VOTE_NONE},
         {NMB_CAP_ENUM_SOURCES,nmb::enum_sources::prepare,nmb::enum_sources::hooks,NMB_EVIDENCE_STATIC,
          "Accepted filesystem sources before a full ToolOne reload. Experimental single-player.",NMB_VOTE_NONE},
         {NMB_CAP_UNIQUE_TYPES,nmb::unique_types::prepare,
@@ -404,6 +452,11 @@ void Initialize() {
          "Fixed Mod21/22 mapping required on reload. Experimental single-player.",NMB_VOTE_NONE},
         {NMB_CAP_SESSION_DATA,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Current session policy callbacks only. Save transfer only. No live replication.",NMB_VOTE_NONE},
+        {NMB_CAP_PLACE,nmb::place::prepare,
+         +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Read-only session, area and island queries inside callbacks. No hooks.",NMB_VOTE_NONE},
+        {NMB_CAP_MATCH,nmb::match::prepare,nmb::match::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Compares native modules and settings in the multiplayer lobby. Live acceptance pending.",NMB_VOTE_NONE},
         {NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Experimental MP/coop requires identical providers, assets and synchronized edits on all peers.",NMB_VOTE_NONE}
     };
@@ -437,6 +490,7 @@ void Initialize() {
     activation.store(NMB_CAP_PREPARED,std::memory_order_release);
 #ifndef NMB_ORE_TRACE
     LoadModules(directory/L"modules");
+    RequestMatch();
 #else
     Log("ore trace diagnostic only, observer and module loading disabled\r\n");
 #endif
@@ -450,6 +504,7 @@ void Initialize() {
     for (size_t i=0;i<2;++i)
         if (!observerReady(i!=0)) capabilities[observerStart+i].state=NMB_CAP_UNAVAILABLE;
     policies.reject_unavailable();
+    policies.require_exclusive_pair(NMB_CAP_ENUM_ARCHIVE,NMB_CAP_ENUM_SOURCES);
     const auto reportCapabilities = [&](const char* reason) {
         const auto report = [&](const char* id, bool wanted) {
             if (!wanted) LogCapabilityStatus(id, "unused", "no_accepted_subscription");
@@ -486,6 +541,8 @@ void Initialize() {
     reserved.require(attackSite);
     reserved.reserve(base+profile->attack_call,0,sizeof AttackCall);
     nmb::reserve_builtin_sites(reserved,base,steam);
+    nmb::enum_archive::live::reserve(reserved,base,steam);
+    nmb::match::reserve(reserved,base,steam);
     for(auto offset:nmb::enum_sources::targets(steam)) reserved.reserve(base+offset);
     for(auto rva:{0xa65d5u,0xa6b51u,0xa3b7cu,0xa6a85u,steam ? 0xa67effu : 0xa645afu})
         reserved.reserve(base+rva,0,5);
@@ -596,7 +653,7 @@ void Initialize() {
 #ifdef NMB_ORE_TRACE
         if (patch.address != spec.target || patch.size != 5 || !nmb::trace::trampoline(spec)) return false;
 #endif
-        if (!std::strncmp(spec.id,"slot.",5) && !CheckOreTrampoline(spec,patch)) return false;
+        if ((!std::strncmp(spec.id,"slot.",5) || !std::strncmp(spec.id,"enum.archive.",13)) && !CheckOreTrampoline(spec,patch)) return false;
         patches.push_back(patch);
         return true;
     })) {
@@ -626,6 +683,9 @@ void Initialize() {
         phase = "backend_activation_failed";
         if (policies.wants(NMB_CAP_ENUM_SOURCES) && !nmb::enum_sources::prepare(nullptr,steam,base)) {
             phase = "enum_loader_target_changed";
+            status = MH_UNKNOWN;
+        } else if (policies.wants(NMB_CAP_ENUM_ARCHIVE) && !nmb::enum_archive::live::verified(base,steam)) {
+            phase = "enum_archive_target_changed";
             status = MH_UNKNOWN;
         } else if (!sharedHost.detours.verify()) {
             phase = "shared_target_changed";
@@ -673,17 +733,26 @@ void Initialize() {
     policies.publish();
     sharedHost.publish(true);
     sharedHost.detours.publish();
+    if (policies.wants(NMB_CAP_MATCH)) {
+        nmb::match::report = Log;
+        nmb::match::groups = policies.groups();
+        for (const auto& line : nmb::match::lines()) Log("match: " + line + "\r\n");
+        nmb::match::enabled.store(true, std::memory_order_release);
+    }
     activation.store(NMB_CAP_ACTIVE, std::memory_order_release);
     nmb::deliveryEnabled.store(true, std::memory_order_release);
-    if (policies.wants(NMB_CAP_ENUM_SOURCES) && policies.wants(NMB_CAP_UNIQUE_TYPES) &&
-        policies.wants(NMB_CAP_MODULE_PARENT)) {
+    if (auto pair=policies.exclusive_pair(NMB_CAP_ENUM_ARCHIVE,NMB_CAP_ENUM_SOURCES);
+        pair && pair->active() && policies.wants(NMB_CAP_UNIQUE_TYPES) && policies.wants(NMB_CAP_MODULE_PARENT)
+        && !policies.wants(NMB_CAP_SAVE_DATA)) {
+        nmb::enum_archive::live::owner=&pair->owner;
         nmb::enum_sources::logLine=ModuleLog;
-        nmb::enum_sources::dispatch=[](const char* id,const void* payload,uint32_t size) noexcept {
+        nmb::enum_sources::dispatch=[](const char* id,const void* payload,uint32_t size) noexcept -> uint64_t {
             nmb::EventScope scope(id);
-            if (!scope || ActivationState()!=NMB_CAP_ACTIVE) return false;
+            if (!scope || ActivationState()!=NMB_CAP_ACTIVE) return 0;
             bool clean=false;
-            policies.dispatch({sizeof(NmbEvent),size,id,++nextSequence,payload},&clean);
-            return clean;
+            const auto sequence=++nextSequence;
+            policies.dispatch({sizeof(NmbEvent),size,id,sequence,payload},&clean);
+            return clean ? sequence : 0;
         };
         nmb::enum_sources::enabled.store(true,std::memory_order_release);
     }

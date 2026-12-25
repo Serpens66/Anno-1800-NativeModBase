@@ -70,9 +70,11 @@ void exercise() {
     };
     CHECK(!active());
     CHECK(attempt(true,0x100000001)==1 && loader[0xc]==1 && active());
+    CHECK(singlePlayer().id==active() && singlePlayer().path==Path::Saved);
     const uint64_t original=active();
     CHECK(original && attempt(false,0x200000001)==1 && active() && active()!=original);
     const auto next=active();
+    CHECK(singlePlayer().id==next && singlePlayer().path==Path::Fresh);
     CHECK(departing(original) && !departing(next));
     setup[0x63]=1;
     CHECK(!departing(original));
@@ -83,8 +85,10 @@ void exercise() {
     put(loader.data(),0xc8,1u);
     CHECK(attempt(true,9)==0 && !loader[0xc] && active()==next);
     CHECK(!departing(original) && !departing(next));
+    CHECK(singlePlayer().id==next && singlePlayer().path==Path::Fresh);
     put(loader.data(),0xc8,0u);
     CHECK(attempt(true,10,1)==1 && active() && selected.stamp.multiplayer==1);
+    CHECK(!singlePlayer().id);
     const auto mp=active();
     CHECK(!departing(next));
     setup[0x62]=0;

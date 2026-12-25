@@ -22,7 +22,7 @@ bool Identifier(std::string_view value) {
 
 namespace {
 using Microsoft::WRL::ComPtr;
-constexpr auto category = "UniqueType";
+
 
 std::string Utf8(const wchar_t* text) {
     if (!text || !*text) return {};
@@ -126,32 +126,57 @@ std::vector<Row> Read(Result& result, const Source& source) {
 
 Result Collect(std::span<const Source> sources, std::span<const char* const> reservedUniqueTypes,
                std::span<const Definition> saved, std::size_t freeUniqueTypes) {
-    Result result;
-    std::set<std::string> reserved{"count", "invalid", "[none]"};
-    for (auto name : reservedUniqueTypes) reserved.insert(NameKey(name));
+    const Category live[]{{"UniqueType", reservedUniqueTypes, freeUniqueTypes}};
+    return CollectCategories(sources, live, saved);
+}
 
-    std::map<std::string, const Definition*> owners;
+Result CollectCategories(std::span<const Source> sources, std::span<const Category> categories,
+                         std::span<const Definition> saved) {
+    Result result;
+    struct Table {
+        std::set<std::string> reserved{"count", "invalid", "[none]"};
+        std::size_t free{};
+    };
+    std::map<std::string, Table, std::less<>> tables;
+    for (const auto& category : categories) {
+        auto [it, inserted] = tables.try_emplace(std::string(category.name));
+        if (!inserted || !Identifier(category.name)) {
+            result.diagnostics.emplace_back("invalid or duplicate enum category configuration");
+            return result;
+        }
+        it->second.free = category.free;
+        for (auto name : category.reserved) {
+            if (!name || !*name || !it->second.reserved.insert(NameKey(name)).second) {
+                result.diagnostics.emplace_back("invalid or duplicate reserved enum name");
+                return result;
+            }
+        }
+    }
+
+    using Key = std::pair<std::string, std::string>;
+    std::map<Key, const Definition*> owners;
     for (const auto& entry : saved) {
-        if (entry.category != category) continue;
-        const auto key = NameKey(entry.name);
+        if (!tables.contains(entry.category)) continue;
+        const Key key{entry.category, NameKey(entry.name)};
         // An ambiguous old identity must never be awarded to a new claimant.
         auto [it, inserted] = owners.emplace(key, &entry);
         if (!inserted || entry.modId.empty()) it->second = nullptr;
     }
 
     struct Claim { const Source* source; Row row; };
-    std::map<std::string, std::vector<Claim>> claims;
+    std::map<Key, std::vector<Claim>> claims;
     for (const auto& source : sources) {
         if (source.modId.empty() || !source.root.is_absolute()) {
             Report(result, source, {}, "missing owner or absolute mod root");
             continue;
         }
         for (auto& row : Read(result, source)) {
-            const auto key = NameKey(row.name);
+            const Key key{row.type, NameKey(row.name)};
+            const auto table = tables.find(row.type);
             const auto owner = owners.find(key);
-            if (row.type != category) Report(result, source, row, "unsupported category");
+            if (table == tables.end()) Report(result, source, row, "unsupported category");
             else if (!row.valid) Report(result, source, row, "expected only Name attribute and no content");
-            else if (reserved.contains(key)) Report(result, source, row, "reserved name");
+            else if (table->second.reserved.contains(key.second)) Report(result, source, row, "reserved name");
             else if (!Identifier(row.name)) Report(result, source, row, "expected ASCII identifier of 1 to 63 bytes");
             else if (owner != owners.end() && (!owner->second || owner->second->modId != source.modId))
                 Report(result, source, row, "saved name unavailable to this owner");
@@ -167,11 +192,12 @@ Result Collect(std::span<const Source> sources, std::span<const char* const> res
             continue;
         }
         const auto& claim = group.front();
+        auto& remaining = tables.at(key.first).free;
         if (auto owner = owners.find(key); owner != owners.end()) {
             result.active.push_back(*owner->second);
-        } else if (freeUniqueTypes) {
-            result.active.push_back({claim.source->modId, category, claim.row.name});
-            --freeUniqueTypes;
+        } else if (remaining) {
+            result.active.push_back({claim.source->modId, key.first, claim.row.name});
+            --remaining;
         } else Report(result, *claim.source, claim.row, "table full");
     }
     return result;

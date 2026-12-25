@@ -1,0 +1,466 @@
+#pragma once
+#include "enum_archive_world.h"
+
+namespace nmb::enum_archive::live {
+using Byte=src::Byte;
+using Unary=void(*)(void*);
+using Codec=void(*)(void*,void*,void*);
+using Append=void(*)(void*,void*,void*,uint8_t);
+using Write=uint8_t(*)(void*,void*);
+inline Unary finalize{},execute{},start{},loaded{};
+inline Append append{};
+inline Write write{};
+inline Codec meta{};
+inline TypeCodec::Original type{};
+inline Byte* image{};
+inline bool steam{};
+inline const std::string* owner{};
+inline TypeCodec codec{};
+inline std::vector<HookSpec> specs;
+inline std::mutex guard;
+inline std::shared_ptr<World> candidate,active;
+inline uint64_t latestGeneration{};
+
+// Finalize replaces the selected pair before parsing, even if the addresses
+// are reused. The outgoing setup ticket must not outlive this boundary.
+inline bool beginWorld(uint64_t generation) {
+    std::lock_guard lock(guard);
+    if (!generation || generation<=latestGeneration) return false;
+    latestGeneration=generation;
+    active.reset();
+    candidate.reset();
+    return true;
+}
+inline bool stageWorld(std::shared_ptr<World> world) {
+    std::lock_guard lock(guard);
+    if (!world || !latestGeneration || world->key.generation!=latestGeneration ||
+        active || candidate) return false;
+    candidate=std::move(world);
+    return true;
+}
+inline bool stillActive(WorldKey key,const Lease& directory,uint64_t receipt) {
+    std::scoped_lock lock(guard,src::pass.lock);
+    return receipt==src::pass.receipt && active && directory &&
+        active->directory==directory && active->matches(key,receipt);
+}
+// Pin both halves at writer entry. Later edits can advance the record but
+// never change a numeric route or invalidate a writer in the same world.
+struct ArchiveView {
+    WorldKey key{};
+    Lease directory;
+    std::shared_ptr<const sd::Snapshot> snapshot;
+};
+inline ArchiveView currentArchive() {
+    std::lock_guard lock(guard);
+    if (!active || active->state!=World::State::Ready) return {};
+    return {active->key,active->directory,active->frozen};
+}
+
+struct MenuInput {
+    uint64_t generation,receipt;
+    std::span<const uint8_t> bytes;
+};
+// Internal only. The category adapter must validate and encode its own
+// menu change before returning. It never sees other owners' records.
+// Do not repeat an edit against a newer snapshot after a conflict.
+template<class Edit>
+bool reviseMenus(const ArchiveView view,Edit edit) noexcept {
+    try {
+        const auto& base=view.snapshot;
+        const auto& dir=view.directory;
+        if (!dir || dir->opaque || dir->recordOwner.empty() || !base ||
+            !base->id || base->id==UINT64_MAX || base->budget_rejected ||
+            base->field!=sd::FieldStatus::Present || base->generation!=view.key.generation ||
+            dir->generation!=view.key.generation) return false;
+        auto matches=[&] {
+            return active && active->directory==dir && active->frozen==base &&
+                active->matches(view.key,src::pass.receipt);
+        };
+        {
+            std::scoped_lock lock(guard,src::pass.lock);
+            if (!matches()) return false;
+        }
+        sd::Records records;
+        if (!sd::Decode(base->bytes,records)) return false;
+        auto row=records.find(dir->recordOwner);
+        if (row==records.end() || row->second.version!=1 || row->second.bytes.empty() ||
+            row->second.bytes.size()>NMB_ENUM_RECORD_LIMIT) return false;
+        std::vector<uint8_t> updated;
+        if (!edit(MenuInput{dir->generation,dir->receipt,row->second.bytes},updated) ||
+            updated.empty() || updated.size()>NMB_ENUM_RECORD_LIMIT) return false;
+        // Encode into separate host storage before taking the locks again.
+        row->second.bytes=std::move(updated);
+        auto next=std::make_shared<sd::Snapshot>();
+        next->generation=base->generation;
+        next->id=base->id+1;
+        next->field=sd::FieldStatus::Present;
+        if (!sd::Encode(records,next->bytes)) return false;
+        std::scoped_lock lock(guard,src::pass.lock);
+        if (!matches()) return false;
+        active->frozen=std::move(next);
+        return true;
+    } catch (...) { return false; }
+}
+
+// The physical UI adapter must resolve ownership from the published
+// Region table and hold the original world view throughout dispatch.
+inline bool editPin(const ArchiveView& view,NmbEnumPin pin,src::Dispatch dispatch) noexcept {
+    static_assert(sizeof pin<=NMB_MAX_PAYLOAD);
+    if (!dispatch || current || src::current || pin.reserved || pin.peer>=16 ||
+        pin.index<0 || pin.left>1 || !pin.owner[0] || !pin.name[0] ||
+        !std::memchr(pin.owner,0,sizeof pin.owner) || !std::memchr(pin.name,0,sizeof pin.name))
+        return false;
+    return reviseMenus(view,[&](MenuInput input,std::vector<uint8_t>& out) {
+        sd::Record record{1,{input.bytes.begin(),input.bytes.end()}};
+        Directory scratch;
+        Exchange exchange{&record,scratch};
+        exchange.editing=true;
+        pin.header={sizeof pin,NMB_ENUM_ARCHIVE_VERSION,NMB_ENUM_PIN,0,
+            input.generation,input.receipt,1,static_cast<uint32_t>(input.bytes.size()),
+            nullptr,copyRecord,nullptr,freeze};
+        current=&exchange;
+        const auto ok=dispatch(NMB_CAP_ENUM_ARCHIVE,&pin,sizeof pin);
+        current=nullptr;
+        if (!ok || exchange.invalid || !exchange.copied || !exchange.submitted) return false;
+        out.swap(exchange.output.bytes);
+        return true;
+    });
+}
+
+inline bool enabled() { return src::enabled.load(std::memory_order_acquire) && owner && delivery_active(); }
+inline bool site(void* pc,size_t u,size_t s) { return pc==image+(steam?s:u); }
+inline void log(const char* line) noexcept { try { src::logLine(line); } catch (...) {} }
+
+inline WorldKey identify(void* loader) {
+    auto epoch=mode::singlePlayer();
+    if (!loader || !epoch.id || epoch.stamp.meta<=8) return {};
+    auto manager=reinterpret_cast<void*>(epoch.stamp.meta-8);
+    void* table{};
+    if (!unique_types::read(manager,&table,sizeof table) || !site(table,0x50b98f0,0x50bcf80)) return {};
+    return {epoch.id,loader,manager,native::Selected(loader)};
+}
+// During teardown the applied setup can still belong to the outgoing
+// world while the pending revision is already the next one.
+inline WorldKey exporting(void* loader,const WorldKey& previous) {
+    auto key=identify(loader);
+    if (key==previous) return key;
+    if (!loader || !previous.generation || previous.loader!=loader ||
+        !previous.selected || native::Selected(loader)!=previous.selected ||
+        !mode::departing(previous.generation)) return {};
+    uintptr_t secondary{};
+    void* table{};
+    if (!unique_types::read(image+mode::sites.meta,&secondary,sizeof secondary) ||
+        secondary<=8 || reinterpret_cast<void*>(secondary-8)!=previous.manager ||
+        !unique_types::read(reinterpret_cast<void*>(secondary-8),&table,sizeof table) ||
+        !site(table,0x50b98f0,0x50bcf80)) return {};
+    return previous;
+}
+struct Loading {
+    World world;
+    mode::Path path{};
+    bool invalid{},seen{};
+};
+struct Saving {
+    WorldKey key;
+    void* request;
+    native::Writer& writer;
+    Lease directory;
+};
+struct Scope {
+    inline static thread_local Scope* top{};
+    Scope* outer=top;
+    Loading* loading{};
+    Saving* saving{};
+    void* db{};
+    const Directory* directory{};
+    Scope() {top=this;}
+    ~Scope(){top=outer;}
+};
+inline Lease stage(WorldKey key,sd::MetaField input) {
+    uintptr_t registry{};
+    if (!src::installed || !key.selected || !key.generation ||
+        !unique_types::read(image+src::installed->l.registry,&registry,sizeof registry) || !registry) return {};
+    const auto receipt=src::pass.published();
+    auto directory=prepareDirectory(*owner,key.generation,input,*src::installed,registry,src::pass,src::dispatch);
+    if (!directory && receipt && receipt==src::pass.published() && src::enabled.load())
+        directory=preserveField(input,key.generation,receipt);
+    return directory;
+}
+
+__declspec(noinline) inline void Finalize(void* loader) {
+    if (!enabled() || !site(_ReturnAddress(),0xa8d23c,0xa90bdc)) return finalize(loader);
+    const auto error=GetLastError();
+    Loading load;
+    auto& w=load.world;
+    w.key=identify(loader);
+    const auto epoch=mode::singlePlayer();
+    load.path=epoch.path;
+    if (!w.key.generation || epoch.id!=w.key.generation ||
+        read<uint32_t>(loader,off::MetaGameLoader::state.offset)!=4 || !beginWorld(w.key.generation)) {
+        SetLastError(error);
+        return finalize(loader);
+    }
+    Scope frame;
+    frame.loading=&load;
+    SetLastError(error);
+    finalize(loader);
+    const auto result=GetLastError();
+    frame.loading=nullptr;
+    try {
+        auto after=identify(loader);
+        if (!load.seen && load.path==mode::Path::Fresh && !load.invalid && !w.queue.empty() &&
+            after.generation==w.key.generation && after.manager==w.key.manager) {
+            w.key=after;
+            w.directory=stage(after,{sd::FieldStatus::Missing});
+        }
+        if (!load.invalid && w.directory && after==w.key && !w.queue.empty() &&
+            read<uint8_t>(loader,off::MetaGameLoader::ready.offset)==1 &&
+            w.directory->receipt==src::pass.published()) {
+            if (!w.directory->envelope.empty()) {
+                auto frozen=std::make_shared<sd::Snapshot>();
+                frozen->generation=after.generation;
+                frozen->id=after.generation;
+                frozen->field=sd::FieldStatus::Present;
+                frozen->bytes=w.directory->envelope;
+                w.frozen=std::move(frozen);
+            }
+            log(stageWorld(std::make_shared<World>(std::move(w))) ?
+                "enum archive staged for session queue" : "enum archive discarded superseded world");
+        } else log("enum archive rejected incomplete world");
+    } catch (...) { log("enum archive staging failed"); }
+    SetLastError(result);
+}
+
+__declspec(noinline) inline void Enqueue(void* job,void* desc,void* pair,uint8_t flag) {
+    auto load=Scope::top ? Scope::top->loading : nullptr;
+    if (!load || !job) return append(job,desc,pair,flag);
+    const auto count=remaining(job);
+    auto requested=native::RequestPair(pair);
+    const bool origin=site(_ReturnAddress(),0x722b48,0x725e28);
+    append(job,desc,pair,flag);
+    auto result=GetLastError();
+    auto& w=load->world;
+    if (remaining(job)!=count) {
+        auto tail=node(job,count);
+        if (!origin || count!=w.queue.size() || remaining(job)!=count+1 || !tail ||
+            tail.descriptor!=desc || tail.pair!=requested || (w.job && w.job!=job) ||
+            read<void*>(w.key.manager,off::MetaGameManager::sessionJob.offset)!=job) load->invalid=true;
+        else try {
+            w.job=job;
+            w.queue.push_back(tail);
+        } catch (...) { load->invalid=true; }
+    }
+    SetLastError(result);
+}
+
+template<bool starting> __declspec(noinline) void Queue(void* job) {
+    auto original=starting ? start : execute;
+    if (!enabled()) return original(job);
+    auto error=GetLastError();
+    std::shared_ptr<World> pending;
+    {
+        auto epoch=mode::singlePlayer();
+        std::lock_guard lock(guard);
+        if (candidate && candidate->job==job && candidate->key.generation==epoch.id) {
+            if (candidate->enter(job,starting)) pending=candidate;
+            else log("enum archive rejected session queue entry");
+        }
+    }
+    SetLastError(error);
+    original(job);
+    auto result=GetLastError();
+    if (pending) {
+        std::lock_guard lock(guard);
+        if (candidate==pending && !pending->leave(job,starting)) log("enum archive rejected session queue result");
+    }
+    SetLastError(result);
+}
+
+__declspec(noinline) inline void Loaded(void* loader) {
+    if (!enabled() || !site(_ReturnAddress(),0xa85b15,0xa894b5)) return loaded(loader);
+    auto error=GetLastError();
+    auto key=identify(loader);
+    std::shared_ptr<World> pending;
+    {
+        std::lock_guard lock(guard);
+        if (candidate && candidate->key==key &&
+            candidate->beginNotification(key,src::pass.published())) pending=candidate;
+    }
+    SetLastError(error);
+    loaded(loader);
+    auto result=GetLastError();
+    const auto after=identify(loader);
+    const auto receipt=src::pass.published();
+    {
+        std::lock_guard lock(guard);
+        if (pending && candidate==pending && after==key &&
+            pending->publish(after,receipt)) {
+            active=std::move(candidate);
+            log("enum archive ready after queue consumption");
+        } else {
+            if (pending && candidate==pending) candidate->reject();
+            log("enum archive skipped unconfirmed world");
+        }
+    }
+    SetLastError(result);
+}
+
+__declspec(noinline) inline uint8_t WriteWorld(void* loader,void* request) {
+    if (!enabled() || !site(_ReturnAddress(),0xa89e9b,0xa8d83b)) return write(loader,request);
+    auto error=GetLastError();
+    auto receipt=src::pass.published();
+    auto view=currentArchive();
+    auto key=view.directory ? exporting(loader,view.key) : WorldKey{};
+    const bool bound=view.directory && key==view.key && receipt && receipt==view.directory->receipt;
+    if (!bound || !view.snapshot) {
+        if (!bound) log("enum archive skipped unbound write");
+        SetLastError(error);
+        return write(loader,request);
+    }
+    native::Writer writer(key,request,native::RequestPair(request),view.snapshot);
+    Saving saving{key,request,writer,view.directory};
+    Scope frame;
+    frame.saving=&saving;
+    SetLastError(error);
+    const auto ok=write(loader,request);
+    const auto result=GetLastError();
+    log(ok && writer.completed() ? "enum archive emitted before children" : "enum archive write incomplete");
+    SetLastError(result);
+    return ok;
+}
+
+__declspec(noinline) inline void Manager(void* manager,void* db,void* context) {
+    auto parent=Scope::top;
+    if (!parent || !manager || !db || !context) return meta(manager,db,context);
+    const auto pc=_ReturnAddress();
+    const auto error=GetLastError();
+    Scope frame;
+    const auto operation=read<uint32_t>(context,off::SaveContext::mode.offset);
+    if (auto load=parent->loading; load && site(pc,0xa899d5,0xa8d375)) {
+        auto& w=load->world;
+        auto key=identify(const_cast<void*>(w.key.loader));
+        frame.db=db;
+        try {
+            if (load->seen || load->path!=mode::Path::Saved || operation!=7 ||
+                key.generation!=w.key.generation || key.manager!=manager || w.key.manager!=manager)
+                load->invalid=true;
+            else {
+                load->seen=true;
+                w.key=key;
+                auto input=native::ReadMeta(db,codec.lookup);
+                w.directory=stage(key,input);
+                frame.directory=w.directory.get();
+                if (!w.directory) load->invalid=true;
+                else if (w.directory->opaque) log("enum archive mapping rejected, preserving original host bytes without routes");
+                else log(input.status==sd::FieldStatus::Present ? "enum archive read host field" :
+                    "enum archive read world without host field");
+            }
+        } catch (...) { load->invalid=true; }
+    } else if (auto save=parent->saving; save && site(pc,0xa8a89f,0xa8e23f)) {
+        auto key=exporting(const_cast<void*>(save->key.loader),save->key);
+        frame.db=db;
+        if (key.manager==manager && stillActive(key,save->directory,save->directory->receipt) &&
+            save->writer.enter(key,save->request,db,context) &&
+            save->writer.writeBeforeChildren(key,save->request,db,context,codec.lookup,
+                reinterpret_cast<native::BlobWriter>(image+0xb1840))) frame.directory=save->directory.get();
+    }
+    SetLastError(error);
+    meta(manager,db,context);
+}
+
+__declspec(noinline) inline void Type(void* self,void* db,uint16_t* ordinal) {
+    auto pc=_ReturnAddress();
+    auto frame=Scope::top;
+    if (!enabled() || !ordinal || !db) return type(self,db,ordinal);
+    const bool reading=read<uint8_t>(db,off::FileDb::reading.offset)!=0;
+    if (!(reading ? site(pc,0xe1a197,0xe1db37) : site(pc,0xe1a1ce,0xe1db6e)))
+        return type(self,db,ordinal);
+    if (!frame || frame->db!=db) {
+        if (*ordinal>=first && *ordinal!=UINT16_MAX) log("enum archive type outside manager");
+        return type(self,db,ordinal);
+    }
+    if (reading) codec.decode(type,self,db,ordinal,frame->directory);
+    else codec.encode(type,self,db,ordinal,frame->directory);
+    auto result=GetLastError();
+    if (*ordinal>=first && *ordinal!=UINT16_MAX) log(reading ? "enum archive type imported" : "enum archive type export requested");
+    SetLastError(result);
+}
+
+struct Entry { size_t u,s; const char* bytes; HookSpec hook; };
+template<class T>
+inline Entry target(size_t u,size_t s,const char* bytes,const char* name,T detour,T& original) {
+    return {u,s,bytes,{name,nullptr,reinterpret_cast<void*>(detour),reinterpret_cast<void**>(&original)}};
+}
+inline const Entry entries[]{
+    target(0xa86fa0,0xa8a940,"\x48\x89\x4c\x24\x08\x55\x53\x56\x57\x41\x54\x41\x55\x41\x56\x41","enum.archive.finalize",Finalize,finalize),
+    target(0xa8a060,0xa8da00,"\x48\x89\x54\x24\x10\x55\x53\x56\x57\x41\x54\x41\x55\x41\x56\x41","enum.archive.write",WriteWorld,write),
+    target(0x35fe90,0x363180,"\x4c\x89\x44\x24\x18\x48\x89\x54\x24\x10\x48\x89\x4c\x24\x08\x55","enum.archive.meta",Manager,meta),
+    target(0xe831b0,0xe86b50,"\x48\x89\x5c\x24\x18\x48\x89\x4c\x24\x08\x55\x56\x57\x41\x54\x41","enum.archive.type",Type,type),
+    target(0x7298b0,0x72d170,"\x48\x89\x5c\x24\x08\x48\x89\x6c\x24\x20\x4c\x89\x44\x24\x18\x56","enum.archive.append",Enqueue,append),
+    target(0x72e380,0x731c40,"\x48\x89\x5c\x24\x08\x55\x56\x57\x41\x54\x41\x55\x41\x56\x41\x57","enum.archive.execute",Queue<false>,execute),
+    target(0x72e0c0,0x731980,"\x40\x55\x53\x56\x57\x41\x54\x41\x55\x41\x56\x41\x57\x48\x8d\xac","enum.archive.start",Queue<true>,start),
+    target(0xa8d790,0xa91130,"\x40\x55\x53\x56\x57\x41\x54\x41\x55\x41\x56\x41\x57\x48\x8d\xac","enum.archive.loaded",Loaded,loaded),
+};
+struct Check { size_t u,s; const char* bytes; };
+inline constexpr Check helpers[]{
+    {0x98f20,0x98f20,"\x48\x89\x5c\x24\x10\x48\x89\x74\x24\x18\x57\x48\x83\xec\x40\x48"},
+    {0x99860,0x99860,"\x48\x89\x5c\x24\x08\x48\x89\x6c\x24\x10\x48\x89\x74\x24\x18\x57"},
+    {0x98ec0,0x98ec0,"\x48\x89\x5c\x24\x10\x48\x89\x74\x24\x18\x57\x48\x83\xec\x20\x48"},
+    {0x99350,0x99350,"\x48\x89\x5c\x24\x08\x57\x48\x83\xec\x40\x48\x8b\xf9\x48\x8b\x59"},
+    {0x9c440,0x9c440,"\x80\x79\x40\x00\x74\x1c\xff\x49\x78\x48\x8b\x81\x90\x00\x00\x00"},
+    {0xb1840,0xb1840,"\x48\x89\x5c\x24\x08\x48\x89\x74\x24\x10\x57\x48\x83\xec\x40\x49"},
+    {0xb1f40,0xb1f40,"\x48\x89\x5c\x24\x08\x48\x89\x6c\x24\x10\x48\x89\x74\x24\x18\x48"},
+};
+inline constexpr size_t calls[][3]{
+    {0xa8d237,0xa90bd7,0},{0xa89e96,0xa8d836,1},{0xe1a192,0xe1db32,3},
+    {0xe1a1c9,0xe1db69,3},{0x722b43,0x725e23,4},{0xa85b10,0xa894b0,7}
+};
+inline bool verified(Byte* base,bool s) {
+    if (!base) return false;
+    auto match=[&](auto& list) {
+        for (auto& entry:list) {
+            Byte bytes[16]{};
+            if (!unique_types::read(base+(s?entry.s:entry.u),bytes,16) || std::memcmp(bytes,entry.bytes,16)) return false;
+        }
+        return true;
+    };
+    if (!match(entries) || !match(helpers)) return false;
+    for (auto& call:calls) {
+        auto& e=entries[call[2]];
+        if (!src::direct(base,static_cast<unsigned>(call[s]),static_cast<unsigned>(s?e.s:e.u))) return false;
+    }
+    void* fn{};
+    if (!unique_types::read(base+(s?0x50bcf80:0x50b98f0)+0xa8,&fn,sizeof fn) ||
+        fn!=base+(s?0x363180:0x35fe90)) return false;
+    for (auto at:{s?0xa8d36f:0xa899cf,s?0xa8e239:0xa8a899}) {
+        Byte bytes[6]{};
+        if (!unique_types::read(base+at,bytes,6) || std::memcmp(bytes,"\xff\x90\xa8\0\0\0",6)) return false;
+    }
+    return true;
+}
+template<class R> inline void reserve(R& reserved,Byte* base,bool s) {
+    for (auto& e:entries) reserved.reserve(base+(s?e.s:e.u));
+    for (auto& e:helpers) reserved.reserve(base+(s?e.s:e.u));
+    for (auto& c:calls) reserved.reserve(base+c[s],0,5);
+    for (auto at:{s?0xa8d36f:0xa899cf,s?0xa8e239:0xa8a899}) reserved.reserve(base+at,0,6);
+}
+inline bool prepare(const char*,bool s,Byte* base) {
+    if (!verified(base,s)) return false;
+    HookRegistry registry;
+    if (!mode::Prepare({base,s ? 0x1a055000u : 0x1a057000u},s,registry)) return false;
+    for (auto& entry:entries) {
+        auto spec=entry.hook;
+        spec.target=base+(s?entry.s:entry.u);
+        if (!registry.require(spec)) return false;
+    }
+    image=base;
+    steam=s;
+    codec={reinterpret_cast<native::Lookup>(base+0xb1f40),
+        reinterpret_cast<decltype(codec.begin)>(base+0x98f20),reinterpret_cast<decltype(codec.field)>(base+0x99860),
+        reinterpret_cast<decltype(codec.end)>(base+0x98ec0),reinterpret_cast<decltype(codec.open)>(base+0x99350),
+        reinterpret_cast<decltype(codec.pop)>(base+0x9c440)};
+    specs=registry.hooks();
+    return true;
+}
+inline std::span<const HookSpec> hooks(const char*) noexcept { return specs; }
+} // namespace nmb::enum_archive::live

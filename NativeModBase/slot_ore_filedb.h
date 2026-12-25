@@ -1,5 +1,5 @@
 #pragma once
-#include "layouts/offsets.h"
+#include "save_data_native.h"
 
 #include "slot_ore_session.h"
 #include "save_data_filedb.h"
@@ -67,14 +67,8 @@ inline std::optional<OreBySlot> FindLedger(std::span<const uint8_t> bytes,
     return reading || depth ? std::nullopt : found;
 }
 
-// Both native blob calls borrow the same three-pointer descriptor.
-struct FileDbBuffer { const uint8_t *begin, *end, *capacity; };
-static_assert(offsetof(FileDbBuffer, begin) == anno1800::game::FileDbBytes::begin.offset &&
-              offsetof(FileDbBuffer, end) == anno1800::game::FileDbBytes::end.offset &&
-              offsetof(FileDbBuffer, capacity) == anno1800::game::FileDbBytes::capacity.offset &&
-              sizeof(FileDbBuffer) == 24);
-
-using BlobWriter = void(*)(void*, const char*, const void*);
+using save_data::native::FileDbBuffer;
+using save_data::native::BlobWriter;
 inline bool AppendChoices(BlobWriter write, void* archive, const Choices& snapshot,
                           const OreBySlot& emitted) {
     if (!archive || !write) return false;

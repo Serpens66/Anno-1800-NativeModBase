@@ -37,6 +37,10 @@ Read [module_api.h](module_api.h), the public blueprint/combat/notify payload he
 
 The [session store](docs/session-data.md) offers other native mods a versioned per-region record in the session archive. Its [SDK](session_data_api.h) supports callback-scoped reads, replacement and deletion. It does not send live packets.
 
+The [place queries](docs/place.md) tell a callback which session, area and island it concerns. Their [SDK](place_api.h) adds no hook and changes nothing.
+
+The [multiplayer comparison](docs/match.md) shows different native modules and settings in Vanilla's join popup and refuses "ready". Every accepted module takes part. Its [SDK](match_api.h) adds settings. It was tested offline only.
+
 The optional global [save-data SDK](save_data_api.h) defines namespaced, versioned data owned by a consumer and carried with a save. It also reserves a value-only `save.before_session_jobs.v1` event for a concrete snapshot. The current host reports both capabilities unavailable. The [save-data audit](../Documentation/reverse-engineering/native-save-data.md) records the FileDB carrier. The [transaction provider](../Documentation/reverse-engineering/save-provider.md) is tested offline. Consumer publication and callback delivery remain unavailable.
 
 The separate [DLC ore operation](docs/dlc-slot-ore.md) is opt-in with experimental multiplayer and co-op admission. It carries a private per-session field, requires no consumer callbacks and grants no direct archive access.

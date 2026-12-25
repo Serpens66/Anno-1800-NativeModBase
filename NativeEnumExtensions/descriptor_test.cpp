@@ -1,13 +1,14 @@
 #include "unique_types_api.h"
 #include "module_parent_api.h"
-#include "enum_sources_api.h"
+#include "enum_archive_api.h"
 
 namespace {
 NmbCapability cap{sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_UNIQUE_TYPES,1,NMB_VOTE_NONE,0,0,nullptr};
 NmbCapability parent{sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_MODULE_PARENT,1,NMB_VOTE_NONE,0,0,nullptr};
 NmbCapability sources{sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_ENUM_SOURCES,1,NMB_VOTE_NONE,0,0,nullptr};
+NmbCapability archive{sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_ENUM_ARCHIVE,1,NMB_VOTE_NONE,0,0,nullptr};
 unsigned active{}, pending{};
-bool rejectSources{}, hideSources{};
+bool rejectSources{}, hideSources{}, oldArchive{};
 bool rejectSharedParent{};
 const char* group{};
 uint64_t __cdecl Begin(const char* id) {
@@ -16,9 +17,9 @@ uint64_t __cdecl Begin(const char* id) {
     return 1;
 }
 int __cdecl Submit(int accepted) {
-    // Each group owns its subscriptions. The extension requires all three capabilities.
+    // Each group owns its subscriptions. The extension requires all four capabilities.
     const unsigned feature = group && !strcmp(group,"module-parent") ? 1u : 2u;
-    const bool ok=group && accepted && pending==(feature==1u ? 1u : 7u) && !(active & feature);
+    const bool ok=group && accepted && pending==(feature==1u ? 1u : 15u) && !(active & feature);
     if (ok) active|=feature;
     group=nullptr;
     pending=0;
@@ -28,12 +29,13 @@ void __cdecl Log(const char*) {}
 const NmbCapability* __cdecl Find(const char* id) {
     if (!strcmp(id,NMB_CAP_MODULE_PARENT)) return &parent;
     if (!strcmp(id,NMB_CAP_ENUM_SOURCES)) return hideSources ? nullptr : &sources;
+    if (!strcmp(id,oldArchive ? "enum.archive.v3" : NMB_CAP_ENUM_ARCHIVE)) return &archive;
     return strcmp(id,NMB_CAP_UNIQUE_TYPES) ? nullptr : &cap;
 }
 int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) {
     auto* found=Find(id);
-    if (!found || !policy || !group || bool(user)!=(found==&sources)) return 0;
-    const unsigned bit=found==&parent ? 1u : found==&cap ? 2u : 4u;
+    if (!found || !policy || !group || bool(user)!=(found==&sources || found==&archive)) return 0;
+    const unsigned bit=found==&parent ? 1u : found==&cap ? 2u : found==&sources ? 4u : 8u;
     if ((pending & bit) || (rejectSources && found==&sources)) return 0;
     if (rejectSharedParent && found==&parent && !strcmp(group,"unique-types")) return 0;
     if (policy(nullptr,user)!=NMB_VOTE_NONE) return 0;
@@ -98,6 +100,15 @@ int wmain(int argc, wchar_t** argv) {
     sources.payload_version=2;
     if (!check(1)) return 19;
     sources.payload_version=NMB_ENUM_SOURCES_VERSION;
+    oldArchive=true;
+    if (!check(1)) return 22;
+    oldArchive=false;
+    archive.payload_version=2;
+    if (!check(1)) return 20;
+    archive.payload_version=NMB_ENUM_ARCHIVE_VERSION;
+    archive.state=NMB_CAP_UNAVAILABLE;
+    if (!check(1)) return 21;
+    archive.state=NMB_CAP_PREPARED;
     if (!check(3)) return 13;
     return mod->init(&incomplete)==0 && active==3 && !group ? 0 : 14;
 }

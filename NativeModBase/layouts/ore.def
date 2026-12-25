@@ -4,7 +4,10 @@
 // Byte extent is only the minimum prefix required by the listed fields.
 NMB_LAYOUT(GameSetupManager, Both, "dlc-slot-mode-audit.md")
 NMB_FIELD(secondaryVtable, 0x8, ptr)
+// Setups, additional paired source: multiplayer-mod-match-20261225.md
+NMB_FIELD(currentSetup, 0x30, ptr)
 NMB_FIELD(appliedRevision, 0x48, u64)
+NMB_FIELD(pendingSetup, 0x50, ptr)
 NMB_FIELD(currentMultiplayer, 0x62, u8)
 NMB_FIELD(pendingMultiplayer, 0x63, u8)
 NMB_FIELD(pendingRevision, 0x70, u64)
@@ -18,6 +21,7 @@ NMB_LAYOUT(MetaGameLoader, Both, "save-publication-audit.md")
 NMB_FIELD(ready, 0x8, u8)
 NMB_FIELD(missingOptional, 0x9, u8)
 NMB_FIELD(state, 0xC, u32)
+NMB_FIELD(teardown, 0xC8, u32)
 NMB_FIELD(selected, 0x110, ptr)
 NMB_FIELD(selectedControl, 0x118, ptr)
 // Additional paired source: vanilla-first-autosave-20261214.md
@@ -80,6 +84,11 @@ NMB_FIELD(root, 0x80, ptr)
 NMB_FIELD(stackBegin, 0x88, ptr)
 NMB_FIELD(stackEnd, 0x90, ptr)
 NMB_FIELD(stackCapacity, 0x98, ptr)
+NMB_END()
+
+// B1EDA..B1EEA in both profiles. Borrow only during exclusive FileDB writes.
+NMB_LAYOUT(FileDbDictionary, Both, "enum-profile-comparison.md")
+NMB_FIELD(nextId, 0x90, u16)
 NMB_END()
 
 NMB_LAYOUT(FileDbNode, Both, "../../NativeModBase/slot_ore_archive.h")

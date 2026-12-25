@@ -1,11 +1,13 @@
 #pragma once
 #include "enum_sources_api.h"
+#include "region_names.h"
 #include "unique_types.h"
 #include "module_parent_hooks.h"
 #include <intrin.h>
 #include <array>
 #include <filesystem>
 #include <mutex>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -18,7 +20,7 @@ using unique_types::read;
 struct Source { std::string id; std::wstring root; };
 using Sources=std::vector<Source>;
 using Log=void(__cdecl*)(const char*);
-using Dispatch=bool(*)(const char*,const void*,uint32_t) noexcept;
+using Dispatch=uint64_t(*)(const char*,const void*,uint32_t) noexcept;
 inline Log logLine{};
 inline Dispatch dispatch{};
 inline std::optional<Plan> installed;
@@ -44,7 +46,13 @@ inline bool capture(const Byte* object,Source& result,Log report,bool* skipped=n
     if (!object || !read(object+Mod::provider.offset,&provider,sizeof provider)) return false;
     if (provider) {
         if(skipped) *skipped=true;
-        report("enums.xml: virtual file provider unsupported, skipping source");
+        // A ZIP-backed +48 can look like a directory. Never resolve a
+        // fallback from it, even when a sibling folder shares the name.
+        std::string id;
+        if (!copyString(object+Mod::idUtf8.offset,id,255) || id.empty() ||
+            !MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,id.c_str(),-1,nullptr,0)) id="<unknown>";
+        for (char& ch:id) if (static_cast<unsigned char>(ch)<32 || ch==127 || ch=='"') ch='?';
+        report(("enums.xml ModID=\""+id+"\" source=ZIP reason=archive source unsupported, skipping source").c_str());
         return false;
     }
     if (!copyString(object+Mod::pathWide.offset,path,32767) ||
@@ -65,9 +73,12 @@ struct Pass {
     Sources selected;
     DWORD collecting{};
     bool ready{},invalid{};
+    uint64_t epoch{},receipt{},outstanding{};
     void begin() {
         std::lock_guard guard(lock);
-        invalid=collecting!=0;
+        receipt=outstanding=0;
+        invalid=collecting!=0 || epoch==UINT64_MAX;
+        if (epoch!=UINT64_MAX) ++epoch;
         collecting=GetCurrentThreadId();
         selected.clear();
         ready=false;
@@ -89,12 +100,24 @@ struct Pass {
         ready=!invalid && collecting==GetCurrentThreadId();
         collecting=0;
     }
-    bool take(Sources& out) {
+    bool take(Sources& out,uint64_t* token=nullptr) {
         std::lock_guard guard(lock);
         if (!ready || collecting) return false;
         ready=false;
+        if (token) *token=outstanding=epoch;
         out=std::move(selected);
         return true;
+    }
+    void complete(uint64_t token,uint64_t sequence) {
+        std::lock_guard guard(lock);
+        if (token && token==outstanding && !invalid && !collecting && !ready) {
+            receipt=sequence;
+            outstanding=0;
+        }
+    }
+    uint64_t published() {
+        std::lock_guard guard(lock);
+        return receipt;
     }
 };
 inline Pass pass;
@@ -106,6 +129,8 @@ struct Request {
     std::array<NmbEnumAddition,unique_types::maxCount> rows{};
     uint32_t size{};
     bool submitted{},invalid{};
+    region::RegionTable* trial{};
+    bool regionsSubmitted{};
 };
 inline thread_local Request* current{};
 inline int __cdecl source(uint32_t index,char* id,uint32_t bytes,wchar_t* root,uint32_t chars) {
@@ -141,21 +166,49 @@ inline int __cdecl submit(const NmbEnumAddition* rows,uint32_t count) {
     return 1;
 }
 
-inline void publish(Sources& selected,Plan& plan,uintptr_t registry) noexcept {
-    if(!plan.matches() || !unique_types::registryMatches(plan.base,plan.l,registry)) { logLine("enum source table integrity check failed"); return; }
+inline int __cdecl regionEntry(uint32_t index,NmbRegionAddition* out) {
+    if (!current || !current->trial || current->regionsSubmitted || !out || index>=current->trial->count) return 0;
+    *out=current->trial->rows[index];
+    return 1;
+}
+inline int __cdecl regionSubmit(const NmbRegionAddition* rows,uint32_t count) {
+    if (!current) return 0;
+    auto& r=*current;
+    if (!r.trial || r.regionsSubmitted || r.submitted || !r.trial->append(rows,count)) {
+        r.invalid=true;
+        return 0;
+    }
+    r.regionsSubmitted=true;
+    return 1;
+}
+inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::RegionTable* trial=nullptr) noexcept {
+    if(!plan.matches() || !unique_types::registryMatches(plan.base,plan.l,registry)) { logLine("enum source table integrity check failed"); return 0; }
     Request request{selected,plan};
     const NmbEnumSources payload{sizeof(NmbEnumSources),NMB_ENUM_SOURCES_VERSION,
         static_cast<uint32_t>(selected.size()),plan.count,unique_types::maxCount,source,entry,submit};
+    std::unique_ptr<region::RegionTable> staged;
+    NmbRegionSources extended{payload,1,0,regionEntry,regionSubmit};
+    if (trial) {
+        if (trial->count>trial->rows.size()) return 0;
+        staged.reset(new(std::nothrow) region::RegionTable(*trial));
+        if (!staged) return 0;
+        request.trial=staged.get();
+        extended.base.size=sizeof extended;
+        extended.regions=trial->count;
+    }
     current=&request;
-    const bool clean=dispatch(NMB_CAP_ENUM_SOURCES,&payload,sizeof payload);
+    const auto sequence=trial ? dispatch(NMB_CAP_ENUM_SOURCES,&extended,sizeof extended)
+                              : dispatch(NMB_CAP_ENUM_SOURCES,&payload,sizeof payload);
     current=nullptr;
-    if (!clean || request.invalid || !request.submitted) {
+    if (!sequence || request.invalid || !request.submitted || (trial && !request.regionsSubmitted)) {
         logLine("enum source proposal rejected or absent");
-        return;
+        return 0;
     }
     if (!request.size) {
-        logLine(plan.matches() ? "enum sources verified, no new entries" : "enum table integrity failed");
-        return;
+        const bool ok=plan.matches() && unique_types::registryMatches(plan.base,plan.l,registry);
+        logLine(ok ? "enum sources verified, no new entries" : "enum table integrity failed");
+        if (ok && trial) *trial=*staged;
+        return ok ? sequence : 0;
     }
     unique_types::Addition tail[unique_types::maxCount]{};
     for (unsigned i=0;i<request.size;++i) tail[i]={request.rows[i].name,request.rows[i].id};
@@ -163,10 +216,12 @@ inline void publish(Sources& selected,Plan& plan,uintptr_t registry) noexcept {
         if(!plan.restored) enabled.store(false);
         logLine(plan.restored ? "enum extension failed preflight or rolled back" :
             "enum extension integrity failure, further requests disabled, restart required");
-        return;
+        return 0;
     }
+    if (trial) *trial=*staged;
     module_parent::typeCount.store(plan.count,std::memory_order_release);
     logLine("enum sources published before modded ToolOne worker");
+    return sequence;
 }
 
 // Separate the signed-in loader thread from the cache worker. The second
@@ -190,11 +245,13 @@ inline void sortHook(void* self,void* output) {
                 pass.finish();
                 Sources selected;
                 uintptr_t registry{};
-                if (pass.take(selected) && installed && installed->written && installed->restored &&
+                uint64_t token{};
+                if (pass.take(selected,&token) && installed && installed->written && installed->restored &&
                     read(image+installed->l.registry,&registry,sizeof registry) && registry &&
                     !running.test_and_set()) {
-                    publish(selected,*installed,registry);
+                    const auto sequence=publish(selected,*installed,registry);
                     running.clear();
+                    pass.complete(token,sequence);
                 }
             }
         } catch (...) { enabled=false; logLine("enum source collection disabled after exception"); }

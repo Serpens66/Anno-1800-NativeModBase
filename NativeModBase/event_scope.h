@@ -15,6 +15,7 @@ public:
     }
     ~EventScope() { if (entered_) stack_[--depth_]=nullptr; }
     explicit operator bool() const noexcept { return entered_; }
+    static bool active() noexcept { return depth_ != 0; }
     EventScope(const EventScope&)=delete;
     EventScope& operator=(const EventScope&)=delete;
 private:

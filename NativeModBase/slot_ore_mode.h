@@ -34,8 +34,8 @@ struct Stamp {
     uint8_t multiplayer{};
     bool operator==(const Stamp&) const = default;
 };
-struct Epoch { uint64_t id{}; Stamp stamp{}; };
 enum class Path { Unknown, Saved, Fresh };
+struct Epoch { uint64_t id{}; Stamp stamp{}; Path path{}; };
 struct Ticket {
     Epoch candidate{};
     Path path{};
@@ -98,6 +98,14 @@ inline uint64_t active() noexcept {
     SetLastError(error);
     return result;
 }
+// A missing archive is expected only on a positively identified fresh start.
+inline Epoch singlePlayer() noexcept {
+    if (!delivery_active()) return {};
+    Lock lock;
+    if (!selected.id || ambiguous || promotingNow || awaiting || selected.stamp.multiplayer ||
+        selected.path==Path::Unknown || selected.stamp!=observe(true)) return {};
+    return selected;
+}
 // The previous component can still be serialized while the next setup
 // is selected. This ticket authorizes export only, never gameplay or reads.
 // Require the same managers and a proven owner of the same mode. Before promotion the
@@ -133,7 +141,7 @@ inline void onPromotion(void* owner, void* caller, uintptr_t frame) {
     const auto error = GetLastError();
     Ticket ticket{};
     ticket.frame = frame;
-    ticket.path = from(caller, sites.savedPromotion) ? Path::Saved :
+    ticket.candidate.path = ticket.path = from(caller, sites.savedPromotion) ? Path::Saved :
                   from(caller, sites.freshPromotion) ? Path::Fresh : Path::Unknown;
     {
         Lock lock;
@@ -230,7 +238,7 @@ inline uint8_t onAccept(void* loader, void* path, void* pair, void* payload, uin
         else if (!ambiguous && !accepted && previous.id &&
                  previous.stamp.multiplayer == now.multiplayer &&
                  previous.stamp.setup == now.setup && previous.stamp.meta == now.meta)
-            selected = {previous.id,now};
+            selected = {previous.id,now,previous.path};
         else selected = {};
         if (!selected.id || selected.id != successor.id) outgoing = successor = {};
         acceptingNow = false;

@@ -220,6 +220,21 @@ void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s) {
     for (const uint16_t family : {uint16_t{40},uint16_t{65},uint16_t{66},uint16_t{0xffff}}) {
         f.Reset(family); menu(Module,0); Check(untouched() && !f.handlerCalls,"count, persistent IDs and invalid rejected");
     }
+    // Every newly published ordinal must become eligible immediately.
+    // The following unused slot must remain unavailable on the same pass.
+    for (uint16_t family=40;family<127;++family) {
+        const auto count=static_cast<uint16_t>(family+1);
+        nmb::module_parent::typeCount.store(count);
+        f.Reset(family); menu(Module,1);
+        Check(chosen() && f.handlerCalls==1,"dynamic Area parent through original menu");
+        f.Reset(count); menu(Module,0);
+        Check(untouched() && !f.handlerCalls,"unpublished dynamic family bypasses lookup");
+        f.Reset(family,2); menu(Module,0); Check(untouched(),"dynamic Session cannot stand in for Area");
+        f.Reset(family,3); menu(Module,0); Check(untouched(),"dynamic Game cannot stand in for Area");
+        f.Reset(family); f.area=OtherArea; menu(Module,0); Check(untouched(),"dynamic parent on another island");
+        f.Reset(family); f.runtimeOwner=false; menu(Module,0); Check(untouched(),"missing dynamic owner");
+    }
+    nmb::module_parent::typeCount.store(40);
     f.Reset(26); Put(f.building.data(),0x10,uint16_t{2}); menu(Module,0);
     Check(untouched() && !f.handlerCalls,"BuildingType is a separate gate");
     f.Reset(26); f.area = OtherArea; menu(Module,0); Check(untouched(),"wrong island");

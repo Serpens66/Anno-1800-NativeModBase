@@ -1,4 +1,6 @@
 #include "registration.h"
+#include "region_mapping.h"
+#include "test_unique_names.h"
 #include <Windows.h>
 #include <algorithm>
 #include <array>
@@ -58,6 +60,114 @@ struct Fixture {
         return first;
     }
 };
+
+void MixedCategories() {
+    using R = nee::saved::RegionMapping;
+    Fixture f;
+    constexpr const char* reserved[]{"None","Palace","Mod20"};
+    const Category domains[]{{"UniqueType",reserved,1},{"Region",R::Names,1}};
+    f.Write(0, "<Enums><Region Name='North'/><UniqueType Name='Alpha'/>"
+               "<Region Name='Shared'/><Region Name='mod3'/></Enums>");
+    f.Write(1, "<Enums><Region Name='Alpha'/><Region Name='SHARED'/>"
+               "<UniqueType Name='North'/><Region Name='South'/></Enums>");
+    f.Write(2, "<Enums><Region Name='Old'/><Region Name='Moderate'/></Enums>");
+    const Definition old{"alpha","Region","North"}, absent{"missing","Region","Old"},
+        region{"beta","Region","Alpha"}, unique{"alpha","UniqueType","Alpha"};
+    const Definition saved[]{old,absent};
+    const auto first=CollectCategories(f.mods,domains,saved);
+    Require(first.active==std::vector{region,old,unique} && first.diagnostics.size()==7,
+            "mixed ownership, reserved names, capacity or duplicate");
+    std::reverse(f.mods.begin(),f.mods.end());
+    const auto second=CollectCategories(f.mods,domains,saved);
+    auto messages=first.diagnostics, reversed=second.diagnostics;
+    std::sort(messages.begin(),messages.end());
+    std::sort(reversed.begin(),reversed.end());
+    Require(first.active==second.active && messages==reversed,
+            "mixed categories depend on loader order");
+    const Category bad[]{domains[0],domains[0]};
+    const auto invalid=CollectCategories(f.mods,bad,saved);
+    Require(invalid.active.empty() && invalid.diagnostics.size()==1,"ambiguous category");
+    for (const char* invalidName : std::array<const char*,3>{nullptr,"","mOd1"}) {
+        const char* names[]{"Mod1",invalidName};
+        const Category broken[]{domains[0],{"Region",names,1}};
+        const auto rejected=CollectCategories(f.mods,broken,saved);
+        Require(rejected.active.empty() && rejected.diagnostics.size()==1,"invalid base name");
+    }
+    // Confirm two different owners can use Alpha in independent domains
+    // while removed owners keep their original region bit.
+    R mapping;
+    const nee::saved::Directory original{{old,12,8,256},{absent,13,9,512}};
+    std::vector<Definition> selected;
+    for (const auto& entry:first.active) if (entry.category=="Region") selected.push_back(entry);
+    Require(R::Build(original,{},selected,mapping)==nee::saved::Status::Ok,"region claims rejected");
+    Require(mapping.Saved().size()==3 && mapping.Saved()[0]==original[0] &&
+            mapping.Saved()[1]==original[1] &&
+            mapping.Saved()[2]==nee::saved::Entry{region,14,10,1024},"lost saved identity");
+    const auto live=Collect(f.mods,reserved,saved,1);
+    Require(live.active==std::vector{unique} && live.diagnostics.size()==9,
+            "gated category leaked into live table");
+}
+
+void MixedRoundTrip() {
+    using namespace nee::saved;
+    using nee::test::base;
+    using R=RegionMapping;
+    Fixture f;
+    std::string xml="<Enums>";
+    for (unsigned i=0;i<88;++i) {
+        const auto key="X"+std::to_string(100+i);
+        xml+="<UniqueType Name='"+key+"'/>";
+        if (i<25) xml+="<Region Name='"+key+"'/>";
+    }
+    f.Write(0,xml+"</Enums>");
+    const Category domains[]{{"UniqueType",base,MaxEntries},{"Region",R::Names,R::Width-R::Names.size()}};
+    const auto claims=CollectCategories(f.mods,domains,{});
+    Require(claims.active.size()==111 && claims.diagnostics.size()==2,"independent overflow");
+    std::vector<Definition> families,areas;
+    for (const auto& row:claims.active)
+        (row.category=="Region"?areas:families).push_back(row);
+    Mapping unique;
+    R regions;
+    Require(Reconcile({},{},families,base,unique)==Status::Ok &&
+            R::Build({},{},areas,regions)==Status::Ok,"fresh domains");
+    Require(unique.Saved().size()==87 && regions.Saved().size()==24 &&
+            regions.Saved().back().mask==0x80000000u,"last available slots");
+    Bytes wire;
+    Require(EncodeAll(unique.Saved(),regions.Saved(),base,wire)==Status::Ok,"encode claims");
+    Directory u,r;
+    Require(DecodeAll(wire,base,u,r)==Status::Ok && u==unique.Saved() && r==regions.Saved(),
+            "mixed XML definitions lost");
+    f.Write(0,"<Enums/>");
+    f.Write(1,"<Enums><UniqueType Name='X100'/><Region Name='X100'/></Enums>");
+    const Category full[]{{"UniqueType",base,0},{"Region",R::Names,0}};
+    std::vector<Definition> known;
+    for (const auto& table:{&u,&r}) for (const auto& row:*table) known.push_back(row.definition);
+    auto absent=CollectCategories(f.mods,full,known);
+    Require(absent.active.empty() && absent.diagnostics.size()==2,"owner takeover");
+    for (const auto& line:absent.diagnostics)
+        Require(line.find("reason=saved name unavailable to this owner")!=line.npos,
+                "ownership conflict hidden by capacity");
+    Require(Reconcile(u,{},{},base,unique)==Status::Ok &&
+            R::Build(r,{},{},regions)==Status::Ok,"missing owner load");
+    Bytes again;
+    Require(EncodeAll(unique.Saved(),regions.Saved(),base,again)==Status::Ok && wire==again,
+            "missing owner changed wire data");
+    f.Write(0,xml+"</Enums>");
+    f.Write(1,"<Enums/>");
+    auto restored=CollectCategories(f.mods,full,known);
+    Require(restored.active==claims.active && restored.diagnostics.size()==2,"owner reactivation");
+    families.clear();
+    areas.clear();
+    for (const auto& row:restored.active)
+        (row.category=="Region"?areas:families).push_back(row);
+    Mapping returned;
+    R returnedRegions;
+    Require(Reconcile(u,unique.Process(),families,base,returned)==Status::Ok &&
+            R::Build(r,regions.Process(),areas,returnedRegions)==Status::Ok,"reconcile returning owner");
+    Bytes finalBytes;
+    Require(EncodeAll(returned.Saved(),returnedRegions.Saved(),base,finalBytes)==Status::Ok &&
+            finalBytes==wire,"returning owner changed wire data");
+}
 
 void Test() {
     Fixture f;
@@ -132,6 +242,8 @@ void Test() {
 int main() {
     try {
         Test();
+        MixedCategories();
+        MixedRoundTrip();
         puts("enums.xml registration passed");
         return 0;
     } catch (const std::exception& e) {

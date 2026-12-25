@@ -1,0 +1,5 @@
+// Byte extent is only the minimum prefix required by the listed fields.
+// std::vector of owned char pointers, serialized as ActiveLocalMods
+NMB_LAYOUT(GameSetup, Both, "multiplayer-mod-match-20261225.md")
+NMB_FIELD(activeLocalMods, 0x120, b24)
+NMB_END()

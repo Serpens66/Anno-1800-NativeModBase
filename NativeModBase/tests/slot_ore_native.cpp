@@ -15,6 +15,8 @@
 #include <MinHook.h>
 #include <intrin.h>
 #include "../save_data_filedb.h"
+#include "../save_data_writer.h"
+#include "../enum_archive_world.h"
 #include "../save_data_provider.h"
 #include <Windows.h>
 #include <array>
@@ -272,9 +274,11 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
     // The host creates the actual opaque bytes. The lifecycle signals here
     // are fixture inputs, independent of the original FileDB operations.
     namespace save = nmb::save_data;
+    const auto nativeLookup = reinterpret_cast<save::native::Lookup>(image.base + 0xb1f40);
+    const auto nativeWrite = reinterpret_cast<save::native::BlobWriter>(image.base + 0xb1840);
     struct Module {
         const save::Record* source;
-        uint32_t status = 0, calls = 0;
+        uint32_t status = 0, calls = 0, captures = 0;
         uint64_t generation = 0;
         save::Record observed{};
     };
@@ -289,7 +293,8 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
     };
     const auto capture = [](const NmbSaveDataRecord* view, void* to, uint32_t capacity,
                             uint32_t* length, uint32_t* version, void* user) -> uint32_t {
-        const auto& mod = *static_cast<Module*>(user);
+        auto& mod = *static_cast<Module*>(user);
+        ++mod.captures;
         CHECK(view->snapshot_id && view->world_generation == mod.generation);
         if (capacity < mod.source->bytes.size()) return NMB_SAVE_DATA_KEEP;
         *length = static_cast<uint32_t>(mod.source->bytes.size());
@@ -339,15 +344,146 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
         Put(writer.data(), 0x42, uint8_t{1});
         Put(writer.data(), 0x78, 1u);
         CHECK(Guard(beginGroup, writer.data(), manager.c_str()));
-        if (extension) {
+        if (extension == &unreadable) {
             const auto depth = Get<uint32_t>(writer.data(), 0x78);
             CHECK(Guard(writeBlob, writer.data(), key.c_str(), extension));
             CHECK(Get<uint32_t>(writer.data(), 0x78) == depth);
         }
+        if (extension == &envelope) {
+            auto* dict = Get<void*>(writer.data(), 0x50);
+            const auto next = Get<uint16_t>(dict, 0x90);
+            const auto length = Get<uint32_t>(writer.data(), 0x70);
+            for (auto invalid : {uint16_t{0x8000}, uint16_t{0x8002}, uint16_t{0xffff}}) {
+                Put(dict, 0x90, invalid);
+                CHECK(!save::native::AppendMeta(writer.data(), nativeLookup, nativeWrite, bytes));
+                CHECK(Get<uint16_t>(dict, 0x90) == invalid && Get<uint32_t>(writer.data(), 0x70) == length);
+            }
+            Put(dict, 0x90, next);
+            // Synthetic caller identities, original FileDB and immutable provider snapshot.
+            std::array<uint8_t,0x140> loader{};
+            std::array<uint8_t,0x88> saveRequest{};
+            std::array<uint8_t,0x20> context{};
+            void* pair[]{saveRequest.data(), &saveRequest[1]};
+            Put(loader.data(),0x110,&loader[1]);
+            Put(loader.data(),0x118,&loader[2]);
+            Put(context.data(),0x10,11u);
+            Put(saveRequest.data(),0x78,writer.data());
+            Put(saveRequest.data(),0x80,&writer[1]);
+            save::native::WorldKey owner{active,loader.data(),&loader[3],save::native::Selected(loader.data())};
+            auto other=owner;
+            ++other.generation;
+            auto retired=owner;
+            retired.generation=snapshot->generation;
+            save::native::Admission stale(provider,retired,pair);
+            const auto priorCaptures=modules.begin()->second.captures;
+            CHECK(!stale.freeze(provider));
+            CHECK(modules.begin()->second.captures==priorCaptures);
+            save::native::Admission accepted(provider,owner,pair);
+            CHECK(accepted.freeze(provider));
+            save::native::Writer wrong(other,pair,accepted);
+            CHECK(!wrong.enter(other,pair,writer.data(),context.data()));
+            std::array<uint8_t,0x88> adjacent{};
+            void* second[]{adjacent.data(),&adjacent[1]};
+            save::native::Admission parallel(provider,owner,second);
+            save::native::Admission right(provider,owner,pair);
+            CHECK(parallel.freeze(provider) && right.freeze(provider));
+            save::native::Writer swapped(owner,pair,parallel);
+            CHECK(!swapped.enter(owner,pair,writer.data(),context.data()));
+            for (int change=0; change<8; ++change) {
+                save::native::Admission candidate(provider,owner,pair);
+                CHECK(candidate.freeze(provider));
+                save::native::Writer rejected(owner,pair,candidate);
+                CHECK(rejected.enter(owner,pair,writer.data(),context.data()));
+                auto now=owner;
+                if (change==0) now=other;
+                if (change==1) pair[1]=&saveRequest[2];
+                if (change==2) Put(loader.data(),0x118,&loader[4]);
+                if (change==3) Put(saveRequest.data(),0x80,&writer[2]);
+                if (change==4) context[0x10]=7;
+                if (change==5) saveRequest[0x43]=1;
+                if (change==6) now.manager=&loader[5];
+                if (change==7) CHECK(!rejected.enter(owner,pair,writer.data(),context.data()));
+                CHECK(!rejected.writeBeforeChildren(now,pair,writer.data(),context.data(),nativeLookup,nativeWrite));
+                CHECK(!rejected.completed() && Get<uint32_t>(writer.data(),0x70)==length);
+                pair[1]=&saveRequest[1];
+                Put(loader.data(),0x118,&loader[2]);
+                Put(saveRequest.data(),0x80,&writer[1]);
+                context[0x10]=11;
+                saveRequest[0x43]=0;
+                CHECK(!rejected.writeBeforeChildren(owner,pair,writer.data(),context.data(),nativeLookup,nativeWrite));
+            }
+            alignas(16) std::array<unsigned char,0xd8> disposable{};
+            CHECK(Guard(init,disposable.data()));
+            Put(disposable.data(),0x40,uint8_t{0});
+            Put(disposable.data(),0x42,uint8_t{1});
+            Put(disposable.data(),0x78,1u);
+            CHECK(Guard(beginGroup,disposable.data(),manager.c_str()));
+            Put(adjacent.data(),0x78,disposable.data());
+            Put(adjacent.data(),0x80,&disposable[1]);
+            // The enum path owns immutable bytes before the concrete writer
+            // exists. No callback or consumer state belongs to this request.
+            const auto prior=modules.begin()->second.captures;
+            auto constant=std::make_shared<const save::Snapshot>(save::Snapshot{
+                owner.generation,owner.generation,save::FieldStatus::Present,bytes});
+            const auto expected=save::native::RequestPair(second);
+            save::native::Writer changed(owner,pair,expected,constant);
+            CHECK(!changed.enter(owner,pair,writer.data(),context.data()));
+            save::native::Writer expired(other,second,expected,constant);
+            CHECK(!expired.enter(other,second,disposable.data(),context.data()));
+            save::native::Writer immutable(owner,second,expected,constant);
+            CHECK(immutable.enter(owner,second,disposable.data(),context.data()));
+            CHECK(immutable.writeBeforeChildren(owner,second,disposable.data(),context.data(),nativeLookup,nativeWrite));
+            CHECK(immutable.completed() && modules.begin()->second.captures==prior);
+            CHECK(Guard(endGroup,disposable.data()));
+            CHECK(Guard(finish,disposable.data()));
+            auto* completed=Get<Vector*>(disposable.data(),0x58);
+            auto view=save::InspectMetaField({completed->begin,Get<uint32_t>(disposable.data(),0x70)});
+            CHECK(view.status==save::FieldStatus::Present && view.bytes.size()==bytes.size() &&
+                !std::memcmp(view.bytes.data(),bytes.data(),bytes.size()));
+            CHECK(Guard(freeStream,disposable.data()));
+            disposable.fill(0);
+            CHECK(Guard(init,disposable.data()));
+            Put(disposable.data(),0x40,uint8_t{0});
+            Put(disposable.data(),0x42,uint8_t{1});
+            Put(disposable.data(),0x78,1u);
+            CHECK(Guard(beginGroup,disposable.data(),manager.c_str()));
+            save::native::Admission recursive(provider,owner,second);
+            CHECK(recursive.freeze(provider));
+            save::native::Writer nested(owner,second,recursive);
+            CHECK(nested.enter(owner,second,disposable.data(),context.data()));
+            static thread_local save::native::BlobWriter forward;
+            forward=nativeWrite;
+            static thread_local save::native::Writer* currentWriter;
+            currentWriter=&nested;
+            auto reenter=[](void* db,const char* name,const void* source) {
+                CHECK(!currentWriter->enter({},nullptr,nullptr,nullptr));
+                forward(db,name,source);
+            };
+            CHECK(!nested.writeBeforeChildren(owner,second,disposable.data(),context.data(),nativeLookup,reenter));
+            currentWriter=nullptr;
+            forward=nullptr;
+            CHECK(!nested.completed());
+            CHECK(Guard(endGroup,disposable.data()));
+            CHECK(Guard(finish,disposable.data()));
+            const auto* partial=Get<Vector*>(disposable.data(),0x58);
+            CHECK(save::InspectMetaField({partial->begin,Get<uint32_t>(disposable.data(),0x70)}).status
+                  == save::FieldStatus::Present);
+            CHECK(Guard(freeStream,disposable.data()));
+            save::native::Writer bound(owner,pair,right);
+            save::native::Writer repeated(owner,pair,right);
+            CHECK(!repeated.enter(owner,pair,writer.data(),context.data()));
+            CHECK(bound.enter(owner,pair,writer.data(),context.data()));
+            CHECK(bound.writeBeforeChildren(owner,pair,writer.data(),context.data(),nativeLookup,nativeWrite));
+            CHECK(bound.completed());
+            CHECK(!save::native::AppendMeta(writer.data(), nativeLookup, nativeWrite, bytes));
+        }
         CHECK(Guard(beginGroup, writer.data(), sessions.c_str()));
         CHECK(Guard(writeBlob, writer.data(), binary.c_str(), &vanilla));
+        CHECK(!save::native::AppendMeta(writer.data(), nativeLookup, nativeWrite, bytes));
         CHECK(Guard(endGroup, writer.data()));
+        CHECK(!save::native::AppendMeta(writer.data(), nativeLookup, nativeWrite, bytes));
         CHECK(Guard(endGroup, writer.data()));
+        CHECK(!save::native::AppendMeta(writer.data(), nativeLookup, nativeWrite, bytes));
         CHECK(Guard(finish, writer.data()));
         if (failed) return;
         const auto* stream = Get<Vector*>(writer.data(), 0x58);
@@ -362,6 +498,8 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
             CHECK(open(reader.data(), static_cast<uint16_t>(lookup(groupDict, &manager))));
             auto* frame = Get<Frame*>(reader.data(), 0x90) - 1;
             auto* const cursor = frame->cursor;
+            const auto scoped = save::native::ReadMeta(reader.data(), nativeLookup);
+            CHECK(scoped.status == (extension ? save::FieldStatus::Present : save::FieldStatus::Missing));
             const auto namedId = lookup(attrDict, &key);
             if (extension) {
                 CHECK(namedId >= 0x8000 && namedId < 0xffff);
@@ -374,7 +512,8 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
                     const auto groupId = static_cast<uint16_t>(lookup(groupDict, &manager));
                     const auto status = nmb::save_data::ReadFileDbField(region, groupId, static_cast<uint16_t>(namedId), payload);
                     CHECK(status == nmb::save_data::FieldStatus::Present);
-                    CHECK(provider.stage(token, status, payload, ticket));
+                    CHECK(scoped.bytes.data() == payload.data() && scoped.bytes.size() == payload.size());
+                    CHECK(provider.stage(token, scoped.status, scoped.bytes, ticket));
                     CHECK(payload.size() == bytes.size());
                     nmb::save_data::Records decoded;
                     const bool recognized = nmb::save_data::Decode(payload, decoded);
@@ -387,6 +526,7 @@ void HostEnvelopeAudit(const nmb_test::OfflineImage& image) {
             }
             CHECK(frame->cursor == cursor);
             CHECK(open(reader.data(), static_cast<uint16_t>(lookup(groupDict, &sessions))));
+            CHECK(save::native::ReadMeta(reader.data(), nativeLookup).status == save::FieldStatus::Unreadable);
             const auto* observed = static_cast<const uint8_t*>(find(reader.data(), static_cast<uint16_t>(lookup(attrDict, &binary))));
             CHECK(observed && Get<uint32_t>(observed, 0) == sizeof vanillaBytes);
             if (observed) CHECK(std::memcmp(observed + 8, vanillaBytes, sizeof vanillaBytes) == 0);

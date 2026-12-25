@@ -55,6 +55,22 @@ void checkGroups() {
         {sizeof(NmbCapability), NMB_CAP_PREPARED, "x", 1, NMB_VOTE_DENY, 0, 0, "test"},
         {sizeof(NmbCapability), NMB_CAP_PREPARED, "y", 1, NMB_VOTE_DENY, 0, 0, "test"},
         {sizeof(NmbCapability), NMB_CAP_PREPARED, "z", 1, NMB_VOTE_DENY, 0, 0, "test"}};
+    for(int conflict=0;conflict<4;++conflict) {
+        nmb::Policies pair(caps);
+        check(pair.begin("mod.a") && pair.begin_group("x") && pair.subscribe("x",allow,nullptr),
+            "primary archive subscription");
+        if(conflict==1) check(pair.submit_group() && pair.begin_group("y"),"split owner group");
+        if(conflict!=2) check(pair.subscribe("y",allow,nullptr),"source subscription");
+        check(pair.submit_group() && pair.begin_group("sibling") && pair.subscribe("z",allow,nullptr)
+            && pair.submit_group() && pair.finish(true),"independent sibling");
+        if(conflict==3) check(pair.begin("mod.b") && pair.subscribe("x",allow,nullptr) && pair.finish(true),
+            "competing archive owner");
+        pair.require_exclusive_pair("x","y");
+        pair.publish();
+        auto owner=pair.exclusive_pair("x","y");
+        check(pair.wants("z") && (conflict ? !pair.wants("x") && !pair.wants("y") && !owner :
+            owner && owner->active() && owner->owner=="mod.a"),"private archive paired exclusively");
+    }
     nmb::Policies p(caps);
     check(p.begin("mod.a") && p.begin_group("x") && p.subscribe("x", allow, nullptr)
         && p.submit_group() && p.finish(true), "module A requests X independently");

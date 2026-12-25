@@ -1,0 +1,90 @@
+// XML construction only. See enum-profile-comparison.md for paired reader evidence.
+NMB_LAYOUT(RegionBuilding, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(associatedRegions, 0x70, u32)
+NMB_END()
+
+NMB_LAYOUT(RegionAnimalBase, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(autoSpawnRegions, 0x30, u32)
+NMB_END()
+
+NMB_LAYOUT(RegionNewspaperBalancing, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(activeInRegion, 0x178, u32)
+NMB_END()
+
+NMB_LAYOUT(RegionAsset, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(regionId, 0x18, u16)
+NMB_END()
+
+NMB_LAYOUT(RegionMapTemplate, Both, "enum-region-statechains-20261215.md")
+NMB_FIELD(templateRegion, 0x42, u16)
+NMB_END()
+
+NMB_LAYOUT(RegionMapGeneratorInput, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(setRegion, 0x1A, u16)
+NMB_END()
+
+NMB_LAYOUT(RegionGoodFilterRow, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(region, 0x8, u16)
+NMB_END()
+
+NMB_LAYOUT(RegionCrafterRow, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(guid, 0x0, u32)
+NMB_FIELD(region, 0x4, u16)
+NMB_FIELD(sessionType, 0x6, u16)
+NMB_FIELD(requiredUnlock, 0x8, u32)
+NMB_END()
+
+NMB_LAYOUT(RegionMonumentRow, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(guid, 0x0, u32)
+NMB_FIELD(region, 0x4, u16)
+NMB_FIELD(sessionType, 0x6, u16)
+NMB_FIELD(blockScore, 0x8, u16)
+NMB_END()
+
+NMB_LAYOUT(RegionPopulationGroup, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(regional, 0x28, u16)
+NMB_END()
+
+NMB_LAYOUT(RegionProductionRow, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(regionType, 0x0, u16)
+NMB_END()
+
+NMB_LAYOUT(RegionBuildingRegistryTable, Both, "enum-profile-comparison.md")
+NMB_FIELD(enumerate, 0x28, ptr)
+NMB_END()
+
+NMB_LAYOUT(RegionBuildingRange, Both, "enum-profile-comparison.md")
+NMB_FIELD(first, 0x0, ptr)
+NMB_FIELD(last, 0x8, ptr)
+NMB_END()
+
+NMB_LAYOUT(RegionBuildingStandard, Both, "enum-profile-comparison.md")
+NMB_FIELD(guid, 0x10, u32)
+NMB_END()
+
+NMB_LAYOUT(RegionBuildingFilter, Both, "enum-profile-comparison.md")
+NMB_FIELD(key, 0x50, u32)
+NMB_FIELD(tag, 0x5C, u8)
+NMB_FIELD(flag4, 0x5D, u8)
+NMB_FIELD(excluded, 0x5E, u8)
+NMB_FIELD(flag6, 0x62, u8)
+NMB_FIELD(flag7, 0x63, u8)
+NMB_FIELD(flag5, 0x69, u8)
+NMB_END()
+
+NMB_LAYOUT(RegionBuildingCriteria, Both, "enum-profile-comparison.md")
+NMB_FIELD(key, 0x20, u8)
+NMB_FIELD(firstPair, 0x34, u8)
+NMB_FIELD(secondPair, 0x35, u8)
+NMB_END()
+
+NMB_LAYOUT(RegionBuildingList, Both, "enum-profile-comparison.md")
+NMB_FIELD(first, 0x0, ptr)
+NMB_FIELD(last, 0x8, ptr)
+NMB_FIELD(limit, 0x10, ptr)
+NMB_END()
+
+NMB_LAYOUT(RegionBuildingEntry, Both, "enum-profile-comparison.md")
+NMB_FIELD(guid, 0x0, u32)
+NMB_FIELD(filter, 0x8, ptr)
+NMB_END()

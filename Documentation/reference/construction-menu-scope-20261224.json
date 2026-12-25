@@ -1,0 +1,641 @@
+{
+  "method": "Static analysis only. RVAs/sizes hexadecimal. Sizes: Ubisoft primary unwind range (may exclude split fragments). Steam start: unique hit of the Ubisoft prefix with RIP displacements and rel32 branch targets masked. Prefix lengths 14-300 bytes; whole-function semantic parity not claimed.",
+  "images": {
+    "ubisoft": {
+      "sha256": "b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535",
+      "windows": {
+        "menuLeafState": {
+          "rva": "0x23b9fe0",
+          "size": "0x6e",
+          "sha256": "82e36d49104bbc900bb5ba34554923f5e430fbd8852e081b4fd622389493f2cb",
+          "entry16": "40555641554157488bec4883ec584c8b"
+        },
+        "menuAggregate": {
+          "rva": "0x23b9e30",
+          "size": "0x1a8",
+          "sha256": "8593d5673db9400f0378bf2a1fb766cc0d8e0dc2f9653fdf96a1a25641109a6b",
+          "entry16": "48895c24104489442418555657415441"
+        },
+        "menuCategorySource": {
+          "rva": "0x23b9890",
+          "size": "0x29f",
+          "sha256": "587374a56fb2cca2a09fe53b63d9821b5dca014b4b02496405361f80aa94510d",
+          "entry16": "48895c240848896c2410488974241848"
+        },
+        "menuRefresh": {
+          "rva": "0x23b96c0",
+          "size": "0x4c",
+          "sha256": "6d9247769ec41d7905d40c749b346a28e8e3ebec31c9364932a7ccdc757aeae3",
+          "entry16": "48895c2420555741574883ec50418bf9"
+        },
+        "placementPredicate": {
+          "rva": "0xb287f0",
+          "size": "0x274",
+          "sha256": "cfe0f8d2587f4b210340d57796d2aeb92b6a9eba6aea18b81502c046af462498",
+          "entry16": "48895c241048896c2418488974242057"
+        },
+        "defaultBuildMode": {
+          "rva": "0xb28cb0",
+          "size": "0x89b",
+          "sha256": "8fc9c75055033ce06548f308257e0729fc100d3e13c237c843f07ea92918ad2e",
+          "entry16": "488bc448895808448840185556574154"
+        },
+        "uniqueLimit": {
+          "rva": "0xe54fb0",
+          "size": "0x142",
+          "sha256": "8a21810d6f900786010fbf8f079d8590e780a16069ae7680dd6e1a7626feb890",
+          "entry16": "48895c240848896c2410488974241848"
+        },
+        "regionCurrent": {
+          "rva": "0xd15040",
+          "size": "0x81",
+          "sha256": "0e1ca47e6fc1c78d68dbdb533c3527e655bbff0b40594b18b3665e7c2feda58f",
+          "entry16": "40534883ec208bd981f995cb01007508"
+        },
+        "regionTest": {
+          "rva": "0xd150d0",
+          "size": "0x136",
+          "sha256": "64409eef96ff8990341f6e3cdd90a98fdc6d1258425eb6f8b98f307b530fbac2",
+          "entry16": "48895c240848896c2410488974241848"
+        },
+        "buildGameObject": {
+          "rva": "0x8c04e0",
+          "size": "0x16b8",
+          "sha256": "5d40143cfed8cbf8bfc20bd31946777144c3939b95035598cb0d991019803c76",
+          "entry16": "488bc44889581066448948204c894018"
+        },
+        "listValidation": {
+          "rva": "0xb41a40",
+          "size": "0x1f66",
+          "sha256": "1fc8e0ba94c9d797b672c750ff8899f61a1b4efeec27d5f8ee908ef2029d547a",
+          "entry16": "488bc44c8948204c8940184889501048"
+        },
+        "regionGuid": {
+          "rva": "0x890b20",
+          "size": "0x209",
+          "sha256": "eb796ea9afc360987a323c11686e3c28bef3d2db513cb38ff0bd664474e0211d",
+          "entry16": "48895c241048896c2418488974242057"
+        },
+        "areaUnderCursor": {
+          "rva": "0xafacb0",
+          "size": "0x11d",
+          "sha256": "4dddcc5ff6d707a0267ac7339ac0f5085116c75f9bebbaf73cc7d767e0abc1bb",
+          "entry16": "48895c240848896c2410488974241857"
+        },
+        "currentSessionManager": {
+          "rva": "0xe9320",
+          "size": "0x5d",
+          "sha256": "a7e28441efb1f061e3201ba90fef19859081bb51bc21e0fbd3876f05eaa66d07",
+          "entry16": "40534883ec2065488b042558000000bb"
+        },
+        "currentIslandManager": {
+          "rva": "0x22e4b0",
+          "size": "0x5d",
+          "sha256": "1982ff48b07000c5f75d5782ecb904879c00d9dbf97026696ce0115e84c9a356",
+          "entry16": "40534883ec2065488b042558000000bb"
+        },
+        "sessionGuidSlot": {
+          "rva": "0x890b10",
+          "size": "0xe",
+          "sha256": "8aebc6bf0762fec1283c0e6607907569dc36d3fb7417c0a1a01e142a132050ae",
+          "entry16": "488b4940b201488b0148ff6008cc"
+        },
+        "islandLookup": {
+          "rva": "0x8a30c0",
+          "size": "0x83",
+          "sha256": "9fa4e5cf6f368ec1c9a505b43b0b18571e86d963a12cccd6b84565ce320c929d",
+          "entry16": "4c8bd1440fb6ca48b825232284e49cf2"
+        },
+        "areaAtPosition": {
+          "rva": "0xafa820",
+          "size": "0xe",
+          "sha256": "556eb7230f17ade80c09d85c5784ad9d6a76ac7ea4aeb4f24bb91c9a5ce6a5d7",
+          "entry16": "4585c0786c4585c97867443b81a8"
+        },
+        "areaObject": {
+          "rva": "0xafa5b0",
+          "size": "0xe",
+          "sha256": "0b6ef3f3a06fbbdd3d9895a307d745889d6449cbe2b5e03781d78a10d01e4ce2",
+          "entry16": "4c8bc96685d2747b48b9b3010000"
+        },
+        "islandLabelAccessor": {
+          "rva": "0x11705a0",
+          "size": "0x9a",
+          "sha256": "474c374c14f8a6ce9ed4111ec92c927289c4b22435fd05583bc8779757901c54",
+          "entry16": "4883ec28488b41084885c074094883c0"
+        },
+        "islandElementSerializer": {
+          "rva": "0x1174310",
+          "size": "0xaa1",
+          "sha256": "4b0261e6769ecc029364b6c8b01b5c5a8694d8afaf99da586717c38edab84ea8",
+          "entry16": "48895c24184889542410555657415441"
+        },
+        "streetTilePredicate": {
+          "rva": "0xb3a650",
+          "size": "0x169",
+          "sha256": "0972d6b2035915d5636ac403ff323cfe576383b9b8bf6458b516431b05f15f27",
+          "entry16": "48895c2408488974241048897c241855"
+        },
+        "railTilePredicate": {
+          "rva": "0xb344c0",
+          "size": "0x133",
+          "sha256": "ed466b14d10f32c382988b095d49d33630934189c7d9bb01274405360599d917",
+          "entry16": "488bc448895810488970184889782055"
+        },
+        "streetTileCollector": {
+          "rva": "0xb3a2c0",
+          "size": "0x388",
+          "sha256": "8dc429eb34fa94af729d0a9e774e2c204e538625d7a8ce917861e912be710b0e",
+          "entry16": "48895c24085556574154415541564157"
+        },
+        "buildStreets": {
+          "rva": "0x2916a0",
+          "size": "0xd14",
+          "sha256": "a028985b0bbc5e506f1f090f1d288f4ffc5179b6f3274dcec80de5b435aa0f5b",
+          "entry16": "488bc4448848204c8940184889480855"
+        },
+        "buildTrees": {
+          "rva": "0x295c70",
+          "size": "0x818",
+          "sha256": "856231648abf9575e51a4c2ea1918a821efd813e4ca87b782d0ff2cc798ad198",
+          "entry16": "488bc448895818668950104889480855"
+        },
+        "upgradeCheck": {
+          "rva": "0xd14580",
+          "size": "0x488",
+          "sha256": "dd6426a99907919f148c04d9227e654eb80f498ff865499747138294a6c7da13",
+          "entry16": "48895c2410488974241848897c242055"
+        },
+        "ruinUpgradeCheck": {
+          "rva": "0xc18c50",
+          "size": "0xd1",
+          "sha256": "c5f0be6871436263c3dd11a1b7f155afe4e9e6ddd67c5db3c1561c30b249c4dc",
+          "entry16": "48895c24084889742410574883ec2048"
+        },
+        "upgradeCommand": {
+          "rva": "0xc17830",
+          "size": "0x7e4",
+          "sha256": "dce31d2ded08bbac980f1d3e79092bde14b4e5185e3bed6e6d272e63f4f5aaa3",
+          "entry16": "488bc448895820448840188850105556"
+        },
+        "upgradeExecute": {
+          "rva": "0xc18020",
+          "size": "0x736",
+          "sha256": "80a4f21c8686d2d213a54721812aad1f5aa053b8a1681b852420b37b9965c4bb",
+          "entry16": "44884c24204488442418668954241055"
+        },
+        "upgradableProperty": {
+          "rva": "0x20094e0",
+          "size": "0xfd",
+          "sha256": "c7b0c40e34d1ecdecffb14a1d3412726ce5deb1458c5d40cb374980fb3bfb414",
+          "entry16": "4c8bdc49895b10574881ec9000000048"
+        },
+        "placementErrorText": {
+          "rva": "0xb32940",
+          "size": "0x1ec",
+          "sha256": "b0e952cd65e6b932d1a9dada0603cbf2f7bae885f174f9a223d1faef3e870c57",
+          "entry16": "48895c2408574883ec40488bfa488bd1"
+        },
+        "menuSceneUpdate": {
+          "rva": "0x24a4890",
+          "size": "0x22",
+          "sha256": "7ad88c2ffc658b4970d4303a6d031f99b25221bde182a64ee575e146370d2d45",
+          "entry16": "40534883ec50488bd9e8f216fdffe8bd"
+        },
+        "menuAreaOwnership": {
+          "rva": "0x24a62e0",
+          "size": "0x117",
+          "sha256": "dfd7521a9bb4e8992793843c21718cd80794b2093b1ccfd7fb0e8d9bf68fc012",
+          "entry16": "48895c2418565741564883ec20488bf9"
+        },
+        "secondMenuUpdate": {
+          "rva": "0x24ba160",
+          "size": "0x78",
+          "sha256": "90c71487556fa1cb041421ee48d6ea07e5ae14cc89ff6de71af36ffa189161dd",
+          "entry16": "40534883ec30488bd9e822befbff488b"
+        },
+        "aiStreets": {
+          "rva": "0x1491630",
+          "size": "0x466",
+          "sha256": "f426bc1c29ae03b1f0a710ca4ba21b705f12d3347d5942fe8b8fd3b9f61fdf73",
+          "entry16": "48895c241048896c2418488974242057"
+        },
+        "aiBuildA": {
+          "rva": "0x146bdf0",
+          "size": "0x5dd",
+          "sha256": "9beb6a83967e5d25149a44259b91c41c9eb5103f7ded79afe94609b78dd960b2",
+          "entry16": "48894c24085553565741544155415641"
+        },
+        "aiBuildB": {
+          "rva": "0x1494180",
+          "size": "0x3bc",
+          "sha256": "0d0d33719a0b054c088f277fce444d7c1a972fecf8dcda6f89950d98434cee77",
+          "entry16": "488bc4535556574154415641574881ec"
+        },
+        "variationChange": {
+          "rva": "0xd15c30",
+          "size": "0x60",
+          "sha256": "326480f8e3e2d6205c09022003edfcfa090b8ba27928780914249d38f7389a96",
+          "entry16": "48895c24084889742410574883ec2041"
+        },
+        "variationCheck": {
+          "rva": "0xd13be0",
+          "size": "0x1d2",
+          "sha256": "b05fba9bc5dbcaf302a01055cb9b8d737d99ccea8c87c0f03b2f5d5fdf62bdf4",
+          "entry16": "48895c2408488974241048897c241855"
+        },
+        "upgradeOfferThunk": {
+          "rva": "0xd14a10",
+          "size": "0xe",
+          "sha256": "11a2d2a0bf51107e9013a9d091ca4373562206527c843dba53b098c1c6f58e39",
+          "entry16": "e9fba0e705d6470f8197a543fee9"
+        },
+        "upgradeOffer": {
+          "rva": "0x6b8eb10",
+          "size": "0xb6",
+          "sha256": "6b232de3e03fe46e81b4f78595cc2f5c81d600dbefefe5f1fee7d3b4c079bc75",
+          "entry16": "534883ec20488b51084889cb8b4258c1"
+        },
+        "chainNode": {
+          "rva": "0x24a9350",
+          "size": "0x345",
+          "sha256": "6262753c07f6f9a068f86cc8493936365393b805bf1eac840d12fbfe67ccc2c5",
+          "entry16": "48895c2408488974241048897c241855"
+        },
+        "chainRefresh": {
+          "rva": "0x24a96a0",
+          "size": "0x53e",
+          "sha256": "ac472c5ee4d6120ecda14649054684c8e35a9308588a573334d09bf26e05e15e",
+          "entry16": "48894c24085553565741544155415641"
+        },
+        "quickAccessBar": {
+          "rva": "0x24aa350",
+          "size": "0x6b7",
+          "sha256": "c1f95e3d51d7873ef4ea4c50865b837bbd373f1d7ce4f18c37ea7ad656501ab0",
+          "entry16": "48895c24104c894c2420555657415441"
+        },
+        "treeReceiver": {
+          "rva": "0x13a6df0",
+          "size": "0x2e4",
+          "sha256": "db985e8eb6c48faedf62925794a30e9c8680263c8429e8fefce43dc4f3a92240",
+          "entry16": "48895c24185556574154415541564157"
+        },
+        "treeModeSetter": {
+          "rva": "0xb3cf80",
+          "size": "0xd2",
+          "sha256": "d25b8d9d2d2cfb084e86781a5f7d8fa149c0d45c35fe8b3c51bf62f6891ba492",
+          "entry16": "48895c2408574883ec208bfa488bd9e8"
+        },
+        "regionProperty": {
+          "rva": "0x20227e0",
+          "size": "0xfd",
+          "sha256": "f97bb37b5c923a0d70e6cae370af511d3cf83b60b501475be66e1367e82d7545",
+          "entry16": "4c8bdc49895b10574881ec9000000048"
+        },
+        "sessionRegion": {
+          "rva": "0x890b20",
+          "size": "0x209",
+          "sha256": "eb796ea9afc360987a323c11686e3c28bef3d2db513cb38ff0bd664474e0211d",
+          "entry16": "48895c241048896c2418488974242057"
+        }
+      }
+    },
+    "steam": {
+      "sha256": "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7",
+      "windows": {
+        "menuLeafState": {
+          "rva": "0x23bd990",
+          "size": "0x6e",
+          "sha256": "23e4d387d73e82604693e8b6af757c0a8db0b462792a6f689565296a4574ba39",
+          "entry16": "40555641554157488bec4883ec584c8b"
+        },
+        "menuAggregate": {
+          "rva": "0x23bd7e0",
+          "size": "0x1a8",
+          "sha256": "5ecdde74b06d3eb062aaf02004071b51a4c4f6724ab574cc8c5c49a92c49f249",
+          "entry16": "48895c24104489442418555657415441"
+        },
+        "menuCategorySource": {
+          "rva": "0x23bd240",
+          "size": "0x29f",
+          "sha256": "129e7b192224c45941f0a5b9a5f48b5c65f4a6f766fa815461fa77b511b577e4",
+          "entry16": "48895c240848896c2410488974241848"
+        },
+        "menuRefresh": {
+          "rva": "0x23bd070",
+          "size": "0x4c",
+          "sha256": "b8f7834fd91abf6f10990477ba4491f7353faed57438f403ca7b3fd0e3d8ee0c",
+          "entry16": "48895c2420555741574883ec50418bf9"
+        },
+        "placementPredicate": {
+          "rva": "0xb2c190",
+          "size": "0x274",
+          "sha256": "45d77322d51d49442b7c033fc57760bd63781c6f21b57d1ce9c71247beeec658",
+          "entry16": "48895c241048896c2418488974242057"
+        },
+        "defaultBuildMode": {
+          "rva": "0xb2c650",
+          "size": "0x89b",
+          "sha256": "658c401d7e457e6c44421f0c68daa99e6af68f39ebfc3997eb2e8d4739021c23",
+          "entry16": "488bc448895808448840185556574154"
+        },
+        "uniqueLimit": {
+          "rva": "0xe58950",
+          "size": "0x142",
+          "sha256": "93e40cd2e0188a6fd4a3a2f09812545593aef0a4ecf360671b6c1770fb0514c0",
+          "entry16": "48895c240848896c2410488974241848"
+        },
+        "regionCurrent": {
+          "rva": "0xd189e0",
+          "size": "0x81",
+          "sha256": "cc4d5588c3b69eb46c6f1d0a10823a5e1a800394fc64b1714c188846c86b6f6d",
+          "entry16": "40534883ec208bd981f995cb01007508"
+        },
+        "regionTest": {
+          "rva": "0xd18a70",
+          "size": "0x136",
+          "sha256": "ed0d4b4a4f5cf1df102ec6e6b3f1cc5a72438e13326b90b6a6f29cd42440a8b7",
+          "entry16": "48895c240848896c2410488974241848"
+        },
+        "buildGameObject": {
+          "rva": "0x8c3e30",
+          "size": "0x16b8",
+          "sha256": "1927bb2cce7dc6985707ac0f7113a9d77baec472527e43c1ece6f746c2d8cd35",
+          "entry16": "488bc44889581066448948204c894018"
+        },
+        "listValidation": {
+          "rva": "0xb453e0",
+          "size": "0x1f66",
+          "sha256": "3233461127ad034b64a06d8f2cf391dee2555f3483663d82366ea9b0c738edea",
+          "entry16": "488bc44c8948204c8940184889501048"
+        },
+        "regionGuid": {
+          "rva": "0x894470",
+          "size": "0x209",
+          "sha256": "8099cd4a4c3395e113582a829be03ef4539fbce74c56b3132173f9c90807622e",
+          "entry16": "48895c241048896c2418488974242057"
+        },
+        "areaUnderCursor": {
+          "rva": "0xafe650",
+          "size": "0x11d",
+          "sha256": "6337330406c1b6230ddfa454c519c40770cb04a5e3c5caeb87a01f5fc8f6ae94",
+          "entry16": "48895c240848896c2410488974241857"
+        },
+        "currentSessionManager": {
+          "rva": "0xea2a0",
+          "size": "0x5d",
+          "sha256": "c79e1e97058a4427a05df2d7b588a5806b2a3af0d6a3707ba5728fe0e12cfe44",
+          "entry16": "40534883ec2065488b042558000000bb"
+        },
+        "currentIslandManager": {
+          "rva": "0x2318a0",
+          "size": "0x5d",
+          "sha256": "aabbf8f0851f098e7e79d7ee917c31389e984ac1d77c3882e15ccda39fd5c255",
+          "entry16": "40534883ec2065488b042558000000bb"
+        },
+        "sessionGuidSlot": {
+          "rva": "0x894460",
+          "size": "0xe",
+          "sha256": "8aebc6bf0762fec1283c0e6607907569dc36d3fb7417c0a1a01e142a132050ae",
+          "entry16": "488b4940b201488b0148ff6008cc"
+        },
+        "islandLookup": {
+          "rva": "0x8a6a10",
+          "size": "0x83",
+          "sha256": "9fa4e5cf6f368ec1c9a505b43b0b18571e86d963a12cccd6b84565ce320c929d",
+          "entry16": "4c8bd1440fb6ca48b825232284e49cf2"
+        },
+        "areaAtPosition": {
+          "rva": "0xafe1c0",
+          "size": "0xe",
+          "sha256": "556eb7230f17ade80c09d85c5784ad9d6a76ac7ea4aeb4f24bb91c9a5ce6a5d7",
+          "entry16": "4585c0786c4585c97867443b81a8"
+        },
+        "areaObject": {
+          "rva": "0xafdf50",
+          "size": "0xe",
+          "sha256": "0b6ef3f3a06fbbdd3d9895a307d745889d6449cbe2b5e03781d78a10d01e4ce2",
+          "entry16": "4c8bc96685d2747b48b9b3010000"
+        },
+        "islandLabelAccessor": {
+          "rva": "0x1173f40",
+          "size": "0x9a",
+          "sha256": "dd7d5ff2145784f461a6f0eb570359a42603069a08d7b0e8d62638ce8aceca82",
+          "entry16": "4883ec28488b41084885c074094883c0"
+        },
+        "islandElementSerializer": {
+          "rva": "0x1177cb0",
+          "size": "0xaa1",
+          "sha256": "d7284b460f2a0e17bc1960084aea9bc48a77709a34853dfb6efa71735faa29a2",
+          "entry16": "48895c24184889542410555657415441"
+        },
+        "streetTilePredicate": {
+          "rva": "0xb3dff0",
+          "size": "0x169",
+          "sha256": "a2fce7974491693f15248660fa10351e78104d63552f8deee047235b11d22b10",
+          "entry16": "48895c2408488974241048897c241855"
+        },
+        "railTilePredicate": {
+          "rva": "0xb37e60",
+          "size": "0x133",
+          "sha256": "5be7e5517ea452f6467039e33b8498f5b48c80c8b9a41c6467718c2f236efb87",
+          "entry16": "488bc448895810488970184889782055"
+        },
+        "streetTileCollector": {
+          "rva": "0xb3dc60",
+          "size": "0x388",
+          "sha256": "26bbaa005745e561d3446621f552215a1a5d8f8d4c491a241b2018440f0fa6ee",
+          "entry16": "48895c24085556574154415541564157"
+        },
+        "buildStreets": {
+          "rva": "0x294990",
+          "size": "0xd14",
+          "sha256": "ff088b842a5681c3ffeffe745f287a5928a7b65243599068d07e8f553e075049",
+          "entry16": "488bc4448848204c8940184889480855"
+        },
+        "buildTrees": {
+          "rva": "0x298f60",
+          "size": "0x818",
+          "sha256": "cda8f7117c8c775e53ef6bf717bff63503c3b65014123533f63e563657af300a",
+          "entry16": "488bc448895818668950104889480855"
+        },
+        "upgradeCheck": {
+          "rva": "0xd17f20",
+          "size": "0x488",
+          "sha256": "d6831d1ba4de2ae3e4b289b5e3f2da501c061aed7e2ee44dce727802aa9ba935",
+          "entry16": "48895c2410488974241848897c242055"
+        },
+        "ruinUpgradeCheck": {
+          "rva": "0xc1c5f0",
+          "size": "0xd1",
+          "sha256": "973956e1138547f7d86f8a736638064ab72f1aac043d6b71bc6d84ab1b9ec421",
+          "entry16": "48895c24084889742410574883ec2048"
+        },
+        "upgradeCommand": {
+          "rva": "0xc1b1d0",
+          "size": "0x7e4",
+          "sha256": "375bd1c16e2d0bcc182280d5dec5c6ac7b02dc79247e1558e923ac3015786e2d",
+          "entry16": "488bc448895820448840188850105556"
+        },
+        "upgradeExecute": {
+          "rva": "0xc1b9c0",
+          "size": "0x736",
+          "sha256": "58154b0a953ec21f1ccb79a88d565df89c21bec2776c4aa3d442b9268e899b5b",
+          "entry16": "44884c24204488442418668954241055"
+        },
+        "upgradableProperty": {
+          "rva": "0x200ce90",
+          "size": "0xfd",
+          "sha256": "1825ba111a765a7bed5b06813bf95b2f1d091af679b118f2898b17ebf6b15949",
+          "entry16": "4c8bdc49895b10574881ec9000000048"
+        },
+        "placementErrorText": {
+          "rva": "0xb362e0",
+          "size": "0x1ec",
+          "sha256": "42ca4d836962c73e14fb37cabc29993b6cb7f125d047eb981e17b9930a397c20",
+          "entry16": "48895c2408574883ec40488bfa488bd1"
+        },
+        "menuSceneUpdate": {
+          "rva": "0x24a8200",
+          "size": "0x22",
+          "sha256": "8a87478d33e4d45dd8877de47ea50f181c13ca3035e0b779e5ccc5c0af7ba88f",
+          "entry16": "40534883ec50488bd9e83217fdffe83d"
+        },
+        "menuAreaOwnership": {
+          "rva": "0x24a9c50",
+          "size": "0x117",
+          "sha256": "2dcb215ee1a5730a10765f3c0141aac6457d28d06487f73f5cd0f8aa71dc631a",
+          "entry16": "48895c2418565741564883ec20488bf9"
+        },
+        "secondMenuUpdate": {
+          "rva": "0x24bdad0",
+          "size": "0x78",
+          "sha256": "70a66bcd04e9c94298445474674c0f4c49ff4cc675433b98b2f5027780cdd3e0",
+          "entry16": "40534883ec30488bd9e862befbff488b"
+        },
+        "aiStreets": {
+          "rva": "0x1494ff0",
+          "size": "0x466",
+          "sha256": "ba0b2d5bce78bd23a105aff61b2436c22d1289d843d9d5324933e4490d786c93",
+          "entry16": "48895c241048896c2418488974242057"
+        },
+        "aiBuildA": {
+          "rva": "0x146f7b0",
+          "size": "0x5dd",
+          "sha256": "c248bada0c97d6245ec3afebef14e2f8fee0a5a1c6f66fc4df32712f993b63cc",
+          "entry16": "48894c24085553565741544155415641"
+        },
+        "aiBuildB": {
+          "rva": "0x1497b40",
+          "size": "0x3bc",
+          "sha256": "cfefec7b76af65671802c0aa675d5cc389cbecaecb9a236203ff71ce9a04c040",
+          "entry16": "488bc4535556574154415641574881ec"
+        },
+        "variationChange": {
+          "rva": "0xd195d0",
+          "size": "0x60",
+          "sha256": "326480f8e3e2d6205c09022003edfcfa090b8ba27928780914249d38f7389a96",
+          "entry16": "48895c24084889742410574883ec2041"
+        },
+        "variationCheck": {
+          "rva": "0xd17580",
+          "size": "0x1d2",
+          "sha256": "ca1b983ca93e1353662b3daf8cebef634a8e3d515ff8dcdf4f629d0f532db5ad",
+          "entry16": "48895c2408488974241048897c241855"
+        },
+        "upgradeOfferThunk": {
+          "rva": "0xd183b0",
+          "size": "0xe",
+          "sha256": "d5106e9d27bd0a570ed59ea71a823c33ff3815b5934b4fc4dc2b29a70571091f",
+          "entry16": "e9bb628c0ef3cce0a4aadce95b17"
+        },
+        "upgradeOffer": {
+          "rva": "0xf5de670",
+          "size": "0xb6",
+          "sha256": "fec86abf76832e579d44a795f6370453bad0730cfa10f2334f81d4b206c6836e",
+          "entry16": "40534883ec20488b51084889cb8b4258"
+        },
+        "chainNode": {
+          "rva": "0x24accc0",
+          "size": "0x345",
+          "sha256": "4b62119ec3a25305d05cff1263de66969b0f5fed3db01aab5b684cd46bece426",
+          "entry16": "48895c2408488974241048897c241855"
+        },
+        "chainRefresh": {
+          "rva": "0x24ad010",
+          "size": "0x53e",
+          "sha256": "7e453f2a86a9fdc2e7e81e3bd09dfafd08fbb0714a4d522fdbaf8721b6e2c883",
+          "entry16": "48894c24085553565741544155415641"
+        },
+        "quickAccessBar": {
+          "rva": "0x24adcc0",
+          "size": "0x6b7",
+          "sha256": "0a4ab278d5186592ca6768829531026a026704ec128fcaa7ef517a74e2a11803",
+          "entry16": "48895c24104c894c2420555657415441"
+        },
+        "treeReceiver": {
+          "rva": "0x13aa790",
+          "size": "0x2e4",
+          "sha256": "1bf8598d2b0c659b49d242b00399646cbf1226ed93bdbdeb293b9b3f7c3ea6f7",
+          "entry16": "48895c24185556574154415541564157"
+        },
+        "treeModeSetter": {
+          "rva": "0xb40920",
+          "size": "0xd2",
+          "sha256": "2602436365ca426adcce3f6182596042217074d3a565825bf10139ada68ab7e9",
+          "entry16": "48895c2408574883ec208bfa488bd9e8"
+        },
+        "regionProperty": {
+          "rva": "0x2026190",
+          "size": "0xfd",
+          "sha256": "54db5d67e4da4e5c156228c5f253a7f8739947045d91c9779366d2bd52c91756",
+          "entry16": "4c8bdc49895b10574881ec9000000048"
+        },
+        "sessionRegion": {
+          "rva": "0x894470",
+          "size": "0x209",
+          "sha256": "8099cd4a4c3395e113582a829be03ef4539fbce74c56b3132173f9c90807622e",
+          "entry16": "48895c241048896c2418488974242057"
+        }
+      }
+    }
+  },
+  "callSites": {
+    "E54FB0": {
+      "ubisoft": {
+        "BuildGameObject": "0x8c0d63",
+        "listValidation": "0xb42958",
+        "move": "0xc1450f",
+        "placementPredicate": "0xb289a6",
+        "menu": "0x24a7605",
+        "textSourceOrScript": [
+          "0x15cca3d",
+          "0x15ccbc4"
+        ],
+        "constructionAreaTextSource": "0x1765eca"
+      },
+      "steam": {
+        "BuildGameObject": "0x8c46b3",
+        "listValidation": "0xb462f8",
+        "move": "0xc17eaf",
+        "placementPredicate": "0xb2c346",
+        "menu": "0x24aaf75",
+        "textSourceOrScript": [
+          "0x15d03fd",
+          "0x15d0584"
+        ],
+        "constructionAreaTextSource": "0x176988a"
+      }
+    },
+    "placementPredicate": {
+      "ubisoft": "0xb290b6",
+      "steam": "0xb2ca56"
+    }
+  },
+  "notRun": [
+    "game",
+    "save/load",
+    "multiplayer",
+    "hook build"
+  ]
+}
