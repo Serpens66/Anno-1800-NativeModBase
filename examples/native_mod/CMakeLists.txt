@@ -6,6 +6,8 @@ endif()
 # Folder that contains module_api.h
 set(NATIVE_MOD_BASE_SDK "${CMAKE_CURRENT_SOURCE_DIR}/../../NativeModBase" CACHE PATH "NativeModBase SDK headers")
 add_library(HelloNative MODULE hello.cpp)
+# mod.io refuses archives with .dll files. An ASI file is the same format.
+set_target_properties(HelloNative PROPERTIES SUFFIX ".asi")
 target_compile_features(HelloNative PRIVATE cxx_std_20)
 target_compile_options(HelloNative PRIVATE /W4 /EHsc /utf-8)
 target_compile_definitions(HelloNative PRIVATE HELLO_VERSION="${PROJECT_VERSION}" WIN32_LEAN_AND_MEAN NOMINMAX)

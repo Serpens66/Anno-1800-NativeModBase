@@ -9,7 +9,7 @@ namespace {
 const NmbApi* host{};
 std::string text;
 
-// Settings lie beside the running DLL, never at a fixed place: NativeModBase
+// Settings lie beside the running module, never at a fixed place: NativeModBase
 // loads a copy and lays the player's own files over it.
 std::wstring iniPath() {
     HMODULE self{};

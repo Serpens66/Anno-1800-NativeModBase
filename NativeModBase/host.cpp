@@ -215,7 +215,7 @@ size_t LoadModules(const fs::path& directory) {
     size_t acceptedCount = 0;
     std::vector<fs::path> paths;
     for (const auto& entry : fs::directory_iterator(directory)) {
-        if (entry.is_regular_file() && _wcsicmp(entry.path().extension().c_str(), L".dll") == 0) paths.push_back(entry.path());
+        if (entry.is_regular_file() && nmb::mods::moduleFile(entry.path())) paths.push_back(entry.path());
     }
     std::ranges::sort(paths);
     static const NmbApi api{sizeof(NmbApi), NMB_ABI_VERSION, HostInfo, CapabilityCount,

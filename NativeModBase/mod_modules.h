@@ -75,11 +75,13 @@ inline bool plainId(std::string_view id) {
 inline bool hasExtension(const fs::path& file,const wchar_t* wanted) {
     return _wcsicmp(file.extension().c_str(),wanted)==0;
 }
+// An ASI file is a DLL. mod.io refuses archives that contain the DLL extension.
+inline bool moduleFile(const fs::path& file) { return hasExtension(file,L".dll") || hasExtension(file,L".asi"); }
 inline bool hasModules(const fs::path& directory) {
     std::error_code error;
     for (fs::directory_iterator it(directory,error),end; !error && it!=end; it.increment(error)) {
         std::error_code ignored;
-        if (hasExtension(it->path(),L".dll") && it->is_regular_file(ignored)) return true;
+        if (moduleFile(it->path()) && it->is_regular_file(ignored)) return true;
     }
     return false;
 }
@@ -197,8 +199,8 @@ inline bool dialog(const std::wstring& text) {
 }
 inline std::wstring question(const std::vector<Entry>& mods) {
     std::wstring out=german() ?
-        L"Diese Mods enthalten neue oder ge\u00e4nderte native Module (DLLs):\n" :
-        L"These mods contain new or changed native modules (DLLs):\n";
+        L"Diese Mods enthalten neue oder ge\u00e4nderte native Module (Programmcode):\n" :
+        L"These mods contain new or changed native modules (program code):\n";
     size_t shown=0;
     for (const auto& mod:mods) {
         if (++shown>12) { out+=L"\n..."; break; }
@@ -220,7 +222,7 @@ inline void overlay(const fs::path& from,const fs::path& to) {
     for (fs::recursive_directory_iterator it(from,error),end; !error && it!=end; it.increment(error)) {
         std::error_code ignored;
         if (it->symlink_status(ignored).type()!=fs::file_type::regular) continue;
-        if (hasExtension(it->path(),L".dll") || hasExtension(it->path(),L".asi") || hasExtension(it->path(),L".exe")) continue;
+        if (moduleFile(it->path()) || hasExtension(it->path(),L".exe")) continue;
         const auto target=to/it->path().lexically_relative(from);
         fs::create_directories(target.parent_path(),ignored);
         if (!fs::copy_file(it->path(),target,fs::copy_options::overwrite_existing,ignored))

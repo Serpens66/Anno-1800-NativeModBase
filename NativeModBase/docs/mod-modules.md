@@ -23,7 +23,7 @@ The game selects its mods too late for native modules: assets have been loaded o
 | `staged/` | the copies that are loaded, so that the game can update or delete the mod meanwhile |
 | `config/<ModID>/` | the player's own settings files, laid over the copy. Code files are ignored |
 | `starting` | counts starts without a completed selection. After three of them the host asks whether to skip these modules once |
-| `modules/` | manually installed modules. They load first and win over the same module ID in a mod |
+| `modules/` | manually installed modules, `.dll` or `.asi`. They load first and win over the same module ID in a mod |
 
 `NativeModBase.ini` with `[Mods]` and `ApproveAll=1` loads everything without asking. It is meant for isolated tests.
 

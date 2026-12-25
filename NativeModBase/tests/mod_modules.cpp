@@ -86,11 +86,12 @@ int files(const fs::path& root) {
     answer=true;
     put(host/L"config/Alpha_X/rules.ini","player");
     put(host/L"config/Alpha_X/evil.dll","no");
+    put(host/L"config/Alpha_X/evil.ASI","no");
     auto staged=start();
     VERIFY(questions==1 && staged.size()==2 && staged[0].mod.id=="Alpha_X" && staged[1].mod.id=="Beta.X");
     VERIFY(get(staged[0].directory/L"rules.ini")=="player" && get(staged[1].directory/L"rules.ini")=="vanilla");
     VERIFY(get(staged[0].directory/L"one.dll")=="code 1" && fs::exists(staged[0].directory/L"data/helper.txt") &&
-        !fs::exists(staged[0].directory/L"evil.dll") && fs::exists(host/L"starting"));
+        !fs::exists(staged[0].directory/L"evil.dll") && !fs::exists(staged[0].directory/L"evil.ASI") && fs::exists(host/L"starting"));
     for (auto& [id,entry]:mm::known) entry.loaded=true;
     selection({&a,&b});
     VERIFY(mm::pending.empty() && !fs::exists(host/L"starting"));
@@ -152,6 +153,11 @@ int files(const fs::path& root) {
         put(host/L"mods.txt",text);
         VERIFY(start().empty() && logText.contains("list unreadable"));
     }
+    // Modules may use the ASI extension.
+    fs::rename(beta/L"NativeModBase/modules/one.dll",beta/L"NativeModBase/modules/one.asi");
+    selection({&b});
+    staged=start();
+    VERIFY(staged.size()==1 && get(staged[0].directory/L"one.asi")=="code 1");
     // Names in the active language.
     const auto info=beta/L"modinfo.json";
     const mm::Entry named{"Beta.X","fallback",beta.native(),{}};

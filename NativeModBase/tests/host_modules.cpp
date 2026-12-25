@@ -38,7 +38,7 @@ constexpr FixtureFile fixtures[]{
     {L"allow.dll",L"010-allow.dll",true},
     {L"deny.dll",L"020-deny.dll",true},
     {L"partial.dll",L"060-partial.dll",false},
-    {L"retry.dll",L"070-retry.dll",true},
+    {L"retry.dll",L"070-retry.asi",true},
     {L"duplicate_id.dll",L"080-duplicate-id.dll",false},
     {L"duplicate_registration.dll",L"090-duplicate-registration.dll",false},
     {L"wrong_abi.dll",L"100-wrong-abi.dll",false},
@@ -197,7 +197,7 @@ int wmain(int argc,wchar_t** argv) {
         TestCheck(policies.begin("fixture.dupreg") && !policies.finish(false),
             "rejected duplicate-registration module did not reserve its identity");
         TestCheck(policies.size()==11,"rejected registration retry leaves accepted registry unchanged");
-        const auto allow=modules/L"010-allow.dll", deny=modules/L"020-deny.dll", retry=modules/L"070-retry.dll";
+        const auto allow=modules/L"010-allow.dll", deny=modules/L"020-deny.dll", retry=modules/L"070-retry.asi";
         NmbFireTarget fire{sizeof fire,1,1,0};
         TestCheck(DispatchPolicy(NMB_CAP_FIRE_TARGET,&fire,sizeof fire)==0
             && Probe<uint32_t>(allow,"FixtureCalls")==0,"no policy delivery before publication/activation");

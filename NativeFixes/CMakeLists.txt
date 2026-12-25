@@ -17,7 +17,8 @@ install(FILES NativeFixes.ini DESTINATION NativeModBase/modules COMPONENT Native
 # The same module as an ordinary Anno mod for the mod browser:
 # cmake --install <build> --config Release --component NativeFixesMod --prefix <folder>
 install(FILES mod/modinfo.json DESTINATION NativeFixes COMPONENT NativeFixesMod)
-install(TARGETS NativeFixes LIBRARY DESTINATION NativeFixes/NativeModBase/modules COMPONENT NativeFixesMod)
+# mod.io refuses archives with .dll files. An ASI file is the same format.
+install(PROGRAMS "$<TARGET_FILE:NativeFixes>" DESTINATION NativeFixes/NativeModBase/modules RENAME NativeFixes.asi COMPONENT NativeFixesMod)
 install(FILES NativeFixes.ini DESTINATION NativeFixes/NativeModBase/modules COMPONENT NativeFixesMod)
 if(BUILD_TESTING)
     add_executable(NativeFixesTests tests/fixes.cpp)
