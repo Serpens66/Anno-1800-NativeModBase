@@ -1,0 +1,18 @@
+{
+  "Version": "0.80",
+  "ModID": "NativeFixes_Serp",
+  "Category": {
+    "English": "Fix",
+    "German": "Fix"
+  },
+  "ModName": {
+    "English": "Native Fixes (Serp)",
+    "German": "Native Fixes (Serp)"
+  },
+  "Description": {
+    "English": "Experimental fixes for errors in the game program that XML and Lua cannot reach.\n\nREQUIRES an ASI loader and NativeModBase 0.14.0 or newer, both installed by hand once: https://github.com/Serpens66/Anno-1800-NativeModBase . Without them this mod does nothing.\n\nRestart the game when it asks for it. At that start NativeModBase asks whether it may load the module.\n\nActive by default: Blueprint (ships and towers ignore blueprints as targets), StatusChains (an ended status chain is replaced properly) and NotificationIdentity (no repeated attack warnings for one moving ship). Three more options are off.\n\nSettings: copy NativeFixes.ini from this mod's folder NativeModBase/modules to Bin/Win64/NativeModBase/config/NativeFixes_Serp beside Anno1800.exe and change it there. Updates then keep your settings.\n\nMultiplayer: everyone needs the same version and settings. Back up your saves.",
+    "German": "Experimentelle Korrekturen für Fehler im Spielprogramm, die XML und Lua nicht erreichen.\n\nBENÖTIGT einen ASI Loader und NativeModBase 0.14.0 oder neuer, beides einmalig von Hand installiert: https://github.com/Serpens66/Anno-1800-NativeModBase . Ohne sie bewirkt dieser Mod nichts.\n\nStarte das Spiel neu, wenn es dazu auffordert. Bei diesem Start fragt NativeModBase, ob es das Modul laden darf.\n\nStandardmäßig aktiv: Blueprint (Schiffe und Türme ignorieren Blaupausen als Ziele), StatusChains (eine beendete Statuskette wird sauber ersetzt) und NotificationIdentity (keine wiederholten Angriffswarnungen für ein fahrendes Schiff). Drei weitere Optionen sind ausgeschaltet.\n\nEinstellungen: NativeFixes.ini aus dem Ordner NativeModBase/modules dieses Mods nach Bin/Win64/NativeModBase/config/NativeFixes_Serp neben der Anno1800.exe kopieren und dort ändern. So bleiben sie bei Updates erhalten.\n\nMehrspieler: Alle brauchen dieselbe Version und dieselben Einstellungen. Spielstände vorher sichern."
+  },
+  "CreatorName": "Serp",
+  "CreatorContact": "https://github.com/Serpens66"
+}

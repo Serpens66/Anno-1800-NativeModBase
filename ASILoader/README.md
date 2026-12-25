@@ -17,7 +17,7 @@ With the game closed, put standalone ASI files in `scripts/`, for example `scrip
 
 Keep the mod's INI and assets beside its ASI if the mod looks for them there. Authors should resolve these paths relative to their own ASI file. The loader changes the working directory temporarily during loading, so later calls cannot rely on it.
 
-Only mods that require [NativeModBase](../NativeModBase/README.md) need the host in `scripts/NativeModBase.asi`. Its modules go in `NativeModBase/modules/`. This example shows a standalone mod alongside the optional host and NativeFixes. For MyMod alone, use the MyMod folder and omit both NativeModBase entries.
+Only mods that require [NativeModBase](../NativeModBase/README.md) need the host in `scripts/NativeModBase.asi`. Its modules go in `NativeModBase/modules/`. Exception: ordinary mods from the mod browser can [bring their own module](../NativeModBase/docs/mod-modules.md). They only need the loader and NativeModBase 0.14.0 or newer. This example shows a standalone mod alongside the optional host and NativeFixes. For MyMod alone, use the MyMod folder and omit both NativeModBase entries.
 
 ```text
 Anno1800.exe

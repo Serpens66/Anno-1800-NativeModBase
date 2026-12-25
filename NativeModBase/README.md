@@ -29,7 +29,7 @@ used [Ultimate ASI Loader v10.1.2](https://github.com/ThirteenAG/Ultimate-ASI-Lo
 
 ## Native consumers
 
-Put NativeModDescribe modules in NativeModBase/modules/ beside Anno1800.exe, or ship them inside an [ordinary mod](docs/mod-modules.md). NativeModBase builds, tests and stages
+Put NativeModDescribe modules in NativeModBase/modules/ beside Anno1800.exe, or ship them inside an [ordinary mod](docs/mod-modules.md). The [guide](docs/native-mod-guide.md) explains how. NativeModBase builds, tests and stages
 without any consumer checkout. NativeFixes is one optional example consumer, built only by its own project or the
 repository-level integration. No host configuration or policy depends on that consumer.
 Read [module_api.h](module_api.h), the public blueprint/combat/notify payload headers and the maintained

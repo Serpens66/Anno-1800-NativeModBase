@@ -1,21 +1,8 @@
 # Native modules in ordinary mods
 
-The player installs an ASI loader and NativeModBase once by hand. After that, any ordinary Anno mod by any author can carry native modules. It can be subscribed, installed, activated and deactivated in the in-game mod browser like every other mod.
+The player installs an ASI loader and NativeModBase 0.14.0 or newer once by hand. After that, any ordinary Anno mod by any author can carry native modules. It can be subscribed, installed, activated and deactivated in the in-game mod browser like every other mod.
 
-## For mod authors
-
-    MyMod/
-        modinfo.json
-        data/
-        NativeModBase/
-            modules/
-                MyMod.dll
-                MyMod.ini
-
-- Only DLLs with the `NativeModDescribe` export from [module_api.h](../module_api.h) are accepted, never arbitrary ASI files. Put helper DLLs in a subfolder.
-- `modinfo.json` needs a unique `ModID` of letters, digits, `.`, `-` and `_`. ZIP mods are not supported.
-- The module runs from a copy. Look for your files beside your own DLL and do not store anything there.
-- After the first installation the XML part of the mod is active one start earlier than the module.
+Mod authors: see the [guide with a complete example](native-mod-guide.md).
 
 ## What the player sees
 
@@ -46,8 +33,12 @@ The host does nothing in the Chromium helper processes (`--type=`) that the mod 
 
 ## Evidence
 
-Tested on 2026-12-25 with Ubisoft 34203 and local mods: window on the title screen after a first installation, consent, both modules loaded, deactivation and reactivation in the mod browser, windows naming two mods and then one. A deactivated mod's module was not loaded at the next start. Both executables pass the offline checks.
+Tested on 2026-12-25 with Ubisoft 34203 and local mods, using the host code of 0.14.0 while it still reported 0.13.0: window on the title screen after a first installation, consent, both modules loaded, deactivation and reactivation in the mod browser, windows naming two mods and then one. A deactivated mod's module was not loaded at the next start. Both executables pass the offline checks.
 
-Not tested in the game: Steam, a mod.io subscription with a module, a mod update while the game runs, a language other than German, the mod loader switched off, and joining a multiplayer game with modules from mods.
+Also tested that day with the example mod and NativeFixes, both without a `data` folder: NativeFixes with its hooks active, player settings from `config/<ModID>`, and an update of a mod folder while its module was running. The next loader pass showed the window, the next start asked for the changed mod only and loaded the new version.
+
+The mod loader switched off was only simulated by holding its state at 0 in the test process. The window appeared and the list was emptied. The game reads this state from Ubisoft's online switch; no player option for it is known.
+
+Not tested in the game: Steam, a mod.io subscription with a module, an update by mod.io itself, a language other than German, and joining a multiplayer game with modules from mods.
 
 Implementation: [mod_modules.h](../mod_modules.h). Game contracts: [selection pass](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/reverse-engineering/modloader-startup.md#mod-selection-pass-on-both-builds) and [popups and texts](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/reverse-engineering/lookup-foundations.md#popups).

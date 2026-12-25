@@ -11,6 +11,7 @@ if(NATIVE_BUILD_FIXES)
         add_dependencies(native_release NativeFixesTests NativeFixesModuleTests)
     endif()
 endif()
+add_subdirectory(examples/native_mod)
 # Opt in to the experimental module and its tests without shipping the DLL.
 option(NATIVE_BUILD_ENUM_EXTENSIONS "Build the experimental NativeEnumExtensions consumer" OFF)
 if(NATIVE_BUILD_ENUM_EXTENSIONS)

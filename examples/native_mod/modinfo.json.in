@@ -1,0 +1,17 @@
+{
+  "Version": "@PROJECT_VERSION@",
+  "ModID": "HelloNative_Author",
+  "Category": {
+    "English": "Example",
+    "German": "Beispiel"
+  },
+  "ModName": {
+    "English": "Hello Native",
+    "German": "Hallo Nativ"
+  },
+  "Description": {
+    "English": "Example of a mod with a native module. Requires an ASI loader and NativeModBase 0.14.0 or newer, both installed by hand once. Writes one line to host.log and changes nothing in the game.",
+    "German": "Beispiel für einen Mod mit nativem Modul. Benötigt einen ASI Loader und NativeModBase 0.14.0 oder neuer, beides einmalig von Hand installiert. Schreibt eine Zeile ins host.log und ändert nichts am Spiel."
+  },
+  "CreatorName": "Author"
+}

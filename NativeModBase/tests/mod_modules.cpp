@@ -158,7 +158,14 @@ int files(const fs::path& root) {
     VERIFY(mm::localName(named,"German")=="fallback");
     put(info,"{ // note\r\n\"ModID\": \"Beta.X\", \"ModName\": {\r\n \"English\": \"The \\\"B\\\"\", \"German\" : \"Das B\", \"French\": \"\\u00e9\" },\"Description\":{\"Polish\":\"no\"} }");
     VERIFY(mm::localName(named,"German")=="Das B" && mm::localName(named,"Polish")=="The \"B\"" && mm::localName(named,"French")=="The \"B\"");
-    VERIFY(!strcmp(mm::language(L"Schlie\u00dfen"),"German") && !strcmp(mm::language(L"?"),"English"));
+    // Text 145006 of every game language, copied from the texts_*.xml files.
+    constexpr std::pair<const wchar_t*,const char*> close[]{{L"Close","English"},{L"Schlie\u00dfen","German"},
+        {L"Fermer","French"},{L"Chiudi","Italian"},{L"Cerrar","Spanish"},{L"Zamknij","Polish"},
+        {L"\u0417\u0430\u043a\u0440\u044b\u0442\u044c","Russian"},{L"\u7d42\u4e86","Japanese"},{L"\ub2eb\uae30","Korean"},
+        {L"\u5173\u95ed","Chinese"},{L"\u95dc\u9589","Taiwanese"},{L"?","English"}};
+    for (const auto& [word,language]:close) VERIFY(!strcmp(mm::language(word),language));
+    put(info,"{\"ModName\":{\"Russian\":\"\xd0\x9c\xd0\xbe\xd0\xb4\",\"Chinese\":\"\xe6\xa8\xa1\"},\"ModID\":\"Beta.X\"}");
+    VERIFY(mm::localName(named,"Russian")=="\xd0\x9c\xd0\xbe\xd0\xb4" && mm::localName(named,"Chinese")=="\xe6\xa8\xa1" && mm::localName(named,"Korean")=="fallback");
     // Test switch: no dialog at all.
     selection({&b});
     fs::remove(host/L"approved.txt");

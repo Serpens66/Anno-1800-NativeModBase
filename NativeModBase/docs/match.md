@@ -8,7 +8,7 @@
 
 Entries appear next to ordinary mods and always start with `DLL: `.
 
-    DLL: nativemodbase 0.13.0 (9c1f03ab)
+    DLL: nativemodbase 0.14.0 (9c1f03ab)
     DLL: serp.sessionbuildmenu 0.4.0 (fe24c721)
     DLL: serp.sessionbuildmenu | Rules = f9d1e77f00c2a418
     DLL: serp.nativefixes | FlakTargeting = 0

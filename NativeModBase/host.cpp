@@ -104,7 +104,7 @@ HANDLE logFile = INVALID_HANDLE_VALUE;
 
 std::atomic<uint64_t> nextSequence{0};
 std::atomic<uint32_t> activation{NMB_CAP_UNAVAILABLE};
-NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.13.0", "unsupported", "", "", 0, 0};
+NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.14.0", "unsupported", "", "", 0, 0};
 std::vector<NmbCapability> capabilities;
 // Written during startup and published by activation's release store.
 std::vector<nmb::HookPatch> installedPatches;

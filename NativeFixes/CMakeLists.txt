@@ -14,6 +14,11 @@ add_custom_command(TARGET NativeFixes POST_BUILD COMMAND "${CMAKE_COMMAND}" -E c
     "${CMAKE_CURRENT_SOURCE_DIR}/NativeFixes.ini" "$<TARGET_FILE_DIR:NativeFixes>/NativeFixes.ini")
 install(TARGETS NativeFixes RUNTIME DESTINATION NativeModBase/modules COMPONENT NativeMods LIBRARY DESTINATION NativeModBase/modules COMPONENT NativeMods)
 install(FILES NativeFixes.ini DESTINATION NativeModBase/modules COMPONENT NativeMods)
+# The same module as an ordinary Anno mod for the mod browser:
+# cmake --install <build> --config Release --component NativeFixesMod --prefix <folder>
+install(FILES mod/modinfo.json DESTINATION NativeFixes COMPONENT NativeFixesMod)
+install(TARGETS NativeFixes LIBRARY DESTINATION NativeFixes/NativeModBase/modules COMPONENT NativeFixesMod)
+install(FILES NativeFixes.ini DESTINATION NativeFixes/NativeModBase/modules COMPONENT NativeFixesMod)
 if(BUILD_TESTING)
     add_executable(NativeFixesTests tests/fixes.cpp)
     target_compile_features(NativeFixesTests PRIVATE cxx_std_20)

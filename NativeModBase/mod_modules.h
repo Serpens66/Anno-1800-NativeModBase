@@ -388,8 +388,9 @@ inline constexpr Addresses Ubisoft{0xa5fde0,0xe4d8f,0x62b6f88,0x62d1520,0x62d14c
     0x355e50,0x4024d00,0x4e610};
 inline constexpr Addresses Steam{0xa63730,0xe5d0f,0x62bc268,0x62d6800,0x62d67a0,0x62d5b80,
     0x359140,0x40285e0,0x4e610};
-// RestartRequired and its text in all game languages.
-inline constexpr uint32_t PopupType=24, RestartText=16777, CloseText=145006;
+// The RestartRequired window shows RestartText. ModsText says that mod changes
+// need a restart. Both exist in all game languages.
+inline constexpr uint32_t PopupType=24, RestartText=16777, ModsText=18245, CloseText=145006;
 inline constexpr size_t Room=4096;
 inline constexpr ptrdiff_t PopupStride=0x88;
 inline const Addresses* at{};
@@ -433,8 +434,8 @@ inline std::wstring escape(const std::wstring& text) {
     }
     return out;
 }
-inline std::wstring notice(const std::wstring& vanilla,const std::vector<std::string>& names) {
-    std::wstring out=vanilla+L"<br/><br/>Mods: ";
+inline std::wstring notice(const std::wstring& message,const std::vector<std::string>& names) {
+    std::wstring out=message+L"<br/><br/>Mods: ";
     for (size_t i=0;i<names.size();++i) {
         if (i==10) { out+=L", ..."; break; }
         out+=(i ? L", \"" : L"\"")+escape(wide(names[i]).substr(0,80))+L"\"";
@@ -463,37 +464,37 @@ inline const char* language(const std::wstring& word) {
     for (const auto& [text,name]:words) if (word==text) return name;
     return "English";
 }
-// The mod names stay attached to the game's own text while the window is open.
+// Our text replaces the window's own text only while the window is open.
 // The game only adds text entries of its own in developer setups, so a separate
-// text is no option. A language change loads the text anew, without the names.
-inline std::wstring attached;
-inline Byte* restartLabel() noexcept {
+// text is no option. A language change loads the original text anew.
+inline std::wstring original,replaced;
+inline Byte* labelText(uint32_t guid) noexcept {
     auto* labels=object(at->labels);
-    return labels ? reinterpret_cast<Byte*(*)(Byte*,uint32_t,Byte)>(image+at->label)(labels+0x30,RestartText,0) : nullptr;
+    return labels ? reinterpret_cast<Byte*(*)(Byte*,uint32_t,Byte)>(image+at->label)(labels+0x30,guid,0) : nullptr;
 }
 inline void detach() {
     std::wstring current;
-    auto* text=restartLabel();
-    if (text && copyString(text,current,Room+1) && current.ends_with(attached))
-        setLabel(text,current.substr(0,current.size()-attached.size()));
-    attached.clear();
+    auto* text=labelText(RestartText);
+    if (text && copyString(text,current,Room+1) && current==replaced) setLabel(text,original);
+    replaced.clear();
 }
 // Returns null, or what went wrong.
 inline const char* showNotice(const std::vector<Entry>& mods) {
-    using Label=Byte*(*)(Byte*,uint32_t,Byte);
-    auto* labels=object(at->labels);
     auto* popups=object(at->popups);
-    if (!labels || !popups) return "not ready";
-    if (!attached.empty()) detach();
-    std::wstring vanilla,word;
-    auto* text=restartLabel();
+    if (!object(at->labels) || !popups) return "not ready";
+    if (!replaced.empty()) detach();
+    std::wstring vanilla,message,word;
+    auto* text=labelText(RestartText);
     if (!text || !copyString(text,vanilla,Room) || vanilla.empty()) return "game text missing";
-    if (const auto* close=reinterpret_cast<Label>(image+at->label)(labels+0x30,CloseText,0)) copyString(close,word,64);
+    const auto* mod=labelText(ModsText);
+    if (!mod || !copyString(mod,message,Room) || message.empty()) message=vanilla;
+    if (const auto* close=labelText(CloseText)) copyString(close,word,64);
     std::vector<std::string> names;
-    for (const auto& mod:mods) names.push_back(localName(mod,language(word)));
-    const auto full=notice(vanilla,names);
+    for (const auto& entry:mods) names.push_back(localName(entry,language(word)));
+    const auto full=notice(message,names);
     if (!setLabel(text,full)) return "text not stored";
-    attached=full.substr(vanilla.size());
+    original=vanilla;
+    replaced=full;
     const Byte none[0x40]{}; // an empty std::function
     reinterpret_cast<void(*)(Byte*,uint16_t,const void*)>(image+at->open)(popups,uint16_t(PopupType),none);
     bool ours=false;
@@ -510,7 +511,7 @@ inline void tick(void* reload) {
     const auto now=GetTickCount64();
     const bool wanted=pendingSince.load()!=0;
     bool ours=false;
-    if (!attached.empty()) {
+    if (!replaced.empty()) {
         windows(ours);
         if (!ours) detach();
     }

@@ -92,7 +92,7 @@ With `create` set, a missing GUID is only added as `TextID %d Added` when the se
 - `355680/358970` `(manager, button)` closes the top entry, then runs its `<Command>` locally. Type `38h` ignores a close without button.
 - `NotImplemented` (type 2) is not opened by any of the 48 callers with a constant type. Dynamic callers were not traced to the end.
 - Live: a header, a text and buttons set at runtime appeared. The scene shows at most three buttons. A popup opened during pause. A session change removed the popup from the vector without running a command.
-- Live on Ubisoft: type 24 (`RestartRequired`, texts 16776 and 16777, one close button) opened on the title screen and in the main menu, called from the main loop after `A5FDE0/A63730`. Text 16777 extended in place before the call was shown with `<br/>` and escaped `<`, `>`.
+- Live on Ubisoft: type 24 (`RestartRequired`, texts 16776 and 16777, one close button) opened on the title screen and in the main menu, called from the main loop after `A5FDE0/A63730`. Text 16777 extended in place before the call was shown with `<br/>` and escaped `<`, `>`. Replacing its content with that of text 18245 ("the game has to be restarted to apply the mod changes", present in all 11 languages) plus a list worked the same way.
 
 ## Keys
 

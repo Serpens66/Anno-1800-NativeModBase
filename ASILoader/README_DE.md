@@ -17,7 +17,7 @@ Lege eigenständige ASI-Dateien bei geschlossenem Spiel in `scripts/` ab, zum Be
 
 INI-Dateien und weitere Ressourcen können neben der ASI liegen, wenn die Mod sie dort sucht. Mod-Autoren sollten die Pfade vom Speicherort der eigenen ASI ableiten. Der Loader wechselt das Arbeitsverzeichnis beim Laden nur vorübergehend.
 
-Nur Mods, die [NativeModBase](../NativeModBase/README.md) voraussetzen, benötigen zusätzlich `scripts/NativeModBase.asi`. Die zugehörigen Module gehören nach `NativeModBase/modules/`. Das Beispiel zeigt eine eigenständige Mod zusammen mit NativeModBase und NativeFixes. Für MyMod allein entfallen die beiden NativeModBase-Einträge.
+Nur Mods, die [NativeModBase](../NativeModBase/README.md) voraussetzen, benötigen zusätzlich `scripts/NativeModBase.asi`. Die zugehörigen Module gehören nach `NativeModBase/modules/`. Ausnahme: Normale Mods aus dem Mod-Browser können ihr [Modul selbst mitbringen](../NativeModBase/docs/mod-modules.md). Dafür musst du nur den Loader und NativeModBase ab 0.14.0 installieren. Das Beispiel zeigt eine eigenständige Mod zusammen mit NativeModBase und NativeFixes. Für MyMod allein entfallen die beiden NativeModBase-Einträge.
 
 ```text
 Anno1800.exe

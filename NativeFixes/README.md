@@ -12,6 +12,8 @@ NativeModBase does not build or require this module. The optional repository-lev
 
 Place NativeFixes.dll and NativeFixes.ini together in NativeModBase/modules/ beside Anno1800.exe after closing the game and only as part of an authorized installation. The existing ASI host is the sole hook owner. NativeFixes does not need an XML/Lua bootstrap or its own version.dll. Configuration is read once during module registration; changes take effect after restart. Removing the DLL disables this consumer on the next launch.
 
+NativeFixes can also be shipped as an ordinary mod for the in-game mod browser. The install component `NativeFixesMod` creates that mod folder. It still requires NativeModBase and an ASI loader. A manually installed copy in `NativeModBase/modules` wins over the mod. See [native modules in ordinary mods](../NativeModBase/docs/mod-modules.md).
+
 | INI switch | Default | Scope |
 | --- | --- | --- |
 | Blueprint | 1 | Exclude blueprint objects from native target eligibility/strength and reduce danger activation at its native producer. Native removal and re-registration remain owned by the base. |
