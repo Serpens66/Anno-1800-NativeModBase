@@ -8,10 +8,52 @@ struct Bound {
     unsigned start,end,operand;
     uint64_t stamp;
     unsigned maximum{};
+    std::array<unsigned,3> additional{};
+    // Only the three RegionRewardPool walks consume a count stored in
+    // a private row projection. No native property has this prefix.
+    enum class Count { Immediate, CompareR14, LoadRax } count{};
+    unsigned after{};
+    struct Encoding { Byte bytes[5]; unsigned size; };
+    Encoding encoding(bool projected) const noexcept {
+        if (count==Count::CompareR14)
+            return projected?Encoding{{0x41,0x3b,0x1e},3}:Encoding{{0x83,0xfb,8},3};
+        return projected?Encoding{{0x8b,0x38,0x90,0x90,0x90},5}:Encoding{{0xbf,8,0,0,0},5};
+    }
 };
-using Sites=std::array<Bound,11>;
+// A projected walk needs a dedicated getter for the entire lifetime of
+// the changed count. Replace the argument move and CALL as one unit,
+// preserving the original return PC, stack alignment and RCX argument.
+struct WalkCall {
+    using Target=const Byte*(*)(void*);
+    using Code=std::array<Byte,8>;
+    const Target* cell{};
+    Target expected{};
+    bool valid() const noexcept {
+        MEMORY_BASIC_INFORMATION memory{};
+        Target actual{};
+        return cell && expected && VirtualQuery(cell,&memory,sizeof memory) &&
+            memory.BaseAddress==cell && memory.State==MEM_COMMIT && memory.Protect==PAGE_READONLY &&
+            memory.RegionSize>=sizeof actual && unique_types::read(cell,&actual,sizeof actual) && actual==expected &&
+            VirtualQuery(reinterpret_cast<const void*>(actual),&memory,sizeof memory) &&
+            memory.Type==MEM_IMAGE && memory.State==MEM_COMMIT && memory.Protect==PAGE_EXECUTE_READ;
+    }
+    bool encode(const Byte* base,const Bound& site,bool steam,bool enabled,Code& code) const noexcept {
+        const auto next=reinterpret_cast<intptr_t>(base+site.after);
+        const auto target=enabled?reinterpret_cast<intptr_t>(cell):
+            reinterpret_cast<intptr_t>(base+(steam?0x2025c90:0x20222e0));
+        auto distance=target-next;
+        if (distance<INT32_MIN || distance>INT32_MAX) return false;
+        // XCHG RAX,RCX uses two bytes. RAX is volatile and replaced by
+        // the getter result. The RIP-relative indirect CALL uses six.
+        code=enabled?Code{0x48,0x91,0xff,0x15}:Code{0x48,0x8b,0xc8,0xe8};
+        const auto relative=static_cast<int32_t>(distance);
+        memcpy(code.data()+4,&relative,4);
+        return true;
+    }
+};
+using Sites=std::array<Bound,12>;
 // Complete .pdata intervals on the two hash-checked images. Exactly
-// one count operand per function. The final two Building predicates
+// one count operand per function. Two Building predicates
 // also have an earlier unsigned maximum check on the same page.
 inline constexpr Sites ubisoft{{
     {0xea48b0,0xea4ffc,0xea4a2c,0xbb506d5671cfc49fULL},
@@ -24,7 +66,8 @@ inline constexpr Sites ubisoft{{
     {0xead090,0xead7d7,0xead20a,0xfea86e427bf934daULL},
     {0xead7e0,0xeadcbc,0xead92a,0x084f730904fe3e8cULL},
     {0xeddbc0,0xeddc6b,0xeddc33,0x9edad54acde406baULL,0xeddc06},
-    {0x1002690,0x1002788,0x1002722,0x3d988238017ca8f0ULL,0x10026e6}
+    {0x1002690,0x1002788,0x1002722,0x3d988238017ca8f0ULL,0x10026e6},
+    {0x1187130,0x1187a7b,0x118732f,0xb0702b24cf521086ULL}
 }};
 inline constexpr Sites steam{{
     {0xea8250,0xea899c,0xea83cc,0x4b7252506e30b08bULL},
@@ -37,7 +80,8 @@ inline constexpr Sites steam{{
     {0xeb0a30,0xeb1177,0xeb0baa,0xd9b510be8eabb02fULL},
     {0xeb1180,0xeb165c,0xeb12ca,0xb14c2e91a8f209e7ULL},
     {0xee1560,0xee160b,0xee15d3,0x897b49365657e4f9ULL,0xee15a6},
-    {0x1006030,0x1006128,0x10060c2,0x4996ad3a6349ff64ULL,0x1006086}
+    {0x1006030,0x1006128,0x10060c2,0x4996ad3a6349ff64ULL,0x1006086},
+    {0x118aad0,0x118b41b,0x118accf,0x0083169885c81c64ULL}
 }};
 
 // All operands in one site must share its checked page. The backend
@@ -70,18 +114,41 @@ BOOL applyPages(Owner& self,Byte* base,const std::array<Site,N>& sites) noexcept
     return self.written_ && self.restored_;
 }
 
-class Plan {
+template<const auto& UbisoftSites,const auto& SteamSites>
+class MaskPlan {
     Byte* const base_;
     const bool steam_;
-    const Sites& sites() const noexcept { return steam_?steam:ubisoft; }
+    const WalkCall walk_;
+    const auto& sites() const noexcept { return steam_?SteamSites:UbisoftSites; }
     bool early() const noexcept {
+        // A reload temporarily clears the registry while its cache owner
+        // is still live. Count loads may only change before that owner
+        // is published, during the host's serialized startup.
+        for (auto& site:sites()) if (site.count!=Bound::Count::Immediate) {
+            uintptr_t owner{};
+            if (!unique_types::read(base_+(steam_?0x62da320:0x62d5050),&owner,sizeof owner) || owner)
+                return false;
+            break;
+        }
         return unique_types::early(base_,unique_types::layout(steam_));
     }
     const HookRegistry* owner_{};
     bool restored_=true;
     void write(Byte count) const noexcept {
         for (auto& site:sites()) {
+            if (site.count!=Bound::Count::Immediate) {
+                const auto op=site.encoding(count!=original);
+                WalkCall::Code call{};
+                if (!walk_.encode(base_,site,steam_,count!=original,call)) return;
+                // Publish the getter first, restore the immediate first.
+                if (count==original) memcpy(base_+site.operand,op.bytes,op.size);
+                memcpy(base_+site.after-call.size(),call.data(),call.size());
+                if (count!=original) memcpy(base_+site.operand,op.bytes,op.size);
+                continue;
+            }
             base_[site.operand]=count;
+            for (auto operand:site.additional)
+                if (operand) base_[operand]=count;
             if (site.maximum) base_[site.maximum]=static_cast<Byte>(count-1);
         }
     }
@@ -89,22 +156,54 @@ class Plan {
     template<class Owner,class Site,size_t N>
     friend BOOL applyPages(Owner&,Byte*,const std::array<Site,N>&) noexcept;
     static BOOL WINAPI apply(void* context) noexcept {
-        auto& self=*static_cast<Plan*>(context);
+        auto& self=*static_cast<MaskPlan*>(context);
         return applyPages(self,self.base_,self.sites());
     }
 public:
-    // Physical DWORD width only. The XML adapter and Region index must
-    // independently restrict values to registered ordinals.
+    // For projected counts width denotes the enabled encoding. The
+    // projection supplies the actual count on every invocation.
     static constexpr Byte original=8,width=32;
-    Plan(Byte* base,bool isSteam):base_(base),steam_(isSteam){}
-    Plan(const Plan&)=delete;
+    MaskPlan(Byte* base,bool isSteam,WalkCall walk={}):base_(base),steam_(isSteam),walk_(walk){}
+    MaskPlan(const MaskPlan&)=delete;
 
     bool matches(Byte expected) const noexcept {
-        Byte code[0x1200];
+        // Reserve only the largest verified interval in this plan.
+        static constexpr auto capacity=[] {
+            unsigned bytes=0;
+            for (const auto* group:{&UbisoftSites,&SteamSites})
+                for (auto& site:*group)
+                    if (site.end-site.start>bytes) bytes=site.end-site.start;
+            return bytes;
+        }();
+        static_assert(capacity>0 && capacity<=0x3000);
+        Byte code[capacity];
         for (auto& site:sites()) {
             const auto n=site.end-site.start,offset=site.operand-site.start;
-            if (n>sizeof code || offset>=n || !unique_types::read(base_+site.start,code,n) ||
-                code[offset]!=expected) return false;
+            if (n>sizeof code || offset>=n || !unique_types::read(base_+site.start,code,n)) return false;
+            if (site.count!=Bound::Count::Immediate) {
+                auto before=site.encoding(false),op=site.encoding(expected==width);
+                if ((expected!=original && expected!=width) || site.maximum || site.additional!=std::array<unsigned,3>{} ||
+                    op.size>n-offset || (reinterpret_cast<uintptr_t>(base_+site.operand)&4095)+op.size>4096 ||
+                    memcmp(code+offset,op.bytes,op.size)) return false;
+                WalkCall::Code native{},call{};
+                if (site.after<site.start+call.size() || site.after>site.operand ||
+                    ((reinterpret_cast<uintptr_t>(base_+site.after-call.size()) ^
+                      reinterpret_cast<uintptr_t>(base_+site.operand))>>12) ||
+                    !walk_.encode(base_,site,steam_,false,native) ||
+                    !walk_.encode(base_,site,steam_,expected==width,call) ||
+                    (expected==width && !walk_.valid())) return false;
+                auto at=code+(site.after-site.start-call.size());
+                if (memcmp(at,call.data(),call.size())) return false;
+                memcpy(at,native.data(),native.size());
+                memcpy(code+offset,before.bytes,before.size);
+            } else if (code[offset]!=expected) return false;
+            for (auto operand:site.additional) if (operand) {
+                const auto offset2=operand-site.start;
+                if (offset2>=n || code[offset2]!=expected ||
+                    (reinterpret_cast<uintptr_t>(base_+operand)>>12)!=
+                    (reinterpret_cast<uintptr_t>(base_+site.operand)>>12)) return false;
+                code[offset2]=original;
+            }
             if (site.maximum) {
                 const auto maxOffset=site.maximum-site.start;
                 if (maxOffset>=n || code[maxOffset]!=expected-1 ||
@@ -112,14 +211,21 @@ public:
                     (reinterpret_cast<uintptr_t>(base_+site.operand)>>12)) return false;
                 code[maxOffset]=original-1;
             }
-            code[offset]=original;
+            if (site.count==Bound::Count::Immediate) code[offset]=original;
             uint64_t hash=14695981039346656037ULL;
             for (unsigned i=0;i<n;++i) hash=(hash^code[i])*1099511628211ULL;
             if (hash!=site.stamp) return false;
         }
         return true;
     }
-    bool ready() const noexcept {return !written_ && restored_ && early() && matches(original);}
+    bool ready() const noexcept {
+        if (written_ || !restored_ || !early() || !matches(original)) return false;
+        for (auto& site:sites()) if (site.count!=Bound::Count::Immediate) {
+            WalkCall::Code call{};
+            if (!walk_.valid() || !walk_.encode(base_,site,steam_,true,call)) return false;
+        }
+        return true;
+    }
     bool available(const HookRegistry& registry,bool reserved) const {
         if (registry.rejection()) return false;
         for (auto& site:sites()) {
@@ -153,4 +259,5 @@ public:
         return status;
     }
 };
+using Plan=MaskPlan<ubisoft,steam>;
 }

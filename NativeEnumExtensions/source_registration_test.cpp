@@ -74,12 +74,34 @@ struct Host {
         Require(nee::WorldDirectory::Receive(&event,&directory)==NMB_VOTE_NONE,"pin vote");
         return !output.empty();
     }
+    std::vector<NmbEnumRoute> regionRoutes;
+    std::vector<NmbRegionAddition> regionNames;
+    unsigned confirmations{};
+    bool compatible{};
+    static int __cdecl Regions(uint32_t valid,const NmbRegionAddition* names,uint32_t entries,
+                               const NmbEnumRoute* rows,uint32_t count) {
+        if (valid>1 || (bool(entries)!=bool(names)) || (bool(count)!=bool(rows)) ||
+            count>entries || entries>24 || (!valid && entries)) return 0;
+        ++current->confirmations;
+        current->compatible=valid!=0;
+        current->regionNames.clear();
+        current->regionRoutes.clear();
+        if (entries) current->regionNames.assign(names,names+entries);
+        if (count) current->regionRoutes.assign(rows,rows+count);
+        return 1;
+    }
     void Exchange(nee::WorldDirectory& directory,uint64_t generation,uint32_t phase) {
         bool stage=phase==NMB_ENUM_STAGE;
         NmbEnumArchive pass{sizeof pass,NMB_ENUM_ARCHIVE_VERSION,phase,static_cast<uint32_t>(table.size()),
             generation,sequence,input.empty()?0u:1u,static_cast<uint32_t>(input.size()),Entry,
             stage?Copy:nullptr,stage?Submit:nullptr,stage?nullptr:Freeze};
         NmbEvent event{sizeof event,sizeof pass,NMB_CAP_ENUM_ARCHIVE,++eventSequence,&pass};
+        NmbRegionArchive regional{pass,1,static_cast<uint32_t>(prefix.size()),Regions};
+        if (trial && !stage) {
+            if (!malformed) regional.header.size=sizeof regional;
+            event.payload=&regional;
+            event.payload_size=sizeof regional;
+        }
         Require(nee::WorldDirectory::Receive(&event,&directory)==NMB_VOTE_NONE,"archive vote");
     }
     Host() {
@@ -130,6 +152,46 @@ struct Host {
         Require(SourceRegistration::Receive(&event, &receiver) == NMB_VOTE_NONE, "unexpected policy vote");
     }
 };
+
+void ColdConflict(const Source& mod) {
+    using namespace nee::saved;
+    Host host;
+    SourceRegistration sources(Host::Log);
+    nee::WorldDirectory worlds(sources);
+    host.mods={mod};
+    host.Send(sources);
+    const auto published=sources.ProposedProcess();
+    Require(published.size()==1,"cold start fixture");
+    std::array<const char*,FirstOrdinal> reserved{};
+    for (unsigned i=0;i<FirstOrdinal;++i) reserved[i]=host.table[i].name;
+    Directory prior=published;
+    prior.front().definition={"old\"owner","UniqueType","nORTH"};
+    Require(Encode(prior,reserved,host.input)==Status::Ok,"foreign directory");
+    const auto original=host.input;
+    for (unsigned generation=1;generation<=2;++generation) {
+        if (generation==2) {
+            host.mods.clear();
+            host.Send(sources);
+            Require(host.calls==1 && !host.last && sources.ProposedActive().empty(),"owner remained active");
+        }
+        host.calls=0;
+        host.Exchange(worlds,generation,NMB_ENUM_STAGE);
+        host.Exchange(worlds,generation,NMB_ENUM_CONFIRM);
+        Require(!host.calls && host.output.empty() && host.routes.empty() && host.input==original &&
+                sources.ProposedProcess()==published,"foreign owner published");
+        Require(host.log.size()==1 && host.log.front().find(
+            "category=UniqueType reason=owner conflict name=nORTH savedOwner=\"old?owner\" processOwner=\""+
+            mod.modId+"\"")!=std::string::npos,"missing owner diagnostic");
+    }
+    Require(Encode(published,reserved,host.input)==Status::Ok,"compatible directory");
+    host.Exchange(worlds,3,NMB_ENUM_STAGE);
+    host.Exchange(worlds,3,NMB_ENUM_CONFIRM);
+    Require(host.output==host.input && host.routes.size()==1 && host.routes.front().incoming &&
+            host.routes.front().saved_id==published.front().id &&
+            host.routes.front().saved_ordinal==published.front().ordinal &&
+            host.routes.front().process_ordinal==published.front().ordinal,
+            "conflict poisoned subsequent load");
+}
 
 void CarryRegion(const Source& mod) {
     using namespace nee::saved;
@@ -270,6 +332,8 @@ void RegionSources(Fixture& files) {
     const Directory south{{{"alpha","Region","South"},12,8,256}};
     Require(DecodeAll(host.output,reserved,unique,regions)==Status::Ok && unique.empty() &&
             regions==south && host.routes.empty(),"region-only save omitted");
+    Require(host.compatible && host.confirmations==1 && host.regionNames.size()==1 &&
+        host.regionRoutes.size()==1 && !host.regionRoutes[0].incoming,"new claim became input");
     host.input=host.output;
     auto first=host.prefix;
     host.prefix.clear();
@@ -292,21 +356,28 @@ void RegionSources(Fixture& files) {
     host.Exchange(worlds,2,NMB_ENUM_CONFIRM);
     Require(DecodeAll(host.output,reserved,unique,regions)==Status::Ok && unique.size()==1 &&
             regions.size()==2 && regions[0]==south.front() && regions[1].definition.name=="North","append");
+    Require(host.confirmations==2 && host.compatible && host.regionRoutes.size()==2 &&
+        host.regionRoutes[0].incoming && !host.regionRoutes[1].incoming,"append routes");
     for (unsigned i=0;i<3;++i) {
         Directory prior;
         if (i==0) prior={{{"other","Region","South"},12,8,256}};
         else if (i==2) prior={{{"other","Region","Last"},65534,8,256}};
         else for (unsigned j=0;j<24;++j)
-            prior.push_back({{"other","Region","Other"+std::to_string(j)},12+j,8+j,uint32_t{1}<<(8+j)});
+            prior.push_back({{"other","Region","Other"+std::to_string(j)},12+j,8+j,uint64_t{1}<<(8+j)});
         std::vector<SavedMenu> menus{{0,prior.front().id,{}}};
         menus.front().value.left={{962,0}};
         Require(EncodeWorld({},prior,menus,reserved,host.input)==Status::Ok,"conflict input");
         host.output.clear();
         host.Exchange(worlds,3+i,NMB_ENUM_STAGE);
+        const char* reasons[]{"owner conflict","table full","ID space exhausted"};
+        Require(host.log.size()>=2 && host.log[host.log.size()-2].find(
+            std::string("category=Region reason=")+reasons[i])!=std::string::npos,"Region diagnostic");
         host.Exchange(worlds,3+i,NMB_ENUM_CONFIRM);
         std::vector<SavedMenu> recovered;
         Require(DecodeWorld(host.output,reserved,unique,regions,recovered)==Status::Ok && prior==regions &&
                 menus==recovered && unique.size()==1 && host.routes.size()==1,"Region conflict lost UniqueType");
+        Require(host.confirmations==3+i && !host.compatible && host.regionRoutes.empty() &&
+            host.regionNames.empty(),"incompatible regions exposed");
         host.input=host.output;
         NmbEnumPin change{};
         strcpy_s(change.name,prior.front().definition.name.c_str());
@@ -315,6 +386,25 @@ void RegionSources(Fixture& files) {
         change.building=964;
         Require(!host.Pin(worlds,3+i,change),"incompatible Region menu edited");
     }
+    const Directory absent{{{"other","Region","Remote"},120,8,256}};
+    Require(EncodeAll({},absent,reserved,host.input)==Status::Ok,"absent fixture");
+    host.output.clear();
+    host.Exchange(worlds,6,NMB_ENUM_STAGE);
+    host.malformed=true;
+    host.Exchange(worlds,6,NMB_ENUM_CONFIRM);
+    Require(host.output.empty() && host.confirmations==5,"downgraded confirm");
+    host.malformed=false;
+    host.Exchange(worlds,7,NMB_ENUM_STAGE);
+    host.Exchange(worlds,7,NMB_ENUM_CONFIRM);
+    Require(host.compatible && host.regionNames.size()==3 && host.prefix.size()==2 &&
+        host.regionRoutes.size()==3 && host.regionRoutes[0].saved_id==120 &&
+        host.regionRoutes[0].process_ordinal==10 && host.regionRoutes[0].incoming &&
+        !host.regionRoutes[1].incoming && !host.regionRoutes[2].incoming,"world-only definition");
+    host.input.clear();
+    host.Exchange(worlds,8,NMB_ENUM_STAGE);
+    host.Exchange(worlds,8,NMB_ENUM_CONFIRM);
+    Require(host.compatible && host.confirmations==7 && host.regionNames.size()==2 &&
+        host.regionRoutes.size()==2 && !host.regionRoutes[0].incoming,"world-only tail leaked");
 }
 
 void Worlds(Fixture& files) {
@@ -514,6 +604,7 @@ void FullArchive(Fixture& files) {
 int main() try {
     Fixture files;
     files.Write(files.a,R"(<Enums><UniqueType Name="North"/></Enums>)");
+    ColdConflict(files.a);
     CarryRegion(files.a);
     RegionSources(files);
     Worlds(files);

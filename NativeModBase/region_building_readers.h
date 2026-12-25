@@ -1,24 +1,139 @@
 #pragma once
 #include "region_bounds.h"
 #include "region_building_cache.h"
+#include <optional>
 
 namespace nmb::region::bounds {
 // Only the ten audited inline searches read this cell. Each fetches its
 // base before resolving a Region, so keep the header storage resident
 // even while empty. This is not a replacement for the global manager.
-// The owner must serialize publication and withdrawal with all readers.
+// Requires serialized native writers and inline searches. The two
+// standalone queries additionally synchronize their extra-row reads.
 class SearchWindow {
     alignas(8) Byte headers_[32*24]{};
     const void* const pointer_=headers_;
+    std::unique_ptr<const buildings::Snapshot> owner_;
+    uint64_t revision_{};
+    SRWLOCK lock_=SRWLOCK_INIT;
+    buildings::Source source_{};
+    // Never call game code, release allocations or hold this lock across
+    // callbacks. A reset drains existing standalone searches first.
+    std::unique_ptr<const buildings::Snapshot> retire(size_t offset) noexcept {
+        std::unique_ptr<const buildings::Snapshot> old;
+        AcquireSRWLockExclusive(&lock_);
+        ++revision_;
+        memset(headers_+offset,0,sizeof headers_-offset);
+        source_={};
+        old=std::move(owner_);
+        ReleaseSRWLockExclusive(&lock_);
+        return old;
+    }
+    template<class Find>
+    uint32_t search(const Byte* image,const buildings::Layout& profile,
+                    const void* cache,bool fromGlobal,Find find) noexcept {
+        const auto error=GetLastError();
+        uint32_t result{};
+        AcquireSRWLockShared(&lock_);
+        if (owner_ && (fromGlobal || source_.cache==cache)) {
+            const void *manager{},*registry{};
+            memcpy(&manager,image+profile.cache,sizeof manager);
+            memcpy(&registry,image+profile.registry,sizeof registry);
+            if (source_.cache==manager && source_.registry==registry)
+                result=find(owner_.get(),source_);
+        }
+        ReleaseSRWLockShared(&lock_);
+        SetLastError(error);
+        return result;
+    }
 public:
     SearchWindow()=default;
     SearchWindow(const SearchWindow&)=delete;
     const void* cell() const noexcept {return &pointer_;}
-    void clear() noexcept {memset(headers_,0,sizeof headers_);}
-    bool publish(const buildings::Snapshot& snapshot,buildings::Source source) noexcept {
-        const auto* src=snapshot.headers(source);
-        if (!src) {clear();return false;}
-        memcpy(headers_,src,sizeof headers_);
+    void withdrawExtras() noexcept {retire(8*24);}
+    // Before the native builder frees the old arrays or the manager exits.
+    // A caller synchronizing multiple reset notifications must also
+    // release its own lock before destroying the detached allocation.
+    std::unique_ptr<const buildings::Snapshot> detach() noexcept {return retire(0);}
+    void clear() noexcept {detach();}
+    uint32_t query(const Byte* image,const buildings::Layout& profile,buildings::Query original,
+                   const void* cache,uint16_t ordinal,uint64_t token,uint8_t a,uint8_t b,uint8_t c,uint8_t d) {
+        if (ordinal<8 || ordinal>=32) return original(cache,ordinal,token,a,b,c,d);
+        return search(image,profile,cache,false,[&](auto* rows,auto source) noexcept {
+            return buildings::Snapshot::query(rows,source,nullptr,ordinal,token,a,b,c,d);
+        });
+    }
+    // The original loop consumes a single first match synchronously.
+    // No pointer back to the snapshot or the registry leaves this call.
+    void project(buildings::Snapshot::Match& match,const Byte* image,const buildings::Layout& profile,
+                 const void* cache,uint16_t ordinal,uint64_t token,bool pair,bool path) noexcept {
+        if (ordinal<8 || ordinal>=32) return;
+        match.lists[ordinal]={};
+        search(image,profile,cache,false,[&](auto* rows,auto source) noexcept {
+            return buildings::Snapshot::query(rows,source,nullptr,ordinal,token,1,pair,0,0,&match,path);
+        });
+    }
+    uint32_t select(const Byte* image,const buildings::Layout& profile,buildings::Select original,
+                    uint16_t ordinal,const void* criteria,uint8_t mask) {
+        if (ordinal<8 || ordinal>=32) return original(ordinal,criteria,mask);
+        return search(image,profile,nullptr,true,[&](auto* rows,auto source) noexcept {
+            return buildings::Snapshot::select(rows,source,nullptr,ordinal,criteria,mask);
+        });
+    }
+    // After the original builder returns. Keep ordinary searches working
+    // even when a registration or the extra projection fails.
+    bool refresh(const Byte* image,const buildings::Layout& profile,buildings::Source source) noexcept {
+        clear();
+        if (!buildings::Snapshot::vanilla(headers_,image,profile,source)) return false;
+        const auto revision=revision_;
+        std::unique_ptr<const buildings::Snapshot> next;
+        if (!buildings::Snapshot::rebuild(next,image,profile,source,&revision_) || revision!=revision_) return false;
+        AcquireSRWLockExclusive(&lock_);
+        source_=source;
+        owner_=std::move(next);
+        memcpy(headers_,owner_->headers(source),sizeof headers_);
+        ReleaseSRWLockExclusive(&lock_);
+        return true;
+    }
+};
+
+// The optional private-image experiment keeps the manager load intact.
+// Each call replaces only a complete pair of list loads, on the same
+// protected page as the bound. The targets live in a sealed data page.
+struct ListCalls {
+    using Targets=std::array<void(*)(),10>;
+    const Targets* cells;
+    Targets expected;
+    bool valid() const noexcept {
+        MEMORY_BASIC_INFORMATION memory{};
+        Targets observed{};
+        if (!cells || !VirtualQuery(cells,&memory,sizeof memory) || memory.Protect!=PAGE_READONLY ||
+            reinterpret_cast<uintptr_t>(cells)!=reinterpret_cast<uintptr_t>(memory.BaseAddress) ||
+            memory.RegionSize<sizeof observed || !unique_types::read(cells,&observed,sizeof observed) ||
+            expected!=observed) return false;
+        for (auto target:observed) {
+            if (!target || !VirtualQuery(reinterpret_cast<const void*>(target),&memory,sizeof memory) ||
+                memory.State!=MEM_COMMIT || memory.Type!=MEM_IMAGE ||
+                memory.Protect!=PAGE_EXECUTE_READ) return false;
+        }
+        return true;
+    }
+    static constexpr unsigned offset(size_t i,bool steamProfile) {
+        constexpr unsigned at[]{0x7c0f4d,0xa952f0,0xb35e93,0xb4118a,0xb450f6,
+                                0xc6436e,0xc6441e,0xc644d0,0xc6457f,0xc64624};
+        return at[i]+(steamProfile?(i?0x39a0:0x3970):0);
+    }
+    using Code=std::array<Byte,9>;
+    static constexpr Code loads(size_t i) {
+        if (i==1) return {0x48,0x8b,4,0xcb,0x4c,0x8b,0x44,0xcb,8};
+        const Byte mod=i==2 || i==4 || i==9?0xcf:0xcb;
+        return {0x48,0x8b,0x14,mod,0x4c,0x8b,0x4c,mod,8};
+    }
+    bool encode(size_t i,const Byte* at,Code& result) const noexcept {
+        const auto distance=reinterpret_cast<intptr_t>(&(*cells)[i])-reinterpret_cast<intptr_t>(at+6);
+        if (distance<INT32_MIN || distance>INT32_MAX) return false;
+        result={0xff,0x15,0,0,0,0,0x90,0x90,0x90};
+        const auto rel=static_cast<int32_t>(distance);
+        memcpy(result.data()+2,&rel,sizeof rel);
         return true;
     }
 };
@@ -53,6 +168,7 @@ class ReaderPlan {
     Byte* const base_;
     const bool steam_;
     const SearchWindow& window_;
+    const std::optional<ListCalls> calls_;
     const HookRegistry* owner_{};
     bool restored_=true,written_=false;
     const Ranges& ranges() const {return steam_?s:u;}
@@ -65,9 +181,20 @@ class ReaderPlan {
         return reinterpret_cast<intptr_t>(target)-reinterpret_cast<intptr_t>(base_+p.load+7);
     }
     void write(Byte maximum) noexcept {
-        for (auto p:sites_) {
-            const auto offset=static_cast<int32_t>(displacement(p,maximum));
-            memcpy(base_+p.load+3,&offset,4);
+        for (size_t i=0;i<sites_.size();++i) {
+            const auto p=sites_[i];
+            if (calls_) {
+                auto* at=base_+ListCalls::offset(i,steam_);
+                auto code=ListCalls::loads(i);
+                // Install the guarded reader first. On rollback lower
+                // the bound before restoring the original short list.
+                if (maximum==original) base_[p.operand]=original;
+                else if (!calls_->encode(i,at,code)) return;
+                memcpy(at,code.data(),code.size());
+            } else {
+                const auto offset=static_cast<int32_t>(displacement(p,maximum));
+                memcpy(base_+p.load+3,&offset,4);
+            }
             base_[p.operand]=maximum;
         }
     }
@@ -97,8 +224,8 @@ class ReaderPlan {
         return true;
     }
 public:
-    ReaderPlan(Byte* image,bool steam,const SearchWindow& window)
-        :base_(image),steam_(steam),window_(window) {
+    ReaderPlan(Byte* image,bool isSteam,const SearchWindow& window,const ListCalls* table=nullptr)
+        :base_(image),steam_(isSteam),window_(window),calls_(table?std::optional<ListCalls>(*table):std::nullopt) {
         if (steam_) for (auto& p:sites_) {
             const unsigned delta=p.load==0x7c0ef4?0x3970:0x39a0;
             p.load+=delta;
@@ -107,6 +234,8 @@ public:
     }
     ReaderPlan(const ReaderPlan&)=delete;
     bool matches(Byte maximum) const noexcept {
+        if (maximum!=original && maximum!=width) return false;
+        if (calls_ && !calls_->valid()) return false;
         Byte code[0x1200];
         size_t count=0;
         for (auto r:ranges()) {
@@ -117,6 +246,21 @@ public:
                 if (p.operand>=r.end || p.operand<p.load+7 ||
                     (reinterpret_cast<uintptr_t>(base_+p.load)>>12)!=
                     (reinterpret_cast<uintptr_t>(base_+p.operand)>>12)) return false;
+                if (calls_) {
+                    if (count>=sites_.size()) return false;
+                    const auto site=ListCalls::offset(count,steam_);
+                    ListCalls::Code encoded;
+                    if (site<=p.operand || site+9>r.end || code[p.operand-r.start]!=maximum ||
+                        ((site+8)>>12)!=(p.operand>>12) || !calls_->encode(count,base_+site,encoded)) return false;
+                    const auto loads=ListCalls::loads(count);
+                    const auto& wanted=maximum==original?loads:encoded;
+                    auto* bytes=code+(site-r.start);
+                    if (memcmp(bytes,wanted.data(),wanted.size())) return false;
+                    memcpy(bytes,loads.data(),loads.size());
+                    code[p.operand-r.start]=original;
+                    ++count;
+                    continue;
+                }
                 const auto offset=displacement(p,width);
                 if (offset<INT32_MIN || offset>INT32_MAX) return false;
                 const auto desired=static_cast<int32_t>(displacement(p,maximum));

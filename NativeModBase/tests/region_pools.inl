@@ -1,9 +1,28 @@
 #include "../region_pools.h"
+#include "../region_reward_hooks.h"
+#include "../region_reward_pass.h"
+#include "../region_pool_selection.h"
+#include "../region_workforce.h"
+#include "../region_defense.h"
+#include "../region_child_config.h"
+#include "../region_child_selection.h"
+#include "../region_requests.h"
+#include "../region_child_graph.h"
+#include "../region_child_ornaments.h"
+#include "../region_ornament_catalog.h"
+#include <barrier>
+#include <functional>
+#include "../region_xml.h"
+#include "../region_replacements.h"
+#include "region_member.h"
+#include "region_reward_bounds.h"
+#include "region_window.h"
 #include "../region_bounds.h"
 #include "../region_newspaper.h"
 #include "../region_happiness.h"
 #include <intrin.h>
 #include <cstdlib>
+#include <cmath>
 
 // Runs in a separate process against a hash-checked private image. The
 // native lookup, scope, session -> region traversal and selector all run.
@@ -25,13 +44,25 @@ bool install(const nmb_test::OfflineImage& image,size_t offset,void* value) {
 }
 Byte happinessAsset[64]{},tourism[64]{},session[64]{},regionAsset[64]{};
 bool missing{};
-Byte buildingAsset[64]{},paper[64]{};
+Byte buildingAsset[64]{},replacementAsset[64]{},lastAsset[64]{},paper[64]{};
+Byte derivedAsset[64]{};
+bool derivedActive{};
 bool missingPaper{};
+void* (*rewardLookup)(uint32_t){};
+void (*duringRegion)(){};
+thread_local const Byte* walkLookupSite{};
+thread_local unsigned walkLookups{};
 void* lookup(void*,uint32_t guid) {
+    if (walkLookupSite && _ReturnAddress()==walkLookupSite) ++walkLookups;
+    if (guid==222 && duringRegion) duringRegion();
+    if (rewardLookup) if (auto result=rewardLookup(guid)) return result;
+    if (guid==0x22920 && derivedActive) return derivedAsset;
     if (guid==0x1e8915) return tourism;
     if (guid==141576) return happinessAsset;
     if (guid==111) return session;
     if (guid==333) return buildingAsset;
+    if (guid==444 || guid==1008) return replacementAsset;
+    if (guid==1031) return lastAsset;
     if (guid==0x22322 && !missingPaper) return paper;
     return guid==222 && !missing ? regionAsset : nullptr;
 }
@@ -88,8 +119,10 @@ unsigned char fold(unsigned char ch) {
     ++folded;
     return ch>='A' && ch<='Z' ? static_cast<unsigned char>(ch+32) : ch;
 }
+thread_local const std::function<void()>* duringNumber{};
 int decimal(const char* text) {
     ++numbers;
+    if (auto callback=std::exchange(duringNumber,nullptr)) (*callback)();
     return std::atoi(text);
 }
 const SpecialistPool* zeroRow() {
@@ -97,8 +130,76 @@ const SpecialistPool* zeroRow() {
     static constexpr SpecialistPool zero{};
     return &zero;
 }
+#include "region_columns.inl"
+#include "region_workforce.inl"
 #include "region_cities.inl"
-int items(const nmb_test::OfflineImage& file,bool steam) {
+#include "region_defense.inl"
+#include "region_child_lifetime.inl"
+#include "region_map.inl"
+#include "region_priorities.inl"
+#include "region_reward_pool.inl"
+#include "region_visitor_rewards.inl"
+const void* (*getTourism)(void*){};
+const Byte* afterTourism{};
+bool routing{};
+uint32_t (*originalSpecialist)(void*){};
+SpecialistVisitors* visitors{};
+uint32_t specialistHook(void* state) {
+    if (!visitors) return originalSpecialist(state);
+    return visitors->select([&]{return originalSpecialist(state);});
+}
+uint32_t forcedPool{},receivedPool{},resolverCalls{};
+uint32_t overridePool(void*) {return forcedPool;}
+__declspec(noinline) void resolvePool(Byte* output,uint32_t guid,Byte a,Byte b,Byte c,Byte d,Byte e,Byte f) {
+    if (!reward_regions::routes->ready()) {
+        reward_regions::nativeResolve(output,guid,a,b,c,d,e,f);
+        return;
+    }
+    if (reward_regions::forward) {
+        reward_regions::dispatch(_ReturnAddress(),output,guid,a,b,c,d,e,f);
+        return;
+    }
+    ++resolverCalls;
+    receivedPool=guid;
+    auto first=child_test::acquire(24);
+    put(first,4,guid+1);
+    put(first,16,guid+2);
+    put(output,0,first);
+    put(output,8,first+24);
+    put(output,16,first+24);
+}
+std::shared_ptr<SpecialistCatalog> nextTourismCatalog;
+bool switched{};
+std::barrier<>* parallelLookup{};
+std::weak_ptr<const SpecialistLists> previousRows;
+std::weak_ptr<SpecialistCatalog> previousCatalog;
+const Byte* boundProperty{};
+void switchDuringLookup() {
+    duringRegion=nullptr;
+    switched=visitors->replace(2,std::move(nextTourismCatalog),boundProperty) &&
+        !previousRows.expired() && !previousCatalog.expired();
+    // Even an extra owner cannot bring back the closed catalog.
+    if (visitors->replace(3,previousCatalog.lock(),boundProperty)) switched=false;
+}
+__declspec(noinline) const void* tourismHook(void* asset) {
+    auto caller=_ReturnAddress();
+    auto native=getTourism(asset);
+    return routing?SpecialistSelection::property(caller,afterTourism,native):native;
+}
+size_t largePoolBlocks{};
+SpecialistCatalog* retiring{};
+const Byte* retiringTarget{};
+Byte* poolAllocate(size_t size) {
+    // At 4096 bytes the native helper requests an extra 39 bytes.
+    if (size>=4096+39) ++largePoolBlocks;
+    if (retiring) {
+        retiring->retire(retiringTarget);
+        retiring=nullptr;
+    }
+    return child_test::acquire(size);
+}
+template<class Check,class Route>
+int items(const nmb_test::OfflineImage& file,bool steam,bool expanded,Byte* context,Byte* regionData,Check checkPool,Route route) {
     struct Node {
         uintptr_t unused{};
         const char* name;
@@ -135,6 +236,74 @@ int items(const nmb_test::OfflineImage& file,bool steam) {
         return file.Contains(rva,16) && MH_CreateHook(file.base+rva,
             reinterpret_cast<void*>(target),nullptr)==MH_OK;
     };
+    for (auto rva:{0x21875d0,0x2188200})
+        VERIFY(replace(rva+(steam?0x39b0:0),defense_test::defaultItem));
+    for (auto rva:{0x2187650,0x2188280})
+        VERIFY(replace(rva+(steam?0x39b0:0),defense_test::defaultPhase));
+    VERIFY(workforce_test::exits(file.base,steam)==0);
+    VERIFY(replace(steam?0x2261630:0x225dc80,workforce_test::defaultTier));
+    VERIFY(replace(steam?0x22594d0:0x2255b20,column_test::getScalar));
+    VERIFY(replace(steam?0x43d8d00:0x43d5420,child_test::compareBytes));
+    VERIFY(replace(steam?0x43d8b60:0x43d5280,child_test::zero));
+    VERIFY(replace(steam?0x43d82b0:0x43d49d0,child_test::moveBytes));
+    const auto sites=steam?SpecialistSelection::steam:SpecialistSelection::ubisoft;
+    afterTourism=file.base+sites.after;
+    VERIFY(MH_CreateHook(file.base+sites.selector,reinterpret_cast<void*>(specialistHook),
+        reinterpret_cast<void**>(&originalSpecialist))==MH_OK);
+    VERIFY(replace(steam?0x2368630:0x2364c80,reward_regions::zero));
+    VERIFY(replace(steam?0xaddd10:0xada370,reward_regions::observe));
+    reward_regions::walkers={file.base+(steam?0xa64f5e:0xa6160e),file.base+(steam?0xaddbd9:0xada239),
+        file.base+(steam?0xadded3:0xada533)};
+    auto& routes=reward_regions::routes.emplace(file.base,steam,resolvePool,reward_regions::nativeResolve,
+        reward_regions::get,reward_regions::original,reward_regions::guardRegion,reward_regions::nativeRegion);
+    nmb::HookRegistry registry,conflict,competing;
+    auto readIndex=file.base+(steam?0xf6c60a:0xf68c6a);
+    conflict.reserve(readIndex,0,5);
+    VERIFY(!routes.prepare(conflict) && conflict.hooks().empty());
+    void* otherOriginal{};
+    VERIFY(competing.require({"competitor",file.base+(steam?0x2026190:0x20227e0),
+        reinterpret_cast<void*>(reward_regions::get),&otherOriginal}));
+    VERIFY(!routes.prepare(competing) && competing.rejection() &&
+        !competing.create_all([](const nmb::HookSpec&){return true;}));
+    VERIFY(routes.prepare(registry) && registry.hooks().size()==3 && !routes.ready());
+    VERIFY(registry.create_all([](const nmb::HookSpec& spec){
+        return MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK;
+    }));
+    VERIFY(routes.prepared() && !routes.publish());
+    std::swap(reward_regions::nativeRegion,reward_regions::original);
+    VERIFY(!routes.prepared());
+    std::swap(reward_regions::nativeRegion,reward_regions::original);
+    VERIFY(routes.prepared());
+    // Simulate each incomplete combination before final publication.
+    for (unsigned mask=1;mask<7;++mask) {
+        for (size_t j=0;j<3;++j) {
+            auto target=registry.hooks()[j].target;
+            VERIFY(((mask>>j)&1?MH_QueueEnableHook(target):MH_QueueDisableHook(target))==MH_OK);
+        }
+        VERIFY(MH_ApplyQueued()==MH_OK && !routes.publish() && !routes.ready());
+    }
+    for (const auto& spec:registry.hooks()) VERIFY(MH_QueueDisableHook(spec.target)==MH_OK);
+    VERIFY(MH_ApplyQueued()==MH_OK && routes.unchanged());
+    for (const auto& spec:registry.hooks()) VERIFY(MH_QueueEnableHook(spec.target)==MH_OK);
+    VERIFY(routes.prepared() && MH_ApplyQueued()==MH_OK);
+    // Both getters start with identical bytes. A crossed trampoline
+    // must also fail the continuation address check.
+    std::swap(reward_regions::nativeRegion,reward_regions::original);
+    VERIFY(!routes.publish() && !routes.ready());
+    std::swap(reward_regions::nativeRegion,reward_regions::original);
+    // Alter only a private image byte beyond the three entry patches.
+    DWORD previous{},discard{};
+    VERIFY(VirtualProtect(readIndex,1,PAGE_READWRITE,&previous));
+    *readIndex^=1;
+    auto rejected=!routes.publish() && !routes.ready();
+    *readIndex^=1;
+    VERIFY(VirtualProtect(readIndex,1,previous,&discard) &&
+        FlushInstructionCache(GetCurrentProcess(),readIndex,1) && rejected);
+    VERIFY(replace(steam?0x1009140:0x10057a0,overridePool));
+    VERIFY(MH_CreateHook(file.base+sites.getter,reinterpret_cast<void*>(tourismHook),
+        reinterpret_cast<void**>(&getTourism))==MH_OK);
+    VERIFY(replace(steam?0x43d5968:0x43d2088,poolAllocate));
+    VERIFY(replace(steam?0x43d5960:0x43d2080,child_test::release));
     VERIFY(replace(0x51370,fold));
     VERIFY(replace(steam?0x43f1ee0:0x43ee600,decimal));
     VERIFY(replace(steam?0x2102220:0x20fe870,zeroRow));
@@ -142,6 +311,9 @@ int items(const nmb_test::OfflineImage& file,bool steam) {
     VERIFY(replace(steam?0x2269d50:0x22663a0,defaultConfig));
     VERIFY(replace(steam?0x2269750:0x2265da0,defaultSize));
     VERIFY(MH_EnableHook(MH_ALL_HOOKS)==MH_OK);
+    VERIFY(routes.publish() && routes.ready() && !routes.publish());
+    // Earlier XML fixtures use the same number and case-fold helpers.
+    const auto startNumbers=numbers,startDefaults=defaults,startFolded=folded;
     auto check=[&](uint16_t expected,uint32_t guid) {
         SpecialistPool rows[]{{1,42,1},{2,43,2}};
         PoolHeader child{rows,rows+2,rows+2};
@@ -175,10 +347,280 @@ int items(const nmb_test::OfflineImage& file,bool steam) {
     item.child=&level;
     level.value="fAiR";
     VERIFY(check(6,0));
-    VERIFY(defaults==3 && numbers==49 && folded>0);
+    VERIFY(defaults-startDefaults==3 && numbers-startNumbers==49 && folded>startFolded);
+    {
+        const auto allocated=child_test::issued,freed=child_test::released;
+        Node regions{0,"RegionSpecialistPools"},extra{0,"North"},second{0,"Item"},
+             other{0,"CityLevel","Quaint"},reward{0,"Pool","4100"};
+        root.name="TourismFeature";
+        root.child=&regions;
+        regions.child=&extra;
+        extra.child=&group;
+        item.next=&second;
+        second.child=&other;
+        other.next=&reward;
+        level.next=&pool;
+        RegionTable names;
+        names.count=1;
+        auto& row=names.rows[0];
+        row.ordinal=8;
+        row.id=12;
+        strcpy_s(row.name,"North");
+        strcpy_s(row.owner,"creator");
+        auto parse=[&](const SpecialistRows* inherited=nullptr) {
+            return SpecialistRows::parse(file.base,steam,reader,names,inherited);
+        };
+        SpecialistPool stock[]{{6,0,5000}};
+        std::array<SpecialistLists::List,8> fixed{};
+        fixed[7]=stock;
+        auto enter=reinterpret_cast<decltype(replacements::XmlColumns::enter)>(file.base+0x8c250);
+        void* relocated[16]{};
+        try {
+            PoolCursor cursor(reader);
+            VERIFY(enter(reader,"RegionSpecialistPools",0) && enter(reader,"North",0));
+            memcpy(relocated,stack,2*sizeof(void*));
+            put(reader,8,relocated);
+            put(reader,16,relocated+2);
+            put(reader,24,relocated+16);
+            throw std::bad_alloc{};
+        } catch (const std::bad_alloc&) {}
+        void *node{},*top{};
+        memcpy(&node,reader+0x20,8);
+        memcpy(&top,reader+16,8);
+        VERIFY(node==&root && top==relocated);
+        put(reader,8,stack);
+        put(reader,16,stack);
+        put(reader,24,stack+8);
+        {
+            auto image=file.base;
+            using Make=Byte*(*)(Byte*,void*);
+            using Clone=Byte*(*)(Byte*,void*);
+            using Destroy=void*(*)(Byte*,unsigned);
+            using Assign=void(*)(Byte*,const SpecialistPool*,const SpecialistPool*);
+            auto make=reinterpret_cast<Make>(image+(steam?0x2103620:0x20ffc70));
+            auto assign=reinterpret_cast<Assign>(image+(steam?0x20ab0c0:0x20a7710));
+            alignas(16) Byte property[0x3c0]{};
+            VERIFY(make(property,&root)==property);
+            auto methods=children::read<Byte**>(property,0);
+            VERIFY(reinterpret_cast<Byte*>(methods)==image+(steam?0x52c0f58:0x52bd768));
+            auto clone=reinterpret_cast<Clone>(methods[8]);
+            auto destroy=reinterpret_cast<Destroy>(methods[0]);
+            assign(property+0x1f8+7*24,stock,stock+1);
+            for (unsigned j=0;j<4;++j) put(property,0x2b8+4*j,0x10000u+j);
+            SpecialistCatalog catalog(image,steam,names);
+            VERIFY(catalog.decode(property,nullptr,reader));
+            auto copy=catalog.clone(property,&regions,clone);
+            VERIFY(copy && copy!=property && children::read<void*>(copy,8)==&regions);
+            auto entry=children::read<SpecialistPool*>(copy,0x1f8+7*24);
+            VERIFY(entry && entry!=children::read<SpecialistPool*>(property,0x1f8+7*24));
+            VERIFY(entry->guid==5000 && entry->level==6);
+            VERIFY(!memcmp(copy+0x2b8,property+0x2b8,16));
+            VERIFY(catalog.pin(copy) && catalog.pin(copy)==catalog.pin(property));
+            VERIFY(route(catalog,property,copy)==0);
+            {
+                SpecialistVisitors generations;
+                auto first=std::make_shared<SpecialistCatalog>(image,steam,names);
+                nextTourismCatalog=std::make_shared<SpecialistCatalog>(image,steam,names);
+                VERIFY(first->decode(copy,nullptr,reader));
+                pool.value="8000";
+                VERIFY(nextTourismCatalog->decode(copy,nullptr,reader));
+                pool.value="4000";
+                previousRows=first->pin(copy);
+                previousCatalog=first;
+                boundProperty=copy;
+                VERIFY(!generations.replace(1,first,property));
+                VERIFY(generations.replace(1,std::move(first),copy));
+                SpecialistVisitors otherVisitors;
+                VERIFY(!otherVisitors.replace(1,previousCatalog.lock(),copy));
+                VERIFY(!generations.replace(1,nextTourismCatalog,copy));
+                visitors=&generations;
+                routing=true;
+                auto generate=reinterpret_cast<void(*)(void*)>(image+(steam?0x10064a0:0x1002b00));
+                alignas(16) Byte state[0x80]{};
+                put(state,8,uint16_t{129});
+                auto participant=reinterpret_cast<Byte*>(*reinterpret_cast<uintptr_t*>(__readgsqword(0x58)))+0x1574;
+                auto prior=children::read<uint16_t>(participant,0);
+                put(participant,0,uint16_t{5});
+                auto exercise=[&](uint32_t expected) {
+                    resolverCalls=receivedPool=0;
+                    put(state,0x58,0xfeedu);
+                    generate(state);
+                    return resolverCalls==(expected?1u:0u) && receivedPool==expected &&
+                        children::read<uint32_t>(state,0x58)==(expected?expected+2:0xfeedu) &&
+                        children::read<uint16_t>(participant,0)==5;
+                };
+                VERIFY(exercise(4000));
+                forcedPool=15000;
+                VERIFY(exercise(15000));
+                forcedPool=0;
+                duringRegion=switchDuringLookup;
+                VERIFY(exercise(0) && switched && previousRows.expired() && previousCatalog.expired());
+                VERIFY(exercise(8000));
+                VERIFY(generations.replace(3,nullptr,nullptr) && exercise(0));
+                // The worker never calls the game. It changes the generation
+                // while the actual selector still owns the other thread's lease.
+                auto left=std::make_shared<SpecialistCatalog>(image,steam,names);
+                auto right=std::make_shared<SpecialistCatalog>(image,steam,names);
+                VERIFY(left->decode(copy,nullptr,reader));
+                pool.value="9000";
+                VERIFY(right->decode(copy,nullptr,reader));
+                pool.value="4000";
+                previousRows=left->pin(copy);
+                previousCatalog=left;
+                VERIFY(generations.replace(4,std::move(left),copy));
+                std::barrier handoff(2);
+                parallelLookup=&handoff;
+                bool published=false,held=false;
+                std::thread worker([&]{
+                    handoff.arrive_and_wait();
+                    published=generations.replace(5,std::move(right),copy);
+                    held=!previousRows.expired() && !previousCatalog.expired();
+                    handoff.arrive_and_wait();
+                });
+                duringRegion=+[]{
+                    duringRegion=nullptr;
+                    parallelLookup->arrive_and_wait();
+                    parallelLookup->arrive_and_wait();
+                };
+                auto discarded=exercise(0);
+                if (duringRegion) {
+                    duringRegion=nullptr;
+                    handoff.arrive_and_drop();
+                }
+                worker.join();
+                parallelLookup=nullptr;
+                VERIFY(discarded && held && published && previousRows.expired() && previousCatalog.expired());
+                VERIFY(exercise(9000) && generations.replace(6,nullptr,nullptr));
+                auto real=std::make_shared<SpecialistCatalog>(image,steam,names);
+                pool.value="190130";
+                VERIFY(real->decode(copy,nullptr,reader));
+                pool.value="4000";
+                VERIFY(generations.replace(7,std::move(real),copy));
+                VERIFY(visitor_rewards::run(image,steam,generate,state,participant,expanded,reader,root,context,regionData)==0);
+                VERIFY(generations.replace(8,nullptr,nullptr));
+                put(participant,0,prior);
+                visitors=nullptr;
+                routing=false;
+            }
+            bool republished=false;
+            auto another=catalog.clone(property,&root,[&](Byte* source,void* owner) {
+                auto result=clone(source,owner);
+                catalog.retire(source);
+                republished=catalog.decode(source,nullptr,reader);
+                return result;
+            });
+            VERIFY(another && republished && !catalog.pin(another));
+            destroy(another,1);
+            catalog.retire(property);
+            destroy(property,0);
+            auto pinned=catalog.pin(copy);
+            VERIFY(pinned && !catalog.pin(property));
+            VERIFY(checkPool(pinned->forSelector(),8,7,4100) && checkPool(pinned->forSelector(),7,6,5000));
+            VERIFY(!catalog.decode(copy,property,reader) && !catalog.pin(copy));
+            VERIFY(catalog.decode(copy,nullptr,reader));
+            VERIFY(!catalog.decode(copy,copy,reader) && !catalog.pin(copy));
+            retiringTarget=copy;
+            retiring=&catalog;
+            VERIFY(!catalog.decode(copy,nullptr,reader) && !retiring && !catalog.pin(copy));
+            VERIFY(catalog.decode(copy,nullptr,reader));
+            catalog.close();
+            VERIFY(!catalog.pin(copy) && !catalog.decode(copy,nullptr,reader));
+            destroy(copy,1);
+            VERIFY(checkPool(pinned->forSelector(),8,6,4000) && checkPool(pinned->forSelector(),7,6,5000));
+        }
+        auto before=parse();
+        VERIFY(before);
+        auto original=before->snapshot(fixed);
+        item.next=nullptr;
+        item.child=&vectorNode;
+        index.value="1";
+        level.value="Pleasant";
+        level.next=nullptr;
+        auto after=parse(before.get());
+        VERIFY(after);
+        strcpy_s(row.owner,"other");
+        VERIFY(!parse(after.get()));
+        strcpy_s(row.owner,"creator");
+        group.child=nullptr;
+        auto empty=parse(after.get());
+        VERIFY(empty);
+        regions.child=nullptr;
+        auto absent=parse(after.get());
+        VERIFY(absent);
+        root.child=nullptr;
+        auto copied=parse(absent.get());
+        VERIFY(copied);
+        auto changed=copied->snapshot(fixed),cleared=empty->snapshot(fixed);
+        copied.reset(); absent.reset(); empty.reset(); after.reset(); before.reset();
+        stock[0].guid=0;
+        VERIFY(child_test::issued>allocated && child_test::issued-allocated==child_test::released-freed &&
+            !child_test::invalid && child_test::intact());
+        VERIFY(checkPool(original->forSelector(),8,6,4000) && checkPool(original->forSelector(),8,7,4100));
+        VERIFY(checkPool(changed->forSelector(),8,9,4100) && checkPool(changed->forSelector(),8,7,0));
+        VERIFY(checkPool(cleared->forSelector(),8,9,0) && checkPool(cleared->forSelector(),7,6,5000));
+        // Cross the native aligned-allocation threshold twice, on growth
+        // and on a fresh copy. Only the last item has a different level.
+        for (unsigned i=1;i<24;++i) {
+            auto& next=names.rows[i];
+            next.ordinal=static_cast<uint16_t>(8+i);
+            next.id=static_cast<uint16_t>(12+i);
+            sprintf_s(next.name,"Extra%u",i);
+            strcpy_s(next.owner,"creator");
+        }
+        names.count=24;
+        std::vector<Node> many(513,Node{0,"Item"});
+        for (size_t j=0;j+1<many.size();++j) {
+            many[j].child=&level;
+            many[j].next=&many[j+1];
+        }
+        level.next=&pool;
+        many.back().child=&other;
+        root.child=&regions;
+        regions.child=&extra;
+        extra.name="Extra23";
+        group.child=many.data();
+        Node north{0,"North"},local{0,"SpecialistPools"},one{0,"Item"},
+             fair{0,"CityLevel","Fair"},special{0,"Pool","7200"};
+        extra.next=&north;
+        north.child=&local;
+        local.child=&one;
+        one.child=&fair;
+        fair.next=&special;
+        largePoolBlocks=0;
+        auto large=parse();
+        VERIFY(large && largePoolBlocks>0);
+        const auto grown=largePoolBlocks;
+        regions.child=nullptr;
+        auto inherited=parse(large.get());
+        VERIFY(inherited);
+        VERIFY(largePoolBlocks>grown);
+        auto full=inherited->snapshot(fixed);
+        inherited.reset(); large.reset();
+        PoolHeader last{};
+        memcpy(&last,static_cast<const Byte*>(full->forSelector())+0x1f8+31*sizeof last,sizeof last);
+        VERIFY(last.first && last.last-last.first==513 && last.last==last.limit);
+        for (size_t j=0;j<512;++j) VERIFY(last.first[j].level==9 && last.first[j].guid==4000);
+        VERIFY(last.first[512].level==7 && last.first[512].guid==4100);
+        VERIFY(checkPool(full->forSelector(),31,9,4000) && checkPool(full->forSelector(),31,7,4100));
+        VERIFY(checkPool(full->forSelector(),8,6,7200) && checkPool(full->forSelector(),31,6,0));
+        VERIFY(checkPool(full->forSelector(),8,7,0) && checkPool(full->forSelector(),30,9,0));
+        VERIFY(child_test::issued-allocated==child_test::released-freed && child_test::intact());
+        root.child=nullptr;
+        root.name="Extra";
+    }
     VERIFY(readCities(file,steam,reader,root)==0);
-    VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK);
-    VERIFY(MH_Uninitialize()==MH_OK);
+    VERIFY(workforce_test::xml(file.base,steam,reader,root,expanded)==0);
+    VERIFY(child_test::xml(file.base,steam,reader,root)==0);
+    VERIFY(defense_test::xml(file.base,steam,reader,root)==0);
+    VERIFY(column_test::exercise(file.base,steam,reader,root)==0);
+    // Single-threaded private fixture, after all resolver entries returned.
+    VERIFY(!reward_regions::depth && !RewardCatalog::Scope::resolving());
+    VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK && routes.prepared());
+    VERIFY(MH_Uninitialize()==MH_OK && routes.unchanged());
+    reward_regions::routes.reset();
+    reward_regions::nativeRegion=nullptr;
+    reward_regions::original=nullptr;
+    reward_regions::nativeResolve=nullptr;
     return 0;
 }
 // The happiness contribution is a different consumer of the same
@@ -433,12 +875,31 @@ int buildingMasks(const nmb_test::OfflineImage& file,bool steam,Byte* regionData
     memset(buildingAsset,0,sizeof buildingAsset);
     return 0;
 }
+#include "region_replacements.inl"
+#include "region_filters.inl"
 int run(const nmb_test::OfflineImage& file,bool steam,bool expanded=false) {
     if (expanded) {
         nmb::HookRegistry registry;
+        replacement_test::MemberBounds member(file.base,steam);
+        replacement_test::FilterBounds filters(file.base,steam);
+        replacement_test::WorkforceBounds work(file.base,steam);
+        VERIFY(member.reserve(registry) && filters.reserve(registry) && work.reserve(registry));
+        using Call=nmb::region::bounds::WalkCall;
+        auto* cell=testWindow<Call::Target>(file.base);
+        VERIFY(cell);
+        reward_regions::native=reinterpret_cast<Call::Target>(file.base+(steam?0x2025c90:0x20222e0));
+        *cell=reward_regions::walk;
+        DWORD old{};
+        VERIFY(VirtualProtect(cell,sizeof *cell,PAGE_READONLY,&old));
+        reward_regions::Plan rewards(file.base,steam,{cell,reward_regions::walk});
+        VERIFY(rewards.reserve(registry));
         nmb::region::bounds::Plan plan(file.base,steam);
         VERIFY(MH_Initialize()==MH_OK && plan.reserve(registry));
-        VERIFY(plan.install(registry)==MH_OK && MH_Uninitialize()==MH_OK);
+        VERIFY(plan.install(registry)==MH_OK && member.install(registry)==MH_OK &&
+               member.matches(32) && filters.install(registry)==MH_OK && filters.matches(32) &&
+               work.install(registry)==MH_OK && work.matches(32) &&
+               rewards.install(registry)==MH_OK && rewards.matches(32) &&
+               MH_Uninitialize()==MH_OK);
     }
     auto tls=*reinterpret_cast<uintptr_t*>(__readgsqword(0x58));
     auto start=reinterpret_cast<uintptr_t>(storage);
@@ -452,6 +913,10 @@ int run(const nmb_test::OfflineImage& file,bool steam,bool expanded=false) {
         return true;
     };
     VERIFY(clear());
+    VERIFY(filter_test::check(file.base,steam,expanded)==0);
+    VERIFY(priority_test::check(file.base,steam)==0);
+    VERIFY(defense_test::check(file.base,steam)==0);
+    VERIFY(workforce_test::check(file.base,steam,expanded)==0);
     VERIFY(inheritance(file,steam)==0);
     uintptr_t guard{};
     memcpy(&guard,file.base+(steam?0x62bc230:0x62b6f50),8);
@@ -462,8 +927,8 @@ int run(const nmb_test::OfflineImage& file,bool steam,bool expanded=false) {
     contextTable[3]=reinterpret_cast<void*>(&inactive);
     managerTable[61]=reinterpret_cast<void*>(&sessionId);
     auto table=methods;
-    Byte meta[0x60]{},context[0x210]{},manager[0x70]{},area[0x100]{},rating[0x200]{};
-    Byte sessionData[32]{},regionData[32]{},visitor[16]{};
+    Byte meta[0x350]{},context[0x3f0]{},manager[0x158]{},area[0x100]{},rating[0x200]{};
+    Byte sessionData[32]{},regionData[0x1240]{},visitor[16]{};
     bind(session,0x2c0,sessionData);
     bind(regionAsset,0x2bf,regionData);
     put(sessionData,0x10,222u);
@@ -477,9 +942,25 @@ int run(const nmb_test::OfflineImage& file,bool steam,bool expanded=false) {
     struct Row {uint16_t areaId,pad; uint32_t unused; Byte* object;} row{129,0,0,area};
     put(manager,0x58,&row);
     put(manager,0x60,&row+1);
+    // The generator finds the area owner via the map at manager+50,
+    // separately from the specialist selector's list above.
+    alignas(8) Byte areaNode[0x68]{},sentinel[0x18]{};
+    Byte* bucket[]{areaNode,areaNode};
+    put(areaNode,0x10,row.areaId);
+    put(areaNode,0x18+0x4e,uint16_t{17});
+    put(manager,0x50+0xd8,sentinel);
+    put(manager,0x50+0xe8,bucket);
+    auto ownerArea=reinterpret_cast<Byte*(*)(Byte*,uint16_t)>(file.base+(steam?0xafdf50:0xafa5b0));
+    VERIFY(ownerArea(manager+0x50,129)==areaNode+0x18 && !ownerArea(manager+0x50,130));
     put(area,0x58,rating);
     VERIFY(install(file,steam?0x62da330:0x62d5060,&table));
     VERIFY(install(file,steam?0x62bc260:0x62b6f80,meta+8));
+    VERIFY(map_test::run(file,steam,sessionData,regionData)==0);
+    VERIFY(child_test::run(file,steam,methods)==0);
+    VERIFY(defense_test::factory(file,steam,methods)==0);
+    VERIFY(priority_test::producer(file,steam,methods)==0);
+    VERIFY(priority_test::filters(file,steam,methods)==0);
+    VERIFY(priority_test::lists(file.base,steam,methods)==0);
     auto select=reinterpret_cast<uint32_t(*)(void*)>(file.base+(steam?0x1008dc0:0x1005420));
     std::array<Byte,0x300> stock{};
     for (size_t i=0;i<4;++i) put(stock.data(),0x2b8+4*i,0xdead0000u+uint32_t(i));
@@ -566,12 +1047,65 @@ int run(const nmb_test::OfflineImage& file,bool steam,bool expanded=false) {
     VERIFY(check(nine.forSelector(),8,2,0));
     put(visitor,8,uint16_t{});
     VERIFY(check(nine.forSelector(),8,2,0));
-    VERIFY(items(file,steam)==0);
+    put(visitor,8,uint16_t{129});
+    auto route=[&](SpecialistCatalog& catalog,Byte* property,Byte* copy) {
+        using Selection=SpecialistSelection;
+        const auto sites=steam?Selection::steam:Selection::ubisoft;
+        auto get=reinterpret_cast<const void*(*)(void*)>(file.base+sites.getter);
+        VERIFY(reinterpret_cast<void*>(select)==file.base+sites.selector);
+        bind(tourism,0x1b8,copy);
+        routing=true;
+        put(regionData,0x18,uint16_t{8});
+        put(rating,0x1ec,uint16_t{7});
+        auto invoke=[&]{return select(visitor);};
+        // A direct getter from an unrelated PC must return the actual property.
+        VERIFY(get(tourism)==copy && invoke()==0 && clear());
+        VERIFY(Selection::select(nullptr,invoke)==0 && clear());
+        VERIFY(Selection::select(&catalog,invoke)==4100 && clear());
+        put(regionData,0x18,uint16_t{7});
+        put(rating,0x1ec,uint16_t{6});
+        VERIFY(Selection::select(&catalog,invoke)==5000 && clear());
+        put(regionData,0x18,uint16_t{0x8000});
+        VERIFY(Selection::select(&catalog,invoke)==0 && clear());
+        put(regionData,0x18,uint16_t{8});
+        VERIFY(Selection::select(&catalog,[&]{
+            if (get(tourism)!=copy || Selection::select(nullptr,invoke)!=0 ||
+                Selection::select(&catalog,invoke)!=4000) return 0u;
+            return invoke();
+        })==4000 && clear());
+        VERIFY(Selection::select(&catalog,[&]{invoke();return invoke();})==0 && clear());
+        // Retire while the selector still holds its own list pointer in RSI.
+        retiringTarget=copy;
+        retiring=&catalog;
+        duringRegion=+[]{retiring->retire(retiringTarget);};
+        auto lost=Selection::select(&catalog,invoke);
+        duringRegion=nullptr;
+        retiring=nullptr;
+        VERIFY(!lost && !catalog.pin(copy) && clear());
+        VERIFY(!Selection::select(&catalog,invoke) && clear());
+        // Model reusing the address for another copy of the same source.
+        auto reuse=[&]{return catalog.clone(property,nullptr,[&](Byte*,void*){return copy;});};
+        VERIFY(reuse()==copy && catalog.pin(property)==catalog.pin(copy));
+        auto stale=Selection::select(&catalog,[&]{
+            auto value=invoke();
+            catalog.retire(copy);
+            reuse();
+            SetLastError(7711);
+            return value;
+        });
+        VERIFY(GetLastError()==7711 && !stale && clear());
+        VERIFY(Selection::select(&catalog,invoke)==4000 && clear());
+        routing=false;
+        return 0;
+    };
+    VERIFY(items(file,steam,expanded,context,regionData,check,route)==0);
+    put(visitor,8,uint16_t{});
     // Seed only the reserved test TLS range verified above.
     put(storage,tls+0x1568-start,meta);
     put(storage,tls+0x1580-start,context);
     put(storage,tls+0x15a8-start,area);
     VERIFY(buildingMasks(file,steam,regionData,expanded)==0);
+    VERIFY(replacement_test::run(file,steam,regionData,context,expanded)==0);
     const int result=happiness(file,steam,area,rating,regionData);
     for (auto off:{0x1568,0x1580,0x15a8}) put(storage,tls+off-start,uintptr_t{});
     VERIFY(clear() && result==0);

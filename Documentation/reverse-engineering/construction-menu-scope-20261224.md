@@ -105,7 +105,7 @@ The bar is drawn by
 
     24AA350(scene, buttonList, std::vector<Pin>* pins, void*)    // Pin: uint32 GUID, uint8 chain flag, 3 bytes padding
 
-from the player's saved list for the region. GUID 0 is an empty slot. It runs when the area or session changes (`24AB6B0`), after a pin is edited (`24AC150`), and from `791BFC0` for both halves. Editing the vector itself would change the saved list, a filter has to pass a copy.
+from the player's saved list for the region. GUID 0 is an empty slot. `791BFC0` calls it for both halves, after a pin is edited (`24AC150`) and when the local player enters a session. The second path is handler `23B91C0` of `rdgs::events::SessionEnterEvent`, which reaches `24AB6B0`. The per-frame update `24A62E0` does not redraw the bar, and no redraw on a change of island was found. A filter by island would therefore show stale slots. A filter by session does not have this problem. Editing the vector itself would change the saved list, a filter has to pass a copy.
 
 These points are static. How a filtered node or slot looks in the game is not verified.
 
@@ -116,7 +116,7 @@ Observed on 25.12.2026 in single-player on the Ubisoft build, with a native test
 - Clearing the leaf result of `23B9FE0` removes single buildings from the region menu. The result follows the island after a camera change.
 - **Nodes inside a production chain popup and the quick access bar stay visible.** They do not depend on that leaf result. See the section above.
 - Flag `100` from `B287F0` turns the preview red and a click builds nothing. With text `163101` supplied through `B32940`, the text appears at the cursor.
-- A denied residence upgrade neither starts nor costs material. The upgrade arrow above the house and the button in its window remain.
+- A denied residence upgrade neither starts nor costs material. The button in its window remains, because it uses `D14A10`. In the retained screenshots no arrow is visible above the denied houses, which agrees with the [code](construction-build-paths-20261224.md#upgrade-arrows). There is no Vanilla image of the same scene for comparison.
 
 ## Not audited
 

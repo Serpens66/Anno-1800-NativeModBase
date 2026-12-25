@@ -47,16 +47,20 @@ class Snapshot {
     std::array<std::vector<Row>,24> extra_;
     explicit Snapshot(Source source):source_(source) {}
     Snapshot(const Snapshot&)=delete;
-    bool link() {
-        memcpy(headers_.data(),source_.cache,8*sizeof(Header));
+    static bool firstEight(const void* cache,Header* target) {
+        memcpy(target,cache,8*sizeof(Header));
         for (unsigned i=0;i<8;++i) {
-            const auto& h=headers_[i];
+            const auto& h=target[i];
             const auto a=reinterpret_cast<uintptr_t>(h.first);
             const auto b=reinterpret_cast<uintptr_t>(h.last);
             const auto c=reinterpret_cast<uintptr_t>(h.limit);
             if (a>b || b>c || (!a && c) || a%alignof(Row) || (b-a)%sizeof(Row) || (c-a)%sizeof(Row))
                 return false;
         }
+        return true;
+    }
+    bool link() {
+        if (!firstEight(source_.cache,headers_.data())) return false;
         for (unsigned i=0;i<extra_.size();++i) {
             const auto& v=extra_[i];
             if (v.empty()) continue;
@@ -77,7 +81,9 @@ class Snapshot {
     // Called only during a stable registry pass. Discard any previous
     // snapshot before refresh, including on an unsuccessful rebuild.
     static std::unique_ptr<const Snapshot> capture(const unsigned char* image,const Layout& profile,
-                                                    Source source) {
+                                                    Source source,const uint64_t* revision) {
+        const auto initial=revision?*revision:0;
+        auto canceled=[&]{ return revision && *revision!=initial; };
         using namespace anno1800::game;
         using Enumerate=const void*(*)(const void*,uint32_t);
         using Property=const void*(*)(const void*);
@@ -89,17 +95,24 @@ class Snapshot {
         auto enumerate=read<Enumerate>(table,RegionBuildingRegistryTable::enumerate.offset);
         if (!enumerate) return {};
         auto* range=enumerate(source.registry,0x16b);
-        if (!range) return {};
+        // A synchronous callback may have retired the entire asset pass.
+        // Never consume a returned pointer after that notification.
+        if (canceled() || !range) return {};
         auto first=read<uintptr_t>(range,RegionBuildingRange::first.offset);
         auto last=read<uintptr_t>(range,RegionBuildingRange::last.offset);
         if (last<first || (last && !first) || (first|last)%sizeof(void*)) return {};
         std::unique_ptr<Snapshot> result(new Snapshot(source));
         for (;first!=last;first+=sizeof(void*)) {
+            // A new-handler during construction or vector growth can reenter teardown.
+            if (canceled()) return {};
             auto* asset=read<const void*>(reinterpret_cast<const void*>(first));
             if (!asset) return {};
             auto* standard=reinterpret_cast<Property>(image+profile.standard)(asset);
+            if (canceled()) return {};
             auto* filter=reinterpret_cast<Property>(image+profile.filter)(asset);
+            if (canceled()) return {};
             auto* building=reinterpret_cast<Property>(image+profile.building)(asset);
+            if (canceled()) return {};
             if (!standard || !filter || !building) continue;
             const auto mask=read<uint32_t>(building,RegionBuilding::associatedRegions.offset)&eligible;
             if (!mask || read<uint8_t>(filter,F::excluded.offset)) continue;
@@ -110,16 +123,24 @@ class Snapshot {
             for (unsigned i=8;i<32;++i)
                 if (mask & (uint32_t{1}<<i)) result->extra_[i-8].push_back(row);
         }
-        if (!matches(image,profile,source) || !result->link()) return {};
+        if (canceled() || !matches(image,profile,source) || !result->link()) return {};
         return result;
     }
 public:
+    static bool vanilla(unsigned char (&target)[32*24],const unsigned char* image,
+                        const Layout& profile,Source source) noexcept {
+        Header list[8]{};
+        if (!source.cache || read<const void*>(image,profile.cache)!=source.cache ||
+            !firstEight(source.cache,list)) return false;
+        memcpy(target,list,sizeof list);
+        return true;
+    }
     // The owner serializes rebuild and access during an asset pass.
     // Invalidate before any game call, including failure or reentry.
     static bool rebuild(std::unique_ptr<const Snapshot>& active,const unsigned char* image,
-                        const Layout& profile,Source source) noexcept {
+                        const Layout& profile,Source source,const uint64_t* revision=nullptr) noexcept {
         active.reset();
-        try { active=capture(image,profile,source); }
+        try { active=capture(image,profile,source,revision); }
         catch (...) { return false; }
         return active!=nullptr;
     }
@@ -127,8 +148,27 @@ public:
     const void* headers(Source current) const noexcept {
         return source_==current ? headers_.data() : nullptr;
     }
+    // One thread-local result for the native inline loop. Read only the
+    // consumed fields, with the live filter protected until the copy ends.
+    struct Match {
+        Header lists[32];
+        Row item;
+        unsigned char filter[F::flag5.offset+1];
+        void set(uint16_t ordinal,const Row& row,bool path) noexcept {
+            item={row.guid,0,filter};
+            auto copy=[&](size_t offset,size_t size) {
+                memcpy(filter+offset,static_cast<const unsigned char*>(row.filter)+offset,size);
+            };
+            for (auto off:{F::tag.offset,F::flag4.offset,F::flag5.offset,F::flag6.offset,F::flag7.offset})
+                copy(off,1);
+            if (filter[F::tag.offset]) copy(F::key.offset,4);
+            if (path) copy(F::pathComparison.offset,4);
+            lists[ordinal]={&item,&item+1,&item+1};
+        }
+    };
     static uint32_t query(const Snapshot* snapshot,Source current,Query original,uint16_t ordinal,
-                          uint64_t token,uint8_t f4,uint8_t f5,uint8_t f6,uint8_t f7) {
+                          uint64_t token,uint8_t f4,uint8_t f5,uint8_t f6,uint8_t f7,
+                          Match* match=nullptr,bool path=false) {
         if (ordinal<8) return original(current.cache,ordinal,token,f4,f5,f6,f7);
         if (ordinal>=32 || !snapshot || snapshot->source_!=current) return 0;
         for (const auto& row:snapshot->extra_[ordinal-8]) {
@@ -138,7 +178,10 @@ public:
                 read<uint8_t>(p,F::flag5.offset)!=f5 || read<uint8_t>(p,F::flag6.offset)!=f6 ||
                 read<uint8_t>(p,F::flag7.offset)!=f7) continue;
             // Both executables compare R8D, not R8, and only for a nonzero tag.
-            if (!tag || read<uint32_t>(p,F::key.offset)==static_cast<uint32_t>(token)) return row.guid;
+            if (!tag || read<uint32_t>(p,F::key.offset)==static_cast<uint32_t>(token)) {
+                if (match) match->set(ordinal,row,path);
+                return row.guid;
+            }
         }
         return 0;
     }

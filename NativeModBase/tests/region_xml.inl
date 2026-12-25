@@ -12,7 +12,7 @@ using Byte=unsigned char;
 alignas(16) Byte defaults[0x2000]{};
 const void* getDefaults(void*) { return defaults; }
 void reset(void*) {}
-unsigned allocated{},released{};
+std::atomic<unsigned> allocated{},released{};
 void* allocate(size_t n) { ++allocated; return std::malloc(n); }
 void release(void* p) { if(p) ++released; std::free(p); }
 RegionTable names;
@@ -26,6 +26,24 @@ using Text=Byte(*)(void*,const char*,void*);
 Text textOriginal{};
 const Layout* layout{};
 Byte* image{};
+using Limit=nmb::region::children::Limit;
+using LimitRead=void(*)(Limit*,Byte*,const Limit*);
+using Split=void*(*)(const void*,void*,uintptr_t,int*);
+LimitRead limitOriginal{};
+Split splitOriginal{};
+TokenMask limitSites{},thirdSites{};
+Reader thirdOriginal{};
+Byte thirdParty(void* property,void* reader) {
+    return Capture::thirdParty(names,image,thirdSites,thirdOriginal,property,reader);
+}
+void* split(const void* string,void* out,uintptr_t unused,int* cursor) {
+    auto result=splitOriginal(string,out,unused,cursor);
+    Capture::token(game,_ReturnAddress(),result);
+    return result;
+}
+void limitRow(Limit* row,Byte* input,const Limit* parent) {
+    Capture::limit(names,image,limitSites,row->mask,[&]{limitOriginal(row,input,parent);});
+}
 uint16_t convert(const void* token,uint16_t fallback) {
     return Capture::parse(game,_ReturnAddress(),token,fallback);
 }
@@ -77,6 +95,26 @@ Byte simulate(void* property,void*) {
     return test.result;
 }
 int isolation() {
+    RegionTable::Conversion stub{};
+    stub.compare=[](const void* a,const char* b){SetLastError(125);return strcmp(static_cast<const char*>(a),b);};
+    auto first=image+limitSites.first;
+    auto next=image+limitSites.next;
+    uint32_t outside=2,nested=4;
+    Capture::token(stub,first,nullptr);
+    bool preserved=false;
+    Capture::limit(names,image,limitSites,outside,[&]{
+        Capture::token(stub,first+1,nullptr);
+        Capture::token(stub,next-1,nullptr);
+        SetLastError(81);
+        Capture::token(stub,first,"Extra00");
+        preserved=GetLastError()==81;
+        Capture::limit(names,image,limitSites,nested,[&]{
+            Capture::token(stub,next,"Extra01");
+        });
+        Capture::token(stub,next,"Extra02");
+    });
+    Capture::token(stub,next,nullptr);
+    VERIFY(preserved && outside==1282 && nested==516);
     Probe inner{1,"Extra00"},outer{0,"Extra01",nullptr,&inner};
     Field field=layout->fields[0];
     field.mask=offsetof(Probe,mask);
@@ -95,7 +133,66 @@ int isolation() {
     return 0;
 }
 
+int index(const nmb_test::OfflineImage& file,bool isSteam,bool expanded,bool guarded,bool withCalls) {
+    image=file.base;
+    VERIFY(MH_Initialize()==MH_OK);
+    auto hook=[&](size_t rva,auto target,void** trampoline=nullptr) {
+        return file.Contains(rva,16) && MH_CreateHook(image+rva,
+            reinterpret_cast<void*>(target),trampoline)==MH_OK;
+    };
+    if (expanded) {
+        namespace indexTest=region_index_test;
+        const auto sites=isSteam?buildings::lifetimeSteam:buildings::lifetimeUbisoft;
+        indexTest::testImage=image;
+        indexTest::testProfile=isSteam?&buildings::steam:&buildings::ubisoft;
+        if (withCalls) VERIFY(indexTest::calls(file,isSteam)==0);
+        else if (guarded) VERIFY(indexTest::gates(file,isSteam,hook)==0);
+        VERIFY(hook(indexTest::testProfile->query,indexTest::query,reinterpret_cast<void**>(&indexTest::nativeQuery)));
+        VERIFY(hook(indexTest::testProfile->select,indexTest::selectBuilding,reinterpret_cast<void**>(&indexTest::nativeSelect)));
+        VERIFY(hook((isSteam?buildings::steam:buildings::ubisoft).build,indexTest::rebuild,
+                    reinterpret_cast<void**>(&indexTest::nativeBuild)));
+        VERIFY(hook(sites.clearRegistry,indexTest::resetRegistry,reinterpret_cast<void**>(&indexTest::nativeClear)));
+        VERIFY(hook(isSteam?0x2036770:0x2032dc0,indexTest::firstReset));
+        VERIFY(hook(isSteam?0x2038a40:0x2035090,indexTest::preserve));
+    }
+    VERIFY(hook(isSteam?0xea2a0:0xe9320,region_index_test::session));
+    VERIFY(hook(isSteam?0x894470:0x890b20,region_index_test::guid));
+    VERIFY(hook(isSteam?0x231c50:0x22e860,region_index_test::afterHit));
+    VERIFY(hook(isSteam?0xf4afb0:0xf47610,region_index_test::service));
+    VERIFY(hook(isSteam?0xc68160:0xc647c0,region_index_test::resolve));
+    VERIFY(hook(isSteam?0xc68570:0xc64bd0,region_index_test::consume));
+    VERIFY(hook(isSteam?0xb44700:0xb40d60,region_index_test::preserve));
+    VERIFY(hook(isSteam?0x783790:0x77fe20,region_index_test::allow));
+    VERIFY(hook(isSteam?0x2a8620:0x2a5330,region_index_test::scope));
+    VERIFY(hook(isSteam?0x25fd30:0x25ca40,region_index_test::scope));
+    VERIFY(hook(isSteam?0x885340:0x8819f0,region_index_test::service));
+    VERIFY(hook(isSteam?0x88b900:0x887fb0,region_index_test::points));
+    VERIFY(hook(isSteam?0xb441a0:0xb40800,region_index_test::dispatchPath));
+    VERIFY(hook(isSteam?0xb21420:0xb1da80,region_index_test::preserve));
+    VERIFY(hook(isSteam?0x23aff0:0x237d00,region_index_test::preserve));
+    VERIFY(hook(isSteam?0x1fbb6f0:0x1fb7d40,region_index_test::skipPoints));
+    VERIFY(hook(isSteam?0xafe650:0xafacb0,region_index_test::sessionWord));
+    VERIFY(hook(isSteam?0xb22660:0xb1ecc0,region_index_test::finish));
+    VERIFY(hook(isSteam?0xb21000:0xb1d660,region_index_test::preserve));
+    VERIFY(hook(isSteam?0xb453e0:0xb41a40,region_index_test::preserve));
+    VERIFY(hook(isSteam?0xb47a30:0xb44090,region_index_test::success));
+    VERIFY(hook(isSteam?0x2771f0:0x273f00,region_index_test::preserve));
+    VERIFY(hook(isSteam?0xb753e0:0xb71a40,region_index_test::output));
+    VERIFY(hook(isSteam?0x1b3e10:0x1b2e90,region_index_test::preserve));
+    VERIFY(hook(isSteam?0x2b3bf0:0x2b0900,region_index_test::preserve));
+    VERIFY(hook(isSteam?0x43d5968:0x43d2088,allocate));
+    VERIFY(hook(isSteam?0x43d5960:0x43d2080,release));
+    VERIFY(MH_EnableHook(MH_ALL_HOOKS)==MH_OK);
+    VERIFY(region_index_test::run(file,isSteam,expanded,guarded)==0);
+    VERIFY(allocated && allocated==released);
+    VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK && MH_Uninitialize()==MH_OK);
+    printf("Region index %s passed, %u balanced allocations\n",withCalls?"calls":guarded?"guarded":expanded?"extended":"original",allocated.load());
+    return 0;
+}
+#include "region_third_party.inl"
+#include "region_active_archive.inl"
 int run(const nmb_test::OfflineImage& file,bool isSteam) {
+    uint32_t masks[32]{};
     layout=isSteam?&steam:&ubisoft;
     image=file.base;
     game.compare=reinterpret_cast<decltype(game.compare)>(image+layout->compare);
@@ -105,13 +202,17 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
             reinterpret_cast<void*>(target),trampoline)==MH_OK;
     };
     VERIFY(hook(0x51370,pool_test::fold));
-    VERIFY(hook(isSteam?0xea2a0:0xe9320,region_index_test::session));
-    VERIFY(hook(isSteam?0x894470:0x890b20,region_index_test::guid));
-    VERIFY(hook(isSteam?0x231c50:0x22e860,region_index_test::afterHit));
     VERIFY(hook(isSteam?0x43d5968:0x43d2088,allocate));
     VERIFY(hook(isSteam?0x43d5960:0x43d2080,release));
     for(auto offset:{0x2062910,0x2078fe0,0x22e2790,0x2364490,0x22aa9b0,0x232c790})
         VERIFY(hook(offset+(isSteam?0x39b0:0),getDefaults));
+    limitSites=isSteam?limitSteam:limitUbisoft;
+    thirdSites=isSteam?thirdPartySteam:thirdPartyUbisoft;
+    VERIFY(thirdSites.split==limitSites.split);
+    VERIFY(hook(thirdSites.reader,thirdParty,reinterpret_cast<void**>(&thirdOriginal)));
+    VERIFY(hook(isSteam?0x43d8d00:0x43d5420,pool_test::child_test::compareBytes));
+    VERIFY(hook(limitSites.split,split,reinterpret_cast<void**>(&splitOriginal)));
+    VERIFY(hook(limitSites.reader,limitRow,reinterpret_cast<void**>(&limitOriginal)));
     VERIFY(hook(layout->text,text,reinterpret_cast<void**>(&textOriginal)));
     const Reader propertyHooks[]{choice<0>,choice<1>,choice<2>,choice<3>};
     const Row rowHooks[]{row<0>,row<1>,row<2>};
@@ -131,9 +232,9 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         if (i==23) memset(row.name,'Z',63);
         VERIFY(names.append(&row,1));
     }
-    const char* keys[]{"AutoSpawn_Regions","AssociatedRegions","ActiveInRegion","RegionID","TemplateRegion",
+    const char* keys[]{"AutoSpawn_Regions","AssociatedRegions","ActiveInRegion","AllowedRegions","RegionID","TemplateRegion",
         "SetRegion","Regional","Region","Region","Region","RegionType"};
-    const size_t offsets[]{0x30,0x70,0x178,0x18,0x42,0x1a,0x28,8,4,4,0};
+    const size_t offsets[]{0x30,0x70,0x178,0x10,0x18,0x42,0x1a,0x28,8,4,4,0};
     struct Node {
         uintptr_t unused{};
         const char* name;
@@ -143,11 +244,11 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         Node* child{};
         Node* next{};
     };
-    const Reader raw[]{original[0],original[1],original[2],properties[0],properties[1],properties[2],properties[3]};
-    for(unsigned i=0;i<11;++i) {
+    const Reader raw[]{original[0],original[1],original[2],thirdOriginal,properties[0],properties[1],properties[2],properties[3]};
+    for(unsigned i=0;i<12;++i) {
         Node root{0,"Extra"},item{0,keys[i]};
         root.child=&item;
-        const auto site=i<3?layout->fields[i].reader:layout->choices[i-3].reader;
+        const auto site=i<3?layout->fields[i].reader:i==3?thirdSites.reader:layout->choices[i-4].reader;
         auto reader=reinterpret_cast<Reader>(image+site);
         std::array<Byte,0x2000> control{};
         auto test=[&](const char* text,uint32_t expected,bool extended=true) {
@@ -155,8 +256,8 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
             void* stack[8]{};
             using pool_test::put;
             static void* vtable[]{nullptr,nullptr,nullptr,reinterpret_cast<void*>(reset)};
-            if(i<7) put(property,0,vtable);
-            if (i<3) put(property,offsets[i],uint32_t{0x80000042});
+            if(i<8) put(property,0,vtable);
+            if (i<4) put(property,offsets[i],uint32_t{0x80000042});
             else put(property,offsets[i],uint16_t{5});
             put(input,8,stack);
             put(input,0x10,stack);
@@ -167,23 +268,26 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
             item.name=text?keys[i]:"Absent";
             item.value=text?text:"";
             Byte ok=1;
-            if (i<7) ok=(extended?reader:raw[i])(property,input);
-            else if (i<10) (extended?reinterpret_cast<Row>(image+site):rows[i-7])(property,input);
+            if (i<8) ok=(extended?reader:raw[i])(property,input);
+            else if (i<11) (extended?reinterpret_cast<Row>(image+site):rows[i-8])(property,input);
             else (extended?reinterpret_cast<Product>(image+site):production)(property,input,nullptr);
             uint32_t actual{};
-            memcpy(&actual,property+offsets[i],i<3?sizeof actual:sizeof(uint16_t));
+            memcpy(&actual,property+offsets[i],i<4?sizeof actual:sizeof(uint16_t));
+            if (i==3 && extended && actual && !(actual&(actual-1))) {
+                for (unsigned bit=0;bit<32;++bit) if (actual==(1u<<bit)) masks[bit]=actual;
+            }
             void *top{},*cursor{};
             memcpy(&cursor,input+0x20,8);
             memcpy(&top,input+0x10,8);
             if (actual!=expected) printf("field %u value %s got %x expected %x\n",i,item.value,actual,expected);
             // Compare all other bytes against the original reader on
             // the same input. No nested vectors are supplied in this case.
-            memset(property+offsets[i],0,i<3?4:2);
+            memset(property+offsets[i],0,i<4?4:2);
             if (!extended) memcpy(control.data(),property,sizeof property);
             else if (text && !strcmp(text,"Extra00") && memcmp(control.data(),property,sizeof property)) return false;
             return ok && actual==expected && cursor==&root && top==stack && allocated==released;
         };
-        if (i>=3) {
+        if (i>=4) {
             VERIFY(test(nullptr,5));
             VERIFY(test("",5));
             VERIFY(test("Unknown",5));
@@ -210,13 +314,63 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         }
         VERIFY(test(all.c_str(),UINT32_MAX));
     }
+    Node root{0,"Extra"},item{0,"Regions"};
+    auto readLimit=reinterpret_cast<LimitRead>(image+limitSites.reader);
+    auto checkLimit=[&](const char* value,uint32_t expected,bool expanded=true) {
+        root.child=value?&item:nullptr;
+        item.value=value;
+        Byte input[0x140]{};
+        void* stack[8]{};
+        using pool_test::put;
+        put(input,8,stack);
+        put(input,0x10,stack);
+        put(input,0x18,stack+8);
+        put(input,0x20,&root);
+        put(input,0x138,&root);
+        input[0x91]=1;
+        Limit row{0x81000011,971,3,7,0.5f,0.25f,1};
+        Limit reference=row;
+        reference.mask=expected;
+        (expanded?readLimit:limitOriginal)(&row,input,nullptr);
+        // Feed the high bit from the real 63-byte token into the append path.
+        if (expected==0x80000000u) {
+            using namespace nmb::region::children;
+            Value cell{};
+            Byte child[0x9b0]{};
+            put(child,0x60,&cell);
+            put(child,0x68,&cell);
+            put(child,0x70,&cell+1);
+            auto noInsert=[](Byte*,Byte*,const Value*){std::abort();};
+            for (auto index:{30,31}) {
+                put(child,0x9a8,static_cast<uint16_t>(index));
+                if (!limits(child,{&row,1},noInsert) ||
+                    nmb::region::children::read<Value*>(child,0x68)!=&cell+(index==31)) return false;
+            }
+            if (cell.guid!=971 || cell.tiny!=3 || cell.huge!=7 || cell.forbid!=1) return false;
+        }
+        return !memcmp(&row,&reference,sizeof row) && allocated==released &&
+            nmb::region::children::read<void*>(input,0x20)==&root &&
+            nmb::region::children::read<void*>(input,0x10)==stack;
+    };
+    VERIFY(checkLimit(nullptr,0x81000011));
+    VERIFY(checkLimit("",0));
+    VERIFY(checkLimit("Extra00;Meta;Extra01",1,false));
+    VERIFY(checkLimit("Extra00;Meta;Extra01",769));
+    VERIFY(checkLimit("extra00;Extra00;MoD3;[NONE];Unknown",384));
+    std::string list;
+    for (unsigned j=0;j<32;++j) {
+        auto key=j<8?RegionTable::fixed[j]:names.rows[j-8].name;
+        VERIFY(checkLimit(key,1u<<j));
+        if (j) list+=';';
+        list+=key;
+    }
+    VERIFY(checkLimit(list.c_str(),UINT32_MAX));
     VERIFY(allocated && allocated==released);
     VERIFY(isolation()==0);
-    const auto before=allocated;
-    VERIFY(region_index_test::run(file,isSteam)==0);
-    VERIFY(allocated>before && allocated==released);
     VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK && MH_Uninitialize()==MH_OK);
-    printf("Region XML readers passed, %u balanced allocations\n",allocated);
+    VERIFY(parties::build(file,isSteam,masks)==0);
+    VERIFY(active_test::run(file,isSteam)==0);
+    printf("Region XML readers passed, %u balanced allocations\n",allocated.load());
     return 0;
 }
 }

@@ -180,8 +180,12 @@ inline Lease stage(WorldKey key,sd::MetaField input) {
     uintptr_t registry{};
     if (!src::installed || !key.selected || !key.generation ||
         !unique_types::read(image+src::installed->l.registry,&registry,sizeof registry) || !registry) return {};
-    const auto receipt=src::pass.published();
-    auto directory=prepareDirectory(*owner,key.generation,input,*src::installed,registry,src::pass,src::dispatch);
+    auto receipt=src::pass.published();
+    if (!receipt && input.status==sd::FieldStatus::Present && !input.bytes.empty() &&
+        input.bytes.size()<=sd::MaxEnvelopeBytes)
+        receipt=src::restoreSources(src::pass,*src::installed,registry);
+    if (!receipt || receipt!=src::pass.published()) return {};
+    auto directory=prepareDirectory(*owner,key.generation,input,*src::installed,registry,src::pass,src::dispatch,receipt);
     if (!directory && receipt && receipt==src::pass.published() && src::enabled.load())
         directory=preserveField(input,key.generation,receipt);
     return directory;

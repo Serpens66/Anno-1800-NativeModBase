@@ -166,7 +166,7 @@
           "sha256": "dd6426a99907919f148c04d9227e654eb80f498ff865499747138294a6c7da13",
           "entry16": "48895c2410488974241848897c242055"
         },
-        "ruinUpgradeCheck": {
+        "skyscraperUpgradeCheck": {
           "rva": "0xc18c50",
           "size": "0xd1",
           "sha256": "c5f0be6871436263c3dd11a1b7f155afe4e9e6ddd67c5db3c1561c30b249c4dc",
@@ -297,6 +297,36 @@
           "size": "0x209",
           "sha256": "eb796ea9afc360987a323c11686e3c28bef3d2db513cb38ff0bd664474e0211d",
           "entry16": "48895c241048896c2418488974242057"
+        },
+        "skyscraperProperty": {
+          "rva": "0x20085e0",
+          "size": "0xfd",
+          "sha256": "54d0115dc9c5f42214d88fb74bb1eeb26e242ee1aeecb2637a177929078c037b",
+          "entry16": "4c8bdc49895b10574881ec9000000048"
+        },
+        "downgradeCheck": {
+          "rva": "0xc18b80",
+          "size": "0x6b",
+          "sha256": "b9cfac2d2f3a483c9a43f26c61a1350b1731dfb35a24e14b230bc9c91c30c1d8",
+          "entry16": "40534883ec20488bd9e8a2feffff84c0"
+        },
+        "previousTier": {
+          "rva": "0x203e9a0",
+          "size": "0xe",
+          "sha256": "422bf3a0ff36dfffc3bee21534bb9629f95b0e77c7cd4086c92288b42ca6d390",
+          "entry16": "4c8bd1440fb6ca49bbb301000000"
+        },
+        "treePreview": {
+          "rva": "0xb3d3b0",
+          "size": "0x92c",
+          "sha256": "a37fc53b84ee0ca9ad518e740f45dffd4d22135ce0c9b653d2874948cb2f3b35",
+          "entry16": "488bc448895808488970184889782088"
+        },
+        "treeTile": {
+          "rva": "0x295980",
+          "size": "0x2e0",
+          "sha256": "fe906bf85d714304e18cf4ab15371739b8c79487b53b2054d4a96dc811f66bc7",
+          "entry16": "48895c240848896c2410488974241848"
         }
       }
     },
@@ -465,7 +495,7 @@
           "sha256": "d6831d1ba4de2ae3e4b289b5e3f2da501c061aed7e2ee44dce727802aa9ba935",
           "entry16": "48895c2410488974241848897c242055"
         },
-        "ruinUpgradeCheck": {
+        "skyscraperUpgradeCheck": {
           "rva": "0xc1c5f0",
           "size": "0xd1",
           "sha256": "973956e1138547f7d86f8a736638064ab72f1aac043d6b71bc6d84ab1b9ec421",
@@ -596,6 +626,36 @@
           "size": "0x209",
           "sha256": "8099cd4a4c3395e113582a829be03ef4539fbce74c56b3132173f9c90807622e",
           "entry16": "48895c241048896c2418488974242057"
+        },
+        "skyscraperProperty": {
+          "rva": "0x200bf90",
+          "size": "0xfd",
+          "sha256": "22d3ca93309609be000a770955a804adad896c486bc2993e209f73dbaa20be72",
+          "entry16": "4c8bdc49895b10574881ec9000000048"
+        },
+        "downgradeCheck": {
+          "rva": "0xc1c520",
+          "size": "0x6b",
+          "sha256": "3971db99f1a7eeeded0ae70a77c49372bf6087182aea9cbea9c5d127d15a2f57",
+          "entry16": "40534883ec20488bd9e8a2feffff84c0"
+        },
+        "previousTier": {
+          "rva": "0x2042350",
+          "size": "0xe",
+          "sha256": "422bf3a0ff36dfffc3bee21534bb9629f95b0e77c7cd4086c92288b42ca6d390",
+          "entry16": "4c8bd1440fb6ca49bbb301000000"
+        },
+        "treePreview": {
+          "rva": "0xb40d50",
+          "size": "0x92c",
+          "sha256": "2f8ffd45888ae493506b9430c2550a3b38fd5f6bce579bf799796724f1be08f2",
+          "entry16": "488bc448895808488970184889782088"
+        },
+        "treeTile": {
+          "rva": "0x298c70",
+          "size": "0x2e0",
+          "sha256": "1d5cf73558d18d4ea7ca48b781fc2cd411e283250c18075563b3e91f8c4f77db",
+          "entry16": "48895c240848896c2410488974241848"
         }
       }
     }

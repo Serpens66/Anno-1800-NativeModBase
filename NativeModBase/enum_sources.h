@@ -74,6 +74,15 @@ struct Pass {
     DWORD collecting{};
     bool ready{},invalid{};
     uint64_t epoch{},receipt{},outstanding{};
+    // A saved world can arrive without either loader sort in this
+    // process. Never substitute an empty selection for a real pass,
+    // including one which started but failed or has not yet finished.
+    uint64_t claimRestore() {
+        std::lock_guard guard(lock);
+        if (epoch || receipt || outstanding || collecting || ready || invalid || !selected.empty()) return 0;
+        outstanding=++epoch;
+        return outstanding;
+    }
     void begin() {
         std::lock_guard guard(lock);
         receipt=outstanding=0;
@@ -108,6 +117,26 @@ struct Pass {
         out=std::move(selected);
         return true;
     }
+    // The last sort is the publication deadline. A concurrent archive
+    // exchange cannot retain this batch for a later, unrelated registry.
+    bool takeForPublication(Sources& out,uint64_t& token,std::atomic_flag& busy,Log report) {
+        if (busy.test_and_set()) {
+            {
+                std::lock_guard guard(lock);
+                if (!ready) return false;
+                ready=false;
+                invalid=true;
+                selected.clear();
+            }
+            report("enum sources rejected overlapping publication at loader deadline");
+            return false;
+        }
+        try {
+            if (take(out,&token)) return true;
+        } catch (...) { busy.clear(); throw; }
+        busy.clear();
+        return false;
+    }
     void complete(uint64_t token,uint64_t sequence) {
         std::lock_guard guard(lock);
         if (token && token==outstanding && !invalid && !collecting && !ready) {
@@ -128,7 +157,7 @@ struct Request {
     const Plan& plan;
     std::array<NmbEnumAddition,unique_types::maxCount> rows{};
     uint32_t size{};
-    bool submitted{},invalid{};
+    bool submitted{},invalid{},restoreOnly{};
     region::RegionTable* trial{};
     bool regionsSubmitted{};
 };
@@ -156,7 +185,7 @@ inline int __cdecl entry(uint32_t index,NmbEnumAddition* out) {
 inline int __cdecl submit(const NmbEnumAddition* rows,uint32_t count) {
     if(!current) return 0;
     auto& r=*current;
-    if (r.submitted || count>unsigned(unique_types::maxCount-r.plan.count) ||
+    if (r.submitted || (r.restoreOnly && count) || count>unsigned(unique_types::maxCount-r.plan.count) ||
         (count && (!rows || !read(rows,r.rows.data(),count*sizeof(*rows))))) {
         r.invalid=true;
         return 0;
@@ -181,9 +210,12 @@ inline int __cdecl regionSubmit(const NmbRegionAddition* rows,uint32_t count) {
     r.regionsSubmitted=true;
     return 1;
 }
-inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::RegionTable* trial=nullptr) noexcept {
+inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::RegionTable* trial=nullptr,
+                        bool restoreOnly=false) noexcept {
+    if (restoreOnly && (trial || !selected.empty())) return 0;
     if(!plan.matches() || !unique_types::registryMatches(plan.base,plan.l,registry)) { logLine("enum source table integrity check failed"); return 0; }
     Request request{selected,plan};
+    request.restoreOnly=restoreOnly;
     const NmbEnumSources payload{sizeof(NmbEnumSources),NMB_ENUM_SOURCES_VERSION,
         static_cast<uint32_t>(selected.size()),plan.count,unique_types::maxCount,source,entry,submit};
     std::unique_ptr<region::RegionTable> staged;
@@ -224,6 +256,24 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
     return sequence;
 }
 
+// Restore saved identities using the same module and verified physical
+// prefix as normal. No filesystem discovery, new claims or fabricated
+// receipt. The two-phase archive exchange can restore saved rows later.
+inline uint64_t restoreSources(Pass& state,Plan& plan,uintptr_t registry) {
+    if (!enabled.load() || !dispatch || !logLine || current || running.test_and_set()) return 0;
+    struct Exit { ~Exit(){ running.clear(); } } exit;
+    if (!plan.written || !plan.restored || !plan.matches() ||
+        !unique_types::registryMatches(plan.base,plan.l,registry)) return 0;
+    const auto token=state.claimRestore();
+    if (!token) return 0;
+    Sources empty;
+    const auto sequence=publish(empty,plan,registry,nullptr,true);
+    state.complete(token,enabled.load()?sequence:0);
+    if (!sequence || state.published()!=sequence) return 0;
+    logLine("enum archive restoring saved definitions without a loader selection");
+    return sequence;
+}
+
 // Separate the signed-in loader thread from the cache worker. The second
 // sort only closes collection. Its contents are never imported.
 inline void (*sortOriginal)(void*,void*){};
@@ -231,10 +281,16 @@ inline unsigned char (*filterOriginal)(Byte*,void*,void*){};
 
 inline Byte* image{};
 
+// Second consumer of the same two hooks: native modules inside mods.
+enum class Stage { begin, accepted, finish };
+inline std::atomic<void(*)(Stage,const Byte*) noexcept> observer{};
+
 inline void sortHook(void* self,void* output) {
     auto ret=reinterpret_cast<uintptr_t>(_ReturnAddress())-reinterpret_cast<uintptr_t>(image);
     sortOriginal(self,output);
     auto error=GetLastError();
+    if (const auto notify=observer.load(); notify && (ret==0xa65da || ret==0xa6b56))
+        notify(ret==0xa65da ? Stage::begin : Stage::finish,nullptr);
     if (enabled.load()) {
         try {
             if (ret==0xa65da) {
@@ -246,11 +302,12 @@ inline void sortHook(void* self,void* output) {
                 Sources selected;
                 uintptr_t registry{};
                 uint64_t token{};
-                if (pass.take(selected,&token) && installed && installed->written && installed->restored &&
-                    read(image+installed->l.registry,&registry,sizeof registry) && registry &&
-                    !running.test_and_set()) {
-                    const auto sequence=publish(selected,*installed,registry);
-                    running.clear();
+                if (pass.takeForPublication(selected,token,running,logLine)) {
+                    struct Exit { ~Exit(){ running.clear(); } } exit;
+                    uint64_t sequence{};
+                    if (installed && installed->written && installed->restored &&
+                        read(image+installed->l.registry,&registry,sizeof registry) && registry)
+                        sequence=publish(selected,*installed,registry);
                     pass.complete(token,sequence);
                 }
             }
@@ -262,6 +319,7 @@ inline unsigned char filterHook(Byte* mod,void* a,void* b) {
     const bool final=_ReturnAddress()==image+0xa3b81;
     const auto result=filterOriginal(mod,a,b);
     auto error=GetLastError();
+    if (const auto notify=observer.load(); notify && final && result) notify(Stage::accepted,mod);
     if (final && result && enabled.load()) {
         try { pass.add(mod,logLine); }
         catch (...) { enabled=false; logLine("enum source collection failed"); }
@@ -280,22 +338,26 @@ inline bool direct(Byte* base,unsigned caller,unsigned target) {
     memcpy(&rel,code+1,4);
     return int64_t(caller)+5+rel==target;
 }
-inline bool prepare(const char*,bool steam,Byte* base) {
+// The two hooks alone, without the enum provider's own requirements.
+inline bool prepareLoader(bool steam,Byte* base) {
     auto [sort,filter]=targets(steam);
-    const unsigned cache=steam ? 0x203b760u : 0x2037db0u;
-    const unsigned reload=steam ? 0xa67eff : 0xa645af;
     constexpr Byte sortBytes[]{0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x74,0x24,0x10,0x48,0x89,0x7c,0x24,0x20,0x55};
     constexpr Byte filterBytes[]{0x4c,0x8b,0xdc,0x4d,0x89,0x43,0x18,0x49,0x89,0x53,0x10,0x53,0x55,0x56,0x57,0x41};
-    constexpr Byte cacheBytes[]{0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x57,0x48,0x83,0xec,0x60,0x48};
     if (!base || !matches_bytes(base+sort,sortBytes) || !matches_bytes(base+filter,filterBytes) ||
-        !matches_bytes(base+cache,cacheBytes) || !direct(base,0xa65d5,sort) || !direct(base,0xa6b51,sort) ||
-        !direct(base,0xa3b7c,filter) || !direct(base,reload,cache) ||
-        !direct(base,0xa6a85,0xa3ac0) || !unique_types::early(base,unique_types::layout(steam))) return false;
+        !direct(base,0xa65d5,sort) || !direct(base,0xa6b51,sort) ||
+        !direct(base,0xa3b7c,filter) || !direct(base,0xa6a85,0xa3ac0)) return false;
     image=base;
 
     sites={{{"enum.loader.sort",base+sort,reinterpret_cast<void*>(&sortHook),reinterpret_cast<void**>(&sortOriginal)},
             {"enum.loader.filter",base+filter,reinterpret_cast<void*>(&filterHook),reinterpret_cast<void**>(&filterOriginal)}}};
     return true;
+}
+inline bool prepare(const char*,bool steam,Byte* base) {
+    const unsigned cache=steam ? 0x203b760u : 0x2037db0u;
+    const unsigned reload=steam ? 0xa67eff : 0xa645af;
+    constexpr Byte cacheBytes[]{0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x57,0x48,0x83,0xec,0x60,0x48};
+    return base && matches_bytes(base+cache,cacheBytes) && direct(base,reload,cache) &&
+        unique_types::early(base,unique_types::layout(steam)) && prepareLoader(steam,base);
 }
 inline std::span<const HookSpec> hooks(const char*) noexcept { return sites; }
 } // namespace nmb::enum_sources

@@ -48,3 +48,18 @@ The normal initialization path calls the common patch function at `0x3C1058` and
 
 The reference describes `activation.json`. This executable's parser at `0xAAE40` constructs `activations.json` at `0xAAE83` and is reached twice from the actual loader function. Both filename variants were absent in both manual mod roots in this investigation. This filename observation is for the inspected build. [Mod activation reference](https://jakobharder.github.io/anno-mod-loader/profiles/)
 
+## Mod selection pass on both builds
+
+Static audit, 2026-12-25, Capstone 5.0.7, of Ubisoft `b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535` and Steam `c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7`. A byte scan of the executable sections listed direct `E8`/`E9` references. Indirect references were not searched.
+
+| Contract | Ubisoft | Steam |
+| --- | --- | --- |
+| Only direct call of loader `0xA5160` | `0x3BCAE9` in `0x3BC950` | `0x3BFDD9` in `0x3BFC40` |
+| Direct calls of that patch function | `0x3C1058`, `0x451DE9`, `0x452783`, `0x5074AC`, `0x519E05`, `0x5E0A84` | `0x3C4348`, `0x455169`, `0x455B03`, `0x50A78C`, `0x51D0E5`, `0x5E3D64` |
+| Only direct call of mod processing `0xA3AC0` | `0xA6A85`, inside the loader | same |
+| Final acceptance | call `0xB7400` at `0xA3B7C`, nonzero `AL` at `0xA3B81` | same |
+| Sorts that bracket selection | returns `0xA65DA` and `0xA6B56` | same |
+
+Six direct callers reach one shared loader pass, so a process can run it more than once. A consumer must treat each pass as a new complete selection. `0xB7400` has other callers for earlier predicates and recursive parent checks. Only the return at `0xA3B81` identifies the final decision.
+
+On the [observed Ubisoft startup](enum-profile-comparison.md#two-passes-on-the-modded-startup-path) the first pass follows an initial ToolOne load. Selection is therefore too late for work that requires a null asset registry. [Source object fields](enum-profile-comparison.md#active-mod-source) are documented separately. Disabled copies, real subscriptions, browser reloads and the Steam runtime were not executed for this audit.

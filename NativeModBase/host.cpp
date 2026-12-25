@@ -24,6 +24,7 @@
 #include "unique_types.h"
 #include "enum_sources.h"
 #include "enum_archive_live.h"
+#include "mod_modules.h"
 
 #include <Windows.h>
 #include <bcrypt.h>
@@ -208,8 +209,10 @@ uint32_t DispatchPolicy(const char* id, const void* payload, uint32_t size) noex
 
 void LogRejectedModule(const fs::path& path, std::string_view reason);
 
-void LoadModules(const fs::path& directory) {
-    if (!fs::is_directory(directory)) return;
+// Returns the number of accepted modules.
+size_t LoadModules(const fs::path& directory) {
+    if (!fs::is_directory(directory)) return 0;
+    size_t acceptedCount = 0;
     std::vector<fs::path> paths;
     for (const auto& entry : fs::directory_iterator(directory)) {
         if (entry.is_regular_file() && _wcsicmp(entry.path().extension().c_str(), L".dll") == 0) paths.push_back(entry.path());
@@ -292,7 +295,31 @@ void LoadModules(const fs::path& directory) {
             // Provisional callbacks are gone; init must not have started workers.
             FreeLibrary(module);
             LogRejectedModule(path, "native ABI, identity, capability or registration rejected");
-        } else Log("native module accepted: " + identity + "\r\n");
+        } else {
+            ++acceptedCount;
+            Log("native module accepted: " + identity + "\r\n");
+        }
+    }
+    return acceptedCount;
+}
+
+// Requested before any module can register, so none can take the identity.
+// Two groups: without the notice the list for the next start still works.
+void RequestModModules() {
+    if (!policies.begin("nativemodbase.mods")) return;
+    bool requested = false;
+    for (const auto& [group, id] : {std::pair{"list", nmb::mods::ListCap}, std::pair{"notice", nmb::mods::NoticeCap}}) {
+        if (!policies.begin_group(group)) continue;
+        requested |= policies.submit_group(policies.subscribe(id,NmbPlaceNoVote,nullptr));
+    }
+    policies.finish(requested);
+}
+
+// Installed modules load first and win against a copy inside a mod.
+void LoadModModules(const fs::path& directory) {
+    for (const auto& staged : nmb::mods::prepareStart(directory,Fingerprint,Log,nmb::mods::dialog)) {
+        Log("native modules from mod: " + staged.mod.id + "\r\n");
+        nmb::mods::known[staged.mod.id].loaded = LoadModules(staged.directory) != 0;
     }
 }
 
@@ -457,6 +484,10 @@ void Initialize() {
          "Read-only session, area and island queries inside callbacks. No hooks.",NMB_VOTE_NONE},
         {NMB_CAP_MATCH,nmb::match::prepare,nmb::match::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Compares native modules and settings in the multiplayer lobby. Live acceptance pending.",NMB_VOTE_NONE},
+        {nmb::mods::ListCap,nmb::mods::prepare,nmb::mods::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Host only. Active mods with native modules for the next start.",NMB_VOTE_NONE},
+        {nmb::mods::NoticeCap,nmb::mods::prepare,nmb::mods::hooks,NMB_EVIDENCE_STATIC,
+         "Host only. Restart notice.",NMB_VOTE_NONE},
         {NMB_CAP_DLC_SLOT_ORE_PERSISTENCE,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Experimental MP/coop requires identical providers, assets and synchronized edits on all peers.",NMB_VOTE_NONE}
     };
@@ -489,7 +520,9 @@ void Initialize() {
     }
     activation.store(NMB_CAP_PREPARED,std::memory_order_release);
 #ifndef NMB_ORE_TRACE
+    RequestModModules();
     LoadModules(directory/L"modules");
+    if (policies.wants(nmb::mods::ListCap)) LoadModModules(directory);
     RequestMatch();
 #else
     Log("ore trace diagnostic only, observer and module loading disabled\r\n");
@@ -756,6 +789,7 @@ void Initialize() {
         };
         nmb::enum_sources::enabled.store(true,std::memory_order_release);
     }
+    if (policies.wants(nmb::mods::ListCap)) nmb::enum_sources::observer.store(nmb::mods::observe);
 #ifdef NMB_ORE_TRACE
     nmb::trace::Probe{}.emit("active",{installedPatches.size()});
 #endif

@@ -1,7 +1,10 @@
 #include "offline_image.h"
 #include "../profiles.h"
 #include "../enum_archive_live.h"
+#include "../enum_archive_session.h"
+#include "../enum_archive_session_writer.h"
 #include "../region_pins.h"
+#include "../region_active_archive.h"
 #include <cstdio>
 #include <thread>
 
@@ -85,7 +88,135 @@ uint64_t exchange(const char* id,const void* bytes,uint32_t size) noexcept {
     if (fault==9) archivePass.begin();
     return 503;
 }
+es::Pass* interruptRestore{};
+unsigned restores{},restoreFault{};
+uint64_t restoreEvent(const char* id,const void* bytes,uint32_t size) noexcept {
+    ++restores;
+    if (strcmp(id,NMB_CAP_ENUM_SOURCES) || size!=sizeof(NmbEnumSources)) return 0;
+    const auto& api=*static_cast<const NmbEnumSources*>(bytes);
+    NmbEnumAddition row{};
+    if (api.sources || api.registered!=40 || !api.entry(39,&row) || strcmp(row.name,"Mod22")) return 0;
+    if (restoreFault==1) return 502;
+    if (restoreFault==2) {
+        NmbEnumAddition added{"NotSaved",67};
+        if (api.submit(&added,1)) failed=true;
+    }
+    if (!api.submit(nullptr,0)) return 0;
+    if (interruptRestore && restoreFault==4) {
+        // Finish a competing selection while restoreSources is still
+        // inside the module callback and owns the publication guard.
+        std::thread loader([] {
+            interruptRestore->begin();
+            interruptRestore->finish();
+            es::Sources selection;
+            uint64_t token{};
+            if (interruptRestore->takeForPublication(selection,token,es::running,report) ||
+                !es::running.test() || token || lastLog.find("overlapping publication")==std::string::npos)
+                failed=true;
+        });
+        loader.join();
+    } else if (interruptRestore) interruptRestore->begin();
+    return restoreFault==3?0:501;
+}
+int restoreTest(es::Plan& plan,uintptr_t live) {
+    es::dispatch=restoreEvent;
+    es::Pass state;
+    auto restore=[&](es::Pass& p){return es::restoreSources(p,plan,live);};
+    es::enabled=false;
+    VERIFY(!restore(state));
+    es::enabled=true;
+    VERIFY(!es::restoreSources(state,plan,0) && !es::running.test());
+    VERIFY(!es::running.test_and_set());
+    VERIFY(!restore(state) && es::running.test());
+    es::running.clear();
+    VERIFY(!restores && restore(state)==501 && state.published()==501 && restores==1);
+    VERIFY(!restore(state) && restores==1 && state.published()==501);
+    state.begin();
+    VERIFY(!state.published() && !restore(state));
+    state.finish();
+    VERIFY(!restore(state));
+    uint64_t token{};
+    es::Sources empty;
+    VERIFY(state.take(empty,&token) && !restore(state));
+    state.complete(token,0);
+    VERIFY(!restore(state) && !state.published() && restores==1);
+    for (restoreFault=1;restoreFault<=3;++restoreFault) {
+        es::Pass rejected;
+        VERIFY(!restore(rejected) && !rejected.published() && !restore(rejected));
+        VERIFY(plan.count==40 && !failed && !es::running.test() && !es::current);
+    }
+    restoreFault=0;
+    es::Pass interrupted;
+    interruptRestore=&interrupted;
+    VERIFY(!restore(interrupted) && !interrupted.published() && restores==5);
+    es::Pass collision;
+    interruptRestore=&collision;
+    restoreFault=4;
+    VERIFY(!restore(collision) && !collision.published() && !collision.outstanding &&
+           !collision.ready && collision.invalid && !failed && !es::running.test());
+    collision.begin();
+    collision.finish();
+    VERIFY(collision.takeForPublication(empty,token,es::running,report) && es::running.test());
+    collision.complete(token,603);
+    es::running.clear();
+    VERIFY(collision.published()==603 && !collision.takeForPublication(empty,token,es::running,report) &&
+           !es::running.test());
+    interruptRestore=nullptr;
+    interrupted.finish();
+    VERIFY(interrupted.take(empty,&token));
+    interrupted.complete(token,602);
+    VERIFY(interrupted.published()==602 && !restore(interrupted));
+    es::enabled=false;
+    es::dispatch=receive;
+    return 0;
+}
+int projectionTest() {
+    nmb::region::RegionTable prefix;
+    NmbRegionAddition table[]{{"one","Available",12,8},{"two","Absent",13,9}};
+    VERIFY(prefix.append(table,1));
+    NmbEnumRoute claims[]{{120,8,9,1},{121,9,8,0}};
+    uint8_t bytes[]{1};
+    sd::Record input{1,{1}};
+    VERIFY(!ea::freezeRegions(1,table,2,claims,2));
+    for (unsigned scenario=0;scenario<10;++scenario) {
+        ea::Directory result;
+        ea::Exchange pass{scenario<2?nullptr:&input,result};
+        pass.prefix=&prefix;
+        ea::current=&pass;
+        if (scenario==0) {
+            NmbEnumRoute fresh{12,8,8,0};
+            VERIFY(ea::freezeRegions(1,table,1,&fresh,1));
+            VERIFY(!ea::freeze(nullptr,0,nullptr,0));
+        } else if (scenario==1) VERIFY(!ea::freezeRegions(1,table,2,claims,2));
+        else if (scenario==2) VERIFY(!ea::freeze(bytes,1,nullptr,0));
+        else if (scenario==3) {
+            VERIFY(ea::freezeRegions(1,table,2,claims,2));
+            VERIFY(!ea::freezeRegions(1,table,2,claims,2));
+        } else if (scenario==4) {
+            table[0].owner[0]='x';
+            VERIFY(!ea::freezeRegions(1,table,2,claims,2));
+            table[0].owner[0]='o';
+        } else if (scenario==5) {
+            claims[0].incoming=0;
+            VERIFY(!ea::freezeRegions(1,table,2,claims,2));
+            claims[0].incoming=1;
+        } else if (scenario==6) VERIFY(!ea::freezeRegions(0,table,2,claims,2));
+        else if (scenario==7) VERIFY(!ea::freezeRegions(1,table,25,claims,2));
+        else if (scenario==8) {
+            VERIFY(ea::freezeRegions(0,nullptr,0,nullptr,0) && !result.regions);
+            VERIFY(ea::freeze(bytes,1,nullptr,0));
+        } else {
+            VERIFY(ea::freezeRegions(1,table,2,claims,2) && ea::freeze(bytes,1,nullptr,0));
+            VERIFY(result.regions && result.regions->names.count==2 && prefix.count==1 &&
+                result.regions->active.outgoing(8)==121 && result.regions->active.outgoing(9)==120);
+        }
+        ea::current=nullptr;
+        VERIFY(pass.invalid==(scenario<8));
+    }
+    return 0;
+}
 int archiveTest(es::Plan& plan,uintptr_t live) {
+    VERIFY(projectionTest()==0);
     archivePass.begin();
     archivePass.finish();
     es::Sources empty;
@@ -96,6 +227,7 @@ int archiveTest(es::Plan& plan,uintptr_t live) {
         return ea::prepareDirectory("test.owner",44,field,plan,live,archivePass,exchange);
     };
     sd::MetaField missing{sd::FieldStatus::Missing};
+    VERIFY(!ea::prepareDirectory("test.owner",44,missing,plan,live,archivePass,exchange,502));
     VERIFY(!create({}));
     auto world=create(missing);
     VERIFY(world && world->recordOwner=="test.owner");
@@ -379,11 +511,15 @@ int queueTest() {
 #include "region_xml.inl"
 int wmain(int argc,wchar_t** argv) {
     VERIFY(queueTest()==0);
-    if(argc!=3 && (argc!=4 || (wcscmp(argv[3],L"pools") && wcscmp(argv[3],L"bounds") && wcscmp(argv[3],L"xml")))) return 1;
+    const bool withCalls=argc==4 && !wcscmp(argv[3],L"index_calls");
+    const bool guarded=withCalls || (argc==4 && !wcscmp(argv[3],L"index_guarded"));
+    const bool index=argc==4 && (guarded || !wcscmp(argv[3],L"index") || !wcscmp(argv[3],L"index_original"));
+    if(!index && argc!=3 && (argc!=4 || (wcscmp(argv[3],L"pools") && wcscmp(argv[3],L"bounds") && wcscmp(argv[3],L"xml")))) return 1;
     const bool steam=!wcscmp(argv[2],L"steam");
     if(!steam && wcscmp(argv[2],L"ubisoft")) return 1;
     nmb_test::OfflineImage file;
     VERIFY(file.Load(argv[1],nmb::Profiles[steam].hash,true));
+    if(index) return region_xml_test::index(file,steam,guarded || !wcscmp(argv[3],L"index"),guarded,withCalls);
     if(argc==4 && !wcscmp(argv[3],L"xml")) return region_xml_test::run(file,steam);
     if(argc==4) return pool_test::run(file,steam,!wcscmp(argv[3],L"bounds"));
     auto b=file.base;
@@ -463,6 +599,7 @@ int wmain(int argc,wchar_t** argv) {
     if(!VirtualProtect(b+plan.l.registry,sizeof live,PAGE_READWRITE,&old)) return 101;
     memcpy(b+plan.l.registry,&live,sizeof live);
     if(!VirtualProtect(b+plan.l.registry,sizeof live,old,&ignored)) return 102;
+    VERIFY(restoreTest(plan,live)==0);
     es::publish(selection,plan,0);
     VERIFY(!calls && plan.count==40);
     // Do not dereference an altered live name pointer in an SDK callback.

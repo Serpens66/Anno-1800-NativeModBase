@@ -20,6 +20,7 @@ public:
         uint64_t generation{};
         saved::Mapping mapping;
         saved::RegionMapping regions;
+        std::optional<size_t> regionPrefix;
         bool omit() const {
             return mapping.Saved().empty() && regions.Saved().empty() && original.empty();
         }
@@ -46,7 +47,7 @@ public:
     static uint32_t __cdecl Capture(const NmbSaveDataRecord*, void*, uint32_t,
                                     uint32_t*, uint32_t*, void*) noexcept;
 private:
-    bool Exchange(const NmbEnumArchive&);
+    bool Exchange(const NmbEnumArchive&,const NmbRegionArchive*);
     bool EditPin(const NmbEnumPin&);
     // An in-flight edit must never deny the next source pass or world load.
     std::atomic<std::shared_ptr<const Editor>> editor_;

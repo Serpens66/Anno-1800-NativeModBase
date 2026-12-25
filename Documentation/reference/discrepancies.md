@@ -253,7 +253,7 @@ Do not identify the idle ranking cap with the secondary loop. The working databa
 
 ## Construction menu scope (2026-12-24)
 
-Hiding a menu entry does not prevent construction. List validation and BuildGameObject do not check AssociatedRegions. Streets, trees and upgrades use [separate execution paths](../reverse-engineering/construction-build-paths-20261224.md) without the unique-limit check. An AreaID is not portable between games, and one map file path can occur twice in a session. The menu update interval remains open. Production chain popups and the quick access bar do not follow the menu's leaf result, they use the region test `D15040` and the saved pin list. See [unaudited points](../reverse-engineering/construction-menu-scope-20261224.md#not-audited).
+Hiding a menu entry does not prevent construction. List validation and BuildGameObject do not check AssociatedRegions. Streets, trees and upgrades use [separate execution paths](../reverse-engineering/construction-build-paths-20261224.md) without the unique-limit check. An AreaID is not portable between games, and one map file path can occur twice in a session. The menu update interval remains open. Production chain popups and the quick access bar do not follow the menu's leaf result, they use the region test `D15040` and the saved pin list. The bar is redrawn on entering a session, not on a change of island. Skyscraper floors and downgrades have [their own checks](../reverse-engineering/construction-build-paths-20261224.md#skyscraper-floors) beside `D14580`. An earlier version of that chapter called the skyscraper check `C18C50` a ruin check. See [unaudited points](../reverse-engineering/construction-menu-scope-20261224.md#not-audited).
 
 ## Multiplayer mod comparison (2026-12-25)
 
@@ -262,3 +262,23 @@ The join popup and the refusal of "ready" are independent. The popup compares na
 ## Region building index (2026-12-25)
 
 The historical mask audit line 221 says QWORD +50. Both executables compare DWORD +50 with R8D for nonzero tags. The upper 24 token bits are ignored. See the [paired evidence](../reverse-engineering/enum-profile-comparison.md#region-building-index).
+
+## Missing loader selection before a saved world (2026-12-25)
+
+An empty selection and an unobserved selection are different. In one Ubisoft run the game reported an installed disposable mod as missing. Only the initial XML pass was observed before loading. The previous experimental host skipped publication and the subsequent save had lost its field. The [paired audit and Ubisoft traces](../reverse-engineering/enum-profile-comparison.md#ubisoft-xml-pass-order-and-absent-loader-selection) separate this case from a valid reorder and controlled regression tests. The cause of the missing selection is unresolved.
+
+### RegionPriorities bounds ordering
+
+The Region specification describes rejection before the mask test. The [paired final selection loop](../reverse-engineering/enum-profile-comparison.md#constructionai-priority-load-before-the-mask-check) loads the priority before that rejection on both builds. A table extension cannot rely on the mask guard for safe indexing. The three-record sorter instead substitutes ordinal 1 before loading. The [full sorter and resolver](../reverse-engineering/enum-profile-comparison.md#constructionai-full-priority-sort-and-missing-session-links) also demonstrate why the raw return value 8 cannot distinguish missing assets from the first additional Region. The private tests do not establish that an invalid candidate reaches the loop in ordinary gameplay.
+
+### Python-only script functions
+
+Exact-name misses in the live Lua capture overstated the gap. [Registration code](../reverse-engineering/lua-python-gaps.md) also binds the GameObject and Logger methods to Lua. The Lua root `condition` was absent from that capture but present in a later new game. Its caller is unknown.
+
+### Scope of the object lookup component
+
+The object foundations chapter calls the TLS +15A8 object session-facing. It is the current area. Its +E8 component holds the objects of that area only. See [object enumeration](../reverse-engineering/object-enumeration.md).
+
+### Participant filter of ActionChangeParticipant
+
+`ObjectFilter/ObjectParticipantID` reads like a restriction to one owner. In one [live run](../reverse-engineering/lookup-foundations.md#actionchangeparticipant-observed) the action changed matching objects of every owner. Filter by a label or a unique GUID instead.

@@ -97,10 +97,6 @@ NMB_LAYOUT(RegionMetaSoundConfig, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(stRegionConfig, 0x74, b32)
 NMB_END()
 
-NMB_LAYOUT(RegionRewardPool, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(rewardPools, 0x10, b32)
-NMB_END()
-
 NMB_LAYOUT(RegionConstructionAI, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(crafterBegin, 0x58, ptr)
 NMB_FIELD(crafterEnd, 0x60, ptr)
@@ -148,10 +144,6 @@ NMB_LAYOUT(RegionGlobalConstructionAIBalancing, Both, "enum-region-specification
 NMB_FIELD(regionStreets, 0xD8, b288)
 NMB_END()
 
-NMB_LAYOUT(RegionThirdParty, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(allowedRegions, 0x10, u32)
-NMB_END()
-
 NMB_LAYOUT(RegionRandomIsland, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(islandRegion, 0x18, u32)
 NMB_END()
@@ -189,10 +181,6 @@ NMB_FIELD(citySizesBegin, 0x8, ptr)
 NMB_FIELD(citySizesEnd, 0x10, ptr)
 NMB_FIELD(citySizesCapacity, 0x18, ptr)
 NMB_FIELD(happinessPerAttractivenessLevelDif, 0x20, f32)
-NMB_END()
-
-NMB_LAYOUT(RegionTourismFeature, Both, "enum-region-capacity-20261215.md")
-NMB_FIELD(regionSpecialistPools, 0x1F8, b192)
 NMB_END()
 
 NMB_LAYOUT(ParticipantSelection, Both, "enum-participant-specification-20261215.md")

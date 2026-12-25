@@ -10,10 +10,12 @@ How streets, rails, trees, upgrades, blueprints, scripts and AI create or change
 | Build list, copy | `B41A40` | `8C04E0` | Yes |
 | Street | `B3A650` per tile | `2916A0` | No |
 | Rail | `B344C0` per tile | `2916A0` | No |
-| Tree | None identified | `295C70` | No |
+| Tree | `295980` per tile | `295C70` | No |
 | Building upgrade, residence tier | `D14580` | `C17830`, `C18020` | No |
 | Blueprint to real building | `D14580` | `C17830`, `C18020` | No |
-| Ruin | `C18C50` | `C17830`, `C18020` | No |
+| Skyscraper floors | `C18C50` | `C17830`, `C18020` | No |
+| Downgrade | `C18B80` | `14EB630` | No |
+| Ruin | `D14580` | `C17830`, `C18020` | No |
 | Script, quest or item spawn | None | `8C04E0` with forced flag 4 | No |
 | AI building | AI planning | `8C04E0` | Yes |
 | AI street | AI planning | `1491630`, `148C7C0`, `C5BA50` | No |
@@ -61,6 +63,12 @@ A confirmed action reaches `295C70`, "rdgs::CWorldManager::BuildTrees", through 
 
 `treeType` is an index, not a GUID. The planter GUID is in the region property (`20227E0(regionAsset)`) at `+1140 + 12 * treeType`. The tree mode setter `B3CF80` searches the same table by GUID, which proves 20 rows of 12 bytes with the GUID first. `890B20(session)` returns the region GUID. The third argument is the tree count used for costs. The only caller ignores the result, so skipping the call skips cost and planting together.
 
+The preview runs in `B3D3B0(mode, bool confirm, int32_t x, int32_t z)`. The planter GUID is the DWORD at mode`+8`. Each tile asks
+
+    bool 295980(worldManager, int32_t x, int32_t z, uint16_t area, void* list)
+
+and `B3DCE0` draws a refused tile as blocked. The only other direct caller is `295C70`, where the GUID is not available from the mode.
+
 ## Upgrades, residence tiers and blueprints
 
 Message `14EB310` calls `C17830`. It collects candidates, including "all of this type", and checks each with
@@ -82,7 +90,27 @@ Accepted objects go to `C18020`, which changes the GUID through `C16310` ("CGame
 
 Residence tiers use the same property. Example: `1010343` has `NextGUID` `1010344`. Warehouses, harbour and city institution buildings use it too.
 
-Ruins use `C18C50` in place of `D14580` and rebuild an existing object.
+A ruin is a separate branch inside `D14580`: component `0x13B` with bit 2 set at `+3C`. The rebuild keeps the object.
+
+### Upgrade arrows
+
+The icons above houses are InfoLayerIcon assets, registered in `1046F20`. `1047EA0` shows the first icon whose predicate is true. The predicates for residences and buildings (`10B5730`), blueprints (`10471B0`) and ruins (`D74100`) call `D14580`. Skyscrapers use `10B5850`, which calls `C18C50`. A filter on these two checks therefore covers the arrows too.
+
+### Skyscraper floors
+
+    bool C18C50(object, CheckState* outOrNull)
+
+`object` is the GameObject itself, not the Upgradable component. The target is the DWORD at `+78` of the asset property `20085E0(asset)` (FloorStackOwner, `UpgradeTargetGUID`). Example: `1010346` leads to `601888`. `D14580` is not called. Interface (`2786C0`, `279840`, `10B5850`) and execution (`C17830`) share the check. `C18BF0` only answers whether an unlocked target exists.
+
+### Downgrades
+
+    bool C18B80(object, bool floors)
+
+The interface (`2786C0`, `279840`, `10B55D0`, `10B5680`, `2EB15C0`) and the receiver `14EB630` share it. The receiver then changes the GUID through `C16310` or `C175C0`. `floors` must match whether FloorCount at FloorStackOwner`+10` is above zero. The target comes from
+
+    uint32_t 203E9A0(registry, uint32_t guid)    // previous GUID, 0 = none
+
+which `C18B80` reaches through `C18A30`. While the byte at settings`+93` is set, both functions skip the lookup and the receiver only clears a planned upgrade on the object. No GUID changes in that case.
 
 Blueprint placement itself is ordinary placement and passes `B287F0` and `8C04E0`.
 
@@ -97,7 +125,8 @@ Other GUID changes that bypass `D14580`:
 | `D938C0` | Random replacement |
 | `D94790` | Replacement on an event or unlock |
 | `108DBC0` | Monument phases |
-| `14EB050`, `14EB630` | ChangeGUID messages |
+| `14EB050` | ChangeGUID message |
+| `14EB630` | Downgrade message, checked by `C18B80` |
 | `26CCF0` | Slots |
 | `7B4230` | Not identified |
 
@@ -134,7 +163,7 @@ The callers of `B41A40` seen in this audit ignore its return value.
 ## Limits
 
 - A denied street tile shows a red preview in the live game. Dragging streets, message order and undo were not tested.
-- One `D14580` call at `2C371C` has no identified owner.
-- Tree mode has no identified per-tile predicate.
+- The `D14580` call at `2C371C` sits in a callback object created in `26F7D0`. Its trigger was not traced.
+- Skyscraper, downgrade and tree preview findings are static. They were not observed in the game.
 - Upgrades by items and the full list of ChangeGUID message senders were not traced.
 - Refusing an AI request enters its [failure and refund handling](construction-failure-reconciliation-20261216.md).

@@ -164,7 +164,14 @@ struct Plan {
         return build(demo);
     }
     bool build(std::span<const Addition> extra) noexcept {
-        if (table || extra.empty() || extra.size()>maxCount-baseCount) return false;
+        return !extra.empty() && prepareTable(extra);
+    }
+    // Reserve table storage without publishing any experimental rows.
+    // The first loader pass may append from the exact Vanilla count.
+    bool buildBase() noexcept { return prepareTable({}); }
+private:
+    bool prepareTable(std::span<const Addition> extra) noexcept {
+        if (table || extra.size()>maxCount-baseCount) return false;
         Original copy{};
         if (!original(base,copy,l)) return false;
         // The generated row parser uses a signed image-relative displacement.
@@ -202,6 +209,7 @@ struct Plan {
         count=static_cast<uint16_t>(index);
         return true;
     }
+public:
     bool matches() const noexcept {
         return count && restored && tableMatches(expected) && codeMatches(updated);
     }
@@ -260,7 +268,7 @@ struct Plan {
             std::atomic_flag& flag;
             ~Release() { flag.clear(std::memory_order_release); }
         } release{extending};
-        if (!written || !restored || count<=baseCount || count>=maxCount || tail.empty() ||
+        if (!written || !restored || count<baseCount || count>=maxCount || tail.empty() ||
             tail.size()>static_cast<size_t>(maxCount-count) || !canExtend(registry)) return false;
         Extension edit{*this,registry};
         memcpy(&edit.next,&expected,sizeof expected);

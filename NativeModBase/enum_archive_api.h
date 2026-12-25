@@ -30,6 +30,19 @@ typedef struct NmbEnumArchive {
     int (__cdecl *freeze)(const void* record,uint32_t bytes,const NmbEnumRoute* routes,uint32_t count);
 } NmbEnumArchive;
 
+/* Optional private CONFIRM trial only. The receiver supplies its complete
+   world-local table, starting with the registered source prefix. The host
+   verifies that prefix before retaining a copy. The tail has no authority
+   outside this world and never publishes a gameplay Region. Incompatible
+   registrations use compatible=0 with empty arrays to preserve the record
+   without issuing routes. Call once before the ordinary freeze. */
+typedef struct NmbRegionArchive {
+    NmbEnumArchive header;
+    uint32_t region_version, registered_regions;
+    int (__cdecl *freeze_regions)(uint32_t compatible,const NmbRegionAddition* table,uint32_t entries,
+                                  const NmbEnumRoute* routes,uint32_t count);
+} NmbRegionArchive;
+
 /* PIN uses the same event capability with a larger value payload.
    header.size is sizeof(NmbEnumPin). Only copy_record and freeze are
    valid, once each, in that order. Return the complete owner record

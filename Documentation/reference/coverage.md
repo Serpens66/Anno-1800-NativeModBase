@@ -219,7 +219,7 @@ Paired original fire, stance search, rank and sight windows checked against Stea
 
 ## Construction menu scope (2026-12-24)
 
-Static Ubisoft audit of menu state, placement preview, list validation, BuildGameObject admission, [streets, trees, upgrades and blueprints](../reverse-engineering/construction-build-paths-20261224.md) and [island identity](../reverse-engineering/island-identity-20261224.md), with uniquely located Steam entries. Three retained saves were read. A single-player run on the Ubisoft build confirmed menu, preview, upgrade and island reads. No multiplayer or live Steam run. See [evidence and limits](../reverse-engineering/construction-menu-scope-20261224.md).
+Static Ubisoft audit of menu state, placement preview, list validation, BuildGameObject admission, [streets, trees, upgrades, downgrades and blueprints](../reverse-engineering/construction-build-paths-20261224.md) and [island identity](../reverse-engineering/island-identity-20261224.md), with uniquely located Steam entries. Three retained saves were read. A single-player run on the Ubisoft build confirmed menu, preview, upgrade and island reads. No multiplayer or live Steam run. See [evidence and limits](../reverse-engineering/construction-menu-scope-20261224.md).
 
 ## Multiplayer mod comparison (2026-12-25)
 
@@ -227,4 +227,103 @@ Static paired audit of the shared mod list, the join popup and the checksum gate
 
 ## Region building index (2026-12-25)
 
-Original builder and selector exercised offline on both builds with synthetic assets. The extra lists are private test data. Inline readers and lifetime across asset changes remain open. See the [paired evidence](../reverse-engineering/enum-profile-comparison.md#region-building-index).
+Original builder and both selectors exercised offline on both builds with synthetic assets. All ten direct searches ran for every Region WORD with original and expanded bounds in separate processes. The [registry retirement test](../reverse-engineering/enum-profile-comparison.md#registry-retirement-before-building-index-teardown) exercises a synthetic group through the original reset. Two Ubisoft runs show [overlapping registry resets](../reverse-engineering/enum-profile-comparison.md#overlapping-registry-resets-in-ubisoft-single-player) on different threads. A [guarded search experiment](../reverse-engineering/enum-profile-comparison.md#direct-search-after-the-region-getter) covers ten comparisons and a controlled retirement during a paused lookup. A [separate stack walk](../reverse-engineering/enum-profile-comparison.md#unwind-boundaries-at-the-building-list-loads) checks both profiles at the ten list-load calls. The [GUID replacement tests](../reverse-engineering/enum-profile-comparison.md#globalconfig-guid-replacement-queries-and-building-membership) cover two selectors and the separate Building membership branches. [GUIDGroup XML](../reverse-engineering/enum-profile-comparison.md#guidregionreplacements-xml-and-row-identity) and both derived mappings have row and operation tests. Separate private fixtures cover four Session-driven mask filters and the [first selected WorkforceData row](../reverse-engineering/enum-profile-comparison.md#goodvaluebalancing-first-region-and-workforcedata). The [ConstructionAI defense tests](../reverse-engineering/enum-profile-comparison.md#constructionai-defense-lists-and-radius) compare two mask scans and both XML row readers. The [cached Session and scoped demand path](../reverse-engineering/enum-profile-comparison.md#constructionai-cached-session-and-scoped-demand-configuration) and [child eligibility versus identity](../reverse-engineering/enum-profile-comparison.md#constructionai-regional-child-eligibility-and-identity) have paired private-image tests. The [child lifetime test](../reverse-engineering/enum-profile-comparison.md#constructionai-regional-child-lifetime) covers construction, reset, interrupted construction of the group and destruction with empty collections. The [street and limit fixtures](../reverse-engineering/enum-profile-comparison.md#constructionai-streets-bridges-and-per-island-building-limits) cover the XML rows, bridge lookup and sorted per-child limits. [Two building maps](../reverse-engineering/enum-profile-comparison.md#constructionai-building-maps-for-each-child) have different duplicate rules and paired growth tests. The [population index and selection](../reverse-engineering/enum-profile-comparison.md#populationgroup7-index-through-constructionai-building-selection) connect two original XML field readers to private AI children. Full inheritance and container lifetime, live inline reader lifetimes, simultaneous builds and gameplay effects remain open. See the [paired evidence](../reverse-engineering/enum-profile-comparison.md#region-building-index).
+
+The [Ubisoft XML trace](../reverse-engineering/enum-profile-comparison.md#ubisoft-xml-pass-order-and-absent-loader-selection) covers both passes of six replacement groups and four explicit WorkforceData row reads, a reordered registration file and a separate missing-selection observation. Two controlled tests preserved the saved directories without selection notifications.
+
+The paired [production graph tests](../reverse-engineering/enum-profile-comparison.md#constructionai-production-requirements-and-building-links) cover native recursive weights and nonregional links with a pinned synthetic parent. Live AI remains open.
+
+[Regional ornament selection](../reverse-engineering/enum-profile-comparison.md#constructionai-regional-ornaments) has paired XML reader traces and offline tests from a registered name through inheritance, selection and buffer replacement. Real asset loading and placement remain open.
+
+The [configuration lifetime trace](../reverse-engineering/enum-profile-comparison.md#constructionai-configuration-and-cross-thread-lifetime) distinguishes five direct caller paths and two observed Ubisoft modes. [LookAndFeel inheritance](../reverse-engineering/enum-profile-comparison.md#constructionai-lookandfeel-inheritance-across-asset-copies) tracks 49 assignments and six configuration lookups. Publication of extra children and concurrent retirement remain open.
+
+The [ConstructionAI context checks](../reverse-engineering/enum-profile-comparison.md#constructionai-context-and-unqualified-ordinal-calls) distinguish typed Session callers from a raw list ordinal. The latter remains outside the private resolver.
+
+The [ConstructionAI candidate tests](../reverse-engineering/enum-profile-comparison.md#constructionai-candidates-and-priority-filters) cover missing links, 32 Region ordinals and five filtering passes in both profiles. The upstream raw WORD and mask gate remain open.
+
+The [flagged Session comparison](../reverse-engineering/enum-profile-comparison.md#constructionai-flagged-sessions-and-the-missing-link-collision) reproduces the false match for Region 8 in both executables. The private correction requires independent target evidence.
+
+The [unlock requirement audit](../reverse-engineering/enum-profile-comparison.md#constructionai-unlock-requirements-and-level-identity) connects both manager indices to the child level GUID and the flagged Session scan. The tests supply synthetic conditions and do not test unlocking in a live world.
+
+The [participant threshold test](../reverse-engineering/enum-profile-comparison.md#constructionai-participant-threshold) covers the original two-stage lookup and signed comparison. The caller must already hold the participant scope.
+
+The [mixed request comparison](../reverse-engineering/enum-profile-comparison.md#constructionai-mixed-session-requests-and-immediate-submission) now reaches the immediate native queue in both profiles. Participant enumeration, assets and queue storage are synthetic. Delayed scheduling and execution remain open.
+
+The [delayed submission tests](../reverse-engineering/enum-profile-comparison.md#constructionai-delayed-session-submission) use the original random update and two clock sources with controlled state. They stop at queue submission.
+
+The paired [Session membership tests](../reverse-engineering/enum-profile-comparison.md#constructionai-queue-consumption-and-session-membership) cover native insertion and rollback with synthetic components. A [Ubisoft observation](../reverse-engineering/enum-profile-comparison.md#constructionai-retained-requests-in-singleplayer) covers repeated empty-queue updates.
+
+The paired [fresh map settings fixture](../reverse-engineering/enum-profile-comparison.md#fresh-map-settings-and-alternative-templates) covers the alternative template failure and Region fallback before generation. [Repeated AI merges](../reverse-engineering/enum-profile-comparison.md#repeated-constructionai-merges-and-storage) now include native vector growth and complete filtering.
+
+The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-profile-comparison.md#thirdparty-allowedregions-and-map-candidates) cover all 32 XML bits and the temporary Session list. [ActiveRegions in FileDB](../reverse-engineering/enum-profile-comparison.md#possiblethirdparties-activeregions-in-filedb) demonstrates ID loss with the original writer, a private translation test and the absent-group distinction. [MapGeneratorSettings](../reverse-engineering/enum-profile-comparison.md#mapgeneratorsettings-numeric-region-and-nested-rows) covers the separate numeric field in the same serializer. [AI requirement rows](../reverse-engineering/enum-profile-comparison.md#direct-ai-requirement-ids-and-legacy-values) distinguish direct IDs from older fallback forms. [ConstructionAI session data](../reverse-engineering/enum-profile-comparison.md#constructionai-nested-region-in-session-data) covers the separate nested ID and the outer group check. [Second session parse](../reverse-engineering/enum-profile-comparison.md#second-session-parse-and-deferred-sessiondata) distinguishes the manager visit from a successful return and follows deferred SessionData packaging. [Session archive producer](../reverse-engineering/enum-profile-comparison.md#session-archive-producer-and-worker-identity) covers the copied callable, manager write and private worker handoff.
+
+[Nested session archive jobs](../reverse-engineering/enum-profile-comparison.md#nested-session-archive-jobs) traces the separate ConstructionAI writer thread in Ubisoft singleplayer and checks the callback and private handoff against both profiles.
+
+[Deferred FileDB merge](../reverse-engineering/enum-profile-comparison.md#deferred-filedb-merge-and-trailer-counter) checks native descriptor construction, worker output, parent insertion, the independent trailer counter and readback on both profiles.
+
+[Child descriptor handoff](../reverse-engineering/enum-profile-comparison.md#child-descriptor-handoff) checks the queue slot and insertion offset, excludes duplicate child databases and races two workers for one descriptor.
+
+[Session readback with saved Region definitions](../reverse-engineering/enum-profile-comparison.md#session-readback-with-saved-region-definitions) separates field failure from session success on both profiles with a substitute manager and in-memory ID variants.
+
+[UniqueType publication from the original count](../reverse-engineering/enum-profile-comparison.md#uniquetype-publication-from-the-original-count) covers a 38-row initial table, simulated failed extension and retry with all 89 physical slots in both original images.
+
+[Area parent eligibility after publication](../reverse-engineering/enum-profile-comparison.md#area-parent-eligibility-after-publication) exercises the host dispatcher and original menu on both profiles from the 38-row baseline through 89 additions with a synthetic source.
+
+[UniqueType name readers feeding the Area menu](../reverse-engineering/enum-profile-comparison.md#uniquetype-name-readers-feeding-the-area-menu) joins the original row and parent conversions to menu selection on both profiles, including mixed case, 15/16/63 bytes and inherited scope.
+
+[Specialist pool XML through visitor selection](../reverse-engineering/enum-profile-comparison.md#specialist-pool-xml-through-visitor-selection) covers both profiles with named rows at 8 and 31, inherited GUIDs, explicit clearing and temporary vector growth on a test heap.
+
+[TourismFeature cloning and retirement](../reverse-engineering/enum-profile-comparison.md#tourismfeature-cloning-and-retirement) verifies original property clones and destruction on both profiles, with a private catalog and simulated reentry. The parent lookup remains unverified in a live load.
+
+[TourismFeature parent observations](../reverse-engineering/enum-profile-comparison.md#tourismfeature-parent-observations-in-ubisoft-single-player) traces the default, inherited and cloned properties across source registration on Ubisoft with two additional named lists and a save restart. Visitor routing and Steam runtime remain open.
+
+[Visitor specialist selection and reward handoff](../reverse-engineering/enum-profile-comparison.md#visitor-specialist-selection-and-reward-handoff) follows the two original selectors into the visitor result field, using controlled harbor and reward substitutes and a reentrant catalog swap on both profiles.
+
+[Native recursive draw from a visitor pool](../reverse-engineering/enum-profile-comparison.md#native-recursive-draw-from-a-visitor-pool) confirms original eligibility, weighted drawing and result delivery on reduced linked pools in both images. RegionRewardPool and full live item restrictions remain separate.
+
+[RegionRewardPool inheritance, dispatch and enumeration](../reverse-engineering/enum-profile-comparison.md#regionrewardpool-inheritance-dispatch-and-enumeration) covers both parent levels, the mixed-property fallback and three distinct eight-cell loops in the two private images. The validation callback observes zero GUIDs.
+
+[Per-property RegionRewardPool counts](../reverse-engineering/enum-profile-comparison.md#per-property-regionrewardpool-counts) records the exact number of lookups including zero GUIDs across all 25 registration lengths, alongside rollback tests in both private images.
+
+[Nested RegionRewardPool clone](../reverse-engineering/enum-profile-comparison.md#nested-regionrewardpool-clone) verifies the native array helpers, ownership transfer of the additional cells in a controlled clone, and recursive validation with a second 2BA property on both profiles.
+
+[Lua library loading](../reverse-engineering/lua-loadlib.md) traces `package.loadlib` to the Windows loader on the Ubisoft build and records one live single-player run with a minimal DLL. Steam, multiplayer, reload and VM teardown remain open.
+
+[Mod selection pass](../reverse-engineering/modloader-startup.md#mod-selection-pass-on-both-builds) lists the direct callers and the final acceptance site of the integrated loader on both builds. Static evidence. Disabled copies, real subscriptions and the Steam runtime remain open.
+
+[RegionRewardPool startup and call pairing](../reverse-engineering/enum-profile-comparison.md#regionrewardpool-startup-and-call-pairing) separates the cache owner from the reloadable registry and verifies the three dedicated calls with the general getter hook disabled on both profiles.
+
+[Observed walk order in Ubisoft single player](../reverse-engineering/enum-profile-comparison.md#observed-walk-order-in-ubisoft-single-player) places all three 2BA getter checks before the first mod sort. Only the parent resolver returned properties in the captured run.
+
+[Python functions missing in Lua](../reverse-engineering/lua-python-gaps.md) compares both registrations, and records the payload layouts of seven object events from their producers on both profiles. One Ubisoft single-player run confirmed Python access and six of the seven events.
+
+[Object enumeration](../reverse-engineering/object-enumeration.md) records the session, area and bucket layout on both profiles, together with the thread phase of Lua coroutines. The evidence is static. Runtime completeness and full thread safety remain open.
+
+[Lookup, text and script foundations](../reverse-engineering/lookup-foundations.md) records asset, buff, quest, area and participant layouts, the script context, localized texts, popups and keys, the text evaluator, the Lua text runner and the TLS scratch block on both profiles. One Ubisoft single-player session confirmed most of them. A two-computer run confirmed the shared-tick text runner, owner change and script context without a desync. A [table of event producers](../reverse-engineering/lookup-foundations.md#further-event-producers) covers quests, diplomacy, damage, items, expeditions, incidents and others. Session travel, island takeover, research and completed item actions were never reached live. Steam at runtime remains open.
+
+[Regional pool XML after a native clone](../reverse-engineering/enum-profile-comparison.md#regional-pool-xml-after-a-native-clone) records 24 added Region names in a Ubisoft fixture, two stock and two additional pool GUIDs after XML decode, and the overlap between new property reads and old destruction.
+
+[Populated regional pool copies before child XML](../reverse-engineering/enum-profile-comparison.md#populated-regional-pool-copies-before-child-xml) separates two observed Ubisoft slot-8 companion copies from the later selective XML override and explicit zero.
+
+[Lifetime of the regional reward selection](../reverse-engineering/enum-profile-comparison.md#lifetime-of-the-regional-reward-selection) records the signed index, intervening native calls and dual-property fallback for missing snapshots or rows in both private profiles.
+
+[Regional reward at the visitor result](../reverse-engineering/enum-profile-comparison.md#regional-reward-at-the-visitor-result) follows direct, inherited and cleared regional links through the original visitor generator on both private profiles. The manager and area-owner lookup are required by the fixture.
+
+[Compact regional reward selection](../reverse-engineering/enum-profile-comparison.md#compact-regional-reward-selection) covers the paired private getters, stable checked index, stock-only fallback and unresolved deployment boundaries.
+
+[Automatic reward resolver frames](../reverse-engineering/enum-profile-comparison.md#automatic-reward-resolver-frames) records the two native resolver signatures, recursive call sites, snapshot lifetime and independent nested selection in the private profiles.
+
+[Joint publication of the regional reward hooks](../reverse-engineering/enum-profile-comparison.md#joint-publication-of-the-regional-reward-hooks) covers both profiles, all incomplete combinations, crossed trampolines, function body checks and original-byte restoration in private images.
+
+[Cache wait and regional reward publication](../reverse-engineering/enum-profile-comparison.md#cache-wait-and-regional-reward-publication) distinguishes worker dispatch from the two observed wait completions and an independent builder invocation. Includes the paired private ticket tests and the Ubisoft region-fence run.
+
+[Regional property ownership during the second pass](../reverse-engineering/enum-profile-comparison.md#regional-property-ownership-during-the-second-pass) records the paired destructor path and actual Ubisoft ticket propagation across XML, clones, delayed destruction and cache publication.
+
+
+- Regional reward loader identity. The [paired profile audit](../reverse-engineering/enum-profile-comparison.md#registry-arguments-on-regional-load-paths) covers three registry call sites, two Ubisoft single-player traces and scoped ownership tests on both profiles. Dispatch before loader entry and live reward selection remain open.
+
+
+- [Regional worker counters before reset](../reverse-engineering/enum-profile-comparison.md#regional-worker-counters-before-reset). Both dispatcher profiles, four finalizer callers, observed Ubisoft wait and reload counter pairs, and limits of count-based attribution.
+
+
+- [Regional job registration and dispatch](../reverse-engineering/enum-profile-comparison.md#regional-job-registration-and-dispatch). Scheduler inputs and worker slot for both profiles, six observed Ubisoft dispatches with job address reuse and paired coordinator tests.

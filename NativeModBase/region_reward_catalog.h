@@ -1,0 +1,194 @@
+#pragma once
+#include "region_reward_pool.h"
+#include <mutex>
+#include <unordered_map>
+
+namespace nmb::region {
+// One builder per cache pass. The native caller owns the source and
+// destination until the corresponding read or clone returns.
+class RewardCatalog final {
+    using Byte=unsigned char;
+    using Rows=std::shared_ptr<const RegionalRewards>;
+    struct Entry {uint64_t ticket; Rows rows;};
+    Byte* const image_;
+    const bool steam_;
+    const RegionTable names_;
+    std::mutex mutex_;
+    std::unordered_map<const Byte*,Entry> entries_;
+    uint64_t next_{};
+    bool closed_{};
+    size_t pending_{};
+    struct Pending {
+        RewardCatalog& builder;
+        ~Pending() {
+            std::lock_guard lock(builder.mutex_);
+            --builder.pending_;
+        }
+    };
+
+    Rows find(const Byte* property) const {
+        auto it=entries_.find(property);
+        return it==entries_.end()?nullptr:it->second.rows;
+    }
+
+public:
+    RewardCatalog(Byte* image,bool steam,const RegionTable& names)
+        :image_(image),steam_(steam),names_(names) {}
+
+    // Decode after the original property reader. Resolve the parent
+    // through the game, including its second-level fallback.
+    bool decode(const Byte* property,Byte* reader) {
+        if (!image_ || !property) return false;
+        uint64_t ticket;
+        {
+            std::lock_guard lock(mutex_);
+            if (closed_) return false;
+            ticket=++next_;
+            entries_.insert_or_assign(property,Entry{ticket,{}});
+            // Retirement or a nested read can remove this placeholder
+            // before the native XML call returns.
+            ++pending_;
+        }
+        Pending pending{*this};
+        auto resolve=reinterpret_cast<const Byte*(*)(const Byte*)>(image_+(steam_?0x2368a20:0x2365070));
+        auto source=resolve(property);
+        Rows inherited;
+        if (source) {
+            std::lock_guard lock(mutex_);
+            inherited=find(source);
+            if (!inherited) return false;
+        }
+        // Neither the resolver nor XML traversal runs under a host lock.
+        Rows rows=RegionalRewards::decode(image_,steam_,reader,names_,property,inherited.get());
+        if (!rows) return false;
+        std::lock_guard lock(mutex_);
+        auto it=entries_.find(property);
+        if (closed_ || it==entries_.end() || it->second.ticket!=ticket ||
+            (source && find(source)!=inherited)) return false;
+        it->second.rows=std::move(rows);
+        return true;
+    }
+
+    template<class Invoke>
+    Byte* clone(Byte* source,void* owner,Invoke original) {
+        Rows before;
+        {
+            std::lock_guard lock(mutex_);
+            before=find(source);
+            ++pending_;
+        }
+        Pending pending{*this};
+        Byte* result=original(source,owner);
+        if (!result || result==source) return result;
+        std::lock_guard lock(mutex_);
+        if (closed_) return result;
+        // An address recycled by the game cannot retain a previous mapping.
+        entries_.erase(result);
+        try {
+            auto& entry=entries_.emplace(result,Entry{++next_,{}}).first->second;
+            if (before && find(source)==before) entry.rows=before->copyTo(source,result,owner);
+        } catch (const std::bad_alloc&) {
+            // The game still owns its clone. Never publish a partial pass.
+            closed_=true;
+        }
+        return result;
+    }
+
+    bool populated(const Byte* property) {
+        std::lock_guard lock(mutex_);
+        return !closed_ && bool(find(property));
+    }
+
+    void retire(const Byte* property) {
+        std::lock_guard lock(mutex_);
+        entries_.erase(property);
+    }
+
+    class Snapshot {
+        friend class RewardCatalog;
+        std::unordered_map<const Byte*,RegionalRewards::Walk> rows_;
+    public:
+        const Byte* lookup(const Byte* property) const noexcept {
+            auto it=rows_.find(property);
+            return it==rows_.end()?nullptr:it->second.project(property);
+        }
+    };
+    using Lease=std::shared_ptr<const Snapshot>;
+    Lease finish() {
+        std::lock_guard lock(mutex_);
+        if (closed_ || pending_) return {};
+        auto result=std::make_shared<Snapshot>();
+        for (auto& [property,entry]:entries_) {
+            if (!entry.rows) return {};
+            result->rows_.try_emplace(property,*entry.rows);
+        }
+        closed_=true;
+        entries_.clear();
+        return result;
+    }
+
+    // One lease covers the complete native call, including recursive
+    // validation. A snapshot never dereferences a stored property.
+    // Only the fallback copies cells from the current native getter.
+    class Scope final {
+        inline static thread_local Scope* top_{};
+        Scope* prior_;
+        Lease rows_;
+        bool missed_{};
+        Byte* request_{};
+        bool pendingIndex_{};
+    public:
+        using Resolver=void(*)(Byte*,uint32_t,Byte,Byte,Byte,Byte,Byte,Byte);
+        // F6941E/F6CDBE recurses with the same output vector. A nested
+        // independent request gets its own lease and its own fallback.
+        static bool resolve(Lease rows,bool fromSelf,Resolver original,Byte* output,uint32_t guid,
+                            Byte a,Byte b,Byte c,Byte d,Byte e,Byte f) {
+            auto parent=top_;
+            const bool recursive=fromSelf && parent && output && parent->request_==output;
+            Scope frame(recursive?parent->rows_:std::move(rows));
+            frame.request_=output;
+            original(output,guid,a,b,c,d,e,f);
+            if (recursive && frame.missed_) parent->missed_=true;
+            return !frame.missed_;
+        }
+        // Only the two audited call sites may use these views. A native
+        // eight-cell property must never receive the synthetic index 32.
+        static bool resolving() noexcept {return top_ && top_->request_;}
+        static const Byte* pool(const Byte* property) noexcept {
+            if (!top_ || !top_->request_) return nullptr;
+            auto view=select(property);
+            top_->pendingIndex_=view!=nullptr;
+            return view;
+        }
+        static const Byte* region(const Byte* property) noexcept {
+            if (!top_ || !top_->request_) return nullptr;
+            if (!top_->pendingIndex_) {
+                top_->missed_=true;
+                return nullptr;
+            }
+            top_->pendingIndex_=false;
+            return RegionalRewards::selectionRegion(property);
+        }
+        explicit Scope(Lease rows):prior_(top_),rows_(std::move(rows)) {top_=this;}
+        Scope(const Scope&)=delete;
+        ~Scope(){top_=prior_;}
+        bool valid() const noexcept {return rows_ && !missed_;}
+        static const Byte* project(const Byte* property) noexcept {
+            auto scope=top_;
+            if (!scope || !property) return nullptr;
+            auto view=scope->rows_?scope->rows_->lookup(property):nullptr;
+            if (!view) scope->missed_=true;
+            return view;
+        }
+        // One frame per resolver call, including recursion. Only use
+        // alongside selectionRegion at the paired region getter.
+        static const Byte* select(const Byte* property) noexcept {
+            auto view=project(property);
+            if (view || !top_ || !property) return view;
+            return top_->fallback_.stock(property);
+        }
+    private:
+        RegionalRewards::Walk fallback_;
+    };
+};
+}

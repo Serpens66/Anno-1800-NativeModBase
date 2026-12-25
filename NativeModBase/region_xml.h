@@ -48,6 +48,12 @@ inline constexpr Layout steam{0x213e300,0x50c20,{
     {0x2337a80,0x2337add,anno1800::game::RegionProductionRow::regionType.offset}
 }};
 
+struct TokenMask { uint32_t reader,split,first,next; };
+inline constexpr TokenMask thirdPartyUbisoft{0x20fc9a0,0x506f0,0x20fca4a,0x20fcb8c};
+inline constexpr TokenMask thirdPartySteam{0x2100350,0x506f0,0x21003fa,0x210053c};
+inline constexpr TokenMask limitUbisoft{0x217f4f0,0x506f0,0x217f579,0x217f6ae};
+inline constexpr TokenMask limitSteam{0x2182ea0,0x506f0,0x2182f29,0x218305e};
+
 // The original reader owns presence, reset, inheritance and tokenization.
 // Only its own failed lookup may contribute an additional membership bit.
 // Never pass a high ordinal into the game's eight-element bounds check.
@@ -56,6 +62,7 @@ class Capture {
     Capture* prior_;
     const RegionTable& names_;
     const void* after_;
+    const void* next_{};
     uint32_t bits_{};
     enum class Kind {Mask,Region,Template};
     Kind kind_{Kind::Mask};
@@ -88,6 +95,29 @@ public:
         return result;
     }
 
+    // Both token readers inline the eight-name comparison. Borrow each
+    // splitter result before the reader moves or destroys the string.
+    static void token(const RegionTable::Conversion& game,const void* caller,const void* value) {
+        auto frame=current_;
+        if (frame && frame->next_ && (caller==frame->after_ || caller==frame->next_))
+            frame->lookup(game,value);
+    }
+    template<class Invoke>
+    static void limit(const RegionTable& names,const unsigned char* image,
+                      const TokenMask& field,uint32_t& mask,Invoke invoke) {
+        Capture scope(names,image+field.first);
+        scope.next_=image+field.next;
+        invoke();
+        mask|=scope.bits_;
+    }
+
+    static unsigned char thirdParty(const RegionTable& names,const unsigned char* image,
+              const TokenMask& field,Reader original,void* property,void* reader) {
+        Capture scope(names,image+field.first);
+        scope.next_=image+field.next;
+        return scope.readMask(original,property,reader,anno1800::game::RegionThirdParty::allowedRegions.offset);
+    }
+
     // RegionID uses an inlined search, unlike TemplateRegion. Observe
     // the borrowed string immediately after the matching XML getter.
     static void regionText(const RegionTable::Conversion& game,const void* caller,const void* text) {
@@ -111,12 +141,16 @@ public:
     static unsigned char read(const RegionTable& names,const unsigned char* image,
                               const Field& field,Reader original,void* property,void* reader) {
         Capture scope(names,image+field.afterParse);
+        return scope.readMask(original,property,reader,field.mask);
+    }
+private:
+    unsigned char readMask(Reader original,void* property,void* reader,size_t offset) const {
         const auto result=original(property,reader);
-        if (result && scope.bits_) {
-            auto* target=static_cast<unsigned char*>(property)+field.mask;
+        if (result && bits_) {
+            auto* target=static_cast<unsigned char*>(property)+offset;
             uint32_t mask{};
             memcpy(&mask,target,sizeof mask);
-            mask|=scope.bits_;
+            mask|=bits_;
             memcpy(target,&mask,sizeof mask);
         }
         return result;

@@ -1,7 +1,8 @@
-// Runs only the original menu, finder, missing predicate, lookup and manual
+// Runs the original name scans, menu, finder, missing predicate, lookup and manual
 // entry in a private PE mapping. Every exit into game services is redirected
 // to a bounded fixture. No game startup, imports or saves are involved.
 #include "../delivery.h"
+#include "../enum_sources.h"
 #include "../hook_diagnostics.h"
 #include "../module_parent_api.h"
 #include "../module_parent_hooks.h"
@@ -12,6 +13,7 @@
 #include <intrin.h>
 #include <array>
 #include <cstdio>
+#include <cstdlib>
 
 namespace {
 using nmb::module_parent::Reference;
@@ -137,10 +139,116 @@ template<class Fn> bool Redirect(nmb_test::OfflineImage& image,size_t rva,Fn fn)
     return Write(image,rva,code,sizeof code);
 }
 
+// Substitute XML access, ASCII folding and the game heap. Both native
+// name scans consume their own inputs, as they do for different mods.
+struct RowInput {
+    const char* type;
+    const char* scope;
+    unsigned reads{};
+};
+struct GameText {
+    char text[16];
+    uint64_t size,capacity;
+    const char* data() const {
+        if (capacity<16) return text;
+        const char* external{};
+        std::memcpy(&external,text,sizeof external);
+        return external;
+    }
+};
+static_assert(sizeof(GameText)==32 && offsetof(GameText,size)==16);
+GameText* (*makeText)(GameText*,const char*);
+unsigned allocations{},releases{};
+// The parent request and the row's temporary can overlap. Keep the
+// tested bytes separate and check both boundaries on every release.
+struct TextBuffer {
+    alignas(16) unsigned char storage[96]{};
+    size_t used{};
+};
+TextBuffer buffers[2]{};
+void* AllocateText(size_t bytes) {
+    if (bytes!=32 && bytes!=64) std::abort();
+    for (auto& block:buffers) {
+        if (block.used) continue;
+        block.used=bytes;
+        std::memset(block.storage,0xA5,sizeof block.storage);
+        ++allocations;
+        return block.storage+16;
+    }
+    std::abort();
+}
+void ReleaseText(void* pointer,size_t bytes) {
+    for (auto& block:buffers) {
+        if (pointer!=block.storage+16) continue;
+        if (!block.used || block.used!=bytes) std::abort();
+        for (size_t i=0;i<sizeof block.storage;++i)
+            if ((i<16 || i>=16+bytes) && block.storage[i]!=0xA5) std::abort();
+        block.used=0;
+        ++releases;
+        return;
+    }
+    std::abort();
+}
+void DisposeText(GameText& value) {
+    if (value.capacity>=16) ReleaseText(const_cast<char*>(value.data()),value.capacity+1);
+}
+void* CopyText(void* dst,const void* src,size_t size) {
+    return std::memmove(dst,src,size);
+}
+void FamilyName(char (&out)[64],unsigned ordinal) {
+    sprintf_s(out,"Area%03u",ordinal);
+    // Cross the MSVC inline storage boundary and the registration limit.
+    const size_t length=ordinal==124?15:ordinal==125?16:ordinal==126?63:7;
+    std::memset(out+7,'x',length-7);
+    out[length]=0;
+}
+void ReadText(RowInput* row,const char* key,GameText* output) {
+    const bool type=std::strcmp(key,"UniqueType")==0;
+    if (!type && std::strcmp(key,"UniqueScope")) std::abort();
+    const auto value=type?row->type:row->scope;
+    if (makeText(output,value)!=output) std::abort();
+    row->reads|=type?1u:2u;
+}
+unsigned char LowerAscii(unsigned char c) {
+    return static_cast<unsigned char>(c>='A' && c<='Z' ? c+32 : c);
+}
+struct Readers {
+    using Row=void(*)(uint16_t*,RowInput*,const void*);
+    using Parent=uint16_t(*)(const GameText*,uint16_t);
+    using Format=GameText*(*)(GameText*,uint16_t);
+    Row row;
+    Parent parent;
+    Format format;
+    bool resolve(const char* type,const char* scope,const char* request,
+                 uint16_t expected,uint16_t expectedScope,uint16_t priorScope=0) const {
+        RowInput source{type,scope};
+        GameText input{};
+        makeText(&input,request);
+        // A miss must retain the previous field. Neither reader may take
+        // a pre-populated positive result from Fixture::Reset.
+        f.unique[0]=17;
+        f.unique[1]=priorScope;
+        row(f.unique,&source,nullptr);
+        auto result=parent(&input,17);
+        DisposeText(input);
+        Put(f.building.data(),0x150,result);
+        if (expected>=38 && expected<127) {
+            GameText out{};
+            const bool ok=result==expected && format(&out,result)==&out && out.size==std::strlen(type) &&
+                out.capacity==(out.size|15u) && !std::strcmp(out.data(),type);
+            DisposeText(out);
+            if (!ok) return false;
+        }
+        if (allocations!=releases) return false;
+        return source.reads==3 && f.unique[0]==expected && f.unique[1]==expectedScope && result==expected;
+    }
+};
+
 bool SubstituteServices(nmb_test::OfflineImage& image,const Sites& s) {
     const void* assetManager = &f.assetValue;
     const void* menuManager = f.world.data()+8;
     return Write(image,s.assetManager,&assetManager,sizeof assetManager) && Write(image,s.menuManager,&menuManager,sizeof menuManager)
+        && Redirect(image,0x77b40,ReadText) && Redirect(image,0x51370,LowerAscii)
         && Redirect(image,s.building,BuildProperty) && Redirect(image,s.unique,UniqueProperty) && Redirect(image,s.moduleOwner,OwnerProperty)
         && Redirect(image,s.handler,Handler) && Redirect(image,s.resolve,Resolve)
         && Redirect(image,s.admitFirst,Admit) && Redirect(image,s.admitSecond,Admit)
@@ -185,7 +293,29 @@ void CheckComposition(const nmb::HookSpec& spec, bool reverse) {
     registration = nullptr;
 }
 
-void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s) {
+// The producer is synthetic. Use the actual host dispatcher and first
+// table publication instead of setting the parent count in the fixture.
+namespace sources=nmb::enum_sources;
+enum class Proposal { Empty, Collision, Add };
+Proposal proposal{};
+bool submitted{};
+uint64_t Propose(const char* capability,const void* bytes,uint32_t size) noexcept {
+    if (std::strcmp(capability,NMB_CAP_ENUM_SOURCES) || size!=sizeof(NmbEnumSources)) return 0;
+    const auto& api=*static_cast<const NmbEnumSources*>(bytes);
+    if (api.sources!=1 || api.registered!=nmb::module_parent::typeCount.load() ||
+        api.registered<38 || api.registered>127 || api.limit!=127) return 0;
+    NmbEnumAddition previous{};
+    if (!api.entry(api.registered-1,&previous) || api.entry(api.registered,&previous)) return 0;
+    if (api.registered==38 && (std::strcmp(previous.name,"Mod20") || previous.id!=64)) return 0;
+    if (proposal==Proposal::Empty) return api.submit(nullptr,0)?1:0;
+    NmbEnumAddition row{};
+    FamilyName(row.name,api.registered);
+    if (proposal==Proposal::Collision) strcpy_s(row.name,"mod20");
+    row.id=static_cast<uint16_t>(1000+api.registered);
+    submitted=api.submit(&row,1)!=0;
+    return submitted?2:0;
+}
+void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s,sources::Plan& plan) {
     const auto menu = reinterpret_cast<void(*)(uint32_t,uint8_t)>(image.base+s.menu);
     const auto missing = reinterpret_cast<uint8_t(*)(uint32_t)>(image.base+s.missing);
     const auto manual = reinterpret_cast<void(*)()>(image.base+s.manual);
@@ -197,44 +327,97 @@ void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s) {
 
     f.Reset(26); menu(Module,0); Check(untouched() && !f.handlerCalls,"inactive host preserves original Mod9 behavior");
     nmb::deliveryEnabled.store(true,std::memory_order_release);
-    for (const uint16_t family : {uint16_t{7},uint16_t{10},uint16_t{13},uint16_t{14}}) {
-        f.Reset(family);
-        if (family == 7) Put(f.sentinel.data(),0,f.sentinel.data());
-        else Put(f.registry.data(),0x60,f.gameEntry.data());
-        menu(Module,0); Check(chosen() && f.handlerCalls == 1,"Palace uses Game; other vanilla types use Area");
-        f.Reset(family); f.resolvable = false; menu(Module,0);
-        Check(f.missingNotices == 1 && !f.selections && !f.builds,"vanilla missing result takes original notice route");
-    }
-    f.Reset(7); f.area = OtherArea; menu(Module,0);
-    Check(f.missingNotices == 1 && !f.selections && !f.builds,"Palace Game result still requires the current island");
-    for (const uint16_t family : {uint16_t{18},uint16_t{26},uint16_t{32},uint16_t{37}}) {
-        f.Reset(family); menu(Module,1); Check(chosen() && f.handlerCalls == 1,"Mod parent selects once through original menu and build entry");
-    }
+    auto checkOriginalFamilies=[&] {
+        for (const uint16_t family : {uint16_t{7},uint16_t{10},uint16_t{13},uint16_t{14}}) {
+            f.Reset(family);
+            if (family == 7) Put(f.sentinel.data(),0,f.sentinel.data());
+            else Put(f.registry.data(),0x60,f.gameEntry.data());
+            menu(Module,0); Check(chosen() && f.handlerCalls == 1,"Palace uses Game; other vanilla types use Area");
+            f.Reset(family); f.resolvable = false; menu(Module,0);
+            Check(f.missingNotices == 1 && !f.selections && !f.builds,"vanilla missing result takes original notice route");
+        }
+        f.Reset(7); f.area = OtherArea; menu(Module,0);
+        Check(f.missingNotices == 1 && !f.selections && !f.builds,"Palace Game result still requires the current island");
+        for (const uint16_t family : {uint16_t{18},uint16_t{26},uint16_t{32},uint16_t{37}}) {
+            f.Reset(family); menu(Module,1); Check(chosen() && f.handlerCalls == 1,"Mod parent selects once through original menu and build entry");
+        }
+    };
+    checkOriginalFamilies();
     for (const uint16_t family : {uint16_t{0},uint16_t{17},uint16_t{38},uint16_t{53},uint16_t{0xffff}}) {
         f.Reset(family); menu(Module,0); Check(untouched() && !f.handlerCalls,"None, non-Mod, out of range and XML ID bypass Area lookup");
     }
-    nmb::module_parent::typeCount.store(40);
-    for (const uint16_t family : {uint16_t{38},uint16_t{39}}) {
-        f.Reset(family); menu(Module,1); Check(chosen() && f.handlerCalls == 1,"published extension selects its Area parent");
-    }
-    for (const uint16_t family : {uint16_t{40},uint16_t{65},uint16_t{66},uint16_t{0xffff}}) {
-        f.Reset(family); menu(Module,0); Check(untouched() && !f.handlerCalls,"count, persistent IDs and invalid rejected");
-    }
+    const Readers readers{reinterpret_cast<Readers::Row>(image.base+plan.l.functions[0].begin),
+        reinterpret_cast<Readers::Parent>(image.base+plan.l.functions[1].begin),
+        reinterpret_cast<Readers::Format>(image.base+plan.l.functions[2].begin)};
+    f.Reset(37);
+    Check(readers.resolve("mod20","Area","MOD20",37,1),"Vanilla family resolves through both name scans");
+    Check(readers.resolve("Mod20","MissingScope","Mod20",37,2,2),"unknown scope preserves inherited Session");
+    Check(readers.resolve("[NONE]","[NONE]","[NONE]",65535,65535),"explicit NONE clears type and scope");
+    sources::Sources selected{{"Fixture",L"C:\\Fixture"}};
+    sources::logLine=[](const char*) {};
+    sources::dispatch=Propose;
+    const auto registry=reinterpret_cast<uintptr_t>(&f.assetValue);
+    auto publish=[&](Proposal next) {
+        submitted=false;
+        proposal=next;
+        return sources::publish(selected,plan,registry);
+    };
+    Check(publish(Proposal::Empty)==1 && plan.count==38 && nmb::module_parent::typeCount.load()==38,
+        "empty publication preserves the Vanilla family range");
+    Check(!publish(Proposal::Collision) && submitted && plan.matches() && plan.count==38,
+        "invalid first proposal leaves the physical and published prefixes intact");
+    f.Reset(38); menu(Module,0);
+    Check(untouched() && !f.handlerCalls,"rejected row cannot select an Area parent");
+
     // Every newly published ordinal must become eligible immediately.
     // The following unused slot must remain unavailable on the same pass.
-    for (uint16_t family=40;family<127;++family) {
+    for (uint16_t family=38;family<127;++family) {
         const auto count=static_cast<uint16_t>(family+1);
-        nmb::module_parent::typeCount.store(count);
-        f.Reset(family); menu(Module,1);
+        char expected[64]{},request[64]{};
+        FamilyName(expected,family);
+        FamilyName(request,family);
+        std::memcpy(request,"aREA",4);
+        f.Reset(family);
+        Check(readers.resolve(expected,"Area",request,17,1),"unpublished name preserves both prior values");
+        f.Reset(family); menu(Module,0);
+        Check(untouched() && !f.handlerCalls,"next family stays unavailable before its source pass");
+        if (publish(Proposal::Add)!=2 || plan.count!=count || nmb::module_parent::typeCount.load()!=count) {
+            Check(false,"physical source publication advances the Area range");
+            return;
+        }
+        Check(!strcmp(plan.table->text[family],expected) && plan.table->id[family]==1000+family,
+            "Area family matches the new table row");
+        f.Reset(plan.table->id[family]); menu(Module,0);
+        Check(untouched() && !f.handlerCalls,"persistent ID is not a family ordinal");
+        if (count==40) {
+            for (const uint16_t value : {uint16_t{65},uint16_t{66},uint16_t{0xffff}}) {
+                f.Reset(value); menu(Module,0);
+                Check(untouched() && !f.handlerCalls,"out of range numbers and invalid rejected");
+            }
+        }
+        f.Reset(family);
+        Check(readers.resolve(expected,"Area",request,family,1),"independent dynamic family scans agree");
+        menu(Module,1);
         Check(chosen() && f.handlerCalls==1,"dynamic Area parent through original menu");
         f.Reset(count); menu(Module,0);
         Check(untouched() && !f.handlerCalls,"unpublished dynamic family bypasses lookup");
-        f.Reset(family,2); menu(Module,0); Check(untouched(),"dynamic Session cannot stand in for Area");
-        f.Reset(family,3); menu(Module,0); Check(untouched(),"dynamic Game cannot stand in for Area");
+        f.Reset(family);
+        Check(readers.resolve(expected,"Session",request,family,2),"dynamic Session scope parsed");
+        menu(Module,0); Check(untouched(),"dynamic Session cannot stand in for Area");
+        f.Reset(family);
+        Check(readers.resolve(expected,"Game",request,family,3),"dynamic Game scope parsed");
+        menu(Module,0); Check(untouched(),"dynamic Game cannot stand in for Area");
         f.Reset(family); f.area=OtherArea; menu(Module,0); Check(untouched(),"dynamic parent on another island");
         f.Reset(family); f.runtimeOwner=false; menu(Module,0); Check(untouched(),"missing dynamic owner");
     }
-    nmb::module_parent::typeCount.store(40);
+    Check(allocations==22 && allocations==releases,"15, 16 and 63 character names use balanced native strings");
+    Check(!publish(Proposal::Add) && !submitted && plan.matches() && plan.count==127 &&
+        nmb::module_parent::typeCount.load()==127,"full table keeps all 89 published Area families");
+    Check(publish(Proposal::Empty)==1 && plan.count==127 && nmb::module_parent::typeCount.load()==127,
+        "empty follow-up pass preserves published families");
+    checkOriginalFamilies();
+    f.Reset(38); menu(Module,1);
+    Check(chosen() && f.handlerCalls==1,"first dynamic family remains valid after reaching capacity");
     f.Reset(26); Put(f.building.data(),0x10,uint16_t{2}); menu(Module,0);
     Check(untouched() && !f.handlerCalls,"BuildingType is a separate gate");
     f.Reset(26); f.area = OtherArea; menu(Module,0); Check(untouched(),"wrong island");
@@ -266,7 +449,7 @@ int wmain(int argc,wchar_t** argv) {
     if (!steam && std::wcscmp(argv[2],L"ubisoft")) return 2;
     const auto& s = steam ? Steam : Ubisoft;
     nmb_test::OfflineImage image;
-    if (!image.Load(argv[1],nmb::Profiles[steam ? 1 : 0].hash)) return 2;
+    if (!image.Load(argv[1],nmb::Profiles[steam ? 1 : 0].hash,true)) return 2;
     Check(!nmb::PrepareModuleParent(!steam,image.base),"opposite storefront offsets are rejected");
     for (const auto rva : {s.finder-5,s.finder,s.menu,s.unique,s.moduleOwner,s.resolve}) {
         const Bytes prior = image.base[rva], changed = prior ^ 0x80;
@@ -283,16 +466,22 @@ int wmain(int argc,wchar_t** argv) {
     const auto start = reinterpret_cast<uintptr_t>(tlsSpace);
     if (tls+0x1574 < start || tls+0x1576 > start+sizeof tlsSpace) return 2;
     Put(tlsSpace,tls+0x1574-start,Owner);
-    if (!SubstituteServices(image,s) || MH_Initialize() != MH_OK) return 2;
+    sources::Plan plan{image.base,nmb::unique_types::layout(steam)};
+    if (MH_Initialize()!=MH_OK || !plan.buildBase() || NmbStartupEdit(plan.apply,&plan)!=MH_OK ||
+        !SubstituteServices(image,s)) return 2;
     if (MH_CreateHook(spec.target,spec.detour,spec.original) != MH_OK) return 2;
     nmb::PatchBytes patch{};
     const void* address{};
     size_t length{};
     if (!NmbMinHookGetPatch(spec.target,&address,patch.data(),patch.size(),&length) || address != image.base+s.finder || length != 5) return 2;
-    if (MH_EnableHook(spec.target) != MH_OK) return 2;
-    VerifyBehavior(image,s);
+    makeText=reinterpret_cast<decltype(makeText)>(image.base+0x4f950);
+    // The deallocator entry is only eight bytes from the next thunk.
+    if (!Redirect(image,0x53ee0,AllocateText) || !Redirect(image,steam?0x43d82b0:0x43d49d0,CopyText) ||
+        MH_CreateHook(image.base+(steam?0x43d5960:0x43d2080),reinterpret_cast<void*>(&ReleaseText),nullptr)!=MH_OK ||
+        MH_EnableHook(MH_ALL_HOOKS)!=MH_OK) return 2;
+    VerifyBehavior(image,s,plan);
     nmb::deliveryEnabled.store(false,std::memory_order_release);
-    if (MH_DisableHook(spec.target) != MH_OK || MH_Uninitialize() != MH_OK) return 2;
+    if (MH_DisableHook(MH_ALL_HOOKS) != MH_OK || MH_Uninitialize() != MH_OK) return 2;
     std::printf("module parent %s: %u failures (original menu/finder and registry code in an isolated fixture)\n",
         steam ? "steam" : "ubisoft",failures);
     return failures ? 1 : 0;
