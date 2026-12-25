@@ -4,7 +4,7 @@ NativeFixes is a native Anno 1800 module consuming NativeModBase. It contains fi
 
 Public sources: [this consumer](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeFixes), [NativeModBase SDK](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeModBase), and [fix contracts and open problems](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/reverse-engineering/native-fixes.md).
 
-See the [decision register](docs/review.md) for accepted scopes, required revisions and separate test status for all six options.
+See the [decision register](docs/review.md) for accepted scopes, required revisions and separate test status for all seven options.
 
 ## Build and configuration
 
@@ -21,9 +21,10 @@ NativeFixes can also be shipped as an ordinary mod for the in-game mod browser. 
 | LineOfSight | 0 | Allow one native fallback pass for aligned, ready weapons blocked by target-side visibility. Prefer visible candidates on fresh idle tower and water ship searches. Full support requires NativeModBase 0.13.0. |
 | NotificationIdentity | 1 | Prevent changed jump coordinates of the same moving object/session from splitting attack-notification identity. Keep native configured duration and remaining matching. The stock ship warning has a 15-minute block. Buildings have no timed block by default. |
 | FlakTargeting | 0 | Restrict ordinary Flak shots to targeted or automatic permissions. Requires NativeModBase 0.8.0 or a compatible host with combat.area_only_fire.v1. |
+| FirstModPass | 1 | Start the first mod loading pass even if mod.io confirms the account very early. Without it, some starts reach the menu with no mods loaded until the mod browser is opened and left. Requires NativeModBase 0.15.0. |
 | DlcSlotOrePersistence | 0 | Preserve edits to allocated DLC deposits across reloads and later activation. Single-player and experimental multiplayer tests require the [host operation](../NativeModBase/docs/dlc-slot-ore.md). |
 
-NativeFixes 0.8.0 requires ABI 4. It uses typed capability snapshots and fixed host operations only. The integrated build checks copied state flags, chain fields and notification values against `anno1800::catalog` at compile time. The same policies consume ABI snapshots on both builds. A snapshot has its own layout and must never be treated as a game object. SDK-only builds still need no Anno1800Types headers, direct pointer access or generic detours. The SDK-only mock loads the real DLL, checks mismatched API and host versions, rejects initialization outside the prepared phase and checks that the module requests no generic detours.
+NativeFixes 0.9.0 requires ABI 4. It uses typed capability snapshots and fixed host operations only. The integrated build checks copied state flags, chain fields and notification values against `anno1800::catalog` at compile time. The same policies consume ABI snapshots on both builds. A snapshot has its own layout and must never be treated as a game object. SDK-only builds still need no Anno1800Types headers, direct pointer access or generic detours. The SDK-only mock loads the real DLL, checks mismatched API and host versions, rejects initialization outside the prepared phase and checks that the module requests no generic detours.
 
 SDK 4 registers one independent group per enabled option. A missing capability rejects that group. Blueprint requires all three of its checks together. Module initialization failure still invalidates all groups. Disabled options do not request their hooks. Host logs identify the executable profile, supported capabilities, registration and activation failure; successful registration does not mean activation completed.
 
@@ -34,6 +35,8 @@ NativeModBase owns each interception once. Independent modules receive read-only
 This composes cooperating modules using these contracts. It cannot make arbitrary third-party memory patches compatible. Modified audited bytes or competing ownership must cause rejection, and exclusive replacement semantics need a new explicit conflict contract rather than load-order precedence. C++ exceptions/invalid votes are isolated, counted and logged. Native memory corruption or an unsafe external DLL cannot be sandboxed by a C ABI.
 
 ## Provisional and unresolved behavior
+
+**Upgrading to 0.9.0** — Update host and module together. FirstModPass is on by default. With a host older than 0.15.0 the module logs that it is unavailable, all other options keep working. The option does not change the game after the menu and is not compared between multiplayer peers.
 
 **Upgrading to 0.8.0** — Update host and module together. LineOfSight remains off by default. With NativeModBase 0.13.0, LineOfSight=1 requests combat.fire_reservation.v1 and combat.idle_winner.v1 independently. Without the new capability the module reports that the inland preference is unavailable and requests the older in-range preferences only.
 

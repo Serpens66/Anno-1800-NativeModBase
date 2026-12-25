@@ -25,6 +25,7 @@
 #include "enum_sources.h"
 #include "enum_archive_live.h"
 #include "mod_modules.h"
+#include "mod_pass.h"
 
 #include <Windows.h>
 #include <bcrypt.h>
@@ -104,7 +105,7 @@ HANDLE logFile = INVALID_HANDLE_VALUE;
 
 std::atomic<uint64_t> nextSequence{0};
 std::atomic<uint32_t> activation{NMB_CAP_UNAVAILABLE};
-NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.14.0", "unsupported", "", "", 0, 0};
+NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.15.0", "unsupported", "", "", 0, 0};
 std::vector<NmbCapability> capabilities;
 // Written during startup and published by activation's release store.
 std::vector<nmb::HookPatch> installedPatches;
@@ -484,6 +485,8 @@ void Initialize() {
          "Read-only session, area and island queries inside callbacks. No hooks.",NMB_VOTE_NONE},
         {NMB_CAP_MATCH,nmb::match::prepare,nmb::match::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Compares native modules and settings in the multiplayer lobby. Live acceptance pending.",NMB_VOTE_NONE},
+        {NMB_CAP_FIRST_MOD_PASS,nmb::mod_pass::prepare,nmb::mod_pass::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Order of Vanilla's first modloader pass and the first mod.io answer. Steam offline only."},
         {nmb::mods::ListCap,nmb::mods::prepare,nmb::mods::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Host only. Active mods with native modules for the next start.",NMB_VOTE_NONE},
         {nmb::mods::NoticeCap,nmb::mods::prepare,nmb::mods::hooks,NMB_EVIDENCE_STATIC,
@@ -511,6 +514,8 @@ void Initialize() {
     nmb::SetBlueprintDispatch(DispatchPolicy);
     nmb::SetCombatDispatch(DispatchPolicy);
     nmb::SetNotifyDispatch(DispatchPolicy);
+    nmb::mod_pass::dispatch = DispatchPolicy;
+    nmb::mod_pass::report = Log;
     policies.set_fault_sink(PolicyFault);
     for (size_t i = 0; i < capabilities.size(); ++i) {
         const auto& cap = capabilities[i];
@@ -576,6 +581,7 @@ void Initialize() {
     nmb::reserve_builtin_sites(reserved,base,steam);
     nmb::enum_archive::live::reserve(reserved,base,steam);
     nmb::match::reserve(reserved,base,steam);
+    nmb::mod_pass::reserve(reserved,base,steam);
     for(auto offset:nmb::enum_sources::targets(steam)) reserved.reserve(base+offset);
     for(auto rva:{0xa65d5u,0xa6b51u,0xa3b7cu,0xa6a85u,steam ? 0xa67effu : 0xa645afu})
         reserved.reserve(base+rva,0,5);

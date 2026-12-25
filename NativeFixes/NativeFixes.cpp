@@ -67,9 +67,11 @@ int __cdecl Initialize(const NmbApi* api) {
     options.line_of_sight = enabled(L"LineOfSight", nativefixes::Options{}.line_of_sight, path);
     options.flak_targeting = enabled(L"FlakTargeting", false, path);
     options.notification_identity = enabled(L"NotificationIdentity", true, path);
+    options.first_mod_pass = enabled(L"FirstModPass", true, path);
     const bool slot_persistence = enabled(L"DlcSlotOrePersistence", false, path);
 
-    // All peers of a multiplayer lobby need the same options.
+    // All peers of a multiplayer lobby need the same options. FirstModPass only
+    // affects the start of the game. Vanilla compares the loaded mods itself.
     if (const auto* match = NmbGetMatch(api)) {
         const std::pair<const char*, bool> settings[]{{"Blueprint", options.blueprint},
             {"StatusChains", options.status_chains}, {"LineOfSight", options.line_of_sight},
@@ -121,11 +123,13 @@ int __cdecl Initialize(const NmbApi* api) {
     }
     if (options.notification_identity && !group("notification-identity", [&] { return policy(NMB_CAP_MOVING_NOTIFICATION_TARGET); }))
         api->log("serp.nativefixes: NotificationIdentity unavailable");
+    if (options.first_mod_pass && !group("first-mod-pass", [&] { return policy(NMB_CAP_FIRST_MOD_PASS); }))
+        api->log("serp.nativefixes: FirstModPass unavailable");
     if (subscribed) api->log("serp.nativefixes: registered groups; activation is owned by NativeModBase");
     return subscribed ? 1 : 0;
 }
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-    "serp.nativefixes", "0.8.0", Initialize};
+    "serp.nativefixes", "0.9.0", Initialize};
 }
 
 extern "C" __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe() { return &module; }

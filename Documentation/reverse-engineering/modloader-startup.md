@@ -2,6 +2,47 @@
 
 The Windows x64 `Anno1800.exe` audited on 2026-12-12 reports build `18.4.1412158.165275`. Its SHA-256 is `b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535`. The table records module-relative addresses. Instruction evidence comes from Capstone 5.0.7 and the PE exception table. State names in prose describe observed behavior. The original symbols are unavailable.
 
+## Lost first pass
+
+Cause established on 2026-12-26 for Ubisoft `b02b7b98…e709535` with static evidence, one natural failure and three provoked ones in the unmodified game. The original update routine of both builds shows the same loss offline. The Steam game was not run.
+
+The manager starts the first pass once, on entry to state 4 (connected to mod.io) or 5 (`InitModio` failed). It recognizes the entry by comparing the state with the one of the previous update. Each update runs in this order:
+
+1. Read the state, store it as the previous one for the next update.
+2. Handle finished mod.io requests in the FIFO queue. Their callbacks change the state.
+3. Read the state again. In state 4, start the pass if step 1 found a changed state.
+
+The `InitModio` callback sets state 4 in step 2 and queues `VerifyAuthentication` if an account token is stored. The queue sends that request at once. Its success callback sets state 8 (account confirmed). State 8 has no entry action.
+
+| Course | Result |
+| --- | --- |
+| `InitModio` is done in the first update after state 3 was set | State 3 is itself a change, so step 3 of the same update starts the pass. |
+| `InitModio` needs longer, the account check is still open in the next update | The next update starts the pass in state 4. |
+| `InitModio` needs longer, the account check is done before the next update | Step 2 replaces state 4 with 8. Step 3 sees 8. Neither the pass nor `ListMods` ever starts. |
+
+A pass can then only come from another caller. Leaving the mod browser queues one, which explains the reported workaround. Loading a save does not. Only players with a stored mod.io login can be affected, because only then the account check exists. A failed `InitModio`, a missing login, mod.io switched off and a disabled loader do not reach this order.
+
+| Role | Ubisoft | Steam |
+| --- | --- | --- |
+| Manager update, reads the state at `+0x2C`, calls the queue at `+0x36` | `0x3C10C0` | `0x3C43B0` |
+| FIFO queue of mod.io requests | `0x3C15C0` | `0x3C48B0` |
+| `InitModio` success, state 4 | `0x3C06C0` | not read |
+| Writes of state 8 | `0x452BA4`, `0x452E54` | `0x455F24`, `0x4561D4` |
+
+Manager fields: state `+0x30`, previous state `+0x34`, loader switch `+0x38`, mod.io switch `+0x3C`, first pass done `+0x62`, queue `+0x188` to `+0x1A0` as an MSVC deque of pointers with two per block. Queued request: sent `+0x1F0`, answered `+0x1F1`, callbacks run `+0x1F2`. The update has two callers, the frame update and the account event handler, both on the main thread.
+
+Observed on Ubisoft in memory, sampled every 30 ms. The manager keeps its own list of messages at `+0x80`.
+
+| Start | State 3 to 4 | After `VerifyAuthentication started` | First pass |
+| --- | --- | --- | --- |
+| 13 good starts | up to 60 ms, or not seen | `ListMods created` | yes |
+| 1 natural failure | 0.4 s | `VerifyAuthentication succeeded`, state 8 | no, `+0x62` stays 0 |
+| 3 of 3 provoked | worker thread held for 200 ms | main thread held for 700 ms once the check was sent | no, same messages as the natural failure |
+
+An audit of 175 game logs from the same PC found 10 starts with a missing or late first pass, from June to December 2026. The game log has no line that names the cause. The lost start is recognizable because the data reload after `RenderEngine Finished` is missing.
+
+[NativeFixes](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/NativeFixes/README.md) corrects the order through the host capability [startup.first_mod_pass.v1](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/NativeModBase/README.md#first-mod-pass-in-0150): in the update that enters state 4, the queue waits for the next update. The pass still starts from Vanilla's own code at Vanilla's normal time.
+
 ## Startup gates and the online dependency
 
 | RVA | Static instruction evidence |
@@ -19,6 +60,8 @@ This creates an ordering dependency shared by local and online mods. When the on
 ## What the 2026-12-12 runs establish
 
 In the failed 05:30 start, the UI marker preceded the first preserved loader pass by 69 seconds. In the 05:32 and 05:36 starts the loader completed about 15 seconds before that marker. Serp reports that the first run's browser omitted local mods and that online mods were also ineffective in the failure mode, where the UI can show mod.io identifiers. The browser showed local mods again on the second run. The separate tooltip symptom, five rows with text `0`, persisted across the following launches. Serp confirmed that the console key worked despite those zero labels, establishing a concrete runtime effect of the console mod. See the [startup log comparison and the tooltip binding](../foundations/structure-and-loading.md#comparing-intermittent-startup-failures).
+
+The [lost first pass](#lost-first-pass) found on 2026-12-26 fits these runs. The following paragraphs record what was known before.
 
 The logs do not identify the manager state at the first UI marker, the two feature-switch values, or the `InitModio` completion result. An outstanding initialization callback is consistent with the code and the observed ordering. A feature switch initially unresolved or disabled can also block the common entry point. The captured evidence does not establish which path fired on the failed boot, whether an account state was changed, or whether the incident matches the startup issue addressed in [Game Update 18.3](https://www.anno-union.com/updates/anno-1800-pc-game-update-18-3/).
 
@@ -42,7 +85,7 @@ All eleven assertions passed. This executes the native decisions and demonstrate
 
 ## Candidate intervention boundary
 
-The normal initialization path calls the common patch function at `0x3C1058` and sets manager byte `+0x62` at `0x3C105D` on return. The common patch function also has early returns. The byte therefore identifies an initialization attempt and cannot alone prove that the patch work ran or that its consumers finished. The UI code at `0x23BE9FA` emits telemetry and then commits the UI state transition at `0x23BEA06`. A native readiness gate would need to defer the transition or the affected game actions while the update loop continues. It would also need explicit terminal handling when mod loading is intentionally disabled or startup fails. Which earlier data consumers should be gated, as well as native bootstrap and safe integration, remain to be verified before an implementation.
+The normal initialization path calls the common patch function at `0x3C1058` and sets manager byte `+0x62` at `0x3C105D` on return. The common patch function also has early returns. The byte therefore identifies an initialization attempt and cannot alone prove that the patch work ran or that its consumers finished. The UI code at `0x23BE9FA` emits telemetry and then commits the UI state transition at `0x23BEA06`. A gate in the menu is not needed for the [lost first pass](#lost-first-pass). It would only wait for a pass that never starts.
 
 ## Activation filename on this build
 
@@ -66,4 +109,4 @@ On the [observed Ubisoft startup](enum-profile-comparison.md#two-passes-on-the-m
 
 Live on Ubisoft, 2026-12-25: leaving the mod browser after switching local mods ran a new complete pass that contained only the active ones. The choice survived a restart. The mod browser starts Chromium helper processes from `Anno1800.exe` with `--type=` on the command line, and an ASI loader loads its plugins there too. A normal start through Ubisoft Connect replaces the first game process by a second one. The first may end without any pass.
 
-A mod.io subscription behaved the same way on Ubisoft that day. The browser stored it unpacked and inactive, and activating it and leaving the browser ran a pass that contained it. In one of four starts no pass had run about 80 seconds after launch, although the menu and the mod browser were already usable. Leaving the browser without a change then ran the pass. The cause was not examined. It matches the [delayed first pass](#startup-gates-and-the-online-dependency) described above.
+A mod.io subscription behaved the same way on Ubisoft that day. The browser stored it unpacked and inactive, and activating it and leaving the browser ran a pass that contained it. In one of four starts no pass had run about 80 seconds after launch, although the menu and the mod browser were already usable. Leaving the browser without a change then ran the pass. This matches the [lost first pass](#lost-first-pass).

@@ -2413,9 +2413,23 @@ template<const char (&Hash)[65], bool Paired = false> struct ModLoaderManager {
 template<const char (&Hash)[65], bool Paired = false> struct ModManager {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x3C)
-                                                 : Layout<Tag>{Hash, 0x3C};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1A8)
+                                                 : Layout<Tag>{Hash, 0x1A8};
+    inline static constexpr Field<Tag,std::uint32_t> state{layout, 0x30}; // u32
     inline static constexpr Field<Tag,std::uint32_t> loaderSwitch{layout, 0x38}; // u32
+    inline static constexpr Field<Tag,std::uint8_t> firstPassDone{layout, 0x62}; // u8
+    inline static constexpr Field<Tag,std::uintptr_t> jobBlocks{layout, 0x188}; // ptr
+    inline static constexpr Field<Tag,std::uint64_t> jobBlockCount{layout, 0x190}; // u64
+    inline static constexpr Field<Tag,std::uint64_t> jobFirst{layout, 0x198}; // u64
+    inline static constexpr Field<Tag,std::uint64_t> jobCount{layout, 0x1A0}; // u64
+};
+// loader.def | Both | modloader-startup.md
+template<const char (&Hash)[65], bool Paired = false> struct ModManagerJob {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1F2)
+                                                 : Layout<Tag>{Hash, 0x1F2};
+    inline static constexpr Field<Tag,std::uint8_t> done{layout, 0x1F1}; // u8
 };
 // buildings.def | Both | module-parent-build-contract.md
 template<const char (&Hash)[65], bool Paired = false> struct ModuleOwner {
@@ -5176,6 +5190,8 @@ using ModLoaderManager = detail::ModLoaderManager<profiles::ubisoft34203, true>;
 static_assert(ModLoaderManager::layout.extent > 0);
 using ModManager = detail::ModManager<profiles::ubisoft34203, true>;
 static_assert(ModManager::layout.extent > 0);
+using ModManagerJob = detail::ModManagerJob<profiles::ubisoft34203, true>;
+static_assert(ModManagerJob::layout.extent > 0);
 using ModuleOwner = detail::ModuleOwner<profiles::ubisoft34203, true>;
 static_assert(ModuleOwner::layout.extent > 0);
 using ModuleParentReference = detail::ModuleParentReference<profiles::ubisoft34203, true>;
@@ -6133,6 +6149,8 @@ using ModLoaderManager = detail::ModLoaderManager<profiles::ubisoft34203>;
 static_assert(ModLoaderManager::layout.extent > 0);
 using ModManager = detail::ModManager<profiles::ubisoft34203>;
 static_assert(ModManager::layout.extent > 0);
+using ModManagerJob = detail::ModManagerJob<profiles::ubisoft34203>;
+static_assert(ModManagerJob::layout.extent > 0);
 using ModuleOwner = detail::ModuleOwner<profiles::ubisoft34203>;
 static_assert(ModuleOwner::layout.extent > 0);
 using ModuleParentReference = detail::ModuleParentReference<profiles::ubisoft34203>;
@@ -7091,6 +7109,8 @@ using ModLoaderManager = detail::ModLoaderManager<profiles::steam34201>;
 static_assert(ModLoaderManager::layout.extent > 0);
 using ModManager = detail::ModManager<profiles::steam34201>;
 static_assert(ModManager::layout.extent > 0);
+using ModManagerJob = detail::ModManagerJob<profiles::steam34201>;
+static_assert(ModManagerJob::layout.extent > 0);
 using ModuleOwner = detail::ModuleOwner<profiles::steam34201>;
 static_assert(ModuleOwner::layout.extent > 0);
 using ModuleParentReference = detail::ModuleParentReference<profiles::steam34201>;

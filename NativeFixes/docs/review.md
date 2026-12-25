@@ -1,6 +1,6 @@
 # NativeFixes decision register
 
-Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd1638374d43200 (0.2.0). The Flak and LineOfSight entries reflect local changes in 0.3.0 through 0.8.0. Start with the [current configuration](../NativeFixes.ini), [registration](../NativeFixes.cpp), [policy](../fixes.h) and host operations below. The [historical report map](../../Documentation/reverse-engineering/nativefixes-vanilla-review-20261214.md) predates the LOS default change and the menu extension.
+Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd1638374d43200 (0.2.0). The Flak and LineOfSight entries reflect local changes in 0.3.0 through 0.8.0, FirstModPass those in 0.9.0. Start with the [current configuration](../NativeFixes.ini), [registration](../NativeFixes.cpp), [policy](../fixes.h) and host operations below. The [historical report map](../../Documentation/reverse-engineering/nativefixes-vanilla-review-20261214.md) predates the LOS default change and the menu extension.
 
 | Option | Default | Technical decision | Remaining evidence |
 | --- | --- | --- | --- |
@@ -9,6 +9,7 @@ Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd163837
 | [Blueprint](#blueprint) | On | Accept for combat exclusion | Broad callers and live transitions |
 | [StatusChains](#statuschains) | On | Accept for new replacements | Live effects and reload |
 | [NotificationIdentity](#notificationidentity) | On | Accept for moving target identity | Repeated delivery and player feedback |
+| [FirstModPass](#firstmodpass) | On | Accept, causal correction | Steam in game, multiplayer with the option |
 | [DlcSlotOrePersistence](#dlcslotorepersistence) | Off | Accept for bound edits | Historical Ubisoft single-player evidence only in game |
 
 Acceptance here concerns the mechanism within the stated scope. No feature has multiplayer sign-off. An unresolved report stays open even when one contributing defect is understood. No workaround exception has been granted.
@@ -18,6 +19,40 @@ Acceptance here concerns the mechanism within the stated scope. No feature has m
 Audit the actual builds, data, callers and state owners again before changing behavior. Correct the faulty predicate, producer or transition. If the evidence is insufficient, mark the decision **unresolved**. Use **accepted exception** only when a comparison shows why a workaround is preferable, including where a causal repair would require disproportionate effort. Identify the alternative, concrete cost, affected cases, residual lifecycle, save and multiplayer risks, and the condition for reconsideration. Easier interception alone is insufficient. Ask the user when the intended behavior or choice between materially different approaches is unclear.
 
 Update the affected row and section after each change. Keep source reasoning, offline tests, in-game results, save tests and peer tests distinct. Preserve older receipts. Follow the [decision rules](../../Documentation/reverse-engineering/AGENTS.md) and [host boundaries](../../AGENTS.md). Keep both combat switches off by default pending gameplay acceptance.
+
+## FirstModPass
+
+**0.9.0** — Vanilla skips the first modloader pass if the mod.io account check answers before the manager has seen its state "connected". See the [cause and evidence](../../Documentation/reverse-engineering/modloader-startup.md#lost-first-pass). The host holds the mod.io requests for the one update that must start the pass.
+
+Compared alternatives:
+
+| Alternative | Why not |
+| --- | --- |
+| Call the pass from outside when it is missing | Compensates afterwards. Needs its own rules against a second pass and against a save that is already loading, and leaves out Vanilla's `ListMods`. |
+| Start local mods without waiting for mod.io | Two passes with online mods, and a changed load order for everyone. |
+| Make the menu wait for the pass | Waits forever, because the lost pass never starts. |
+| Fix it in the host without an option | Not required. The host loads modules before the pass, also from mod folders. |
+
+Questions checked:
+
+- **Second pass.** The correction starts none. Vanilla's own flag still limits the first pass to one.
+- **mod.io.** Same time and same data as in a good Vanilla start. `ListMods` runs as well.
+- **Save already loading.** The pass starts before the menu, as in a good start.
+- **Loader or mod.io switched off, offline, no mod.io login.** These courses never reach the held update or have no request that could answer early. Covered offline on both builds, not started in the game.
+- **Multiplayer.** The loaded mods are those of a good start, so Vanilla's comparison sees the same data. Not tested with two PCs.
+
+Game evidence, Ubisoft 34203, 2026-12-26, hidden test desktop, mod.io account logged in. The failure was provoked by delaying two threads, without changing code or data:
+
+| Setup | Starts | First pass ran |
+| --- | --- | --- |
+| Unmodified game, provoked | 3 | 0 |
+| FirstModPass=0, provoked | 1 | 0 |
+| FirstModPass=1, provoked | 4 | 4 |
+| FirstModPass=1, normal starts | 25 | 25 |
+
+All four provoked starts logged `early mod.io answer held`. One of them ran on into the menu. The mod data checksum was the same as in a good Vanilla start. In the 25 normal starts the early answer did not occur, so they show that the hook does no harm, not that it repairs a natural failure. The one natural failure on record happened in the unmodified game. Steam is covered by the offline test of its original update routine only.
+
+Test tools and recordings are local, in ModDrafts/ModloaderStartup.
 
 ## FlakTargeting
 

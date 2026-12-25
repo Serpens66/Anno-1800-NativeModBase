@@ -12,9 +12,20 @@ NMB_LAYOUT(ReloadManager, Both, "modloader-startup.md")
 NMB_FIELD(state, 0x208, u32)
 NMB_END()
 
-// 0 off, 1 on, 2 not decided yet. Read on the main thread only.
+// Switch: 0 off, 1 on, 2 not decided yet. Read on the main thread only.
 NMB_LAYOUT(ModManager, Both, "modloader-startup.md")
+NMB_FIELD(state, 0x30, u32)
 NMB_FIELD(loaderSwitch, 0x38, u32)
+NMB_FIELD(firstPassDone, 0x62, u8)
+NMB_FIELD(jobBlocks, 0x188, ptr)
+NMB_FIELD(jobBlockCount, 0x190, u64)
+NMB_FIELD(jobFirst, 0x198, u64)
+NMB_FIELD(jobCount, 0x1A0, u64)
+NMB_END()
+
+// Queued request of the manager. A worker thread sets done.
+NMB_LAYOUT(ModManagerJob, Both, "modloader-startup.md")
+NMB_FIELD(done, 0x1F1, u8)
 NMB_END()
 
 // Points to a vector of open and waiting windows, 0x88 bytes each.

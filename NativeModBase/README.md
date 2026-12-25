@@ -128,6 +128,16 @@ The optional combat.idle_search.v1 provider owns the native candidate ranker. On
 
 The provider requires an idle stationary owner with an empty command list and no stored target, two to eight candidates all in current ordinary range and existing target caches. The additional native sight queries may update these caches. The host checks both profiles, loaded search, collector, ranking, range, configuration, arithmetic and sight bodies. No gameplay re-entry from callbacks. This service is independent of fire reservation. Neither service cancels orders. Live cache behavior, player experience, saves and peer synchronization are pending.
 
+## First mod pass in 0.15.0
+
+Vanilla can skip the first modloader pass of a start when mod.io confirms the account very early. The menu then appears without any mods. See the [cause](../Documentation/reverse-engineering/modloader-startup.md#lost-first-pass).
+
+[startup.first_mod_pass.v1](mod_pass_api.h) sends one NmbFirstModPass event in the update that should start this pass, before the waiting mod.io requests are handled. DENY keeps the requests for the next update. Vanilla then starts the pass itself. Nothing is dropped, repeated or started by the host. No event is sent once the pass has run, with the mod loader switched off, or without waiting requests.
+
+The [provider](mod_pass.h) owns the entry of the request queue. NativeModBase/host.log contains a `first mod pass:` line for every update that was held. `early mod.io answer` in it marks a start that would have lost its mods.
+
+The host needs this capability to be requested by a module. NativeFixes from a mod folder is loaded before the pass, because the host uses the list of the previous start. Only the very first start after subscribing runs without it.
+
 ## Bounded idle winner selection in 0.13.0
 
 combat.idle_winner.v1 shares the existing ranker. It uses NmbIdleWinner to report the number of visibility queries and whether the original winner was a distant building. DENY accepts the first visible alternative in the bounded native priority order. The original executes once. A vote cannot edit the input array, order or saved target. One current water window and 16 additional sight queries are the per-search maxima. No history or scratch storage survives the call. Qualification is pending in game.

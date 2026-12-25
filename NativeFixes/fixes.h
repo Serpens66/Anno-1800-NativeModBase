@@ -3,6 +3,7 @@
 #include "blueprint_api.h"
 #include "combat_api.h"
 #include "notify_api.h"
+#include "mod_pass_api.h"
 #include <cstring>
 
 namespace nativefixes {
@@ -13,6 +14,7 @@ struct Options {
     bool line_of_sight = false;
     bool flak_targeting = false;
     bool notification_identity = true;
+    bool first_mod_pass = true;
 };
 
 template<class T> const T* payload(const NmbEvent* event) noexcept {
@@ -68,6 +70,9 @@ inline uint32_t evaluate(const NmbEvent* event, const Options& options) noexcept
         return p && p->object_id && (p->notification_guid == 500694 || p->notification_guid == 501653)
             ? NMB_VOTE_DENY : NMB_VOTE_NONE;
     }
+    // Also hold unanswered requests. The answer could arrive after this check.
+    if (options.first_mod_pass && std::strcmp(event->capability, NMB_CAP_FIRST_MOD_PASS) == 0)
+        return payload<NmbFirstModPass>(event) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
     return NMB_VOTE_NONE;
 }
 } // namespace nativefixes

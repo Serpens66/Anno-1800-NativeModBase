@@ -103,6 +103,14 @@ int main() {
     check(evaluate(&e, options) == NMB_VOTE_DENY, "second attack asset uses the same identity policy");
     notification.object_id = 0;
     check(evaluate(&e, options) == 0, "location-only notifications unchanged");
+    NmbFirstModPass pass{sizeof pass, 3, 1, 0};
+    e = event(NMB_CAP_FIRST_MOD_PASS, pass);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "early mod.io answer waits for the first mod pass");
+    pass.answered = 0;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "an answer could still arrive in the same update");
+    options.first_mod_pass = false;
+    check(evaluate(&e, options) == 0, "first mod pass option can be disabled");
+    options.first_mod_pass = true;
     e.payload_size = 0;
     check(evaluate(&e, options) == 0, "short payload rejected");
     check(evaluate(nullptr, options) == 0, "missing event rejected");
