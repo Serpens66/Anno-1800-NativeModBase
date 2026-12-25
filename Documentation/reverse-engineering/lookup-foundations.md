@@ -175,7 +175,7 @@ Live: owner and kontor matched the text source for all 8 settled areas of 22. [I
 
 Live: loading a save raised the MetaGameLoaded handler once, after the last session was loaded, with byte `+9` at 0. A new free game raised it with a nonzero byte, after the area function had assigned the eight starting islands. Live: both ChangeOwner functions were reached by the XML action `ActionChangeParticipant`, and the object function also by `Sellable BuyNet`. Moving a kontor to another participant changed the object first and the area directly after it.
 
-NativeModBase hooks the handler itself, so the draft observes `A85A60`. Live: loading a save inside a running process reported a load with `+9` at 0. A new game has not been repeated at this address.
+NativeModBase hooks the handler itself, so the draft observes `A85A60`. Live: loading a save inside a running process reported a load with `+9` at 0, a second match started as a new creative game reported 1. In the first match of a process the script that subscribes starts only after the load has ended, so it misses that one event.
 
 Live: calling the object function from the script message, in the context of the ship's area and old owner, moved a ship to another participant and back, also in a session that was not shown.
 
@@ -185,10 +185,11 @@ Live: calling the object function from the script message, in the context of the
 |---|---|---|
 | FinishTrade | `1420190/1423B50` | participants `+48`, `+4A`, AreaID `+4C`, OID `+50`, money `+70`, `+78`, list of goods `+10` (node: GUID `+10`, signed amount `+1C`). The function empties the description afterwards |
 | `CCommandItemAction::FireItemActionComplete` | `13C0B40/13C44E0` | item GUID at this`+A0`, target object as second argument, user in TLS `1574` |
+| Common end of an item action | `13BE420/13C1DC0` | command, user object or 0, target object or 0. Item GUID `+A0`, state `+68` (2 = executed) |
 
 FinishTrade, live: signs are from the view of `+48`. A human selling an item had `+70` = 6000, `+78` = 0, amount -1. Buying one ton of planks had 0, -10 and +1. A trader ship collecting 22 tons from an AI had -352, 0 and +22. The diagnostic names `+70` money by sells and `+78` money by buys.
 
-FireItemActionComplete, live: not reached by several mortar shots (192164, no hit confirmed), by the repair item 191977 or by the treasure map 112933. Its two callers are `13BE8F0` (`ExecuteInteraction`) and `13BF8B0`. The item property that selects this branch is not identified.
+FireItemActionComplete, live: not reached by several mortar shots (192164, no hit confirmed), by the repair item 191977 or by the treasure map 112933. Its two callers are `13BE8F0` (`ExecuteInteraction`) and `13BF8B0`. Static: it is reached only for channelled actions, which no stock item was found to use. The common end `13BE420` has the callers `13BD6E0`, `13BE2D0` and `13BE8F0`. Live: a mortar shot (192164) reached it once with the ship as user and no target. Live: a mortar aimed directly at a kontor also passed no target. With the test change `ActionTarget` = 2001748 on 192166, used on a damaged own ship, it passed that ship as target. In the asset data, 2001748 and 500659 are used by one item each (191451, 191605), and neither sets `HasAction` itself. 191451 showed no usable action in game.
 
 ### Further event producers
 
@@ -202,20 +203,45 @@ Hook points for a script event. All return through a common delivery and were re
 | Damage | `CE8690/CEC030` | object `+8`, hit points `+3E`, maximum `+40`; float damage, attacker | yes |
 | Item equipped, unequipped | `2E9090/2EC380`, `2E9770/2ECA60` | container: OID `+34`, GUID `+3C`; slot index | yes |
 | Object sold | `DAC980/DB0320` | buyer `+0`, OID `+4`, GUID `+C` | yes |
-| `CSessionTransferManager::OnTransferChanged` | `843EE0/847830` | transfer: ID `+0`, state `+3C`; object | no |
+| `CSessionTransferManager::OnTransferChanged` | `843EE0/847830` | transfer: ID `+0`, state `+3C`; object | states 2, 4, 5 |
 | Expedition state | `E93A30/E973D0` | GUID `+8`, participant `+C`, state `+10` (dataset ExpeditionState) | 0 to 5 and 7 |
 | Incident started, resolved | `89F9F0/8A3340`, `AB5EF0/AB9890` | resolved: ID `+2C`, area `+30`, type `+32` | yes |
 | Object paused | `10A2220/10A5BC0` | object `+8`, bit set of reasons `+10`; reason, flag | reasons 4 and 8 |
 | GUID locked | `FFF010/10029B0` | GUID, selector | yes |
 | Share traded | `B02FF0/B06990` | area, share, old and new holder | sale only |
-| Island takeover started, ended | `B12C60/B16600`, `B132D0/B16C70` | area, attacker | no |
+| Island takeover started, ended | `B12C60/B16600`, `B132D0/B16C70` | area, attacker | yes, end by timeout and by a fallen island |
 | Newspaper published | `E5BBF0/E5F590` | participant `+6E` | yes |
-| Research finished | `F5E1F0/F61B90` | state `+8` (2 while running), GUID `+28` | no |
+| Research finished | `F5E1F0/F61B90` | state `+8` (2 while running), GUID `+28` | items only |
 | Island discovered | `87D4F0/880E40` | participant and IslandID as arguments; the session is TLS `+1580`, its ID at `+C` | yes |
 
 - The island argument is an IslandID, not an AreaID. An AreaID holds area index in bits 13 up, IslandID in bits 6 to 12 and SessionID in bits 0 to 5.
 - Every change of a base relation was preceded by a diplomacy event with `removed` 6. Its meaning is not traced.
 - An expedition sent home early produced state 5 and 7. Confirming its result produced no further call.
+
+### Session transfer observed
+
+One ship, one trip. State 2 carried the old OID, states 4 and 5 a new OID. The transfer ID stayed the same.
+
+### Island takeover
+
+Ubisoft addresses. The takeover component is area`+210`: maximum morale `+0`, current morale `+4`, attackers `+8` to `+18`, war active `+20`, time `+28`.
+
+- `B136B0` lowers morale. It returns early if the attacker is the owner, or is neither human nor a second party.
+- `B12C60` starts the war once the lost share exceeds `TakeoverStartWarThreshold` (0.05) and no cooldown runs.
+- The attacker is read from the damaged object. `CE8690` stores it only if an object caused the damage, so damage by script lowers no morale.
+- `7AFA90` calls `B11A40` to end a war by time. Asset 140999 holds 300000 ms until the end and 1800000 ms cooldown.
+
+Live: a frigate firing at a kontor of participant 26 started the war after about 3 seconds. It ended after about 5 minutes of game time without damage. In a second run a modified mortar emptied the morale of an area of participant 29. The end was reported at once, while the choice between conquering and claiming shares was still open. Choosing to conquer changed the owner about 13 seconds later, in two steps: 29 to 65535, then 65535 to 0. Claiming shares was not observed.
+
+### Research
+
+Ubisoft addresses. `F5E1F0` works on the crafting controller, record`+30` of the participant's research record. State `+8` is 1 for a discovered trait and 2 for an item, remaining time `+10`, GUID `+28`, queue `+30` and `+38`.
+
+- `F5D6B0` is the tick, `F5DD10` starts an item. The item must be in the known recipes at record`+28`.
+- Time only runs while the record refers to an institute (record`+10`). Without one, an item stayed at its full time.
+- `15261B0`, the skip cheat, calls `F5E1F0`.
+
+Live: three items finished, two by time and one by the skip cheat, each with one call. Traits were not observed.
 
 ### `ActionChangeParticipant` observed
 
