@@ -39,6 +39,8 @@ Also tested that day with the example mod and NativeFixes, both without a `data`
 
 The mod loader switched off was only simulated by holding its state at 0 in the test process. The window appeared and the list was emptied. The game reads this state from Ubisoft's online switch; no player option for it is known.
 
-Not tested in the game: Steam, a mod.io subscription with a module, an update by mod.io itself, a language other than German, and joining a multiplayer game with modules from mods.
+A real mod.io subscription was tested in the game on Ubisoft 34203 on 2026-12-25, with host 0.14.0 and an `.asi` module. The mod browser installed the mod, but it stayed inactive until the player activated it there. The notice appeared after activation, and the module ran after a restart and consent. mod.io then replaced version 1.0 with 1.1 while the 1.0 module was running. The notice appeared again, and 1.1 ran after a restart and a new consent. After deactivation and a restart no module was loaded and no question was asked.
+
+Not tested in the game: Steam, a language other than German, and joining a multiplayer game with modules from mods.
 
 Implementation: [mod_modules.h](../mod_modules.h). Game contracts: [selection pass](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/reverse-engineering/modloader-startup.md#mod-selection-pass-on-both-builds) and [popups and texts](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/reverse-engineering/lookup-foundations.md#popups).

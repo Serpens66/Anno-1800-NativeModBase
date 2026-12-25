@@ -28,7 +28,8 @@ For your own mod change three names: the `ModID` in `modinfo.json.in`, the modul
 
 - `ModID`: unique, only letters, digits, `.`, `-` and `_`.
 - Every `.asi` and `.dll` file directly in `modules` is loaded as a module. Both are the same format. Helper DLLs belong in a subfolder and are loaded by you.
-- mod.io refuses ZIP archives that contain a `.dll` file, also in subfolders. Use `.asi` there. An empty `.asi` file was accepted on 2026-12-25, a real module has not been confirmed yet. mod.io or the game publisher can restrict this at any time.
+- mod.io refuses ZIP archives that contain a `.dll` file, also in subfolders. Use `.asi` there. On 2026-12-25 mod.io accepted a real `.asi` module, and installing and updating it through the game worked. mod.io or the game publisher can restrict this at any time.
+- Tell players to activate the mod under "My Collection" in the mod browser after subscribing. In our test a new subscription was installed but inactive, and an inactive mod loads no module and shows no restart notice.
 - The game must install the mod as a folder. A ZIP file placed in the mods folder is not supported. Uploading to mod.io as a ZIP archive is normal.
 - Do not include NativeModBase or the ASI loader.
 
