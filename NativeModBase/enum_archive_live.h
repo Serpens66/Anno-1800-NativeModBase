@@ -237,13 +237,13 @@ inline Lease stage(WorldKey key,sd::MetaField input,region::RegionTable* trial=n
     if (!receipt && input.status==sd::FieldStatus::Present && !input.bytes.empty() &&
         input.bytes.size()<=sd::MaxEnvelopeBytes)
         receipt=src::restoreSources(src::pass,*src::installed,registry,trial,allocations,trees,
-                                    expected!=nullptr,expected!=nullptr,expected && expected->socketOnly);
+                                    expected!=nullptr,expected!=nullptr,expected ? expected->sourceMode : NMB_SOURCE_ALL);
     if (!receipt || receipt!=src::pass.publishedFor(trial,allocations,trees)) return {};
     // Even identical prefixes can belong to distinct selections. Bind the
     // exact catalog before STAGE can append permanent UniqueType entries.
     if (expected && src::catalog.load().get()!=expected) return {};
     auto directory=prepareDirectory(*owner,key.generation,input,*src::installed,registry,src::pass,
-                                    src::dispatch,receipt,trial,allocations,trees,expected && expected->socketOnly);
+                                    src::dispatch,receipt,trial,allocations,trees,expected ? expected->sourceMode : NMB_SOURCE_ALL);
     if (!directory && receipt==src::pass.publishedFor(trial,allocations,trees) && src::enabled.load())
         directory=preserveField(input,key.generation,receipt);
     return directory;

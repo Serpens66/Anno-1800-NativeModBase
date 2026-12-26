@@ -443,6 +443,8 @@ Run enum_saved_directory for byte fixtures, conflicting owners, the two-world or
 
 ### Regular socket registration
 
+The private source mode `NMB_SOURCE_SOCKETS_TREES` adds FreeAreaType to the socket categories and UniqueType. The host rejects nonempty Region and ItemAllocation submissions even after an empty retry. On load their stored definitions survive while their runtime routes remain closed. The paired selection trial restores a saved-only tree before XML selection and keeps three new tree names across removal and reactivation. This mode does not install any tree hooks. The regular host still selects `NMB_SOURCE_SOCKETS`.
+
 The regular host restricts new registrations through the internal six-category source event to UniqueType, SocketScopeRadiusOverlapCategory and SocketExclusiveGroup. In this mode the module logs unsupported XML rows individually. The host checks that Region, ItemAllocation and FreeAreaType have empty prefixes and rejects the whole proposal if a subscriber attempts to append any of them. A rejected request stays invalid even after an empty retry.
 
 On load, the host validates saved definitions for all six categories. It keeps the encoded records and discards the three inactive projections before publishing the directory. This prevents a dependency on session jobs for categories that have no active readers. Build the host and module against matching internal source headers.

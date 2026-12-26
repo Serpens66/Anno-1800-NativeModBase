@@ -159,7 +159,7 @@ struct Host {
     std::vector<NmbRegionAddition> prefix;
     bool trial{}, malformed{}, allocationTrial{}, treeTrial{}, treeConflict{};
     bool radiusTrial{},groupTrial{},rejectGroups{};
-    uint32_t socketOnly{};
+    uint32_t sourceMode{};
     std::vector<NmbExclusiveAddition> groups;
     static int __cdecl GroupEntry(uint32_t i,NmbExclusiveAddition* row) {
         if (i>=current->groups.size()) return 0;
@@ -253,7 +253,7 @@ struct Host {
             event.payload=&fifth;
             event.payload_size=sizeof fifth;
         }
-        NmbExclusiveSources sixth{fifth,1,static_cast<uint32_t>(groups.size()),GroupEntry,GroupSubmit,socketOnly};
+        NmbExclusiveSources sixth{fifth,1,static_cast<uint32_t>(groups.size()),GroupEntry,GroupSubmit,sourceMode};
         if (groupTrial) {
             sixth.fifth.fourth.combined.regional.base.size=sizeof sixth;
             event.payload=&sixth;
@@ -507,7 +507,7 @@ struct Fixture {
     }
 };
 
-void SocketSources(Fixture& files) {
+void SocketSources(Fixture& files,bool trees) {
     Host host;
     SourceRegistration sources(Host::Log);
     nee::WorldDirectory worlds(sources);
@@ -516,26 +516,26 @@ void SocketSources(Fixture& files) {
     files.Write(files.a,R"(<Enums><UniqueType Name="Joint"/><Region Name="Joint"/><ItemAllocation Name="Joint"/>
         <FreeAreaType Name="Joint"/><SocketScopeRadiusOverlapCategory Name="Joint"/>
         <SocketExclusiveGroup Name="Joint"/></Enums>)");
-    host.socketOnly=2;
+    host.sourceMode=3;
     host.Send(sources);
     Require(!host.calls && !host.log.empty(),"invalid socket policy");
-    host.socketOnly=1;
+    host.sourceMode=trees?NMB_SOURCE_SOCKETS_TREES:NMB_SOURCE_SOCKETS;
     host.Send(sources);
     Require(host.calls==1 && host.last==1 && host.radii.size()==1 && host.groups.size()==1 &&
-            host.prefix.empty() && host.items.empty() && host.trees.empty() &&
+            host.prefix.empty() && host.items.empty() && host.trees.size()==unsigned(trees) &&
             std::count_if(host.log.begin(),host.log.end(),[](const auto& line) {
                 return line.find("unsupported category")!=std::string::npos;
-            })==3,"socket-only mixed source");
+            })==(trees?2:3),"restricted mixed source");
     host.Exchange(worlds,1,NMB_ENUM_STAGE);
     host.Exchange(worlds,1,NMB_ENUM_CONFIRM);
-    Require(host.freezes==1 && !host.output.empty(),"socket-only directory");
+    Require(host.freezes==1 && !host.output.empty() && host.treeRoutes.size()==unsigned(trees),"restricted directory");
     host.input=host.output;
     host.mods.clear();
     host.Send(sources);
     Require(host.calls==1 && !host.last,"socket-only removal");
     host.Exchange(worlds,2,NMB_ENUM_STAGE);
     host.Exchange(worlds,2,NMB_ENUM_CONFIRM);
-    Require(host.freezes==2 && host.output==host.input,"socket-only passive directory");
+    Require(host.freezes==2 && host.output==host.input && host.treeRoutes.size()==unsigned(trees),"restricted passive directory");
 }
 
 void LegacyMenuBudget(Fixture& files) {
@@ -599,7 +599,7 @@ void SocketBudget(Fixture& files,bool groups) {
     nee::WorldDirectory worlds(sources);
     host.trial=host.allocationTrial=host.treeTrial=host.radiusTrial=true;
     host.groupTrial=groups;
-    host.socketOnly=groups?1u:0u;
+    host.sourceMode=groups?NMB_SOURCE_SOCKETS:NMB_SOURCE_ALL;
     host.mods={{std::string(255,'a'),files.a.root}};
     const std::string kind=groups?"SocketExclusiveGroup":"SocketScopeRadiusOverlapCategory";
     std::string xml=R"(<Enums><UniqueType Name="North"/>)";
@@ -1442,7 +1442,8 @@ int main() try {
     CombinedRollback(files,false);
     CombinedRollback(files,true);
     AllocationRestart(files);
-    SocketSources(files);
+    SocketSources(files,false);
+    SocketSources(files,true);
     LegacyMenuBudget(files);
     SocketBudget(files,true);
     SocketBudget(files,false);

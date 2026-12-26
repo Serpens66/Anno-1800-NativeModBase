@@ -44,10 +44,10 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         return;
     }
 
-    const bool socketOnly=exclusives && exclusives->socket_only;
-    if (socketOnly && (exclusives->socket_only!=1 || !regions || !allocations || !freeAreas ||
-        regions->regions || allocations->allocations || freeAreas->free_areas)) {
-        log_("serp.nativeenumextensions: invalid socket-only source prefix");
+    const auto sourceMode=exclusives ? exclusives->source_mode : NMB_SOURCE_ALL;
+    if (sourceMode && (sourceMode>NMB_SOURCE_SOCKETS_TREES || !regions || !allocations || !freeAreas ||
+        regions->regions || allocations->allocations || (sourceMode==NMB_SOURCE_SOCKETS && freeAreas->free_areas))) {
+        log_("serp.nativeenumextensions: invalid restricted source prefix");
         return;
     }
     // Publication is atomic across all offered categories. Accept either
@@ -259,8 +259,9 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         {"FreeAreaType",FreeArea::Names,treeSlots-freeAreaPrefix.size()},
         {"SocketScopeRadiusOverlapCategory",Overlap::Names,radiusSlots-overlapPrefix.size()},
         {"SocketExclusiveGroup",Exclusive::Names,groupSlots-exclusivePrefix.size()}};
-    const registration::Category sockets[]{categories[0],categories[4],categories[5]};
-    auto claims=socketOnly ? registration::CollectCategories(sources,sockets,known)
+    const registration::Category sockets[]{categories[0],categories[4],categories[5],categories[3]};
+    auto claims=sourceMode ? registration::CollectCategories(sources,
+        {sockets,sourceMode==NMB_SOURCE_SOCKETS_TREES?4u:3u},known)
         : registration::CollectCategories(sources,{categories,exclusives?6u:overlaps?5u:freeAreas?4u:allocations?3u:regions?2u:1u},known);
     for (const auto& message : claims.diagnostics) log_(message.c_str());
 

@@ -653,9 +653,9 @@ void Initialize() {
         socketCatalog=std::make_shared<nmb::enum_sources::Catalog>();
 #if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
         // The controlled fixture supplies no ItemAllocation or FreeAreaType.
-        socketCatalog->socketOnly=false;
+        socketCatalog->sourceMode=NMB_SOURCE_ALL;
 #else
-        socketCatalog->socketOnly=true;
+        socketCatalog->sourceMode=NMB_SOURCE_SOCKETS;
 #endif
     }
 #endif

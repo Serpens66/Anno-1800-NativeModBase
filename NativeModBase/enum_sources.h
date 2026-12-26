@@ -234,7 +234,7 @@ struct Catalog {
     region::RegionTable regions;
     AllocationTable items;
     FreeAreaTable trees;
-    bool socketOnly{};
+    uint32_t sourceMode{};
 };
 inline std::atomic<std::shared_ptr<const Catalog>> catalog{};
 inline Pass pass;
@@ -278,7 +278,7 @@ struct Request {
     bool overlapsEnabled{},overlapsSubmitted{};
     bool exclusivesEnabled{},exclusivesSubmitted{};
     AllocationTable original;
-    bool socketOnly{};
+    uint32_t sourceMode{};
 };
 inline thread_local Request* current{};
 inline int __cdecl source(uint32_t index,char* id,uint32_t bytes,wchar_t* root,uint32_t chars) {
@@ -332,7 +332,7 @@ inline int __cdecl regionEntry(uint32_t index,NmbRegionAddition* out) {
 inline int __cdecl regionSubmit(const NmbRegionAddition* rows,uint32_t count) {
     if (!current) return 0;
     auto& r=*current;
-    if (!r.trial || r.regionsSubmitted || r.submitted || ((r.restoreOnly || r.socketOnly) && count) ||
+    if (!r.trial || r.regionsSubmitted || r.submitted || ((r.restoreOnly || r.sourceMode) && count) ||
         !r.trial->append(rows,count)) {
         r.invalid=true;
         return 0;
@@ -351,7 +351,7 @@ inline int __cdecl allocationSubmit(const NmbItemAllocationAddition* rows,uint32
     auto& r=*current;
     auto reject=[&]{r.invalid=true;return 0;};
     if (!r.allocationsEnabled || r.allocationsSubmitted || !r.regionsSubmitted ||
-        r.submitted || ((r.restoreOnly || r.socketOnly) && count) || bool(rows)!=bool(count)) return reject();
+        r.submitted || ((r.restoreOnly || r.sourceMode) && count) || bool(rows)!=bool(count)) return reject();
     auto old=r.allocations?r.allocations->rows():std::span<const NmbItemAllocationAddition>{};
     if (count>21-old.size()) return reject();
     if (count) {
@@ -459,7 +459,7 @@ inline int __cdecl freeAreaSubmit(const NmbFreeAreaAddition* rows,uint32_t count
     auto& r=*current;
     auto reject=[&]{r.invalid=true;return 0;};
     if (!r.freeAreasEnabled || r.freeAreasSubmitted || !r.allocationsSubmitted ||
-        r.submitted || ((r.restoreOnly || r.socketOnly) && count) || bool(rows)!=bool(count)) return reject();
+        r.submitted || ((r.restoreOnly || r.sourceMode==NMB_SOURCE_SOCKETS) && count) || bool(rows)!=bool(count)) return reject();
     const auto old=r.freeAreas?r.freeAreas->tail():std::span<const free_area::Entry>{};
     if (count>free_area::Names::limit-old.size()) return reject();
     if (count) {
@@ -485,8 +485,10 @@ inline int __cdecl freeAreaSubmit(const NmbFreeAreaAddition* rows,uint32_t count
 inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::RegionTable* trial=nullptr,
                         bool restoreOnly=false,AllocationTable* allocations=nullptr,
                         FreeAreaTable* freeAreas=nullptr,TreeRows* pending=nullptr,bool overlapTrial=false,
-                        bool exclusiveTrial=false,bool socketOnly=false) noexcept {
-    if (socketOnly && (!exclusiveTrial || !trial || trial->count || !freeAreas || *freeAreas ||
+                        bool exclusiveTrial=false,uint32_t sourceMode=NMB_SOURCE_ALL) noexcept {
+    if (sourceMode>NMB_SOURCE_SOCKETS_TREES) return 0;
+    if (sourceMode && (!exclusiveTrial || !trial || trial->count || !freeAreas ||
+        (sourceMode==NMB_SOURCE_SOCKETS && *freeAreas) ||
         !allocations || (*allocations && !(*allocations)->rows().empty()))) return 0;
     if ((exclusiveTrial && !overlapTrial) || (overlapTrial && !freeAreas) ||
         (!exclusiveTrial && allocations && *allocations && !(*allocations)->exclusive().empty()) ||
@@ -499,7 +501,7 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
     if(!plan.matches() || !unique_types::registryMatches(plan.base,plan.l,registry)) { logLine("enum source table integrity check failed"); return 0; }
     Request request{selected,plan};
     request.restoreOnly=restoreOnly;
-    request.socketOnly=socketOnly;
+    request.sourceMode=sourceMode;
     const NmbEnumSources payload{sizeof(NmbEnumSources),NMB_ENUM_SOURCES_VERSION,
         static_cast<uint32_t>(selected.size()),plan.count,unique_types::maxCount,source,entry,submit};
     std::unique_ptr<region::RegionTable> staged;
@@ -541,7 +543,7 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
         if (request.original) fifth.overlaps=static_cast<uint32_t>(request.original->overlap().size());
         fifth.fourth.combined.regional.base.size=sizeof fifth;
     }
-    NmbExclusiveSources sixth{fifth,1,0,ExclusiveGroup::entry,ExclusiveGroup::submit,socketOnly};
+    NmbExclusiveSources sixth{fifth,1,0,ExclusiveGroup::entry,ExclusiveGroup::submit,sourceMode};
     if (exclusiveTrial) {
         request.exclusivesEnabled=true;
         if (request.original) sixth.exclusives=static_cast<uint32_t>(request.original->exclusive().size());
@@ -570,7 +572,7 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
     }
     if (!request.size) {
         const bool ok=plan.matches() && unique_types::registryMatches(plan.base,plan.l,registry);
-        logLine(ok ? (socketOnly ? "enum sources verified, socket catalog staged, no new UniqueType entries" :
+        logLine(ok ? (sourceMode ? "enum sources verified, socket catalog staged, no new UniqueType entries" :
                       "enum sources verified, no new entries") : "enum table integrity failed");
         if (ok && trial) *trial=*staged;
         if (ok && allocations) *allocations=std::move(request.allocations);
@@ -601,8 +603,8 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
 inline uint64_t restoreSources(Pass& state,Plan& plan,uintptr_t registry,
                                region::RegionTable* trial=nullptr,AllocationTable* allocations=nullptr,
                                FreeAreaTable* freeAreas=nullptr,bool overlapTrial=false,bool exclusiveTrial=false,
-                               bool socketOnly=false) {
-    if (socketOnly && !exclusiveTrial) return 0;
+                               uint32_t sourceMode=NMB_SOURCE_ALL) {
+    if (sourceMode>NMB_SOURCE_SOCKETS_TREES || (sourceMode && !exclusiveTrial)) return 0;
     if ((exclusiveTrial && !overlapTrial) || (overlapTrial && !freeAreas)) return 0;
     if ((trial && trial->count) || (allocations && (!trial || *allocations)) ||
         (freeAreas && (!allocations || *freeAreas))) return 0;
@@ -614,7 +616,7 @@ inline uint64_t restoreSources(Pass& state,Plan& plan,uintptr_t registry,
     if (!token) return 0;
     Sources empty;
     TreeRows pending;
-    const auto sequence=publish(empty,plan,registry,trial,true,allocations,freeAreas,&pending,overlapTrial,exclusiveTrial,socketOnly);
+    const auto sequence=publish(empty,plan,registry,trial,true,allocations,freeAreas,&pending,overlapTrial,exclusiveTrial,sourceMode);
     state.complete(token,enabled.load()?sequence:0,trial,allocations,freeAreas,std::move(pending));
     if (!sequence || state.published()!=sequence) return 0;
     logLine("enum archive restoring saved definitions without a loader selection");
@@ -646,7 +648,7 @@ inline void finishSelection() {
             auto next=std::make_shared<Catalog>(*prior);
             TreeRows pending;
             sequence=publish(selected,*installed,registry,&next->regions,false,
-                             &next->items,&next->trees,&pending,true,true,next->socketOnly);
+                             &next->items,&next->trees,&pending,true,true,next->sourceMode);
             // Keep the installed prefix even when another opening sort has
             // already retired this token. Never expose a superseded receipt.
             if (sequence) catalog.store(next);

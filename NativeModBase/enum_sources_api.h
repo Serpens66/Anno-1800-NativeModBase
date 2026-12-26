@@ -91,14 +91,17 @@ typedef struct NmbExclusiveAddition {
     uint16_t id, ordinal;
 } NmbExclusiveAddition;
 
+/* Restricted modes still include UniqueType. Disallowed categories submit empty tails. */
+#define NMB_SOURCE_ALL 0u
+#define NMB_SOURCE_SOCKETS 1u
+#define NMB_SOURCE_SOCKETS_TREES 2u
+
 typedef struct NmbExclusiveSources {
     NmbOverlapSources fifth;
     uint32_t exclusive_version, exclusives;
     int (__cdecl *exclusive_entry)(uint32_t index, NmbExclusiveAddition* out);
     int (__cdecl *exclusive_submit)(const NmbExclusiveAddition* rows, uint32_t count);
-    /* In socket-only trials the three intermediate categories must
-       submit empty tails. UniqueType remains available. */
-    uint32_t socket_only;
+    uint32_t source_mode;
 } NmbExclusiveSources;
 
 static inline int NmbRequestEnumSources(const NmbApi* api,NmbPolicy callback,void* user) {

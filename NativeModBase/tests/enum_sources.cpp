@@ -20,7 +20,7 @@ bool failed{};
 std::string lastLog;
 void __cdecl report(const char* line) { ++logs; lastLog=line; }
 uint64_t receive(const char* id,const void* bytes,uint32_t size) noexcept {
-    if (mode>=30 && mode<=34) {
+    if (mode>=30 && mode<=38) {
         if (size!=sizeof(NmbExclusiveSources)) {failed=true;return 0;}
         auto& api=*static_cast<const NmbExclusiveSources*>(bytes);
         auto& trees=api.fifth.fourth;
@@ -31,18 +31,19 @@ uint64_t receive(const char* id,const void* bytes,uint32_t size) noexcept {
         NmbFreeAreaAddition tree{"Creator","North",21,nmb::free_area::Names::first};
         NmbOverlapAddition radius{"Creator","North",26,26};
         NmbExclusiveAddition group{"Creator","North",85,80};
-        if (api.socket_only!=1 || regions.regions || items.allocations || trees.free_areas ||
-            api.exclusives!=unsigned(mode==34) || api.fifth.overlaps!=api.exclusives) failed=true;
+        if (api.source_mode!=(mode>=35?NMB_SOURCE_SOCKETS_TREES:NMB_SOURCE_SOCKETS) ||
+            regions.regions || items.allocations || trees.free_areas!=unsigned(mode==38) ||
+            api.exclusives!=unsigned(mode==34 || mode==38) || api.fifth.overlaps!=api.exclusives) failed=true;
         // A subscriber cannot recover a forbidden proposal by retrying
         // with the mandatory empty tail in the same transaction.
-        if (mode==30 && regions.region_submit(&north,1)) failed=true;
+        if ((mode==30 || mode==35) && regions.region_submit(&north,1)) failed=true;
         if (!regions.region_submit(nullptr,0)) failed=true;
-        if (mode==31 && items.allocation_submit(&item,1)) failed=true;
+        if ((mode==31 || mode==36) && items.allocation_submit(&item,1)) failed=true;
         if (!items.allocation_submit(nullptr,0)) failed=true;
         if (mode==32 && trees.free_area_submit(&tree,1)) failed=true;
-        if (!trees.free_area_submit(nullptr,0) ||
-            !api.fifth.overlap_submit(mode==34?nullptr:&radius,mode!=34) ||
-            !api.exclusive_submit(mode==34?nullptr:&group,mode!=34) ||
+        if (!trees.free_area_submit(mode>=35 && mode<=37?&tree:nullptr,mode>=35 && mode<=37) ||
+            !api.fifth.overlap_submit(api.exclusives?nullptr:&radius,!api.exclusives) ||
+            !api.exclusive_submit(api.exclusives?nullptr:&group,!api.exclusives) ||
             !regions.base.submit(nullptr,0)) failed=true;
         return 702;
     }
@@ -1447,12 +1448,26 @@ int wmain(int argc,wchar_t** argv) {
         es::TreeRows pending;
         for (mode=30;mode<=34;++mode) {
             auto receipt=es::publish(selection,plan,live,&socket.regions,false,&socket.items,
-                                     &socket.trees,&pending,true,true,true);
+                                     &socket.trees,&pending,true,true,NMB_SOURCE_SOCKETS);
             VERIFY(!failed && receipt==(mode>=33?702u:0u) && plan.count==38);
             VERIFY(!socket.regions.count && !socket.trees && !pending && bool(socket.items)==(mode>=33));
         }
         VERIFY(socket.items->rows().empty() && socket.items->overlap().size()==1 &&
                socket.items->exclusive().size()==1);
+        es::Catalog restricted;
+        for (mode=35;mode<=38;++mode) {
+            pending.reset();
+            auto receipt=es::publish(selection,plan,live,&restricted.regions,false,&restricted.items,
+                                     &restricted.trees,&pending,true,true,NMB_SOURCE_SOCKETS_TREES);
+            VERIFY(!failed && receipt==(mode>=37?702u:0u) && plan.count==38);
+            VERIFY(!restricted.regions.count && bool(restricted.trees)==(mode>=37) &&
+                   bool(pending)==(mode>=37) && bool(restricted.items)==(mode>=37));
+        }
+        VERIFY(restricted.trees->tail().size()==1 && restricted.items->rows().empty() &&
+               restricted.items->overlap().size()==1 && restricted.items->exclusive().size()==1);
+        pending.reset();
+        VERIFY(!es::publish(selection,plan,live,&restricted.regions,false,&restricted.items,
+                            &restricted.trees,&pending,true,true,NMB_SOURCE_SOCKETS));
         mode=0;
     }
     es::publish(selection,plan,0);
