@@ -63,6 +63,13 @@ struct ArchiveView {
     WorldKey key{};
     Lease directory;
     std::shared_ptr<const sd::Snapshot> snapshot;
+    bool permitsTree(const free_area::Trees::Pass& pass,uint16_t index) const {
+        if (index<free_area::Names::first) return true;
+        // A loader can reuse its names for another world with different routes.
+        return directory && directory->freeAreas && directory->freeAreas->permitsTree(pass,index) &&
+               src::enabled.load(std::memory_order_acquire) && src::pass.treeRows().get()==&pass &&
+               stillActive(key,directory,directory->receipt);
+    }
 };
 inline ArchiveView currentArchive() {
     std::lock_guard lock(guard);

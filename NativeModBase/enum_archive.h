@@ -36,10 +36,17 @@ struct AllocationProjection {
 // A tile stores an ordinal, including zero. Use a wider sentinel so that
 // even the final cell value FF can be distinguished from an absent route.
 struct FreeAreaProjection {
-    src::FreeAreaTable names;
+    src::FreeAreaTable names,registered;
     const void* managerTable{};
     std::array<uint16_t,256> read{},write{};
     uint32_t count{};
+    // Saved-only suffixes may extend names, but never the active XML table.
+    bool permitsTree(const free_area::Trees::Pass& pass,uint16_t index) const noexcept {
+        constexpr auto firstTree=free_area::Names::first;
+        if (index<firstTree) return true;
+        return registered && pass.names()==registered.get() && index-firstTree<registered->tail().size() &&
+               index<write.size() && write[index]>=firstTree && write[index]<=UINT8_MAX;
+    }
     FreeAreaProjection() {
         read.fill(UINT16_MAX);
         write.fill(UINT16_MAX);
@@ -203,6 +210,7 @@ inline int __cdecl freezeFreeAreas(uint32_t compatible,const NmbFreeAreaAddition
     if (entries<prefix.size()) return x.reject();
     try {
         auto result=std::make_shared<FreeAreaProjection>();
+        result->registered=x.trees;
         result->managerTable=x.image+(x.steam?0x50e98a8:0x50e6218);
         std::vector<free_area::Entry> names;
         names.reserve(entries);

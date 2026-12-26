@@ -242,9 +242,10 @@ public:
         return frame->trees_->forward(frame->pass_,property,frame->index_);
     }
 
+    // Capture a fresh ArchiveView at each operation, including delayed commands.
     // Run stock selection first. Only an observed miss for a nonzero GUID
     // can become an additional selection. Zero also runs a cleanup path.
-    static void select(const Trees& trees,const Trees::Pass& pass,Select original,Byte* state,uint32_t guid) {
+    static void select(const Trees& trees,const Trees::Pass& pass,const auto& world,Select original,Byte* state,uint32_t guid) {
         const Byte* property{};
         {
             TreeAccess frame(trees,pass,Use::Select,0);
@@ -256,7 +257,7 @@ public:
         memcpy(&index,state+0x2c,sizeof index);
         if(index!=UINT16_MAX || !ready(trees)) return;
         auto found=trees.firstMatch(pass,property,guid);
-        if(!found || *found<Names::first) return;
+        if(!found || *found<Names::first || !world.permitsTree(pass,*found)) return;
         auto row=trees.row(*found);
         void* dependent{};
         memcpy(&dependent,state+0x10,sizeof dependent);
@@ -272,15 +273,15 @@ public:
         if(auto info=status()) info[0x38]=0;
         update(dependent);
     }
-    static void apply(const Trees& trees,const Trees::Pass& pass,Apply original,void* owner,
+    static void apply(const Trees& trees,const Trees::Pass& pass,const auto& world,Apply original,void* owner,
                       uint16_t index,int count,uint16_t area,const int* rect) {
-        if(index>=Names::first && (!ready(trees) || !trees.forward(pass,trees.property_,index))) return;
+        if(index>=Names::first && (!world.permitsTree(pass,index) || !ready(trees) || !trees.forward(pass,trees.property_,index))) return;
         TreeAccess frame(trees,pass,Use::Apply,index);
         original(owner,index,count,area,rect);
     }
-    static Byte place(const Trees& trees,const Trees::Pass& pass,Place original,void* owner,
+    static Byte place(const Trees& trees,const Trees::Pass& pass,const auto& world,Place original,void* owner,
                       int x,int y,Byte flag,uint16_t index) {
-        if(index>=Names::first && (!ready(trees) || !trees.forward(pass,trees.property_,index))) return 0;
+        if(index>=Names::first && (!world.permitsTree(pass,index) || !ready(trees) || !trees.forward(pass,trees.property_,index))) return 0;
         TreeAccess frame(trees,pass,Use::Place,index);
         return original(owner,x,y,flag,index);
     }
