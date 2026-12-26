@@ -1166,6 +1166,43 @@ void FullArchive(Fixture& files) {
     first.Exchange(directory,1,NMB_ENUM_CONFIRM);
     Require(first.routes.size()==89 && !first.output.empty(),"fresh directory");
 
+    // Two saved-only names no longer fit the full process table, and
+    // the two active replacements cannot take their saved slots.
+    {
+        std::array<const char*,saved::FirstOrdinal> reserved{};
+        for (unsigned i=0;i<reserved.size();++i) reserved[i]=first.table[i].name;
+        saved::Directory prior;
+        Require(saved::Decode(first.output,reserved,prior)==saved::Status::Ok,"full fixture");
+        prior[0].definition={"old","UniqueType","AbsentFirst"};
+        prior[44].definition={"old","UniqueType","AbsentMiddle"};
+        Host full;
+        SourceRegistration names(Host::Log);
+        WorldDirectory selected(names);
+        full.mods=first.mods;
+        full.Send(names);
+        full.log.clear();
+        Require(saved::Encode(prior,reserved,full.input)==saved::Status::Ok,"overflow input");
+        full.Exchange(selected,1,NMB_ENUM_STAGE);
+        full.Exchange(selected,1,NMB_ENUM_CONFIRM);
+        Require(full.input==full.output && full.routes.size()==87 && full.log.size()==4,
+                "overflow must retain definitions and unrelated routes");
+        for (const auto& error:full.log)
+            Require(error.find("ERROR")!=std::string::npos && error.find("ModID=")!=std::string::npos &&
+                    error.find("category=UniqueType name=")!=std::string::npos,"missing error detail");
+        for (const auto& route:full.routes)
+            Require(route.incoming && route.saved_ordinal!=38 && route.saved_ordinal!=82 &&
+                    route.saved_ordinal==route.process_ordinal && route.saved_id==route.saved_ordinal+29,
+                    "overflow shifted a surviving key");
+        for (auto& row:prior)
+            row.definition={"old","UniqueType","Absent"+std::to_string(row.ordinal)};
+        Require(saved::Encode(prior,reserved,full.input)==saved::Status::Ok,"disjoint input");
+        full.log.clear();
+        full.Exchange(selected,2,NMB_ENUM_STAGE);
+        full.Exchange(selected,2,NMB_ENUM_CONFIRM);
+        Require(full.input==full.output && full.routes.empty() && full.log.size()==178,
+                "disjoint archives must retain all saved definitions without routes");
+    }
+
     // Restart with no content mods. All incoming routes must come from the
     // save, even when the previous world filled the entire physical suffix.
     Host empty;

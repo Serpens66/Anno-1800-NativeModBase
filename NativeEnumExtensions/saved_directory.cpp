@@ -420,12 +420,14 @@ Status DecodeWorld(std::span<const std::uint8_t> bytes,Reserved reserved,
 }
 
 Status Reconcile(const Directory& saved, const Directory& process,
-                 std::span<const Definition> active, Reserved reserved, Mapping& output) {
-    return Mapping::Build(saved, process, active, reserved, output, Family::UniqueType);
+                 std::span<const Definition> active, Reserved reserved, Mapping& output,
+                 std::vector<Definition>* overflow) {
+    return Mapping::Build(saved, process, active, reserved, output, Family::UniqueType, overflow);
 }
 
 Status Mapping::Build(const Directory& saved, const Directory& process,
-                      std::span<const Definition> active, Reserved reserved, Mapping& output, Family family) {
+                      std::span<const Definition> active, Reserved reserved, Mapping& output, Family family,
+                      std::vector<Definition>* overflow) {
     const auto domain=family==Family::SocketExclusiveGroup ? exclusive :
         family==Family::SocketScopeRadiusOverlapCategory ? overlap : family==Family::FreeAreaType ? freeArea :
         family==Family::ItemAllocation ? allocation : (family==Family::Region ? region : uniqueDomain);
@@ -442,15 +444,29 @@ Status Mapping::Build(const Directory& saved, const Directory& process,
         if (auto s = Validate(definition, names, domain); s != Status::Ok) return s;
         if (!claims.emplace(NameKey(definition.name), &definition).second) return Status::Duplicate;
     }
-    for (const auto& [key, claim] : claims)
-        if (auto s = archive.Add(key, *claim); s != Status::Ok) return s;
+    // A full world keeps all prior definitions. Only the live UniqueType
+    // loader opts into partial routes. Other callers retain strict errors.
+    std::vector<Definition> skipped;
+    for (const auto& [key, claim] : claims) {
+        auto s = archive.Add(key, *claim);
+        if (s == Status::Full && overflow) skipped.push_back(*claim);
+        else if (s != Status::Ok) return s;
+    }
 
     Mapping next;
     next.first_ = domain.first;
     next.inputCount_ = saved.size();
     for (const auto& row : archive.rows) {
         const auto key = NameKey(row.definition.name);
-        if (auto s = runtime.Add(key, row.definition); s != Status::Ok) return s;
+        auto s = runtime.Add(key, row.definition);
+        if (s == Status::Full && overflow && next.toProcess_.size() < saved.size()) {
+            // Preserve the saved slot, including its position and owner.
+            // No other process slot may stand in for the missing name.
+            skipped.push_back(row.definition);
+            next.toProcess_.push_back({});
+            continue;
+        }
+        if (s != Status::Ok) return s;
         const auto& current = runtime.rows[runtime.index.at(key)];
         next.toProcess_.push_back({current.id, current.ordinal});
         next.toSaved_.resize(runtime.rows.size());
@@ -458,13 +474,14 @@ Status Mapping::Build(const Directory& saved, const Directory& process,
     }
     next.saved_ = std::move(archive.rows);
     next.process_ = std::move(runtime.rows);
+    if (overflow) *overflow = std::move(skipped);
     output = std::move(next);
     return Status::Ok;
 }
 
 std::optional<Numbers> Mapping::ReadId(std::uint32_t id) const {
     for (std::size_t i = 0; i < inputCount_ && i < saved_.size() && i < toProcess_.size(); ++i)
-        if (saved_[i].id == id) return toProcess_[i];
+        if (saved_[i].id == id) return FromSavedOrdinal(saved_[i].ordinal);
     return std::nullopt;
 }
 

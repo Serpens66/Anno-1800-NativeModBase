@@ -66,17 +66,18 @@ private:
     friend class ExclusiveMapping;
     template<class> friend class FlagMapping;
     static Status Build(const Directory&, const Directory&, std::span<const Definition>,
-                        Reserved, Mapping&, Family);
+                        Reserved, Mapping&, Family, std::vector<Definition>* = nullptr);
     std::uint32_t first_ = FirstOrdinal;
     std::size_t inputCount_{};
     Directory saved_, process_;
     std::vector<Numbers> toProcess_, toSaved_;
-    friend Status Reconcile(const Directory&, const Directory&, std::span<const Definition>, Reserved, Mapping&);
+    friend Status Reconcile(const Directory&, const Directory&, std::span<const Definition>, Reserved, Mapping&, std::vector<Definition>*);
 };
 
 // process contains all previously allocated process slots, including inactive
 // names used by other saves. Only active claims may extend the selected save.
 // The result is provisional until the caller validates the load generation.
 Status Reconcile(const Directory& saved, const Directory& process,
-                 std::span<const Definition> active, Reserved reserved, Mapping& output);
+                 std::span<const Definition> active, Reserved reserved, Mapping& output,
+                 std::vector<Definition>* overflow = nullptr);
 }

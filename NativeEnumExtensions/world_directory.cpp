@@ -227,7 +227,7 @@ bool WorldDirectory::Exchange(const NmbEnumArchive& pass,const NmbRegionArchive*
     uint32_t count=0;
     for (const auto& entry:mapping.Saved()) {
         auto process=mapping.FromSavedOrdinal(entry.ordinal);
-        if (!process) return false;
+        if (!process) continue;
         routes[count++]={static_cast<uint16_t>(entry.id),static_cast<uint16_t>(entry.ordinal),
             static_cast<uint16_t>(process->ordinal),static_cast<uint16_t>(mapping.ReadId(entry.id).has_value())};
     }
@@ -324,10 +324,16 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
             world->overlaps,source_.overlapProcess_,source_.overlapActive_) ||
         !MergeSocketNames<saved::ExclusiveMapping>(source_.log_,"SocketExclusiveGroup",
             world->exclusives,source_.exclusiveProcess_,source_.exclusiveActive_)) return false;
-    const auto unique=saved::Reconcile(prior,source_.proposed_,source_.active_,reserved,world->mapping);
+    std::vector<saved::Definition> overflow;
+    const auto unique=saved::Reconcile(prior,source_.proposed_,source_.active_,reserved,world->mapping,&overflow);
     if (unique!=saved::Status::Ok) {
         ReportMismatch(source_.log_,"UniqueType",unique,prior,source_.proposed_);
         return false;
+    }
+    for (auto& row:overflow) {
+        for (char& ch:row.modId) if (ch=='"') ch='?';
+        source_.log_(("ERROR enum archive ModID=\""+row.modId+"\" category=UniqueType name=\""+row.name+
+                      "\" reason=table full, no object translation").c_str());
     }
     if (saved::EncodeWorld(world->mapping.Saved(),world->regions.Saved(),menus,reserved,world->encoded,world->allocations.Saved(),
                            world->freeAreas.Saved(),world->overlaps,world->exclusives)!=saved::Status::Ok)

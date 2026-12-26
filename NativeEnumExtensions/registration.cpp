@@ -198,7 +198,7 @@ Result CollectCategories(std::span<const Source> sources, std::span<const Catego
         } else if (remaining) {
             result.active.push_back({claim.source->modId, key.first, claim.row.name});
             --remaining;
-        } else Report(result, *claim.source, claim.row, "table full");
+        } else Report(result, *claim.source, claim.row, "table full (ERROR)");
     }
     return result;
 }

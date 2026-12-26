@@ -255,7 +255,13 @@ inline int __cdecl freeze(const void* data,uint32_t bytes,const NmbEnumRoute* ro
     bool added=false;
     for (uint32_t i=0;i<count;++i) {
         const auto& row=x.result.routes[i];
-        if (row.saved_ordinal!=first+i || row.saved_id<firstId || row.saved_id==UINT16_MAX ||
+        // A full process table can leave saved-only names without a
+        // route. Keep the remaining saved ordinals in their original order.
+        const bool gaps=x.input && x.registered==limit;
+        if ((gaps ? (row.saved_ordinal<first || row.saved_ordinal>=limit ||
+                     (i && row.saved_ordinal<=x.result.routes[i-1].saved_ordinal) ||
+                     (added && row.saved_ordinal!=x.result.routes[i-1].saved_ordinal+1))
+                  : row.saved_ordinal!=first+i) || row.saved_id<firstId || row.saved_id==UINT16_MAX ||
             row.process_ordinal<first || row.process_ordinal>=x.registered || row.incoming>1 ||
             (row.incoming && (added || !x.input))) return x.reject();
         if (!row.incoming) added=true;
