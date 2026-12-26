@@ -42,9 +42,26 @@ Use the group name in Item/ExclusiveGroup and as a child of ItemConfig/Exclusive
       </ModOp>
     </ModOps>
 
-An item must still match the container's allocation. A matching nonzero group in another socket prevents equipping the item. The game skips the destination socket for this comparison. Test a conflict by targeting a different, empty socket. For radius checks, set ItemContainer/SocketScopeRadiusOverlapCategory to MyServiceRadius on the relevant buildings. This second category has offline coverage only.
+An item must still match the container's allocation. A matching nonzero group in another socket prevents equipping the item. The game skips the destination socket for this comparison. Test a conflict by targeting a different, empty socket. For radius checks, set ItemContainer/SocketScopeRadiusOverlapCategory to MyServiceRadius on the relevant buildings.
 
 Check the host log for `enum sockets ready for loader selection, allocation search unchanged`. This indicates readiness to collect names. Check registration diagnostics separately. If socket preflight fails cleanly, the regular host logs `continuing with UniqueType only`. Stop the test before loading a world that depends on socket names.
+
+### Ubisoft single-player radius test
+
+Give a trade union and a post office the same category to make their radii compete. The trade union inherits its category, while the post office has an explicit field. Declare MyServiceRadius as shown above, then apply these operations in assets.xml.
+
+    <ModOps>
+      <ModOp Type="add" GUID="1010516" Path="/Values/ItemContainer">
+        <SocketScopeRadiusOverlapCategory>MyServiceRadius</SocketScopeRadiusOverlapCategory>
+      </ModOp>
+      <ModOp Type="replace" GUID="3741" Path="/Values/ItemContainer/SocketScopeRadiusOverlapCategory">
+        <SocketScopeRadiusOverlapCategory>MyServiceRadius</SocketScopeRadiusOverlapCategory>
+      </ModOp>
+    </ModOps>
+
+On Ubisoft 34203 the regular host and module used Serp_B6A for this pair and Serp_B6B for town hall 100415. Post box 538 kept Postbox. The trade union and post office blocked each other in both directions. Moving the post office to a point inside the exclusion zone still failed after reloading. Demolishing the trade union released that same point. The saved post office kept its object ID. Independent pairs could overlap. The saved center distances were 13.45 for the trade union and town hall and 12.75 for the post box and post office. The matching trade union and post office were 42.64 apart with radii 15 and 24. The exact equality rule was [tested offline](../Documentation/reverse-engineering/enum-profile-comparison.md#socket-radius-overlap-selection).
+
+After removing all content mods and restarting, moving the post office near the post box again produced the stock overlap warning. The host field remained byte-identical across four saves, including the save without the provider. The version 6 directory retained both radius assignments at IDs and ordinals 26 and 27. This preserves the names and assignments. The active asset XML determines which category each building uses.
 
 ### Ubisoft single-player socket test
 

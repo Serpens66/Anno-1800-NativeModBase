@@ -75,7 +75,7 @@ The socket path requires the exclusive enum archive and source pair, both Unique
 
 A successful startup logs `enum sockets ready for loader selection, allocation search unchanged`. This precedes mod selection. On a clean socket preflight failure the host restores the prior hook plan and logs `ERROR enum socket preflight failed, continuing with UniqueType only`. Later hook verification or publication failures can prevent activation. Restart after a failure and check the log before using an affected save.
 
-The Ubisoft 34203 single-player test covered group conflicts, independent equipment and saved items. Radius overlap and Steam 34201 have offline evidence only. Individual group label rendering and multiplayer remain unverified.
+The Ubisoft 34203 single-player test covered group conflicts, independent equipment and saved items. The [radius test](../NativeEnumExtensions/README.md#ubisoft-single-player-radius-test) covered placement, relocation, demolition, reload and removal of the provider. Steam 34201 has offline evidence only. Individual group label rendering and multiplayer remain unverified.
 
 ## Offline verification and staging
 
