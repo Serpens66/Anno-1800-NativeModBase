@@ -933,6 +933,57 @@ unsigned char* allocateDuringConfig(size_t bytes) {
     }
     return pool_test::child_test::acquire(bytes);
 }
+// This selector uses a compact GUID list, unlike AddItem's runtime
+// socket rows. Only the asset registry and owner are test doubles.
+template<class Seed>
+int xmlSocketSelection(unsigned char* image,bool steam,Seed seed,const std::array<Parsed,64>& parsed) {
+    using namespace nmb::item_allocation;
+    using pool_test::put;
+    struct Registry {
+        void** methods;
+        alignas(8) Byte assets[2][64];
+        static Byte* lookup(Registry* self,uint32_t guid) {
+            return guid==101 || guid==102 ? self->assets[guid-101] : nullptr;
+        }
+    };
+    void* methods[]{nullptr,nullptr,nullptr,reinterpret_cast<void*>(Registry::lookup)};
+    Registry registry{methods,{}};
+    alignas(16) Byte owner[0x40]{},wrapper[16]{},building[32]{},container[64]{};
+    uint64_t slots[2]{};
+    put(owner,0,+slots);
+    put(owner,8,slots+2);
+    put(owner,0x38,+wrapper);
+    put(wrapper,8,+building);
+    put(building,0x18,+container);
+    auto accepts=reinterpret_cast<Byte(*)(Byte*,int,uint32_t)>(image+(steam?0x142ace0:0x1427320));
+    auto site=steam?0x62da330:0x62d5060;
+    auto previous=field<void*>(image,site);
+    VERIFY(!previous && seed(site,&registry));
+    auto check=[&]() -> int {
+        for (unsigned i=0;i<64;++i) {
+            unsigned other=(i+1)%64;
+            pool_test::bind(registry.assets[0],0x2e1,parsed[i].item);
+            pool_test::bind(registry.assets[1],0x2e1,parsed[other].item);
+            for (unsigned j=0;j<64;++j) {
+                pool_test::bind(container,0x2e4,parsed[j].socket);
+                VERIFY(accepts(owner,0,101)==Byte(j==i));
+                VERIFY(accepts(owner,1,102)==Byte(j==other));
+            }
+            pool_test::bind(container,0x2e4,parsed[i].socket);
+            slots[1]=102;
+            VERIFY(accepts(owner,0,101) && !accepts(owner,0,102));
+            slots[1]=0;
+            VERIFY(!accepts(owner,-1,101) && !accepts(owner,2,101) && !accepts(owner,0,103));
+            VERIFY(!slots[0] && !slots[1]);
+        }
+        return 0;
+    };
+    int result=check();
+    VERIFY(seed(site,previous) && !result);
+    std::puts("XML socket selection: 64 x 64 pairs on both empty slots, occupied neighbor and invalid inputs");
+    return 0;
+}
+
 // An integration fixture can publish its own full table after the
 // startup edits and before the first XML load. Keep the host standalone.
 using RegisterNames=std::shared_ptr<const nmb::item_allocation::Names>(*)();
@@ -1441,6 +1492,7 @@ int columns(unsigned char* image,bool steam,bool joint,RegisterNames publishName
     keyword::registryHooks={};
     // Run the selection sweep with distinct, nonzero values: zero also
     // represents an unsuccessful lookup in the native icon routine.
+    VERIFY(xmlSocketSelection(image,steam,seed,parsed)==0);
     VERIFY(consumers(image,steam,*isolated,isolatedBell,*sweep,*weights,parsed,joint)==0);
     VERIFY(rewards::run(image,steam,isolatedBell,*isolated,bell,*weights,growingBell,*growing)==0);
     VERIFY(rewards::draw(image,steam,seed,isolatedBell,*isolated,growingBell,*growing,
