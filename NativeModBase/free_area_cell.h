@@ -142,7 +142,15 @@ public:
         if(!unique_types::read(target,prefix,sizeof prefix) ||
            memcmp(prefix,"\x48\x89\x74\x24\x18\x57\x41\x56\x41\x57\x48\x83\xec\x40",14)) return false;
         return registry.require({"FreeAreaType.Count",target,reinterpret_cast<void*>(detour),
-            reinterpret_cast<void**>(&originalCount),0,16});
+            reinterpret_cast<void**>(&originalCount),0,0x24c});
+    }
+    // Stage both copies before publication. Only the final registry can
+    // authorize the startup edit, never a temporary preflight copy.
+    bool stage(HookRegistry& registry,HookRegistry& pending,HookRegistry& claims) {
+        if(owner_ || !ready() || !available(pending,false) || !available(claims,false) ||
+           !pending.require(entry()) || !claims.require(entry())) return false;
+        owner_=&registry;
+        return true;
     }
     bool reserve(HookRegistry& registry) {
         if(owner_ || !ready() || !available(registry,false)) return false;

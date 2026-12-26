@@ -893,6 +893,12 @@ void Initialize() {
         phase="enum_reward_walk_activation_failed";
         status=nmb::enum_sources::cache_group::installWalks(hooks);
     }
+#if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_TREE_TRIAL) && !defined(NMB_ENUM_REGION_TRIAL)
+    if (status==MH_OK && socketDemand()) {
+        phase="enum_tree_cell_activation_failed";
+        status=treeTrial.install(hooks);
+    }
+#endif
     if (status==MH_OK && socketDemand() && (!socketCatalog || !nmb::enum_sources::cache_group::publish(hooks))) {
         phase="enum_socket_publication_failed";
         status=MH_UNKNOWN;

@@ -361,6 +361,10 @@ In the paired startup trial the native removal routine used the first 256-byte p
 
 These private tests use the original removal and counter routines with selected dependencies supplied by the harness. They do not prove full tree placement, bulk recounts, integration into the live scheduler or actual production. The normal host does not enable these adapters.
 
+The [private consumer group](../NativeModBase/free_area_consumers.h) stages the property getter, counter, neighbor callback, selection, command, placement and recalculation together. It verifies both original builds and the active trampolines before installing the checked cell call. It also reserves the neighbor search, callback slots and the Region helper used by recalculation.
+
+The paired startup test reads Willow from Region/Trees with priority 12 and PlantPercent 72. At both ordinal 22 and 20, the original property getter, incremental counter, neighbor callback and recalculation agree on matching and competing types. Each of twelve runs checks twelve count changes or rejections, seven neighbor comparisons and six grid cases. Four matching cells count with seed 45 and the planting bitmap has rows 1 and 1. This test sets the productivity WORD directly and supplies the spatial collector, session and other world services. Selection, command and placement have verified entries here. Successful planting and actual production remain open.
+
 ### Private tree save tests
 
 FreeAreaMapping uses the saved owner and name to translate a [sparse page](../Documentation/reverse-engineering/enum-profile-comparison.md#sparse-tree-archive). Stock bytes 0 through 19 pass through. A byte outside the original directory cannot acquire meaning from a new claim during load. A process entry absent from the selected world cannot be written. Translation stages one page before changing the destination. A caller handling multiple pages must discard the entire temporary grid on failure.
@@ -449,7 +453,7 @@ Run enum_saved_directory for byte fixtures, conflicting owners, the two-world or
 
 ### Regular socket registration
 
-The private source mode `NMB_SOURCE_SOCKETS_TREES` adds FreeAreaType to the socket categories and UniqueType. The host rejects nonempty Region and ItemAllocation submissions even after an empty retry. On load their stored definitions survive while their runtime routes remain closed. The paired selection trial restores a saved-only tree before XML selection and keeps three new tree names across removal and reactivation. The source mode alone installs no tree hooks. The private startup trial separately installs the Region loader, removal and grid hooks. The regular host still selects `NMB_SOURCE_SOCKETS`.
+The private source mode `NMB_SOURCE_SOCKETS_TREES` adds FreeAreaType to the socket categories and UniqueType. The host rejects nonempty Region and ItemAllocation submissions even after an empty retry. On load their stored definitions survive while their runtime routes remain closed. The paired selection trial restores a saved-only tree before XML selection and keeps three new tree names across removal and reactivation. The source mode alone installs no tree hooks. The private startup trial separately installs the Region loader, tree consumers, removal and grid hooks. The regular host still selects `NMB_SOURCE_SOCKETS`.
 
 The regular host restricts new registrations through the internal six-category source event to UniqueType, SocketScopeRadiusOverlapCategory and SocketExclusiveGroup. In this mode the module logs unsupported XML rows individually. The host checks that Region, ItemAllocation and FreeAreaType have empty prefixes and rejects the whole proposal if a subscriber attempts to append any of them. A rejected request stays invalid even after an empty retry.
 

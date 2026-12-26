@@ -2,6 +2,7 @@
 #include "enum_sources.h"
 #include "enum_archive_live.h"
 #include "free_area_removal.h"
+#include "free_area_consumers.h"
 #include "free_area_loader.h"
 #include "item_allocation_hook_check.h"
 
@@ -11,6 +12,7 @@ namespace nmb::free_area {
 class LoaderGroup {
     using Guard=item_allocation::HookCheck;
     std::array<HookSpec,5> specs_{};
+    Consumers consumers_;
     Byte prefixes_[5][16]{};
     inline static TreeRemoval::Remove remove_{};
     inline static TreeRemoval::Cell cell_{};
@@ -67,6 +69,7 @@ class LoaderGroup {
     }
 public:
     bool owns(const void* target) const {
+        if (owner_ && consumers_.owns(target)) return true;
         if (owner_) for (auto& spec:removal_) if (target==spec.target) return true;
         if (owner_) for (auto& spec:specs_) if (target==spec.target) return true;
         return false;
@@ -88,7 +91,8 @@ public:
             if (!claims.require(specs_[i]) || !Guard::read(specs_[i].target,prefixes_[i],16)) return false;
         }
         claims.reserve(table_,0,72);
-        if (claims.rejection() || !TreeLoader::require(pending,image,steam,current,log)) return false;
+        if (claims.rejection() || !consumers_.stage(registry,pending,claims,image,steam,current) ||
+            !TreeLoader::require(pending,image,steam,current,log)) return false;
         registry=std::move(pending);
         reserved=std::move(claims);
         image_=image;
@@ -96,8 +100,9 @@ public:
         owner_=&registry;
         return true;
     }
+    MH_STATUS install(const HookRegistry& registry) {return consumers_.install(registry);}
     bool verify(const HookRegistry& registry,bool enabled) const {
-        if (&registry!=owner_ || !clear(registry) ||
+        if (&registry!=owner_ || !clear(registry) || !consumers_.verify(registry,enabled) ||
             !verifyRemoval(steam_,enabled?Guard::Phase::Enabled:Guard::Phase::Created)) return false;
         const void* slots[9]{};
         if (!Guard::read(table_,slots,sizeof slots) || slots[0]!=static_cast<Byte*>(specs_[1].target)-0x40 ||
