@@ -28,9 +28,9 @@ public:
     bool matches(const Byte* imageBase,bool isSteam) const noexcept {
         return hooks_.image()==imageBase && hooks_.isSteam()==isSteam;
     }
-    bool activate(bool publishReaders) noexcept {
-        // The socket paths do not widen allocation masks or search loops.
-        return publishReaders?hooks_.publish(false):hooks_.ready();
+    bool activate(bool publishReaders,bool expandAllocations=false) noexcept {
+        // The allocation group installs its icon and reward projections first.
+        return publishReaders?hooks_.publish(expandAllocations):hooks_.ready();
     }
 
     Owner::Ticket start(unsigned caller,const Owner::Sample& sample) {

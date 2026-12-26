@@ -341,12 +341,12 @@ inline P* propertyOwner() noexcept {
     return active?&active->worker():nullptr;
 }
 inline bool publish(const HookRegistry& registry,SelectedCache& cache,bool publishReaders=false,
-                    region::property_hooks::Group* properties=nullptr) {
+                    region::property_hooks::Group* properties=nullptr,bool expandAllocations=false) {
     if (checked!=&registry || !cache.matches(base,steam) ||
         !validate(registry,base,steam,Phase::Enabled)) return false;
     // The provider stays inert until the final binding store. Validate
     // both groups before publishing even the first XML reader.
-    auto activate=[&]{return cache.activate(publishReaders);};
+    auto activate=[&]{return cache.activate(publishReaders,expandAllocations);};
     if (properties ? !properties->publish(registry,propertyOwner,activate) : !activate()) return false;
     checked=nullptr;
     binding.store(&cache,std::memory_order_release);

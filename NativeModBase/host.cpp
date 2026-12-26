@@ -674,6 +674,10 @@ void Initialize() {
         }
 #endif
 #endif
+#ifdef NMB_ENUM_ALLOCATION_TRIAL
+        if (!nmb::enum_sources::cache_group::prepareAllocations(hooks,reserved,base,steam))
+            Log("ERROR ItemAllocation preflight failed, retaining the existing enum categories\r\n");
+#endif
         socketCatalog=std::make_shared<nmb::enum_sources::Catalog>();
 #if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
         // The controlled fixture supplies no ItemAllocation or FreeAreaType.
@@ -855,6 +859,12 @@ void Initialize() {
         status=MH_UNKNOWN;
     }
 #endif
+#ifdef NMB_ENUM_ALLOCATION_TRIAL
+    if (status==MH_OK && socketDemand() && nmb::enum_sources::cache_group::allocations) {
+        phase="enum_allocation_reward_adjustment_failed";
+        status=nmb::enum_sources::cache_group::allocations->adjust(hooks);
+    }
+#endif
     if (status == MH_OK) {
         phase = "backend_activation_failed";
         if (policies.wants(NMB_CAP_ENUM_SOURCES) && !nmb::enum_sources::prepare(nullptr,steam,base)) {
@@ -908,6 +918,12 @@ void Initialize() {
     if (status==MH_OK && sessionsAvailable && socketDemand()) {
         phase="enum_tree_cell_activation_failed";
         status=treeGroup.install(hooks);
+    }
+#endif
+#ifdef NMB_ENUM_ALLOCATION_TRIAL
+    if (status==MH_OK && socketDemand() && nmb::enum_sources::cache_group::allocations) {
+        phase="enum_allocation_display_failed";
+        status=nmb::enum_sources::cache_group::allocations->install(hooks);
     }
 #endif
     if (status==MH_OK && socketDemand() && (!socketCatalog || !nmb::enum_sources::cache_group::publish(hooks))) {

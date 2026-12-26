@@ -2,6 +2,7 @@
 #include "enum_reward_walk.h"
 #include "enum_region_fields.h"
 #include "enum_building_index.h"
+#include "item_allocation_group.h"
 #ifdef NMB_ENUM_REGION_TRIAL
 #include "enum_replacement_publish.h"
 #endif
@@ -9,6 +10,7 @@
 namespace nmb::enum_sources::cache_group {
 namespace ia=item_allocation;
 inline ia::TextState text;
+inline std::optional<ia::AllocationGroup<text>> allocations;
 inline ia::ColumnHooks<ia::Texts> labels;
 inline ia::ColumnHooks<ia::Weights> weights;
 inline ia::FieldHooks fields;
@@ -86,7 +88,20 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
     owner=&registry;
     return true;
 }
+inline bool prepareAllocations(HookRegistry& registry,HookRegistry& claims,Byte* imageBase,bool steamProfile) {
+    if(owner!=&registry || !cache || allocations || draw::routes) return false;
+    auto prior=registry;
+    auto reserved=claims;
+    if(!allocations.emplace().stage(registry,reserved,imageBase,steamProfile)) {
+        registry=std::move(prior);
+        allocations.reset();
+        return false;
+    }
+    claims=std::move(reserved);
+    return true;
+}
 inline bool owns(const void* target) noexcept {
+    if (allocations && allocations->owns(target)) return true;
 #ifdef NMB_ENUM_REGION_TRIAL
     if (replacements && replacements->owns(target)) return true;
 #endif
@@ -150,7 +165,8 @@ inline bool publish(const HookRegistry& registry) {
     if (replacements && !replacements->verify(registry,replacement_hooks::Phase::Enabled)) return false;
     if (buildings && !buildings->enabled()) return false;
 #endif
-    auto activate=[&]{return scheduler::publish(registry,*cache,true,properties?&*properties:nullptr);};
+    if (allocations && !allocations->enabled(registry)) return false;
+    auto activate=[&]{return scheduler::publish(registry,*cache,true,properties?&*properties:nullptr,allocations.has_value());};
     if (properties ? !draw::routes->publishWith(&registry,activate) : !activate()) return false;
     owner=nullptr;
     return true;

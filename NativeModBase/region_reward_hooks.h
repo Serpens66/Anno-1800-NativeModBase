@@ -4,6 +4,7 @@
 #include "item_allocation_candidate.h"
 #include "hook_diagnostics.h"
 #include <atomic>
+#include <span>
 #include <bcrypt.h>
 
 namespace nmb::region {
@@ -22,6 +23,11 @@ class RewardHooks final {
     };
     const Site* sites_;
     std::array<HookSpec,3> specs_;
+    // The allocation-only variant leaves Region and pool lookups with their
+    // existing owners. Both variants check the same complete resolver.
+    std::span<const HookSpec> targets() const noexcept {
+        return {specs_.data(),specs_[1].target?specs_.size():size_t{1}};
+    }
     std::atomic<bool> ready_{};
     using Candidate=item_allocation::CandidatePlan;
     std::optional<Candidate> candidate_;
@@ -29,7 +35,7 @@ class RewardHooks final {
     bool registered_{},adjusted_{};
     bool unreserved(const HookRegistry& registry) const noexcept {
         if (registry.rejection()) return false;
-        for (const auto& spec:specs_) {
+        for (const auto& spec:targets()) {
             auto guard=guarded_range(spec);
             if (!guard) return false;
             for (const auto& other:registry.reservations())
@@ -50,7 +56,7 @@ class RewardHooks final {
     enum class Phase {Original,Created,Enabled};
     bool check(Phase phase) const noexcept {
         const bool enabled=phase==Phase::Enabled;
-        for (size_t i=0;i<specs_.size();++i) {
+        for (size_t i=0;i<targets().size();++i) {
             const auto& spec=specs_[i];
             const auto& site=sites_[i];
             auto target=static_cast<Byte*>(spec.target);
@@ -96,17 +102,25 @@ public:
         }} {
         if (adjustment) candidate_.emplace(image,steam,adjustment);
     }
+    RewardHooks(Byte* image,bool steam,Resolver resolver,Resolver& nativeResolver,
+                Candidate::Target& adjustment)
+        :sites_(profiles_[steam]),specs_{{
+            {"enum.reward.resolve",image+sites_[0].rva,reinterpret_cast<void*>(resolver),reinterpret_cast<void**>(&nativeResolver),5,sites_[0].length},
+            {},{}
+        }} {
+        candidate_.emplace(image,steam,&adjustment);
+    }
     bool prepare(HookRegistry& registry) {
         if (registered_ || !check(Phase::Original) || !unreserved(registry) ||
             (candidate_ && !candidate_->ready())) return false;
-        for (const auto& spec:specs_) if (!registry.require(spec)) return false;
+        for (const auto& spec:targets()) if (!registry.require(spec)) return false;
         registered_=true;
         if (candidate_) pending_=&registry;
         return true;
     }
     bool unchanged() const noexcept {return registered_ && !adjusted_ && check(Phase::Original);}
     bool prepared() const noexcept {return registered_ && check(Phase::Created);}
-    // Install after all three trampolines exist and before any is enabled.
+    // Install after all requested trampolines exist and before any is enabled.
     // The resolver HookSpec already guards the entire adjustment interval.
     MH_STATUS installAdjustment(const HookRegistry& registry) noexcept {
         if (!candidate_ || adjusted_ || pending_!=&registry || !unreserved(registry) ||
@@ -122,7 +136,7 @@ public:
         if (candidate_ && (!adjusted_ || !registry || pending_!=registry || !unreserved(*registry))) return false;
         if (registry) {
             if (!unreserved(*registry)) return false;
-            for (const auto& spec:specs_) {
+            for (const auto& spec:targets()) {
                 bool found=false;
                 for (const auto& h:registry->hooks())
                     if (h.target==spec.target && h.detour==spec.detour && h.original==spec.original &&
