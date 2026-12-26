@@ -455,8 +455,64 @@ public:
     }
 };
 
+inline unsigned (*directNative)(unsigned,uint16_t){};
+inline unsigned (*sessionNative)(unsigned){};
+inline Owners::Sample currentSelection(){return sample();}
+// Publication precedes the final job increment and cache build. Keep
+// stock queries available throughout that interval and during dispatch.
+inline bool available(){return owners.published() && currentSelection().id.ticket;}
+
+// Even a valid extended ordinal can read into the next native row.
+// Never send one through the original eight-column scan.
+inline unsigned Direct(unsigned id,uint16_t ordinal) {
+    auto error=GetLastError();
+    if (!available()) {
+        SetLastError(error);
+        return ordinal<8?directNative(id,ordinal):0;
+    }
+    auto result=owners.select(currentSelection,id,ordinal);
+    SetLastError(error);
+    return result.value_or(0);
+}
+inline unsigned Session(unsigned id) {
+    using Resolve=region::replacements::SessionOrdinal;
+    auto error=GetLastError();
+    const bool bound=available();
+    auto base=scheduler::base;
+    auto steam=scheduler::steam;
+    auto registry=[&]{return scheduler::field<Byte*>(base,unique_types::layout(steam).registry);};
+    Resolve resolver{reinterpret_cast<decltype(Resolve::manager)>(base+(steam?0xea2a0:0xe9320)),
+                     reinterpret_cast<decltype(Resolve::regionGuid)>(base+(steam?0x894470:0x890b20)),
+                     registry(),reinterpret_cast<decltype(Resolve::property)>(base+(steam?0x2026190:0x20227e0))};
+    bool valid=true;
+    auto resolve=[&]{
+        SetLastError(error);
+        auto ordinal=resolver.checked([&]{
+            error=GetLastError();
+            valid=registry()==resolver.registry && available()==bound &&
+                  (!bound || currentSelection().registry==resolver.registry);
+            SetLastError(error);
+            return valid;
+        });
+        error=GetLastError();
+        return ordinal;
+    };
+    if (bound) {
+        auto result=owners.selectSession(currentSelection,id,resolve);
+        SetLastError(error);
+        return valid?result.value_or(0):0;
+    }
+    // Before publication resolve once, then use only the bounded stock
+    // path. Replaying the session getter could return a different column.
+    auto ordinal=resolve();
+    SetLastError(error);
+    if (!valid) return 0;
+    if (!ordinal) return id;
+    return *ordinal<8?directNative(id,*ordinal):0;
+}
+
 class Group {
-    std::array<HookSpec,8> hooks_{};
+    std::array<HookSpec,10> hooks_{};
     std::array<HookSpec,5> rowDependencies_{};
     const char* ancestorHash_{};
     const char* resetHash_{};
@@ -509,7 +565,7 @@ class Group {
                (phase!=Phase::Enabled || (Guard::read(entry,code,5) && !memcmp(code,patch.expected.data(),5)));
     }
     HookSpec completion_{};
-    const char* hashes_[8]{};
+    const char* hashes_[10]{};
 public:
     Group(Byte* imageBase,bool steam) {
         auto add=[&](size_t i,const char* id,unsigned rva,size_t length,auto fn,auto& slot,
@@ -541,6 +597,12 @@ public:
             "3924fb034c83ce3220b83820454e506cf6610a049039131f3e1cbbc61b4260ca");
         hooks_[7]={"enum.replacements.ancestor",imageBase+(steam?0x225e800:0x225ae50),
             reinterpret_cast<void*>(PropertyRead::Ancestor),reinterpret_cast<void**>(&ancestorNative),0,5};
+        add(8,"enum.replacements.direct",steam?0x203da70:0x203a0c0,0x55,Direct,directNative,
+            "a2a8e7391d60bc1752447a30f8fcc04b018f42efde1f7b06f9696671b4798be3",
+            "759b23b613c3b35a4f2afb5106db2dbb98363566378cf4f5930a0457c1d4195d");
+        add(9,"enum.replacements.session",steam?0xb27fe0:0xb24640,0xb2,Session,sessionNative,
+            "e1c149c14a54d4244893308e3dfc459b80e61681436ec89225dabc4ceb746b4a",
+            "747620fa942f493089b795463de560cb9ddfd97ec3872404bbc4b5b8148bcbb2");
         rowDependencies_[2]={"enum.replacements.ancestor.body",imageBase+(steam?0x18303090:0x7648760),
             nullptr,nullptr,0,steam?0x89u:0x84u};
         rowDependencies_[3]={"enum.replacements.reset",imageBase+(steam?0x225b060:0x22576b0),nullptr,nullptr,0,0xa88};
@@ -580,7 +642,7 @@ public:
         for (size_t i=0;i<hooks_.size();++i) {
             auto& spec=hooks_[i];
             if ((i==4 || i==7)?!verifyJump(registry,phase,i):!Guard::verify(spec,code,spec.guarded_after,hashes_[i],phase,
-                               i==0?Guard::Entry::Six:Guard::Entry::Five)) return false;
+                               i==8?Guard::Entry::Seven:(i==0 || i==9)?Guard::Entry::Six:Guard::Entry::Five)) return false;
             if (phase==Phase::Original) continue;
             if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const HookSpec& h){
                 return h.target==spec.target && h.detour==spec.detour && h.original==spec.original &&

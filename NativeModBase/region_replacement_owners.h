@@ -147,6 +147,7 @@ public:
         } catch (...) {return false;}
     }
 
+    bool published() const noexcept {return bool(active_.load());}
     template<class Current,class Resolve>
     std::optional<uint32_t> selectSession(Current current,uint32_t guid,Resolve resolve) const {
         auto pin=active_.load();

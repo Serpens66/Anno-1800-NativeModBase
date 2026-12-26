@@ -159,20 +159,26 @@ struct SessionOrdinal {
     uint32_t (*regionGuid)(void*);
     void* registry;
     const unsigned char* (*property)(void*);
-    std::optional<uint16_t> operator()() const {
+    template<class Valid>
+    std::optional<uint16_t> checked(Valid valid) const {
         auto context=manager();
+        if (!valid()) return std::nullopt;
         if (!context) return std::nullopt;
         auto guid=regionGuid(context);
+        if (!valid() || !registry) return std::nullopt;
         using Lookup=void*(*)(void*,uint32_t);
         const unsigned char* table{};
         memcpy(&table,registry,sizeof table);
         Lookup lookup{};
         memcpy(&lookup,table+0x18,sizeof lookup);
         auto asset=lookup(registry,guid);
+        if (!valid()) return std::nullopt;
         auto region=asset?property(asset):nullptr;
+        if (!valid()) return std::nullopt;
         uint16_t ordinal=1;
         if (region) memcpy(&ordinal,region+0x18,sizeof ordinal);
         return ordinal;
     }
+    std::optional<uint16_t> operator()() const {return checked([]{return true;});}
 };
 }
