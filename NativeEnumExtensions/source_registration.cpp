@@ -1,5 +1,7 @@
 #include "source_registration.h"
 #include "region_mapping.h"
+#include "item_allocation_mapping.h"
+#include "free_area_mapping.h"
 #include <Windows.h>
 #include <algorithm>
 #include <array>
@@ -27,7 +29,9 @@ bool ReadSources(const NmbEnumSources& pass, std::vector<registration::Source>& 
 }
 }
 
-void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSources* regions) {
+void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSources* regions,
+                                 const NmbAllocationSources* allocations,
+                                 const NmbFreeAreaSources* freeAreas) {
     if (pass.size < sizeof pass || pass.version != NMB_ENUM_SOURCES_VERSION ||
         !pass.source || !pass.entry || !pass.submit || pass.registered < saved::FirstOrdinal ||
         pass.registered > pass.limit || pass.limit > saved::CountLimit ||
@@ -36,10 +40,26 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         return;
     }
 
+    // Publication is atomic across all offered categories. Accept either
+    // the complete proposal or the last confirmed tuple, never a mixture.
+    auto matches=[&](size_t unique,size_t regional,size_t items,size_t trees) {
+        return pass.registered==unique && (regions?regions->regions:0u)==regional &&
+               (allocations?allocations->allocations:0u)==items &&
+               (freeAreas?freeAreas->free_areas:0u)==trees;
+    };
+    if (!matches(saved::FirstOrdinal+proposed_.size(),regionProcess_.size(),
+                 allocationProcess_.size(),freeAreaProcess_.size()) &&
+        !matches(confirmed_,regionConfirmed_,allocationConfirmed_,freeAreaConfirmed_)) {
+        log_("serp.nativeenumextensions: inconsistent source prefix lengths");
+        return;
+    }
     // The host dispatches only after verifying its complete physical table.
     // Once it reports a published length, even malformed rows cannot make
     // that suffix eligible for reuse in a later, shorter pass.
     confirmed_ = pass.registered;
+    regionConfirmed_=regions?regions->regions:0u;
+    allocationConfirmed_=allocations?allocations->allocations:0u;
+    freeAreaConfirmed_=freeAreas?freeAreas->free_areas:0u;
     std::vector<NmbEnumAddition> table(pass.registered);
     std::array<const char*,saved::FirstOrdinal> reserved{};
     std::set<uint16_t> ids;
@@ -64,18 +84,13 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
     // submit can succeed but publication can still roll back. Only discard
     // the entire unconfirmed tail after validating the exact original prefix.
     const auto committed = pass.registered - saved::FirstOrdinal;
-    if (committed < proposed_.size()) {
-        proposed_.resize(committed);
-        prefix_.resize(pass.registered);
-        active_.clear();
-    }
     std::vector<registration::Source> sources;
     if (!ReadSources(pass, sources)) {
         log_("serp.nativeenumextensions: incomplete or ambiguous active source list");
         return;
     }
     std::vector<registration::Definition> known;
-    for (const auto& entry : proposed_) known.push_back(entry.definition);
+    for (size_t i=0;i<committed;++i) known.push_back(proposed_[i].definition);
     using Region=saved::RegionMapping;
     constexpr auto capacity=Region::Width-Region::Names.size();
     saved::Directory prefix;
@@ -92,30 +107,126 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
                 log_("serp.nativeenumextensions: invalid Region prefix");
                 return;
             }
-            prefix.push_back({{row.owner,"Region",row.name},row.id,row.ordinal,uint32_t{1}<<row.ordinal});
+            prefix.push_back({{row.owner,"Region",row.name},row.id,row.ordinal,uint64_t{1}<<row.ordinal});
             known.push_back(prefix.back().definition);
         }
     }
+    using Allocation=saved::ItemAllocationMapping;
+    constexpr auto slots=Allocation::Width-Allocation::Names.size();
+    saved::Directory allocationPrefix;
+    if (allocations) {
+        if (!regions || allocations->allocation_version!=1 || allocations->allocations>slots ||
+            !allocations->allocation_entry || !allocations->allocation_submit) {
+            log_("serp.nativeenumextensions: invalid ItemAllocation source extension");
+            return;
+        }
+        for (uint32_t i=0;i<allocations->allocations;++i) {
+            NmbItemAllocationAddition row{};
+            if (!allocations->allocation_entry(i,&row) || !std::memchr(row.owner,0,sizeof row.owner) ||
+                !std::memchr(row.name,0,sizeof row.name) || row.ordinal!=Allocation::Names.size()+i ||
+                row.id!=Allocation::Ids.back()+1+i) {
+                log_("serp.nativeenumextensions: invalid ItemAllocation prefix");
+                return;
+            }
+            allocationPrefix.push_back({{row.owner,"ItemAllocation",row.name},row.id,row.ordinal,
+                                        uint64_t{1}<<row.ordinal});
+            known.push_back(allocationPrefix.back().definition);
+        }
+    }
+    using FreeArea=saved::FreeAreaMapping;
+    constexpr auto treeSlots=FreeArea::Width-FreeArea::Names.size();
+    saved::Directory freeAreaPrefix;
+    if (freeAreas) {
+        if (!allocations || freeAreas->free_area_version!=1 || freeAreas->free_areas>treeSlots ||
+            !freeAreas->free_area_entry || !freeAreas->free_area_submit) {
+            log_("serp.nativeenumextensions: invalid FreeAreaType source extension");
+            return;
+        }
+        for (uint32_t i=0;i<freeAreas->free_areas;++i) {
+            NmbFreeAreaAddition row{};
+            if (!freeAreas->free_area_entry(i,&row) || !std::memchr(row.owner,0,sizeof row.owner) ||
+                !std::memchr(row.name,0,sizeof row.name) || row.ordinal!=FreeArea::Names.size()+i ||
+                row.id!=21u+i) {
+                log_("serp.nativeenumextensions: invalid FreeAreaType prefix");
+                return;
+            }
+            // Tree cells store byte ordinals, including ordinals above 63.
+            freeAreaPrefix.push_back({{row.owner,"FreeAreaType",row.name},row.id,row.ordinal,0});
+            known.push_back(freeAreaPrefix.back().definition);
+        }
+    }
+    if (freeAreaPrefix.size()>freeAreaProcess_.size() ||
+        !std::equal(freeAreaPrefix.begin(),freeAreaPrefix.end(),freeAreaProcess_.begin())) {
+        log_("serp.nativeenumextensions: changed FreeAreaType prefix");
+        return;
+    }
+    if (allocationPrefix.size()>allocationProcess_.size() ||
+        !std::equal(allocationPrefix.begin(),allocationPrefix.end(),allocationProcess_.begin())) {
+        log_("serp.nativeenumextensions: changed ItemAllocation prefix");
+        return;
+    }
     // A failed host publication may discard its entire tentative tail.
     // Once observed on a later pass or in a world receipt, it is permanent.
-    if ((prefix.size()!=regionProcess_.size() && prefix.size()!=regionConfirmed_) ||
-        prefix.size()>regionProcess_.size() ||
+    if (prefix.size()>regionProcess_.size() ||
         !std::equal(prefix.begin(),prefix.end(),regionProcess_.begin())) {
         log_("serp.nativeenumextensions: changed Region prefix");
         return;
     }
-    regionConfirmed_=prefix.size();
+    if (committed < proposed_.size()) {
+        proposed_.resize(committed);
+        prefix_.resize(pass.registered);
+        active_.clear();
+    }
+    freeAreaProcess_.resize(freeAreaConfirmed_);
+    allocationProcess_.resize(allocationConfirmed_);
     regionProcess_.resize(regionConfirmed_);
     const registration::Category categories[]{
         {"UniqueType",reserved,pass.limit-pass.registered},
-        {"Region",Region::Names,capacity-prefix.size()}};
-    auto claims=registration::CollectCategories(sources,{categories,regions?2u:1u},known);
+        {"Region",Region::Names,capacity-prefix.size()},
+        {"ItemAllocation",Allocation::Names,slots-allocationPrefix.size()},
+        {"FreeAreaType",FreeArea::Names,treeSlots-freeAreaPrefix.size()}};
+    auto claims=registration::CollectCategories(sources,{categories,freeAreas?4u:allocations?3u:regions?2u:1u},known);
     for (const auto& message : claims.diagnostics) log_(message.c_str());
 
-    std::vector<registration::Definition> regionActive;
-    for (const auto& claim:claims.active)
+    std::vector<registration::Definition> regionActive,allocationActive,freeAreaActive;
+    for (const auto& claim:claims.active) {
         if (claim.category=="Region") regionActive.push_back(claim);
-    std::erase_if(claims.active,[](const auto& claim){return claim.category=="Region";});
+        if (claim.category=="ItemAllocation") allocationActive.push_back(claim);
+        if (claim.category=="FreeAreaType") freeAreaActive.push_back(claim);
+    }
+    std::erase_if(claims.active,[](const auto& claim){return claim.category!="UniqueType";});
+    Allocation itemNames;
+    if (allocations && Allocation::Build({},allocationPrefix,allocationActive,itemNames)!=saved::Status::Ok) {
+        log_("serp.nativeenumextensions: ItemAllocation mapping rejected");
+        return;
+    }
+    saved::Directory allocationProcess=itemNames.Process();
+    std::vector<NmbItemAllocationAddition> items;
+    for (size_t i=allocationPrefix.size();i<allocationProcess.size();++i) {
+        const auto& row=allocationProcess[i];
+        NmbItemAllocationAddition item{};
+        std::memcpy(item.owner,row.definition.modId.c_str(),row.definition.modId.size()+1);
+        std::memcpy(item.name,row.definition.name.c_str(),row.definition.name.size()+1);
+        item.ordinal=static_cast<uint16_t>(row.ordinal);
+        item.id=static_cast<uint16_t>(row.id);
+        items.push_back(item);
+    }
+    FreeArea treeNames;
+    if (freeAreas && treeNames.Build({},freeAreaPrefix,freeAreaActive)!=saved::Status::Ok) {
+        log_("serp.nativeenumextensions: FreeAreaType mapping rejected");
+        return;
+    }
+    saved::Directory freeAreaProcess=treeNames.Process();
+    std::vector<NmbFreeAreaAddition> trees;
+    for (size_t i=freeAreaPrefix.size();i<freeAreaProcess.size();++i) {
+        const auto& row=freeAreaProcess[i];
+        NmbFreeAreaAddition tree{};
+        std::memcpy(tree.owner,row.definition.modId.c_str(),row.definition.modId.size()+1);
+        std::memcpy(tree.name,row.definition.name.c_str(),row.definition.name.size()+1);
+        tree.ordinal=static_cast<uint16_t>(row.ordinal);
+        tree.id=static_cast<uint16_t>(row.id);
+        trees.push_back(tree);
+    }
     Region names;
     if (regions && Region::Build({},prefix,regionActive,names)!=saved::Status::Ok) {
         log_("serp.nativeenumextensions: Region mapping rejected");
@@ -153,10 +264,24 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         log_("serp.nativeenumextensions: host rejected Region submission");
         return;
     }
+    if (allocations && !allocations->allocation_submit(items.empty()?nullptr:items.data(),
+                                                       static_cast<uint32_t>(items.size()))) {
+        log_("serp.nativeenumextensions: host rejected ItemAllocation submission");
+        return;
+    }
+    if (freeAreas && !freeAreas->free_area_submit(trees.empty()?nullptr:trees.data(),
+                                                 static_cast<uint32_t>(trees.size()))) {
+        log_("serp.nativeenumextensions: host rejected FreeAreaType submission");
+        return;
+    }
     if (!pass.submit(count ? table.data() + pass.registered : nullptr, count)) {
         log_("serp.nativeenumextensions: host rejected UniqueType submission");
         return;
     }
+    freeAreaProcess_.swap(freeAreaProcess);
+    freeAreaActive_.swap(freeAreaActive);
+    allocationProcess_.swap(allocationProcess);
+    allocationActive_.swap(allocationActive);
     regionProcess_.swap(regionProcess);
     regionActive_.swap(regionActive);
     prefix_.swap(table);
@@ -164,6 +289,8 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
     active_.swap(claims.active);
     limit_ = pass.limit;
     archiveTail_ = false;
+    combined_ = allocations!=nullptr;
+    freeAreaTrial_ = freeAreas!=nullptr;
     submitted_ = true;
 }
 
@@ -181,7 +308,15 @@ uint32_t __cdecl SourceRegistration::Receive(const NmbEvent* event, void* contex
             self->revision_ = event->sequence;
             NmbEnumSources pass{};
             std::memcpy(&pass, event->payload, sizeof pass);
-            if (pass.size==sizeof(NmbRegionSources) && event->payload_size==pass.size) {
+            if (pass.size==sizeof(NmbFreeAreaSources) && event->payload_size==pass.size) {
+                NmbFreeAreaSources trial{};
+                std::memcpy(&trial,event->payload,sizeof trial);
+                self->Collect(pass,&trial.combined.regional,&trial.combined,&trial);
+            } else if (pass.size==sizeof(NmbAllocationSources) && event->payload_size==pass.size) {
+                NmbAllocationSources combined{};
+                std::memcpy(&combined,event->payload,sizeof combined);
+                self->Collect(pass,&combined.regional,&combined);
+            } else if (pass.size==sizeof(NmbRegionSources) && event->payload_size==pass.size) {
                 NmbRegionSources regions{};
                 std::memcpy(&regions,event->payload,sizeof regions);
                 self->Collect(pass,&regions);

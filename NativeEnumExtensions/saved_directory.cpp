@@ -1,5 +1,7 @@
 #include "saved_directory.h"
 #include "region_menus.h"
+#include "free_area_mapping.h"
+#include "item_allocation_mapping.h"
 #include "save_data_api.h"
 #include "enum_archive_api.h"
 #include <Windows.h>
@@ -13,7 +15,7 @@ using registration::NameKey;
 using Names = std::set<std::string>;
 using Index = std::map<std::string, std::size_t>;
 constexpr std::string_view Category = "UniqueType";
-constexpr std::uint32_t Version = 1, WithRegions = 2;
+constexpr std::uint32_t Version = 1, WithRegions = 2, WithAllocations = 4, WithFreeAreas = 5;
 constexpr std::uint32_t InvalidId = 0xffff;
 
 // NEE + format family, version, count, rows, CRC32. All integers are little
@@ -34,20 +36,29 @@ struct Domain {
     std::string_view category;
     std::uint32_t first, firstId, limit;
     std::uint64_t Mask(std::uint32_t ordinal) const {
-        return category=="Region" ? std::uint64_t{1}<<ordinal : 0;
+        return (category=="ItemAllocation" || category=="Region") ? std::uint64_t{1}<<ordinal : 0;
     }
 };
 constexpr Domain uniqueDomain{Category,FirstOrdinal,FirstId,CountLimit};
 // Keep IDs 5 through 8 unassigned even though they are numerically free.
 constexpr Domain region{"Region",static_cast<std::uint32_t>(RegionMapping::Names.size()),RegionMapping::Ids.back()+1,RegionMapping::Width};
 
+constexpr Domain allocation{"ItemAllocation",static_cast<std::uint32_t>(ItemAllocationMapping::Names.size()),
+    ItemAllocationMapping::Ids.back()+1,ItemAllocationMapping::Width};
+constexpr Domain freeArea{"FreeAreaType",static_cast<std::uint32_t>(FreeAreaMapping::Names.size()),21,FreeAreaMapping::Width};
+constexpr auto FreeEntries=freeArea.limit-freeArea.first;
+constexpr auto AllocationEntries=allocation.limit-allocation.first;
 constexpr auto RegionEntries=region.limit-region.first;
 constexpr auto CombinedBytes=MaxBytes+RegionEntries*(3+MaxOwnerBytes+region.category.size()+63+16);
 static_assert(CombinedBytes==NMB_ENUM_DIRECTORY_LIMIT && CombinedBytes<=NMB_SAVE_DATA_MAX_MODULE_BYTES);
 
-Names RegionNames() {
+constexpr auto AllBytes=CombinedBytes+AllocationEntries*(3+MaxOwnerBytes+allocation.category.size()+63+16);
+constexpr auto TreeBytes=AllBytes+FreeEntries*(3+MaxOwnerBytes+freeArea.category.size()+63+16);
+static_assert(TreeBytes<=NMB_ENUM_RECORD_LIMIT-20);
+
+Names StockNames(Reserved stock) {
     Names names{"count","invalid","[none]"};
-    for (auto name : RegionMapping::Names) names.insert(NameKey(name));
+    for (auto name : stock) names.insert(NameKey(name));
     return names;
 }
 
@@ -140,18 +151,25 @@ Status Encode(const Directory& saved, Reserved reserved, Bytes& output) {
     return EncodeAll(saved, {}, reserved, output);
 }
 
-Status EncodeAll(const Directory& saved, const Directory& regions, Reserved reserved, Bytes& output) {
+Status EncodeAll(const Directory& saved, const Directory& regions, Reserved reserved, Bytes& output,
+                 const Directory& allocations,const Directory& freeAreas) {
     Names names;
     if (!Base(reserved, names)) return Status::InvalidBase;
     Table table;
     if (auto s = table.Init(saved, names); s != Status::Ok) return s;
     Table regional(region);
     if (!regions.empty())
-        if (auto s=regional.Init(regions, RegionNames()); s!=Status::Ok) return s;
+        if (auto s=regional.Init(regions, StockNames(RegionMapping::Names)); s!=Status::Ok) return s;
+    Table items(allocation);
+    if (!allocations.empty())
+        if (auto s=items.Init(allocations,StockNames(ItemAllocationMapping::Names)); s!=Status::Ok) return s;
+    Table trees(freeArea);
+    if (!freeAreas.empty())
+        if (auto s=trees.Init(freeAreas,StockNames(FreeAreaMapping::Names)); s!=Status::Ok) return s;
     Bytes bytes{'N','E','E',0};
-    Put(bytes, regions.empty() ? Version : WithRegions);
-    Put(bytes, static_cast<std::uint32_t>(table.rows.size()+regional.rows.size()));
-    for (const auto* group : {&table, &regional}) for (const auto& row : group->rows) {
+    Put(bytes, !freeAreas.empty() ? WithFreeAreas : !allocations.empty() ? WithAllocations : (regions.empty() ? Version : WithRegions));
+    Put(bytes, static_cast<std::uint32_t>(table.rows.size()+regional.rows.size()+items.rows.size()+trees.rows.size()));
+    for (const auto* group : {&table, &regional, &items, &trees}) for (const auto& row : group->rows) {
         const auto& d = row.definition;
         for (const auto* field : {&d.modId, &d.category, &d.name})
             bytes.push_back(static_cast<std::uint8_t>(field->size()));
@@ -174,17 +192,23 @@ Status Decode(std::span<const std::uint8_t> bytes, Reserved reserved, Directory&
     return DecodeAll(bytes,reserved,output,regions);
 }
 
-Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& output, Directory& regions) {
-    if (&output==&regions || bytes.size()<8 || Word(bytes)!=0x0045454e) return Status::Malformed;
+Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& output, Directory& regions,
+                 Directory* allocations,Directory* freeAreas) {
+    if (freeAreas && (freeAreas==allocations || freeAreas==&output || freeAreas==&regions)) return Status::Malformed;
+    if (&output==&regions || allocations==&output || allocations==&regions ||
+        bytes.size()<8 || Word(bytes)!=0x0045454e) return Status::Malformed;
     const auto version=Word(bytes.subspan(4));
-    if (version!=Version && version!=WithRegions) return Status::UnsupportedVersion;
-    const bool combined=version==WithRegions;
-    if (bytes.size() < 16 || bytes.size() > (combined ? CombinedBytes : MaxBytes) ||
+    const bool trees=version==WithFreeAreas && freeAreas && allocations;
+    const bool items=(version==WithAllocations && allocations) || trees;
+    if (version!=Version && version!=WithRegions && !items) return Status::UnsupportedVersion;
+    const bool combined=version!=Version;
+    if (bytes.size() < 16 || bytes.size() > (trees ? TreeBytes : items ? AllBytes : (combined ? CombinedBytes : MaxBytes)) ||
         Checksum(bytes.first(bytes.size()-4)) != Word(bytes.last(4))) return Status::Malformed;
     const auto count = Word(bytes.subspan(8));
-    if (count > MaxEntries+(combined ? RegionEntries : 0)) return Status::Full;
+    if (count > MaxEntries+(combined ? RegionEntries : 0)+(items ? AllocationEntries : 0)+(trees ? FreeEntries : 0)) return Status::Full;
     bytes = bytes.subspan(12, bytes.size()-16);
-    Directory uniqueRows, regionRows;
+    Directory uniqueRows, regionRows, itemRows, treeRows;
+    unsigned previous=0;
     for (std::uint32_t i = 0; i < count; ++i) {
         if (bytes.size() < 3) return Status::Malformed;
         const auto owner = bytes[0], category = bytes[1], name = bytes[2];
@@ -197,37 +221,54 @@ Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directo
         };
         Definition definition{get(owner), get(category), get(name)};
         const auto ordinal = Word(bytes.subspan(4));
-        const bool regional=definition.category==region.category;
-        if (regional ? !combined : definition.category!=Category) return Status::UnsupportedCategory;
-        if (!regional && !regionRows.empty()) return Status::InvalidEntry;
-        auto& rows=regional ? regionRows : uniqueRows;
-        const auto& domain=regional ? region : uniqueDomain;
+        constexpr Domain domains[]{uniqueDomain,region,allocation,freeArea};
+        Directory* groups[]{&uniqueRows,&regionRows,&itemRows,&treeRows};
+        const unsigned last=trees ? 3 : items ? 2 : combined ? 1 : 0;
+        unsigned index=0;
+        while (index<=last && definition.category!=domains[index].category) ++index;
+        if (index>last) return Status::UnsupportedCategory;
+        if (index<previous) return Status::InvalidEntry;
+        previous=index;
+        auto& rows=*groups[index];
+        const auto& domain=domains[index];
         if (rows.size()>=domain.limit-domain.first) return Status::Full;
         if (ordinal != domain.first + rows.size()) return Status::InvalidEntry;
         rows.push_back({std::move(definition), Word(bytes), ordinal,
                         Word(bytes.subspan(8)) | (static_cast<std::uint64_t>(Word(bytes.subspan(12))) << 32)});
         bytes = bytes.subspan(16);
     }
-    if (!bytes.empty() || (combined && regionRows.empty())) return Status::Malformed;
+    if (!bytes.empty() || (version==WithRegions && regionRows.empty()) || (version==WithAllocations && itemRows.empty()) ||
+        (trees && treeRows.empty())) return Status::Malformed;
     Names names;
     if (!Base(reserved, names)) return Status::InvalidBase;
     Table table, regional(region);
     if (auto s=table.Init(uniqueRows, names); s!=Status::Ok) return s;
     if (combined)
-        if (auto s=regional.Init(regionRows, RegionNames()); s!=Status::Ok) return s;
+        if (auto s=regional.Init(regionRows, StockNames(RegionMapping::Names)); s!=Status::Ok) return s;
+    Table parsedItems(allocation);
+    if (items)
+        if (auto s=parsedItems.Init(itemRows,StockNames(ItemAllocationMapping::Names)); s!=Status::Ok) return s;
+    Table parsedTrees(freeArea);
+    if (trees)
+        if (auto s=parsedTrees.Init(treeRows,StockNames(FreeAreaMapping::Names)); s!=Status::Ok) return s;
+    if (freeAreas) freeAreas->swap(parsedTrees.rows);
+    if (allocations) allocations->swap(parsedItems.rows);
     output.swap(table.rows);
     regions.swap(regional.rows);
     return Status::Ok;
 }
 
 namespace {
-// NEE3 wraps an intact NEE2 directory, followed by ordered menu values.
+// NEE3 wraps an intact NEE2, NEE4 or private NEE5 directory, followed by ordered menu values.
 // Reserve the maximum directory even on small saves. Adding enum owners
 // later must never force existing menu data out of the record.
 static_assert(NMB_ENUM_RECORD_LIMIT==NMB_SAVE_DATA_MAX_MODULE_BYTES);
 constexpr std::uint32_t WithMenus=3;
 constexpr size_t MenuLimit=RegionMenus::peers*(RegionMapping::Width-RegionMenus::first);
-constexpr size_t MenuBudget=NMB_ENUM_RECORD_LIMIT-CombinedBytes-20;
+constexpr size_t MenuBudget(bool allocations,bool trees) {
+    // Preserve the full legacy budget until a world actually has allocations.
+    return NMB_ENUM_RECORD_LIMIT-(trees ? TreeBytes : allocations ? AllBytes : CombinedBytes)-20;
+}
 constexpr size_t ButtonBytes=5, RowBytes=24+9*ButtonBytes;
 
 bool ValidMenu(const Directory& regions,const SavedMenu* previous,const SavedMenu& row) {
@@ -238,12 +279,13 @@ bool ValidMenu(const Directory& regions,const SavedMenu* previous,const SavedMen
 }
 
 Status EncodeWorld(const Directory& unique,const Directory& regions,
-                   std::span<const SavedMenu> menus,Reserved reserved,Bytes& output) {
-    if (menus.empty()) return EncodeAll(unique,regions,reserved,output);
+                   std::span<const SavedMenu> menus,Reserved reserved,Bytes& output,const Directory& allocations,const Directory& freeAreas) {
+    if (menus.empty()) return EncodeAll(unique,regions,reserved,output,allocations,freeAreas);
     if (menus.size()>MenuLimit) return Status::Full;
     Bytes directory;
-    if (auto status=EncodeAll(unique,regions,reserved,directory); status!=Status::Ok) return status;
-    size_t remaining=MenuBudget;
+    if (auto status=EncodeAll(unique,regions,reserved,directory,allocations,freeAreas); status!=Status::Ok) return status;
+    const size_t budget=MenuBudget(!allocations.empty(),!freeAreas.empty());
+    size_t remaining=budget;
     const SavedMenu* previous=nullptr;
     for (const auto& row:menus) {
         if (!ValidMenu(regions,previous,row)) return Status::InvalidEntry;
@@ -256,7 +298,7 @@ Status EncodeWorld(const Directory& unique,const Directory& regions,
         }
     }
     Bytes bytes{'N','E','E',0};
-    bytes.reserve(20+directory.size()+MenuBudget-remaining);
+    bytes.reserve(20+directory.size()+budget-remaining);
     Put(bytes,WithMenus);
     Put(bytes,static_cast<std::uint32_t>(directory.size()));
     bytes.insert(bytes.end(),directory.begin(),directory.end());
@@ -285,21 +327,23 @@ Status EncodeWorld(const Directory& unique,const Directory& regions,
 }
 
 Status DecodeWorld(std::span<const std::uint8_t> bytes,Reserved reserved,
-                   Directory& unique,Directory& regions,std::vector<SavedMenu>& menus) {
-    if (&unique==&regions || bytes.size()<8 || Word(bytes)!=0x0045454e) return Status::Malformed;
+                   Directory& unique,Directory& regions,std::vector<SavedMenu>& menus,Directory* allocations,
+                   Directory* freeAreas) {
+    if (freeAreas && (freeAreas==allocations || freeAreas==&unique || freeAreas==&regions)) return Status::Malformed;
+    if (&unique==&regions || allocations==&unique || allocations==&regions || bytes.size()<8 || Word(bytes)!=0x0045454e) return Status::Malformed;
     if (Word(bytes.subspan(4))!=WithMenus) {
-        auto status=DecodeAll(bytes,reserved,unique,regions);
+        auto status=DecodeAll(bytes,reserved,unique,regions,allocations,freeAreas);
         if (status==Status::Ok) menus.clear();
         return status;
     }
     if (bytes.size()<20 || bytes.size()>NMB_ENUM_RECORD_LIMIT ||
         Checksum(bytes.first(bytes.size()-4))!=Word(bytes.last(4))) return Status::Malformed;
     const auto length=Word(bytes.subspan(8));
-    if (length>CombinedBytes || length>bytes.size()-20 ||
-        bytes.size()-20-length>MenuBudget) return Status::Malformed;
-    Directory families,areas;
-    if (auto status=DecodeAll(bytes.subspan(12,length),reserved,families,areas);
+    if (length>(freeAreas ? TreeBytes : AllBytes) || length>bytes.size()-20) return Status::Malformed;
+    Directory families,areas,items,trees;
+    if (auto status=DecodeAll(bytes.subspan(12,length),reserved,families,areas,allocations?&items:nullptr,freeAreas?&trees:nullptr);
         status!=Status::Ok) return status;
+    if (bytes.size()-20-length>MenuBudget(!items.empty(),!trees.empty())) return Status::Malformed;
     auto count=Word(bytes.subspan(12+length));
     bytes=bytes.subspan(16+length,bytes.size()-20-length);
     if (!count || count>MenuLimit || count>bytes.size()/RowBytes) return Status::Malformed;
@@ -332,21 +376,24 @@ Status DecodeWorld(std::span<const std::uint8_t> bytes,Reserved reserved,
     if (!bytes.empty()) return Status::Malformed;
     unique.swap(families);
     regions.swap(areas);
+    if (allocations) allocations->swap(items);
+    if (freeAreas) freeAreas->swap(trees);
     menus.swap(rows);
     return Status::Ok;
 }
 
 Status Reconcile(const Directory& saved, const Directory& process,
                  std::span<const Definition> active, Reserved reserved, Mapping& output) {
-    return Mapping::Build(saved, process, active, reserved, output, false);
+    return Mapping::Build(saved, process, active, reserved, output, Family::UniqueType);
 }
 
 Status Mapping::Build(const Directory& saved, const Directory& process,
-                      std::span<const Definition> active, Reserved reserved, Mapping& output, bool regions) {
-    const auto domain=regions ? region : uniqueDomain;
+                      std::span<const Definition> active, Reserved reserved, Mapping& output, Family family) {
+    const auto domain=family==Family::FreeAreaType ? freeArea :
+        family==Family::ItemAllocation ? allocation : (family==Family::Region ? region : uniqueDomain);
     Names names;
-    if (regions) {
-        names=RegionNames();
+    if (family!=Family::UniqueType) {
+        names=StockNames(reserved);
     } else if (!Base(reserved, names)) return Status::InvalidBase;
     if (active.size() > domain.limit-domain.first) return Status::Full;
     Table archive(domain), runtime(domain);

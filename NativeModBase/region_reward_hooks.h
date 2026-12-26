@@ -1,5 +1,7 @@
 #pragma once
 #include "region_reward_catalog.h"
+#include "free_area_access.h"
+#include "item_allocation_candidate.h"
 #include "hook_diagnostics.h"
 #include <atomic>
 #include <bcrypt.h>
@@ -21,7 +23,20 @@ class RewardHooks final {
     const Site* sites_;
     std::array<HookSpec,3> specs_;
     std::atomic<bool> ready_{};
-    bool registered_{};
+    using Candidate=item_allocation::CandidatePlan;
+    std::optional<Candidate> candidate_;
+    const HookRegistry* pending_{};
+    bool registered_{},adjusted_{};
+    bool unreserved(const HookRegistry& registry) const noexcept {
+        if (registry.rejection()) return false;
+        for (const auto& spec:specs_) {
+            auto guard=guarded_range(spec);
+            if (!guard) return false;
+            for (const auto& other:registry.reservations())
+                if (guard->begin<other.end && other.begin<guard->end) return false;
+        }
+        return true;
+    }
 
     static bool read(const void* address,void* out,size_t length) noexcept {
         SIZE_T bytes{};
@@ -58,6 +73,7 @@ class RewardHooks final {
                     memcmp(saved+5,code+5,2) || (!enabled && memcmp(saved,code,5))) return false;
                 if (enabled) memcpy(code,saved,5);
             }
+            if (!i && adjusted_ && !candidate_->normalize(code,site.length)) return false;
             Byte digest[32];
             if (BCryptHash(BCRYPT_SHA256_ALG_HANDLE,nullptr,0,code,site.length,digest,sizeof digest)<0)
                 return false;
@@ -71,32 +87,52 @@ public:
     using Resolver=RewardCatalog::Scope::Resolver;
     using Getter=const Byte*(*)(void*);
     RewardHooks(Byte* image,bool steam,Resolver resolver,Resolver& nativeResolver,
-                Getter pool,Getter& nativePool,Getter region,Getter& nativeRegion)
+                Getter pool,Getter& nativePool,Getter region,Getter& nativeRegion,
+                const Candidate::Target* adjustment=nullptr)
         :sites_(profiles_[steam]),specs_{{
             {"enum.reward.resolve",image+sites_[0].rva,reinterpret_cast<void*>(resolver),reinterpret_cast<void**>(&nativeResolver),5,sites_[0].length},
             {"enum.reward.pool",image+sites_[1].rva,reinterpret_cast<void*>(pool),reinterpret_cast<void**>(&nativePool),5,sites_[1].length},
             {"enum.reward.region",image+sites_[2].rva,reinterpret_cast<void*>(region),reinterpret_cast<void**>(&nativeRegion),5,sites_[2].length}
-        }} {}
+        }} {
+        if (adjustment) candidate_.emplace(image,steam,adjustment);
+    }
     bool prepare(HookRegistry& registry) {
-        if (registered_ || !check(Phase::Original)) return false;
-        for (const auto& spec:specs_) {
-            auto guard=guarded_range(spec);
-            if (!guard) return false;
-            for (const auto& other:registry.reservations())
-                if (guard->begin<other.end && other.begin<guard->end) return false;
-        }
+        if (registered_ || !check(Phase::Original) || !unreserved(registry) ||
+            (candidate_ && !candidate_->ready())) return false;
         for (const auto& spec:specs_) if (!registry.require(spec)) return false;
         registered_=true;
+        if (candidate_) pending_=&registry;
         return true;
     }
-    bool unchanged() const noexcept {return registered_ && check(Phase::Original);}
+    bool unchanged() const noexcept {return registered_ && !adjusted_ && check(Phase::Original);}
     bool prepared() const noexcept {return registered_ && check(Phase::Created);}
-    bool publish() noexcept {
-        if (!registered_ || ready() || !check(Phase::Enabled)) return false;
+    // Install after all three trampolines exist and before any is enabled.
+    // The resolver HookSpec already guards the entire adjustment interval.
+    MH_STATUS installAdjustment(const HookRegistry& registry) noexcept {
+        if (!candidate_ || adjusted_ || pending_!=&registry || !unreserved(registry) ||
+            !prepared() || !candidate_->ready()) return MH_ERROR_UNSUPPORTED_FUNCTION;
+        auto status=candidate_->installChecked();
+        if (status!=MH_OK) return status;
+        adjusted_=true;
+        return prepared()?MH_OK:MH_UNKNOWN;
+    }
+    bool publish(const HookRegistry* registry=nullptr) noexcept {
+        if (!registered_ || ready()) return false;
+        if (candidate_ && (!adjusted_ || !registry || pending_!=registry || !unreserved(*registry))) return false;
+        if (!check(Phase::Enabled)) return false;
+        pending_=nullptr;
         ready_.store(true,std::memory_order_release);
         return true;
     }
     bool ready() const noexcept {return ready_.load(std::memory_order_acquire);}
+    // One physical Region getter serves both features. Reward lookup
+    // consumes a pending index only at its own direct return address.
+    const Byte* regionView(const Byte* property,const void* caller) const noexcept {
+        if (!ready()) return property;
+        if (caller==resolverReturn(0xd0) && RewardCatalog::Scope::resolving())
+            return RewardCatalog::Scope::region(property);
+        return free_area::TreeAccess::resolve(property,caller);
+    }
     const Byte* resolverReturn(unsigned offset) const noexcept {
         return static_cast<const Byte*>(specs_[0].target)+offset;
     }

@@ -1,6 +1,8 @@
 #pragma once
 #include "enum_sources_api.h"
 #include "region_names.h"
+#include "item_allocation_xml.h"
+#include "free_area_trees.h"
 #include "unique_types.h"
 #include "module_parent_hooks.h"
 #include <intrin.h>
@@ -26,7 +28,7 @@ inline Dispatch dispatch{};
 inline std::optional<Plan> installed;
 
 template<class C>
-bool copyString(const Byte* src,std::basic_string<C>& value,size_t max) {
+bool copyString(const Byte* src,std::basic_string<C>& value,size_t max,bool allowEmbeddedNull=false) {
     struct Field { Byte storage[16]; uint64_t size,capacity; } field{};
     if (!read(src,&field,sizeof field) || field.size>field.capacity || field.size>max) return false;
     const void* data=field.storage;
@@ -35,12 +37,13 @@ bool copyString(const Byte* src,std::basic_string<C>& value,size_t max) {
     value.resize(static_cast<size_t>(field.size)+1);
     if (!data || !read(data,value.data(),value.size()*sizeof(C)) || value.back()) return false;
     value.pop_back();
-    return value.find(C{})==value.npos;
+    return allowEmbeddedNull || value.find(C{})==value.npos;
 }
 
 // Read only from the object accepted at A3B81. Selection copies passed as
 // the other two arguments have already been consumed by the original.
-inline bool capture(const Byte* object,Source& result,Log report,bool* skipped=nullptr) {
+inline bool capture(const Byte* object,Source& result,Log report,bool* skipped=nullptr,bool skipInvalidOwner=false) {
+    if (skipped) *skipped=false;
     uintptr_t provider{};
     std::wstring path,sub;
     if (!object || !read(object+Mod::provider.offset,&provider,sizeof provider)) return false;
@@ -56,19 +59,50 @@ inline bool capture(const Byte* object,Source& result,Log report,bool* skipped=n
         return false;
     }
     if (!copyString(object+Mod::pathWide.offset,path,32767) ||
-        !copyString(object+Mod::subPathWide.offset,sub,32767) ||
-        !copyString(object+Mod::idUtf8.offset,result.id,255) || result.id.empty() ||
-        !MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,result.id.c_str(),-1,nullptr,0)) return false;
-    for (unsigned char c:result.id) if (c<32 || c==127) return false;
+        !copyString(object+Mod::subPathWide.offset,sub,32767)) return false;
     std::filesystem::path root(path),relative(sub);
     if (!root.is_absolute() || relative.has_root_path()) return false;
     for (const auto& part:relative) if (part==L"..") return false;
     if (!relative.empty()) root/=relative;
     result.root=root.native();
-    return result.root.size()<32768;
+    if (result.root.size()>=32768) return false;
+
+    // Only the enum collector can discard a known ineligible owner. Keep
+    // native module selection strict and never classify a failed read as text.
+    // Read through the terminator even for an oversized owner, within
+    // the same bounded input size as paths. Embedded NUL is rejected below.
+    if (!copyString(object+Mod::idUtf8.offset,result.id,skipInvalidOwner?32767:255,skipInvalidOwner))
+        return false;
+    bool invalidText=result.id.empty() || result.id.size()>255 ||
+        !MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,result.id.c_str(),-1,nullptr,0);
+    for (unsigned char c:result.id) if (c<32 || c==127) invalidText=true;
+    if (!invalidText) return true;
+    if (skipInvalidOwner && skipped) {
+        *skipped=true;
+        report("enums.xml source=filesystem reason=invalid ModID, skipping source");
+    }
+    return false;
 }
 
+using AllocationTable=std::shared_ptr<const item_allocation::Names>;
+using FreeAreaTable=std::shared_ptr<const free_area::Names>;
+using TreeRows=std::shared_ptr<free_area::Trees::Pass>;
+
 struct Pass {
+    // Even empty prefixes require their matching archive callbacks.
+    // Reject a mismatch before STAGE can append process-wide names.
+    std::optional<region::RegionTable> regions;
+    std::optional<AllocationTable> items;
+    std::optional<FreeAreaTable> trees;
+private:
+    // Only the optional FreeAreaType path has a Region companion pass.
+    // The receipt and its pass change together under the same loader lock.
+    TreeRows treeRows_;
+public:
+    TreeRows treeRows() {
+        std::lock_guard guard(lock);
+        return receipt?treeRows_:nullptr;
+    }
     std::mutex lock;
     Sources selected;
     DWORD collecting{};
@@ -86,19 +120,38 @@ struct Pass {
     void begin() {
         std::lock_guard guard(lock);
         receipt=outstanding=0;
+        regions.reset();
+        items.reset();
+        trees.reset();
+        if(treeRows_) treeRows_->close();
+        treeRows_.reset();
         invalid=collecting!=0 || epoch==UINT64_MAX;
         if (epoch!=UINT64_MAX) ++epoch;
         collecting=GetCurrentThreadId();
         selected.clear();
         ready=false;
     }
+    // A final acceptance or closing sort without an opening sort is
+    // evidence of an incomplete selection, even during a cold restore.
+    // Only begin() can retire a published world. Otherwise a stray
+    // notification would detach its writer from the saved directory.
+private:
+    void orphaned() {
+        if (receipt) return;
+        outstanding=0;
+        invalid=true;
+        ready=false;
+        selected.clear();
+    }
+public:
     void add(const Byte* mod,Log report) {
         std::lock_guard guard(lock);
-        if (!collecting || invalid) return;
+        if (!collecting) { orphaned(); return; }
+        if (invalid) return;
         if (collecting!=GetCurrentThreadId()) { invalid=true; return; }
         Source item;
         bool skipped=false;
-        if (!capture(mod,item,report,&skipped)) {
+        if (!capture(mod,item,report,&skipped,true)) {
             if (!skipped) { invalid=true; report("enums.xml: could not read selected mod source"); }
             return;
         }
@@ -106,6 +159,7 @@ struct Pass {
     }
     void finish() {
         std::lock_guard guard(lock);
+        if (!collecting) { orphaned(); return; }
         ready=!invalid && collecting==GetCurrentThreadId();
         collecting=0;
     }
@@ -137,12 +191,33 @@ struct Pass {
         busy.clear();
         return false;
     }
-    void complete(uint64_t token,uint64_t sequence) {
+    void complete(uint64_t token,uint64_t sequence,const region::RegionTable* trial=nullptr,
+                  const AllocationTable* allocations=nullptr,const FreeAreaTable* freeAreas=nullptr,
+                  TreeRows rows={}) {
         std::lock_guard guard(lock);
         if (token && token==outstanding && !invalid && !collecting && !ready) {
+            if ((freeAreas && !allocations) || (allocations && !trial) ||
+                (trial && trial->count>trial->rows.size())) sequence=0;
+            if (bool(rows)!=bool(freeAreas && *freeAreas) ||
+                (rows && rows->definitions()!=*freeAreas)) sequence=0;
+            if (sequence) treeRows_=std::move(rows);
+            if (sequence && trial) regions.emplace(*trial);
+            if (sequence && allocations) items.emplace(*allocations);
+            if (sequence && freeAreas) trees.emplace(*freeAreas);
             receipt=sequence;
             outstanding=0;
         }
+    }
+    uint64_t publishedFor(const region::RegionTable* trial,const AllocationTable* allocations,
+                          const FreeAreaTable* freeAreas=nullptr) {
+        std::lock_guard guard(lock);
+        if (!receipt || bool(trial)!=regions.has_value() || bool(allocations)!=items.has_value() ||
+            bool(freeAreas)!=trees.has_value()) return 0;
+        // Item and tree names are immutable. Region rows are a mutable caller-owned prefix.
+        if (freeAreas && *freeAreas!=*trees) return 0;
+        if (allocations && *allocations!=*items) return 0;
+        if (trial && (trial->count!=regions->count || !regions->matchesPrefix(*trial))) return 0;
+        return receipt;
     }
     uint64_t published() {
         std::lock_guard guard(lock);
@@ -151,6 +226,20 @@ struct Pass {
 };
 inline Pass pass;
 inline std::atomic<bool> enabled{false};
+
+// Called only inside the existing Place callback gate. Never keep a loader
+// mutex across a game call or combine a new receipt with an older property.
+inline uint32_t extraPlanter(uint16_t type,const Byte* (*regionProperty)()) noexcept {
+    if (!enabled.load(std::memory_order_acquire) || type<free_area::Names::first || type>UINT8_MAX) return 0;
+    auto rows=pass.treeRows();
+    if (!rows || type>=free_area::Names::first+rows->names()->tail().size()) return 0;
+    auto property=regionProperty();
+    if (!property || !enabled.load(std::memory_order_acquire) || pass.treeRows()!=rows) return 0;
+    auto table=rows->find(property);
+    if (!table) return 0;
+    auto entry=table->row(type);
+    return entry?entry->guid:0;
+}
 inline std::atomic_flag running{};
 struct Request {
     const Sources& sources;
@@ -159,7 +248,10 @@ struct Request {
     uint32_t size{};
     bool submitted{},invalid{},restoreOnly{};
     region::RegionTable* trial{};
-    bool regionsSubmitted{};
+    bool regionsSubmitted{},allocationsEnabled{},allocationsSubmitted{};
+    AllocationTable allocations;
+    bool freeAreasEnabled{},freeAreasSubmitted{};
+    FreeAreaTable freeAreas;
 };
 inline thread_local Request* current{};
 inline int __cdecl source(uint32_t index,char* id,uint32_t bytes,wchar_t* root,uint32_t chars) {
@@ -185,7 +277,8 @@ inline int __cdecl entry(uint32_t index,NmbEnumAddition* out) {
 inline int __cdecl submit(const NmbEnumAddition* rows,uint32_t count) {
     if(!current) return 0;
     auto& r=*current;
-    if (r.submitted || (r.restoreOnly && count) || count>unsigned(unique_types::maxCount-r.plan.count) ||
+    if (r.submitted || (r.freeAreasEnabled && !r.freeAreasSubmitted) || (r.restoreOnly && count) ||
+        count>unsigned(unique_types::maxCount-r.plan.count) ||
         (count && (!rows || !read(rows,r.rows.data(),count*sizeof(*rows))))) {
         r.invalid=true;
         return 0;
@@ -203,16 +296,89 @@ inline int __cdecl regionEntry(uint32_t index,NmbRegionAddition* out) {
 inline int __cdecl regionSubmit(const NmbRegionAddition* rows,uint32_t count) {
     if (!current) return 0;
     auto& r=*current;
-    if (!r.trial || r.regionsSubmitted || r.submitted || !r.trial->append(rows,count)) {
+    if (!r.trial || r.regionsSubmitted || r.submitted || (r.restoreOnly && count) ||
+        !r.trial->append(rows,count)) {
         r.invalid=true;
         return 0;
     }
     r.regionsSubmitted=true;
     return 1;
 }
+inline int __cdecl allocationEntry(uint32_t index,NmbItemAllocationAddition* out) {
+    if (!current || !current->allocations || current->allocationsSubmitted || !out ||
+        index>=current->allocations->rows().size()) return 0;
+    *out=current->allocations->rows()[index];
+    return 1;
+}
+inline int __cdecl allocationSubmit(const NmbItemAllocationAddition* rows,uint32_t count) noexcept {
+    if (!current) return 0;
+    auto& r=*current;
+    auto reject=[&]{r.invalid=true;return 0;};
+    if (!r.allocationsEnabled || r.allocationsSubmitted || !r.regionsSubmitted ||
+        r.submitted || (r.restoreOnly && count) || bool(rows)!=bool(count)) return reject();
+    auto old=r.allocations?r.allocations->rows():std::span<const NmbItemAllocationAddition>{};
+    if (count>21-old.size()) return reject();
+    if (count) {
+        try {
+            std::array<NmbItemAllocationAddition,21> combined{};
+            std::copy(old.begin(),old.end(),combined.begin());
+            if (!read(rows,combined.data()+old.size(),count*sizeof(*rows))) return reject();
+            auto next=item_allocation::Names::create(r.plan.base,r.plan.l.registry==unique_types::steamLayout.registry,
+                std::span(combined).first(old.size()+count));
+            if (!next) return reject();
+            r.allocations=std::move(next);
+        } catch (...) {return reject();}
+    }
+    r.allocationsSubmitted=true;
+    return 1;
+}
+inline int __cdecl freeAreaEntry(uint32_t index,NmbFreeAreaAddition* out) {
+    if (!current || !current->freeAreas || current->freeAreasSubmitted || !out ||
+        index>=current->freeAreas->tail().size()) return 0;
+    const auto& row=current->freeAreas->tail()[index];
+    *out={};
+    memcpy(out->owner,row.owner.c_str(),row.owner.size()+1);
+    memcpy(out->name,row.name.c_str(),row.name.size()+1);
+    out->id=static_cast<uint16_t>(21+index);
+    out->ordinal=static_cast<uint16_t>(free_area::Names::first+index);
+    return 1;
+}
+inline int __cdecl freeAreaSubmit(const NmbFreeAreaAddition* rows,uint32_t count) noexcept {
+    if (!current) return 0;
+    auto& r=*current;
+    auto reject=[&]{r.invalid=true;return 0;};
+    if (!r.freeAreasEnabled || r.freeAreasSubmitted || !r.allocationsSubmitted ||
+        r.submitted || (r.restoreOnly && count) || bool(rows)!=bool(count)) return reject();
+    const auto old=r.freeAreas?r.freeAreas->tail():std::span<const free_area::Entry>{};
+    if (count>free_area::Names::limit-old.size()) return reject();
+    if (count) {
+        try {
+            std::vector<free_area::Entry> combined;
+            combined.reserve(old.size()+count);
+            for (const auto& prior:old) combined.push_back(prior);
+            for (uint32_t i=0;i<count;++i) {
+                NmbFreeAreaAddition row{};
+                if (!read(rows+i,&row,sizeof row) || row.id!=21+combined.size() ||
+                    row.ordinal!=free_area::Names::first+combined.size() ||
+                    !memchr(row.owner,0,sizeof row.owner) || !memchr(row.name,0,sizeof row.name)) return reject();
+                combined.push_back({row.owner,row.name});
+            }
+            auto next=free_area::Names::create(r.plan.base,r.plan.l.registry==unique_types::steamLayout.registry,combined);
+            if (!next) return reject();
+            r.freeAreas=std::move(next);
+        } catch (...) {return reject();}
+    }
+    r.freeAreasSubmitted=true;
+    return 1;
+}
 inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::RegionTable* trial=nullptr,
-                        bool restoreOnly=false) noexcept {
-    if (restoreOnly && (trial || !selected.empty())) return 0;
+                        bool restoreOnly=false,AllocationTable* allocations=nullptr,
+                        FreeAreaTable* freeAreas=nullptr,TreeRows* pending=nullptr) noexcept {
+    if ((freeAreas && !pending) || (pending && *pending)) return 0;
+    // A cold restore may request all four categories, but cannot supply
+    // asset tables or publish new claims before decoding the owner record.
+    if ((freeAreas && !allocations) || (allocations && !trial) || (restoreOnly && (!selected.empty() ||
+        (trial && trial->count) || (allocations && *allocations) || (freeAreas && *freeAreas)))) return 0;
     if(!plan.matches() || !unique_types::registryMatches(plan.base,plan.l,registry)) { logLine("enum source table integrity check failed"); return 0; }
     Request request{selected,plan};
     request.restoreOnly=restoreOnly;
@@ -228,18 +394,53 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
         extended.base.size=sizeof extended;
         extended.regions=trial->count;
     }
+    NmbAllocationSources combined{extended,1,0,allocationEntry,allocationSubmit};
+    if (allocations) {
+        request.allocationsEnabled=true;
+        request.allocations=*allocations;
+        if (request.allocations) {
+            if (request.allocations->image()!=plan.base ||
+                request.allocations->steam()!=(plan.l.registry==unique_types::steamLayout.registry)) return 0;
+            combined.allocations=static_cast<uint32_t>(request.allocations->rows().size());
+        }
+        combined.regional.base.size=sizeof combined;
+    }
+    NmbFreeAreaSources extendedTrees{combined,1,0,freeAreaEntry,freeAreaSubmit};
+    if (freeAreas) {
+        request.freeAreasEnabled=true;
+        request.freeAreas=*freeAreas;
+        if (request.freeAreas) {
+            if (request.freeAreas->image()!=plan.base ||
+                request.freeAreas->steam()!=(plan.l.registry==unique_types::steamLayout.registry)) return 0;
+            extendedTrees.free_areas=static_cast<uint32_t>(request.freeAreas->tail().size());
+        }
+        extendedTrees.combined.regional.base.size=sizeof extendedTrees;
+    }
     current=&request;
-    const auto sequence=trial ? dispatch(NMB_CAP_ENUM_SOURCES,&extended,sizeof extended)
-                              : dispatch(NMB_CAP_ENUM_SOURCES,&payload,sizeof payload);
+    const auto sequence=freeAreas ? dispatch(NMB_CAP_ENUM_SOURCES,&extendedTrees,sizeof extendedTrees)
+        : allocations ? dispatch(NMB_CAP_ENUM_SOURCES,&combined,sizeof combined)
+        : trial ? dispatch(NMB_CAP_ENUM_SOURCES,&extended,sizeof extended)
+                : dispatch(NMB_CAP_ENUM_SOURCES,&payload,sizeof payload);
     current=nullptr;
-    if (!sequence || request.invalid || !request.submitted || (trial && !request.regionsSubmitted)) {
+    if (!sequence || request.invalid || !request.submitted || (trial && !request.regionsSubmitted) ||
+        (allocations && !request.allocationsSubmitted) || (freeAreas && !request.freeAreasSubmitted)) {
         logLine("enum source proposal rejected or absent");
         return 0;
+    }
+    // Prepare the property owner before any of the four categories is
+    // committed. Pass::complete only moves it into the matching receipt.
+    TreeRows rows;
+    if (request.freeAreas) {
+        try { rows=std::make_shared<free_area::Trees::Pass>(request.freeAreas); }
+        catch (const std::bad_alloc&) { logLine("FreeAreaType: cannot allocate loading pass"); return 0; }
     }
     if (!request.size) {
         const bool ok=plan.matches() && unique_types::registryMatches(plan.base,plan.l,registry);
         logLine(ok ? "enum sources verified, no new entries" : "enum table integrity failed");
         if (ok && trial) *trial=*staged;
+        if (ok && allocations) *allocations=std::move(request.allocations);
+        if (ok && freeAreas) *freeAreas=std::move(request.freeAreas);
+        if (ok && pending) *pending=std::move(rows);
         return ok ? sequence : 0;
     }
     unique_types::Addition tail[unique_types::maxCount]{};
@@ -251,6 +452,9 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
         return 0;
     }
     if (trial) *trial=*staged;
+    if (allocations) *allocations=std::move(request.allocations);
+    if (freeAreas) *freeAreas=std::move(request.freeAreas);
+    if (pending) *pending=std::move(rows);
     module_parent::typeCount.store(plan.count,std::memory_order_release);
     logLine("enum sources published before modded ToolOne worker");
     return sequence;
@@ -259,7 +463,11 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
 // Restore saved identities using the same module and verified physical
 // prefix as normal. No filesystem discovery, new claims or fabricated
 // receipt. The two-phase archive exchange can restore saved rows later.
-inline uint64_t restoreSources(Pass& state,Plan& plan,uintptr_t registry) {
+inline uint64_t restoreSources(Pass& state,Plan& plan,uintptr_t registry,
+                               region::RegionTable* trial=nullptr,AllocationTable* allocations=nullptr,
+                               FreeAreaTable* freeAreas=nullptr) {
+    if ((trial && trial->count) || (allocations && (!trial || *allocations)) ||
+        (freeAreas && (!allocations || *freeAreas))) return 0;
     if (!enabled.load() || !dispatch || !logLine || current || running.test_and_set()) return 0;
     struct Exit { ~Exit(){ running.clear(); } } exit;
     if (!plan.written || !plan.restored || !plan.matches() ||
@@ -267,8 +475,9 @@ inline uint64_t restoreSources(Pass& state,Plan& plan,uintptr_t registry) {
     const auto token=state.claimRestore();
     if (!token) return 0;
     Sources empty;
-    const auto sequence=publish(empty,plan,registry,nullptr,true);
-    state.complete(token,enabled.load()?sequence:0);
+    TreeRows pending;
+    const auto sequence=publish(empty,plan,registry,trial,true,allocations,freeAreas,&pending);
+    state.complete(token,enabled.load()?sequence:0,trial,allocations,freeAreas,std::move(pending));
     if (!sequence || state.published()!=sequence) return 0;
     logLine("enum archive restoring saved definitions without a loader selection");
     return sequence;

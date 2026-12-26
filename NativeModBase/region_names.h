@@ -9,6 +9,17 @@ struct RegionTable {
     std::array<NmbRegionAddition,24> rows{};
     uint32_t count{};
 
+    bool matchesPrefix(const RegionTable& prefix) const noexcept {
+        if (count>rows.size() || prefix.count>count) return false;
+        for (uint32_t i=0;i<prefix.count;++i) {
+            const auto& a=rows[i];
+            const auto& b=prefix.rows[i];
+            if (a.id!=b.id || a.ordinal!=b.ordinal || strncmp(a.owner,b.owner,sizeof a.owner) ||
+                strncmp(a.name,b.name,sizeof a.name)) return false;
+        }
+        return true;
+    }
+
     // Only call for a field known to carry an ordinal. Vanilla also
     // formats the numeric value eight as the enumeration count.
     struct Conversion {

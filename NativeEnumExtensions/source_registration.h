@@ -20,11 +20,20 @@ private:
     uint64_t revision_{};
     uint32_t limit_{};
     uint32_t confirmed_ = saved::FirstOrdinal;
-    bool submitted_{}, archiveTail_{};
-    void Collect(const NmbEnumSources& pass,const NmbRegionSources* regions);
+    bool submitted_{}, archiveTail_{}, combined_{};
+    void Collect(const NmbEnumSources& pass,const NmbRegionSources* regions,
+                 const NmbAllocationSources* allocations=nullptr,
+                 const NmbFreeAreaSources* freeAreas=nullptr);
     size_t regionConfirmed_{};
     saved::Directory regionProcess_;
     std::vector<registration::Definition> regionActive_;
+    size_t allocationConfirmed_{};
+    saved::Directory allocationProcess_;
+    std::vector<registration::Definition> allocationActive_;
+    size_t freeAreaConfirmed_{};
+    saved::Directory freeAreaProcess_;
+    std::vector<registration::Definition> freeAreaActive_;
+    bool freeAreaTrial_{};
     Log log_;
     std::atomic_flag collecting_{};
     std::vector<NmbEnumAddition> prefix_;

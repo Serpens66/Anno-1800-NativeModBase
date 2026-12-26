@@ -52,7 +52,9 @@ NMB_FIELD(control, 0x10, ptr)
 NMB_END()
 
 NMB_LAYOUT(SessionDescriptor, Both, "save-publication-audit.md")
+NMB_FIELD(session, 0x0, ptr)
 NMB_FIELD(guid, 0x8, u32)
+NMB_FIELD(path, 0x10, b32)
 NMB_FIELD(sessionId, 0x40, u16)
 NMB_END()
 

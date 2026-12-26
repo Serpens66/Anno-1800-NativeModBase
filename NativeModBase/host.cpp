@@ -779,6 +779,8 @@ void Initialize() {
         nmb::match::enabled.store(true, std::memory_order_release);
     }
     activation.store(NMB_CAP_ACTIVE, std::memory_order_release);
+    if (policies.wants(NMB_CAP_PLACE) && policies.wants(NMB_CAP_ENUM_SOURCES))
+        nmb::place::services.extraPlanter=nmb::enum_sources::extraPlanter;
     nmb::deliveryEnabled.store(true, std::memory_order_release);
     if (auto pair=policies.exclusive_pair(NMB_CAP_ENUM_ARCHIVE,NMB_CAP_ENUM_SOURCES);
         pair && pair->active() && policies.wants(NMB_CAP_UNIQUE_TYPES) && policies.wants(NMB_CAP_MODULE_PARENT)

@@ -25,6 +25,7 @@ struct Services {
     uint32_t (*region)(Object manager);                        // region asset GUID of a session
     Object (*regionProperty)(Object asset);
     const Object* assets;                                      // cell of the asset manager
+    uint32_t (*extraPlanter)(uint16_t,Object(*)()) noexcept{};  // optional host-only companion lookup
 };
 inline Services services{};
 
@@ -171,18 +172,27 @@ inline uint32_t __cdecl island(uint16_t area, NmbPlaceIsland* out) noexcept {
     return NMB_PLACE_OK;
 }
 // Same path as the tree mode: session, region asset, table entry.
+inline Object currentRegionProperty() {
+    const auto* manager = services.manager();
+    const auto* assets = *services.assets;
+    if (!manager || !assets || !session_guid(manager)) return nullptr;
+    using Lookup = Object (*)(Object, uint32_t);
+    const auto lookup = read<Lookup>(read<Object>(assets, fields::AssetManager::vtable.offset), fields::AssetManagerVtable::lookup.offset);
+    const auto* region = lookup(assets, services.region(manager));
+    return region ? services.regionProperty(region) : nullptr;
+}
 inline uint32_t __cdecl planter(uint16_t type, uint32_t* out) noexcept {
     if (!out) return NMB_PLACE_UNAVAILABLE;
     *out = 0;
     if (!ready()) return NMB_PLACE_UNAVAILABLE;
-    const auto* manager = services.manager();
-    const auto* assets = *services.assets;
-    if (type >= 20 || !manager || !assets || !session_guid(manager)) return NMB_PLACE_NONE;
-    using Lookup = Object (*)(Object, uint32_t);
-    const auto lookup = read<Lookup>(read<Object>(assets, fields::AssetManager::vtable.offset), fields::AssetManagerVtable::lookup.offset);
-    const auto* region = lookup(assets, services.region(manager));
-    const auto* property = region ? services.regionProperty(region) : nullptr;
-    const auto guid = property ? read<uint32_t>(property, fields::RegionProperty::planters.offset + 12 * type) : 0;
+    uint32_t guid{};
+    if (type < 20) {
+        const auto* property = currentRegionProperty();
+        if (property) guid = read<uint32_t>(property, fields::RegionProperty::planters.offset + 12 * type);
+    } else if (services.extraPlanter) {
+        // The vector following the stock rows is never a tree entry.
+        guid = services.extraPlanter(type,currentRegionProperty);
+    }
     if (!guid) return NMB_PLACE_NONE;
     *out = guid;
     return NMB_PLACE_OK;

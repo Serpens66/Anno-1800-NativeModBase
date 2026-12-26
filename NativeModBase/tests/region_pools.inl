@@ -33,12 +33,12 @@ __declspec(thread) Byte storage[0x2000]{};
 template<class T> void put(Byte* base,size_t offset,T value) {
     memcpy(base+offset,&value,sizeof value);
 }
-bool install(const nmb_test::OfflineImage& image,size_t offset,void* value) {
+bool install(const nmb_test::OfflineImage& image,size_t offset,void* value,uintptr_t expected=0) {
     if (!image.Contains(offset,8)) return false;
     uintptr_t before{};
     memcpy(&before,image.base+offset,8);
     DWORD old{},ignored{};
-    if (before || !VirtualProtect(image.base+offset,8,PAGE_READWRITE,&old)) return false;
+    if (before!=expected || !VirtualProtect(image.base+offset,8,PAGE_READWRITE,&old)) return false;
     put(image.base,offset,value);
     return VirtualProtect(image.base+offset,8,old,&ignored)!=FALSE;
 }

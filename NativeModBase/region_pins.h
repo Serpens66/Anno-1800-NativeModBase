@@ -75,6 +75,11 @@ public:
             binding->name.empty() || binding->name.size()>=sizeof pin.name ||
             binding->owner.find('\0')!=std::string::npos || binding->name.find('\0')!=std::string::npos)
             return PinResult::Rejected;
+        // A stale list can still contain two valid names at switched ordinals.
+        // Match the session to the published asset prefix before dispatch.
+        const auto* expected=directory_->regions?directory_->regions->editable(session.ordinal):nullptr;
+        if (!expected || binding->owner!=expected->owner ||
+            !unique_types::sameName(binding->name.c_str(),expected->name)) return PinResult::Rejected;
         for (const auto& row:names_) if (&row!=binding &&
             unique_types::sameName(row.name.c_str(),binding->name.c_str())) return PinResult::Rejected;
         std::memcpy(pin.owner,binding->owner.data(),binding->owner.size());

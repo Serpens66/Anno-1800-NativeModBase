@@ -11,10 +11,14 @@ struct Bound {
     std::array<unsigned,3> additional{};
     // Only the three RegionRewardPool walks consume a count stored in
     // a private row projection. No native property has this prefix.
-    enum class Count { Immediate, CompareR14, LoadRax } count{};
+    enum class Count { Immediate, CompareR14, LoadRax, IconText } count{};
     unsigned after{};
     struct Encoding { Byte bytes[5]; unsigned size; };
     Encoding encoding(bool projected) const noexcept {
+        // ItemConfig keeps its vector offsets. Only this call reads
+        // Text at +310 from a private projection instead of +170.
+        if (count==Count::IconText)
+            return projected?Encoding{{0x10,0x03,0,0},4}:Encoding{{0x70,0x01,0,0},4};
         if (count==Count::CompareR14)
             return projected?Encoding{{0x41,0x3b,0x1e},3}:Encoding{{0x83,0xfb,8},3};
         return projected?Encoding{{0x8b,0x38,0x90,0x90,0x90},5}:Encoding{{0xbf,8,0,0,0},5};
@@ -28,19 +32,21 @@ struct WalkCall {
     using Code=std::array<Byte,8>;
     const Target* cell{};
     Target expected{};
-    bool valid() const noexcept {
+    bool valid() const noexcept { return validCell(cell,expected); }
+    template<class Function>
+    static bool validCell(const Function* slot,Function function) noexcept {
         MEMORY_BASIC_INFORMATION memory{};
-        Target actual{};
-        return cell && expected && VirtualQuery(cell,&memory,sizeof memory) &&
-            memory.BaseAddress==cell && memory.State==MEM_COMMIT && memory.Protect==PAGE_READONLY &&
-            memory.RegionSize>=sizeof actual && unique_types::read(cell,&actual,sizeof actual) && actual==expected &&
+        Function actual{};
+        return slot && function && VirtualQuery(slot,&memory,sizeof memory) &&
+            memory.BaseAddress==slot && memory.State==MEM_COMMIT && memory.Protect==PAGE_READONLY &&
+            memory.RegionSize>=sizeof actual && unique_types::read(slot,&actual,sizeof actual) && actual==function &&
             VirtualQuery(reinterpret_cast<const void*>(actual),&memory,sizeof memory) &&
             memory.Type==MEM_IMAGE && memory.State==MEM_COMMIT && memory.Protect==PAGE_EXECUTE_READ;
     }
     bool encode(const Byte* base,const Bound& site,bool steam,bool enabled,Code& code) const noexcept {
         const auto next=reinterpret_cast<intptr_t>(base+site.after);
-        const auto target=enabled?reinterpret_cast<intptr_t>(cell):
-            reinterpret_cast<intptr_t>(base+(steam?0x2025c90:0x20222e0));
+        auto getter=site.count==Bound::Count::IconText?(steam?0x2028590:0x2024be0):(steam?0x2025c90:0x20222e0);
+        const auto target=enabled?reinterpret_cast<intptr_t>(cell):reinterpret_cast<intptr_t>(base+getter);
         auto distance=target-next;
         if (distance<INT32_MIN || distance>INT32_MAX) return false;
         // XCHG RAX,RCX uses two bytes. RAX is volatile and replaced by
@@ -114,8 +120,25 @@ BOOL applyPages(Owner& self,Byte* base,const std::array<Site,N>& sites) noexcept
     return self.written_ && self.restored_;
 }
 
-template<const auto& UbisoftSites,const auto& SteamSites>
+template<const auto& UbisoftSites,const auto& SteamSites,Byte OriginalCount=8,Byte MaskWidth=32>
 class MaskPlan {
+    // Only the audited Region projections support run-time count loads.
+    static_assert([] {
+        constexpr bool regions=OriginalCount==8 && MaskWidth==32;
+        if constexpr (!regions && (OriginalCount!=43 || MaskWidth!=64)) return false;
+        for (auto group:{&UbisoftSites,&SteamSites}) {
+            for (const auto& site:*group) {
+                if (site.count==Bound::Count::Immediate) continue;
+                if (site.count==Bound::Count::IconText) {
+                    if constexpr (regions) return false;
+                    if ((site.start!=0x2405ec0 && site.start!=0x2409870) || site.after!=site.start+0x39 ||
+                        site.operand!=site.start+0x9e ||
+                        site.additional!=std::array<unsigned,3>{site.start+0x67}) return false;
+                } else if constexpr (!regions) return false;
+            }
+        }
+        return true;
+    }());
     Byte* const base_;
     const bool steam_;
     const WalkCall walk_;
@@ -123,12 +146,18 @@ class MaskPlan {
     bool early() const noexcept {
         // A reload temporarily clears the registry while its cache owner
         // is still live. Count loads may only change before that owner
-        // is published, during the host's serialized startup.
-        for (auto& site:sites()) if (site.count!=Bound::Count::Immediate) {
+        // is published, during the host's serialized startup. The
+        // ItemAllocation scan also depends on a projected property even
+        // though its loop limit is encoded as an immediate.
+        constexpr bool beforeCache=[] {
+            for (const auto& site:UbisoftSites) if (site.count!=Bound::Count::Immediate) return true;
+            for (const auto& site:SteamSites) if (site.count!=Bound::Count::Immediate) return true;
+            return OriginalCount==43;
+        }();
+        if constexpr (beforeCache) {
             uintptr_t owner{};
             if (!unique_types::read(base_+(steam_?0x62da320:0x62d5050),&owner,sizeof owner) || owner)
                 return false;
-            break;
         }
         return unique_types::early(base_,unique_types::layout(steam_));
     }
@@ -141,9 +170,15 @@ class MaskPlan {
                 WalkCall::Code call{};
                 if (!walk_.encode(base_,site,steam_,count!=original,call)) return;
                 // Publish the getter first, restore the immediate first.
-                if (count==original) memcpy(base_+site.operand,op.bytes,op.size);
+                if (count==original) {
+                    if (site.count==Bound::Count::IconText) base_[site.additional[0]]=original;
+                    memcpy(base_+site.operand,op.bytes,op.size);
+                }
                 memcpy(base_+site.after-call.size(),call.data(),call.size());
-                if (count!=original) memcpy(base_+site.operand,op.bytes,op.size);
+                if (count!=original) {
+                    memcpy(base_+site.operand,op.bytes,op.size);
+                    if (site.count==Bound::Count::IconText) base_[site.additional[0]]=width;
+                }
                 continue;
             }
             base_[site.operand]=count;
@@ -162,7 +197,7 @@ class MaskPlan {
 public:
     // For projected counts width denotes the enabled encoding. The
     // projection supplies the actual count on every invocation.
-    static constexpr Byte original=8,width=32;
+    static constexpr Byte original=OriginalCount,width=MaskWidth;
     MaskPlan(Byte* base,bool isSteam,WalkCall walk={}):base_(base),steam_(isSteam),walk_(walk){}
     MaskPlan(const MaskPlan&)=delete;
 
@@ -182,7 +217,8 @@ public:
             if (n>sizeof code || offset>=n || !unique_types::read(base_+site.start,code,n)) return false;
             if (site.count!=Bound::Count::Immediate) {
                 auto before=site.encoding(false),op=site.encoding(expected==width);
-                if ((expected!=original && expected!=width) || site.maximum || site.additional!=std::array<unsigned,3>{} ||
+                if ((expected!=original && expected!=width) || site.maximum ||
+                    (site.count!=Bound::Count::IconText && site.additional!=std::array<unsigned,3>{}) ||
                     op.size>n-offset || (reinterpret_cast<uintptr_t>(base_+site.operand)&4095)+op.size>4096 ||
                     memcmp(code+offset,op.bytes,op.size)) return false;
                 WalkCall::Code native{},call{};

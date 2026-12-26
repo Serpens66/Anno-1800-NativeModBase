@@ -41,6 +41,35 @@ typedef struct NmbRegionSources {
     int (__cdecl *region_submit)(const NmbRegionAddition* rows, uint32_t count);
 } NmbRegionSources;
 
+/* Private combined trial. Prefixes contain only added rows. Stage the
+   Region, ItemAllocation and UniqueType tails in that order. A failure
+   cancels all three. No additional gameplay capability is implied. */
+typedef struct NmbItemAllocationAddition {
+    char owner[256], name[64];
+    uint16_t id, ordinal;
+} NmbItemAllocationAddition;
+
+typedef struct NmbAllocationSources {
+    NmbRegionSources regional;
+    uint32_t allocation_version, allocations;
+    int (__cdecl *allocation_entry)(uint32_t index, NmbItemAllocationAddition* out);
+    int (__cdecl *allocation_submit)(const NmbItemAllocationAddition* rows, uint32_t count);
+} NmbAllocationSources;
+
+/* Fourth private trial. Submit FreeAreaType after ItemAllocation and
+   before UniqueType, even for an empty tail. All four publish together. */
+typedef struct NmbFreeAreaAddition {
+    char owner[256], name[64];
+    uint16_t id, ordinal;
+} NmbFreeAreaAddition;
+
+typedef struct NmbFreeAreaSources {
+    NmbAllocationSources combined;
+    uint32_t free_area_version, free_areas;
+    int (__cdecl *free_area_entry)(uint32_t index, NmbFreeAreaAddition* out);
+    int (__cdecl *free_area_submit)(const NmbFreeAreaAddition* rows, uint32_t count);
+} NmbFreeAreaSources;
+
 static inline int NmbRequestEnumSources(const NmbApi* api,NmbPolicy callback,void* user) {
     if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION ||
         !api->find_capability || !api->subscribe || !callback) return 0;

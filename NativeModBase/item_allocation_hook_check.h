@@ -1,0 +1,87 @@
+#pragma once
+#include "hook_diagnostics.h"
+#include <bcrypt.h>
+
+namespace nmb::item_allocation {
+struct HookCheck {
+    using Byte=unsigned char;
+    enum class Entry { Five,Seven,Visitor,Upgrade,Producer };
+    static bool read(const void* p,void* out,size_t size) noexcept {
+        SIZE_T n{};
+        return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
+    }
+    static bool jump(const Byte* from,const void* to) noexcept {
+        Byte bytes[14];
+        return read(from,bytes,sizeof bytes) && !memcmp(bytes,"\xff\x25\0\0\0\0",6) &&
+               !memcmp(bytes+6,&to,sizeof to);
+    }
+    static bool verifyEntry(const HookSpec& spec,Byte* code,bool enabled,Entry entry) noexcept {
+        auto target=static_cast<Byte*>(spec.target);
+        HookPatch patch{spec};
+        if (!NmbMinHookGetPatch(target,&patch.address,patch.expected.data(),patch.expected.size(),&patch.size) ||
+            patch.address!=target || patch.size!=5 || patch.expected[0]!=0xe9 ||
+            (enabled && memcmp(code,patch.expected.data(),5))) return false;
+        int32_t displacement{};
+        memcpy(&displacement,patch.expected.data()+1,4);
+        auto relay=reinterpret_cast<intptr_t>(target)+5+displacement;
+        if (!jump(reinterpret_cast<const Byte*>(relay),spec.detour)) return false;
+        auto trampoline=static_cast<const Byte*>(*spec.original);
+        Byte saved[9];
+        if (entry==Entry::Visitor || entry==Entry::Upgrade || entry==Entry::Producer) {
+            auto end=entry==Entry::Visitor?0x378:entry==Entry::Upgrade?0xe0a:0x681;
+            // Both visitors test RDX. The diving producer tests R8.
+            Byte test[]{0x48,0x85,0xd2,0x75,0x0e};
+            if (entry==Entry::Producer) {test[0]=0x4d;test[2]=0xc0;}
+            // MinHook turns TEST / JE into TEST / JNE +14 / JMP ABS.
+            if (!matches_bytes(trampoline,test) ||
+                !jump(trampoline+5,target+end) || !jump(trampoline+19,target+9)) return false;
+            memcpy(saved,test,3);
+            saved[3]=0x0f;
+            saved[4]=0x84;
+        } else {
+            auto n=entry==Entry::Five?5u:7u;
+            if (!read(trampoline,saved,n) || !jump(trampoline+n,target+n) ||
+                memcmp(saved+5,code+5,n-5)) return false;
+        }
+        if (!enabled) return !memcmp(saved,code,5);
+        memcpy(code,saved,5);
+        return true;
+    }
+    enum class Phase { Original,Created,Enabled };
+    // HookRegistry resolves competing hooks. Also reject an independently
+    // reserved operand overlapping a body or its five-byte entry jump.
+    template<size_t N>
+    static bool available(const HookRegistry& registry,const std::array<HookSpec,N>& specs,
+                          const Byte* stub,bool reserved) noexcept {
+        if (registry.rejection()) return false;
+        auto entry=reinterpret_cast<uintptr_t>(stub);
+        auto overlaps=[&](HookRange r){return stub && r.begin<entry+5 && entry<r.end;};
+        for (auto& hook:registry.hooks()) if (overlaps(*guarded_range(hook))) return false;
+        bool claimed=false;
+        for (auto range:registry.reservations()) {
+            if (overlaps(range)) {
+                if (!reserved || claimed || range.begin!=entry || range.end!=entry+5) return false;
+                claimed=true;
+            }
+            for (auto& spec:specs) {
+                auto guard=guarded_range(spec);
+                if (!guard || (range.begin<guard->end && guard->begin<range.end)) return false;
+            }
+        }
+        return claimed==(stub && reserved);
+    }
+    template<size_t N>
+    static bool verify(const HookSpec& spec,Byte (&code)[N],size_t length,const char* hash,
+                       Phase phase,Entry entry=Entry::Five) noexcept {
+        if (length>N || length<9 || !read(spec.target,code,length)) return false;
+        if (phase!=Phase::Original && !verifyEntry(spec,code,phase==Phase::Enabled,entry)) return false;
+        Byte digest[32];
+        if (BCryptHash(BCRYPT_SHA256_ALG_HANDLE,nullptr,0,code,static_cast<ULONG>(length),digest,sizeof digest)<0)
+            return false;
+        constexpr char hex[]="0123456789abcdef";
+        for (size_t j=0;j<sizeof digest;++j)
+            if (hash[2*j]!=hex[digest[j]>>4] || hash[2*j+1]!=hex[digest[j]&15]) return false;
+        return true;
+    }
+};
+}

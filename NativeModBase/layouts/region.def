@@ -247,3 +247,33 @@ NMB_END()
 NMB_LAYOUT(RegionRewardPool, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(rewardPools, 0x10, b32)
 NMB_END()
+
+// Mode eleven, from the metagame serializer through its first group wait.
+NMB_LAYOUT(ArchiveSessionOwner, Both, "enum-profile-comparison.md")
+NMB_FIELD(group, 0x48, ptr)
+NMB_FIELD(control, 0x50, ptr)
+NMB_FIELD(first, 0x60, ptr)
+NMB_FIELD(last, 0x68, ptr)
+NMB_FIELD(limit, 0x70, ptr)
+NMB_FIELD(success, 0x78, u8)
+NMB_END()
+
+NMB_LAYOUT(ArchiveSessionJob, Both, "enum-profile-comparison.md")
+NMB_FIELD(table, 0x0, ptr)
+NMB_FIELD(group, 0x8, ptr)
+NMB_FIELD(control, 0x10, ptr)
+NMB_FIELD(callable, 0x18, ptr)
+NMB_FIELD(payload, 0x20, b16)
+NMB_FIELD(active, 0x50, ptr)
+NMB_END()
+
+NMB_LAYOUT(ArchiveSessionGroup, Both, "enum-profile-comparison.md")
+NMB_FIELD(pending, 0x10, u32)
+NMB_END()
+
+// Current session from static TLS block zero, used by E9320 / EA2A0.
+NMB_LAYOUT(ArchiveSessionContext, Both, "enum-profile-comparison.md")
+NMB_FIELD(loadState, 0x20, u32)
+NMB_FIELD(loadJob, 0x28, ptr)
+NMB_FIELD(manager, 0x208, ptr)
+NMB_END()

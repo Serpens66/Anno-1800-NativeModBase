@@ -13,7 +13,9 @@ class SessionRead {
     Lease directory_;
     WorldKey key_{};
     Node front_{};
-    const void* job_{};
+    // Borrowed only for the synchronous reader's lifetime.
+    const World* world_{};
+    void* job_{};
     const void* manager_{};
     const void* db_{};
     const void* context_{};
@@ -41,14 +43,20 @@ class SessionRead {
         return data.data()==bytes_ && data.size()==size_;
     }
 public:
+    struct Mask {
+        SessionRead* outer=std::exchange(top_,nullptr);
+        Mask()=default;
+        Mask(const Mask&)=delete;
+        ~Mask() { top_=outer; }
+    };
     // Even an invalid nested entry must hide its outer scope. Pass only
     // currently retained native arguments, never a pointer cached on enqueue.
     SessionRead(const World& world,void* job,const void* entry,const void* retained,
                 WorldKey now,uint64_t receipt)
-        : directory_(world.directory),key_(now),job_(job) {
+        : directory_(world.directory),key_(now),world_(&world),job_(job) {
         top_=this;
         if (!entry || !now.manager || !now.loader || !world.bound(now,receipt) ||
-            !directory_->regions || directory_->opaque || world.state!=World::State::Reading ||
+            (!directory_->regions && !directory_->freeAreas) || directory_->opaque || world.state!=World::State::Reading ||
             !world.front(job)) return;
         front_=world.queue[world.index];
         auto pair=native::RequestPair(retained);
@@ -77,7 +85,8 @@ public:
         state_=State::Inside;
         return true;
     }
-    static const region::ArchiveProjection* current(const World& world,void* job,WorldKey now,
+private:
+    static const Directory* directoryFor(const World& world,void* job,WorldKey now,
                                                      uint64_t receipt,const void* db) {
         auto frame=top_;
         if (!frame || frame->state_!=State::Inside || frame->db_!=db) return nullptr;
@@ -85,7 +94,35 @@ public:
             frame->invalidate();
             return nullptr;
         }
-        return frame->directory_->regions.get();
+        return frame->directory_.get();
+    }
+public:
+    static const region::ArchiveProjection* current(const World& world,void* job,WorldKey now,
+                                                     uint64_t receipt,const void* db) {
+        auto activeDirectory=directoryFor(world,job,now,receipt,db);
+        return activeDirectory ? activeDirectory->regions.get() : nullptr;
+    }
+    static const region::ArchiveProjection* construction(const void* db) {
+        auto frame=top_;
+        if (!frame || frame->state_!=State::Inside || frame->db_!=db ||
+            !frame->directory_->regions) return nullptr;
+        return current(*frame->world_,frame->job_,frame->key_,frame->directory_->receipt,db);
+    }
+    static void rejectField(const void* db) noexcept {
+        if (top_ && top_->db_==db) top_->invalidate();
+    }
+    // Borrow only for the synchronous nested manager. trees() still
+    // verifies the current member, source receipt, context and queue.
+    static const World* treeWorld(const void* db) noexcept {
+        // A rejected field must not make a later call look unbound.
+        return top_ && top_->db_==db && top_->state_!=State::Done && top_->directory_ &&
+            top_->directory_->freeAreas ? top_->world_ : nullptr;
+    }
+    // The nested manager uses the same FileDB and context as GameSessionManager.
+    static const FreeAreaProjection* trees(const World& world,void* job,WorldKey now,
+                                            uint64_t receipt,const void* db,const void* context) {
+        if (!directoryFor(world,job,now,receipt,db) || top_->context_!=context) return nullptr;
+        return top_->directory_->freeAreas.get();
     }
     bool leave(const World& world,void* job,WorldKey now,uint64_t receipt,
                const void* manager,const void* db) {

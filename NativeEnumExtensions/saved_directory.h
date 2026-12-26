@@ -31,16 +31,19 @@ enum class Status {
 Status Encode(const Directory& saved, Reserved reserved, Bytes& output);
 Status Decode(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& output);
 
-// Keep the two namespaces distinct even if owner, spelling or ID coincide.
+// Keep namespaces distinct even if owner, spelling or ID coincide.
 // The single-category API rejects any input it cannot return in full.
-Status EncodeAll(const Directory& uniqueTypes, const Directory& regions, Reserved reserved, Bytes& output);
-Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& uniqueTypes, Directory& regions);
+Status EncodeAll(const Directory& uniqueTypes, const Directory& regions, Reserved reserved, Bytes& output,
+                 const Directory& allocations = {}, const Directory& freeAreas = {});
+Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& uniqueTypes, Directory& regions,
+                 Directory* allocations = nullptr, Directory* freeAreas = nullptr);
 
 struct Numbers {
     std::uint32_t id, ordinal;
     bool operator==(const Numbers&) const = default;
 };
 
+enum class Family { UniqueType, Region, ItemAllocation, FreeAreaType };
 struct Mapping {
     // The input domain excludes names allocated during this load. Only
     // these lookups may be used for objects from the original archive.
@@ -55,9 +58,10 @@ struct Mapping {
     std::optional<Numbers> FromProcessId(std::uint32_t id) const;
     std::optional<Numbers> FromProcessOrdinal(std::uint32_t ordinal) const;
 private:
-    friend class RegionMapping;
+    friend class FreeAreaMapping;
+    template<class> friend class FlagMapping;
     static Status Build(const Directory&, const Directory&, std::span<const Definition>,
-                        Reserved, Mapping&, bool regions);
+                        Reserved, Mapping&, Family);
     std::uint32_t first_ = FirstOrdinal;
     std::size_t inputCount_{};
     Directory saved_, process_;

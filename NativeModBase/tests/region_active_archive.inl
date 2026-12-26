@@ -101,10 +101,77 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     VERIFY(hook(isSteam?0x43f7284:0x43f39a4,pool_test::child_test::alignedFree));
     VERIFY(hook(isSteam?0x43d82b0:0x43d49d0,pool_test::child_test::moveBytes));
     VERIFY(hook(0x51370,+[](Byte c)->Byte {return c>='A' && c<='Z'?Byte(c+32):c;}));
-    static Byte selection[0x350]{};
+    static Byte selection[0x350]{},clockState[0x90]{};
+    clockState[0x18]=1;
+    session_test::put(selection,0x2a8,+selection);
+    VERIFY(pool_test::install(file,isSteam?0x62bc248:0x62b6f68,clockState));
+    VERIFY(hook(0xd2230,+[]()->void* {return nullptr;}));
     VERIFY(pool_test::install(file,isSteam?0x62bc250:0x62b6f70,selection+8));
-    VERIFY(hook(isSteam?0xea2a0:0xe9320,session_test::currentManager));
-    VERIFY(hook(0xb3280,session_test::submitChild));
+    namespace workerPath=session_test::worker_test;
+    VERIFY(pool_test::install(file,isSteam?0x62bc260:0x62b6f80,workerPath::simulation+8));
+    VERIFY(!read<void*>(base,isSteam?0x62bc230:0x62b6f50));
+    session_test::put(workerPath::scheduler,0x136c,3u);
+    VERIFY(pool_test::install(file,isSteam?0x62bc210:0x62b6f30,workerPath::scheduler));
+    VERIFY(hook(0xca070,workerPath::enqueue));
+    // Resolve only the pinned synchronization imports on the offline copy.
+    auto syncImport=[&](size_t offset,uintptr_t hint,auto fn) {
+        return pool_test::install(file,(isSteam?0x4ec95c0:0x4ec65b0)+offset,
+            reinterpret_cast<void*>(fn),hint+(isSteam?0x4880:0));
+    };
+    VERIFY(syncImport(0,0x5e4cdd6,&InitializeCriticalSection));
+    VERIFY(syncImport(8,0x5e4cdf2,&DeleteCriticalSection));
+    VERIFY(syncImport(0x10,0x5e4ce0a,&EnterCriticalSection));
+    VERIFY(syncImport(0x18,0x5e4ce22,&TryEnterCriticalSection));
+    VERIFY(syncImport(0x20,0x5e4ce3c,&LeaveCriticalSection));
+    VERIFY(syncImport(0x80,0x5e4cf2e,&InitializeConditionVariable));
+    VERIFY(syncImport(0x88,0x5e4cf4c,&workerPath::sleepGroup));
+    VERIFY(syncImport(0x90,0x5e4cf68,&WakeConditionVariable));
+    VERIFY(hook(isSteam?0xea2a0:0xe9320,session_test::currentManager,reinterpret_cast<void**>(&session_test::selectedManager)));
+    namespace sessionHooks=nmb::enum_archive::live::sessions;
+    nmb::HookRegistry physical;
+    VERIFY(!sessionHooks::prepare(physical,base,!isSteam) && physical.hooks().empty());
+    VERIFY(sessionHooks::prepare(physical,base,isSteam));
+    VERIFY(sessionHooks::prepare(physical,base,isSteam) && physical.hooks().size()==std::size(sessionHooks::targets));
+    nmb::HookRegistry conflict;
+    void* otherSlot{};
+    auto otherHook=physical.hooks().back();
+    otherHook.original=&otherSlot;
+    VERIFY(conflict.require(otherHook) && !sessionHooks::prepare(conflict,base,isSteam) && conflict.hooks().size()==1);
+    // Require the real tree and session groups together on both images.
+    // A conflict at the last tree target must leave earlier requests intact.
+    namespace treeHooks=nmb::enum_archive::live::tree;
+    const auto sessionCount=physical.hooks().size();
+    auto treeConflict=physical;
+    VERIFY(!treeHooks::prepare(physical,base,!isSteam) && physical.hooks().size()==sessionCount);
+    VERIFY(treeHooks::prepare(physical,base,isSteam) && treeHooks::prepare(physical,base,isSteam));
+    VERIFY(physical.hooks().size()==sessionCount+std::size(treeHooks::targets));
+    auto otherTree=physical.hooks().back();
+    otherTree.original=&otherSlot;
+    VERIFY(treeConflict.require(otherTree));
+    const auto priorHooks=treeConflict.hooks();
+    VERIFY(!treeHooks::prepare(treeConflict,base,isSteam) && treeConflict.hooks().size()==priorHooks.size());
+    for(size_t i=0;i<priorHooks.size();++i) {
+        const auto& prior=priorHooks[i];
+        const auto& actual=treeConflict.hooks()[i];
+        VERIFY(prior.id==actual.id && prior.target==actual.target && prior.original==actual.original &&
+               prior.detour==actual.detour && prior.guarded_before==actual.guarded_before &&
+               prior.guarded_after==actual.guarded_after && treeConflict.require(prior));
+    }
+    for(auto& spec:physical.hooks()) VERIFY(MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK);
+    namespace adapter=nmb::enum_archive::live;
+    VERIFY(adapter::verified(base,isSteam));
+    VERIFY(pool_test::install(file,isSteam?0x62d5b88:0x62d08b0,session_test::setupManager+8));
+    for(auto i:{1,2,5}) {
+        auto& e=adapter::entries[i];
+        VERIFY(hook(isSteam?e.s:e.u,e.hook.detour,e.hook.original));
+    }
+    VERIFY(hook(isSteam?0xa8d83b:0xa89e9b,session_test::SessionOuterExit));
+    VERIFY(hook(isSteam?0xa8e23f:0xa8a89f,session_test::SessionOuterExit));
+    VERIFY(hook(isSteam?0x363232:0x35ff42,session_test::SessionExit));
+    VERIFY(hook(isSteam?0x363e45:0x360b55,session_test::SessionExit));
+    VERIFY(hook(isSteam?0x7323fa:0x72eb3a,session_test::SessionLoadExit));
+    VERIFY(hook(isSteam?0x72e86d:0x72afad,session_test::SessionLoadExit));
+    VERIFY(hook(isSteam?0x72da2c:0x72a16c,session_test::SessionLoadPathExit));
     session_test::pc=base+(isSteam?0x72f11a:0x72b85a);
     session_test::methods[33]=reinterpret_cast<void*>(&session_test::name);
     session_test::methods[21]=reinterpret_cast<void*>(&session_test::inspect);
@@ -118,7 +185,15 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     mapPC=base+0x1186f61+shift;
     integer=reinterpret_cast<List::Integer>(base+0x99720);
     VERIFY(hook(isSteam?0x7d4930:0x7d0fc0,mapField,reinterpret_cast<void**>(&numeric)));
-    VERIFY(hook(isSteam?0xbd8a80:0xbd50e0,item,reinterpret_cast<void**>(&originalRow)));
+    for(auto pc:{constructionRead,constructionWrite}) {
+        VERIFY(!std::memcmp(static_cast<Byte*>(pc)-15,"\x49\x8d\x97\xc0\0\0\0\x48\x8b\xcf",10));
+        VERIFY(hook(static_cast<Byte*>(pc)-base,session_test::SessionRegionExit));
+    }
+    originalRow=sessionHooks::regionRow;
+    VERIFY(originalRow);
+    auto previousArchive=std::exchange(adapter::image,base);
+    auto previousProfile=std::exchange(adapter::steam,isSteam);
+    auto previousCodec=std::exchange(adapter::codec,codec);
     VERIFY(MH_EnableHook(MH_ALL_HOOKS)==MH_OK);
     std::array<NmbEnumRoute,24> a{},b{};
     for (unsigned j=0;j<24;++j) {
@@ -202,6 +277,25 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         directory->generation=41;
         directory->receipt=17;
         directory->regions=std::make_shared<ArchiveProjection>(ArchiveProjection{{},*left});
+        // Independent expected bytes for the second session. Emit its
+        // saved ID directly, without using the directory under test.
+        std::memset(db,0,sizeof db);
+        init(db);
+        db[0x40]=0; db[0x42]=1; db[0x78]=1;
+        integer(db,"SessionFileVersion",&version,0);
+        codec.begin(db,"GameSessionManager");
+        codec.begin(db,"Region");
+        codec.begin(db,"value");
+        Word secondId=65534;
+        codec.field(db,"id",&secondId,UINT16_MAX);
+        codec.end(db);
+        codec.end(db);
+        codec.end(db);
+        finish(db);
+        data=read<Byte**>(db,0x58);
+        Buffer otherBytes(data[0],data[1]);
+        dispose(db);
+        VERIFY(otherBytes!=bytes && !session_test::jobCases(base,isSteam,directory,bytes,otherBytes));
         auto parent=handoff.begin(wrapper,key,directory,17);
         VERIFY(parent && !handoff.begin(wrapper,key,directory,17));
         struct Closure { Byte* table; void* owner; uint32_t guid,pad; };
@@ -214,13 +308,29 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         Pair generated{};
         auto produce=reinterpret_cast<Byte(*)(void*,Pair*)>(base+(isSteam?0x7261b0:0x722ed0));
         Byte produced{};
+        auto oldArchiveImage=std::exchange(adapter::image,base);
+        auto oldArchiveSteam=std::exchange(adapter::steam,isSteam);
         std::thread producer([&]{
+            workerPath::Blocking childBarrier;
+            workerPath::blocking=&childBarrier;
+            auto group=session_test::childGroup;
+            session_test::put(group,0,&childBarrier.ready);
+            session_test::put(group,8,&childBarrier.mutex);
             session_test::writing=handoff.worker(&task.owner,task.owner,task.guid);
             produced=produce(nullptr,&generated);
-            if (session_test::writing) std::abort();
+            if (session_test::writing || !childBarrier.entered || !session_test::delayedChild.joinable() ||
+                read<void*>(generated.object,0xa0)!=group) std::abort();
+            session_test::delayedChild.join();
+            if(session_test::nestedCalls!=1 || read<unsigned>(group,16)) std::abort();
+            session_test::put(group,0,uintptr_t{});
+            session_test::put(group,8,uintptr_t{});
+            workerPath::blocking=nullptr;
         });
         producer.join();
+        adapter::image=oldArchiveImage;
+        adapter::steam=oldArchiveSteam;
         VERIFY(produced==1 && generated && session_test::emitted==1);
+        std::puts("Session jobs: native child worker completed after manager return");
         VERIFY(!handoff.worker(&task.owner,task.owner,task.guid));
         VERIFY(handoff.close(parent));
         VERIFY(!session_test::writing && !handoff.worker(&task.owner,task.owner,task.guid));
@@ -330,6 +440,57 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         worker.join();
         for (auto& ownerPair:parents) drop(&ownerPair);
         VERIFY(!result && !local && allocated==released);
+        // Compare every stock ordinal and the empty sentinel byte-for-byte
+        // with the original helper. Extended IDs must survive a different
+        // process order. Never confirm a missing write or read route.
+        auto fromMember=[&](Buffer& buffer,const List& list,Word expectedValue,bool refuse) {
+            nmb::save_data::native::FileDbBuffer body{buffer.data(),buffer.data()+buffer.size(),buffer.data()+buffer.size()};
+            uint32_t refs[]{0,0,2,1};
+            session_test::Trial check({&body,refs},list,expectedValue);
+            std::barrier alone(1);
+            check.overlap=&alone;
+            check.refuse=refuse;
+            return session_test::execute(reader,check);
+        };
+        auto emptyList=List::make({},8);
+        VERIFY(emptyList && !fromMember(bytes,*emptyList,UINT16_MAX,true));
+        for(unsigned j=0;j<34;++j) {
+            const Word input=j==33?UINT16_MAX:Word(j);
+            const bool missingRow=j==32;
+            Buffer encoded;
+            for(unsigned pass=0;pass<2;++pass) {
+                std::memset(db,0,sizeof db);
+                init(db);
+                db[0x40]=0; db[0x42]=1; db[0x78]=1;
+                version=29;
+                integer(db,"SessionFileVersion",&version,0);
+                codec.begin(db,"GameSessionManager");
+                codec.begin(db,"Region");
+                auto localValue=input;
+                if(!pass) {
+                    auto ticket=handoff.begin(wrapper,key,directory,17);
+                    VERIFY(ticket && handoff.schedule(ticket,&task.owner,wrapper,180023));
+                    Byte ctx[0x30]{};
+                    pool_test::put(ctx,16,11u);
+                    session_test::Writes::Frame bound(handoff.worker(&task.owner,wrapper,180023),180023,
+                        &session_test::manager,&session_test::manager,db,ctx,key,17);
+                    session_test::constructionAt(constructionWrite,db,localValue);
+                    VERIFY(bound.finish(key,17)!=missingRow && handoff.close(ticket)!=missingRow);
+                } else originalRow(db,&localValue);
+                VERIFY(localValue==input);
+                codec.end(db);
+                codec.end(db);
+                finish(db);
+                auto output=read<Byte**>(db,0x58);
+                Buffer resultBytes(output[0],output[1]);
+                dispose(db);
+                if(!pass) encoded=std::move(resultBytes);
+                else VERIFY(encoded==resultBytes);
+                if(j>=8 && j!=33) break;
+            }
+            if(!missingRow) VERIFY(!fromMember(encoded,*right,j>=8 && j<32?Word(39-j):input,false));
+        }
+        std::puts("ConstructionAI session hook: 8 stock, 24 reordered, empty, missing write and missing read");
         // A well-formed session archive can return success without
         // ever reaching the manager. No route may be confirmed by AL.
         std::memset(db,0,sizeof db);
@@ -344,6 +505,7 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         dispose(db);
         nmb::save_data::native::FileDbBuffer missing{other.data(),other.data()+other.size(),other.data()+other.size()};
         uint32_t control[]{0,0,2,1};
+        VERIFY(!session_test::loadCases(base,isSteam,bytes,other,*left,*right));
         session_test::Trial skipped({&missing,control},*left,31);
         VERIFY(skipped.world.enter(skipped.job,false));
         session_test::Frame unconfirmed(skipped.world,skipped.job,skipped.node,&skipped.pair,skipped.world.key,17);
@@ -352,6 +514,18 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         VERIFY(!unconfirmed.complete() && skipped.outcome==-1);
         printf("Session reader overlap: saved ID 12 resolved to %u and %u\n",reverse.expected,identity.expected);
     }
+    // Restore the enclosing serializer for the standalone format matrix.
+    adapter::image=previousArchive;
+    adapter::steam=previousProfile;
+    adapter::codec=previousCodec;
+    auto rowTarget=base+(isSteam?0xbd8a80:0xbd50e0);
+    for(auto pc:{constructionRead,constructionWrite,static_cast<void*>(rowTarget)}) {
+        VERIFY(MH_DisableHook(pc)==MH_OK && MH_RemoveHook(pc)==MH_OK);
+    }
+    sessionHooks::regionRow=nullptr;
+    originalRow=nullptr;
+    VERIFY(hook(rowTarget-base,item,reinterpret_cast<void**>(&originalRow)));
+    VERIFY(MH_EnableHook(rowTarget)==MH_OK);
     b.back().incoming=0;
     auto appended=List::make(b,32);
     VERIFY(appended);
@@ -779,6 +953,10 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     VERIFY(pool_test::child_test::issued==pool_test::child_test::released &&
            pool_test::child_test::intact());
     VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK && MH_Uninitialize()==MH_OK);
+    for(auto& spec:physical.hooks()) *spec.original=nullptr;
+    adapter::write=nullptr;
+    adapter::meta=nullptr;
+    adapter::execute=nullptr;
     return 0;
 }
 }

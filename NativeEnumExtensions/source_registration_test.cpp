@@ -46,6 +46,7 @@ struct Host {
         return 1;
     }
     nee::saved::Bytes input, output;
+    unsigned freezes{};
     std::vector<NmbEnumRoute> routes;
     nee::WorldDirectory* duringPin{};
     static int __cdecl Copy(void* out,uint32_t bytes) {
@@ -59,9 +60,12 @@ struct Host {
         return 1;
     }
     static int __cdecl Freeze(const void* data,uint32_t bytes,const NmbEnumRoute* routes,uint32_t count) {
-        if (!data || !bytes || bool(routes)!=bool(count)) return 0;
+        if (bool(data)!=bool(bytes) || bool(routes)!=bool(count) ||
+            (!bytes && (count || !current->input.empty()))) return 0;
+        ++current->freezes;
         auto first=static_cast<const uint8_t*>(data);
-        current->output.assign(first,first+bytes);
+        current->output.clear();
+        if (bytes) current->output.assign(first,first+bytes);
         current->routes.clear();
         if (count) current->routes.assign(routes,routes+count);
         return 1;
@@ -90,6 +94,20 @@ struct Host {
         if (count) current->regionRoutes.assign(rows,rows+count);
         return 1;
     }
+    bool allocationConflict{};
+    std::vector<NmbEnumRoute> allocationRoutes;
+    std::vector<NmbItemAllocationAddition> allocationNames;
+    static int __cdecl Allocations(uint32_t valid,const NmbItemAllocationAddition* names,uint32_t entries,
+                                   const NmbEnumRoute* rows,uint32_t count) {
+        if (!valid && !entries && !names && !rows && !count) {
+            current->allocationConflict=true;
+            return 1;
+        }
+        if (valid!=1 || entries>21 || bool(names)!=bool(entries) || bool(rows)!=bool(count) || count>entries) return 0;
+        if (count) current->allocationRoutes.assign(rows,rows+count);
+        if (entries) current->allocationNames.assign(names,names+entries);
+        return 1;
+    }
     void Exchange(nee::WorldDirectory& directory,uint64_t generation,uint32_t phase) {
         bool stage=phase==NMB_ENUM_STAGE;
         NmbEnumArchive pass{sizeof pass,NMB_ENUM_ARCHIVE_VERSION,phase,static_cast<uint32_t>(table.size()),
@@ -101,6 +119,21 @@ struct Host {
             if (!malformed) regional.header.size=sizeof regional;
             event.payload=&regional;
             event.payload_size=sizeof regional;
+        }
+        NmbAllocationArchive combined{regional,1,static_cast<uint32_t>(items.size()),Allocations};
+        if (trial && allocationTrial && !stage) {
+            allocationConflict=false;
+            allocationNames.clear();
+            allocationRoutes.clear();
+            if (!malformed) combined.regional.header.size=sizeof combined;
+            event.payload=&combined;
+            event.payload_size=sizeof combined;
+        }
+        NmbFreeAreaArchive fourth{combined,1,static_cast<uint32_t>(trees.size()),TreeFreeze};
+        if (treeTrial && !stage) {
+            if (!malformed) fourth.combined.regional.header.size=sizeof fourth;
+            event.payload=&fourth;
+            event.payload_size=sizeof fourth;
         }
         Require(nee::WorldDirectory::Receive(&event,&directory)==NMB_VOTE_NONE,"archive vote");
     }
@@ -124,7 +157,37 @@ struct Host {
         }
     }
     std::vector<NmbRegionAddition> prefix;
-    bool trial{}, malformed{};
+    bool trial{}, malformed{}, allocationTrial{}, treeTrial{}, treeConflict{};
+    std::vector<NmbFreeAreaAddition> trees;
+    std::vector<NmbEnumRoute> treeRoutes;
+    static int __cdecl TreeEntry(uint32_t i,NmbFreeAreaAddition* row) {
+        if (i>=current->trees.size()) return 0;
+        *row=current->trees[i];
+        return 1;
+    }
+    static int __cdecl TreeSubmit(const NmbFreeAreaAddition* rows,uint32_t count) {
+        if (bool(count)!=bool(rows)) return 0;
+        if (count && !current->reject) current->trees.insert(current->trees.end(),rows,rows+count);
+        return 1;
+    }
+    static int __cdecl TreeFreeze(uint32_t compatible,const NmbFreeAreaAddition*,uint32_t,
+                                  const NmbEnumRoute* routes,uint32_t count) {
+        current->treeConflict=!compatible;
+        current->treeRoutes.clear();
+        if (count) current->treeRoutes.assign(routes,routes+count);
+        return 1;
+    }
+    std::vector<NmbItemAllocationAddition> items;
+    static int __cdecl AllocationEntry(uint32_t i,NmbItemAllocationAddition* row) {
+        if (i>=current->items.size()) return 0;
+        *row=current->items[i];
+        return 1;
+    }
+    static int __cdecl AllocationSubmit(const NmbItemAllocationAddition* rows,uint32_t count) {
+        if (bool(count)!=bool(rows)) return 0;
+        if (count && !current->reject) current->items.insert(current->items.end(),rows,rows+count);
+        return 1;
+    }
     static int __cdecl RegionEntry(uint32_t i,NmbRegionAddition* row) {
         if (i>=current->prefix.size()) return 0;
         *row=current->prefix[i];
@@ -147,6 +210,18 @@ struct Host {
             if (!malformed) extended.base.size=sizeof extended;
             event.payload=&extended;
             event.payload_size=sizeof extended;
+        }
+        NmbAllocationSources combined{extended,1,static_cast<uint32_t>(items.size()),AllocationEntry,AllocationSubmit};
+        if (trial && allocationTrial) {
+            if (!malformed) combined.regional.base.size=sizeof combined;
+            event.payload=&combined;
+            event.payload_size=sizeof combined;
+        }
+        NmbFreeAreaSources fourth{combined,1,static_cast<uint32_t>(trees.size()),TreeEntry,TreeSubmit};
+        if (treeTrial) {
+            if (!malformed) fourth.combined.regional.base.size=sizeof fourth;
+            event.payload=&fourth;
+            event.payload_size=sizeof fourth;
         }
         if (bad) --event.payload_size;
         Require(SourceRegistration::Receive(&event, &receiver) == NMB_VOTE_NONE, "unexpected policy vote");
@@ -284,6 +359,60 @@ void CarryRegion(const Source& mod) {
     active.Exchange(first,5,NMB_ENUM_STAGE);
     active.Exchange(first,5,NMB_ENUM_CONFIRM);
     Require(active.output.empty(),"corrupt menu record published");
+
+    // A dormant allocation owner shares a name with both active domains.
+    const Directory allocations{{{"absent","ItemAllocation","North"},67,43,1ull<<43}};
+    Directory carried;
+    Require(EncodeWorld({},regions,menus,reserved,active.input,allocations)==Status::Ok,"allocation fixture");
+    active.Exchange(first,6,NMB_ENUM_STAGE);
+    active.Exchange(first,6,NMB_ENUM_CONFIRM);
+    Require(DecodeWorld(active.output,reserved,uniqueRows,regionRows,recovered,&carried)==Status::Ok &&
+        carried==allocations && recovered==menus && uniqueRows==incoming && regionRows==regions,
+        "active unique claim lost allocation");
+    active.input=active.output;
+    pin.building=965;
+    Require(active.Pin(first,6,pin),"pin with dormant allocation rejected");
+    menus[0].value.right.front()={965,1};
+    Require(DecodeWorld(active.output,reserved,uniqueRows,regionRows,recovered,&carried)==Status::Ok &&
+        carried==allocations && recovered==menus && uniqueRows==incoming && regionRows==regions,
+        "pin lost allocation");
+    carried[0].definition.modId="foreign";
+    Require(EncodeWorld(incoming,regions,menus,reserved,active.input,carried)==Status::Ok &&
+            !active.Pin(first,6,pin),"pin accepted changed allocation owner");
+
+    // The fourth directory can be present without its content mod. Neither
+    // a new UniqueType nor a pin edit may rewrite its identities.
+    const Directory trees{{{"absent","FreeAreaType","North"},401,20},
+                          {{"absent","FreeAreaType","Willow"},21,21}};
+    Directory retained;
+    active.output.clear();
+    Require(EncodeWorld({},regions,menus,reserved,active.input,allocations,trees)==Status::Ok,"tree fixture");
+    active.Exchange(first,7,NMB_ENUM_STAGE);
+    active.Exchange(first,7,NMB_ENUM_CONFIRM);
+    Require(DecodeWorld(active.output,reserved,uniqueRows,regionRows,recovered,&carried,&retained)==Status::Ok &&
+        retained==trees && carried==allocations && recovered==menus && uniqueRows==incoming && regionRows==regions,
+        "active unique claim lost trees");
+    active.input=active.output;
+    pin.building=966;
+    Require(active.Pin(first,7,pin),"pin with dormant trees rejected");
+    menus[0].value.right.front()={966,1};
+    Require(DecodeWorld(active.output,reserved,uniqueRows,regionRows,recovered,&carried,&retained)==Status::Ok &&
+        retained==trees && carried==allocations && recovered==menus && uniqueRows==incoming && regionRows==regions,
+        "pin lost trees");
+    const auto edited=active.output;
+    retained.back().definition.modId="foreign";
+    Require(EncodeWorld(incoming,regions,menus,reserved,active.input,allocations,retained)==Status::Ok &&
+            !active.Pin(first,7,pin),"pin accepted changed tree owner");
+    Require(EncodeWorld(incoming,regions,menus,reserved,active.input,allocations)==Status::Ok &&
+            !active.Pin(first,7,pin),"pin accepted removed tree directory");
+    const auto other=active.input;
+    for (unsigned generation=8;generation<=9;++generation) {
+        active.input=generation==8 ? other : edited;
+        active.output.clear();
+        active.Exchange(first,generation,NMB_ENUM_STAGE);
+        active.Exchange(first,generation,NMB_ENUM_CONFIRM);
+        Require(active.output==active.input,"tree directory leaked across worlds");
+    }
 }
 
 struct Fixture {
@@ -308,6 +437,268 @@ struct Fixture {
         Require(out.good(), "could not write fixture");
     }
 };
+
+void FreeAreaSources(Fixture& files) {
+    using namespace nee::saved;
+    Host host;
+    SourceRegistration sources(Host::Log);
+    nee::WorldDirectory worlds(sources);
+    host.trial=host.allocationTrial=host.treeTrial=true;
+    std::string xml="<Enums>";
+    for (unsigned i=100;i<=336;++i)
+        xml+="<FreeAreaType Name=\"Tree"+std::to_string(i)+"\"/>";
+    files.Write(files.a,xml+"</Enums>");
+    host.mods={files.a};
+    host.Send(sources);
+    Require(host.calls==1 && host.trees.size()==236 && !host.log.empty() &&
+            host.trees.front().id==21 && host.trees.back().ordinal==255 &&
+            !std::strcmp(host.trees.back().name,"Tree335"),"tree source range");
+    // The unconfirmed tree-only proposal may still roll back.
+    host.trees.clear();
+    host.Send(sources);
+    Require(host.calls==1 && host.trees.size()==236,"tree rollback");
+    host.Send(sources);
+    auto prior=host.trees;
+    host.trees.back().owner[0]='x';
+    host.Send(sources);
+    Require(!host.calls,"changed tree prefix");
+    host.trees.clear();
+    host.Send(sources);
+    Require(!host.calls,"confirmed tree prefix shrank");
+    host.trees=prior;
+    host.Send(sources);
+    Require(host.calls==1,"tree prefix recovery");
+    std::array<const char*,FirstOrdinal> reserved{};
+    for (unsigned i=0;i<FirstOrdinal;++i) reserved[i]=host.table[i].name;
+    auto exchange=[&](unsigned generation) {
+        host.output.clear();
+        host.Exchange(worlds,generation,NMB_ENUM_STAGE);
+        host.Exchange(worlds,generation,NMB_ENUM_CONFIRM);
+    };
+    exchange(1);
+    Directory unique,regions,items,trees;
+    Require(DecodeAll(host.output,reserved,unique,regions,&items,&trees)==Status::Ok &&
+        trees.size()==236 && host.treeRoutes.size()==236 && !host.treeRoutes.back().incoming &&
+        host.treeRoutes.back().saved_id==256,"tree registration archive");
+    host.input=host.output;
+    host.mods.clear();
+    host.Send(sources);
+    exchange(2);
+    Require(host.input==host.output && host.treeRoutes.size()==236 &&
+            host.treeRoutes.back().incoming,"tree owner removal");
+    trees.front().definition.modId="foreign";
+    Require(EncodeAll({}, {},reserved,host.input,{},trees)==Status::Ok,"tree conflict input");
+    exchange(3);
+    Require(host.treeConflict && host.treeRoutes.empty() && host.output==host.input,
+            "incompatible trees were mapped");
+    host.treeTrial=false;
+    const auto frozen=host.freezes;
+    exchange(4);
+    Require(host.freezes==frozen,"three-category confirmation accepted");
+}
+
+void CombinedRollback(Fixture& files,bool trees) {
+    Host host;
+    SourceRegistration sources(Host::Log);
+    host.trial=host.allocationTrial=true;
+    host.mods={files.a};
+    host.treeTrial=trees;
+    files.Write(files.a,std::string(R"(<Enums><UniqueType Name="Joint"/><Region Name="Joint"/><ItemAllocation Name="Joint"/>)")+
+                (trees?R"(<FreeAreaType Name="Joint"/></Enums>)":"</Enums>"));
+    host.malformed=true;
+    host.Send(sources);
+    Require(!host.calls,"malformed joint proposal accepted");
+    host.malformed=false;
+    host.Send(sources);
+    const auto table=host.table;
+    const auto regions=host.prefix;
+    const auto items=host.items;
+    Require(table.size()==nee::saved::FirstOrdinal+1 && regions.size()==1 && items.size()==1,"joint proposal");
+    const auto treeRows=host.trees;
+    Require(treeRows.size()==unsigned(trees),"missing tree proposal");
+    for (unsigned mask=1;mask<(trees?15u:7u);++mask) {
+        host.trees=treeRows;
+        if (mask&8) host.trees.clear();
+        host.table=table;
+        host.prefix=regions;
+        host.items=items;
+        if (mask&1) host.table.pop_back();
+        if (mask&2) host.prefix.clear();
+        if (mask&4) host.items.clear();
+        host.Send(sources);
+        Require(!host.calls && !host.log.empty(),"partial category rollback accepted");
+    }
+    host.table.resize(nee::saved::FirstOrdinal);
+    host.prefix.clear();
+    host.items.clear();
+    host.trees.clear();
+    host.failSource=0;
+    host.Send(sources);
+    Require(!host.calls,"incomplete source list during rollback");
+    host.failSource=-1;
+    host.prefix=regions;
+    host.items=items;
+    host.Send(sources);
+    Require(!host.calls,"mixed prefix after interrupted rollback");
+    host.prefix.clear();
+    host.items.clear();
+    host.Send(sources);
+    Require(host.calls==1 && host.table.size()==table.size() && host.items.size()==1 &&
+            host.prefix.size()==1 && host.trees.size()==treeRows.size(),"joint retry after rollback");
+    host.Send(sources);
+    Require(host.calls==1 && !host.last,"confirmed joint prefix");
+    host.table.pop_back();
+    host.items.clear();
+    host.trees.clear();
+    host.prefix.clear();
+    host.Send(sources);
+    Require(!host.calls,"lost confirmed joint prefix");
+}
+
+void AllocationRestart(Fixture& files) {
+    using namespace nee::saved;
+    files.Write(files.a,R"(<Enums><ItemAllocation Name="Group100"/></Enums>)");
+    std::string xml=R"(<Enums><UniqueType Name="Group100"/><Region Name="Group100"/>)";
+    for (unsigned i=101;i<=121;++i)
+        xml+="<ItemAllocation Name=\"Group"+std::to_string(i)+"\"/>";
+    files.Write(files.b,xml+"</Enums>");
+    Bytes single,full,swapped;
+    for (unsigned run=0;run<4;++run) {
+        Host host;
+        SourceRegistration sources(Host::Log);
+        nee::WorldDirectory worlds(sources);
+        host.trial=host.allocationTrial=true;
+        if (run!=2) host.mods={files.a};
+        if (run==1 || run==3) host.mods.push_back(files.b);
+        host.malformed=true;
+        host.Send(sources);
+        Require(!host.calls,"malformed combined payload");
+        host.malformed=false;
+        host.reject=true;
+        host.Send(sources);
+        Require(host.calls==1 && host.items.empty() && host.prefix.empty(),"rejected triple");
+        host.reject=false;
+        host.Send(sources);
+        host.Send(sources);
+        const bool all=run==1 || run==3;
+        Require(host.calls==1 && host.items.size()==(all?21u:run==2?0u:1u) &&
+                host.prefix.size()==unsigned(all) && host.table.size()==FirstOrdinal+unsigned(all),
+                "combined source count");
+        if (all) {
+            Require(!host.log.empty(),"missing allocation overflow log");
+            host.items.back().owner[0]='x';
+            host.Send(sources);
+            Require(!host.calls,"changed allocation owner");
+            host.items.back().owner[0]='b';
+            host.Send(sources);
+            Require(host.calls==1,"recovered allocation prefix");
+        }
+        std::array<const char*,FirstOrdinal> reserved{};
+        for (unsigned i=0;i<FirstOrdinal;++i) reserved[i]=host.table[i].name;
+        for (unsigned generation=1;generation<=(run>=2?3u:1u);++generation) {
+            const bool other=run==3 && generation==2;
+            if (run>=2) host.input=other?swapped:generation==2?single:full;
+            host.output.clear();
+            host.Exchange(worlds,generation,NMB_ENUM_STAGE);
+            host.Exchange(worlds,generation,NMB_ENUM_CONFIRM);
+            Directory unique,regions,items;
+            std::vector<SavedMenu> menus;
+            const bool large=run && (generation!=2 || other);
+            Require(host.allocationRoutes.size()==(large?21u:1u) &&
+                    host.allocationNames.size()==host.allocationRoutes.size(),"missing allocation confirmation");
+            Require(DecodeWorld(host.output,reserved,unique,regions,menus,&items)==Status::Ok &&
+                    items.size()==(large?21u:1u) && unique.size()==unsigned(large) &&
+                    regions.size()==unsigned(large),"allocation archive count");
+            for (unsigned i=0;i<items.size();++i) {
+                const auto& row=items[i];
+                const auto name=other && (i==0 || i==20)?20-i:i;
+                const auto& route=host.allocationRoutes[i];
+                Require(route.saved_id==57+i && route.saved_ordinal==43+i && route.process_ordinal==43+name &&
+                        route.incoming==unsigned(run>=2) && row.definition.name==host.allocationNames[name].name &&
+                        row.definition.modId==host.allocationNames[name].owner,"world allocation route");
+                Require(row.definition.modId==(name?"beta":"alpha") &&
+                        row.definition.name=="Group"+std::to_string(100+name) && row.id==57+i &&
+                        row.ordinal==43+i && row.mask==(uint64_t{1}<<(43+i)),"saved allocation identity");
+            }
+            if (!run) single=host.output;
+            if (run==1) {
+                full=host.output;
+                // The second world assigns the same two names to opposite mask ends.
+                std::swap(items.front().definition,items.back().definition);
+                Require(EncodeWorld(unique,regions,menus,reserved,swapped,items)==Status::Ok &&
+                        swapped!=full,"alternate allocation world");
+            }
+            Require(host.output==(other?swapped:large?full:single),"allocation archive changed across worlds");
+        }
+        if (run==3) {
+            Directory unique,regions,items;
+            std::vector<SavedMenu> menus;
+            Require(DecodeWorld(full,reserved,unique,regions,menus,&items)==Status::Ok,"allocation conflict setup");
+            items.back().definition.modId="another-owner";
+            Require(EncodeWorld(unique,regions,menus,reserved,host.input,items)==Status::Ok,"conflicting owner");
+            host.output.clear();
+            host.Exchange(worlds,4,NMB_ENUM_STAGE);
+            host.Exchange(worlds,4,NMB_ENUM_CONFIRM);
+            Require(host.allocationConflict && host.allocationNames.empty() && host.allocationRoutes.empty() &&
+                    host.compatible && host.regionRoutes.size()==1 && host.routes.size()==1 &&
+                    host.output==host.input,"allocation conflict lost unrelated routes or changed payload");
+            host.input=full;
+            host.Exchange(worlds,5,NMB_ENUM_STAGE);
+            host.Exchange(worlds,5,NMB_ENUM_CONFIRM);
+            Require(!host.allocationConflict && host.allocationRoutes.size()==21 && host.output==full,
+                    "allocation conflict leaked into next world");
+        }
+    }
+}
+
+void FullRegionRestart(Fixture& files) {
+    using namespace nee::saved;
+    files.Write(files.a,R"(<Enums><Region Name="TestRegion100"/></Enums>)");
+    std::string xml="<Enums>";
+    for (unsigned i=101;i<=123;++i)
+        xml+="<Region Name=\"TestRegion"+std::to_string(i)+"\"/>";
+    files.Write(files.b,xml+"</Enums>");
+
+    Bytes original;
+    for (unsigned run=0;run<3;++run) {
+        Host host;
+        SourceRegistration sources(Host::Log);
+        nee::WorldDirectory worlds(sources);
+        host.trial=true;
+        host.mods={files.b};
+        if (run!=1) host.mods.push_back(files.a);
+        host.Send(sources);
+        // Read the published prefix back, including bit 31 on a full pass.
+        host.Send(sources);
+        Require(host.calls==1 && host.prefix.size()==(run==1?23u:24u),"full Region prefix");
+        host.input=original;
+        host.Exchange(worlds,1,NMB_ENUM_STAGE);
+        host.Exchange(worlds,1,NMB_ENUM_CONFIRM);
+        Require(host.compatible && host.regionNames.size()==24 && host.regionRoutes.size()==24,
+                "incomplete Region routes after restart");
+        std::array<const char*,FirstOrdinal> reserved{};
+        for (unsigned i=0;i<FirstOrdinal;++i) reserved[i]=host.table[i].name;
+        Directory unique,regions;
+        Require(DecodeAll(host.output,reserved,unique,regions)==Status::Ok && unique.empty() &&
+            regions.size()==24,"full Region save");
+        if (!run) original=host.output;
+        Require(host.output==original,"Region directory changed after restart");
+        for (unsigned i=0;i<24;++i) {
+            // Without alpha its saved name follows the 23 active beta names.
+            const auto slot=run==1 ? (i+23)%24 : i;
+            const auto& route=host.regionRoutes[i];
+            const auto& name=host.regionNames[slot];
+            const auto& row=regions[i];
+            Require(route.saved_id==12+i && route.saved_ordinal==8+i &&
+                route.process_ordinal==8+slot && route.incoming==(run!=0) &&
+                name.ordinal==8+slot && name.id==12+slot &&
+                row.definition.name=="TestRegion"+std::to_string(100+i) &&
+                row.definition.name==name.name && row.definition.modId==(i?"beta":"alpha") &&
+                row.definition.modId==name.owner && row.mask==(uint64_t{1}<<(8+i)),
+                "wrong Region owner, mask or route after restart");
+        }
+    }
+}
 
 void RegionSources(Fixture& files) {
     using namespace nee::saved;
@@ -598,6 +989,68 @@ void FullArchive(Fixture& files) {
     empty.output.clear();
     empty.Exchange(restored,1,NMB_ENUM_CONFIRM);
     Require(empty.output.empty(),"replayed confirmation");
+
+    // Two worlds can use the same ID for different names. Reproduce the
+    // observed 153/68 collision without depending on private game saves.
+    files.Write(files.a,R"(<Enums><UniqueType Name="Terminal"/></Enums>)");
+    files.Write(files.b,R"(<Enums><UniqueType Name="AnotherFamily"/></Enums>)");
+    Host small;
+    SourceRegistration shortSources(Host::Log);
+    WorldDirectory shortDirectory(shortSources);
+    small.mods={files.a,files.b};
+    small.Send(shortSources);
+    small.Exchange(shortDirectory,1,NMB_ENUM_STAGE);
+    small.Exchange(shortDirectory,1,NMB_ENUM_CONFIRM);
+    Require(small.routes.size()==2 && small.routes[1].saved_id==68 &&
+            !std::strcmp(small.table[41].name,"Terminal"),"short world fixture");
+    for (bool active:{false,true}) for (bool shortFirst:{false,true}) {
+        Host game;
+        SourceRegistration current(Host::Log);
+        WorldDirectory worlds(current);
+        if (active) game.mods={files.a};
+        game.Send(current);
+        const unsigned terminal=active?40:shortFirst?41:126;
+        for (unsigned generation=1;generation<=3;++generation) {
+            const bool two=generation==2?!shortFirst:shortFirst;
+            game.input=two?small.output:first.output;
+            game.output.clear();
+            game.routes.clear();
+            game.Exchange(worlds,generation,NMB_ENUM_STAGE);
+            game.Exchange(worlds,generation,NMB_ENUM_CONFIRM);
+            Require(game.output==game.input && game.routes.size()==(two?2u:87u) &&
+                    game.table.size()==(generation==1 && two?42u:127u),"world directory leaked");
+            const auto& original=two?small:first;
+            for (size_t i=0;i<game.routes.size();++i) {
+                const auto& route=game.routes[i];
+                Require(route.incoming==1 && route.saved_id==67+i && route.saved_ordinal==40+i &&
+                        route.process_ordinal<game.table.size() &&
+                        !std::strcmp(game.table[route.process_ordinal].name,original.table[40+i].name),
+                        "world selected a different process name");
+            }
+            Require(game.routes.back().process_ordinal==terminal &&
+                    game.routes.back().saved_id==(two?68:153),"unstable terminal key");
+        }
+        // A fresh world receives only active families. An empty successful
+        // freeze must be distinguishable from a missing provider callback.
+        game.input.clear();
+        const auto before=game.freezes;
+        game.Exchange(worlds,4,NMB_ENUM_STAGE);
+        game.Exchange(worlds,4,NMB_ENUM_CONFIRM);
+        Require(game.freezes==before+1,"missing fresh world confirmation");
+        if (active) {
+            std::array<const char*,saved::FirstOrdinal> reserved{};
+            for (size_t i=0;i<reserved.size();++i) reserved[i]=game.table[i].name;
+            saved::Directory rows,areas,items;
+            std::vector<saved::SavedMenu> menus;
+            Require(saved::DecodeWorld(game.output,reserved,rows,areas,menus,&items)==saved::Status::Ok &&
+                    areas.empty() && items.empty() && menus.empty() && rows.size()==1 &&
+                    rows.front().definition.name=="Terminal" && rows.front().definition.modId==files.a.modId &&
+                    rows.front().ordinal==40 && rows.front().id==67 &&
+                    game.routes.size()==1 && !game.routes[0].incoming &&
+                    game.routes[0].process_ordinal==terminal && game.routes[0].saved_id==67,
+                    "fresh world inherited a dormant registration");
+        } else Require(game.output.empty() && game.routes.empty(),"empty world retained registrations");
+    }
 }
 }
 
@@ -606,6 +1059,11 @@ int main() try {
     files.Write(files.a,R"(<Enums><UniqueType Name="North"/></Enums>)");
     ColdConflict(files.a);
     CarryRegion(files.a);
+    CombinedRollback(files,false);
+    CombinedRollback(files,true);
+    AllocationRestart(files);
+    FreeAreaSources(files);
+    FullRegionRestart(files);
     RegionSources(files);
     Worlds(files);
     FullArchive(files);

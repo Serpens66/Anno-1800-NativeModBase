@@ -1,5 +1,6 @@
 #include "test_unique_names.h"
 #include "region_menus.h"
+#include "free_area_mapping.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -254,6 +255,103 @@ void Menus() {
             "old format retained menus");
 }
 
+void Allocations() {
+    const auto golden=Hex("4e4545000400000001000000010e01614974656d416c6c6f636174696f6e58"
+                          "390000002b000000000000000008000086388422");
+    Directory items{{{"a","ItemAllocation","X"},57,43,1ull<<43}};
+    Directory u=sample,r=sample,decoded=sample;
+    Bytes out;
+    Require(EncodeAll({},{},base,out,items)==Status::Ok && out==golden,"allocation golden bytes");
+    Require(DecodeAll(out,base,u,r)==Status::UnsupportedVersion && u==sample && r==sample,"lost third domain");
+    Require(DecodeAll(out,base,u,r,&u)==Status::Malformed && u==sample,"aliased output");
+    for (size_t i=0;i<golden.size();++i) {
+        auto wrong=golden;
+        wrong[i]^=1;
+        Require(DecodeAll(wrong,base,u,r,&decoded)!=Status::Ok &&
+                u==sample && r==sample && decoded==sample,"partial corrupt allocation");
+    }
+    // Independent CRC32 values for structurally wrong, intact records.
+    struct Change { size_t offset; uint8_t value; uint32_t crc; };
+    for (Change change:std::array<Change,3>{{{31,56,0x8ceca917},{35,64,0x7b44f080},{44,0,0x2c97693e}}}) {
+        auto wrong=golden;
+        wrong[change.offset]=change.value;
+        for (size_t j=0;j<4;++j) wrong[wrong.size()-4+j]=uint8_t(change.crc>>(8*j));
+        Require(DecodeAll(wrong,base,u,r,&decoded)==Status::InvalidEntry &&
+                u==sample && r==sample && decoded==sample,"accepted invalid allocation numbers");
+    }
+    const auto reordered=Hex("4e4545000400000002000000010e01614974656d416c6c6f636174696f6e58"
+                             "390000002b000000000000000008000001060161526567696f6e58"
+                             "0c0000000800000000010000000000001722a60e");
+    Require(DecodeAll(reordered,base,u,r,&decoded)==Status::InvalidEntry,"Region after ItemAllocation");
+    Require(DecodeAll(Hex("4e454500040000000000000032d541f9"),base,u,r,&decoded)==Status::Malformed,
+            "empty allocation format");
+    auto nested=Hex("4e454500030000004e0000004e454500040000000200000001060161526567696f6e58"
+                    "0c000000080000000001000000000000010e01614974656d416c6c6f636174696f6e58"
+                    "390000002b0000000000000000000000bbf277f501000000000000000c000000");
+    nested.resize(nested.size()+61);
+    const auto crc=Hex("e2a1e2d4");
+    nested.insert(nested.end(),crc.begin(),crc.end());
+    std::vector<SavedMenu> previous{{1,12,{}}};
+    Require(DecodeWorld(nested,base,u,r,previous,&decoded)==Status::InvalidEntry &&
+            u==sample && r==sample && decoded==sample && previous.size()==1 && previous[0].peer==1,
+            "invalid nested directory changed outputs");
+    Require(DecodeAll(out,base,u,r,&decoded)==Status::Ok && u.empty() && r.empty() && decoded==items,
+            "allocation golden read");
+    items.front().mask=0;
+    Require(EncodeAll({},{},base,out,items)==Status::InvalidEntry && out==golden,"truncated mask");
+    Require(EncodeAll(sample,{},base,out)==Status::Ok && DecodeAll(out,base,u,r,&decoded)==Status::Ok &&
+            decoded.empty(),"old save retained allocation output");
+}
+
+void Trees() {
+    FreeAreaMapping map;
+    Directory all,reverse,u,r,items,decoded;
+    for (unsigned i=20;i<256;++i) {
+        Definition d{"plants","FreeAreaType","Tree"+std::to_string(i)};
+        all.push_back({d,i+1,i});
+        reverse.push_back({d,276-i,275-i});
+    }
+    Bytes bytes;
+    Require(EncodeAll(sample,{},base,bytes,{},all)==Status::Ok && bytes[4]==5 &&
+            DecodeAll(bytes,base,u,r,&items)==Status::UnsupportedVersion &&
+            DecodeAll(bytes,base,u,r,&items,&items)==Status::Malformed &&
+            DecodeAll(bytes,base,u,r,&items,&decoded)==Status::Ok && decoded==all && u==sample,
+            "explicit tree directory");
+    Require(map.Build(decoded,reverse,{})==Status::Ok && map.Saved()==all,"missing owners retained");
+    std::array<std::uint8_t,256> raw{},result{},expected{};
+    for (unsigned i=0;i<256;++i) {
+        raw[i]=static_cast<std::uint8_t>(i);
+        expected[i]=static_cast<std::uint8_t>(i<20 ? i : 275-i);
+    }
+    Require(map.TranslatePage(raw,result,true) && result==expected &&
+            map.TranslatePage(result,result,false) && result==raw,"tree byte permutation");
+    auto bad=all;
+    bad.back().mask=1;
+    auto prior=bytes;
+    Require(EncodeAll({}, {},base,bytes,{},bad)==Status::InvalidEntry && prior==bytes,"tree has no mask");
+    bytes.back()^=1;
+    Require(DecodeAll(bytes,base,u,r,&items,&decoded)==Status::Malformed && decoded==all,"tree CRC");
+    auto claim=all.front().definition;
+    claim.modId="imposter";
+    Require(map.Build(all,{},std::array{claim})==Status::OwnerConflict && map.Saved()==all,"tree owner conflict");
+    Require(map.Build({},map.Process(),std::array{all.front().definition})==Status::Ok &&
+            map.Saved().size()==1,"tree new world");
+    result.fill(0);
+    result.back()=20;
+    expected=result;
+    Require(!map.TranslatePage(result,result,true) && result==expected,"new claim cannot decode old cell");
+    result[0]=255;
+    expected=result;
+    Require(!map.TranslatePage(result,result,false) && result==expected,"foreign tree write changed page");
+    result.back()=0;
+    Require(map.TranslatePage(result,result,false) && result[0]==20,"new owner can write");
+    Require(map.Build(all,map.Process(),std::array{all.front().definition})==Status::Ok &&
+            map.Saved()==all && map.TranslatePage(raw,result,true) && result[20]==255 &&
+            result[255]==20,"reactivated tree world");
+    Require(EncodeAll(sample,{},base,bytes)==Status::Ok &&
+            DecodeAll(bytes,base,u,r,&items,&decoded)==Status::Ok && decoded.empty(),"old world leaked trees");
+}
+
 void Capacity() {
     Directory rows;
     for (unsigned i=0; i<MaxEntries; ++i) {
@@ -280,6 +378,36 @@ void Capacity() {
     const auto prior=bytes;
     Require(EncodeWorld({},regions,menus,base,bytes)==Status::Full && bytes==prior,
             "menu overflow consumed directory reserve");
+    Directory items,roundtrip;
+    for (unsigned i=0;i<21;++i)
+        items.push_back({{rows[i].definition.modId,"ItemAllocation",rows[i].definition.name},FirstId+i,43+i,1ull<<(43+i)});
+    Require(EncodeAll(rows,regions,base,bytes,items)==Status::Ok && bytes.size()==45808 &&
+            DecodeAll(bytes,base,restored,decoded,&roundtrip)==Status::Ok &&
+            restored==rows && decoded==regions && roundtrip==items,"maximum three domains");
+    menus.front().value.right.clear();
+    menus.front().value.left.resize(200535);
+    Require(EncodeWorld(rows,regions,menus,base,bytes,items)==Status::Ok && bytes.size()==1048572 &&
+            DecodeWorld(bytes,base,restored,decoded,read,&roundtrip)==Status::Ok &&
+            read==menus && roundtrip==items && restored==rows && decoded==regions,"three-domain menu limit");
+    auto full=bytes;
+    menus.front().value.right.push_back({964,0});
+    Require(EncodeWorld({},regions,menus,base,bytes,items)==Status::Full && bytes==full,"menu took allocation space");
+    Directory trees,restoredTrees;
+    for (unsigned i=0;i<236;++i) {
+        auto name=std::to_string(i);
+        name.insert(0,63-name.size(),'T');
+        trees.push_back({{rows.front().definition.modId,"FreeAreaType",name},21+i,20+i});
+    }
+    menus.front().value.right.clear();
+    menus.front().value.left.resize(184063);
+    Require(EncodeWorld(rows,regions,menus,base,bytes,items,trees)==Status::Ok && bytes.size()==1048576 &&
+            DecodeWorld(bytes,base,restored,decoded,read,&roundtrip,&restoredTrees)==Status::Ok &&
+            restoredTrees==trees && roundtrip==items && decoded==regions && restored==rows && read==menus,
+            "four-domain exact menu limit");
+    full=bytes;
+    menus.front().value.right.push_back({964,0});
+    Require(EncodeWorld({},regions,menus,base,bytes,{},trees)==Status::Full && bytes==full,
+            "menu took tree space");
     Mapping pending;
     Require(Reconcile(rows,{}, {},base,pending)==Status::Ok && pending.Process()==rows, "full restore");
     Require(Reconcile(rows,{},std::array{a},base,pending)==Status::Full && pending.Saved()==rows, "save overflow");
@@ -288,7 +416,7 @@ void Capacity() {
 }
 
 int main() {
-    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); Capacity(); }
+    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); Allocations(); Trees(); Capacity(); }
     catch (const std::exception& e) { std::fprintf(stderr,"%s\n",e.what()); return 1; }
     return 0;
 }

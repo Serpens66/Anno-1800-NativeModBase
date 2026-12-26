@@ -1,5 +1,6 @@
 #include "registration.h"
 #include "region_mapping.h"
+#include "item_allocation_mapping.h"
 #include "test_unique_names.h"
 #include <Windows.h>
 #include <algorithm>
@@ -169,6 +170,59 @@ void MixedRoundTrip() {
             finalBytes==wire,"returning owner changed wire data");
 }
 
+void AllocationRoundTrip() {
+    using namespace nee::saved;
+    using A=ItemAllocationMapping;
+    const Category domains[]{{"ItemAllocation",A::Names,A::Width-A::Names.size()}};
+    Fixture f;
+    std::string xml="<Enums><ItemAllocation Name='Mod20'/><ItemAllocation Name='HEADQUARTER'/>";
+    for (unsigned i=0;i<22;++i) xml+="<ItemAllocation Name='Group"+std::to_string(100+i)+"'/>";
+    f.Write(0,xml+"</Enums>");
+    const auto claims=CollectCategories(f.mods,domains,{});
+    Require(claims.active.size()==21 && claims.diagnostics.size()==3,"allocation capacity or stock collision");
+    A initial;
+    Require(A::Build({},{},claims.active,initial)==Status::Ok && !initial.ReadOrdinal(43) &&
+            !initial.ReadMask(1ull<<63),"new names became old input");
+    for (unsigned i=0;i<43;++i)
+        Require(initial.ReadId(A::Ids[i])==Numbers{A::Ids[i],i} &&
+                initial.WriteOrdinal(i)==initial.ReadId(A::Ids[i]),"stock ID order");
+    Require(initial.ReadId(17)==Numbers{17,5} && !initial.ReadId(13) && !initial.ReadId(32) &&
+            !initial.ReadId(65535) && !initial.ReadOrdinal(64),"gap or sentinel reused");
+    const auto& original=initial.Saved();
+    Require(original.front().id==57 && original.back().id==77 &&
+            original.back().mask==0x8000000000000000ull,"last allocation bit");
+    Bytes wire;
+    Require(EncodeAll({},{},nee::test::base,wire,original)==Status::Ok,"allocation output");
+    Directory u,r,items;
+    Require(DecodeAll(wire,nee::test::base,u,r,&items)==Status::Ok && items==original,"allocation input");
+
+    // A different launch has already bound the last name to its first slot.
+    A restarted,restored;
+    Require(A::Build({},{},std::array{claims.active.back()},restarted)==Status::Ok &&
+            A::Build(items,restarted.Process(),{},restored)==Status::Ok,"missing allocation owners");
+    Require(restored.ReadMask(0)==0 && restored.ReadMask(UINT64_MAX)==UINT64_MAX &&
+            restored.ReadMask(1ull<<63)==(1ull<<43) && restored.ReadId(77)==Numbers{57,43},
+            "high bit did not move to first slot");
+    for (unsigned i=0;i<64;++i) {
+        const auto mask=(1ull<<i)|1;
+        const auto mapped=restored.ReadMask(mask);
+        Require(mapped && restored.WriteMask(*mapped)==mask,"non-invertible allocation mask");
+    }
+    f.Write(0,"<Enums/>");
+    f.Write(1,"<Enums><ItemAllocation Name='GROUP120'/></Enums>");
+    const Category full[]{{"ItemAllocation",A::Names,0}};
+    auto rejected=CollectCategories(f.mods,full,claims.active);
+    Require(rejected.active.empty() && rejected.diagnostics.size()==1 &&
+            rejected.diagnostics.front().find("saved name unavailable")!=std::string::npos,"stolen owner");
+    f.Write(1,"<Enums/>");
+    f.Write(0,xml+"</Enums>");
+    auto returning=CollectCategories(f.mods,full,claims.active);
+    A result;
+    Bytes again;
+    Require(returning.active==claims.active && A::Build(items,restored.Process(),returning.active,result)==Status::Ok &&
+            EncodeAll({},{},nee::test::base,again,result.Saved())==Status::Ok && wire==again,"changed on return");
+}
+
 void Test() {
     Fixture f;
     auto r = f.Scan();
@@ -244,6 +298,7 @@ int main() {
         Test();
         MixedCategories();
         MixedRoundTrip();
+        AllocationRoundTrip();
         puts("enums.xml registration passed");
         return 0;
     } catch (const std::exception& e) {

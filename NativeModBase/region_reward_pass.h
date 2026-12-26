@@ -1,6 +1,7 @@
 #pragma once
 #include "region_reward_catalog.h"
 #include <utility>
+#include <atomic>
 
 namespace nmb::region {
 // Samples are supplied by the owning cache hooks. These are identities,
@@ -13,6 +14,18 @@ public:
         uint32_t issued,done;
     };
     using Ticket=std::shared_ptr<RewardCatalog>;
+    // Optional companion for a second family built by the same XML jobs.
+    // Never use a cache or registry address alone as a generation number.
+    class Access final {
+        friend class RewardPass;
+        enum class State {Loading,Ready,Retired};
+        std::atomic<State> state_{State::Loading};
+        Access()=default;
+    public:
+        bool writing() const noexcept;
+        bool published() const noexcept;
+    };
+    using Companion=std::shared_ptr<const Access>;
     struct Job {
         const void *address,*worker,*buffer,*argument;
         unsigned kind;
@@ -22,6 +35,8 @@ private:
     std::mutex mutex_;
     const bool steam_;
     Ticket current_;
+    Byte* image_{};
+    std::shared_ptr<Access> access_;
     RewardCatalog::Lease ready_;
     const void *cache_{},*worker_{},*registry_{};
     unsigned afterWait_{};
@@ -39,6 +54,9 @@ private:
         return s.cache==cache_ && s.owner==cache_ && s.worker==worker_;
     }
     void clear() noexcept {
+        if (access_) access_->state_.store(Access::State::Retired);
+        access_.reset();
+        image_=nullptr;
         current_.reset();
         ready_.reset();
         cache_=worker_=registry_=nullptr;
@@ -51,6 +69,15 @@ private:
     }
 public:
     explicit RewardPass(bool steam):steam_(steam) {}
+    ~RewardPass() {clear();}
+
+    // Bind before the starter can enqueue even the first worker.
+    Companion bind(const Ticket& ticket,Byte* image,bool steam) {
+        std::lock_guard lock(mutex_);
+        if (!ticket || ticket!=current_ || image!=image_ || steam!=steam_ ||
+            access_ || registry_ || observed_ || dispatched_ || !queued_.empty()) return {};
+        return access_=std::shared_ptr<Access>(new Access);
+    }
 
     // Before calling the starter, stop lending previous rows even if the
     // same worker, registry and property addresses will be reused.
@@ -62,6 +89,7 @@ public:
         if (caller==(steam_?0xe139cu:0xe0424u)) afterWait_=steam_?0xe14cdu:0xe0555u;
         else if (caller==(steam_?0xa67f04u:0xa645b4u)) afterWait_=steam_?0xa67f0cu:0xa645bcu;
         else return {};
+        image_=image;
         cache_=s.cache;
         worker_=s.worker;
         return current_=std::make_shared<RewardCatalog>(image,steam_,names);
@@ -101,6 +129,7 @@ public:
         if (!same(s) || !registry_ || s.registry!=registry_ || s.local!=registry_ || s.issued || s.done)
             return false;
         ready_=ticket->finish();
+        if (access_ && ready_) access_->state_.store(Access::State::Ready);
         return bool(ready_);
     }
     // The scheduler already owns a native job and its buffer before
@@ -117,12 +146,16 @@ public:
         return false;
     }
     class Load;
+    class Operation;
     class Dispatch final {
         friend class Load;
+        friend class Operation;
+        friend class Access;
         RewardPass& pass_;
         Dispatch* previous_;
         Ticket ticket_;
         unsigned kind_;
+        uint32_t serial_{};
         bool consumed_{};
         inline static thread_local Dispatch* top_{};
     public:
@@ -135,7 +168,7 @@ public:
                 return;
             }
             ticket_=pass_.current_;
-            ++pass_.dispatched_;
+            serial_=++pass_.dispatched_;
         }
         Dispatch(const Dispatch&)=delete;
         ~Dispatch() {top_=previous_;}
@@ -146,9 +179,12 @@ public:
     // Each observed worker passes its registry directly to a synchronous
     // loader. Keep that invocation's identity across nested XML and clone
     // callbacks even when a reload replaces all three global identities.
-    class Operation;
     class Load final {
         friend class Operation;
+        friend class Access;
+        Companion access_;
+        Dispatch* dispatch_{};
+        bool returned_{};
         RewardPass& pass_;
         Load* previous_;
         Ticket ticket_;
@@ -171,13 +207,15 @@ public:
                 dispatch->kind_<3 && site_==sites[dispatch->kind_] && !std::exchange(dispatch->consumed_,true);
             if (!accepted_ && (!ticket_ || ticket_==pass_.current_)) pass_.clear();
             if (accepted_) {
+                access_=pass_.access_;
+                dispatch_=dispatch;
                 pass_.observed_=registry;
                 ++pass_.pending_;
             }
             top_=this;
         }
         Load(const Load&)=delete;
-        void returned(bool ok) noexcept {success_=ok;}
+        void returned(bool ok) noexcept {returned_=true;success_=ok;}
         ~Load() {
             top_=previous_;
             if (!accepted_) return;
@@ -199,6 +237,7 @@ public:
         RewardPass& pass_;
         Ticket ticket_;
         const Byte* property_;
+        uint32_t serial_{};
         bool copy_,complete_{};
     public:
         // Claim the read before entering Vanilla. A clone must already
@@ -209,7 +248,8 @@ public:
             if (!property || !pass_.current_) return;
             auto* frame=Load::top_;
             if (frame && &frame->pass_==&pass_ && frame->ticket_!=pass_.current_) return;
-            if (!frame || &frame->pass_!=&pass_ || !frame->accepted_ || frame->registry_!=registry) {
+            if (!frame || &frame->pass_!=&pass_ || !frame->accepted_ || frame->registry_!=registry ||
+                frame->returned_ || frame->dispatch_!=Dispatch::top_) {
                 pass_.clear();
                 return;
             }
@@ -229,6 +269,7 @@ public:
                 return;
             }
             pass_.observed_=registry;
+            serial_=frame->dispatch_->serial_;
             ticket_=pass_.current_;
             ++pass_.pending_;
         }
@@ -250,7 +291,12 @@ public:
                 return false;
             }
             --it->second.busy;
-            if (success && ticket_->populated(copy_?target:property_)) {
+            // An operation cannot span two synchronous loader calls.
+            // A reused stack address is not proof of dispatch identity.
+            auto* frame=Load::top_;
+            if (success && frame && frame->ticket_==ticket_ && frame->accepted_ && !frame->returned_ &&
+                frame->dispatch_==Dispatch::top_ && frame->dispatch_->serial_==serial_ &&
+                ticket_->populated(copy_?target:property_)) {
                 if (!copy_) return true;
                 try {
                     if (target && target!=property_ && map.emplace(target,Owner{ticket_,0}).second) return true;
@@ -288,4 +334,14 @@ public:
         return ready_;
     }
 };
+
+inline bool RewardPass::Access::writing() const noexcept {
+    auto* frame=Load::top_;
+    return frame && frame->access_.get()==this && !frame->returned_ &&
+           Dispatch::top_==frame->dispatch_ && state_.load()==State::Loading;
+}
+inline bool RewardPass::Access::published() const noexcept {
+    // A delayed callback from the previous load must not see its successor.
+    return !Load::top_ && !Dispatch::top_ && state_.load()==State::Ready;
+}
 }

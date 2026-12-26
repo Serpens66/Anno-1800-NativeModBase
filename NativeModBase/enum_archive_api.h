@@ -43,6 +43,24 @@ typedef struct NmbRegionArchive {
                                   const NmbEnumRoute* routes,uint32_t count);
 } NmbRegionArchive;
 
+/* Private combined CONFIRM. Copy Region, then ItemAllocation, then the
+   ordinary record. World-only rows must never extend the asset tables. */
+typedef struct NmbAllocationArchive {
+    NmbRegionArchive regional;
+    uint32_t allocation_version, registered_allocations;
+    int (__cdecl *freeze_allocations)(uint32_t compatible,const NmbItemAllocationAddition* table,
+                                     uint32_t entries,const NmbEnumRoute* routes,uint32_t count);
+} NmbAllocationArchive;
+
+/* Private fourth category. Supply the process prefix and the saved-only
+   suffix after allocations. Only an incoming row can justify that suffix. */
+typedef struct NmbFreeAreaArchive {
+    NmbAllocationArchive combined;
+    uint32_t free_area_version, registered_free_areas;
+    int (__cdecl *freeze_free_areas)(uint32_t compatible,const NmbFreeAreaAddition* table,
+                                     uint32_t entries,const NmbEnumRoute* routes,uint32_t count);
+} NmbFreeAreaArchive;
+
 /* PIN uses the same event capability with a larger value payload.
    header.size is sizeof(NmbEnumPin). Only copy_record and freeze are
    valid, once each, in that order. Return the complete owner record

@@ -5,9 +5,8 @@ unsigned regionHits{};
 __declspec(noinline) const Byte* guardRegion(void* asset) {
     auto pc=_ReturnAddress();
     auto property=nativeRegion(asset);
-    if (!RewardCatalog::Scope::resolving() || pc!=routes->resolverReturn(0xd0)) return property;
-    ++regionHits;
-    return RewardCatalog::Scope::region(property);
+    if (RewardCatalog::Scope::resolving() && pc==routes->resolverReturn(0xd0)) ++regionHits;
+    return routes->regionView(property,pc);
 }
 std::array<const Byte*,3> walkers{};
 using Scope=RewardCatalog::Scope;
@@ -16,6 +15,7 @@ RewardCatalog::Lease currentRows;
 bool forward{},lastValid{};
 unsigned depth{},deepest{},resolveEntries{};
 void dispatch(const void* caller,Byte* output,uint32_t guid,Byte a,Byte b,Byte c,Byte d,Byte e,Byte f) {
+    nmb::item_allocation::DivingRewards::resolving(caller,output);
     ++resolveEntries;
     ++depth;
     if (depth>deepest) deepest=depth;
@@ -599,7 +599,7 @@ template<class Node,class Visitor> int exercise(Byte* image,bool steam,bool expa
         VERIFY(!phases.join(checkPass,joinFault==8?0x2042ffeu+shift:joinPc,sample));
         VERIFY(!phases.capture() && !phases.finish(checkPass,finishPc,joinedRows));
     }
-    for (unsigned attempt=0;attempt<4;++attempt) {
+    for (unsigned attempt=0;attempt<6;++attempt) {
         auto valid=phases.start(image,names,startPc,empty);
         VERIFY(valid && phases.started(valid,running));
         auto observe=[&] {
@@ -610,7 +610,13 @@ template<class Node,class Visitor> int exercise(Byte* image,bool steam,bool expa
         else {
             RewardPass::Dispatch outerJob(phases,schedule(firstReadPc));
             RewardPass::Load outer(phases,firstReadPc,ancestor);
-            if (attempt==3) {
+            if (attempt==5) {
+                outer.returned(true);
+                VERIFY(observe());
+            } else if (attempt==4) {
+                RewardPass::Dispatch nestedOnly(phases,schedule(inheritPc));
+                VERIFY(observe());
+            } else if (attempt==3) {
                 bool rejected=false;
                 std::thread other([&]{rejected=observe();});
                 other.join();
@@ -621,6 +627,25 @@ template<class Node,class Visitor> int exercise(Byte* image,bool steam,bool expa
                 VERIFY(observe());
             }
         }
+    }
+    for (bool nested:{false,true}) {
+        auto canceled=phases.start(image,names,startPc,empty);
+        RewardPass::Dispatch firstJob(phases,schedule(firstReadPc));
+        RewardPass::Load firstFrame(phases,firstReadPc,ancestor);
+        RewardPass::Operation startedRead(phases,ancestor,prototype);
+        root.child=&group;
+        first.value="193230";
+        VERIFY(startedRead.ticket()==canceled && parse(prototype,nullptr) &&
+               canceled->decode(prototype,reader) && canceled->populated(prototype));
+        if (nested) {
+            RewardPass::Dispatch otherJob(phases,schedule(secondReadPc));
+            RewardPass::Load otherFrame(phases,secondReadPc,ancestor);
+            VERIFY(phases.capture()==canceled && !startedRead.complete(true));
+        } else {
+            firstFrame.returned(true);
+            VERIFY(phases.capture()==canceled && !startedRead.complete(true));
+        }
+        VERIFY(!phases.capture() && phases.release(prototype)==canceled);
     }
     auto aborted=phases.start(image,names,startPc,empty);
     {

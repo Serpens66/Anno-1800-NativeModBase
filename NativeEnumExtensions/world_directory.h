@@ -1,6 +1,8 @@
 #pragma once
 #include "source_registration.h"
 #include "region_menus.h"
+#include "item_allocation_mapping.h"
+#include "free_area_mapping.h"
 #include "enum_archive_api.h"
 #include "save_data_api.h"
 #include <memory>
@@ -12,7 +14,8 @@ class WorldDirectory {
 public:
     struct Editor {
         Editor(uint64_t generation,uint64_t receipt,const saved::RegionMapping& names,
-               const saved::Directory& unique) : menus(generation,receipt,names,unique) {}
+               const saved::Directory& unique,const saved::Directory& allocations,const saved::Directory& freeAreas)
+            : menus(generation,receipt,names,unique,allocations,freeAreas) {}
         saved::MenuEditor menus;
         std::array<std::string,saved::FirstOrdinal> reserved;
     };
@@ -20,9 +23,15 @@ public:
         uint64_t generation{};
         saved::Mapping mapping;
         saved::RegionMapping regions;
-        std::optional<size_t> regionPrefix;
+        saved::ItemAllocationMapping allocations;
+        // World-only rows have no authority over the next source pass.
+        saved::FreeAreaMapping freeAreas;
+        struct Prefix { size_t size{}; bool compatible{}; };
+        Prefix regionPrefix,allocationPrefix,freeAreaPrefix;
+        bool combined{},freeAreaTrial{};
         bool omit() const {
-            return mapping.Saved().empty() && regions.Saved().empty() && original.empty();
+            return mapping.Saved().empty() && regions.Saved().empty() &&
+                   allocations.Saved().empty() && freeAreas.Saved().empty() && original.empty();
         }
         std::shared_ptr<const Editor> editor;
         saved::Bytes original, encoded;
@@ -47,7 +56,7 @@ public:
     static uint32_t __cdecl Capture(const NmbSaveDataRecord*, void*, uint32_t,
                                     uint32_t*, uint32_t*, void*) noexcept;
 private:
-    bool Exchange(const NmbEnumArchive&,const NmbRegionArchive*);
+    bool Exchange(const NmbEnumArchive&,const NmbRegionArchive*,const NmbAllocationArchive*,const NmbFreeAreaArchive*);
     bool EditPin(const NmbEnumPin&);
     // An in-flight edit must never deny the next source pass or world load.
     std::atomic<std::shared_ptr<const Editor>> editor_;

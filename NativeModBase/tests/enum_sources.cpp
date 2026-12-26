@@ -1,6 +1,7 @@
 #include "offline_image.h"
 #include "../profiles.h"
 #include "../enum_archive_live.h"
+#include "../enum_archive_session_hooks.h"
 #include "../enum_archive_session.h"
 #include "../enum_archive_session_writer.h"
 #include "../region_pins.h"
@@ -17,6 +18,49 @@ bool failed{};
 std::string lastLog;
 void __cdecl report(const char* line) { ++logs; lastLog=line; }
 uint64_t receive(const char* id,const void* bytes,uint32_t size) noexcept {
+    if (mode>=16) {
+        if (size!=sizeof(NmbAllocationSources)) {failed=true;return 0;}
+        auto& api=*static_cast<const NmbAllocationSources*>(bytes);
+        NmbRegionAddition north{"Creator","North",12,8};
+        NmbEnumAddition unique{"North",68};
+        std::array<NmbItemAllocationAddition,22> rows{};
+        for (unsigned i=0;i<rows.size();++i) {
+            rows[i]={"Creator","North",uint16_t(57+i),uint16_t(43+i)};
+            if (i) sprintf_s(rows[i].name,"North%u",i);
+        }
+        if (api.allocations || api.regional.regions || !api.regional.region_submit(&north,1)) failed=true;
+        const auto* data=mode==16?reinterpret_cast<const NmbItemAllocationAddition*>(1):rows.data();
+        if (bool(api.allocation_submit(data,mode==17?22:21))!=(mode>=18)) failed=true;
+        if (!api.regional.base.submit(&unique,1)) failed=true;
+        return mode==18?0:701;
+    }
+    if (mode>=7) {
+        if (size!=sizeof(NmbAllocationSources)) {failed=true;return 0;}
+        auto& api=*static_cast<const NmbAllocationSources*>(bytes);
+        auto& region=api.regional;
+        NmbRegionAddition south{"Creator","South",12,8};
+        NmbItemAllocationAddition item{"Creator","South",57,43};
+        if (region.base.size!=size || api.allocation_version!=1 ||
+            api.allocations!=unsigned(mode>=13) || region.regions!=api.allocations ||
+            api.allocation_entry(api.allocations,&item)) failed=true;
+        const bool repeat=mode>=13;
+        if (repeat && (!api.allocation_entry(0,&item) || strcmp(item.name,"South") ||
+            item.id!=57 || item.ordinal!=43 || strcmp(item.owner,"Creator"))) failed=true;
+        if (mode==7 && api.allocation_submit(&item,1)) failed=true;
+        if (!region.region_submit(repeat?nullptr:&south,repeat?0:1)) failed=true;
+        if (mode==8) item.ordinal=42;
+        if (mode==9) strcpy_s(item.name,"Mod20");
+        if (mode>=14) {item.ordinal=44;item.id=58;}
+        if (mode==15) strcpy_s(item.name,"West");
+        if (mode!=10) {
+            bool accepted=api.allocation_submit(mode==13?nullptr:&item,mode==13?0:1)!=0;
+            if (accepted!=(mode!=8 && mode!=9 && mode!=14)) failed=true;
+            if (mode==11 && api.allocation_submit(nullptr,0)) failed=true;
+        }
+        NmbEnumAddition wrong{"Mod1",67};
+        if (!region.base.submit(mode==15?&wrong:nullptr,mode==15?1:0)) failed=true;
+        return 700;
+    }
     if (mode>=3) {
         if (size!=sizeof(NmbRegionSources)) { failed=true; return 0; }
         const auto& trial=*static_cast<const NmbRegionSources*>(bytes);
@@ -118,6 +162,118 @@ uint64_t restoreEvent(const char* id,const void* bytes,uint32_t size) noexcept {
     } else if (interruptRestore) interruptRestore->begin();
     return restoreFault==3?0:501;
 }
+unsigned coldFault{},coldCalls{};
+uint64_t restoreFlags(const char* id,const void* bytes,uint32_t size) noexcept {
+    ++coldCalls;
+    if (strcmp(id,NMB_CAP_ENUM_SOURCES)) return 0;
+    const bool combined=size==sizeof(NmbAllocationSources);
+    if (!combined && size!=sizeof(NmbRegionSources)) return 0;
+    const auto* all=combined?static_cast<const NmbAllocationSources*>(bytes):nullptr;
+    const auto& api=all?all->regional:*static_cast<const NmbRegionSources*>(bytes);
+    if (api.base.size!=size || api.base.sources || api.regions || (all && all->allocations)) return 0;
+    if (coldFault==1) {
+        NmbRegionAddition row{"mod","NewRegion",12,8};
+        if (api.region_submit(&row,1)) failed=true;
+    }
+    if (coldFault!=2 && !api.region_submit(nullptr,0)) return 0;
+    if (all) {
+        if (coldFault==3) {
+            NmbItemAllocationAddition row{"mod","NewItem",57,43};
+            if (all->allocation_submit(&row,1)) failed=true;
+        }
+        if (coldFault!=4 && !all->allocation_submit(nullptr,0)) return 0;
+    }
+    if (!api.base.submit(nullptr,0)) return 0;
+    return 604;
+}
+int restoreFlagsTest(es::Plan& plan,uintptr_t live) {
+    es::dispatch=restoreFlags;
+    nmb::region::RegionTable trial;
+    es::AllocationTable items;
+    es::Pass untouched;
+    VERIFY(!es::restoreSources(untouched,plan,live,nullptr,&items));
+    trial.count=1;
+    VERIFY(!es::restoreSources(untouched,plan,live,&trial,&items));
+    trial.count=0;
+    const NmbItemAllocationAddition row{"mod","OldItem",57,43};
+    items=nmb::item_allocation::Names::create(plan.base,plan.l.registry==nmb::unique_types::steamLayout.registry,
+                                             {&row,1});
+    VERIFY(items && !es::restoreSources(untouched,plan,live,&trial,&items));
+    {
+        es::Pass check;
+        nmb::region::RegionTable names;
+        NmbRegionAddition area{"owner","AreaOne",12,8};
+        VERIFY(names.append(&area,1));
+        es::Sources selection;
+        uint64_t token{};
+        check.begin();
+        check.finish();
+        VERIFY(check.take(selection,&token));
+        check.complete(token,604,&names,&items);
+        auto copy=names;
+        auto sameItems=items;
+        VERIFY(check.publishedFor(&copy,&sameItems)==604);
+        sameItems.reset();
+        VERIFY(!check.publishedFor(&copy,&sameItems));
+        names.rows[0].owner[0]='x';
+        VERIFY(!check.publishedFor(&names,&items));
+        names=copy;
+        names.rows[0].name[0]='x';
+        VERIFY(!check.publishedFor(&names,&items));
+        names.count=0;
+        VERIFY(!check.publishedFor(&names,&items));
+        VERIFY(check.publishedFor(&copy,&items)==604);
+        check.begin();
+        VERIFY(!check.publishedFor(&copy,&items));
+    }
+    VERIFY(!coldCalls && !untouched.epoch && items->rows().size()==1);
+    items.reset();
+    for (coldFault=0;coldFault<=4;++coldFault) {
+        es::Pass state;
+        auto receipt=es::restoreSources(state,plan,live,&trial,&items);
+        VERIFY(state.publishedFor(&trial,&items)==receipt &&
+               !state.publishedFor(nullptr,nullptr) && !state.publishedFor(&trial,nullptr));
+        VERIFY(receipt==(coldFault?0u:604u) && state.published()==receipt && !failed);
+        VERIFY(!es::restoreSources(state,plan,live,&trial,&items) && coldCalls==coldFault+1);
+        VERIFY(!trial.count && !items && plan.count==40 && !es::current && !es::running.test());
+    }
+    // A successful base callback cannot replace an omitted Region submission.
+    coldFault=2;
+    es::Pass omitted;
+    VERIFY(!es::restoreSources(omitted,plan,live,&trial) && coldCalls==6 && !omitted.published());
+    coldFault=0;
+    VERIFY(es::restoreSources(untouched,plan,live,&trial)==604 && coldCalls==7 && !trial.count);
+    VERIFY(untouched.publishedFor(&trial,nullptr)==604 &&
+           !untouched.publishedFor(nullptr,nullptr) && !untouched.publishedFor(&trial,&items));
+    for (unsigned scenario=0;scenario<8;++scenario) {
+        es::Pass partial;
+        uint64_t claim{};
+        if (scenario&2) {
+            claim=partial.claimRestore();
+            VERIFY(claim);
+            if (scenario&4) partial.complete(claim,605);
+        } else if (scenario&4) {
+            partial.begin();
+            partial.finish();
+            VERIFY(partial.ready);
+        }
+        if (scenario&1) partial.add(nullptr,report);
+        else partial.finish();
+        partial.complete(claim,605);
+        const bool published=(scenario&6)==6;
+        VERIFY(partial.published()==(published?605u:0u) && !partial.outstanding &&
+               !partial.ready && partial.invalid==!published &&
+               !es::restoreSources(partial,plan,live,&trial,&items) && coldCalls==7);
+        partial.begin();
+        partial.finish();
+        es::Sources selection;
+        uint64_t token{};
+        VERIFY(partial.take(selection,&token) && token && selection.empty());
+        partial.complete(token,606);
+        VERIFY(partial.published()==606);
+    }
+    return 0;
+}
 int restoreTest(es::Plan& plan,uintptr_t live) {
     es::dispatch=restoreEvent;
     es::Pass state;
@@ -166,6 +322,7 @@ int restoreTest(es::Plan& plan,uintptr_t live) {
     VERIFY(interrupted.take(empty,&token));
     interrupted.complete(token,602);
     VERIFY(interrupted.published()==602 && !restore(interrupted));
+    VERIFY(restoreFlagsTest(plan,live)==0);
     es::enabled=false;
     es::dispatch=receive;
     return 0;
@@ -208,6 +365,7 @@ int projectionTest() {
         } else {
             VERIFY(ea::freezeRegions(1,table,2,claims,2) && ea::freeze(bytes,1,nullptr,0));
             VERIFY(result.regions && result.regions->names.count==2 && prefix.count==1 &&
+                result.regions->editable(8) && !result.regions->editable(9) && !result.regions->editable(7) &&
                 result.regions->active.outgoing(8)==121 && result.regions->active.outgoing(9)==120);
         }
         ea::current=nullptr;
@@ -217,6 +375,30 @@ int projectionTest() {
 }
 int archiveTest(es::Plan& plan,uintptr_t live) {
     VERIFY(projectionTest()==0);
+    // A synchronous provider can invalidate the prefix during STAGE.
+    // Reject the proposed tail before plan.extend touches process memory.
+    {
+        static nmb::region::RegionTable changed;
+        changed.count=0;
+        es::Pass check;
+        es::Sources selection;
+        uint64_t claim{};
+        check.begin();
+        check.finish();
+        VERIFY(check.take(selection,&claim));
+        check.complete(claim,501,&changed);
+        auto replace=+[](const char*,const void* bytes,uint32_t size) noexcept -> uint64_t {
+            if (size!=sizeof(NmbEnumArchive)) return 0;
+            const auto& api=*static_cast<const NmbEnumArchive*>(bytes);
+            NmbEnumAddition proposal{"StaleProposal",68};
+            if (api.phase!=NMB_ENUM_STAGE || !api.copy_record(nullptr,0) || !api.extend(&proposal,1)) return 0;
+            NmbRegionAddition row{"mod","StaleRegion",12,8};
+            return changed.append(&row,1) ? 502 : 0;
+        };
+        VERIFY(!ea::prepareDirectory("test.owner",44,{sd::FieldStatus::Missing},plan,live,
+                                     check,replace,501,&changed));
+        VERIFY(changed.count==1 && plan.count==41 && plan.matches() && !check.publishedFor(&changed,nullptr));
+    }
     archivePass.begin();
     archivePass.finish();
     es::Sources empty;
@@ -256,6 +438,8 @@ int archiveTest(es::Plan& plan,uintptr_t live) {
 unsigned pinFault{},pinCalls{};
 NmbEnumArchive borrowed{};
 uint64_t pinDispatch(const char* id,const void* bytes,uint32_t size) noexcept {
+    // Even an invalid request reaching this mock counts as a dispatch.
+    ++pinCalls;
     if (strcmp(id,NMB_CAP_ENUM_ARCHIVE) || size!=sizeof(NmbEnumPin)) return 0;
     const auto& pin=*static_cast<const NmbEnumPin*>(bytes);
     const auto& api=pin.header;
@@ -265,7 +449,6 @@ uint64_t pinDispatch(const char* id,const void* bytes,uint32_t size) noexcept {
         pin.index!=1 || pin.peer!=15 || strcmp(pin.name,"West") || strcmp(pin.owner,"mod") ||
         pin.left!=1 || pin.building!=962 || pin.production_chain!=1) return 0;
     borrowed=api;
-    ++pinCalls;
     uint8_t value=42;
     if (pinFault==1) api.freeze(&value,1,nullptr,0);
     if (!api.copy_record(&value,1) || value!=41) return 0;
@@ -368,6 +551,14 @@ int queueTest() {
     VERIFY(!live::beginWorld(0) && live::beginWorld(8));
     auto old=std::make_shared<ea::World>(outer);
     directory->recordOwner="test.owner";
+    nmb::region::RegionTable registered;
+    NmbRegionAddition regionRows[]{{"mod","West",12,8},{"mod","East",13,9},{"test","Dormant",14,10}};
+    VERIFY(registered.append(regionRows,3));
+    const NmbEnumRoute mapped[]{{12,8,9,1},{13,9,8,1},{14,10,10,1}};
+    auto regional=nmb::region::ActiveRegions::make(mapped,11);
+    VERIFY(regional);
+    directory->regions=std::make_shared<nmb::region::ArchiveProjection>(
+        nmb::region::ArchiveProjection{registered,*regional,2});
     auto frozen=std::make_shared<sd::Snapshot>();
     frozen->generation=frozen->id=8;
     frozen->field=sd::FieldStatus::Present;
@@ -388,6 +579,9 @@ int queueTest() {
     VERIFY(!live::beginWorld(8) && !live::beginWorld(7));
     VERIFY(live::stillActive(world.key,directory,9));
     const auto original=live::currentArchive();
+    es::pass.add(nullptr,report);
+    es::pass.finish();
+    VERIFY(live::stillActive(world.key,directory,9) && live::currentArchive().snapshot==original.snapshot);
     namespace region=nmb::region;
     using Result=region::PinResult;
     const region::RegionAsset assets[]{{12,0},{222,8},{999,31}};
@@ -414,6 +608,16 @@ int queueTest() {
         const region::PinRoutes invalid(directory,assets,assets,names);
         VERIFY(invalid.apply(original,assets[1],click,pinDispatch)==Result::Rejected);
     }
+    // Both names and owners are individually valid. The slot is authoritative.
+    const region::RegionName swapped[]{{8,"mod","East"},{9,"mod","West"}};
+    const region::RegionName wrongOwner[]{{8,"other","West"}};
+    for (auto invalid:{region::PinRoutes(directory,assets,assets,swapped),
+                       region::PinRoutes(directory,assets,assets,wrongOwner)})
+        VERIFY(invalid.apply(original,assets[1],click,pinDispatch)==Result::Rejected);
+    const region::RegionAsset absent[]{{444,10}};
+    const region::RegionName dormant[]{{10,"test","Dormant"}};
+    const region::PinRoutes unavailable(directory,absent,absent,dormant);
+    VERIFY(unavailable.apply(original,absent[0],click,pinDispatch)==Result::Rejected);
     names[0].name="changed after construction";
     VERIFY(!pinCalls);
     auto change=[](live::MenuInput in,auto& out) {
@@ -509,16 +713,20 @@ int queueTest() {
 }
 #include "region_pools.inl"
 #include "region_xml.inl"
+#include "item_allocation.inl"
 int wmain(int argc,wchar_t** argv) {
     VERIFY(queueTest()==0);
     const bool withCalls=argc==4 && !wcscmp(argv[3],L"index_calls");
     const bool guarded=withCalls || (argc==4 && !wcscmp(argv[3],L"index_guarded"));
     const bool index=argc==4 && (guarded || !wcscmp(argv[3],L"index") || !wcscmp(argv[3],L"index_original"));
-    if(!index && argc!=3 && (argc!=4 || (wcscmp(argv[3],L"pools") && wcscmp(argv[3],L"bounds") && wcscmp(argv[3],L"xml")))) return 1;
+    const bool joint=argc==4 && !wcscmp(argv[3],L"allocation_joint");
+    const bool allocation=joint || (argc==4 && !wcscmp(argv[3],L"allocation"));
+    if(!allocation && !index && argc!=3 && (argc!=4 || (wcscmp(argv[3],L"pools") && wcscmp(argv[3],L"bounds") && wcscmp(argv[3],L"xml")))) return 1;
     const bool steam=!wcscmp(argv[2],L"steam");
     if(!steam && wcscmp(argv[2],L"ubisoft")) return 1;
     nmb_test::OfflineImage file;
     VERIFY(file.Load(argv[1],nmb::Profiles[steam].hash,true));
+    if(allocation) return allocation_test::run(file,steam,joint);
     if(index) return region_xml_test::index(file,steam,guarded || !wcscmp(argv[3],L"index"),guarded,withCalls);
     if(argc==4 && !wcscmp(argv[3],L"xml")) return region_xml_test::run(file,steam);
     if(argc==4) return pool_test::run(file,steam,!wcscmp(argv[3],L"bounds"));
@@ -562,8 +770,57 @@ int wmain(int argc,wchar_t** argv) {
     mixed.finish();
     es::Sources accepted;
     VERIFY(mixed.take(accepted) && accepted.size()==1 && accepted.front().id=="MyMod");
+    // An unrepresentable ModID cannot claim a name. Keep the two valid
+    // neighbours, but still reject an unreadable native string or root.
+    es::Pass owners;
+    owners.begin();
+    owners.add(f.object,report);
+    for (const auto& id:std::array<std::string,6>{"","A\r\nB","A\x7f",std::string("A\0B",3),
+                                                  "\xc3\x28",std::string(256,'x')}) {
+        f.id=id; f.copy();
+        const auto before=logs;
+        // The shared native module reader must not classify bad IDs as ZIPs.
+        bool archive=true;
+        VERIFY(!es::capture(f.object,result,report,&archive) && !archive && logs==before);
+        owners.add(f.object,report);
+        VERIFY(logs==before+1 && lastLog.find("invalid ModID")!=std::string::npos &&
+               lastLog.find_first_of("\r\n")==std::string::npos);
+    }
+    f.id=std::string(255,'z'); f.copy();
+    owners.add(f.object,report);
+    owners.finish();
+    VERIFY(owners.take(accepted) && accepted.size()==2 && accepted[0].id=="MyMod" && accepted[1].id==f.id);
+    f.id="MyMod"; f.copy();
+    owners.begin();
+    owners.add(f.object,report);
+    f.object[0xd8+5]='!'; // missing terminator in short-string storage
+    owners.add(f.object,report);
+    owners.finish();
+    VERIFY(!owners.take(accepted));
+    for (size_t length:{16u,256u}) {
+        f.id=std::string(length,'z'); f.copy();
+        memset(f.object+0xd8,0,sizeof(void*)); // null heap pointer, including oversized ID
+        owners.begin();
+        owners.add(f.object,report);
+        owners.finish();
+        VERIFY(!owners.take(accepted));
+        f.copy();
+        const size_t shortCapacity=length-1;
+        memcpy(f.object+0xd8+24,&shortCapacity,sizeof shortCapacity);
+        owners.begin();
+        owners.add(f.object,report);
+        owners.finish();
+        VERIFY(!owners.take(accepted));
+    }
+    f.id="MyMod"; f.copy();
     f.sub=L"..\\bad"; f.copy();
     VERIFY(!es::capture(f.object,result,report));
+    owners.begin();
+    f.id.clear(); f.copy();
+    owners.add(f.object,report);
+    owners.finish();
+    VERIFY(!owners.take(accepted)); // bad root takes precedence over empty ModID
+    f.id="MyMod";
     f.sub=L"child"; f.copy();
     es::Sources selection;
     es::Pass p;
@@ -579,8 +836,11 @@ int wmain(int argc,wchar_t** argv) {
     VERIFY(p.take(selection,&token) && selection.size()==1 && !p.take(selection));
     VERIFY(!p.published());
     p.complete(token,501);
-    p.complete(token,502);
-    VERIFY(p.published()==501);
+    nmb::region::RegionTable trial;
+    es::AllocationTable items;
+    p.complete(token,502,&trial,&items);
+    VERIFY(p.published()==501 && p.publishedFor(nullptr,nullptr)==501 &&
+           !p.publishedFor(&trial,nullptr) && !p.publishedFor(&trial,&items));
     p.begin();
     p.complete(token,503);
     VERIFY(!p.published());
@@ -613,7 +873,17 @@ int wmain(int argc,wchar_t** argv) {
     VERIFY(VirtualProtect(cell,sizeof *cell,PAGE_READWRITE,&old));
     *cell=originalName;
     VERIFY(VirtualProtect(cell,sizeof *cell,old,&ignored));
-    nmb::region::RegionTable trial;
+    es::AllocationTable allocations;
+    VERIFY(!es::publish(selection,plan,live,nullptr,false,&allocations));
+    for (mode=7;mode<=15;++mode) {
+        auto before=allocations;
+        auto receipt=es::publish(selection,plan,live,&trial,false,&allocations);
+        VERIFY(!failed && receipt==((mode==12 || mode==13)?700u:0u) && plan.count==40);
+        VERIFY(trial.count==unsigned(mode>=12) && bool(allocations)==(mode>=12));
+        if (mode!=12) VERIFY(allocations==before);
+        VERIFY(!es::allocationSubmit(nullptr,0) && !es::allocationEntry(0,nullptr));
+    }
+    trial={};
     for (mode=3;mode<=5;++mode) {
         VERIFY(!es::publish(selection,plan,live,&trial));
         VERIFY(!failed && !trial.count && plan.count==40);
@@ -637,6 +907,65 @@ int wmain(int argc,wchar_t** argv) {
     VERIFY(!failed && calls==3 && plan.count==41 && !es::current && !es::submit(nullptr,0));
     VERIFY(nmb::module_parent::typeCount.load()==41 && !strcmp(plan.table->text[40],"Verified"));
     VERIFY(archiveTest(plan,live)==0);
+    trial={};
+    allocations.reset();
+    for (mode=16;mode<=19;++mode) {
+        VERIFY(es::publish(selection,plan,live,&trial,false,&allocations)==(mode==19?701u:0u));
+        VERIFY(!failed && !es::current && !es::running.test());
+        if (mode!=19) VERIFY(!trial.count && !allocations && plan.count==41);
+    }
+    VERIFY(trial.count==1 && allocations && allocations->rows().size()==21 && plan.count==42);
+    VERIFY(!strcmp(trial.rows[0].name,"North") && !strcmp(allocations->rows()[0].name,"North") &&
+           !strcmp(plan.table->text[41],"North") && allocations->rows().back().ordinal==63);
+    // The active XML prefix survives every failed or world-only confirmation.
+    for (unsigned scenario=0;scenario<20;++scenario) {
+        ea::Directory projected;
+        nmb::save_data::Record input{1,{1}};
+        ea::Exchange exchange{scenario==12?nullptr:&input,projected};
+        exchange.image=plan.base;
+        exchange.steam=steam;
+        exchange.prefix=&trial;
+        exchange.items=scenario==10 || scenario==11?nullptr:allocations;
+        exchange.regionReceived=scenario!=1;
+        ea::current=&exchange;
+        std::array<NmbItemAllocationAddition,21> table{};
+        std::copy(allocations->rows().begin(),allocations->rows().end(),table.begin());
+        NmbEnumRoute rows[]{{65000,43,63,1},{57,44,43,0}};
+        if (scenario==2) table[0].owner[0]='X';
+        if (scenario==3) table[0].name[0]='X';
+        if (scenario==4) rows[1].saved_id=65000;
+        if (scenario==5) rows[1].process_ordinal=63;
+        if (scenario==6) rows[0].saved_ordinal=44;
+        if (scenario==7) rows[0].saved_id=56;
+        if (scenario==8) rows[0].process_ordinal=64;
+        if (scenario==9) {rows[0].incoming=0; rows[1].incoming=1;}
+        if (scenario==11) rows[0].process_ordinal=43;
+        if (scenario==13) rows[0].incoming=2;
+        if (scenario==14) rows[0].saved_id=UINT16_MAX;
+        auto ptr=scenario==15?reinterpret_cast<const NmbEnumRoute*>(1):rows;
+        int ok{};
+        if (scenario==16) ok=ea::freezeAllocations(0,nullptr,0,nullptr,0);
+        else if (scenario==17) ok=ea::freezeAllocations(0,table.data(),21,nullptr,0);
+        else if (scenario==18) ok=ea::freezeAllocations(1,table.data(),20,ptr,2);
+        else if (scenario==19) ok=ea::freeze(&scenario,sizeof scenario,nullptr,0);
+        else ok=ea::freezeAllocations(1,table.data(),scenario==11?1:21,ptr,scenario==11?1:2);
+        ea::current=nullptr;
+        VERIFY(bool(ok)==(scenario==0 || scenario==11 || scenario==16) && exchange.invalid==!ok);
+        VERIFY(bool(projected.allocations)==(scenario==0 || scenario==11));
+        if (scenario==0) {
+            const auto& view=*projected.allocations;
+            constexpr auto bit43=uint64_t{1}<<43,bit63=uint64_t{1}<<63;
+            VERIFY(view.translate(0,true)==0 && view.translate(bit43|7,true)==(bit63|7) &&
+                   view.translate(bit63|7,false)==(bit43|7) && view.translate(bit43,false)==(bit43<<1));
+            VERIFY(!view.translate(bit43|(bit43<<1),true) && !view.translate(bit43|(bit43<<2),false));
+            ea::current=&exchange;
+            ok=ea::freezeAllocations(1,table.data(),21,rows,2);
+            ea::current=nullptr;
+            VERIFY(!ok && exchange.invalid);
+        }
+        VERIFY(allocations->rows().size()==21 && !strcmp(allocations->rows()[0].name,"North"));
+    }
+    VERIFY(!ea::freezeAllocations(0,nullptr,0,nullptr,0));
     VERIFY(MH_Uninitialize()==MH_OK);
     return 0;
 }

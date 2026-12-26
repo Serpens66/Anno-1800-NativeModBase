@@ -1,4 +1,7 @@
 #include "../region_xml.h"
+#include "../free_area_access.h"
+#include "../free_area_archive_hooks.h"
+#include "../enum_xml_tokens.h"
 #include "region_index.inl"
 #include <intrin.h>
 #include <barrier>
@@ -11,6 +14,9 @@ using namespace nmb::region::xml;
 using Byte=unsigned char;
 alignas(16) Byte defaults[0x2000]{};
 const void* getDefaults(void*) { return defaults; }
+const void* regionParent=defaults;
+const void* getRegionParent(void*) { return regionParent; }
+const void* getTreeDefault() { return defaults; }
 void reset(void*) {}
 std::atomic<unsigned> allocated{},released{};
 void* allocate(size_t n) { ++allocated; return std::malloc(n); }
@@ -22,24 +28,29 @@ using Row=void(*)(void*,void*);
 using Product=void(*)(void*,void*,const void*);
 Row rows[3]{};
 Product production{};
-using Text=Byte(*)(void*,const char*,void*);
-Text textOriginal{};
+
 const Layout* layout{};
 Byte* image{};
 using Limit=nmb::region::children::Limit;
 using LimitRead=void(*)(Limit*,Byte*,const Limit*);
-using Split=void*(*)(const void*,void*,uintptr_t,int*);
 LimitRead limitOriginal{};
-Split splitOriginal{};
 TokenMask limitSites{},thirdSites{};
 Reader thirdOriginal{};
 Byte thirdParty(void* property,void* reader) {
     return Capture::thirdParty(names,image,thirdSites,thirdOriginal,property,reader);
 }
-void* split(const void* string,void* out,uintptr_t unused,int* cursor) {
-    auto result=splitOriginal(string,out,unused,cursor);
-    Capture::token(game,_ReturnAddress(),result);
-    return result;
+int prepareTokens(Byte* base) {
+    using nmb::enum_xml::Tokens;
+    nmb::HookRegistry registry,conflict;
+    VERIFY(Tokens::require(registry,base) && Tokens::require(registry,base) && registry.hooks().size()==2);
+    void* other{};
+    VERIFY(conflict.require({"competitor",base+0x506f0,reinterpret_cast<void*>(reset),&other}));
+    VERIFY(!Tokens::require(conflict,base));
+    VERIFY(registry.create_all([](const nmb::HookSpec& spec){
+        return MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK;
+    }));
+    VERIFY(!Tokens::require(registry,base));
+    return 0;
 }
 void limitRow(Limit* row,Byte* input,const Limit* parent) {
     Capture::limit(names,image,limitSites,row->mask,[&]{limitOriginal(row,input,parent);});
@@ -47,11 +58,7 @@ void limitRow(Limit* row,Byte* input,const Limit* parent) {
 uint16_t convert(const void* token,uint16_t fallback) {
     return Capture::parse(game,_ReturnAddress(),token,fallback);
 }
-Byte text(void* reader,const char* key,void* out) {
-    auto result=textOriginal(reader,key,out);
-    if (result) Capture::regionText(game,_ReturnAddress(),out);
-    return result;
-}
+
 template<unsigned I> Byte choice(void* property,void* reader) {
     return Capture::choice(names,image,layout->choices[I],property,[&]{return properties[I](property,reader);});
 }
@@ -204,16 +211,18 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     VERIFY(hook(0x51370,pool_test::fold));
     VERIFY(hook(isSteam?0x43d5968:0x43d2088,allocate));
     VERIFY(hook(isSteam?0x43d5960:0x43d2080,release));
-    for(auto offset:{0x2062910,0x2078fe0,0x22e2790,0x2364490,0x22aa9b0,0x232c790})
+    for(auto offset:{0x2062910,0x2078fe0,0x22e2790,0x22aa9b0,0x232c790})
         VERIFY(hook(offset+(isSteam?0x39b0:0),getDefaults));
+    VERIFY(hook(isSteam?0x2367e40:0x2364490,getRegionParent));
+    VERIFY(hook(isSteam?0x2363800:0x235fe50,getTreeDefault));
     limitSites=isSteam?limitSteam:limitUbisoft;
     thirdSites=isSteam?thirdPartySteam:thirdPartyUbisoft;
     VERIFY(thirdSites.split==limitSites.split);
     VERIFY(hook(thirdSites.reader,thirdParty,reinterpret_cast<void**>(&thirdOriginal)));
     VERIFY(hook(isSteam?0x43d8d00:0x43d5420,pool_test::child_test::compareBytes));
-    VERIFY(hook(limitSites.split,split,reinterpret_cast<void**>(&splitOriginal)));
+    VERIFY(prepareTokens(image)==0);
     VERIFY(hook(limitSites.reader,limitRow,reinterpret_cast<void**>(&limitOriginal)));
-    VERIFY(hook(layout->text,text,reinterpret_cast<void**>(&textOriginal)));
+
     const Reader propertyHooks[]{choice<0>,choice<1>,choice<2>,choice<3>};
     const Row rowHooks[]{row<0>,row<1>,row<2>};
     for(unsigned i=0;i<4;++i)
@@ -244,6 +253,177 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         Node* child{};
         Node* next{};
     };
+    // The RegionID adapter shares a reader with the fixed FreeAreaType
+    // columns. Compare every byte, including inherited sparse tree rows.
+    {
+        Node root{0,"Root"},region{0,"RegionID","Extra00"},trees{0,"Trees"};
+        root.child=&region;
+        Node groups[21]{},fields[21][3]{};
+        char text[21][3][12]{};
+        const char* keysByIndex[]{"None","Lumberjack","Hunter","Hunter2","Coconut","Camphor",
+            "Citrus","LeafTrees","FirTrees","CypressTrees","Mod1","Mod2","Mod3","Mod4",
+            "Mod5","Mod6","Mod7","Mod8","Mod9","Mod10","Mod11"};
+        const char* columns[]{"GUID","Prio","PlantPercent"};
+        using Tree=std::array<int32_t,3>;
+        static_assert(sizeof(Tree)==12);
+        std::array<Tree,20> inherited{},initial{};
+        for (int i=0;i<21;++i) {
+            groups[i].name=keysByIndex[i];
+            groups[i].child=fields[i];
+            for(int j=0;j<3;++j) {
+                sprintf_s(text[i][j],"%d",10+i+30*j);
+                fields[i][j]={0,columns[j],text[i][j]};
+                if(j) fields[i][j-1].next=&fields[i][j];
+            }
+            if (i<20) {
+                inherited[i]={900+i,30+i,60+i};
+                initial[i]={1000+i,50+i,80+i};
+            }
+        }
+        constexpr size_t start=0x1140;
+        alignas(16) Byte parent[0x2000]{};
+        memcpy(parent+start,inherited.data(),sizeof inherited);
+        auto regionReader=reinterpret_cast<Reader>(image+layout->choices[0].reader);
+        for (bool hasParent:{false,true}) for (unsigned treeCase=0;treeCase<4;++treeCase) {
+            // Absent, empty, sparse, full. An unknown 21st key leads both lists.
+            region.next=treeCase?&trees:nullptr;
+            trees.child=nullptr;
+            auto expected=initial;
+            if (treeCase) expected=hasParent?inherited:decltype(inherited){};
+            if (treeCase>=2) for (int i=0;i<=20;++i) {
+                if (treeCase==2 && i%3==1) continue;
+                groups[i].next=trees.child;
+                trees.child=&groups[i];
+                fields[i][0].next=&fields[i][treeCase==2?2:1];
+                if(i==20) continue;
+                expected[i][0]=10+i;
+                if(treeCase==3) expected[i][1]=40+i;
+                expected[i][2]=70+i;
+            }
+            std::array<Byte,0x2000> control{};
+            for(unsigned trial=0;trial<3;++trial) {
+                // Add the unknown key only after capturing the original result.
+                const bool adapted=trial==2;
+                if(treeCase>=2) trees.child=trial?&groups[20]:groups[20].next;
+                alignas(16) Byte object[0x2000]{},input[0x140]{};
+                void* stack[8]{};
+                static void* vtable[]{nullptr,nullptr,nullptr,reinterpret_cast<void*>(reset)};
+                using pool_test::put;
+                put(object,0,vtable);
+                put(object,0x18,uint16_t{5});
+                memcpy(object+start,initial.data(),sizeof initial);
+                put(input,8,stack);
+                put(input,0x10,stack);
+                put(input,0x18,stack+8);
+                put(input,0x20,&root);
+                put(input,0x138,&root);
+                input[0x91]=1;
+                PoolCursor cursor(input);
+                regionParent=hasParent?parent:nullptr;
+                auto ok=(adapted?regionReader:properties[0])(object,input);
+                regionParent=defaults;
+                VERIFY(ok && cursor.restored() && allocated==released);
+                uint16_t id{};
+                memcpy(&id,object+0x18,2);
+                VERIFY(id==(adapted?8:5));
+                VERIFY(!memcmp(object+start,expected.data(),sizeof expected));
+                VERIFY(!memcmp(parent+start,inherited.data(),sizeof inherited));
+                put(object,0x18,uint16_t{});
+                if (!trial) memcpy(control.data(),object,sizeof object);
+                else VERIFY(!memcmp(control.data(),object,sizeof object));
+            }
+        }
+        // Retain a repeatable host-only check without depending on the
+        // extension DLL. Supply the two resolution events and use the real
+        // game XML stack and the three-field row reader for the extra name.
+        using nmb::free_area::Names;
+        using nmb::free_area::Trees;
+        using nmb::free_area::Entry;
+        using nmb::free_area::TreeAccess;
+        VERIFY(TreeAccess::sites(image,isSteam) && !TreeAccess::sites(image,!isSteam));
+        Entry tail[]{{"owner","TreeExtra"},{"owner","OtherTree"}};
+        std::vector<Entry> maximum;
+        for(unsigned i=0;i<236;++i) maximum.push_back({"owner","Extra"+std::to_string(i)});
+        VERIFY(Names::create(image,isSteam,maximum));
+        maximum.push_back({"owner","TooMany"});
+        VERIFY(!Names::create(image,isSteam,maximum));
+        auto definitions=Names::create(image,isSteam,tail);
+        VERIFY(definitions && !Names::create(image,!isSteam,tail));
+        for(auto invalid:{"None","mod10","_bad!","1leading","treeextra","count","invalid"}) {
+            tail[1].name=invalid;
+            VERIFY(!Names::create(image,isSteam,tail));
+        }
+        tail[1].name="OtherTree";
+        auto replacement=Names::create(image,isSteam,tail);
+        VERIFY(replacement);
+        alignas(16) Byte input[0x140]{},child[0x2000]{};
+        void* stack[8]{};
+        using pool_test::put;
+        put(input,8,stack);
+        put(input,0x10,stack);
+        put(input,0x18,stack+8);
+        put(input,0x20,&root);
+        put(input,0x138,&root);
+        input[0x91]=1;
+        PoolCursor cursor(input);
+        region.next=&trees;
+        trees.child=&groups[20];
+        groups[20].name="TreeExtra";
+        groups[20].next=nullptr;
+        memset(parent+0x1230,0x5a,24);
+        memset(child+0x1230,0x5a,24);
+        Trees::Pass pass(definitions),otherPass(definitions);
+        auto code=image+(isSteam?0x39b0:0);
+        auto decode=[&](Byte* target,const Byte* prior,const Trees* source) {
+            Trees::Read capture(pass,target);
+            capture.observe(target,prior,code+0x2360c50);
+            capture.observe(target,prior,code+0x236165d);
+            return capture.finish(true,definitions,input,source);
+        };
+        auto base=decode(parent,nullptr,nullptr);
+        VERIFY(base && cursor.restored() && base->row(20) && base->row(20)->guid==30 &&
+               base->row(20)->priority==60 && base->row(20)->percent==90);
+        trees.child=nullptr;
+        auto old=decode(child,parent,base.get());
+        VERIFY(old && old->row(20) && old->row(20)->percent==90);
+        trees.child=&groups[20];
+        groups[20].child=&fields[20][2];
+        fields[20][2].value="41";
+        auto current=decode(child,parent,base.get());
+        VERIFY(current && current->row(20) && !old->row(20) && current->row(20)->percent==41 &&
+               current->row(20)->priority==60 && current->firstMatch(pass,child,30)==20);
+        VERIFY(current->forward(pass,child,19)==child &&
+               !current->forward(pass,child,22) && !current->forward(pass,child,0xffff) &&
+               !current->forward(otherPass,child,20) && !current->forward(pass,parent,20));
+        VERIFY(pass.find(parent)==base && pass.find(child)==current && !otherPass.find(child));
+        auto view=current->forward(pass,child,20);
+        VERIFY(view && view!=child);
+        Tree extra{};
+        memcpy(&extra,view+0x1230,sizeof extra);
+        VERIFY(extra[0]==30 && extra[1]==60 && extra[2]==41);
+        for(unsigned j=0;j<24;++j) VERIFY(parent[0x1230+j]==0x5a && child[0x1230+j]==0x5a);
+        VERIFY(!decode(child,parent,nullptr) && !current->forward(pass,child,20) && !pass.find(child));
+        Trees::Read outer(pass,child);
+        outer.observe(child,parent,code+0x2360c50);
+        auto nested=decode(child,parent,base.get());
+        outer.observe(child,parent,code+0x236165d);
+        VERIFY(nested && !outer.finish(true,definitions,input,base.get()) && pass.find(child)==nested);
+        child[0x1140]^=1;
+        VERIFY(!pass.find(child));
+        child[0x1140]^=1;
+        VERIFY(pass.find(child)==nested);
+        Trees::Read foreign(otherPass,child);
+        foreign.observe(child,parent,code+0x2360c50);
+        foreign.observe(child,parent,code+0x236165d);
+        VERIFY(!foreign.finish(true,definitions,input,base.get()));
+        Trees::Read wrongNames(otherPass,child);
+        wrongNames.observe(child,nullptr,code+0x2360c50);
+        wrongNames.observe(child,nullptr,code+0x236165d);
+        VERIFY(!wrongNames.finish(true,replacement,input,nullptr));
+        pass.retire(parent);
+        VERIFY(!pass.find(parent));
+        VERIFY(!base->row(20) && !decode(child,parent,base.get()) && !nested->row(20) && cursor.restored());
+    }
     const Reader raw[]{original[0],original[1],original[2],thirdOriginal,properties[0],properties[1],properties[2],properties[3]};
     for(unsigned i=0;i<12;++i) {
         Node root{0,"Extra"},item{0,keys[i]};

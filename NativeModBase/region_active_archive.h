@@ -251,5 +251,13 @@ private:
 struct ArchiveProjection {
     RegionTable names;
     ActiveRegions active;
+    // The remaining names exist only to interpret this world's save data.
+    uint32_t registered{};
+    const NmbRegionAddition* editable(uint16_t ordinal) const noexcept {
+        if (registered>names.count || names.count>names.rows.size() ||
+            ordinal<8 || ordinal>=8+registered || !active.outgoing(ordinal)) return nullptr;
+        const auto& row=names.rows[ordinal-8];
+        return row.ordinal==ordinal ? &row : nullptr;
+    }
 };
 }

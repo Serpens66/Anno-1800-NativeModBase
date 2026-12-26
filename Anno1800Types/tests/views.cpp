@@ -29,6 +29,38 @@ int regionField(F field,size_t offset) {
     return 0;
 }
 int main() {
+    using Owner=catalog::ArchiveSessionOwner;
+    using Job=catalog::ArchiveSessionJob;
+    using Group=catalog::ArchiveSessionGroup;
+    using Session=catalog::ArchiveSessionContext;
+    using Descriptor=catalog::SessionDescriptor;
+    CHECK((!regionField<Descriptor,std::uintptr_t>(Descriptor::session,0)));
+    CHECK(Descriptor::path.offset==0x10 && Descriptor::layout.extent>=0x30);
+    CHECK((!regionField<Session>(Session::loadState,0x20)));
+    CHECK((!regionField<Session,std::uintptr_t>(Session::loadJob,0x28)));
+    CHECK((!regionField<Session,std::uintptr_t>(Session::manager,0x208)));
+    CHECK((!regionField<Owner,std::uintptr_t>(Owner::group,0x48)));
+    CHECK((!regionField<Owner,std::uintptr_t>(Owner::control,0x50)));
+    CHECK((!regionField<Owner,std::uintptr_t>(Owner::first,0x60)));
+    CHECK((!regionField<Owner,std::uintptr_t>(Owner::last,0x68)));
+    CHECK((!regionField<Owner,std::uintptr_t>(Owner::limit,0x70)));
+    CHECK((!regionField<Owner,std::uint8_t>(Owner::success,0x78)));
+    CHECK((!regionField<Group>(Group::pending,0x10)));
+    CHECK((!regionField<Job,std::uintptr_t>(Job::table,0)));
+    CHECK((!regionField<Job,std::uintptr_t>(Job::group,8)));
+    CHECK((!regionField<Job,std::uintptr_t>(Job::control,0x10)));
+    CHECK((!regionField<Job,std::uintptr_t>(Job::callable,0x18)));
+    CHECK((!regionField<Job,std::uintptr_t>(Job::active,0x50)));
+    static_assert(Job::payload.offset==0x20 && Job::layout.extent==0x58);
+    for(auto hash:{profiles::ubisoft34203,profiles::steam34201}) {
+        std::array<unsigned char,0x58> job{};
+        std::array<std::byte,16> copy;
+        copy.fill(std::byte{0x71});
+        for(size_t i=0;i<16;++i) job[0x20+i]=0x71;
+        auto reader=Job::layout.inspect(job.data(),hash);
+        CHECK(reader && reader->read(Job::payload)==copy);
+        CHECK(!job[0x1f] && job[0x20]==0x71 && job[0x2f]==0x71 && !job[0x30]);
+    }
     CHECK((!regionField<catalog::RegionAsset,std::uint16_t>(catalog::RegionAsset::regionId,0x18)));
     CHECK((!regionField<catalog::RegionMapTemplate,std::uint16_t>(catalog::RegionMapTemplate::templateRegion,0x42)));
     CHECK((!regionField<catalog::RegionMapGeneratorInput,std::uint16_t>(catalog::RegionMapGeneratorInput::setRegion,0x1a)));

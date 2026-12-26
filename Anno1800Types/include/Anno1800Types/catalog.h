@@ -596,6 +596,50 @@ template<const char (&Hash)[65], bool Paired = false> struct ArchiveParentWriter
                                                  : Layout<Tag>{Hash, 0xA8};
     inline static constexpr Field<Tag,std::uintptr_t> childQueue{layout, 0xA0}; // ptr
 };
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct ArchiveSessionContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x210)
+                                                 : Layout<Tag>{Hash, 0x210};
+    inline static constexpr Field<Tag,std::uint32_t> loadState{layout, 0x20}; // u32
+    inline static constexpr Field<Tag,std::uintptr_t> loadJob{layout, 0x28}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> manager{layout, 0x208}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct ArchiveSessionGroup {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
+    inline static constexpr Field<Tag,std::uint32_t> pending{layout, 0x10}; // u32
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct ArchiveSessionJob {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x58)
+                                                 : Layout<Tag>{Hash, 0x58};
+    inline static constexpr Field<Tag,std::uintptr_t> table{layout, 0x0}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> group{layout, 0x8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> control{layout, 0x10}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> callable{layout, 0x18}; // ptr
+    inline static constexpr Field<Tag,std::array<std::byte,16>> payload{layout, 0x20}; // b16
+    inline static constexpr Field<Tag,std::uintptr_t> active{layout, 0x50}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct ArchiveSessionOwner {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x79)
+                                                 : Layout<Tag>{Hash, 0x79};
+    inline static constexpr Field<Tag,std::uintptr_t> group{layout, 0x48}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> control{layout, 0x50}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> first{layout, 0x60}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> last{layout, 0x68}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> limit{layout, 0x70}; // ptr
+    inline static constexpr Field<Tag,std::uint8_t> success{layout, 0x78}; // u8
+};
 // vanilla.def | Both | vanilla-hotel-restore-20261214.md
 template<const char (&Hash)[65], bool Paired = false> struct AreaAttractivity {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -3962,7 +4006,9 @@ template<const char (&Hash)[65], bool Paired = false> struct SessionDescriptor {
     struct Tag;
     inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x42)
                                                  : Layout<Tag>{Hash, 0x42};
+    inline static constexpr Field<Tag,std::uintptr_t> session{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x8}; // u32
+    inline static constexpr Field<Tag,std::array<std::byte,32>> path{layout, 0x10}; // b32
     inline static constexpr Field<Tag,std::uint16_t> sessionId{layout, 0x40}; // u16
 };
 // scripting.def | Both | python-session-events.md
@@ -4822,6 +4868,14 @@ using ArchivePair = detail::ArchivePair<profiles::ubisoft34203, true>;
 static_assert(ArchivePair::layout.extent > 0);
 using ArchiveParentWriter = detail::ArchiveParentWriter<profiles::ubisoft34203, true>;
 static_assert(ArchiveParentWriter::layout.extent > 0);
+using ArchiveSessionContext = detail::ArchiveSessionContext<profiles::ubisoft34203, true>;
+static_assert(ArchiveSessionContext::layout.extent > 0);
+using ArchiveSessionGroup = detail::ArchiveSessionGroup<profiles::ubisoft34203, true>;
+static_assert(ArchiveSessionGroup::layout.extent > 0);
+using ArchiveSessionJob = detail::ArchiveSessionJob<profiles::ubisoft34203, true>;
+static_assert(ArchiveSessionJob::layout.extent > 0);
+using ArchiveSessionOwner = detail::ArchiveSessionOwner<profiles::ubisoft34203, true>;
+static_assert(ArchiveSessionOwner::layout.extent > 0);
 using AreaAttractivity = detail::AreaAttractivity<profiles::ubisoft34203, true>;
 static_assert(AreaAttractivity::layout.extent > 0);
 using AreaEconomy = detail::AreaEconomy<profiles::ubisoft34203, true>;
@@ -5781,6 +5835,14 @@ using ArchivePair = detail::ArchivePair<profiles::ubisoft34203>;
 static_assert(ArchivePair::layout.extent > 0);
 using ArchiveParentWriter = detail::ArchiveParentWriter<profiles::ubisoft34203>;
 static_assert(ArchiveParentWriter::layout.extent > 0);
+using ArchiveSessionContext = detail::ArchiveSessionContext<profiles::ubisoft34203>;
+static_assert(ArchiveSessionContext::layout.extent > 0);
+using ArchiveSessionGroup = detail::ArchiveSessionGroup<profiles::ubisoft34203>;
+static_assert(ArchiveSessionGroup::layout.extent > 0);
+using ArchiveSessionJob = detail::ArchiveSessionJob<profiles::ubisoft34203>;
+static_assert(ArchiveSessionJob::layout.extent > 0);
+using ArchiveSessionOwner = detail::ArchiveSessionOwner<profiles::ubisoft34203>;
+static_assert(ArchiveSessionOwner::layout.extent > 0);
 using AreaAttractivity = detail::AreaAttractivity<profiles::ubisoft34203>;
 static_assert(AreaAttractivity::layout.extent > 0);
 using AreaEconomy = detail::AreaEconomy<profiles::ubisoft34203>;
@@ -6741,6 +6803,14 @@ using ArchivePair = detail::ArchivePair<profiles::steam34201>;
 static_assert(ArchivePair::layout.extent > 0);
 using ArchiveParentWriter = detail::ArchiveParentWriter<profiles::steam34201>;
 static_assert(ArchiveParentWriter::layout.extent > 0);
+using ArchiveSessionContext = detail::ArchiveSessionContext<profiles::steam34201>;
+static_assert(ArchiveSessionContext::layout.extent > 0);
+using ArchiveSessionGroup = detail::ArchiveSessionGroup<profiles::steam34201>;
+static_assert(ArchiveSessionGroup::layout.extent > 0);
+using ArchiveSessionJob = detail::ArchiveSessionJob<profiles::steam34201>;
+static_assert(ArchiveSessionJob::layout.extent > 0);
+using ArchiveSessionOwner = detail::ArchiveSessionOwner<profiles::steam34201>;
+static_assert(ArchiveSessionOwner::layout.extent > 0);
 using AreaAttractivity = detail::AreaAttractivity<profiles::steam34201>;
 static_assert(AreaAttractivity::layout.extent > 0);
 using AreaEconomy = detail::AreaEconomy<profiles::steam34201>;

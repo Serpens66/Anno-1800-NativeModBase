@@ -53,19 +53,21 @@ bool Same(std::span<const NmbEnumAddition> table, std::span<const NmbEnumAdditio
             return a.id == b.id && !std::strncmp(a.name,b.name,sizeof a.name);
         });
 }
-bool FreezeRegions(const NmbRegionArchive& event,const WorldDirectory::World& world) {
-    if (!world.regionPrefix) return event.freeze_regions(0,nullptr,0,nullptr,0)!=0;
-    if (event.registered_regions!=*world.regionPrefix) return false;
-    const auto& mapping=world.regions;
+template<class Addition,class Mapping,class Freeze>
+bool FreezeRoutes(const Mapping& mapping,WorldDirectory::World::Prefix prefix,uint32_t registered,Freeze freeze) {
+    constexpr auto first=Mapping::Ids.size();
+    constexpr auto capacity=Mapping::Width-first;
+    if (registered!=prefix.size) return false;
+    if (!prefix.compatible) return freeze(0,nullptr,0,nullptr,0)!=0;
     const auto& saved=mapping.Saved();
     const auto& process=mapping.Process();
-    if (process.size()>24 || process.size()<*world.regionPrefix || saved.size()>process.size()) return false;
-    std::vector<NmbRegionAddition> table(process.size());
-    std::array<NmbEnumRoute,24> routes{};
+    if (process.size()>capacity || process.size()<prefix.size || saved.size()>process.size()) return false;
+    std::vector<Addition> table(process.size());
+    std::array<NmbEnumRoute,capacity> routes{};
     for (size_t i=0;i<process.size();++i) {
         const auto& row=process[i];
         auto& dst=table[i];
-        if (row.id!=12+i || row.ordinal!=8+i || row.definition.modId.size()>=sizeof dst.owner ||
+        if (row.id!=Mapping::Ids.back()+1+i || row.ordinal!=first+i || row.definition.modId.size()>=sizeof dst.owner ||
             row.definition.name.size()>=sizeof dst.name) return false;
         dst.id=static_cast<uint16_t>(row.id);
         dst.ordinal=static_cast<uint16_t>(row.ordinal);
@@ -74,14 +76,14 @@ bool FreezeRegions(const NmbRegionArchive& event,const WorldDirectory::World& wo
         // Inactive process entries may belong only to a different world.
         auto target=mapping.WriteOrdinal(row.ordinal);
         if (!target) continue;
-        if (target->ordinal<8 || target->ordinal-8>=saved.size()) return false;
-        auto& route=routes[target->ordinal-8];
+        if (target->ordinal<first || target->ordinal-first>=saved.size()) return false;
+        auto& route=routes[target->ordinal-first];
         if (route.saved_id) return false;
         route={static_cast<uint16_t>(target->id),static_cast<uint16_t>(target->ordinal),
             dst.ordinal,static_cast<uint16_t>(mapping.ReadId(target->id).has_value())};
     }
     for (size_t i=0;i<saved.size();++i) if (routes[i].saved_id!=saved[i].id) return false;
-    return event.freeze_regions(1,table.empty()?nullptr:table.data(),static_cast<uint32_t>(table.size()),
+    return freeze(1,table.empty()?nullptr:table.data(),static_cast<uint32_t>(table.size()),
         saved.empty()?nullptr:routes.data(),static_cast<uint32_t>(saved.size()))!=0;
 }
 struct Release {
@@ -109,13 +111,20 @@ uint32_t __cdecl WorldDirectory::Receive(const NmbEvent* event,void* context) no
     Release guard{self->exchanging_};
     try {
         NmbRegionArchive regional{};
-        const bool trial=pass.size==sizeof regional && pass.phase==NMB_ENUM_CONFIRM;
+        NmbAllocationArchive combined{};
+        NmbFreeAreaArchive fourth{};
+        const bool trees=pass.size==sizeof fourth && pass.phase==NMB_ENUM_CONFIRM;
+        const bool items=trees || (pass.size==sizeof combined && pass.phase==NMB_ENUM_CONFIRM);
+        const bool trial=items || (pass.size==sizeof regional && pass.phase==NMB_ENUM_CONFIRM);
         if (pass.size!=event->payload_size || (!trial && pass.size!=sizeof pass)) {
             self->Abort(pass.generation);
             return NMB_VOTE_NONE;
         }
         if (trial) std::memcpy(&regional,event->payload,sizeof regional);
-        if (!self->Exchange(pass,trial?&regional:nullptr)) self->Abort(pass.generation);
+        if (items) std::memcpy(&combined,event->payload,sizeof combined);
+        if (trees) std::memcpy(&fourth,event->payload,sizeof fourth);
+        if (!self->Exchange(pass,trial?&regional:nullptr,items?&combined:nullptr,trees?&fourth:nullptr))
+            self->Abort(pass.generation);
     } catch (...) { self->Abort(pass.generation); }
     return NMB_VOTE_NONE;
 }
@@ -139,7 +148,13 @@ bool WorldDirectory::EditPin(const NmbEnumPin& pin) {
     return pass.freeze(output.data(),static_cast<uint32_t>(output.size()),nullptr,0)!=0;
 }
 
-bool WorldDirectory::Exchange(const NmbEnumArchive& pass,const NmbRegionArchive* regional) {
+bool WorldDirectory::Exchange(const NmbEnumArchive& pass,const NmbRegionArchive* regional,
+                              const NmbAllocationArchive* items,
+                              const NmbFreeAreaArchive* trees) {
+    if (trees && (!items || trees->free_area_version!=1 || !trees->freeze_free_areas ||
+        trees->registered_free_areas>saved::FreeAreaMapping::Width-saved::FreeAreaMapping::Names.size())) return false;
+    if (items && (!regional || items->allocation_version!=1 || !items->freeze_allocations ||
+        items->registered_allocations>21)) return false;
     if (regional && (regional->region_version!=1 || !regional->freeze_regions ||
         regional->registered_regions>24)) return false;
     if (pass.size<sizeof pass || pass.version!=NMB_ENUM_ARCHIVE_VERSION || !pass.generation ||
@@ -173,7 +188,7 @@ bool WorldDirectory::Exchange(const NmbEnumArchive& pass,const NmbRegionArchive*
     }
     if (pass.phase!=NMB_ENUM_CONFIRM || !pass.freeze || pass.extend || pass.copy_record) return false;
     auto world=Confirm(pass.generation,table,pass.source_sequence);
-    if (!world || pass.bytes!=world->original.size()) return false;
+    if (!world || world->combined!=bool(items) || world->freeAreaTrial!=bool(trees) || pass.bytes!=world->original.size()) return false;
     Abort(pass.generation); // Process slots survive. The host now owns publication.
     const auto& mapping=world->mapping;
     std::array<NmbEnumRoute,saved::MaxEntries> routes{};
@@ -184,7 +199,12 @@ bool WorldDirectory::Exchange(const NmbEnumArchive& pass,const NmbRegionArchive*
         routes[count++]={static_cast<uint16_t>(entry.id),static_cast<uint16_t>(entry.ordinal),
             static_cast<uint16_t>(process->ordinal),static_cast<uint16_t>(mapping.ReadId(entry.id).has_value())};
     }
-    if (regional && !FreezeRegions(*regional,*world)) return false;
+    if (regional && !FreezeRoutes<NmbRegionAddition>(world->regions,world->regionPrefix,
+            regional->registered_regions,regional->freeze_regions)) return false;
+    if (items && !FreezeRoutes<NmbItemAllocationAddition>(world->allocations,world->allocationPrefix,
+            items->registered_allocations,items->freeze_allocations)) return false;
+    if (trees && !FreezeRoutes<NmbFreeAreaAddition>(world->freeAreas,world->freeAreaPrefix,
+            trees->registered_free_areas,trees->freeze_free_areas)) return false;
     const bool omit=world->omit();
     if (!pass.freeze(omit?nullptr:world->encoded.data(),
         omit?0u:static_cast<uint32_t>(world->encoded.size()),count?routes.data():nullptr,count)) return false;
@@ -212,6 +232,8 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
     }
     source_.archiveTail_=false;
     source_.regionConfirmed_=source_.regionProcess_.size();
+    source_.allocationConfirmed_=source_.allocationProcess_.size();
+    source_.freeAreaConfirmed_=source_.freeAreaProcess_.size();
     std::array<const char*,saved::FirstOrdinal> reserved{};
     for (size_t i=0; i<reserved.size(); ++i) reserved[i]=source_.prefix_[i].name;
     source_.confirmed_=static_cast<uint32_t>(table.size());
@@ -220,15 +242,18 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
     // Carry Region definitions through a save even while live Region
     // consumers remain disabled. Only the private CONFIRM trial receives
     // a projection. Never publish its world-only suffix as process names.
-    saved::Directory prior,regions;
+    // ItemAllocation's process prefix is distinct from this world's
+    // saved order. Never assign a saved-only name to an active owner.
+    saved::Directory prior,regions,allocations,trees;
     std::vector<saved::SavedMenu> menus;
     if (input.status == NMB_SAVE_DATA_PRESENT) {
         auto bytes=static_cast<const uint8_t*>(input.payload);
         world->original.assign(bytes,bytes+input.payload_size);
-        if (saved::DecodeWorld(world->original,reserved,prior,regions,menus)!=saved::Status::Ok) return false;
+        if (saved::DecodeWorld(world->original,reserved,prior,regions,menus,&allocations,&trees)!=saved::Status::Ok) return false;
     }
     const auto status=saved::RegionMapping::Build(regions,source_.regionProcess_,source_.regionActive_,world->regions);
-    if (status==saved::Status::Ok) world->regionPrefix=source_.regionProcess_.size();
+    world->combined=source_.combined_;
+    world->regionPrefix={source_.regionProcess_.size(),status==saved::Status::Ok};
     if (status!=saved::Status::Ok) {
         ReportMismatch(source_.log_,"Region",status,regions,source_.regionProcess_);
         // A valid but incompatible Region directory stays intact. Disable
@@ -238,15 +263,37 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
             saved::RegionMapping::Build(regions,{},{},world->regions)!=saved::Status::Ok) return false;
         source_.log_("serp.nativeenumextensions: incompatible Region registrations, preserving saved regions without edits");
     }
+    auto allocationStatus=saved::ItemAllocationMapping::Build(allocations,source_.allocationProcess_,
+                                                              source_.allocationActive_,world->allocations);
+    world->allocationPrefix={source_.allocationProcess_.size(),allocationStatus==saved::Status::Ok};
+    if (allocationStatus!=saved::Status::Ok) {
+        ReportMismatch(source_.log_,"ItemAllocation",allocationStatus,allocations,source_.allocationProcess_);
+        // The private trial has no gameplay routes. Preserve the existing
+        // directory without accepting an incompatible set of additions.
+        if ((allocationStatus!=saved::Status::OwnerConflict && allocationStatus!=saved::Status::Full &&
+             allocationStatus!=saved::Status::IdExhausted) ||
+            saved::ItemAllocationMapping::Build(allocations,{},{},world->allocations)!=saved::Status::Ok) return false;
+    }
+    world->freeAreaTrial=source_.freeAreaTrial_;
+    const auto treeStatus=world->freeAreas.Build(trees,source_.freeAreaProcess_,source_.freeAreaActive_);
+    world->freeAreaPrefix={source_.freeAreaProcess_.size(),treeStatus==saved::Status::Ok};
+    if (treeStatus!=saved::Status::Ok) {
+        ReportMismatch(source_.log_,"FreeAreaType",treeStatus,trees,source_.freeAreaProcess_);
+        // As with the allocation trial, an incompatible world keeps its original
+        // directory without publishing any translation for this category.
+        if ((treeStatus!=saved::Status::OwnerConflict && treeStatus!=saved::Status::Full &&
+             treeStatus!=saved::Status::IdExhausted) ||
+            world->freeAreas.Build(trees,{},{})!=saved::Status::Ok) return false;
+    }
     const auto unique=saved::Reconcile(prior,source_.proposed_,source_.active_,reserved,world->mapping);
     if (unique!=saved::Status::Ok) {
         ReportMismatch(source_.log_,"UniqueType",unique,prior,source_.proposed_);
         return false;
     }
-    if (saved::EncodeWorld(world->mapping.Saved(),world->regions.Saved(),menus,reserved,world->encoded)!=saved::Status::Ok)
+    if (saved::EncodeWorld(world->mapping.Saved(),world->regions.Saved(),menus,reserved,world->encoded,world->allocations.Saved(),world->freeAreas.Saved())!=saved::Status::Ok)
         return false;
     if (!menus.empty() && status==saved::Status::Ok) {
-        auto editor=std::make_shared<Editor>(last_,receipt,world->regions,world->mapping.Saved());
+        auto editor=std::make_shared<Editor>(last_,receipt,world->regions,world->mapping.Saved(),world->allocations.Saved(),world->freeAreas.Saved());
         for (size_t i=0;i<reserved.size();++i) editor->reserved[i]=reserved[i];
         world->editor=std::move(editor);
     }

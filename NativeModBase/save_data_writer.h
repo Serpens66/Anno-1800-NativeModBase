@@ -120,5 +120,12 @@ public:
         return true;
     }
     bool completed() const noexcept { return state_==State::Done; }
+    // Only on the manager thread, while all original arguments are live.
+    // A generation can have multiple menu revisions. Bind the exact snapshot.
+    bool emittedFor(WorldKey now,const void* request,const void* db,const void* context,
+                    const std::shared_ptr<const Snapshot>& snapshot) const noexcept {
+        return completed() && snapshot==snapshot_ && context_==context && archive_.object==db &&
+            matches(now,request,db,context) && slot()==archive_;
+    }
 };
 } // namespace nmb::save_data::native

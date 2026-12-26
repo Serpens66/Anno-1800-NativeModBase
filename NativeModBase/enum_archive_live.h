@@ -1,5 +1,6 @@
 #pragma once
-#include "enum_archive_world.h"
+#include "enum_archive_session_jobs.h"
+#include "enum_archive_session.h"
 
 namespace nmb::enum_archive::live {
 using Byte=src::Byte;
@@ -128,7 +129,7 @@ inline bool editPin(const ArchiveView& view,NmbEnumPin pin,src::Dispatch dispatc
 }
 
 inline bool enabled() { return src::enabled.load(std::memory_order_acquire) && owner && delivery_active(); }
-inline bool site(void* pc,size_t u,size_t s) { return pc==image+(steam?s:u); }
+inline bool site(const void* pc,size_t u,size_t s) { return pc==image+(steam?s:u); }
 inline void log(const char* line) noexcept { try { src::logLine(line); } catch (...) {} }
 
 inline WorldKey identify(void* loader) {
@@ -165,6 +166,8 @@ struct Saving {
     void* request;
     native::Writer& writer;
     Lease directory;
+    std::shared_ptr<const sd::Snapshot> snapshot;
+    bool sessionsConfirmed{};
 };
 struct Scope {
     inline static thread_local Scope* top{};
@@ -173,20 +176,44 @@ struct Scope {
     Saving* saving{};
     void* db{};
     const Directory* directory{};
+    // Only the emitting manager owns the job set. Never share this
+    // stack frame with workers or inherit it across nested managers.
+    enum class Phase { Idle, Enumerating, Waiting, Joined, Failed };
+    Phase phase{};
+    const void* sessionContext{};
+    const Byte* sessionOwner{};
+    std::unique_ptr<SessionJobs> jobs;
     Scope() {top=this;}
     ~Scope(){top=outer;}
 };
-inline Lease stage(WorldKey key,sd::MetaField input) {
+// Private manager-side handoff. A copied job never relies on this thread's
+// scope. Only the producer and its matching wait can consult the parent.
+inline bool sessionBatch(SessionJobs& jobs,bool joining,const void* caller,const uint8_t* ownerToken,
+                         const void* waited,const void* context) {
+    auto frame=Scope::top;
+    auto save=frame && frame->outer ? frame->outer->saving : nullptr;
+    if (!save || !save->directory || frame->directory!=save->directory.get() || !frame->db) return false;
+    const auto receipt=save->directory->receipt;
+    const bool isActive=stillActive(save->key,save->directory,receipt);
+    if (joining) return jobs.join(caller,waited,ownerToken,save->key,receipt,save->writer,save->request,
+                                  frame->db,context) && isActive;
+    return isActive && !waited && jobs.begin(caller,ownerToken,save->key,save->directory,receipt,save->writer,
+                                            save->request,frame->db,context,save->snapshot);
+}
+inline Lease stage(WorldKey key,sd::MetaField input,region::RegionTable* trial=nullptr,
+                   src::AllocationTable* allocations=nullptr,src::FreeAreaTable* trees=nullptr) {
+    if ((trees && !allocations) || (allocations && !trial)) return {};
     uintptr_t registry{};
     if (!src::installed || !key.selected || !key.generation ||
         !unique_types::read(image+src::installed->l.registry,&registry,sizeof registry) || !registry) return {};
     auto receipt=src::pass.published();
     if (!receipt && input.status==sd::FieldStatus::Present && !input.bytes.empty() &&
         input.bytes.size()<=sd::MaxEnvelopeBytes)
-        receipt=src::restoreSources(src::pass,*src::installed,registry);
-    if (!receipt || receipt!=src::pass.published()) return {};
-    auto directory=prepareDirectory(*owner,key.generation,input,*src::installed,registry,src::pass,src::dispatch,receipt);
-    if (!directory && receipt && receipt==src::pass.published() && src::enabled.load())
+        receipt=src::restoreSources(src::pass,*src::installed,registry,trial,allocations,trees);
+    if (!receipt || receipt!=src::pass.publishedFor(trial,allocations,trees)) return {};
+    auto directory=prepareDirectory(*owner,key.generation,input,*src::installed,registry,src::pass,
+                                    src::dispatch,receipt,trial,allocations,trees);
+    if (!directory && receipt==src::pass.publishedFor(trial,allocations,trees) && src::enabled.load())
         directory=preserveField(input,key.generation,receipt);
     return directory;
 }
@@ -257,16 +284,62 @@ __declspec(noinline) inline void Enqueue(void* job,void* desc,void* pair,uint8_t
     SetLastError(result);
 }
 
+// Snapshot the admitted front under guard. A parallel or nested Execute
+// may invalidate the candidate but never mutates the reader's own view.
+struct ReadVisit {
+    enum class Phase { Idle, Waiting, Restoring, Parsing, Inside, Left, Parsed, Done, Failed };
+    inline static thread_local ReadVisit* top{};
+    ReadVisit* outer=top;
+    SessionRead::Mask mask;
+    Phase phase{};
+    World world;
+    void* job{};
+    bool fromPath{};
+    SessionRead* reader{};
+    const void* retained{};
+    ReadVisit() { top=this; }
+    ~ReadVisit() { top=outer; }
+    void begin(const World& admitted,void* token) {
+        auto& dir=admitted.directory;
+        if (!dir || (!dir->regions && !dir->freeAreas) || !admitted.queue[admitted.index].pair) return;
+        phase=Phase::Failed;
+        try { world=admitted; }
+        catch (const std::bad_alloc&) { return; }
+        job=token;
+        phase=Phase::Waiting;
+    }
+    bool currentJob() const {
+        auto epoch=mode::singlePlayer();
+        const void* activeJob{};
+        return epoch.id && epoch.id==world.key.generation && epoch.stamp.meta>8 &&
+            reinterpret_cast<const void*>(epoch.stamp.meta-8)==world.key.manager &&
+            mode::scalar(epoch.stamp.meta-8,off::MetaGameManager::sessionJob.offset,activeJob) &&
+            activeJob==job;
+    }
+    bool confirmed(const World& original,uint64_t receipt) const {
+        return phase==Phase::Idle || (phase==Phase::Done && original.bound(world.key,receipt) &&
+            original.directory==world.directory && original.index==world.index &&
+            original.queue==world.queue && world.front(job));
+    }
+};
+
 template<bool starting> __declspec(noinline) void Queue(void* job) {
     auto original=starting ? start : execute;
-    if (!enabled()) return original(job);
     auto error=GetLastError();
+    ReadVisit visit;
+    if (!enabled()) {
+        SetLastError(error);
+        return original(job);
+    }
     std::shared_ptr<World> pending;
     {
         auto epoch=mode::singlePlayer();
         std::lock_guard lock(guard);
         if (candidate && candidate->job==job && candidate->key.generation==epoch.id) {
-            if (candidate->enter(job,starting)) pending=candidate;
+            if (candidate->enter(job,starting)) {
+                pending=candidate;
+                if constexpr (!starting) visit.begin(*pending,job);
+            }
             else log("enum archive rejected session queue entry");
         }
     }
@@ -274,8 +347,14 @@ template<bool starting> __declspec(noinline) void Queue(void* job) {
     original(job);
     auto result=GetLastError();
     if (pending) {
+        const auto receipt=visit.phase==ReadVisit::Phase::Idle ? 0 : src::pass.published();
+        const bool jobCurrent=visit.phase==ReadVisit::Phase::Idle || visit.currentJob();
         std::lock_guard lock(guard);
-        if (candidate==pending && !pending->leave(job,starting)) log("enum archive rejected session queue result");
+        if (candidate==pending && (!jobCurrent || !visit.confirmed(*pending,receipt))) {
+            pending->reject();
+            log("enum archive rejected unconfirmed session reader");
+        } else if (candidate==pending && !pending->leave(job,starting))
+            log("enum archive rejected session queue result");
     }
     SetLastError(result);
 }
@@ -322,13 +401,15 @@ __declspec(noinline) inline uint8_t WriteWorld(void* loader,void* request) {
         return write(loader,request);
     }
     native::Writer writer(key,request,native::RequestPair(request),view.snapshot);
-    Saving saving{key,request,writer,view.directory};
+    Saving saving{key,request,writer,view.directory,view.snapshot};
     Scope frame;
     frame.saving=&saving;
     SetLastError(error);
     const auto ok=write(loader,request);
     const auto result=GetLastError();
-    log(ok && writer.completed() ? "enum archive emitted before children" : "enum archive write incomplete");
+    const bool requireJoin=view.directory->regions || view.directory->freeAreas;
+    log(ok && writer.completed() && (!requireJoin || saving.sessionsConfirmed)
+        ? "enum archive emitted before children" : "enum archive write incomplete");
     SetLastError(result);
     return ok;
 }
@@ -366,10 +447,19 @@ __declspec(noinline) inline void Manager(void* manager,void* db,void* context) {
         if (key.manager==manager && stillActive(key,save->directory,save->directory->receipt) &&
             save->writer.enter(key,save->request,db,context) &&
             save->writer.writeBeforeChildren(key,save->request,db,context,codec.lookup,
-                reinterpret_cast<native::BlobWriter>(image+0xb1840))) frame.directory=save->directory.get();
+                reinterpret_cast<native::BlobWriter>(image+0xb1840))) {
+            frame.directory=save->directory.get();
+            if (frame.directory->regions || frame.directory->freeAreas) frame.sessionContext=context;
+        }
     }
     SetLastError(error);
     meta(manager,db,context);
+    if (frame.sessionContext) {
+        auto result=GetLastError();
+        parent->saving->sessionsConfirmed=frame.phase==Scope::Phase::Joined;
+        frame.jobs.reset();
+        SetLastError(result);
+    }
 }
 
 __declspec(noinline) inline void Type(void* self,void* db,uint16_t* ordinal) {

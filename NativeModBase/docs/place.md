@@ -28,7 +28,7 @@ static int on_crown_falls(uint16_t area) {
 
 - **When to call.** Only synchronously inside a policy or shared detour callback of this host. While the original function runs, the table is unavailable. The answer concerns the session selected on the calling thread, which can differ from the visible one.
 - **`cursor_area` is local UI state.** Use it for menus. Using it for simulation decisions causes desyncs. `tile_area`, `island` and `planter` read session data.
-- **`planter`** translates the tree type of a BuildTrees command into the building GUID, using the region of the selected session. An unused type returns NONE.
+- **`planter`** translates the tree type of a BuildTrees command into the building GUID, using the region of the selected session. An unused type returns NONE. Types 0–19 use the original table. In the experimental FreeAreaType path, values 20–255 require a registered name and a matching row for the current Region in the same source pass. Missing or stale rows and larger values return NONE and clear the output. The default host has no active extra rows.
 - **Keys.** Area and island IDs belong to one game. Across games use the session GUID with the map path, or the label where one exists. Compare paths without case. Two islands of a session can share a path.
 - **Strings are copies** with terminator. A path over 511 or a label over 127 characters returns UNAVAILABLE and no partial text.
 - **Cost.** Each call runs Vanilla's lookup again. Check cheap conditions first in frequent callbacks.
