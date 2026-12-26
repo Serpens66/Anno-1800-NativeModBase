@@ -379,7 +379,10 @@ inline Lease prepareDirectory(const std::string& owner,uint64_t generation,const
     if (sourceMode) {
         result->regions.reset();
         result->allocations.reset();
-        if (sourceMode==NMB_SOURCE_SOCKETS) result->freeAreas.reset();
+        // A stock-only world needs no grid callbacks. A saved-only route
+        // still needs both directions even when no XML provider is present.
+        if (sourceMode==NMB_SOURCE_SOCKETS || (result->freeAreas && !result->freeAreas->count))
+            result->freeAreas.reset();
     }
     if (!exchange.output.bytes.empty()) records.insert_or_assign(owner,std::move(exchange.output));
     if ((!records.empty() || field.status==sd::FieldStatus::Present) &&

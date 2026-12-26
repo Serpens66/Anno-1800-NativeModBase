@@ -29,8 +29,11 @@
 #endif
 #ifdef NMB_ENUM_SOCKETS
 #include "enum_cache_group.h"
-#ifdef NMB_ENUM_REWARD_TRIAL
-#if defined(NMB_ENUM_TREE_TRIAL) && !defined(NMB_ENUM_REGION_TRIAL)
+#if defined(NMB_ENUM_TREES) || defined(NMB_ENUM_REWARD_TRIAL)
+#define NMB_ENUM_SESSIONS
+#endif
+#ifdef NMB_ENUM_SESSIONS
+#ifdef NMB_ENUM_TREES
 #include "free_area_group.h"
 #endif
 #include "enum_archive_session_group.h"
@@ -614,15 +617,15 @@ void Initialize() {
             !policies.wants(NMB_CAP_SAVE_DATA);
     };
     std::shared_ptr<nmb::enum_sources::Catalog> socketCatalog;
-#ifdef NMB_ENUM_REWARD_TRIAL
-#if defined(NMB_ENUM_TREE_TRIAL) && !defined(NMB_ENUM_REGION_TRIAL)
-    nmb::free_area::LoaderGroup treeTrial;
+#ifdef NMB_ENUM_SESSIONS
+#ifdef NMB_ENUM_TREES
+    nmb::free_area::LoaderGroup treeGroup;
 #endif
-    nmb::enum_archive::live::sessions::StartupGroup sessionTrial;
+    bool sessionsAvailable=false;
+    nmb::enum_archive::live::sessions::StartupGroup sessionGroup;
 #endif
     if (socketDemand()) {
-        // Isolated startup harness only. Neither ASI target requests
-        // the additional reward and session callbacks.
+        // The extra reward hooks are only used by the regional test.
 #ifdef NMB_ENUM_REWARD_TRIAL
         constexpr bool rewardTrial=true;
 #else
@@ -649,26 +652,34 @@ void Initialize() {
         }
     }
     if (socketDemand()) {
-#ifdef NMB_ENUM_REWARD_TRIAL
-#if defined(NMB_ENUM_TREE_TRIAL) && !defined(NMB_ENUM_REGION_TRIAL)
-        if (!treeTrial.stage(hooks,reserved,base,steam,ModuleLog)) {
-            activation.store(NMB_CAP_UNAVAILABLE);
-            Log("enum Region tree reader preflight failed\r\n");
-            return;
+#ifdef NMB_ENUM_SESSIONS
+#ifdef NMB_ENUM_TREES
+        // Keep both registries at the socket boundary until the session
+        // callbacks and all tree consumers have passed preflight.
+        auto beforeTrees=hooks;
+        auto socketClaims=reserved;
+        sessionsAvailable=sessionGroup.stage(hooks,reserved,base,steam) &&
+            treeGroup.stage(hooks,reserved,base,steam,ModuleLog);
+        if (!sessionsAvailable) {
+            hooks=std::move(beforeTrees);
+            reserved=std::move(socketClaims);
+            Log("ERROR FreeAreaType preflight failed, continuing with sockets and UniqueType\r\n");
         }
-#endif
-        if (!sessionTrial.stage(hooks,reserved,base,steam)) {
+#else
+        sessionsAvailable=sessionGroup.stage(hooks,reserved,base,steam);
+        if (!sessionsAvailable) {
             activation.store(NMB_CAP_UNAVAILABLE);
             Log("enum session trial preflight failed\r\n");
             return;
         }
 #endif
+#endif
         socketCatalog=std::make_shared<nmb::enum_sources::Catalog>();
 #if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
         // The controlled fixture supplies no ItemAllocation or FreeAreaType.
         socketCatalog->sourceMode=NMB_SOURCE_ALL;
-#elif defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_TREE_TRIAL)
-        socketCatalog->sourceMode=NMB_SOURCE_SOCKETS_TREES;
+#elif defined(NMB_ENUM_TREES)
+        socketCatalog->sourceMode=sessionsAvailable?NMB_SOURCE_SOCKETS_TREES:NMB_SOURCE_SOCKETS;
 #else
         socketCatalog->sourceMode=NMB_SOURCE_SOCKETS;
 #endif
@@ -725,11 +736,11 @@ void Initialize() {
         return true;
 #else
 #ifdef NMB_ENUM_SOCKETS
-#ifdef NMB_ENUM_REWARD_TRIAL
-#if defined(NMB_ENUM_TREE_TRIAL) && !defined(NMB_ENUM_REGION_TRIAL)
-        if (treeTrial.owns(spec.target)) return socketDemand();
+#ifdef NMB_ENUM_SESSIONS
+#ifdef NMB_ENUM_TREES
+        if (sessionsAvailable && treeGroup.owns(spec.target)) return socketDemand();
 #endif
-        if (sessionTrial.owns(spec.target)) return socketDemand();
+        if (sessionsAvailable && sessionGroup.owns(spec.target)) return socketDemand();
 #endif
         if (socketCatalog && nmb::enum_sources::cache_group::owns(spec.target)) return socketDemand();
 #endif
@@ -744,11 +755,11 @@ void Initialize() {
     const auto imageBase = reinterpret_cast<uintptr_t>(base);
     const auto rejectLocal=[&](const nmb::HookSpec& spec,const char* why) {
 #ifdef NMB_ENUM_SOCKETS
-#ifdef NMB_ENUM_REWARD_TRIAL
-#if defined(NMB_ENUM_TREE_TRIAL) && !defined(NMB_ENUM_REGION_TRIAL)
-        if (treeTrial.owns(spec.target)) return false;
+#ifdef NMB_ENUM_SESSIONS
+#ifdef NMB_ENUM_TREES
+        if (sessionsAvailable && treeGroup.owns(spec.target)) return false;
 #endif
-        if (sessionTrial.owns(spec.target)) return false;
+        if (sessionsAvailable && sessionGroup.owns(spec.target)) return false;
 #endif
         if (socketCatalog && nmb::enum_sources::cache_group::owns(spec.target)) return false;
 #endif
@@ -832,14 +843,14 @@ void Initialize() {
         status = MH_UNKNOWN;
     }
 #endif
-#ifdef NMB_ENUM_REWARD_TRIAL
-#if defined(NMB_ENUM_TREE_TRIAL) && !defined(NMB_ENUM_REGION_TRIAL)
-    if (status==MH_OK && socketDemand() && !treeTrial.verify(hooks,false)) {
+#ifdef NMB_ENUM_SESSIONS
+#ifdef NMB_ENUM_TREES
+    if (status==MH_OK && sessionsAvailable && socketDemand() && !treeGroup.verify(hooks,false)) {
         phase="enum_tree_reader_verification_failed";
         status=MH_UNKNOWN;
     }
 #endif
-    if (status==MH_OK && socketDemand() && !sessionTrial.verify(hooks,false)) {
+    if (status==MH_OK && sessionsAvailable && socketDemand() && !sessionGroup.verify(hooks,false)) {
         phase="enum_session_trial_trampolines_failed";
         status=MH_UNKNOWN;
     }
@@ -861,14 +872,14 @@ void Initialize() {
         phase = "published_patch_mismatch";
         status = MH_UNKNOWN;
     }
-#ifdef NMB_ENUM_REWARD_TRIAL
-#if defined(NMB_ENUM_TREE_TRIAL) && !defined(NMB_ENUM_REGION_TRIAL)
-    if (status==MH_OK && socketDemand() && !treeTrial.verify(hooks,true)) {
+#ifdef NMB_ENUM_SESSIONS
+#ifdef NMB_ENUM_TREES
+    if (status==MH_OK && sessionsAvailable && socketDemand() && !treeGroup.verify(hooks,true)) {
         phase="enum_tree_reader_verification_failed";
         status=MH_UNKNOWN;
     }
 #endif
-    if (status==MH_OK && socketDemand() && !sessionTrial.verify(hooks,true)) {
+    if (status==MH_OK && sessionsAvailable && socketDemand() && !sessionGroup.verify(hooks,true)) {
         phase="enum_session_trial_activation_failed";
         status=MH_UNKNOWN;
     }
@@ -893,10 +904,10 @@ void Initialize() {
         phase="enum_reward_walk_activation_failed";
         status=nmb::enum_sources::cache_group::installWalks(hooks);
     }
-#if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_TREE_TRIAL) && !defined(NMB_ENUM_REGION_TRIAL)
-    if (status==MH_OK && socketDemand()) {
+#ifdef NMB_ENUM_TREES
+    if (status==MH_OK && sessionsAvailable && socketDemand()) {
         phase="enum_tree_cell_activation_failed";
-        status=treeTrial.install(hooks);
+        status=treeGroup.install(hooks);
     }
 #endif
     if (status==MH_OK && socketDemand() && (!socketCatalog || !nmb::enum_sources::cache_group::publish(hooks))) {

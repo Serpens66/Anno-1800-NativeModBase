@@ -6,13 +6,12 @@
 #include "place_context.h"
 
 namespace nmb::free_area {
-// The shared Region getter is installed once by the reward group.
 // Both XML readers require an active worker for the current selection.
 class Consumers {
     using Guard=item_allocation::HookCheck;
     using Entry=Guard::Entry;
     using Getter=const Byte*(*)(const void*);
-    inline static Getter getter_{};
+    inline static Getter getter_{},region_{};
     inline static Productivity::Reader reader_{};
     inline static TreeAccess::Count count_{};
     inline static TreeAccess::Neighbor neighbor_{};
@@ -45,6 +44,10 @@ class Consumers {
         auto result=getter_(asset);
         return TreeAccess::productivity(result,caller,base_,steam_);
     }
+    static const Byte* regionProperty(const void* asset) {
+        auto caller=_ReturnAddress();
+        return TreeAccess::resolve(region_(asset),caller);
+    }
     static void count(void* receiver,int x,int y,uint16_t type,Byte added) {
         Context context;
         TreeAccess::count(context.rows(),nmb::place::currentRegionProperty,count_,receiver,x,y,type,added);
@@ -70,7 +73,7 @@ class Consumers {
     };
     std::unique_ptr<CellPlan::Target,Release> slot_;
     std::optional<CellPlan> cells_;
-    std::array<HookSpec,8> specs_{};
+    std::array<HookSpec,9> specs_{};
     // The collector builds the stack capture consumed by Neighbor. The
     // recount helper must tail-call the shared Region getter at the same PC.
     template<class Check>
@@ -116,6 +119,7 @@ class Consumers {
         Byte code[0x1740]{};
         // Count and Neighbor span five and four adjacent unwind records.
         constexpr struct {Entry entry; const char *u,*s;} checks[]{
+            {Entry::Seven,nmb::place::Ubisoft.regionProperty.sha256,nmb::place::Steam.regionProperty.sha256},
             {Entry::Seven,"f6189adb6c2d16351bee0c72bc618cdb90eccddbe8486cf6cb1e25ee18f4fcf8","dfd7dc38535a9a712d00990cbc9360cb9c8b7da1a953b8e56919d672cb770f89"},
             {Entry::Five,"6c71e7e283de5046fd80f7aed05ebf70e2c7221d45a43c3bb5820cb7eded3de9","eb70b1475a8f6a6ac6174e1b6f86b4bd73f972071101020f424fec99e41bd23d"},
             {Entry::Five,"072698e7498f9b27aa8fc202635f117b41fde550a9e54fee7c3a0eff69679491","e0711f07b4ce3e2e6a054fa0e461fb1436cbf99a9ea70b8842246b7636e921a6"},
@@ -144,11 +148,18 @@ public:
     }
     bool stage(HookRegistry& registry,HookRegistry& pending,HookRegistry& claims,
                Byte* image,bool steam,CellPlan::Source provider) {
-        if(!provider || !Productivity::sites(image,steam) || !clear(pending,image,steam) || !clear(claims,image,steam) || !intact(image,steam) ||
-           !nmb::place::prepare(nullptr,steam,image)) return false;
+        if(!provider || !Productivity::sites(image,steam) || !clear(pending,image,steam) || !clear(claims,image,steam) || !intact(image,steam)) return false;
+        // A failed second check must not clear an accepted place provider.
+        const auto previous=nmb::place::services;
+        if(!nmb::place::prepare(nullptr,steam,image)) {
+            nmb::place::services=previous;
+            return false;
+        }
         HookRegistry counter;
         if(!CellPlan::requireCount(counter,image,steam,count,count_)) return false;
+        const auto& region=(steam?nmb::place::Steam:nmb::place::Ubisoft).regionProperty;
         specs_={{
+            {"FreeAreaType.Region",image+region.rva,reinterpret_cast<void*>(regionProperty),reinterpret_cast<void**>(&region_),5,region.size},
             {"FreeAreaType.Property",image+(steam?0x202a690:0x2026ce0),reinterpret_cast<void*>(property),reinterpret_cast<void**>(&getter_),5,0xfd},
             counter.hooks().front(),
             {"FreeAreaType.Neighbor",image+(steam?0xd76890:0xd72ef0),reinterpret_cast<void*>(neighbor),reinterpret_cast<void**>(&neighbor_),5,0x130},

@@ -4,13 +4,13 @@
 #include "item_allocation_hook_check.h"
 
 namespace nmb::enum_archive::live::sessions {
-// Private startup trial. Keep the session callbacks under the same
+// Keep the session callbacks under the same
 // exclusive demand as the loader and the world archive.
 class StartupGroup {
     using Guard=item_allocation::HookCheck;
     Byte* base_{};
     bool steam_{};
-#ifdef NMB_ENUM_TREE_TRIAL
+#if defined(NMB_ENUM_TREES) || defined(NMB_ENUM_TREE_TRIAL)
     static constexpr bool trees=true;
 #else
     static constexpr bool trees=false;

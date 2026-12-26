@@ -166,6 +166,47 @@ uint64_t exchange(const char* id,const void* bytes,uint32_t size) noexcept {
     if (fault==9) archivePass.begin();
     return 503;
 }
+int treeDirectoryTest(es::Plan& plan,uintptr_t live) {
+    es::Pass pass;
+    es::Catalog empty;
+    pass.complete(pass.claimRestore(),501,&empty.regions,&empty.items,&empty.trees);
+    auto dispatch=[](const char* id,const void* bytes,uint32_t size) noexcept -> uint64_t {
+        if (strcmp(id,NMB_CAP_ENUM_ARCHIVE)) return 0;
+        if (size==sizeof(NmbEnumArchive)) {
+            const auto& api=*static_cast<const NmbEnumArchive*>(bytes);
+            uint8_t payload{};
+            return api.phase==NMB_ENUM_STAGE && api.bytes<=1 && api.copy_record(api.bytes?&payload:nullptr,api.bytes) &&
+                   api.extend(nullptr,0);
+        }
+        if (size!=sizeof(NmbFreeAreaArchive)) return 0;
+        const auto& trees=*static_cast<const NmbFreeAreaArchive*>(bytes);
+        const auto& items=trees.combined;
+        const auto& regions=items.regional;
+        const auto& api=regions.header;
+        if (api.phase!=NMB_ENUM_CONFIRM || trees.registered_free_areas ||
+            !regions.freeze_regions(1,nullptr,0,nullptr,0) || !items.freeze_allocations(1,nullptr,0,nullptr,0)) return 0;
+        NmbFreeAreaAddition tree{"Absent","Willow",21,20};
+        NmbEnumRoute route{21,20,20,1};
+        const uint8_t payload=1;
+        return trees.freeze_free_areas(1,api.bytes?&tree:nullptr,api.bytes,api.bytes?&route:nullptr,api.bytes) &&
+               api.freeze(api.bytes?&payload:nullptr,api.bytes,nullptr,0);
+    };
+    auto prepare=[&](sd::MetaField field,uint32_t sourceMode) {
+        return ea::prepareDirectory("test.owner",44,field,plan,live,pass,dispatch,501,
+                                    &empty.regions,&empty.items,&empty.trees,sourceMode);
+    };
+    auto fresh=prepare({sd::FieldStatus::Missing},NMB_SOURCE_SOCKETS_TREES);
+    VERIFY(fresh && !fresh->regions && !fresh->freeAreas && fresh->envelope.empty());
+    std::vector<uint8_t> data;
+    VERIFY(sd::Encode(sd::Records{{"test.owner",sd::Record{1,{1}}}},data));
+    sd::MetaField saved{sd::FieldStatus::Present,0,0,data};
+    auto restored=prepare(saved,NMB_SOURCE_SOCKETS_TREES);
+    VERIFY(restored && restored->envelope==data && restored->freeAreas && !restored->freeAreas->registered &&
+           restored->freeAreas->count==1 && restored->freeAreas->read[20]==20 && restored->freeAreas->write[20]==20);
+    auto sockets=prepare(saved,NMB_SOURCE_SOCKETS);
+    VERIFY(sockets && sockets->envelope==data && !sockets->freeAreas);
+    return 0;
+}
 es::Pass* interruptRestore{};
 unsigned restores{},restoreFault{};
 uint64_t restoreEvent(const char* id,const void* bytes,uint32_t size) noexcept {
@@ -1443,6 +1484,7 @@ int wmain(int argc,wchar_t** argv) {
     memcpy(b+plan.l.registry,&live,sizeof live);
     if(!VirtualProtect(b+plan.l.registry,sizeof live,old,&ignored)) return 102;
     VERIFY(restoreTest(plan,live)==0);
+    VERIFY(treeDirectoryTest(plan,live)==0);
     {
         es::Catalog socket;
         es::TreeRows pending;
