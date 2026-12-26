@@ -367,6 +367,21 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
             !MergeSocketNames<saved::ExclusiveMapping>(source_.log_,"SocketExclusiveGroup",
                 world->exclusives,source_.exclusiveProcess_,exclusiveActive)) return false;
     }
+    // The first tree or allocation switches the legacy directory version.
+    // Preserve decoded menus even if no socket additions survived the merge.
+    if (!menus.empty() && world->overlaps.empty() && world->exclusives.empty()) {
+        if (trees.empty() && !world->freeAreas.Saved().empty() &&
+            !saved::LegacyMenusFit(menus,!world->allocations.Saved().empty(),true)) {
+            budget.RejectAdditions(freeAreaActive);
+            if (world->freeAreas.Build(trees,source_.freeAreaProcess_,freeAreaActive)!=saved::Status::Ok) return false;
+        }
+        if (allocations.empty() && !world->allocations.Saved().empty() &&
+            !saved::LegacyMenusFit(menus,true,!world->freeAreas.Saved().empty())) {
+            budget.RejectAdditions(allocationActive);
+            if (saved::ItemAllocationMapping::Build(allocations,source_.allocationProcess_,
+                                                    allocationActive,world->allocations)!=saved::Status::Ok) return false;
+        }
+    }
     if (saved::EncodeWorld(world->mapping.Saved(),world->regions.Saved(),menus,reserved,world->encoded,world->allocations.Saved(),
                            world->freeAreas.Saved(),world->overlaps,world->exclusives)!=saved::Status::Ok)
         return false;

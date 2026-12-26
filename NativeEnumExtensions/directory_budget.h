@@ -24,6 +24,11 @@ public:
     void ReserveTail(const Directory& rows,size_t existing) {
         for (size_t i=existing;i<rows.size();++i) left_-=std::min(left_,BytesFor(rows[i].definition));
     }
+    void RejectAdditions(std::vector<Definition>& active) const {
+        auto exhausted=*this;
+        exhausted.left_=0;
+        exhausted.Filter(active);
+    }
     void Filter(std::vector<Definition>& active,const Directory& prior={}) {
         if (active.empty()) return;
         std::set<std::string> recorded;

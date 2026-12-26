@@ -538,6 +538,61 @@ void SocketSources(Fixture& files) {
     Require(host.freezes==2 && host.output==host.input,"socket-only passive directory");
 }
 
+void LegacyMenuBudget(Fixture& files) {
+    using namespace nee::saved;
+    Host host;
+    SourceRegistration sources(Host::Log);
+    nee::WorldDirectory worlds(sources);
+    host.trial=host.allocationTrial=host.treeTrial=host.radiusTrial=host.groupTrial=true;
+    host.mods={files.a};
+    files.Write(files.a,R"(<Enums><UniqueType Name="Keep"/><ItemAllocation Name="NewSlot"/>
+        <FreeAreaType Name="NewTree"/></Enums>)");
+    host.Send(sources);
+    Require(host.calls==1 && host.log.empty() && host.trees.size()==1 && host.items.size()==1,"legacy source");
+    std::array<const char*,FirstOrdinal> reserved{};
+    for (unsigned i=0;i<FirstOrdinal;++i) reserved[i]=host.table[i].name;
+    const Directory regions{{{"owner","Region","North"},12,8,256}};
+    std::vector<SavedMenu> menus{{15,12,{}}},restored;
+    Directory unique,archived,items,trees;
+    Bytes itemWorld;
+    // The first allocation or tree raises the reserved maximum for old formats.
+    for (unsigned i=0;i<3;++i) {
+        menus.front().value.left.resize(i==0?201871:i==1?190000:100,{962,1});
+        Require(EncodeWorld({},regions,menus,reserved,host.input)==Status::Ok,"legacy menu fixture");
+        host.log.clear();
+        host.Exchange(worlds,i+1,NMB_ENUM_STAGE);
+        host.Exchange(worlds,i+1,NMB_ENUM_CONFIRM);
+        Require(host.freezes==i+1 && host.routes.size()==1 && host.compatible &&
+                !host.allocationConflict && !host.treeConflict && host.log.size()==2-i &&
+                DecodeWorld(host.output,reserved,unique,archived,restored,&items,&trees)==Status::Ok &&
+                archived==regions && restored==menus && unique.size()==1 &&
+                items.size()==unsigned(i>=1) && trees.size()==unsigned(i==2) &&
+                host.allocationRoutes.size()==items.size() && host.treeRoutes.size()==trees.size(),
+                "legacy directory version change displaced menus");
+        if (i==1) itemWorld=host.output;
+    }
+    host.input=itemWorld;
+    host.Exchange(worlds,4,NMB_ENUM_STAGE);
+    host.Exchange(worlds,4,NMB_ENUM_CONFIRM);
+    Require(host.freezes==4 && host.output==itemWorld && host.allocationRoutes.size()==1 &&
+            host.allocationRoutes.front().incoming && host.treeRoutes.empty() && host.log.size()==1 &&
+            host.log.front().find("category=FreeAreaType ")!=std::string::npos,"legacy item reload");
+    host.log.clear();
+    // A socket declaration switches to actual sizes. All three additions now fit.
+    files.Write(files.b,R"(<Enums><SocketExclusiveGroup Name="Twin"/></Enums>)");
+    host.mods.push_back(files.b);
+    host.Send(sources);
+    menus.front().value.left.resize(201871,{962,1});
+    Require(EncodeWorld({},regions,menus,reserved,host.input)==Status::Ok,"socket menu fixture");
+    host.Exchange(worlds,5,NMB_ENUM_STAGE);
+    host.Exchange(worlds,5,NMB_ENUM_CONFIRM);
+    Directory radii,groups;
+    Require(host.freezes==5 && host.log.empty() && host.allocationRoutes.size()==1 && host.treeRoutes.size()==1 &&
+            DecodeWorld(host.output,reserved,unique,archived,restored,&items,&trees,&radii,&groups)==Status::Ok &&
+            archived==regions && restored==menus && unique.size()==1 && items.size()==1 && trees.size()==1 &&
+            groups.size()==1 && radii.empty(),"legacy reservation applied to socket directory");
+}
+
 void SocketBudget(Fixture& files,bool groups) {
     Host host;
     SourceRegistration sources(Host::Log);
@@ -1388,6 +1443,7 @@ int main() try {
     CombinedRollback(files,true);
     AllocationRestart(files);
     SocketSources(files);
+    LegacyMenuBudget(files);
     SocketBudget(files,true);
     SocketBudget(files,false);
     ExclusiveSources(files);

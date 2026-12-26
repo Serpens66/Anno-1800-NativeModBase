@@ -64,6 +64,7 @@ struct SavedMenu {
 // Encode only strictly ordered (peer, saved region ID) pairs. A record
 // without menus retains the original directory encoding. Failures leave
 // all outputs intact.
+bool LegacyMenusFit(std::span<const SavedMenu> menus,bool allocations,bool trees);
 Status EncodeWorld(const Directory& unique, const Directory& regions,
                    std::span<const SavedMenu> menus, Reserved reserved, Bytes& output,
                    const Directory& allocations = {}, const Directory& freeAreas = {},

@@ -310,6 +310,13 @@ bool ValidMenu(const Directory& regions,const SavedMenu* previous,const SavedMen
 }
 }
 
+bool LegacyMenusFit(std::span<const SavedMenu> menus,bool allocations,bool trees) {
+    // Already decoded and bounded by the record limit. Only the reservation changes.
+    size_t bytes=menus.size()*RowBytes;
+    for (const auto& row:menus) bytes+=(row.value.left.size()+row.value.right.size())*ButtonBytes;
+    return bytes<=MenuBudget(allocations,trees);
+}
+
 Status EncodeWorld(const Directory& unique,const Directory& regions,
                    std::span<const SavedMenu> menus,Reserved reserved,Bytes& output,const Directory& allocations,const Directory& freeAreas,const Directory& overlaps,const Directory& exclusives) {
     if (menus.empty()) return EncodeAll(unique,regions,reserved,output,allocations,freeAreas,overlaps,exclusives);
