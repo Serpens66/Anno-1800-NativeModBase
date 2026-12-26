@@ -52,10 +52,11 @@ public:
         SetLastError(error);
     }
     // A null table also creates a frame to isolate nested stock reads.
-    static Byte read(const Names* names,Byte* target,Byte* reader,Reader original) {
+    static Byte read(const Names* names,Byte* target,Byte* reader,Reader original,
+                     bool (*valid)() noexcept=nullptr) {
         Productivity frame(names,reader);
         auto ok=original(target,reader);
-        if(ok && frame.seen_==1 && frame.ordinal_!=UINT16_MAX)
+        if(ok && frame.seen_==1 && frame.ordinal_!=UINT16_MAX && (!valid || valid()))
             memcpy(target+0x1c,&frame.ordinal_,sizeof frame.ordinal_);
         return ok;
     }

@@ -1,16 +1,19 @@
 #pragma once
 #include "free_area_cell.h"
+#include "free_area_xml.h"
+#include "enum_cache_scheduler.h"
 #include "enum_archive_live.h"
 #include "place_context.h"
 
 namespace nmb::free_area {
 // The shared Region getter is installed once by the reward group.
-// No additional XML ordinal is published by this private consumer group.
+// Both XML readers require an active worker for the current selection.
 class Consumers {
     using Guard=item_allocation::HookCheck;
     using Entry=Guard::Entry;
     using Getter=const Byte*(*)(const void*);
     inline static Getter getter_{};
+    inline static Productivity::Reader reader_{};
     inline static TreeAccess::Count count_{};
     inline static TreeAccess::Neighbor neighbor_{};
     inline static TreeAccess::Select select_{};
@@ -26,6 +29,17 @@ class Consumers {
             return pass?*pass:empty;
         }
     };
+    static Byte read(Byte* target,Byte* reader) {
+        auto error=GetLastError();
+        auto pass=source_();
+        auto names=pass && loading()?pass->names():nullptr;
+        SetLastError(error);
+        auto result=Productivity::read(names,target,reader,reader_,loading);
+        error=GetLastError();
+        pass.reset();
+        SetLastError(error);
+        return result;
+    }
     static const Byte* property(const void* asset) {
         auto caller=_ReturnAddress();
         auto result=getter_(asset);
@@ -56,14 +70,16 @@ class Consumers {
     };
     std::unique_ptr<CellPlan::Target,Release> slot_;
     std::optional<CellPlan> cells_;
-    std::array<HookSpec,7> specs_{};
+    std::array<HookSpec,8> specs_{};
     // The collector builds the stack capture consumed by Neighbor. The
     // recount helper must tail-call the shared Region getter at the same PC.
     template<class Check>
     static bool dependencies(Byte* image,bool steam,Check check) {
         return check(image+(steam?0xd60cc0:0xd5d320),0x1ca) &&
             check(image+(steam?0x5121668:0x511dfd8),24) &&
-            check(image+(steam?0x2368600:0x2364c50),0x29);
+            check(image+(steam?0x2368600:0x2364c50),0x29) &&
+            check(image+(steam?0x52ed950:0x52e6aa8),32) &&
+            check(image+(steam?0x2247080:0x22436d0),0x147);
     }
     static bool clear(const HookRegistry& registry,Byte* image,bool steam) {
         if(registry.rejection()) return false;
@@ -81,7 +97,13 @@ class Consumers {
             HookSpec span{"dependency",image+offset,nullptr,nullptr};
             return Guard::verify(span,code,size,expected,Guard::Phase::Original);
         };
-        return TreeAccess::sites(image,steam) && TreeAccess::neighborSites(image,steam) &&
+        const Byte* slots[4]{};
+        return Guard::read(image+(steam?0x52ed950:0x52e6aa8),slots,sizeof slots) &&
+            slots[1]==image+(steam?0x22474a0:0x2243af0) && slots[3]==image+(steam?0x2247080:0x22436d0) &&
+            hash(steam?0x2247080:0x22436d0,0x147,steam?
+                "3595ba542d4086cc392ed5e779c1354da8030f3fd9be17297f755e6a051e9f5c":
+                "3db5e15da1efea329c0aa1237ba2aa2e5e9903b3caac17ade06492cb2cb2813c") &&
+            TreeAccess::sites(image,steam) && TreeAccess::neighborSites(image,steam) &&
             TreeAccess::countSites(image,steam) &&
             hash(steam?0xd60cc0:0xd5d320,0x1ca,steam?
                 "012dc1fac10dca8086885e0d8b24f9bd145dfa50c8c77b718a66ca558f6ae9f9":
@@ -100,6 +122,7 @@ class Consumers {
             {Entry::Five,"d25b8d9d2d2cfb084e86781a5f7d8fa149c0d45c35fe8b3c51bf62f6891ba492","2602436365ca426adcce3f6182596042217074d3a565825bf10139ada68ab7e9"},
             {Entry::Seven,"856231648abf9575e51a4c2ea1918a821efd813e4ca87b782d0ff2cc798ad198","cda8f7117c8c775e53ef6bf717bff63503c3b65014123533f63e563657af300a"},
             {Entry::Seven,"9284146356e98ffeed54168b902ca0a9097a608f4bbe79561ac81d320be50f7b","9bc2ecf6605cb3ad6f4ad8d9da6ba1b84bc90c05012ab26340cd2eeb95efb876"},
+            {Entry::Five,"1e01f3976aa246fe30b7285a6d4bd013731d49442562b06711e7900eaca394d4","dd817bd9a8f339bf5296688b95734b58dcc092db55d5e7175991ec4c757e4ac7"},
             {Entry::Seven,"baf5227292332c06f5cdb06ca8897e7f83b719d5db4982dca065ed18bb7811f0","2c2e93c83c0647f9ce3d7fcff691267695d2225dba80a988732a0b97057a6bb4"}
         };
         static_assert(std::size(checks)==std::tuple_size_v<decltype(specs_)>);
@@ -112,13 +135,16 @@ class Consumers {
         return true;
     }
 public:
+    static bool loading() noexcept {
+        return region::RewardPass::Load::regions(enum_sources::scheduler::propertyOwner())!=nullptr;
+    }
     bool owns(const void* target) const {
         for(auto& spec:specs_) if(spec.target==target) return true;
         return false;
     }
     bool stage(HookRegistry& registry,HookRegistry& pending,HookRegistry& claims,
                Byte* image,bool steam,CellPlan::Source provider) {
-        if(!provider || !clear(pending,image,steam) || !clear(claims,image,steam) || !intact(image,steam) ||
+        if(!provider || !Productivity::sites(image,steam) || !clear(pending,image,steam) || !clear(claims,image,steam) || !intact(image,steam) ||
            !nmb::place::prepare(nullptr,steam,image)) return false;
         HookRegistry counter;
         if(!CellPlan::requireCount(counter,image,steam,count,count_)) return false;
@@ -129,6 +155,7 @@ public:
             {"FreeAreaType.Select",image+(steam?0xb40920:0xb3cf80),reinterpret_cast<void*>(select),reinterpret_cast<void**>(&select_),5,0xd2},
             {"FreeAreaType.Apply",image+(steam?0x298f60:0x295c70),reinterpret_cast<void*>(apply),reinterpret_cast<void**>(&apply_),5,0x818},
             {"FreeAreaType.Place",image+(steam?0x8d4e50:0x8d1500),reinterpret_cast<void*>(place),reinterpret_cast<void**>(&place_),5,0x57e},
+            {"FreeAreaType.Reader",image+(steam?0x22474a0:0x2243af0),reinterpret_cast<void*>(read),reinterpret_cast<void**>(&reader_),5,0x347},
             {}
         }};
         for(size_t i=0;i+1<specs_.size();++i)

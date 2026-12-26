@@ -8,7 +8,7 @@
 
 namespace nmb::free_area {
 // Private trial. Keep the extra rows outside the native Region. No
-// productivity value is exposed by installing just these readers.
+// productivity value is accepted outside the selected XML workers.
 class LoaderGroup {
     using Guard=item_allocation::HookCheck;
     std::array<HookSpec,5> specs_{};
@@ -92,7 +92,7 @@ public:
         }
         claims.reserve(table_,0,72);
         if (claims.rejection() || !consumers_.stage(registry,pending,claims,image,steam,current) ||
-            !TreeLoader::require(pending,image,steam,current,log)) return false;
+            !TreeLoader::require(pending,image,steam,current,log,Consumers::loading)) return false;
         registry=std::move(pending);
         reserved=std::move(claims);
         image_=image;

@@ -48,9 +48,9 @@ public:
         if (!ticket) return {};
         ticket_=ticket;
         if (selected->items) columns_=hooks_.beginBound(selected->items,owner_,ticket);
-        // A region-only source still needs the worker lifetime guard.
+        // A Region or tree source can be the only family using the XML workers.
         const bool bound=selected->items ? bool(columns_) :
-            ((!selected->regions.count || owner_.bind(ticket,installed->base,hooks_.isSteam())) && hooks_.reserveStock(this));
+            (((!selected->regions.count && !selected->trees) || owner_.bind(ticket,installed->base,hooks_.isSteam())) && hooks_.reserveStock(this));
         if (!bound || !selectionActive(receipt) || publishedCatalog()!=selected) {
             reset();
             return {};

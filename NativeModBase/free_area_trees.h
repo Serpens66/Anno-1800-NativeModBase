@@ -255,15 +255,15 @@ public:
             returns_[calls_++]=caller;
         }
         std::shared_ptr<const Trees> finish(bool success,std::shared_ptr<const Names> names,
-                                     Byte* reader,const Trees* parent) {
-            return complete(success && reader,names,reader,parent);
+                                     Byte* reader,const Trees* parent,bool (*allowed)() noexcept=nullptr) {
+            return complete(success && reader,names,reader,parent,allowed);
         }
         std::shared_ptr<const Trees> finishReset(const Trees* parent) {
-            return complete(true,pass_->definitions(),nullptr,parent);
+            return complete(true,pass_->definitions(),nullptr,parent,nullptr);
         }
     private:
         std::shared_ptr<const Trees> complete(bool success,const std::shared_ptr<const Names>& names,
-                                              Byte* reader,const Trees* parent) {
+                                              Byte* reader,const Trees* parent,bool (*allowed)() noexcept) {
             if(generation_.expired() || !success || !names || pass_->names_!=names || !valid_ ||
                calls_!=(reader?2u:1u)) {valid_=false;return {};}
             valid_=false;
@@ -278,7 +278,9 @@ public:
             std::shared_ptr<const Trees> rows=std::move(result);
             std::lock_guard guard(pass_->lock_);
             auto current=generation_.lock();
-            if(!current || (parent && parent->generation_.expired())) return {};
+            // The extra XML reads can retire a worker without changing
+            // the pass. Recheck its atomic ticket at publication.
+            if(!current || (parent && parent->generation_.expired()) || (allowed && !allowed())) return {};
             current->rows=std::move(rows);
             return current->rows;
         }

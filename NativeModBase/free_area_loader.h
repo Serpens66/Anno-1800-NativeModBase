@@ -35,6 +35,7 @@ public:
     using Reader=Byte(*)(Byte*,Byte*);
     using Source=std::shared_ptr<Trees::Pass>(*)() noexcept;
     using Log=void(*)(const char*);
+    using Allowed=bool(*)() noexcept;
 private:
     inline static Reader original_{};
     inline static Parent resolver_{};
@@ -43,6 +44,7 @@ private:
     inline static Reset reset_{};
     inline static Source source_{};
     inline static Log log_{};
+    inline static Allowed allowed_{};
     inline static Byte* image_{};
     inline static bool steam_{};
     // Do not call the resolver a second time. Only these two native returns
@@ -119,6 +121,20 @@ private:
         if (!source_) return original_(property,reader);
         auto error=GetLastError();
         auto pass=current();
+        // A foreign load must still retire any previous generation at
+        // this address, even when it cannot supply new companion rows.
+        if(pass && allowed_ && !allowed_()) {
+            Byte result{};
+            {
+                TreeLoader frame(pass.get(),property);
+                SetLastError(error);
+                result=original_(property,reader);
+                error=GetLastError();
+            }
+            pass.reset();
+            SetLastError(error);
+            return result;
+        }
         bool published=false;
         SetLastError(error);
         auto result=read(pass.get(),property,reader,original_,published);
@@ -158,7 +174,7 @@ public:
         }};
     }
     template<Adapter adapt=nullptr>
-    static bool require(HookRegistry& registry,Byte* image,bool steam,Source source,Log log) {
+    static bool require(HookRegistry& registry,Byte* image,bool steam,Source source,Log log,Allowed allowed=nullptr) {
         if(!source || !log || !sites(image,steam) || source_) return false;
         const auto entries=specs<adapt>(image,steam);
         // Reservations also cover providers without a physical entry hook.
@@ -171,6 +187,7 @@ public:
         for(const auto& spec:entries) if(!registry.require(spec)) return false;
         source_=source;
         log_=log;
+        allowed_=allowed;
         image_=image;
         steam_=steam;
         return true;
@@ -234,9 +251,9 @@ public:
         SetLastError(error);
         auto result=original(property,reader);
         error=GetLastError();
-        if(result && frame.valid_ && frame.capture_ && frame.seen_==2) {
+        if(result && frame.valid_ && frame.capture_ && frame.seen_==2 && (!allowed_ || allowed_())) {
             try {
-                published=bool(frame.capture_->finish(true,pass->definitions(),reader,frame.parent_.get()));
+                published=bool(frame.capture_->finish(true,pass->definitions(),reader,frame.parent_.get(),allowed_));
             } catch(const std::bad_alloc&) { published=false; }
         }
         SetLastError(error);
