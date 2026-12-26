@@ -142,27 +142,33 @@ public:
                 reinterpret_cast<void*>(entry),reinterpret_cast<void**>(&original_),5,0x2e6c};
     }
     template<Adapter adapt=nullptr>
-    static bool require(HookRegistry& registry,Byte* image,bool steam,Source source,Log log) {
-        if(!source || !log || !sites(image,steam) || source_) return false;
+    static std::array<HookSpec,5> specs(Byte* image,bool steam) {
         auto resolver=image+(steam?0x2367e40:0x2364490);
         auto base=image+(steam?0x39b0:0);
-        const HookSpec specs[]{
-            {"FreeAreaType.RegionReset",base+0x2360c30,reinterpret_cast<void*>(reset),reinterpret_cast<void**>(&reset_),5,0x26},
-            {"FreeAreaType.RegionDestroy",base+0x2360ad0,reinterpret_cast<void*>(destroy),reinterpret_cast<void**>(&destroy_),5,0x15a},
+        return {{
+            // The final five reset bytes belong to the adjacent reader guard.
+            // Include the constructor and deleting destructor before Destroy.
+            {"FreeAreaType.RegionReset",base+0x2360c30,reinterpret_cast<void*>(reset),reinterpret_cast<void**>(&reset_),5,0x9eb},
+            {"FreeAreaType.RegionDestroy",base+0x2360ad0,reinterpret_cast<void*>(destroy),reinterpret_cast<void**>(&destroy_),0x230,0x15a},
             {"FreeAreaType.RegionClone",base+0x2364510,reinterpret_cast<void*>(clone),reinterpret_cast<void**>(&clone_),5,0x731},
             // The resolver starts four bytes after the guarded reader.
             // Its first instruction is a complete five-byte relative jump.
             {"FreeAreaType.RegionParent",resolver,reinterpret_cast<void*>(resolve),reinterpret_cast<void**>(&resolver_),4,16},
             readerSpec<adapt>(image,steam)
-        };
+        }};
+    }
+    template<Adapter adapt=nullptr>
+    static bool require(HookRegistry& registry,Byte* image,bool steam,Source source,Log log) {
+        if(!source || !log || !sites(image,steam) || source_) return false;
+        const auto entries=specs<adapt>(image,steam);
         // Reservations also cover providers without a physical entry hook.
-        for(const auto& spec:specs) {
+        for(const auto& spec:entries) {
             auto guard=guarded_range(spec);
             if(!guard) return false;
             for(const auto& other:registry.reservations())
                 if(guard->begin<other.end && other.begin<guard->end) return false;
         }
-        for(const auto& spec:specs) if(!registry.require(spec)) return false;
+        for(const auto& spec:entries) if(!registry.require(spec)) return false;
         source_=source;
         log_=log;
         image_=image;

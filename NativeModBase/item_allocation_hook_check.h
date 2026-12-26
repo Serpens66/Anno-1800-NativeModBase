@@ -5,7 +5,7 @@
 namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
-    enum class Entry { Five,Six,Seven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup };
+    enum class Entry { Five,Six,Seven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,RelativeJump };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -34,7 +34,17 @@ struct HookCheck {
         if (!jump(reinterpret_cast<const Byte*>(relay),spec.detour)) return false;
         auto trampoline=static_cast<const Byte*>(*spec.original);
         Byte saved[9];
-        if (entry==Entry::RewardExpand) {
+        if (entry==Entry::RelativeJump) {
+            // Recover the original E9 from MinHook's absolute jump.
+            // The caller compares the reconstructed bytes with its pinned entry.
+            const Byte* destination{};
+            if (!read(trampoline+6,&destination,sizeof destination) || !jump(trampoline,destination)) return false;
+            auto delta=reinterpret_cast<uintptr_t>(destination)-(reinterpret_cast<uintptr_t>(target)+5);
+            auto offset=static_cast<int32_t>(delta);
+            if (static_cast<uintptr_t>(offset)!=delta) return false;
+            saved[0]=0xe9;
+            memcpy(saved+1,&offset,4);
+        } else if (entry==Entry::RewardExpand) {
             // TEST ECX,ECX / JE +69h / MOV [RSP+20h],R9D.
             // MinHook inverts the short branch around its absolute jump.
             const Byte prefix[]{0x85,0xc9,0x75,0x0e};
