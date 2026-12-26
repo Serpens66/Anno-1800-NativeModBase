@@ -24,6 +24,9 @@
 #include "unique_types.h"
 #include "enum_sources.h"
 #include "enum_archive_live.h"
+#ifdef NMB_ENUM_CACHE_TRIAL
+#include "enum_cache_group.h"
+#endif
 #include "mod_modules.h"
 #include "mod_pass.h"
 
@@ -553,7 +556,12 @@ void Initialize() {
             if (cap.state != NMB_CAP_UNAVAILABLE) report(cap.id, policies.wants(cap.id));
     };
 
+#ifdef NMB_ENUM_CACHE_TRIAL
+    // A failed startup can retain dormant reader state and trampolines.
+    static nmb::HookRegistry hooks;
+#else
     nmb::HookRegistry hooks;
+#endif
 #ifdef NMB_ORE_TRACE
     MODULEINFO info{};
     if (!K32GetModuleInformation(GetCurrentProcess(),GetModuleHandleW(nullptr),&info,sizeof info)
@@ -583,12 +591,35 @@ void Initialize() {
     nmb::match::reserve(reserved,base,steam);
     nmb::mod_pass::reserve(reserved,base,steam);
     for(auto offset:nmb::enum_sources::targets(steam)) reserved.reserve(base+offset);
-    for(auto rva:{0xa65d5u,0xa6b51u,0xa3b7cu,0xa6a85u,steam ? 0xa67effu : 0xa645afu})
+    for(auto rva:{0xa65d5u,0xa6b51u,0xa3b7cu,0xa6a85u})
         reserved.reserve(base+rva,0,5);
     if (policies.wants(NMB_CAP_UNIQUE_TYPES)) nmb::unique_types::reserve(reserved,base,nmb::unique_types::layout(steam));
     MODULEINFO bounds{};
     if (!K32GetModuleInformation(GetCurrentProcess(),GetModuleHandleW(nullptr),&bounds,sizeof bounds)
         || bounds.lpBaseOfDll!=base) bounds.SizeOfImage=0;
+#ifdef NMB_ENUM_CACHE_TRIAL
+    const auto socketDemand=[&] {
+        return policies.exclusive_pair(NMB_CAP_ENUM_ARCHIVE,NMB_CAP_ENUM_SOURCES) &&
+            policies.wants(NMB_CAP_UNIQUE_TYPES) && policies.wants(NMB_CAP_MODULE_PARENT) &&
+            !policies.wants(NMB_CAP_SAVE_DATA);
+    };
+    std::shared_ptr<nmb::enum_sources::Catalog> socketCatalog;
+    if (socketDemand()) {
+        if (!nmb::enum_sources::cache_group::prepare(hooks,base,steam) ||
+            !nmb::enum_sources::cache_group::reserve(hooks,reserved)) {
+            activation.store(NMB_CAP_UNAVAILABLE);
+            Log("enum socket trial preflight failed\r\n");
+            return;
+        }
+        socketCatalog=std::make_shared<nmb::enum_sources::Catalog>();
+        socketCatalog->socketOnly=true;
+    }
+#endif
+    // The trial owns the entire reload sequence, including this call.
+#ifdef NMB_ENUM_CACHE_TRIAL
+    if (!socketCatalog)
+#endif
+        reserved.reserve(base+(steam ? 0xa67effu : 0xa645afu),0,5);
     sharedHost.detours.validate(base,bounds.SizeOfImage,profile->hash,reserved);
     sharedHost.describe();
     policies.prune();
@@ -634,6 +665,9 @@ void Initialize() {
         (void)spec;
         return true;
 #else
+#ifdef NMB_ENUM_CACHE_TRIAL
+        if (socketCatalog && nmb::enum_sources::cache_group::owns(spec.target)) return socketDemand();
+#endif
         if (!std::strncmp(spec.id,"shared.",7)) return sharedHost.detours.needed(spec.target);
         if (spec.target==loader) return policies.wants(NMB_CAP_LOADER_PASS);
         if (spec.target==attack) return policies.wants(NMB_CAP_ATTACK_NOTIFICATION);
@@ -644,6 +678,9 @@ void Initialize() {
     };
     const auto imageBase = reinterpret_cast<uintptr_t>(base);
     const auto rejectLocal=[&](const nmb::HookSpec& spec,const char* why) {
+#ifdef NMB_ENUM_CACHE_TRIAL
+        if (socketCatalog && nmb::enum_sources::cache_group::owns(spec.target)) return false;
+#endif
         bool local=sharedHost.detours.reject_site(spec.target,why);
 #ifndef NMB_ORE_TRACE
         if (!local) {
@@ -698,6 +735,12 @@ void Initialize() {
     })) {
         if (status == MH_OK) status = MH_UNKNOWN;
     }
+#ifdef NMB_ENUM_CACHE_TRIAL
+    if (status==MH_OK && socketCatalog && socketDemand() && !nmb::enum_sources::cache_group::prepared(hooks)) {
+        phase="enum_socket_hooks_incomplete";
+        status=MH_UNKNOWN;
+    }
+#endif
     if (status == MH_OK) {
         phase = "backend_hook_queue_failed";
         std::erase_if(patches,[&](const auto& p){return !needed(p.spec);});
@@ -750,6 +793,12 @@ void Initialize() {
             status=MH_OK;
         } else status=MH_UNKNOWN;
     }
+#ifdef NMB_ENUM_CACHE_TRIAL
+    if (status==MH_OK && socketDemand() && (!socketCatalog || !nmb::enum_sources::cache_group::publish(hooks))) {
+        phase="enum_socket_publication_failed";
+        status=MH_UNKNOWN;
+    }
+#endif
     if (status != MH_OK) {
         activation.store(NMB_CAP_UNAVAILABLE, std::memory_order_release);
         Log(std::format("hook setup failed: {} ({})\r\n", phase, MH_StatusToString(status)));
@@ -795,6 +844,10 @@ void Initialize() {
             policies.dispatch({sizeof(NmbEvent),size,id,sequence,payload},&clean);
             return clean ? sequence : 0;
         };
+#ifdef NMB_ENUM_CACHE_TRIAL
+        nmb::enum_sources::catalog.store(std::move(socketCatalog));
+        Log("enum socket trial ready for loader selection, allocation search unchanged\r\n");
+#endif
         nmb::enum_sources::enabled.store(true,std::memory_order_release);
     }
     if (policies.wants(nmb::mods::ListCap)) nmb::enum_sources::observer.store(nmb::mods::observe);

@@ -29,6 +29,9 @@ int regionField(F field,size_t offset) {
     return 0;
 }
 int main() {
+    CHECK((!regionField<catalog::AllocationItem,std::uint16_t>(catalog::AllocationItem::exclusiveGroup,0x1e)));
+    CHECK(catalog::AllocationItemConfig::exclusiveGroupText.offset+80*sizeof(std::uint32_t)==
+          catalog::AllocationItemConfig::allocationText.offset);
     using Owner=catalog::ArchiveSessionOwner;
     using Job=catalog::ArchiveSessionJob;
     using Group=catalog::ArchiveSessionGroup;

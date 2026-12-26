@@ -1,4 +1,5 @@
 namespace reward_regions {
+inline RewardPass* propertyOwner{};
 const Byte* (*nativeRegion)(void*){};
 std::optional<RewardHooks> routes;
 unsigned regionHits{};
@@ -647,6 +648,47 @@ template<class Node,class Visitor> int exercise(Byte* image,bool steam,bool expa
         }
         VERIFY(!phases.capture() && phases.release(prototype)==canceled);
     }
+    for (bool copy:{false,true}) {
+        auto canceled=phases.start(image,names,startPc,empty);
+        RewardPass::Dispatch job(phases,schedule(firstReadPc));
+        RewardPass::Load frame(phases,firstReadPc,ancestor);
+        unsigned releases{};
+        auto invalidate=[&](Byte* p) {
+            if (phases.release(p)==canceled) ++releases;
+            SetLastError(218);
+        };
+        if (copy) {
+            VERIFY(phases.readProperty(prototype,reader,read) && canceled->populated(prototype));
+            auto detachedCopy=phases.cloneProperty(prototype,owner,[&](Byte* p,void* o) {
+                auto result=slot(p,o);
+                invalidate(p);
+                return result;
+            });
+            VERIFY(GetLastError()==218 && detachedCopy && !canceled->populated(detachedCopy));
+            destroy(detachedCopy,1);
+        } else {
+            VERIFY(phases.readProperty(prototype,reader,[&](Byte* p,Byte* r) {
+                auto result=read(p,r);
+                invalidate(p);
+                return result;
+            }));
+        }
+        VERIFY((copy || GetLastError()==218) && releases==1 && !phases.capture() && !canceled->populated(prototype));
+    }
+    {
+        auto actual=phases.start(image,names,startPc,empty);
+        RewardPass::Dispatch job(phases,schedule(firstReadPc));
+        RewardPass::Load frame(phases,firstReadPc,ancestor);
+        propertyOwner=&phases;
+        VERIFY(read(prototype,reader) && actual->populated(prototype));
+        auto nativeCopy=slot(prototype,owner);
+        VERIFY(nativeCopy && actual->populated(nativeCopy));
+        destroy(nativeCopy,1);
+        VERIFY(!actual->populated(nativeCopy) && phases.capture()==actual && !phases.release(nativeCopy));
+        propertyOwner=nullptr;
+        VERIFY(phases.release(prototype)==actual);
+        frame.returned(true);
+    }
     auto aborted=phases.start(image,names,startPc,empty);
     {
         RewardPass::Dispatch readLoadJob(phases,schedule(firstReadPc));
@@ -701,20 +743,50 @@ template<class Node,class Visitor> int exercise(Byte* image,bool steam,bool expa
                 oldWorker.join();
                 VERIFY(retired==priorPass && phases.capture()==ticket && !phases.release(child));
             }
-            RewardPass::Operation copying(phases,ancestor,prototype,true);
-            VERIFY(copying.ticket()==ticket);
-            auto copiedProperty=pass.clone(prototype,owner,slot);
-            VERIFY(copiedProperty && copying.complete(true,copiedProperty));
-            VERIFY(phases.release(copiedProperty)==ticket);
-            destroy(copiedProperty,1);
+            unsigned copiesSeen{},dropsSeen{};
+            SetLastError(212);
+            auto copiedProperty=phases.cloneProperty(prototype,owner,[&](Byte* p,void* o) {
+                if (GetLastError()==212 && p==prototype && o==owner) ++copiesSeen;
+                auto result=slot(p,o);
+                SetLastError(213);
+                return result;
+            });
+            VERIFY(GetLastError()==213 && copiesSeen==1 && copiedProperty && pass.populated(copiedProperty));
+            SetLastError(214);
+            auto dropped=phases.destroyProperty(copiedProperty,1,[&](Byte* p,unsigned flags) {
+                if (GetLastError()==214 && p==copiedProperty && flags==1 &&
+                    !pass.populated(p) && !phases.release(p)) ++dropsSeen;
+                destroy(p,flags);
+                SetLastError(215);
+                return static_cast<void*>(owner);
+            });
+            VERIFY(GetLastError()==215 && dropped==owner && dropsSeen==1 && phases.capture()==ticket);
             const auto direct=scenario==Input::Direct;
             put(child,8,direct?nullptr:owner);
             if (scenario==Input::Inherited) root.child=nullptr;
             if (scenario==Input::Cleared) first.value="0";
-            RewardPass::Operation childRead(phases,ancestor,child);
             if (direct) VERIFY(!late.complete(true) && phases.capture()==ticket);
-            VERIFY(childRead.ticket()==ticket && parse(child,direct?nullptr:source.get()) &&
-                childRead.complete(pass.decode(child,reader)));
+            PoolCursor cursor(reader);
+            unsigned readsSeen{};
+            SetLastError(216);
+            // Exercise the installed reader through publication and the
+            // original reward resolver as well as the ABI control below.
+            if (direct) {
+                propertyOwner=&phases;
+                auto result=read(child,reader);
+                propertyOwner=nullptr;
+                VERIFY(result && cursor.restored() && pass.populated(child));
+            } else {
+                auto parsed=phases.readProperty(child,reader,[&](Byte* p,Byte* xmlReader) -> Byte {
+                    if (GetLastError()==216 && p==child && xmlReader==reader) ++readsSeen;
+                    auto ok=read(p,xmlReader);
+                    SetLastError(217);
+                    return ok?Byte{7}:Byte{};
+                });
+                VERIFY(GetLastError()==217 && parsed==7 && readsSeen==1 && cursor.restored() &&
+                       pass.populated(child));
+            }
+            VERIFY(children::read<uint64_t>(child,0x30)==UINT64_MAX);
             VERIFY(!phases.finish(ticket,finishPc,joinedRows));
             loader.returned(true);
         }

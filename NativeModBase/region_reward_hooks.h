@@ -116,13 +116,28 @@ public:
         adjusted_=true;
         return prepared()?MH_OK:MH_UNKNOWN;
     }
-    bool publish(const HookRegistry* registry=nullptr) noexcept {
+    template<class Activate>
+    bool publishWith(const HookRegistry* registry,Activate activate) {
         if (!registered_ || ready()) return false;
         if (candidate_ && (!adjusted_ || !registry || pending_!=registry || !unreserved(*registry))) return false;
-        if (!check(Phase::Enabled)) return false;
+        if (registry) {
+            if (!unreserved(*registry)) return false;
+            for (const auto& spec:specs_) {
+                bool found=false;
+                for (const auto& h:registry->hooks())
+                    if (h.target==spec.target && h.detour==spec.detour && h.original==spec.original &&
+                        h.guarded_before==spec.guarded_before && h.guarded_after==spec.guarded_after &&
+                        !strcmp(h.id,spec.id)) found=true;
+                if (!found) return false;
+            }
+        }
+        if (!check(Phase::Enabled) || !activate()) return false;
         pending_=nullptr;
         ready_.store(true,std::memory_order_release);
         return true;
+    }
+    bool publish(const HookRegistry* registry=nullptr) noexcept {
+        return publishWith(registry,[]{return true;});
     }
     bool ready() const noexcept {return ready_.load(std::memory_order_acquire);}
     // One physical Region getter serves both features. Reward lookup

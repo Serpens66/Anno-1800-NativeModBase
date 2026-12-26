@@ -33,10 +33,23 @@ inline bool beginWorld(uint64_t generation) {
     return true;
 }
 inline bool stageWorld(std::shared_ptr<World> world) {
-    std::lock_guard lock(guard);
+    std::scoped_lock lock(guard,src::pass.lock);
     if (!world || !latestGeneration || world->key.generation!=latestGeneration ||
-        active || candidate) return false;
+        active || candidate || !world->bound(world->key,src::pass.receipt)) return false;
     candidate=std::move(world);
+    return true;
+}
+// The native notification can run subscribers which start another world
+// or a fresh loader sort. Never hold either lock across that callback.
+inline std::shared_ptr<World> beginLoaded(WorldKey key) {
+    std::scoped_lock lock(guard,src::pass.lock);
+    if (!candidate || candidate->key!=key || !candidate->beginNotification(key,src::pass.receipt)) return {};
+    return candidate;
+}
+inline bool finishLoaded(const std::shared_ptr<World>& pending,WorldKey after) {
+    std::scoped_lock lock(guard,src::pass.lock);
+    if (!pending || candidate!=pending || !pending->publish(after,src::pass.receipt)) return false;
+    active=std::move(candidate);
     return true;
 }
 inline bool stillActive(WorldKey key,const Lease& directory,uint64_t receipt) {
@@ -171,6 +184,12 @@ struct Saving {
 };
 struct Scope {
     inline static thread_local Scope* top{};
+    struct Mask {
+        Scope* previous=std::exchange(top,nullptr);
+        Mask()=default;
+        Mask(const Mask&)=delete;
+        ~Mask(){top=previous;}
+    };
     Scope* outer=top;
     Loading* loading{};
     Saving* saving{};
@@ -201,7 +220,8 @@ inline bool sessionBatch(SessionJobs& jobs,bool joining,const void* caller,const
                                             save->request,frame->db,context,save->snapshot);
 }
 inline Lease stage(WorldKey key,sd::MetaField input,region::RegionTable* trial=nullptr,
-                   src::AllocationTable* allocations=nullptr,src::FreeAreaTable* trees=nullptr) {
+                   src::AllocationTable* allocations=nullptr,src::FreeAreaTable* trees=nullptr,
+                   const src::Catalog* expected=nullptr) {
     if ((trees && !allocations) || (allocations && !trial)) return {};
     uintptr_t registry{};
     if (!src::installed || !key.selected || !key.generation ||
@@ -209,16 +229,36 @@ inline Lease stage(WorldKey key,sd::MetaField input,region::RegionTable* trial=n
     auto receipt=src::pass.published();
     if (!receipt && input.status==sd::FieldStatus::Present && !input.bytes.empty() &&
         input.bytes.size()<=sd::MaxEnvelopeBytes)
-        receipt=src::restoreSources(src::pass,*src::installed,registry,trial,allocations,trees);
+        receipt=src::restoreSources(src::pass,*src::installed,registry,trial,allocations,trees,
+                                    expected!=nullptr,expected!=nullptr,expected && expected->socketOnly);
     if (!receipt || receipt!=src::pass.publishedFor(trial,allocations,trees)) return {};
+    // Even identical prefixes can belong to distinct selections. Bind the
+    // exact catalog before STAGE can append permanent UniqueType entries.
+    if (expected && src::catalog.load().get()!=expected) return {};
     auto directory=prepareDirectory(*owner,key.generation,input,*src::installed,registry,src::pass,
-                                    src::dispatch,receipt,trial,allocations,trees);
+                                    src::dispatch,receipt,trial,allocations,trees,expected && expected->socketOnly);
     if (!directory && receipt==src::pass.publishedFor(trial,allocations,trees) && src::enabled.load())
         directory=preserveField(input,key.generation,receipt);
     return directory;
 }
 
+// Both the fresh-world and archive paths must see the same source shape
+// as the XML worker. Never use a previous selection after a failed sort.
+inline Lease stageSelected(WorldKey key,const sd::MetaField& input) {
+    auto selected=src::catalog.load();
+    if (!selected) return stage(key,input);
+    if (!src::enabled.load() || !src::installed || !key.selected || !key.generation || !owner) return {};
+    // stage() can claim an empty catalog only before the first loader sort.
+    auto copy=std::make_unique<src::Catalog>(*selected);
+    auto result=stage(key,input,&copy->regions,&copy->items,&copy->trees,selected.get());
+    if (!result || src::publishedCatalog()!=selected || result->receipt!=src::pass.published()) return {};
+    return result;
+}
+
 __declspec(noinline) inline void Finalize(void* loader) {
+    // Even an unqualified nested callback must not borrow the outer
+    // manager's FileDB or the in-progress session queue.
+    Scope::Mask mask;
     if (!enabled() || !site(_ReturnAddress(),0xa8d23c,0xa90bdc)) return finalize(loader);
     const auto error=GetLastError();
     Loading load;
@@ -242,7 +282,7 @@ __declspec(noinline) inline void Finalize(void* loader) {
         if (!load.seen && load.path==mode::Path::Fresh && !load.invalid && !w.queue.empty() &&
             after.generation==w.key.generation && after.manager==w.key.manager) {
             w.key=after;
-            w.directory=stage(after,{sd::FieldStatus::Missing});
+            w.directory=stageSelected(after,{sd::FieldStatus::Missing});
         }
         if (!load.invalid && w.directory && after==w.key && !w.queue.empty() &&
             read<uint8_t>(loader,off::MetaGameLoader::ready.offset)==1 &&
@@ -362,39 +402,23 @@ template<bool starting> __declspec(noinline) void Queue(void* job) {
 __declspec(noinline) inline void Loaded(void* loader) {
     if (!enabled() || !site(_ReturnAddress(),0xa85b15,0xa894b5)) return loaded(loader);
     auto error=GetLastError();
-    auto key=identify(loader);
-    std::shared_ptr<World> pending;
-    {
-        std::lock_guard lock(guard);
-        if (candidate && candidate->key==key &&
-            candidate->beginNotification(key,src::pass.published())) pending=candidate;
-    }
+    auto pending=beginLoaded(identify(loader));
     SetLastError(error);
     loaded(loader);
     auto result=GetLastError();
-    const auto after=identify(loader);
-    const auto receipt=src::pass.published();
-    {
-        std::lock_guard lock(guard);
-        if (pending && candidate==pending && after==key &&
-            pending->publish(after,receipt)) {
-            active=std::move(candidate);
-            log("enum archive ready after queue consumption");
-        } else {
-            if (pending && candidate==pending) candidate->reject();
-            log("enum archive skipped unconfirmed world");
-        }
-    }
+    log(finishLoaded(pending,identify(loader)) ? "enum archive ready after queue consumption" :
+        "enum archive skipped unconfirmed world");
     SetLastError(result);
 }
 
 __declspec(noinline) inline uint8_t WriteWorld(void* loader,void* request) {
+    // Scope all exits, including pass-through writes from a nested caller.
+    Scope::Mask mask;
     if (!enabled() || !site(_ReturnAddress(),0xa89e9b,0xa8d83b)) return write(loader,request);
     auto error=GetLastError();
-    auto receipt=src::pass.published();
     auto view=currentArchive();
     auto key=view.directory ? exporting(loader,view.key) : WorldKey{};
-    const bool bound=view.directory && key==view.key && receipt && receipt==view.directory->receipt;
+    const bool bound=view.directory && key==view.key && stillActive(key,view.directory,view.directory->receipt);
     if (!bound || !view.snapshot) {
         if (!bound) log("enum archive skipped unbound write");
         SetLastError(error);
@@ -433,7 +457,7 @@ __declspec(noinline) inline void Manager(void* manager,void* db,void* context) {
                 load->seen=true;
                 w.key=key;
                 auto input=native::ReadMeta(db,codec.lookup);
-                w.directory=stage(key,input);
+                w.directory=stageSelected(key,input);
                 frame.directory=w.directory.get();
                 if (!w.directory) load->invalid=true;
                 else if (w.directory->opaque) log("enum archive mapping rejected, preserving original host bytes without routes");

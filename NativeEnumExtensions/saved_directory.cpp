@@ -1,6 +1,8 @@
 #include "saved_directory.h"
 #include "region_menus.h"
 #include "free_area_mapping.h"
+#include "overlap_mapping.h"
+#include "exclusive_mapping.h"
 #include "item_allocation_mapping.h"
 #include "save_data_api.h"
 #include "enum_archive_api.h"
@@ -15,7 +17,7 @@ using registration::NameKey;
 using Names = std::set<std::string>;
 using Index = std::map<std::string, std::size_t>;
 constexpr std::string_view Category = "UniqueType";
-constexpr std::uint32_t Version = 1, WithRegions = 2, WithAllocations = 4, WithFreeAreas = 5;
+constexpr std::uint32_t Version = 1, WithRegions = 2, WithAllocations = 4, WithFreeAreas = 5, WithOverlaps = 6, WithExclusives = 7;
 constexpr std::uint32_t InvalidId = 0xffff;
 
 // NEE + format family, version, count, rows, CRC32. All integers are little
@@ -46,6 +48,14 @@ constexpr Domain region{"Region",static_cast<std::uint32_t>(RegionMapping::Names
 constexpr Domain allocation{"ItemAllocation",static_cast<std::uint32_t>(ItemAllocationMapping::Names.size()),
     ItemAllocationMapping::Ids.back()+1,ItemAllocationMapping::Width};
 constexpr Domain freeArea{"FreeAreaType",static_cast<std::uint32_t>(FreeAreaMapping::Names.size()),21,FreeAreaMapping::Width};
+constexpr Domain overlap{"SocketScopeRadiusOverlapCategory",26,26,OverlapMapping::Width};
+static_assert(overlap.first==OverlapMapping::Names.size());
+constexpr auto OverlapEntries=overlap.limit-overlap.first;
+constexpr Domain exclusive{"SocketExclusiveGroup",80,85,ExclusiveMapping::Width};
+static_assert(exclusive.first==ExclusiveMapping::Names.size());
+constexpr auto ExclusiveEntries=InvalidId-exclusive.firstId;
+// Reserve the outer world header and CRC even for a directory without menus.
+constexpr size_t DirectoryLimit=NMB_ENUM_RECORD_LIMIT-20;
 constexpr auto FreeEntries=freeArea.limit-freeArea.first;
 constexpr auto AllocationEntries=allocation.limit-allocation.first;
 constexpr auto RegionEntries=region.limit-region.first;
@@ -152,7 +162,7 @@ Status Encode(const Directory& saved, Reserved reserved, Bytes& output) {
 }
 
 Status EncodeAll(const Directory& saved, const Directory& regions, Reserved reserved, Bytes& output,
-                 const Directory& allocations,const Directory& freeAreas) {
+                 const Directory& allocations,const Directory& freeAreas,const Directory& overlaps,const Directory& exclusives) {
     Names names;
     if (!Base(reserved, names)) return Status::InvalidBase;
     Table table;
@@ -167,10 +177,17 @@ Status EncodeAll(const Directory& saved, const Directory& regions, Reserved rese
     if (!freeAreas.empty())
         if (auto s=trees.Init(freeAreas,StockNames(FreeAreaMapping::Names)); s!=Status::Ok) return s;
     Bytes bytes{'N','E','E',0};
-    Put(bytes, !freeAreas.empty() ? WithFreeAreas : !allocations.empty() ? WithAllocations : (regions.empty() ? Version : WithRegions));
-    Put(bytes, static_cast<std::uint32_t>(table.rows.size()+regional.rows.size()+items.rows.size()+trees.rows.size()));
-    for (const auto* group : {&table, &regional, &items, &trees}) for (const auto& row : group->rows) {
+    Table radii(overlap);
+    if (!overlaps.empty())
+        if (auto s=radii.Init(overlaps,StockNames(OverlapMapping::Names)); s!=Status::Ok) return s;
+    Table groups(exclusive);
+    if (!exclusives.empty())
+        if (auto s=groups.Init(exclusives,StockNames(ExclusiveMapping::Names)); s!=Status::Ok) return s;
+    Put(bytes, !exclusives.empty() ? WithExclusives : !overlaps.empty() ? WithOverlaps : !freeAreas.empty() ? WithFreeAreas : !allocations.empty() ? WithAllocations : (regions.empty() ? Version : WithRegions));
+    Put(bytes, static_cast<std::uint32_t>(table.rows.size()+regional.rows.size()+items.rows.size()+trees.rows.size()+radii.rows.size()+groups.rows.size()));
+    for (const auto* group : {&table, &regional, &items, &trees, &radii, &groups}) for (const auto& row : group->rows) {
         const auto& d = row.definition;
+        if (bytes.size()+3+d.modId.size()+d.category.size()+d.name.size()+16+4>DirectoryLimit) return Status::Full;
         for (const auto* field : {&d.modId, &d.category, &d.name})
             bytes.push_back(static_cast<std::uint8_t>(field->size()));
         for (const auto* field : {&d.modId, &d.category, &d.name})
@@ -193,21 +210,26 @@ Status Decode(std::span<const std::uint8_t> bytes, Reserved reserved, Directory&
 }
 
 Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& output, Directory& regions,
-                 Directory* allocations,Directory* freeAreas) {
+                 Directory* allocations,Directory* freeAreas,Directory* overlaps,Directory* exclusives) {
+    if (exclusives && (exclusives==overlaps || exclusives==freeAreas || exclusives==allocations ||
+                       exclusives==&output || exclusives==&regions)) return Status::Malformed;
+    if (overlaps && (overlaps==freeAreas || overlaps==allocations || overlaps==&output || overlaps==&regions)) return Status::Malformed;
     if (freeAreas && (freeAreas==allocations || freeAreas==&output || freeAreas==&regions)) return Status::Malformed;
     if (&output==&regions || allocations==&output || allocations==&regions ||
         bytes.size()<8 || Word(bytes)!=0x0045454e) return Status::Malformed;
     const auto version=Word(bytes.subspan(4));
-    const bool trees=version==WithFreeAreas && freeAreas && allocations;
+    const bool hasGroups=version==WithExclusives && exclusives && overlaps && freeAreas && allocations;
+    const bool radii=hasGroups || (version==WithOverlaps && overlaps && freeAreas && allocations);
+    const bool trees=radii || (version==WithFreeAreas && freeAreas && allocations);
     const bool items=(version==WithAllocations && allocations) || trees;
     if (version!=Version && version!=WithRegions && !items) return Status::UnsupportedVersion;
     const bool combined=version!=Version;
-    if (bytes.size() < 16 || bytes.size() > (trees ? TreeBytes : items ? AllBytes : (combined ? CombinedBytes : MaxBytes)) ||
+    if (bytes.size() < 16 || bytes.size() > (radii ? DirectoryLimit : trees ? TreeBytes : items ? AllBytes : (combined ? CombinedBytes : MaxBytes)) ||
         Checksum(bytes.first(bytes.size()-4)) != Word(bytes.last(4))) return Status::Malformed;
     const auto count = Word(bytes.subspan(8));
-    if (count > MaxEntries+(combined ? RegionEntries : 0)+(items ? AllocationEntries : 0)+(trees ? FreeEntries : 0)) return Status::Full;
+    if (count > MaxEntries+(combined ? RegionEntries : 0)+(items ? AllocationEntries : 0)+(trees ? FreeEntries : 0)+(radii ? OverlapEntries : 0)+(hasGroups ? ExclusiveEntries : 0)) return Status::Full;
     bytes = bytes.subspan(12, bytes.size()-16);
-    Directory uniqueRows, regionRows, itemRows, treeRows;
+    Directory uniqueRows, regionRows, itemRows, treeRows, radiusRows, exclusiveRows;
     unsigned previous=0;
     for (std::uint32_t i = 0; i < count; ++i) {
         if (bytes.size() < 3) return Status::Malformed;
@@ -221,9 +243,9 @@ Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directo
         };
         Definition definition{get(owner), get(category), get(name)};
         const auto ordinal = Word(bytes.subspan(4));
-        constexpr Domain domains[]{uniqueDomain,region,allocation,freeArea};
-        Directory* groups[]{&uniqueRows,&regionRows,&itemRows,&treeRows};
-        const unsigned last=trees ? 3 : items ? 2 : combined ? 1 : 0;
+        constexpr Domain domains[]{uniqueDomain,region,allocation,freeArea,overlap,exclusive};
+        Directory* groups[]{&uniqueRows,&regionRows,&itemRows,&treeRows,&radiusRows,&exclusiveRows};
+        const unsigned last=hasGroups ? 5 : radii ? 4 : trees ? 3 : items ? 2 : combined ? 1 : 0;
         unsigned index=0;
         while (index<=last && definition.category!=domains[index].category) ++index;
         if (index>last) return Status::UnsupportedCategory;
@@ -238,7 +260,8 @@ Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directo
         bytes = bytes.subspan(16);
     }
     if (!bytes.empty() || (version==WithRegions && regionRows.empty()) || (version==WithAllocations && itemRows.empty()) ||
-        (trees && treeRows.empty())) return Status::Malformed;
+        (version==WithFreeAreas && treeRows.empty()) || (version==WithOverlaps && radiusRows.empty()) ||
+        (hasGroups && exclusiveRows.empty())) return Status::Malformed;
     Names names;
     if (!Base(reserved, names)) return Status::InvalidBase;
     Table table, regional(region);
@@ -251,6 +274,14 @@ Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directo
     Table parsedTrees(freeArea);
     if (trees)
         if (auto s=parsedTrees.Init(treeRows,StockNames(FreeAreaMapping::Names)); s!=Status::Ok) return s;
+    Table parsedRadii(overlap);
+    if (radii)
+        if (auto s=parsedRadii.Init(radiusRows,StockNames(OverlapMapping::Names)); s!=Status::Ok) return s;
+    Table parsedGroups(exclusive);
+    if (!exclusiveRows.empty())
+        if (auto s=parsedGroups.Init(exclusiveRows,StockNames(ExclusiveMapping::Names)); s!=Status::Ok) return s;
+    if (exclusives) exclusives->swap(parsedGroups.rows);
+    if (overlaps) overlaps->swap(parsedRadii.rows);
     if (freeAreas) freeAreas->swap(parsedTrees.rows);
     if (allocations) allocations->swap(parsedItems.rows);
     output.swap(table.rows);
@@ -266,7 +297,8 @@ static_assert(NMB_ENUM_RECORD_LIMIT==NMB_SAVE_DATA_MAX_MODULE_BYTES);
 constexpr std::uint32_t WithMenus=3;
 constexpr size_t MenuLimit=RegionMenus::peers*(RegionMapping::Width-RegionMenus::first);
 constexpr size_t MenuBudget(bool allocations,bool trees) {
-    // Preserve the full legacy budget until a world actually has allocations.
+    // Versions 1/2/4/5 reserve their worst-case directory size. Versions 6 and 7
+    // use the actual encoded size instead because the WORD range exceeds 1 MiB.
     return NMB_ENUM_RECORD_LIMIT-(trees ? TreeBytes : allocations ? AllBytes : CombinedBytes)-20;
 }
 constexpr size_t ButtonBytes=5, RowBytes=24+9*ButtonBytes;
@@ -279,12 +311,12 @@ bool ValidMenu(const Directory& regions,const SavedMenu* previous,const SavedMen
 }
 
 Status EncodeWorld(const Directory& unique,const Directory& regions,
-                   std::span<const SavedMenu> menus,Reserved reserved,Bytes& output,const Directory& allocations,const Directory& freeAreas) {
-    if (menus.empty()) return EncodeAll(unique,regions,reserved,output,allocations,freeAreas);
+                   std::span<const SavedMenu> menus,Reserved reserved,Bytes& output,const Directory& allocations,const Directory& freeAreas,const Directory& overlaps,const Directory& exclusives) {
+    if (menus.empty()) return EncodeAll(unique,regions,reserved,output,allocations,freeAreas,overlaps,exclusives);
     if (menus.size()>MenuLimit) return Status::Full;
     Bytes directory;
-    if (auto status=EncodeAll(unique,regions,reserved,directory,allocations,freeAreas); status!=Status::Ok) return status;
-    const size_t budget=MenuBudget(!allocations.empty(),!freeAreas.empty());
+    if (auto status=EncodeAll(unique,regions,reserved,directory,allocations,freeAreas,overlaps,exclusives); status!=Status::Ok) return status;
+    const size_t budget=overlaps.empty() && exclusives.empty() ? MenuBudget(!allocations.empty(),!freeAreas.empty()) : DirectoryLimit-directory.size();
     size_t remaining=budget;
     const SavedMenu* previous=nullptr;
     for (const auto& row:menus) {
@@ -328,22 +360,25 @@ Status EncodeWorld(const Directory& unique,const Directory& regions,
 
 Status DecodeWorld(std::span<const std::uint8_t> bytes,Reserved reserved,
                    Directory& unique,Directory& regions,std::vector<SavedMenu>& menus,Directory* allocations,
-                   Directory* freeAreas) {
+                   Directory* freeAreas,Directory* overlaps,Directory* exclusives) {
+    if (exclusives && (exclusives==overlaps || exclusives==freeAreas || exclusives==allocations ||
+                       exclusives==&unique || exclusives==&regions)) return Status::Malformed;
+    if (overlaps && (overlaps==freeAreas || overlaps==allocations || overlaps==&unique || overlaps==&regions)) return Status::Malformed;
     if (freeAreas && (freeAreas==allocations || freeAreas==&unique || freeAreas==&regions)) return Status::Malformed;
     if (&unique==&regions || allocations==&unique || allocations==&regions || bytes.size()<8 || Word(bytes)!=0x0045454e) return Status::Malformed;
     if (Word(bytes.subspan(4))!=WithMenus) {
-        auto status=DecodeAll(bytes,reserved,unique,regions,allocations,freeAreas);
+        auto status=DecodeAll(bytes,reserved,unique,regions,allocations,freeAreas,overlaps,exclusives);
         if (status==Status::Ok) menus.clear();
         return status;
     }
     if (bytes.size()<20 || bytes.size()>NMB_ENUM_RECORD_LIMIT ||
         Checksum(bytes.first(bytes.size()-4))!=Word(bytes.last(4))) return Status::Malformed;
     const auto length=Word(bytes.subspan(8));
-    if (length>(freeAreas ? TreeBytes : AllBytes) || length>bytes.size()-20) return Status::Malformed;
-    Directory families,areas,items,trees;
-    if (auto status=DecodeAll(bytes.subspan(12,length),reserved,families,areas,allocations?&items:nullptr,freeAreas?&trees:nullptr);
+    if (length>(overlaps ? DirectoryLimit : freeAreas ? TreeBytes : AllBytes) || length>bytes.size()-20) return Status::Malformed;
+    Directory families,areas,items,trees,radii,groups;
+    if (auto status=DecodeAll(bytes.subspan(12,length),reserved,families,areas,allocations?&items:nullptr,freeAreas?&trees:nullptr,overlaps?&radii:nullptr,exclusives?&groups:nullptr);
         status!=Status::Ok) return status;
-    if (bytes.size()-20-length>MenuBudget(!items.empty(),!trees.empty())) return Status::Malformed;
+    if (radii.empty() && groups.empty() && bytes.size()-20-length>MenuBudget(!items.empty(),!trees.empty())) return Status::Malformed;
     auto count=Word(bytes.subspan(12+length));
     bytes=bytes.subspan(16+length,bytes.size()-20-length);
     if (!count || count>MenuLimit || count>bytes.size()/RowBytes) return Status::Malformed;
@@ -377,6 +412,8 @@ Status DecodeWorld(std::span<const std::uint8_t> bytes,Reserved reserved,
     unique.swap(families);
     regions.swap(areas);
     if (allocations) allocations->swap(items);
+    if (exclusives) exclusives->swap(groups);
+    if (overlaps) overlaps->swap(radii);
     if (freeAreas) freeAreas->swap(trees);
     menus.swap(rows);
     return Status::Ok;
@@ -389,7 +426,8 @@ Status Reconcile(const Directory& saved, const Directory& process,
 
 Status Mapping::Build(const Directory& saved, const Directory& process,
                       std::span<const Definition> active, Reserved reserved, Mapping& output, Family family) {
-    const auto domain=family==Family::FreeAreaType ? freeArea :
+    const auto domain=family==Family::SocketExclusiveGroup ? exclusive :
+        family==Family::SocketScopeRadiusOverlapCategory ? overlap : family==Family::FreeAreaType ? freeArea :
         family==Family::ItemAllocation ? allocation : (family==Family::Region ? region : uniqueDomain);
     Names names;
     if (family!=Family::UniqueType) {

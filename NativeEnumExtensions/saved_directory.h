@@ -34,16 +34,18 @@ Status Decode(std::span<const std::uint8_t> bytes, Reserved reserved, Directory&
 // Keep namespaces distinct even if owner, spelling or ID coincide.
 // The single-category API rejects any input it cannot return in full.
 Status EncodeAll(const Directory& uniqueTypes, const Directory& regions, Reserved reserved, Bytes& output,
-                 const Directory& allocations = {}, const Directory& freeAreas = {});
+                 const Directory& allocations = {}, const Directory& freeAreas = {},
+                   const Directory& overlaps = {}, const Directory& exclusives = {});
 Status DecodeAll(std::span<const std::uint8_t> bytes, Reserved reserved, Directory& uniqueTypes, Directory& regions,
-                 Directory* allocations = nullptr, Directory* freeAreas = nullptr);
+                 Directory* allocations = nullptr, Directory* freeAreas = nullptr,
+                   Directory* overlaps = nullptr, Directory* exclusives = nullptr);
 
 struct Numbers {
     std::uint32_t id, ordinal;
     bool operator==(const Numbers&) const = default;
 };
 
-enum class Family { UniqueType, Region, ItemAllocation, FreeAreaType };
+enum class Family { UniqueType, Region, ItemAllocation, FreeAreaType, SocketScopeRadiusOverlapCategory, SocketExclusiveGroup };
 struct Mapping {
     // The input domain excludes names allocated during this load. Only
     // these lookups may be used for objects from the original archive.
@@ -59,6 +61,8 @@ struct Mapping {
     std::optional<Numbers> FromProcessOrdinal(std::uint32_t ordinal) const;
 private:
     friend class FreeAreaMapping;
+    friend class OverlapMapping;
+    friend class ExclusiveMapping;
     template<class> friend class FlagMapping;
     static Status Build(const Directory&, const Directory&, std::span<const Definition>,
                         Reserved, Mapping&, Family);

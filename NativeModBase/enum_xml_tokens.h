@@ -18,7 +18,7 @@ class Tokens {
         auto result=text_(reader,key,out);
         if (result && out) {
             region::xml::Capture::regionText(game_,caller,out);
-            item_allocation::Fields::text(caller,out);
+            item_allocation::Fields::text(reader,caller,out);
             free_area::Productivity::text(reader,caller,out);
         }
         return result;
@@ -34,7 +34,8 @@ class Tokens {
     }
 public:
     // Only during preparation of a pinned image, before hook creation.
-    static bool require(HookRegistry& registry,unsigned char* image) {
+    template<class Check>
+    static bool require(HookRegistry& registry,unsigned char* image,Check accept) {
         using namespace region::xml;
         static_assert(ubisoft.text==0x77b40 && steam.text==ubisoft.text &&
             ubisoft.compare==0x50c20 && steam.compare==ubisoft.compare &&
@@ -47,8 +48,14 @@ public:
             reinterpret_cast<void**>(&text_),0,0x121}) ||
             !registry.require({"enum.xml.split",image+limitUbisoft.split,reinterpret_cast<void*>(split),
             reinterpret_cast<void**>(&split_),0,0x10f})) return false;
+        // The enclosing plan may still reject a late field hook. Do
+        // not retain its image after the temporary registry is discarded.
+        if (!accept()) return false;
         game_.compare=compare;
         return true;
+    }
+    static bool require(HookRegistry& registry,unsigned char* image) {
+        return require(registry,image,[]{return true;});
     }
 };
 }

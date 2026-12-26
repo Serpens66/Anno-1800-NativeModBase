@@ -1,6 +1,8 @@
 #include "test_unique_names.h"
 #include "region_menus.h"
 #include "free_area_mapping.h"
+#include "overlap_mapping.h"
+#include "exclusive_mapping.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -352,6 +354,125 @@ void Trees() {
             DecodeAll(bytes,base,u,r,&items,&decoded)==Status::Ok && decoded.empty(),"old world leaked trees");
 }
 
+void Overlaps() {
+    constexpr auto category="SocketScopeRadiusOverlapCategory";
+    const Directory first{{{"a",category,"X"},26,26}},second{{{"b",category,"Y"},26,26}};
+    // Python struct.pack and zlib.crc32, no preceding categories.
+    const auto golden=Hex("4e454500060000000100000001200161536f636b657453636f70655261646975734f7665726c617043617465676f7279581a0000001a000000000000000000000012d42ce6");
+    Bytes out;
+    Directory u=sample,r,items,trees,got=second;
+    Require(EncodeAll({}, {},base,out,{}, {},first)==Status::Ok && out==golden,"radius bytes");
+    Require(DecodeAll(out,base,u,r,&items,&trees)==Status::UnsupportedVersion && u==sample &&
+            DecodeAll(out,base,u,r,&items,&trees,&trees)==Status::Malformed,"radius output loss");
+    out.back()^=1;
+    Require(DecodeAll(out,base,u,r,&items,&trees,&got)==Status::Malformed && got==second && u==sample,"radius CRC");
+    Require(DecodeAll(golden,base,u,r,&items,&trees,&got)==Status::Ok && got==first && u.empty(),"radius decode");
+    OverlapMapping map;
+    Require(map.Build(got,{}, {})==Status::Ok && map.Process()==first &&
+            map.Build(second,map.Process(),{})==Status::Ok && map.ReadOrdinal(26)==Numbers{27,27} &&
+            !map.WriteOrdinal(26) && map.WriteOrdinal(27)==Numbers{26,26},"radius A to B");
+    Require(map.Build(got,map.Process(),std::array{Definition{"a",category,"x"}})==Status::Ok &&
+            map.Saved()==first && map.ReadOrdinal(26)==Numbers{26,26} && !map.WriteOrdinal(27) &&
+            map.Build(got,map.Process(),std::array{Definition{"b",category,"x"}})==Status::OwnerConflict &&
+            map.Saved()==first,"radius owner return");
+    Require(map.Build({},map.Process(),std::array{second.front().definition})==Status::Ok &&
+            !map.ReadOrdinal(26) && map.WriteOrdinal(27)==Numbers{26,26},"new radius in old world");
+    for (auto name:OverlapMapping::Names)
+        Require(map.Build({}, {},std::array{Definition{"a",category,name}})==Status::InvalidEntry,"radius stock");
+    for (auto bad:Directory{{{"a",category,"X"},65535,26},{{"a",category,"X"},25,26},
+                            {{"a",category,"X"},26,26,1},{{"a",category,"X"},26,27}})
+        Require(EncodeAll({}, {},base,out,{}, {},{bad})==Status::InvalidEntry,"radius invalid row");
+    Directory areas{{{"a","Region","N"},12,8,256}},plants{{{"a","FreeAreaType","X"},21,20}};
+    Directory slots{{{"a","ItemAllocation","X"},100,43,1ull<<43}};
+    RegionMapping mapping;
+    std::vector<SavedMenu> menus{{15,12,{}}},read;
+    menus[0].value.left={{962,0}};
+    Require(RegionMapping::Build(areas,{}, {},mapping)==Status::Ok &&
+            EncodeWorld(sample,areas,menus,base,out,slots,plants,first)==Status::Ok,"five families");
+    const auto original=out;
+    const PinEdit pin{15,8,true,0,{964,1}};
+    Require(!MenuEditor(1,2,mapping,sample,slots,plants,second).editPin(1,2,out,base,pin,out) && out==original &&
+            MenuEditor(1,2,mapping,sample,slots,plants,first).editPin(1,2,out,base,pin,out) &&
+            DecodeWorld(out,base,u,r,read,&items,&trees,&got)==Status::Ok && got==first &&
+            u==sample && r==areas && items==slots && trees==plants && read.at(0).value.left.at(0)==pin.button,
+            "radius identity through pin edit");
+    Require(EncodeAll({}, {},base,out,{},plants)==Status::Ok &&
+            DecodeWorld(out,base,u,r,read,&items,&trees,&got)==Status::Ok && got.empty() && read.empty(),"old radius residue");
+    // Align the variable-length owner so five-byte pins fill the last byte.
+    Directory exact=first;
+    constexpr size_t limit=1048576;
+    Require(EncodeWorld(sample,areas,menus,base,out,slots,plants,exact)==Status::Ok,"radius menu size");
+    exact.front().definition.modId.append((limit-out.size())%5,'a');
+    menus.front().value.right.resize((limit-out.size())/5);
+    Require(EncodeWorld(sample,areas,menus,base,out,slots,plants,exact)==Status::Ok && out.size()==limit &&
+            DecodeWorld(out,base,u,r,read,&items,&trees,&got)==Status::Ok && read==menus && got==exact,
+            "radius exact menu limit");
+    exact.front().definition.modId.push_back('b');
+    const auto full=out;
+    Require(EncodeWorld(sample,areas,menus,base,out,slots,plants,exact)==Status::Full && out==full,
+            "radius one byte over");
+    Directory large;
+    for (unsigned i=0;i<3500;++i)
+        large.push_back({{std::string(255,'a'),category,"Radius"+std::to_string(i)},26+i,26+i});
+    out=golden;
+    Require(EncodeAll({}, {},base,out,{}, {},large)==Status::Full && out==golden,"radius byte limit");
+}
+
+void Exclusives() {
+    constexpr auto category="SocketExclusiveGroup";
+    static_assert(ExclusiveMapping::Names.size()==80 && ExclusiveMapping::Width==65535);
+    const Directory first{{{"a",category,"X"},85,80}}, second{{{"b",category,"Y"},85,80}};
+    // Python struct.pack and zlib.crc32. No overlap rows required in v7.
+    const auto golden=Hex("4e454500070000000100000001140161536f636b65744578636c757369766547726f7570585500000050000000000000000000000089288459");
+    Bytes out;
+    Directory u=sample,r,items,trees,radii,got=second;
+    Require(EncodeAll({}, {},base,out,{}, {},{},first)==Status::Ok && out==golden,"exclusive bytes");
+    Require(DecodeAll(out,base,u,r,&items,&trees,&radii)==Status::UnsupportedVersion && u==sample &&
+            DecodeAll(out,base,u,r,&items,&trees,&radii,&radii)==Status::Malformed,"exclusive output loss");
+    out.back()^=1;
+    Require(DecodeAll(out,base,u,r,&items,&trees,&radii,&got)==Status::Malformed && got==second && u==sample,
+            "exclusive CRC");
+    Require(DecodeAll(golden,base,u,r,&items,&trees,&radii,&got)==Status::Ok && got==first && u.empty(),
+            "exclusive decode");
+    ExclusiveMapping map;
+    Require(map.Build(got,{}, {})==Status::Ok && map.Process()==first &&
+            map.Build(second,map.Process(),{})==Status::Ok && map.ReadOrdinal(80)==Numbers{86,81} &&
+            !map.WriteOrdinal(80) && map.WriteOrdinal(81)==Numbers{85,80},"exclusive A to B");
+    Require(map.Build(got,map.Process(),std::array{Definition{"a",category,"x"}})==Status::Ok &&
+            map.Saved()==first && map.ReadOrdinal(80)==Numbers{85,80} && !map.WriteOrdinal(81) &&
+            map.Build(got,map.Process(),std::array{Definition{"b",category,"x"}})==Status::OwnerConflict &&
+            map.Saved()==first,"exclusive owner return");
+    for (auto name:ExclusiveMapping::Names)
+        Require(map.Build({}, {},std::array{Definition{"a",category,name}})==Status::InvalidEntry,"exclusive stock");
+    for (auto bad:Directory{{{"a",category,"X"},65535,80},{{"a",category,"X"},84,80},
+                            {{"a",category,"X"},85,80,1},{{"a",category,"X"},85,65535}})
+        Require(EncodeAll({}, {},base,out,{}, {},{},{bad})==Status::InvalidEntry,"exclusive invalid row");
+    const Directory last{{{"a",category,"X"},65534,80}};
+    Require(map.Build(last,{}, {})==Status::Ok && map.WriteOrdinal(80)==Numbers{65534,80} &&
+            !map.ReadOrdinal(65535) && !map.WriteOrdinal(65535) &&
+            map.Build(last,{},std::array{second.front().definition})==Status::IdExhausted &&
+            map.Saved()==last,"exclusive last ID");
+
+    Directory areas{{{"a","Region","N"},12,8,256}},plants{{{"a","FreeAreaType","X"},21,20}};
+    Directory slots{{{"a","ItemAllocation","X"},100,43,1ull<<43}};
+    Directory radius{{{"a","SocketScopeRadiusOverlapCategory","X"},26,26}};
+    RegionMapping mapping;
+    std::vector<SavedMenu> menus{{15,12,{}}},read;
+    menus[0].value.left={{962,0}};
+    Require(RegionMapping::Build(areas,{}, {},mapping)==Status::Ok &&
+            EncodeWorld(sample,areas,menus,base,out,slots,plants,radius,first)==Status::Ok,"six families");
+    const auto original=out;
+    const PinEdit pin{15,8,true,0,{964,1}};
+    Require(!MenuEditor(1,2,mapping,sample,slots,plants,radius,second).editPin(1,2,out,base,pin,out) && out==original &&
+            MenuEditor(1,2,mapping,sample,slots,plants,radius,first).editPin(1,2,out,base,pin,out) &&
+            DecodeWorld(out,base,u,r,read,&items,&trees,&radii,&got)==Status::Ok && got==first && radii==radius &&
+            u==sample && r==areas && items==slots && trees==plants && read.at(0).value.left.at(0)==pin.button,
+            "exclusive identity through pin edit");
+    Require(EncodeWorld(sample,areas,menus,base,out,slots,plants,radius)==Status::Ok && out.at(16)==6 &&
+            DecodeWorld(out,base,u,r,read,&items,&trees,&radii,&got)==Status::Ok && got.empty() && radii==radius,
+            "old world leaked exclusive groups");
+}
+
 void Capacity() {
     Directory rows;
     for (unsigned i=0; i<MaxEntries; ++i) {
@@ -416,7 +537,7 @@ void Capacity() {
 }
 
 int main() {
-    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); Allocations(); Trees(); Capacity(); }
+    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); Allocations(); Trees(); Overlaps(); Exclusives(); Capacity(); }
     catch (const std::exception& e) { std::fprintf(stderr,"%s\n",e.what()); return 1; }
     return 0;
 }

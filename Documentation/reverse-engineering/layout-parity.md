@@ -29,3 +29,5 @@ In the local Native repository, run the following with the two user-supplied fil
 The optional TSV output lists primary witness RVAs, secondary body starts and table bases. A range can support several views. The local Anno1800Types/tools/witnesses.tsv records owner, declaration fingerprint and Ubisoft evidence RVAs. Field definitions stay in the canonical layout files. Review changed declarations and paired sites together before refreshing evidence.
 
 This is static storage evidence for two images. Unobserved members, complete sizes, virtual signatures, call behavior, future patches, safe writes, save compatibility and multiplayer behavior remain outside its scope. No game session was used.
+
+The later [Item group comparison](enum-profile-comparison.md#exclusivegrouptext-reset-and-xml-inheritance) adds the WORD at Item +1E to AllocationItem. The same 344 follow-up views now include 959 fields. The initial transfer counts above describe the earlier audit, not the size of the whole current catalog.

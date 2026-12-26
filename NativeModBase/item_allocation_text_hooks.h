@@ -38,10 +38,11 @@ public:
         Getter bell{};
         DivingRewards::Generate generate{};
         DivingRewards::Notify notify{};
+        Direct exclusive{};
     };
 private:
     struct Body { unsigned length; const char* hash; };
-    static constexpr Body bodies_[2][10]{
+    static constexpr Body bodies_[2][11]{
         {{0xe9,"4ecdb10cf33f8294483b53ce25652ef7aeff3a9a453fb93738a2b23cb2d83d1e"},
          {0xea,"ccefeaf657aed26b38be296f4152768fa2e7a90680c514c26bcea51b59321296"},
          {0x2b8a,"7deffbee17f58493d61b70f899a988151bedb788d9715f0b4f3858f8974b8d82"},
@@ -51,7 +52,8 @@ private:
          {0x1f,"831ebcbeaa1f937d689268d84cb3417559ad11d9a0748af98fae4253659b6242"},
          {0xfd,"1b497e7fae66f860b81cbd7178d6bb3bd816d62bd86db696ef56354d615e8f0b"},
          {0x68e,"8ecbac7514507140ed19b3e34cdbb2317896a77abe0b7fa9ec482404cb66b9a7"},
-         {0x1f7,"9052d7ee25d2d91d8ae8eba65d1363e062d3e2852bc00cbbf07de2ac9d09c99d"}},
+         {0x1f7,"9052d7ee25d2d91d8ae8eba65d1363e062d3e2852bc00cbbf07de2ac9d09c99d"},
+         {0xeb,"a613cf2faa2dd2bea630cbe27cbc230cc17dcc5e607110fcc78bf3c1971bf756"}},
         {{0xe9,"3503ed22ed6ab796be3d050a6f5ff1d761280b57521fecaf914798d48ad24a6d"},
          {0xea,"4bcd440b23833137b5d3f7f671f0f2c144c1831bbfc2422339ec8e801b14ae8b"},
          {0x2b8a,"0ff3a872a966aea500bff1f4280db9a20c957d98ed2252fe113dfef7ecd28827"},
@@ -61,11 +63,12 @@ private:
          {0x1f,"831ebcbeaa1f937d689268d84cb3417559ad11d9a0748af98fae4253659b6242"},
          {0xfd,"f5c250d025e36a2e1e9ace47cd5814f072efb7ab3bf25f4b1934fe0404af314b"},
          {0x68e,"f3a9635bed8db000eed3e71a725e2010df203da57204bdf7270092501c3cdbe1"},
-         {0x1f7,"baae995ba59a48773b190dc2a98982f8ca46d71bc2f3811995a45ea3791fb909"}}
+         {0x1f7,"baae995ba59a48773b190dc2a98982f8ca46d71bc2f3811995a45ea3791fb909"},
+         {0xeb,"4450b0be48267137b2ed7e3cdb99d5736aba4a1295829efb5eb5d25ff87df78e"}}
     };
     Byte* image_;
     bool steam_;
-    std::array<HookSpec,10> specs_{};
+    std::array<HookSpec,11> specs_{};
     SearchPlan scan_;
     bool restartRequired_{};
     HookRegistry* registry_{};
@@ -94,7 +97,7 @@ private:
             auto body=bodies_[steam_][i];
             using Entry=HookCheck::Entry;
             static constexpr Entry entries[]{Entry::Five,Entry::Five,Entry::Five,Entry::Seven,
-                Entry::Visitor,Entry::Seven,Entry::Upgrade,Entry::Seven,Entry::Producer,Entry::Five};
+                Entry::Visitor,Entry::Seven,Entry::Upgrade,Entry::Seven,Entry::Producer,Entry::Five,Entry::Five};
             static_assert(std::size(entries)==std::tuple_size_v<decltype(specs_)>);
             auto entry=entries[i];
             if (!HookCheck::verify(spec,code,body.length,body.hash,phase,entry)) return false;
@@ -128,6 +131,7 @@ public:
         auto diving=DivingRewards::profile(steamBuild);
         bind(8,"enum.allocation.generate",diving.generate,callbacks.generate,originals.generate);
         bind(9,"enum.allocation.notify",diving.notify,callbacks.notify,originals.notify);
+        bind(10,"enum.allocation.exclusive",steamBuild?0xad1350:0xacd9b0,callbacks.exclusive,originals.exclusive);
     }
     bool prepare(HookRegistry& registry) {
         if (!image_ || registry_ || ready() || !available(registry) || !check(Phase::Original)) return false;
@@ -216,6 +220,8 @@ public:
         try { return active_.begin(std::move(names),&owner,ticket); }
         catch (const std::bad_alloc&) { return {}; }
     }
+    bool reserveStock(const void* owner) { return ready() && active_.reserveStock(owner); }
+    void releaseStock(const void* owner) { active_.releaseStock(owner); }
     bool withdraw(std::shared_ptr<ColumnPass> expected) noexcept {
         return active_.withdraw(std::move(expected));
     }
@@ -235,6 +241,13 @@ struct TextState {
 };
 template<TextState& State>
 class TextRouting {
+    static void* exclusive(void* context,void* result,uint32_t key) {
+        auto& hooks=*State.routes;
+        if(!hooks.ready()) return State.originals.exclusive(context,result,key);
+        auto lease=hooks.current();
+        ExclusiveText scope(hooks.image(),hooks.isSteam(),lease?&lease->texts:nullptr);
+        return State.originals.exclusive(context,result,key);
+    }
     static void* direct(void* context,void* result,uint32_t key) {
         auto& hooks=*State.routes;
         if (!hooks.ready()) return State.originals.direct(context,result,key);
@@ -292,12 +305,12 @@ class TextRouting {
     static const Byte* config(const Byte* record) {
         auto pc=_ReturnAddress();
         auto result=State.originals.config(record);
-        return State.routes->ready()?AllocationText::config(pc,result):result;
+        return State.routes->ready()?ExclusiveText::config(pc,AllocationText::config(pc,result)):result;
     }
     static const Byte* item(const Byte* record) {
         auto pc=_ReturnAddress();
         auto result=State.originals.item(record);
-        return State.routes->ready()?AllocationText::item(pc,Search::item(pc,record,result)):result;
+        return State.routes->ready()?ExclusiveText::item(pc,AllocationText::item(pc,Search::item(pc,record,result))):result;
     }
 public:
     // Bind once at serialized startup before installing DisplayPlan.
@@ -313,6 +326,6 @@ public:
         auto property=State.configEntry(asset);
         return IconView::select(property,lease?&lease->texts:nullptr);
     }
-    static TextHooks::Functions callbacks() noexcept {return {direct,label,dispatch,item,visit,config,upgrade,bell,generate,notify};}
+    static TextHooks::Functions callbacks() noexcept {return {direct,label,dispatch,item,visit,config,upgrade,bell,generate,notify,exclusive};}
 };
 }

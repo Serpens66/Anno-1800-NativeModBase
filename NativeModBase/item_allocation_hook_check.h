@@ -5,7 +5,7 @@
 namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
-    enum class Entry { Five,Seven,Visitor,Upgrade,Producer };
+    enum class Entry { Five,Seven,Visitor,Upgrade,Producer,RewardExpand };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -27,7 +27,15 @@ struct HookCheck {
         if (!jump(reinterpret_cast<const Byte*>(relay),spec.detour)) return false;
         auto trampoline=static_cast<const Byte*>(*spec.original);
         Byte saved[9];
-        if (entry==Entry::Visitor || entry==Entry::Upgrade || entry==Entry::Producer) {
+        if (entry==Entry::RewardExpand) {
+            // TEST ECX,ECX / JE +69h / MOV [RSP+20h],R9D.
+            // MinHook inverts the short branch around its absolute jump.
+            const Byte prefix[]{0x85,0xc9,0x75,0x0e};
+            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+4,target+0x6d) ||
+                !read(trampoline+18,saved+4,5) || memcmp(saved+5,code+5,4) ||
+                !jump(trampoline+23,target+9)) return false;
+            memcpy(saved,"\x85\xc9\x74\x69",4);
+        } else if (entry==Entry::Visitor || entry==Entry::Upgrade || entry==Entry::Producer) {
             auto end=entry==Entry::Visitor?0x378:entry==Entry::Upgrade?0xe0a:0x681;
             // Both visitors test RDX. The diving producer tests R8.
             Byte test[]{0x48,0x85,0xd2,0x75,0x0e};

@@ -24,7 +24,7 @@ The catalog groups fields by observed receiver. For example, GameObject, CombatA
 
 ## Paired profiles
 
-The current Ubisoft 34203 and Steam 34201 profiles expose the same 422 partial views and 1177 fields. They keep separate type identities and hash checks. Code and table addresses differ. See Documentation/reverse-engineering/layout-parity.md in the Native repository for limits and examples.
+The current Ubisoft 34203 and Steam 34201 profiles expose the same 483 partial views and 1367 fields. They keep separate type identities and hash checks. Code and table addresses differ. See Documentation/reverse-engineering/layout-parity.md in the Native repository for limits and examples.
 
 ## Maintaining the catalog
 

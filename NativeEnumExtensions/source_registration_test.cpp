@@ -158,6 +158,30 @@ struct Host {
     }
     std::vector<NmbRegionAddition> prefix;
     bool trial{}, malformed{}, allocationTrial{}, treeTrial{}, treeConflict{};
+    bool radiusTrial{},groupTrial{},rejectGroups{};
+    uint32_t socketOnly{};
+    std::vector<NmbExclusiveAddition> groups;
+    static int __cdecl GroupEntry(uint32_t i,NmbExclusiveAddition* row) {
+        if (i>=current->groups.size()) return 0;
+        *row=current->groups[i];
+        return 1;
+    }
+    static int __cdecl GroupSubmit(const NmbExclusiveAddition* rows,uint32_t count) {
+        if (current->rejectGroups || bool(count)!=bool(rows)) return 0;
+        if (count) current->groups.insert(current->groups.end(),rows,rows+count);
+        return 1;
+    }
+    std::vector<NmbOverlapAddition> radii;
+    static int __cdecl RadiusEntry(uint32_t i,NmbOverlapAddition* row) {
+        if (i>=current->radii.size()) return 0;
+        *row=current->radii[i];
+        return 1;
+    }
+    static int __cdecl RadiusSubmit(const NmbOverlapAddition* rows,uint32_t count) {
+        if (bool(count)!=bool(rows)) return 0;
+        if (count) current->radii.insert(current->radii.end(),rows,rows+count);
+        return 1;
+    }
     std::vector<NmbFreeAreaAddition> trees;
     std::vector<NmbEnumRoute> treeRoutes;
     static int __cdecl TreeEntry(uint32_t i,NmbFreeAreaAddition* row) {
@@ -222,6 +246,18 @@ struct Host {
             if (!malformed) fourth.combined.regional.base.size=sizeof fourth;
             event.payload=&fourth;
             event.payload_size=sizeof fourth;
+        }
+        NmbOverlapSources fifth{fourth,1,static_cast<uint32_t>(radii.size()),RadiusEntry,RadiusSubmit};
+        if (radiusTrial) {
+            fifth.fourth.combined.regional.base.size=sizeof fifth;
+            event.payload=&fifth;
+            event.payload_size=sizeof fifth;
+        }
+        NmbExclusiveSources sixth{fifth,1,static_cast<uint32_t>(groups.size()),GroupEntry,GroupSubmit,socketOnly};
+        if (groupTrial) {
+            sixth.fifth.fourth.combined.regional.base.size=sizeof sixth;
+            event.payload=&sixth;
+            event.payload_size=sizeof sixth;
         }
         if (bad) --event.payload_size;
         Require(SourceRegistration::Receive(&event, &receiver) == NMB_VOTE_NONE, "unexpected policy vote");
@@ -413,6 +449,32 @@ void CarryRegion(const Source& mod) {
         active.Exchange(first,generation,NMB_ENUM_CONFIRM);
         Require(active.output==active.input,"tree directory leaked across worlds");
     }
+    const Directory radii{{{"absent","SocketScopeRadiusOverlapCategory","North"},65534,26}};
+    Directory restoredRadii;
+    Require(EncodeWorld({},regions,menus,reserved,active.input,allocations,trees,radii)==Status::Ok,"radius fixture");
+    active.output.clear();
+    active.Exchange(first,10,NMB_ENUM_STAGE);
+    active.Exchange(first,10,NMB_ENUM_CONFIRM);
+    Require(DecodeWorld(active.output,reserved,uniqueRows,regionRows,recovered,&carried,&retained,&restoredRadii)==Status::Ok &&
+            restoredRadii==radii && retained==trees && carried==allocations && recovered==menus &&
+            uniqueRows==incoming && regionRows==regions,"active unique claim lost radius");
+    active.input=active.output;
+    pin.building=967;
+    Require(active.Pin(first,10,pin),"pin with dormant radius rejected");
+    menus[0].value.right.front()={967,1};
+    Require(DecodeWorld(active.output,reserved,uniqueRows,regionRows,recovered,&carried,&retained,&restoredRadii)==Status::Ok &&
+            restoredRadii==radii && recovered==menus,"pin lost radius");
+    const auto five=active.output;
+    restoredRadii.front().definition.modId="foreign";
+    Require(EncodeWorld(incoming,regions,menus,reserved,active.input,allocations,trees,restoredRadii)==Status::Ok &&
+            !active.Pin(first,10,pin),"pin accepted changed radius owner");
+    for (unsigned generation=11;generation<=12;++generation) {
+        active.input=generation==11 ? edited : five;
+        active.output.clear();
+        active.Exchange(first,generation,NMB_ENUM_STAGE);
+        active.Exchange(first,generation,NMB_ENUM_CONFIRM);
+        Require(active.output==active.input,"radius directory leaked across worlds");
+    }
 }
 
 struct Fixture {
@@ -437,6 +499,146 @@ struct Fixture {
         Require(out.good(), "could not write fixture");
     }
 };
+
+void SocketSources(Fixture& files) {
+    Host host;
+    SourceRegistration sources(Host::Log);
+    nee::WorldDirectory worlds(sources);
+    host.trial=host.allocationTrial=host.treeTrial=host.radiusTrial=host.groupTrial=true;
+    host.mods={files.a};
+    files.Write(files.a,R"(<Enums><UniqueType Name="Joint"/><Region Name="Joint"/><ItemAllocation Name="Joint"/>
+        <FreeAreaType Name="Joint"/><SocketScopeRadiusOverlapCategory Name="Joint"/>
+        <SocketExclusiveGroup Name="Joint"/></Enums>)");
+    host.socketOnly=2;
+    host.Send(sources);
+    Require(!host.calls && !host.log.empty(),"invalid socket policy");
+    host.socketOnly=1;
+    host.Send(sources);
+    Require(host.calls==1 && host.last==1 && host.radii.size()==1 && host.groups.size()==1 &&
+            host.prefix.empty() && host.items.empty() && host.trees.empty() &&
+            std::count_if(host.log.begin(),host.log.end(),[](const auto& line) {
+                return line.find("unsupported category")!=std::string::npos;
+            })==3,"socket-only mixed source");
+    host.Exchange(worlds,1,NMB_ENUM_STAGE);
+    host.Exchange(worlds,1,NMB_ENUM_CONFIRM);
+    Require(host.freezes==1 && !host.output.empty(),"socket-only directory");
+    host.input=host.output;
+    host.mods.clear();
+    host.Send(sources);
+    Require(host.calls==1 && !host.last,"socket-only removal");
+    host.Exchange(worlds,2,NMB_ENUM_STAGE);
+    host.Exchange(worlds,2,NMB_ENUM_CONFIRM);
+    Require(host.freezes==2 && host.output==host.input,"socket-only passive directory");
+}
+
+void ExclusiveSources(Fixture& files) {
+    using namespace nee::saved;
+    Host host;
+    SourceRegistration sources(Host::Log);
+    nee::WorldDirectory worlds(sources);
+    host.trial=host.allocationTrial=host.treeTrial=host.radiusTrial=host.groupTrial=true;
+    host.mods={{std::string(255,'a'),files.a.root}};
+    std::string xml="<Enums>";
+    for(unsigned i=0;i<3500;++i)
+        xml+="<SocketExclusiveGroup Name=\"Group"+std::to_string(i)+"\"/>";
+    files.Write(files.a,xml+"</Enums>");
+    host.Send(sources);
+    Require(!host.calls && host.groups.empty() && !host.log.empty() &&
+            host.log.back().find("record budget")!=std::string::npos,"group budget");
+    host.mods={files.a,files.b};
+    files.Write(files.a,"<Enums><SocketExclusiveGroup Name=\"Twin\"/><SocketExclusiveGroup Name=\"Mod20\"/>"
+        "<SocketExclusiveGroup Name=\"Specialist\"/><SocketExclusiveGroup Name=\"North\"/>"
+        "<SocketScopeRadiusOverlapCategory Name=\"North\"/></Enums>");
+    files.Write(files.b,"<Enums><SocketExclusiveGroup Name=\"Twin\"/><SocketExclusiveGroup Name=\"South\"/></Enums>");
+    host.Send(sources,127,true);
+    Require(!host.calls && host.groups.empty(),"short group event");
+    host.rejectGroups=true;
+    host.Send(sources);
+    Require(!host.calls && host.groups.empty(),"rejected groups");
+    host.radii.clear(); // The real host discards every staged tail.
+    host.rejectGroups=false;
+    host.Send(sources);
+    Require(host.calls==1 && host.radii.size()==1 && host.groups.size()==2 &&
+            host.groups[0].ordinal==80 && host.groups[0].id==85 && host.groups[1].ordinal==81 &&
+            host.groups[1].id==86 && !std::strcmp(host.groups[0].owner,"alpha") &&
+            !std::strcmp(host.groups[1].owner,"beta") && !std::strcmp(host.groups[0].name,"North") &&
+            !std::strcmp(host.groups[1].name,"South"),"group ownership and reserved names");
+    host.radii.clear();
+    host.groups.clear();
+    host.Send(sources);
+    Require(host.calls==1 && host.groups.size()==2 && host.radii.size()==1,"group proposal rollback");
+    host.Exchange(worlds,1,NMB_ENUM_STAGE);
+    host.Exchange(worlds,1,NMB_ENUM_CONFIRM);
+    Require(host.freezes==1 && !host.output.empty(),"group world");
+    auto original=host.output;
+    host.input=original;
+    host.mods.clear();
+    host.Send(sources);
+    Require(host.calls==1 && host.groups.size()==2,"group prefix removal");
+    host.Exchange(worlds,2,NMB_ENUM_STAGE);
+    host.Exchange(worlds,2,NMB_ENUM_CONFIRM);
+    Require(host.freezes==2 && host.output==original,"passive group world");
+    host.mods={files.a,files.b};
+    host.Send(sources);
+    std::array<const char*,FirstOrdinal> reserved{};
+    for (size_t i=0;i<reserved.size();++i) reserved[i]=host.table[i].name;
+    Directory old{{{"absent","SocketExclusiveGroup","NORTH"},85,80}};
+    Require(EncodeAll({},{},reserved,host.input,{},{},{},old)==Status::Ok,"group conflict setup");
+    host.Exchange(worlds,3,NMB_ENUM_STAGE);
+    host.Exchange(worlds,3,NMB_ENUM_CONFIRM);
+    Directory unique,regions,allocations,trees,radii,groups;
+    Require(host.freezes==3 && DecodeAll(host.output,reserved,unique,regions,&allocations,&trees,&radii,&groups)==Status::Ok
+            && groups.size()==2 && groups.front()==old.front() && groups.back().definition.name=="South"
+            && groups.back().definition.modId=="beta" && groups.back().id==86 && groups.back().ordinal==81
+            && radii.size()==1,"group conflict dropped unrelated claim");
+    host.groups.back().id=81;
+    host.Send(sources);
+    Require(!host.calls,"ordinal used as group ID");
+    host.groups.back().id=86;
+    host.groups.back().owner[0]='x';
+    host.Send(sources);
+    Require(!host.calls,"changed group owner");
+    host.groups.clear();
+    host.Send(sources);
+    Require(!host.calls,"confirmed group rollback");
+}
+
+void RadiusSources(Fixture& files) {
+    Host host;
+    SourceRegistration sources(Host::Log);
+    host.trial=host.allocationTrial=host.treeTrial=host.radiusTrial=true;
+    host.mods={{std::string(255,'a'),files.a.root}};
+    std::string xml="<Enums><FreeAreaType Name=\"North\"/>";
+    for (unsigned i=0;i<3500;++i)
+        xml+="<SocketScopeRadiusOverlapCategory Name=\"Radius"+std::to_string(i)+"\"/>";
+    files.Write(files.a,xml+"</Enums>");
+    host.Send(sources);
+    Require(!host.calls && host.radii.empty() && host.trees.empty() && !host.log.empty() &&
+            host.log.back().find("record budget")!=std::string::npos,"radius budget before submission");
+    files.Write(files.a,"<Enums><SocketScopeRadiusOverlapCategory Name=\"North\"/></Enums>");
+    host.Send(sources,127,true);
+    Require(!host.calls && host.radii.empty(),"short radius event");
+    host.Send(sources);
+    Require(host.calls==1 && host.radii.size()==1 && host.radii.front().ordinal==26,"radius recovery");
+    host.radii.clear();
+    host.Send(sources);
+    Require(host.calls==1 && host.radii.size()==1,"tentative radius rollback");
+    host.Send(sources);
+    host.radii[0].owner[0]='x';
+    host.Send(sources);
+    Require(!host.calls,"changed radius owner");
+    host.radii[0].owner[0]='a';
+    host.radii[0].id=65535;
+    host.Send(sources);
+    Require(!host.calls,"invalid radius prefix");
+    host.radii[0].id=26;
+    host.mods.clear();
+    host.Send(sources);
+    Require(host.calls==1 && host.radii.size()==1,"inactive radius prefix");
+    host.radii.clear();
+    host.Send(sources);
+    Require(!host.calls,"confirmed radius rollback");
+}
 
 void FreeAreaSources(Fixture& files) {
     using namespace nee::saved;
@@ -1062,6 +1264,9 @@ int main() try {
     CombinedRollback(files,false);
     CombinedRollback(files,true);
     AllocationRestart(files);
+    SocketSources(files);
+    ExclusiveSources(files);
+    RadiusSources(files);
     FreeAreaSources(files);
     FullRegionRestart(files);
     RegionSources(files);

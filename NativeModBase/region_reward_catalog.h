@@ -141,15 +141,27 @@ public:
         using Resolver=void(*)(Byte*,uint32_t,Byte,Byte,Byte,Byte,Byte,Byte);
         // F6941E/F6CDBE recurses with the same output vector. A nested
         // independent request gets its own lease and its own fallback.
+        static bool inherits(bool fromSelf,const Byte* output) noexcept {
+            return fromSelf && top_ && output && top_->request_==output;
+        }
         static bool resolve(Lease rows,bool fromSelf,Resolver original,Byte* output,uint32_t guid,
                             Byte a,Byte b,Byte c,Byte d,Byte e,Byte f) {
             auto parent=top_;
-            const bool recursive=fromSelf && parent && output && parent->request_==output;
-            Scope frame(recursive?parent->rows_:std::move(rows));
-            frame.request_=output;
-            original(output,guid,a,b,c,d,e,f);
-            if (recursive && frame.missed_) parent->missed_=true;
-            return !frame.missed_;
+            const bool recursive=inherits(fromSelf,output);
+            bool missed;
+            DWORD error;
+            {
+                Scope frame(recursive?parent->rows_:std::move(rows));
+                frame.request_=output;
+                original(output,guid,a,b,c,d,e,f);
+                error=GetLastError();
+                missed=frame.missed_;
+                if (recursive && missed) parent->missed_=true;
+            }
+            // Either lease can be the last reference after a nested reload.
+            rows.reset();
+            SetLastError(error);
+            return !missed;
         }
         // Only the two audited call sites may use these views. A native
         // eight-cell property must never receive the synthetic index 32.

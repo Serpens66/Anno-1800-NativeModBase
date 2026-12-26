@@ -36,10 +36,23 @@ public:
 class ColumnSlot {
     std::atomic<std::shared_ptr<ColumnPass>> active_{};
     std::mutex mutex_;
+    const void* reserved_{};
     // A withdrawn pass may still be leased when the native destructor
     // runs. Track it without extending its lifetime or pinning assets.
     std::vector<std::weak_ptr<ColumnPass>> passes_;
 public:
+    // A selection with no item names still owns the slot. Keep stock
+    // readers untouched and refuse a different catalog until withdrawal.
+    bool reserveStock(const void* owner) {
+        std::lock_guard lock(mutex_);
+        if (!owner || reserved_ || active_.load()) return false;
+        reserved_=owner;
+        return true;
+    }
+    void releaseStock(const void* owner) {
+        std::lock_guard lock(mutex_);
+        if (owner==reserved_) reserved_=nullptr;
+    }
     std::shared_ptr<ColumnPass> current() const noexcept {
         auto pass=active_.load();
         return pass && pass->readable()?pass:nullptr;
@@ -52,7 +65,7 @@ public:
                                      region::RewardPass* owner=nullptr,
                                      const region::RewardPass::Ticket& ticket={}) {
         std::lock_guard lock(mutex_);
-        if (!names || active_.load() || bool(owner)!=bool(ticket)) return {};
+        if (!names || reserved_ || active_.load() || bool(owner)!=bool(ticket)) return {};
         // Allocate everything before claiming the one-shot binding. Only
         // nonthrowing publication remains after the owner accepts it.
         auto pass=std::make_shared<ColumnPass>(std::move(names));

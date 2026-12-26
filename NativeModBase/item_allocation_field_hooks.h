@@ -80,7 +80,11 @@ class FieldHooks {
     }
     template<FieldHooks& S>
     static bool stage(Byte* image,bool steam,HookRegistry& staged) {
-        if (S.ready_ || !enum_xml::Tokens::require(staged,image)) return false;
+        if (S.ready_) return false;
+        return enum_xml::Tokens::require(staged,image,[&] {return stageFields<S>(image,steam,staged);});
+    }
+    template<FieldHooks& S>
+    static bool stageFields(Byte* image,bool steam,HookRegistry& staged) {
         S.image_=image;
         S.steam_=steam;
         auto bind=[&](K kind,const char* id,auto detour,auto& original) {

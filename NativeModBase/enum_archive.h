@@ -276,7 +276,9 @@ inline int __cdecl freeze(const void* data,uint32_t bytes,const NmbEnumRoute* ro
 inline Lease prepareDirectory(const std::string& owner,uint64_t generation,const sd::MetaField& field,
                               src::Plan& plan,uintptr_t registry,src::Pass& pass,src::Dispatch dispatch,uint64_t expectedReceipt=0,
                               const region::RegionTable* trial=nullptr,const src::AllocationTable* items=nullptr,
-                              const src::FreeAreaTable* trees=nullptr) {
+                              const src::FreeAreaTable* trees=nullptr,bool socketOnly=false) {
+    if (socketOnly && (!trial || trial->count || !trees || *trees || !items ||
+        (*items && !(*items)->rows().empty()))) return {};
     if (trees && (!items || (*trees && ((*trees)->image()!=plan.base ||
         (*trees)->steam()!=(plan.l.registry==unique_types::steamLayout.registry))))) return {};
     if (items && (!trial || (*items && ((*items)->image()!=plan.base ||
@@ -358,6 +360,13 @@ inline Lease prepareDirectory(const std::string& owner,uint64_t generation,const
         module_parent::typeCount.store(plan.count,std::memory_order_release);
     }
     if (pass.published()!=receipt || !invoke(NMB_ENUM_CONFIRM) || !exchange.submitted) return {};
+    // Validate saved-only rows through the same callbacks and keep their
+    // encoded definitions. Never publish routes to unbound session readers.
+    if (socketOnly) {
+        result->regions.reset();
+        result->allocations.reset();
+        result->freeAreas.reset();
+    }
     if (!exchange.output.bytes.empty()) records.insert_or_assign(owner,std::move(exchange.output));
     if ((!records.empty() || field.status==sd::FieldStatus::Present) &&
         !sd::Encode(records,result->envelope)) return {};

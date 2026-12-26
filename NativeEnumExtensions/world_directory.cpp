@@ -1,8 +1,11 @@
 #include "world_directory.h"
+#include "overlap_mapping.h"
+#include "exclusive_mapping.h"
 #include "region_menus.h"
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <set>
 
 namespace nee {
 namespace {
@@ -33,6 +36,35 @@ void ReportMismatch(SourceRegistration::Log log,const char* category,saved::Stat
     else if (status==saved::Status::IdExhausted) message+=" reason=ID space exhausted";
     else message+=" reason=invalid mapping";
     log(message.c_str());
+}
+
+// These two fields come from assets. A saved-only group never needs
+// a runtime slot. Keep conflicting historical owners untouched while
+// allowing unrelated new names in the same category to be saved.
+template<class Mapping>
+bool MergeSocketNames(SourceRegistration::Log log,const char* category,saved::Directory& prior,
+                      const saved::Directory& process,const std::vector<saved::Definition>& active) {
+    if (active.empty()) return true;
+    Mapping mapping;
+    auto status=mapping.Build(prior,process,active);
+    if (status==saved::Status::OwnerConflict) {
+        ReportMismatch(log,category,status,prior,process);
+        std::set<std::string> recorded;
+        for (const auto& row:prior) recorded.insert(registration::NameKey(row.definition.name));
+        std::vector<saved::Definition> additions;
+        for (const auto& claim:active)
+            if (!recorded.contains(registration::NameKey(claim.name))) additions.push_back(claim);
+        if (additions.empty()) return true;
+        // Only the saved directory is used. Do not retry the conflict
+        // through a different process owner or alter the asset catalog.
+        status=mapping.Build(prior,{},additions);
+    }
+    if (status==saved::Status::Ok) {
+        prior=mapping.Saved();
+        return true;
+    }
+    ReportMismatch(log,category,status,prior,process);
+    return status==saved::Status::Full || status==saved::Status::IdExhausted;
 }
 
 bool Valid(const NmbSaveDataRecord& record) {
@@ -233,6 +265,8 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
     source_.archiveTail_=false;
     source_.regionConfirmed_=source_.regionProcess_.size();
     source_.allocationConfirmed_=source_.allocationProcess_.size();
+    source_.overlapConfirmed_=source_.overlapProcess_.size();
+    source_.exclusiveConfirmed_=source_.exclusiveProcess_.size();
     source_.freeAreaConfirmed_=source_.freeAreaProcess_.size();
     std::array<const char*,saved::FirstOrdinal> reserved{};
     for (size_t i=0; i<reserved.size(); ++i) reserved[i]=source_.prefix_[i].name;
@@ -249,7 +283,8 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
     if (input.status == NMB_SAVE_DATA_PRESENT) {
         auto bytes=static_cast<const uint8_t*>(input.payload);
         world->original.assign(bytes,bytes+input.payload_size);
-        if (saved::DecodeWorld(world->original,reserved,prior,regions,menus,&allocations,&trees)!=saved::Status::Ok) return false;
+        if (saved::DecodeWorld(world->original,reserved,prior,regions,menus,&allocations,&trees,
+                               &world->overlaps,&world->exclusives)!=saved::Status::Ok) return false;
     }
     const auto status=saved::RegionMapping::Build(regions,source_.regionProcess_,source_.regionActive_,world->regions);
     world->combined=source_.combined_;
@@ -285,15 +320,21 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
              treeStatus!=saved::Status::IdExhausted) ||
             world->freeAreas.Build(trees,{},{})!=saved::Status::Ok) return false;
     }
+    if (!MergeSocketNames<saved::OverlapMapping>(source_.log_,"SocketScopeRadiusOverlapCategory",
+            world->overlaps,source_.overlapProcess_,source_.overlapActive_) ||
+        !MergeSocketNames<saved::ExclusiveMapping>(source_.log_,"SocketExclusiveGroup",
+            world->exclusives,source_.exclusiveProcess_,source_.exclusiveActive_)) return false;
     const auto unique=saved::Reconcile(prior,source_.proposed_,source_.active_,reserved,world->mapping);
     if (unique!=saved::Status::Ok) {
         ReportMismatch(source_.log_,"UniqueType",unique,prior,source_.proposed_);
         return false;
     }
-    if (saved::EncodeWorld(world->mapping.Saved(),world->regions.Saved(),menus,reserved,world->encoded,world->allocations.Saved(),world->freeAreas.Saved())!=saved::Status::Ok)
+    if (saved::EncodeWorld(world->mapping.Saved(),world->regions.Saved(),menus,reserved,world->encoded,world->allocations.Saved(),
+                           world->freeAreas.Saved(),world->overlaps,world->exclusives)!=saved::Status::Ok)
         return false;
     if (!menus.empty() && status==saved::Status::Ok) {
-        auto editor=std::make_shared<Editor>(last_,receipt,world->regions,world->mapping.Saved(),world->allocations.Saved(),world->freeAreas.Saved());
+        auto editor=std::make_shared<Editor>(last_,receipt,world->regions,world->mapping.Saved(),world->allocations.Saved(),
+                           world->freeAreas.Saved(),world->overlaps,world->exclusives);
         for (size_t i=0;i<reserved.size();++i) editor->reserved[i]=reserved[i];
         world->editor=std::move(editor);
     }

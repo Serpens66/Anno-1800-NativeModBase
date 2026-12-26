@@ -1,4 +1,5 @@
 #include "../item_allocation_display.h"
+#include "../enum_cache_scheduler.h"
 #include "../item_allocation_text_hooks.h"
 #include "../item_allocation_column_hooks.h"
 #include "../item_allocation_search.h"
@@ -262,9 +263,10 @@ int baseline(Byte* image,bool isSteam,bool projected) {
 
 // Synthetic owners and a guarded heap. The property vtables, asset
 // getters and inheritance walks are original.
-template<bool Textual,class Node>
+template<bool Textual,class Node,class Seed>
 int lifetime(Byte* image,bool steam,Byte* reader,Node& root,
-             const std::shared_ptr<const nmb::item_allocation::Names>& names) {
+             const std::shared_ptr<const nmb::item_allocation::Names>& initialNames,Seed seed) {
+    auto names=initialNames;
     using namespace nmb::item_allocation;
     namespace heap=pool_test::child_test;
     using pool_test::put;
@@ -296,16 +298,32 @@ int lifetime(Byte* image,bool steam,Byte* reader,Node& root,
     // ExclusiveGroupText ends immediately before AllocationText. Load
     // both tables in one pass so an off-by-one cannot hide in empty rows.
     Node exclusive{0,"ExclusiveGroupText"},groups[80]{},texts[80]{};
+    Node custom{0,"Extra20"},caption{0,"Text","891"};
     char ids[80][12]{};
     if constexpr (Textual) {
         first.next=&second;
         group.next=&exclusive;
         exclusive.child=groups;
+        std::array<Overlap,2> additions{{{"Creator","Extra20"},{"Creator","OtherGroup"}}};
+        auto combined=Names::withOverlap(image,steam,Names::create(image,steam,names->rows()),additions);
+        VERIFY(combined && combined->overlap().size()==2);
+        if(names->exclusive().empty()) names=Names::withExclusive(image,steam,combined,additions);
+        else {
+            VERIFY(names->exclusive().front().name=="Extra0");
+            custom.name="Extra0";
+        }
+        VERIFY(names && !names->overlap().empty() && names->exclusive().size()==2);
+        VERIFY(!Names::withExclusive(image,steam,names,additions));
+        for(auto reserved:{"mOd20","specialist","None","invalid","COUNT","extra20","2bad"}) {
+            additions.back().name=reserved;
+            VERIFY(!Names::withExclusive(image,steam,combined,additions));
+        }
+        custom.child=&caption;
         auto labels=image+(steam?0x52c3a70:0x52c01b0);
         for (unsigned i=0;i<80;++i) {
             sprintf_s(ids[i],"%u",7000+i);
             texts[i]={0,"Text",ids[i]};
-            groups[i]={0,field<const char*>(labels,i*8),nullptr,-1,0,texts+i,i<79?groups+i+1:nullptr};
+            groups[i]={0,field<const char*>(labels,i*8),nullptr,-1,0,texts+i,i<79?groups+i+1:&custom};
         }
     }
     auto intactGroups=[](const Byte* object) {
@@ -372,6 +390,20 @@ int lifetime(Byte* image,bool steam,Byte* reader,Node& root,
         VERIFY(read(base,reader) && cursor.restored());
         auto parentRows=pass->lookup(base);
         VERIFY(parentRows && primary(parentRows->at(63))==947);
+        if constexpr(Textual) {
+            VERIFY(parentRows->groupView() && *parentRows->groupAt(80)==891 &&
+                   *parentRows->groupAt(81)==39 && !parentRows->groupAt(82));
+            VERIFY(display::labels::exclusiveLabel(base,seed,80,891)==0);
+            VERIFY(display::labels::exclusiveLabel(base,seed,81,39)==0);
+            VERIFY(display::labels::exclusiveLabel(base,seed,82,0,false)==0);
+            VERIFY(display::labels::exclusiveLabel(base,seed,0,0,false)==0);
+            VERIFY(display::labels::exclusiveLabel(base,seed,79,7079)==0);
+            VERIFY(display::labels::exclusiveLabel(base,seed,UINT16_MAX,field<uint32_t>(base,0x2c))==0);
+            put(base,0x30+79*4,999u);
+            VERIFY(!parentRows->groupView() && display::labels::exclusiveLabel(base,seed,79,999)==0);
+            VERIFY(display::labels::exclusiveLabel(base,seed,80,0,false)==0);
+            put(base,0x30+79*4,7079u);
+        }
         root.child=nullptr;
         VERIFY(read(child,reader) && cursor.restored());
         auto inheritedRows=pass->lookup(child);
@@ -381,6 +413,10 @@ int lifetime(Byte* image,bool steam,Byte* reader,Node& root,
         if constexpr (Textual) VERIFY(intactGroups(base) && intactGroups(child) && intactGroups(copy));
         auto cloneRows=pass->lookup(copy);
         VERIFY(cloneRows && primary(cloneRows->at(63))==947);
+        if constexpr(Textual) {
+            VERIFY(*inheritedRows->groupAt(80)==891 && *cloneRows->groupAt(80)==891);
+            VERIFY(display::labels::exclusiveLabel(copy,seed,80,891)==0);
+        }
         reset(child);
         VERIFY(!pass->lookup(child) && pass->lookup(copy)==cloneRows);
         VERIFY(read(child,reader) && pass->lookup(child) && pass->lookup(child)!=inheritedRows);
@@ -395,6 +431,7 @@ int lifetime(Byte* image,bool steam,Byte* reader,Node& root,
         auto deferred=clone(child,newOwner);
         VERIFY(deferred && pass->lookup(deferred));
         VERIFY(hooks.withdraw(pair) && !hooks.current() && !hooks.withdraw(pair));
+        if constexpr(Textual) VERIFY(display::labels::exclusiveLabel(base,seed,80,0,false)==0);
         destroy(deferred,0);
         VERIFY(!pass->lookup(deferred) && pass->lookup(base)==parentRows);
         auto next=hooks.begin(names);
@@ -504,12 +541,66 @@ int lifetime(Byte* image,bool steam,Byte* reader,Node& root,
     copied.reset();
     destroy(target,1);
     root.child=nullptr;
+    if constexpr(Textual) {
+        auto groupTable=image+(steam?0x52c3a70:0x52c01b0);
+        auto last=field<const char*>(groupTable,79*8);
+        std::array<Overlap,1> single{{{"Creator","Example"}}};
+        VERIFY(seed(size_t(groupTable-image)+79*8,"Replacement"));
+        auto altered=Names::withExclusive(image,steam,nullptr,single);
+        VERIFY(seed(size_t(groupTable-image)+79*8,last) && !altered);
+        std::vector<Overlap> full;
+        full.reserve(Names::exclusiveLimit+1);
+        for(unsigned i=80;i<=UINT16_MAX;++i) full.push_back({"Creator","Group"+std::to_string(i)});
+        VERIFY(!Names::withExclusive(image,steam,nullptr,full));
+        full.pop_back();
+        auto wide=Names::withExclusive(image,steam,nullptr,full);
+        VERIFY(wide && wide->rows().empty() && wide->overlap().empty());
+        auto& hooks=*keyword::routes;
+        auto pair=hooks.begin(wide);
+        VERIFY(pair);
+        Node high{0,"Group32767"},negative{0,"Group32768"},end{0,"Group65534"};
+        Node a{0,"Text","841"},b{0,"Text","842"},c{0,"Text","843"};
+        root.child=&exclusive;
+        exclusive.child=&high;
+        high.child=&a;
+        high.next=&negative;
+        negative.child=&b;
+        negative.next=&end;
+        end.child=&c;
+        auto large=ctor(heap::acquire(size),newOwner);
+        VERIFY(read(large,reader) && cursor.restored() && pair->texts.lookup(large));
+        // Use the actual Item binder with a group-only selection. Pass
+        // its WORD straight to the original label lookup.
+        auto itemBinder=reinterpret_cast<Byte(*)(Byte*,Byte*)>(
+            image+Fields::site(Fields::Kind::Item,steam).entry);
+        Node property{0,"ExclusiveGroup","Group65534"};
+        root.child=&property;
+        alignas(16) Byte item[0x58]{};
+        static void* itemTable[]{nullptr,nullptr,nullptr,reinterpret_cast<void*>(region_xml_test::reset)};
+        put(item,0,itemTable);
+        put(item,0x10,uint16_t{5});
+        VERIFY(itemBinder(item,reader) && cursor.restored() && field<uint16_t>(item,0x10)==5);
+        auto parsedCode=field<uint16_t>(item,0x1e);
+        VERIFY(parsedCode==0xfffe && display::labels::exclusiveLabel(large,seed,parsedCode,843)==0);
+        VERIFY(display::labels::exclusiveLabel(large,seed,0x7fff,841)==0);
+        VERIFY(display::labels::exclusiveLabel(large,seed,0x8000,842)==0);
+        VERIFY(display::labels::exclusiveLabel(large,seed,0xffff,field<uint32_t>(large,0x2c))==0);
+        display::labels::withdrawAt=190615;
+        VERIFY(display::labels::exclusiveLabel(large,seed,0xfffe,843)==0);
+        VERIFY(display::labels::replacement && hooks.current()==display::labels::replacement);
+        VERIFY(display::labels::exclusiveLabel(large,seed,0xfffe,0,false)==0);
+        VERIFY(hooks.withdraw(display::labels::replacement));
+        display::labels::replacement.reset();
+        destroy(large,1);
+        root.child=nullptr;
+    }
     VERIFY(heap::intact() && heap::issued==heap::released && cursor.restored());
     return 0;
 }
 
 namespace fields {
 using namespace nmb::item_allocation;
+inline std::array<uint16_t,3> radiusValues{};
 using K=Fields::Kind;
 using Reader=Byte(*)(Byte*,Byte*);
 using Row=void(*)(Byte*,Byte*);
@@ -517,7 +608,15 @@ int prepare(Byte* image) {
     VERIFY(MH_CreateHook(image+0x51370,reinterpret_cast<void*>(pool_test::fold),nullptr)==MH_OK);
     return 0;
 }
-template<K Kind,class Node> int exercise(const std::shared_ptr<const Names>& tableNames,Byte* reader,Node& root,const char* key,std::array<Parsed,64>& parsed) {
+template<K Kind,class Node> int exercise(std::shared_ptr<const Names> tableNames,Byte* reader,Node& root,const char* key,std::array<Parsed,64>& parsed) {
+    if constexpr(Kind==K::Socket) {
+        Overlap extra[]{{"RadiusOwner","Extra0"},{"RadiusOwner","RadiusNorth"},{"RadiusOwner","RadiusSouth"}};
+        if(tableNames->overlap().empty())
+            tableNames=Names::withOverlap(tableNames->image(),tableNames->steam(),tableNames,extra);
+        VERIFY(tableNames && tableNames->overlap().size()==3);
+        for(size_t i=0;i<3;++i)
+            VERIFY(tableNames->overlap()[i].owner==extra[i].owner && tableNames->overlap()[i].name==extra[i].name);
+    }
     auto& names=*tableNames;
     using pool_test::put;
     namespace heap=pool_test::child_test;
@@ -539,6 +638,7 @@ template<K Kind,class Node> int exercise(const std::shared_ptr<const Names>& tab
     unsigned index=64;
     constexpr size_t siblingOffset=Kind==K::Item?0x1e:0x28;
     uint16_t siblingSeed=3,siblingExpected=3;
+    uint16_t* radiusOutput{};
     auto run=[&](const char* value,uint64_t expected,bool extended,bool patched=false) {
         alignas(16) std::array<Byte,size> object{};
         auto p=object.data();
@@ -561,6 +661,10 @@ template<K Kind,class Node> int exercise(const std::shared_ptr<const Names>& tab
         }
         if constexpr (property) {
             if (field<uint16_t>(p,siblingOffset)!=siblingExpected) return false;
+            // Compare all other bytes against the original reader.
+            if constexpr(Kind==K::Socket)
+                if(radiusOutput && patched) *radiusOutput=field<uint16_t>(p,siblingOffset);
+            put(p,siblingOffset,uint16_t{});
         }
         uint64_t actual{};
         memcpy(&actual,p+site.offset,width);
@@ -609,6 +713,89 @@ template<K Kind,class Node> int exercise(const std::shared_ptr<const Names>& tab
         VERIFY(checkSibling("Extra20",3));
         VERIFY(checkSibling("[NONE]",UINT16_MAX));
         VERIFY(checkSibling("mOd1",exclusive?60:6));
+        if constexpr(Kind==K::Item) {
+            Overlap extra[]{{"Creator","Extra0"},{"Creator","NewGroup"}};
+            auto combined=names.exclusive().empty()?Names::withExclusive(names.image(),names.steam(),tableNames,extra):tableNames;
+            auto pure=Names::withExclusive(names.image(),names.steam(),nullptr,extra);
+            VERIFY(combined && pure);
+            auto& hooks=*keyword::routes;
+            auto checkGroup=[&](const char* value,uint16_t raw,uint16_t expected) {
+                sibling.value=value;
+                siblingExpected=raw;
+                if(!run("Extra0",5,false)) return false;
+                siblingExpected=expected;
+                for(auto& selection:{combined,pure}) {
+                    auto pass=hooks.begin(selection);
+                    if(!pass) return false;
+                    auto ok=run("Extra0",selection==pure?5:43,false,true);
+                    if(!hooks.withdraw(pass) || !ok) return false;
+                }
+                siblingExpected=raw;
+                return run("Extra0",5,false,true);
+            };
+            siblingSeed=7;
+            VERIFY(checkGroup("eXtra0",7,80) && checkGroup("NewGroup",7,81));
+            VERIFY(checkGroup("NewGroup;Extra0",7,7) && checkGroup("Unknown",7,7));
+            siblingSeed=81;
+            VERIFY(checkGroup("",81,81) && checkGroup("Extra0",81,80));
+            VERIFY(checkGroup("None",0,0) && checkGroup("Mod20",79,79));
+            VERIFY(checkGroup("[NONE]",UINT16_MAX,UINT16_MAX));
+            siblingSeed=3;
+        }
+        if constexpr(Kind==K::Socket) {
+            auto& hooks=*keyword::routes;
+            auto pure=Names::withOverlap(names.image(),names.steam(),nullptr,names.overlap());
+            VERIFY(pure && pure->rows().empty() && !Names::withOverlap(names.image(),!names.steam(),nullptr,names.overlap()));
+            VERIFY(!Names::withOverlap(names.image(),names.steam(),tableNames,names.overlap()));
+            for(auto invalid:{"None","MOD20","Count","Invalid","0Bad","With Space",""}) {
+                Overlap bad{"owner",invalid};
+                VERIFY(!Names::withOverlap(names.image(),names.steam(),nullptr,{&bad,1}));
+            }
+            Overlap duplicate[]{{"A","Radius"},{"B","radius"}};
+            VERIFY(!Names::withOverlap(names.image(),names.steam(),nullptr,duplicate));
+            auto checkRadius=[&](const char* value,uint16_t raw,uint16_t expected){
+                sibling.value=value;
+                siblingExpected=raw;
+                if(!run("Extra0",0,false)) return false;
+                siblingExpected=expected;
+                if(!run("Extra0",uint64_t{1}<<43,true)) return false;
+                for(auto& selection:{tableNames,pure}) {
+                    auto pass=hooks.begin(selection);
+                    if(!pass) return false;
+                    auto mask=selection==pure?0:uint64_t{1}<<43;
+                    if(selection==tableNames && expected!=raw && expected>=26 && expected<29)
+                        radiusOutput=&radiusValues[expected-26];
+                    auto ok=run("Extra0",mask,false,true);
+                    radiusOutput=nullptr;
+                    if(!hooks.withdraw(pass) || !ok) return false;
+                }
+                siblingExpected=raw;
+                return run("Extra0",0,false,true);
+            };
+            siblingSeed=28;
+            VERIFY(checkRadius("eXtRa0",28,26) && checkRadius("radiusNORTH",28,27));
+            VERIFY(checkRadius("Unknown",28,28) && checkRadius("",28,28));
+            VERIFY(checkRadius("None",0,0) && checkRadius("[NONE]",UINT16_MAX,UINT16_MAX));
+            VERIFY(checkRadius("RadiusNorth;RadiusSouth",28,28));
+            siblingSeed=3;
+            VERIFY(checkRadius("RadiusSouth",3,28));
+            VERIFY(radiusValues[0]==26 && radiusValues[1]==27 && radiusValues[2]==28);
+            std::vector<Overlap> maximum;
+            maximum.reserve(Names::overlapLimit+1);
+            for(size_t i=0;i<Names::overlapLimit;++i) maximum.push_back({"A","Radius"+std::to_string(i)});
+            auto last=Names::withOverlap(names.image(),names.steam(),nullptr,maximum);
+            VERIFY(last);
+            sibling.value=maximum.back().name.c_str();
+            siblingExpected=3;
+            VERIFY(run("Extra0",0,false));
+            auto maxPass=hooks.begin(last);
+            siblingExpected=0xfffe;
+            VERIFY(maxPass && run("Extra0",0,false,true) && hooks.withdraw(maxPass));
+            maximum.push_back({"A","Overflow"});
+            VERIFY(!Names::withOverlap(names.image(),names.steam(),nullptr,maximum));
+            sibling.value=nullptr;
+            std::puts("Socket overlap XML: combined and independent categories, withdrawal, inheritance and FFFE");
+        }
         siblingExpected=3;
         item.next=nullptr;
     }
@@ -795,6 +982,7 @@ int columns(unsigned char* image,bool steam,bool joint,RegisterNames publishName
         put(image,rva,value);
         return VirtualProtect(image+rva,sizeof value,old,&discard)!=0;
     };
+    VERIFY(seed(steam?0x642ac3c:0x6425a0c,39u));
     VERIFY(seed(steam?0x642ac48:0x6425a18,Text{31,32}) && seed(steam?0x6428404:0x64231d4,51u));
     VERIFY(MH_Initialize()==MH_OK);
     auto replace=[&](size_t rva,auto target) {
@@ -849,14 +1037,14 @@ int columns(unsigned char* image,bool steam,bool joint,RegisterNames publishName
     VERIFY(fields::exercise<fields::K::Item>(fieldNames,reader,root,"Allocation",parsed)==0);
     VERIFY(fields::exercise<fields::K::Filter>(fieldNames,reader,root,"ItemTypes",parsed)==0);
     VERIFY(fields::exercise<fields::K::Socket>(fieldNames,reader,root,"SocketAllocation",parsed)==0);
-    VERIFY(lifetime<false>(image,steam,reader,root,names)==0);
+    VERIFY(lifetime<false>(image,steam,reader,root,names,seed)==0);
     // OfflineImage makes all sections read/execute. The ItemConfig
     // resolver also writes data in a writable image section. Grant only
     // that data page write access, without execute permission.
     auto data=image+(steam?0xfa1385e:0x7b5f874);
     DWORD previous{},discard{};
     VERIFY(VirtualProtect(data,2,PAGE_READWRITE,&previous));
-    auto textStatus=lifetime<true>(image,steam,reader,root,names);
+    auto textStatus=lifetime<true>(image,steam,reader,root,fieldNames,seed);
     VERIFY(VirtualProtect(data,2,previous,&discard) && textStatus==0);
     Byte config[0x310]{},bell[0xe8+8]{},child[0x310]{},clone[0x310]{};
     put(config,0x2c8,UINT64_MAX);
@@ -1042,6 +1230,77 @@ int columns(unsigned char* image,bool steam,bool joint,RegisterNames publishName
         field<uint16_t>(icons,0)==63 && field<uint16_t>(icons,16)==43);
     field<void*(*)(Byte*,unsigned)>(methods,0)(delayed,1);
     VERIFY(!pinned->texts.lookup(delayed) && hooks.withdraw(replacement));
+    if (publishNames) {
+        VERIFY(nmb::enum_sources::publishedCatalog());
+        namespace source=nmb::enum_sources;
+        using P=nmb::region::RewardPass;
+        source::SelectedCache cachePass(hooks);
+        auto& workerPass=cachePass.worker();
+        Byte cache{},worker{},registry{},job{},buffer{},argument{};
+        P::Sample empty{&cache,&cache,&worker,nullptr,nullptr,0,0};
+        P::Sample running{&cache,&cache,&worker,&registry,&registry,1,0};
+        auto drained=running,done=running;
+        drained.issued=drained.done=3;
+        done.issued=done.done=0;
+        unsigned start=steam?0xa67f04u:0xa645b4u,finish=steam?0xa67f0cu:0xa645bcu;
+        unsigned shift=steam?0x39b0u:0u;
+        P::Job task{&job,&worker,&buffer,&argument,0};
+        VERIFY(!cachePass.start(steam?0xe139cu:0xe0424u,empty));
+        // A busy column slot must not leave the Region half published.
+        auto occupied=hooks.begin(small);
+        VERIFY(occupied && !cachePass.start(start,empty) && !workerPass.capture() &&
+               hooks.current()==occupied && hooks.withdraw(occupied));
+        auto property=ctor(pool_test::child_test::acquire(0x310),nullptr);
+        auto ticket=cachePass.start(start,empty);
+        VERIFY(ticket && !hooks.current());
+        constexpr unsigned sites[]{0x20448e0u,0x2044b7au,0x2044ea5u};
+        for (unsigned kind=0;kind<3;++kind) {
+            task.kind=kind;
+            VERIFY(workerPass.enqueue(ticket,task));
+            if (!kind) VERIFY(workerPass.started(ticket,running));
+            P::Dispatch dispatch(workerPass,task);
+            P::Load load(workerPass,sites[kind]+shift,&registry);
+            if (kind==2) {
+                VERIFY(readConfig(property,reader) && cursor.restored());
+                auto selectedIcons=field<Byte*>(property,0x2c8);
+                VERIFY(selectedIcons && field<uint16_t>(selectedIcons,0)==63 && field<uint16_t>(selectedIcons,16)==43);
+            }
+            load.returned(true);
+        }
+        VERIFY(workerPass.join(ticket,0x2037edeu+shift,drained) && !hooks.current());
+        VERIFY(workerPass.finish(ticket,finish,done) && workerPass.pin(ticket,done));
+        auto leased=hooks.current();
+        VERIFY(leased && leased->names==fieldNames && leased->texts.lookup(property));
+        // Keep a separate worker inside Load across the exact same sort.
+        // Its old access must close even if all native addresses still match.
+        P waiting(steam);
+        ColumnSlot extra;
+        auto selected=source::publishedCatalog();
+        VERIFY(selected && !extra.reserveStock(nullptr) && extra.reserveStock(&waiting));
+        extra.releaseStock(&workerPass);
+        VERIFY(!extra.begin(fieldNames) && !extra.reserveStock(&workerPass));
+        extra.releaseStock(&waiting);
+        auto pending=waiting.start(image,selected->regions,start,empty,
+                                   {source::pass.published(),source::selectionActive});
+        auto pendingColumns=extra.begin(fieldNames,&waiting,pending);
+        task.kind=0;
+        VERIFY(pendingColumns && !extra.reserveStock(&waiting) && waiting.enqueue(pending,task));
+        {
+            P::Dispatch dispatch(waiting,task);
+            P::Load load(waiting,sites[0]+shift,&registry);
+            VERIFY(extra.writer()==pendingColumns && pendingColumns->writing());
+            std::thread retire([]{source::pass.begin();source::pass.finish();});
+            retire.join();
+            VERIFY(!extra.writer() && !pendingColumns->writing() && !waiting.capture());
+            load.returned(true);
+        }
+        VERIFY(!waiting.started(pending,running) && !waiting.enqueue(pending,task));
+        VERIFY(!hooks.current() && !leased->readable() && !workerPass.pin(ticket,done) &&
+               !workerPass.capture() && !cachePass.start(start,empty));
+        field<void*(*)(Byte*,unsigned)>(methods,0)(property,1);
+        VERIFY(!leased->texts.lookup(property));
+        printf("Selected cache: original XML, three jobs, publication and cross-thread retirement\n");
+    }
     enum class Fault {None,Collision,Read,Clone};
     for (auto problem:{Fault::None,Fault::Collision,Fault::Read,Fault::Clone}) {
         const bool valid=problem==Fault::None;
@@ -1278,7 +1537,77 @@ int blocks(nmb_test::OfflineImage& image,bool steam,unsigned count) {
     VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK);
     return 0;
 }
+int schedulerGuards(unsigned char* image,bool steam) {
+    namespace sch=nmb::enum_sources::scheduler;
+    const unsigned delta=steam?0x39b0u:0;
+    const unsigned table=steam?0x52abf78u:0x52a7300u;
+    nmb::HookRegistry registry;
+    void* original=nullptr;
+    auto untouched=image+0x1000;
+    VERIFY(registry.require({"unrelated",untouched,image+0x2000,&original}));
+    auto oldBase=sch::base;
+    auto oldSteam=sch::steam;
+    auto reject=[&](unsigned offset) {
+        auto p=image+offset;
+        DWORD old{},discard{};
+        if (!VirtualProtect(p,1,PAGE_READWRITE,&old)) return false;
+        *p^=1;
+        bool accepted=sch::prepare(registry,image,steam);
+        *p^=1;
+        return VirtualProtect(p,1,old,&discard) && FlushInstructionCache(GetCurrentProcess(),p,1) &&
+            !accepted && registry.hooks().size()==1 && registry.hooks()[0].target==untouched &&
+            !original && oldBase==sch::base && oldSteam==sch::steam;
+    };
+    const unsigned reload=steam?0xa67ea7u:0xa64557u;
+    for (unsigned byte:{0,2,61,73,81,91,100}) VERIFY(reject(reload+byte));
+    for (unsigned site:{0x2037e55,0x2037e71,0x2037e78,0x2037ecf,0x2037ee3,0x2037eef,
+                        0x2037e3b,0x1f757a5,0x2031dc3,0x2032466,0x203295b,0x204482f,0x2042bee})
+        VERIFY(reject(site+delta));
+    for (unsigned slot:{0x18,0x28,0x68,0x70}) VERIFY(reject(table+slot));
+    for (unsigned site:{0x6b011,0x783c1}) VERIFY(reject(site));
+    // Keep the 16-byte entry fingerprints intact while corrupting a
+    // branch, a counter, a worker argument or a late call destination.
+    for (unsigned site:{0x1fbb8cf,0x1fbb91b,0x1fbb925,0x1f7513d,0x1f755e4,0x20448a3,
+            0x2044841,0x2044854,0x2044868,0x204485d,0x2044871,0x2044884,0x2044894,
+            0x2037dd8,0x2043695,0x204396b,0x2044ae2,0x2044b34,0x2044e21,0x2043d70,
+            0x2037e8e,0x2037eec,0x2037dd1,0x20448cd,0x20436d5,0x20439ab,0x2044b2d,
+            0x2044e1a,0x204515a,0x1f7515b,0x1fbb983}) VERIFY(reject(site+delta));
+    // A provider can own an address before a single byte is changed.
+    for (unsigned site:{0x2037db0,0x1f75630,0x2044898,0x2031cc0,0x2031dd0,0x20324a0,0x2044040,0x2040c60}) {
+        auto reserved=registry;
+        reserved.reserve(image+site+delta,0,1);
+        VERIFY(!sch::prepare(reserved,image,steam) && reserved.hooks().size()==1 &&
+            reserved.reservations().size()==1 && !reserved.rejection() && oldBase==sch::base && oldSteam==sch::steam);
+    }
+    for (unsigned site:{reload,reload+100,table+0x29,0x6b011u,0x2037e55+delta,0x2037eef+delta,
+                       0x2044e1a+delta,0x1fbb91b+delta,0x2042bee+delta}) {
+        auto reserved=registry;
+        reserved.reserve(image+site,0,1);
+        VERIFY(!sch::prepare(reserved,image,steam) && reserved.hooks().size()==1 &&
+               reserved.reservations().size()==1 && !reserved.rejection());
+        auto other=registry;
+        void* competitor=nullptr;
+        VERIFY(other.require({"other",image+site,image+0x3000,&competitor,0,1}));
+        VERIFY(!sch::prepare(other,image,steam) && other.hooks().size()==2 &&
+               other.reservations().empty() && !other.rejection());
+    }
+    void* competing=nullptr;
+    auto conflict=registry;
+    VERIFY(conflict.require({"competing",image+0x2044898+delta,image+0x3000,&competing,0,1}));
+    VERIFY(!sch::prepare(conflict,image,steam) && conflict.hooks().size()==2 && !conflict.rejection());
+    registry.reserve(image+0x2044899+delta,0,1);
+    VERIFY(sch::prepare(registry,image,steam) && registry.hooks().size()==9 && !original);
+    VERIFY(!registry.require({"late",image+0x2044898+delta,image+0x3000,&competing,0,1}) &&
+        registry.rejection() && registry.rejection()->reason==nmb::HookRejectionReason::overlapping_ranges);
+    // This test stages only. Leave the actual owner free to bind later.
+    sch::base=oldBase;
+    sch::steam=oldSteam;
+    std::puts("XML scheduler preflight: altered routes and reservations rejected, unrelated registration retained");
+    return 0;
+}
+
 int run(nmb_test::OfflineImage& image,bool steam,bool joint,RegisterNames publishNames=nullptr) {
+    VERIFY(schedulerGuards(image.base,steam)==0);
     namespace ia=nmb::item_allocation;
     const auto& sites=steam?ia::steam:ia::ubisoft;
     auto equip=reinterpret_cast<unsigned char(*)(const uint64_t*,uint64_t)>(image.base+sites[0].start);

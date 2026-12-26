@@ -14,8 +14,9 @@ class WorldDirectory {
 public:
     struct Editor {
         Editor(uint64_t generation,uint64_t receipt,const saved::RegionMapping& names,
-               const saved::Directory& unique,const saved::Directory& allocations,const saved::Directory& freeAreas)
-            : menus(generation,receipt,names,unique,allocations,freeAreas) {}
+               const saved::Directory& unique,const saved::Directory& allocations,const saved::Directory& freeAreas,
+               const saved::Directory& overlaps,const saved::Directory& exclusives)
+            : menus(generation,receipt,names,unique,allocations,freeAreas,overlaps,exclusives) {}
         saved::MenuEditor menus;
         std::array<std::string,saved::FirstOrdinal> reserved;
     };
@@ -26,12 +27,15 @@ public:
         saved::ItemAllocationMapping allocations;
         // World-only rows have no authority over the next source pass.
         saved::FreeAreaMapping freeAreas;
+        // Stored definitions do not publish new names into the XML reader.
+        saved::Directory overlaps,exclusives;
         struct Prefix { size_t size{}; bool compatible{}; };
         Prefix regionPrefix,allocationPrefix,freeAreaPrefix;
         bool combined{},freeAreaTrial{};
         bool omit() const {
             return mapping.Saved().empty() && regions.Saved().empty() &&
-                   allocations.Saved().empty() && freeAreas.Saved().empty() && original.empty();
+                   allocations.Saved().empty() && freeAreas.Saved().empty() &&
+                   overlaps.empty() && exclusives.empty() && original.empty();
         }
         std::shared_ptr<const Editor> editor;
         saved::Bytes original, encoded;

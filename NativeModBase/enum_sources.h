@@ -107,7 +107,10 @@ public:
     Sources selected;
     DWORD collecting{};
     bool ready{},invalid{};
-    uint64_t epoch{},receipt{},outstanding{};
+    uint64_t epoch{},outstanding{};
+    // Worker callbacks only test an already captured receipt. Keep the
+    // loader lock for operations that also read or modify the tables.
+    std::atomic<uint64_t> receipt{};
     // A saved world can arrive without either loader sort in this
     // process. Never substitute an empty selection for a real pass,
     // including one which started but failed or has not yet finished.
@@ -224,8 +227,28 @@ public:
         return receipt;
     }
 };
+// Private six-category loader. Configure once before delivery. Only the
+// publication owner changes the immutable process prefix under running.
+// A retained prefix by itself never authorizes XML or archive access.
+struct Catalog {
+    region::RegionTable regions;
+    AllocationTable items;
+    FreeAreaTable trees;
+    bool socketOnly{};
+};
+inline std::atomic<std::shared_ptr<const Catalog>> catalog{};
 inline Pass pass;
 inline std::atomic<bool> enabled{false};
+inline bool selectionActive(uint64_t expected) noexcept {
+    return expected && enabled.load(std::memory_order_acquire) && pass.receipt.load()==expected;
+}
+inline std::shared_ptr<const Catalog> publishedCatalog() {
+    if (!enabled.load(std::memory_order_acquire)) return {};
+    auto current=catalog.load();
+    if (!current || !pass.publishedFor(&current->regions,&current->items,&current->trees)) return {};
+    // Selection may have changed between the pointer and receipt reads.
+    return catalog.load()==current ? current : nullptr;
+}
 
 // Called only inside the existing Place callback gate. Never keep a loader
 // mutex across a game call or combine a new receipt with an older property.
@@ -252,6 +275,10 @@ struct Request {
     AllocationTable allocations;
     bool freeAreasEnabled{},freeAreasSubmitted{};
     FreeAreaTable freeAreas;
+    bool overlapsEnabled{},overlapsSubmitted{};
+    bool exclusivesEnabled{},exclusivesSubmitted{};
+    AllocationTable original;
+    bool socketOnly{};
 };
 inline thread_local Request* current{};
 inline int __cdecl source(uint32_t index,char* id,uint32_t bytes,wchar_t* root,uint32_t chars) {
@@ -277,7 +304,9 @@ inline int __cdecl entry(uint32_t index,NmbEnumAddition* out) {
 inline int __cdecl submit(const NmbEnumAddition* rows,uint32_t count) {
     if(!current) return 0;
     auto& r=*current;
-    if (r.submitted || (r.freeAreasEnabled && !r.freeAreasSubmitted) || (r.restoreOnly && count) ||
+    if (r.submitted || (r.freeAreasEnabled && !r.freeAreasSubmitted) ||
+        (r.overlapsEnabled && !r.overlapsSubmitted) || (r.exclusivesEnabled && !r.exclusivesSubmitted) ||
+        (r.restoreOnly && count) ||
         count>unsigned(unique_types::maxCount-r.plan.count) ||
         (count && (!rows || !read(rows,r.rows.data(),count*sizeof(*rows))))) {
         r.invalid=true;
@@ -296,7 +325,7 @@ inline int __cdecl regionEntry(uint32_t index,NmbRegionAddition* out) {
 inline int __cdecl regionSubmit(const NmbRegionAddition* rows,uint32_t count) {
     if (!current) return 0;
     auto& r=*current;
-    if (!r.trial || r.regionsSubmitted || r.submitted || (r.restoreOnly && count) ||
+    if (!r.trial || r.regionsSubmitted || r.submitted || ((r.restoreOnly || r.socketOnly) && count) ||
         !r.trial->append(rows,count)) {
         r.invalid=true;
         return 0;
@@ -315,7 +344,7 @@ inline int __cdecl allocationSubmit(const NmbItemAllocationAddition* rows,uint32
     auto& r=*current;
     auto reject=[&]{r.invalid=true;return 0;};
     if (!r.allocationsEnabled || r.allocationsSubmitted || !r.regionsSubmitted ||
-        r.submitted || (r.restoreOnly && count) || bool(rows)!=bool(count)) return reject();
+        r.submitted || ((r.restoreOnly || r.socketOnly) && count) || bool(rows)!=bool(count)) return reject();
     auto old=r.allocations?r.allocations->rows():std::span<const NmbItemAllocationAddition>{};
     if (count>21-old.size()) return reject();
     if (count) {
@@ -332,6 +361,81 @@ inline int __cdecl allocationSubmit(const NmbItemAllocationAddition* rows,uint32
     r.allocationsSubmitted=true;
     return 1;
 }
+template<class Row> struct SocketGroup {
+    using Names=item_allocation::Names;
+    static constexpr bool exclusive=std::is_same_v<Row,NmbExclusiveAddition>;
+    static_assert(exclusive || std::is_same_v<Row,NmbOverlapAddition>);
+    static constexpr size_t first=exclusive?Names::exclusiveFirst:Names::overlapFirst;
+    static constexpr size_t firstId=exclusive?Names::exclusiveFirstId:Names::overlapFirst;
+    static auto prefix(const Request& r) {
+        if (!r.original) return std::span<const item_allocation::Overlap>{};
+        return exclusive?r.original->exclusive():r.original->overlap();
+    }
+    static bool enabledFor(const Request& r) {
+        return exclusive?r.exclusivesEnabled:r.overlapsEnabled;
+    }
+    static bool& submitted(Request& r) {
+        return exclusive?r.exclusivesSubmitted:r.overlapsSubmitted;
+    }
+    static int __cdecl entry(uint32_t index,Row* out) {
+        if (!current || !enabledFor(*current) || !out || submitted(*current)) return 0;
+        auto old=prefix(*current);
+        if (index>=old.size()) return 0;
+        const auto& row=old[index];
+        *out={};
+        memcpy(out->owner,row.owner.c_str(),row.owner.size()+1);
+        memcpy(out->name,row.name.c_str(),row.name.size()+1);
+        out->ordinal=static_cast<uint16_t>(first+index);
+        out->id=static_cast<uint16_t>(firstId+index);
+        return 1;
+    }
+    static int __cdecl submit(const Row* rows,uint32_t count) noexcept {
+        if (!current) return 0;
+        auto& r=*current;
+        auto reject=[&]{r.invalid=true;return 0;};
+        if (!enabledFor(r) || submitted(r) || !(exclusive?r.overlapsSubmitted:r.freeAreasSubmitted) ||
+            r.submitted || (r.restoreOnly && count) || bool(rows)!=bool(count)) return reject();
+        const auto old=prefix(r);
+        if (old.size()>UINT16_MAX-firstId || count>UINT16_MAX-firstId-old.size()) return reject();
+        // An earlier append can rebuild the shared table. Restore a
+        // passive prefix even when its provider has since disappeared.
+        if (count || (!old.empty() && r.original!=r.allocations)) {
+            try {
+                std::vector<item_allocation::Overlap> combined(old.begin(),old.end());
+                combined.reserve(old.size()+count);
+                for (uint32_t i=0;i<count;++i) {
+                    Row row{};
+                    if (!read(rows+i,&row,sizeof row) || !memchr(row.owner,0,sizeof row.owner) ||
+                        !memchr(row.name,0,sizeof row.name) || row.id!=firstId+combined.size() ||
+                        row.ordinal!=first+combined.size()) return reject();
+                    combined.push_back({row.owner,row.name});
+                }
+                const bool isSteam=r.plan.l.registry==unique_types::steamLayout.registry;
+                auto base=r.allocations;
+                if (base && !(exclusive?base->exclusive():base->overlap()).empty()) {
+                    auto allocRows=base->rows();
+                    base=allocRows.empty()?nullptr:Names::create(r.plan.base,isSteam,allocRows);
+                    if (!allocRows.empty() && !base) return reject();
+                    if constexpr(exclusive) {
+                        auto radii=r.allocations->overlap();
+                        if (!radii.empty()) {
+                            base=Names::withOverlap(r.plan.base,isSteam,base,radii);
+                            if (!base) return reject();
+                        }
+                    }
+                }
+                auto next=exclusive?Names::withExclusive(r.plan.base,isSteam,base,combined)
+                                   :Names::withOverlap(r.plan.base,isSteam,base,combined);
+                if (!next) return reject();
+                r.allocations=std::move(next);
+            } catch (...) {return reject();}
+        }
+        submitted(r)=true;
+        return 1;
+    }
+};
+using RadiusGroup=SocketGroup<NmbOverlapAddition>;
+using ExclusiveGroup=SocketGroup<NmbExclusiveAddition>;
 inline int __cdecl freeAreaEntry(uint32_t index,NmbFreeAreaAddition* out) {
     if (!current || !current->freeAreas || current->freeAreasSubmitted || !out ||
         index>=current->freeAreas->tail().size()) return 0;
@@ -348,7 +452,7 @@ inline int __cdecl freeAreaSubmit(const NmbFreeAreaAddition* rows,uint32_t count
     auto& r=*current;
     auto reject=[&]{r.invalid=true;return 0;};
     if (!r.freeAreasEnabled || r.freeAreasSubmitted || !r.allocationsSubmitted ||
-        r.submitted || (r.restoreOnly && count) || bool(rows)!=bool(count)) return reject();
+        r.submitted || ((r.restoreOnly || r.socketOnly) && count) || bool(rows)!=bool(count)) return reject();
     const auto old=r.freeAreas?r.freeAreas->tail():std::span<const free_area::Entry>{};
     if (count>free_area::Names::limit-old.size()) return reject();
     if (count) {
@@ -373,15 +477,22 @@ inline int __cdecl freeAreaSubmit(const NmbFreeAreaAddition* rows,uint32_t count
 }
 inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::RegionTable* trial=nullptr,
                         bool restoreOnly=false,AllocationTable* allocations=nullptr,
-                        FreeAreaTable* freeAreas=nullptr,TreeRows* pending=nullptr) noexcept {
+                        FreeAreaTable* freeAreas=nullptr,TreeRows* pending=nullptr,bool overlapTrial=false,
+                        bool exclusiveTrial=false,bool socketOnly=false) noexcept {
+    if (socketOnly && (!exclusiveTrial || !trial || trial->count || !freeAreas || *freeAreas ||
+        !allocations || (*allocations && !(*allocations)->rows().empty()))) return 0;
+    if ((exclusiveTrial && !overlapTrial) || (overlapTrial && !freeAreas) ||
+        (!exclusiveTrial && allocations && *allocations && !(*allocations)->exclusive().empty()) ||
+        (!overlapTrial && allocations && *allocations && !(*allocations)->overlap().empty())) return 0;
     if ((freeAreas && !pending) || (pending && *pending)) return 0;
-    // A cold restore may request all four categories, but cannot supply
+    // A cold restore may request all categories, but cannot supply
     // asset tables or publish new claims before decoding the owner record.
     if ((freeAreas && !allocations) || (allocations && !trial) || (restoreOnly && (!selected.empty() ||
         (trial && trial->count) || (allocations && *allocations) || (freeAreas && *freeAreas)))) return 0;
     if(!plan.matches() || !unique_types::registryMatches(plan.base,plan.l,registry)) { logLine("enum source table integrity check failed"); return 0; }
     Request request{selected,plan};
     request.restoreOnly=restoreOnly;
+    request.socketOnly=socketOnly;
     const NmbEnumSources payload{sizeof(NmbEnumSources),NMB_ENUM_SOURCES_VERSION,
         static_cast<uint32_t>(selected.size()),plan.count,unique_types::maxCount,source,entry,submit};
     std::unique_ptr<region::RegionTable> staged;
@@ -416,18 +527,34 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
         }
         extendedTrees.combined.regional.base.size=sizeof extendedTrees;
     }
+    NmbOverlapSources fifth{extendedTrees,1,0,RadiusGroup::entry,RadiusGroup::submit};
+    if (overlapTrial) {
+        request.overlapsEnabled=true;
+        request.original=request.allocations;
+        if (request.original) fifth.overlaps=static_cast<uint32_t>(request.original->overlap().size());
+        fifth.fourth.combined.regional.base.size=sizeof fifth;
+    }
+    NmbExclusiveSources sixth{fifth,1,0,ExclusiveGroup::entry,ExclusiveGroup::submit,socketOnly};
+    if (exclusiveTrial) {
+        request.exclusivesEnabled=true;
+        if (request.original) sixth.exclusives=static_cast<uint32_t>(request.original->exclusive().size());
+        sixth.fifth.fourth.combined.regional.base.size=sizeof sixth;
+    }
     current=&request;
-    const auto sequence=freeAreas ? dispatch(NMB_CAP_ENUM_SOURCES,&extendedTrees,sizeof extendedTrees)
+    const auto sequence=exclusiveTrial ? dispatch(NMB_CAP_ENUM_SOURCES,&sixth,sizeof sixth)
+        : overlapTrial ? dispatch(NMB_CAP_ENUM_SOURCES,&fifth,sizeof fifth)
+        : freeAreas ? dispatch(NMB_CAP_ENUM_SOURCES,&extendedTrees,sizeof extendedTrees)
         : allocations ? dispatch(NMB_CAP_ENUM_SOURCES,&combined,sizeof combined)
         : trial ? dispatch(NMB_CAP_ENUM_SOURCES,&extended,sizeof extended)
                 : dispatch(NMB_CAP_ENUM_SOURCES,&payload,sizeof payload);
     current=nullptr;
     if (!sequence || request.invalid || !request.submitted || (trial && !request.regionsSubmitted) ||
-        (allocations && !request.allocationsSubmitted) || (freeAreas && !request.freeAreasSubmitted)) {
+        (allocations && !request.allocationsSubmitted) || (freeAreas && !request.freeAreasSubmitted) ||
+        (overlapTrial && !request.overlapsSubmitted) || (exclusiveTrial && !request.exclusivesSubmitted)) {
         logLine("enum source proposal rejected or absent");
         return 0;
     }
-    // Prepare the property owner before any of the four categories is
+    // Prepare the property owner before any offered category is
     // committed. Pass::complete only moves it into the matching receipt.
     TreeRows rows;
     if (request.freeAreas) {
@@ -465,7 +592,10 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
 // receipt. The two-phase archive exchange can restore saved rows later.
 inline uint64_t restoreSources(Pass& state,Plan& plan,uintptr_t registry,
                                region::RegionTable* trial=nullptr,AllocationTable* allocations=nullptr,
-                               FreeAreaTable* freeAreas=nullptr) {
+                               FreeAreaTable* freeAreas=nullptr,bool overlapTrial=false,bool exclusiveTrial=false,
+                               bool socketOnly=false) {
+    if (socketOnly && !exclusiveTrial) return 0;
+    if ((exclusiveTrial && !overlapTrial) || (overlapTrial && !freeAreas)) return 0;
     if ((trial && trial->count) || (allocations && (!trial || *allocations)) ||
         (freeAreas && (!allocations || *freeAreas))) return 0;
     if (!enabled.load() || !dispatch || !logLine || current || running.test_and_set()) return 0;
@@ -476,7 +606,7 @@ inline uint64_t restoreSources(Pass& state,Plan& plan,uintptr_t registry,
     if (!token) return 0;
     Sources empty;
     TreeRows pending;
-    const auto sequence=publish(empty,plan,registry,trial,true,allocations,freeAreas,&pending);
+    const auto sequence=publish(empty,plan,registry,trial,true,allocations,freeAreas,&pending,overlapTrial,exclusiveTrial,socketOnly);
     state.complete(token,enabled.load()?sequence:0,trial,allocations,freeAreas,std::move(pending));
     if (!sequence || state.published()!=sequence) return 0;
     logLine("enum archive restoring saved definitions without a loader selection");
@@ -494,6 +624,33 @@ inline Byte* image{};
 enum class Stage { begin, accepted, finish };
 inline std::atomic<void(*)(Stage,const Byte*) noexcept> observer{};
 
+inline void finishSelection() {
+    pass.finish();
+    Sources selected;
+    uintptr_t registry{};
+    uint64_t token{};
+    if (!pass.takeForPublication(selected,token,running,logLine)) return;
+    struct Exit { ~Exit(){ running.clear(); } } exit;
+    uint64_t sequence{};
+    if (installed && installed->written && installed->restored &&
+        read(image+installed->l.registry,&registry,sizeof registry) && registry) {
+        if (auto prior=catalog.load()) {
+            auto next=std::make_shared<Catalog>(*prior);
+            TreeRows pending;
+            sequence=publish(selected,*installed,registry,&next->regions,false,
+                             &next->items,&next->trees,&pending,true,true,next->socketOnly);
+            // Keep the installed prefix even when another opening sort has
+            // already retired this token. Never expose a superseded receipt.
+            if (sequence) catalog.store(next);
+            pass.complete(token,enabled.load()?sequence:0,&next->regions,&next->items,
+                          &next->trees,std::move(pending));
+            return;
+        }
+        sequence=publish(selected,*installed,registry);
+    }
+    pass.complete(token,sequence);
+}
+
 inline void sortHook(void* self,void* output) {
     auto ret=reinterpret_cast<uintptr_t>(_ReturnAddress())-reinterpret_cast<uintptr_t>(image);
     sortOriginal(self,output);
@@ -507,18 +664,7 @@ inline void sortHook(void* self,void* output) {
             } else if (ret==0xa6b56) {
                 // All selected sources are known before the loader schedules
                 // the reload. Never delay the null-registry handoff itself.
-                pass.finish();
-                Sources selected;
-                uintptr_t registry{};
-                uint64_t token{};
-                if (pass.takeForPublication(selected,token,running,logLine)) {
-                    struct Exit { ~Exit(){ running.clear(); } } exit;
-                    uint64_t sequence{};
-                    if (installed && installed->written && installed->restored &&
-                        read(image+installed->l.registry,&registry,sizeof registry) && registry)
-                        sequence=publish(selected,*installed,registry);
-                    pass.complete(token,sequence);
-                }
+                finishSelection();
             }
         } catch (...) { enabled=false; logLine("enum source collection disabled after exception"); }
     }

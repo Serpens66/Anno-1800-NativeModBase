@@ -52,6 +52,9 @@ int install(Byte* image,bool isSteam) {
     nmb::HookRegistry conflict;
     conflict.reserve(image+Route::profile(isSteam)[2].itemReturn-1,0,1);
     VERIFY(!hooks.prepare(conflict) && conflict.hooks().empty());
+    nmb::HookRegistry groupConflict;
+    groupConflict.reserve(image+(isSteam?0xad13e8:0xacda48),0,1);
+    VERIFY(!hooks.prepare(groupConflict) && groupConflict.hooks().empty());
     nmb::HookRegistry stub;
     stub.reserve(image+(isSteam?0x2028590:0x2024be0),0,5);
     VERIFY(!hooks.prepare(stub) && stub.hooks().empty());
@@ -74,7 +77,7 @@ int install(Byte* image,bool isSteam) {
     VERIFY(busy.require({"existing",configTarget,image,&previous}));
     VERIFY(!hooks.prepare(busy) && !busy.rejection() && busy.hooks().size()==1 &&
            busy.reservations().empty() && !hooks.owns(configTarget));
-    VERIFY(hooks.prepare(registry) && registry.hooks().size()==10 && !hooks.prepare(registry));
+    VERIFY(hooks.prepare(registry) && registry.hooks().size()==11 && !hooks.prepare(registry));
     VERIFY(!hooks.owns(configTarget));
     ColumnSlot unused;
     VERIFY(!ColumnHooks<Texts>::stage<textColumns>(image,!isSteam,unused,registry));
@@ -93,7 +96,7 @@ int install(Byte* image,bool isSteam) {
     late.reserve(image+(isSteam?0x21ecd00:0x21e9350),0,1);
     auto reservations=late.reservations().size();
     VERIFY((!other.prepareColumns<textColumns,weightColumns,xmlFields>()));
-    VERIFY(late.hooks().size()==10 && late.reservations().size()==reservations && !other.publish());
+    VERIFY(late.hooks().size()==11 && late.reservations().size()==reservations && !other.publish());
     // A competing edit inside any shared parser, or on the last field,
     // must not claim either column family or leave orphan token hooks.
     for (auto rva:{0x50c20u+6,0x77b40u+0x101,0x506f0u+0x100,
@@ -104,11 +107,11 @@ int install(Byte* image,bool isSteam) {
         overlap.reserve(image+rva,0,1);
         auto before=overlap.reservations().size();
         VERIFY((!group.prepareColumns<textColumns,weightColumns,xmlFields>()));
-        VERIFY(overlap.hooks().size()==10 && before==overlap.reservations().size() && !group.publish());
+        VERIFY(overlap.hooks().size()==11 && before==overlap.reservations().size() && !group.publish());
     }
-    VERIFY(nmb::enum_xml::Tokens::require(registry,image) && registry.hooks().size()==12);
+    VERIFY(nmb::enum_xml::Tokens::require(registry,image) && registry.hooks().size()==13);
     VERIFY((hooks.prepareColumns<textColumns,weightColumns,xmlFields>()));
-    VERIFY(registry.hooks().size()==26);
+    VERIFY(registry.hooks().size()==27);
     VERIFY(std::count_if(registry.hooks().begin(),registry.hooks().end(),
         [&](const auto& spec){return spec.target==image+producer.getter;})==1);
     VERIFY(!hooks.prepared() && !hooks.publish());
@@ -127,7 +130,7 @@ int install(Byte* image,bool isSteam) {
     VERIFY(created==10 && !hooks.prepared() && !hooks.publish() && !hooks.ready());
     for (const auto& spec:registry.hooks())
         if (!*spec.original) VERIFY(create(spec));
-    VERIFY(created==26);
+    VERIFY(created==27);
     VERIFY(hooks.prepared() && textColumns.prepared() && weightColumns.prepared() && !hooks.ready());
     VERIFY(MH_CreateHook(image+(isSteam?0xfeba30:0xfe8090),reinterpret_cast<void*>(integer),nullptr)==MH_OK);
     VERIFY(MH_CreateHook(image+(isSteam?0xfebff0:0xfe8650),reinterpret_cast<void*>(stringResult),nullptr)==MH_OK);
@@ -160,6 +163,7 @@ int activate(Seed seed,bool expanded) {
     }
     VERIFY(textColumns.prepared() && weightColumns.prepared());
     VERIFY(hooks.prepared() && !hooks.publish() && damaged(entry+1,false));
+    VERIFY(damaged(steamVersion?0xad13e8:0xacda48,false) && hooks.prepared());
     VERIFY(damaged(sites[2].configReturn-1,false) && hooks.prepared());
     for (unsigned rva:{0x77b40u,0x506f0u,0x50c20u}) VERIFY(damaged(rva+9,false) && hooks.prepared());
     for (auto k:{Fields::Kind::Item,Fields::Kind::Icon,Fields::Kind::Socket,Fields::Kind::Filter})
@@ -184,7 +188,7 @@ int activate(Seed seed,bool expanded) {
         VERIFY(MH_QueueEnableHook(spec.target)==MH_OK);
         ++queued;
     }
-    VERIFY(queued==26 && MH_ApplyQueued()==MH_OK);
+    VERIFY(queued==27 && MH_ApplyQueued()==MH_OK);
     // Check activation before enabling the other test services.
     for (const auto& spec:group) {
         nmb::HookPatch patch{spec};
@@ -248,6 +252,27 @@ int checkBound(Byte* property,Seed seed,const std::array<Parsed,64>& parsed,bool
         VERIFY(direct(nullptr,&result,190615)==&result && result.size==(valid?6u:0u) &&
                calls==unsigned(valid) && (!valid || selected==i+1));
     }
+    config=nullptr;
+    record={};
+    VERIFY(seed(registry,uintptr_t{}));
+    return 0;
+}
+template<class Seed>
+int exclusiveLabel(Byte* property,Seed seed,uint16_t code,uint32_t expected,bool valid=true) {
+    auto direct=reinterpret_cast<Direct>(imageBase+(steamVersion?0xad1350:0xacd9b0));
+    auto registry=steamVersion?0x62da330:0x62d5060;
+    void* methods[]{nullptr,nullptr,nullptr,reinterpret_cast<void*>(find)};
+    auto instance=methods;
+    VERIFY(!field<void*>(imageBase,registry) && seed(registry,&instance));
+    Byte item[0x58]{};
+    put(item,0x1e,code);
+    pool_test::bind(record.asset,0x2e1,item);
+    config=property;
+    Result result{};
+    calls=0;
+    selected=UINT32_MAX;
+    VERIFY(direct(nullptr,&result,190615)==&result && result.size==(valid?6u:0u) &&
+           calls==unsigned(valid) && (!valid || selected==expected));
     config=nullptr;
     record={};
     VERIFY(seed(registry,uintptr_t{}));

@@ -50,6 +50,14 @@ target_compile_definitions(NativeModBaseOreTrace PRIVATE NMB_ORE_TRACE WIN32_LEA
 target_link_libraries(NativeModBaseOreTrace PRIVATE minhook bcrypt nmb_ffi)
 set_target_properties(NativeModBaseOreTrace PROPERTIES SUFFIX ".asi")
 
+# Explicit, uninstalled Singleplayer trial. Never package both host binaries.
+add_library(NativeModBaseEnumTrial MODULE EXCLUDE_FROM_ALL host.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp module_parent_hooks.cpp)
+target_compile_features(NativeModBaseEnumTrial PRIVATE cxx_std_20)
+target_compile_options(NativeModBaseEnumTrial PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
+target_compile_definitions(NativeModBaseEnumTrial PRIVATE NMB_ENUM_CACHE_TRIAL WIN32_LEAN_AND_MEAN NOMINMAX)
+target_link_libraries(NativeModBaseEnumTrial PRIVATE minhook bcrypt nmb_ffi)
+set_target_properties(NativeModBaseEnumTrial PROPERTIES SUFFIX ".asi")
+
 install(TARGETS NativeModBase RUNTIME DESTINATION scripts COMPONENT NativeMods LIBRARY DESTINATION scripts COMPONENT NativeMods)
 install(FILES "${minhook_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME MinHook.txt COMPONENT NativeMods)
 install(FILES docs/shared-hooks.md docs/session-data.md docs/place.md docs/match.md docs/mod-modules.md docs/native-mod-guide.md DESTINATION docs COMPONENT NativeMods)
@@ -141,7 +149,7 @@ if(BUILD_TESTING)
     target_compile_options(NmbProfilePreflight PRIVATE /W4 /EHsc)
     target_compile_definitions(NmbProfilePreflight PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_link_libraries(NmbProfilePreflight PRIVATE minhook bcrypt)
-    add_executable(NmbEnumSourcesTests tests/enum_sources.cpp tests/item_allocation.asm tests/region_gates.asm tests/region_calls.asm tests/region_filters.asm)
+    add_executable(NmbEnumSourcesTests tests/enum_sources.cpp module_parent_hooks.cpp tests/item_allocation.asm tests/region_gates.asm tests/region_calls.asm tests/region_filters.asm)
     target_compile_features(NmbEnumSourcesTests PRIVATE cxx_std_20)
     target_compile_options(NmbEnumSourcesTests PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/W4;/EHsc>")
     target_compile_definitions(NmbEnumSourcesTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)

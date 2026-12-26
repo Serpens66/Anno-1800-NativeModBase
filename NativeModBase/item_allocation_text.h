@@ -57,4 +57,43 @@ public:
         return frame->ready_ && frame->rows_ && frame->rows_->at(index)?result:nullptr;
     }
 };
+
+// The getter runs before the Item is known. Pin the exact table through
+// both calls, even if a nested lookup switches the active asset pass.
+class ExclusiveText {
+    inline static thread_local ExclusiveText* current_{};
+    ExclusiveText* previous_;
+    const Byte *configPC_,*itemPC_;
+    Catalog<Texts>* catalog_;
+    Catalog<Texts>::Lease rows_;
+public:
+    ExclusiveText(const Byte* image,bool steamBuild,Catalog<Texts>* catalog) noexcept
+        :previous_(current_),configPC_(image+(steamBuild?0xad1394:0xacd9f4)),
+         itemPC_(image+(steamBuild?0xad13b8:0xacda18)),catalog_(catalog) {current_=this;}
+    ExclusiveText(const ExclusiveText&)=delete;
+    ~ExclusiveText() {
+        auto error=GetLastError();
+        current_=previous_;
+        rows_.reset();
+        SetLastError(error);
+    }
+    static const Byte* config(const void* pc,const Byte* result) {
+        auto frame=current_;
+        if(!frame || frame->configPC_!=pc || !result || !frame->catalog_) return result;
+        auto error=GetLastError();
+        frame->rows_=frame->catalog_->lookup(result);
+        auto view=frame->rows_?frame->rows_->groupView():nullptr;
+        if(!view) frame->rows_.reset();
+        SetLastError(error);
+        return view?view:result;
+    }
+    static const Byte* item(const void* pc,const Byte* result) noexcept {
+        auto frame=current_;
+        if(!frame || frame->itemPC_!=pc || !result) return result;
+        uint16_t code;
+        memcpy(&code,result+anno1800::game::AllocationItem::exclusiveGroup.offset,sizeof code);
+        if(code<Names::exclusiveFirst || code==UINT16_MAX) return result;
+        return frame->rows_ && frame->rows_->groupAt(code)?result:nullptr;
+    }
+};
 }

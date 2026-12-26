@@ -27,7 +27,7 @@ if(NATIVE_BUILD_TYPES)
     # Opt in here so the host and the SDK-only consumer still build in isolation.
     get_property(host_targets DIRECTORY NativeModBase PROPERTY BUILDSYSTEM_TARGETS)
     foreach(target IN LISTS host_targets)
-        if(target MATCHES "^(NativeModBase|NativeModBaseOreTrace|Nmb.*Tests|NmbProfilePreflight)$")
+        if(target MATCHES "^(NativeModBase|NativeModBaseOreTrace|NativeModBaseEnumTrial|Nmb.*Tests|NmbProfilePreflight)$")
             target_link_libraries(${target} PRIVATE Anno1800Types::Anno1800Types)
             target_compile_definitions(${target} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:NMB_SHARED_CATALOG>)
         endif()

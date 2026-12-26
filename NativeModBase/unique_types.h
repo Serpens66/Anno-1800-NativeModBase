@@ -1,5 +1,6 @@
 #pragma once
 #include "unique_types_api.h"
+#include "enum_storage.h"
 #include "hook_diagnostics.h"
 #include <MinHook.h>
 #include <span>
@@ -176,15 +177,7 @@ private:
         if (!original(base,copy,l)) return false;
         // The generated row parser uses a signed image-relative displacement.
         const auto origin=reinterpret_cast<uintptr_t>(base);
-        for (auto p=origin+0x1a060000;p<origin+0x7fff0000;) {
-            MEMORY_BASIC_INFORMATION m{};
-            if (!VirtualQuery(reinterpret_cast<void*>(p),&m,sizeof m)) break;
-            if (m.State==MEM_FREE) {
-                table=static_cast<Tables*>(VirtualAlloc(reinterpret_cast<void*>(p),sizeof(Tables),MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
-                if (table) break;
-            }
-            p=(reinterpret_cast<uintptr_t>(m.BaseAddress)+m.RegionSize+65535)&~uintptr_t(65535);
-        }
+        table=static_cast<Tables*>(enum_storage::allocate(base,sizeof(Tables)));
         if (!table) return false;
         memcpy(table->text,copy.text,sizeof copy.text);
         memcpy(table->id,copy.id,sizeof copy.id);

@@ -434,15 +434,16 @@ template<const char (&Hash)[65], bool Paired = false> struct AllocationIconRow {
                                                  : Layout<Tag>{Hash, 0x2};
     inline static constexpr Field<Tag,std::uint16_t> allocation{layout, 0x0}; // u16
 };
-// enums.def | Both | enum-itemallocation-specification-20261215.md
+// items.def | Both | enum-profile-comparison.md
 template<const char (&Hash)[65], bool Paired = false> struct AllocationItem {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x12)
-                                                 : Layout<Tag>{Hash, 0x12};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uint16_t> allocation{layout, 0x10}; // u16
+    inline static constexpr Field<Tag,std::uint16_t> exclusiveGroup{layout, 0x1E}; // u16
 };
-// enums.def | Both | enum-itemallocation-expansion-20261215.md
+// items.def | Both | enum-itemallocation-expansion-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct AllocationItemConfig {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;

@@ -281,7 +281,7 @@ def main():
             a, b, _ = c.locate(pc)
             report(name, pc, pc+b-a, result)
             require(result in ('exact', 'linked'), f'{name} {pc:X}: {result}')
-    require(len(owners) == 344 and total == 958, 'incomplete parity audit')
+    require(len(owners) == 344 and total == 959, 'incomplete parity audit')
     print(len(owners), 'views,', total, 'fields,', len(c.cache), 'primary ranges,',
           dict(counts), 'secondary ranges,', sum(map(len, tables.values())), 'tables', file=sys.stderr if args.details else sys.stdout)
 

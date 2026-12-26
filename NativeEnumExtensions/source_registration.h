@@ -23,7 +23,9 @@ private:
     bool submitted_{}, archiveTail_{}, combined_{};
     void Collect(const NmbEnumSources& pass,const NmbRegionSources* regions,
                  const NmbAllocationSources* allocations=nullptr,
-                 const NmbFreeAreaSources* freeAreas=nullptr);
+                 const NmbFreeAreaSources* freeAreas=nullptr,
+                 const NmbOverlapSources* overlaps=nullptr,
+                 const NmbExclusiveSources* exclusives=nullptr);
     size_t regionConfirmed_{};
     saved::Directory regionProcess_;
     std::vector<registration::Definition> regionActive_;
@@ -34,6 +36,12 @@ private:
     saved::Directory freeAreaProcess_;
     std::vector<registration::Definition> freeAreaActive_;
     bool freeAreaTrial_{};
+    size_t overlapConfirmed_{};
+    saved::Directory overlapProcess_;
+    std::vector<registration::Definition> overlapActive_;
+    size_t exclusiveConfirmed_{};
+    saved::Directory exclusiveProcess_;
+    std::vector<registration::Definition> exclusiveActive_;
     Log log_;
     std::atomic_flag collecting_{};
     std::vector<NmbEnumAddition> prefix_;

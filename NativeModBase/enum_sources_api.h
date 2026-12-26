@@ -70,6 +70,37 @@ typedef struct NmbFreeAreaSources {
     int (__cdecl *free_area_submit)(const NmbFreeAreaAddition* rows, uint32_t count);
 } NmbFreeAreaSources;
 
+/* Fifth private source pass. The Socket overlap ordinal is independent
+   of the allocation mask, even though both use the same XML reader. */
+typedef struct NmbOverlapAddition {
+    char owner[256], name[64];
+    uint16_t id, ordinal;
+} NmbOverlapAddition;
+
+typedef struct NmbOverlapSources {
+    NmbFreeAreaSources fourth;
+    uint32_t overlap_version, overlaps;
+    int (__cdecl *overlap_entry)(uint32_t index, NmbOverlapAddition* out);
+    int (__cdecl *overlap_submit)(const NmbOverlapAddition* rows, uint32_t count);
+} NmbOverlapSources;
+
+/* Sixth private trial. Submit after overlap and before UniqueType.
+   Item.ExclusiveGroup stores the ordinal, not the dataset ID. */
+typedef struct NmbExclusiveAddition {
+    char owner[256], name[64];
+    uint16_t id, ordinal;
+} NmbExclusiveAddition;
+
+typedef struct NmbExclusiveSources {
+    NmbOverlapSources fifth;
+    uint32_t exclusive_version, exclusives;
+    int (__cdecl *exclusive_entry)(uint32_t index, NmbExclusiveAddition* out);
+    int (__cdecl *exclusive_submit)(const NmbExclusiveAddition* rows, uint32_t count);
+    /* In socket-only trials the three intermediate categories must
+       submit empty tails. UniqueType remains available. */
+    uint32_t socket_only;
+} NmbExclusiveSources;
+
 static inline int NmbRequestEnumSources(const NmbApi* api,NmbPolicy callback,void* user) {
     if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION ||
         !api->find_capability || !api->subscribe || !callback) return 0;

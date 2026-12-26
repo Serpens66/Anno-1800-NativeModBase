@@ -1,6 +1,7 @@
 #include "../region_pools.h"
 #include "../region_reward_hooks.h"
 #include "../region_reward_pass.h"
+#include "../region_reward_property_hooks.h"
 #include "../region_pool_selection.h"
 #include "../region_workforce.h"
 #include "../region_defense.h"
@@ -52,8 +53,21 @@ void* (*rewardLookup)(uint32_t){};
 void (*duringRegion)(){};
 thread_local const Byte* walkLookupSite{};
 thread_local unsigned walkLookups{};
+thread_local const Byte* leafSite{};
+thread_local uint32_t walkLeaves[8]{};
+thread_local unsigned leafCount{};
+thread_local const std::function<void()>* openingLink{};
+void* noGroup(void*,uint32_t) {
+    if (auto action=std::exchange(openingLink,nullptr)) (*action)();
+    return nullptr;
+}
 void* lookup(void*,uint32_t guid) {
     if (walkLookupSite && _ReturnAddress()==walkLookupSite) ++walkLookups;
+    // Keep the original 2BD walk and intercept only its terminal assets.
+    if (leafSite && (guid==190615 || guid==190617)) {
+        if (_ReturnAddress()==leafSite && leafCount<std::size(walkLeaves)) walkLeaves[leafCount++]=guid;
+        return nullptr;
+    }
     if (guid==222 && duringRegion) duringRegion();
     if (rewardLookup) if (auto result=rewardLookup(guid)) return result;
     if (guid==0x22920 && derivedActive) return derivedAsset;
@@ -266,10 +280,22 @@ int items(const nmb_test::OfflineImage& file,bool steam,bool expanded,Byte* cont
     VERIFY(!routes.prepare(competing) && competing.rejection() &&
         !competing.create_all([](const nmb::HookSpec&){return true;}));
     VERIFY(routes.prepare(registry) && registry.hooks().size()==3 && !routes.ready());
+    property_hooks::Group properties(file.base,steam);
+    auto blocked=registry;
+    blocked.reserve(file.base+(steam?0x2368a10:0x2365060),0,1);
+    VERIFY(!properties.prepare(blocked) && blocked.hooks().size()==3 && blocked.reservations().size()==1);
+    VERIFY(properties.prepare(registry) && registry.hooks().size()==6);
+    auto provide=[]() noexcept -> RewardPass* {
+        SetLastError(219);
+        return reward_regions::propertyOwner;
+    };
     VERIFY(registry.create_all([](const nmb::HookSpec& spec){
         return MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK;
     }));
     VERIFY(routes.prepared() && !routes.publish());
+    VERIFY(properties.prepared(registry) && !properties.publish(registry,provide));
+    VERIFY(MH_EnableHook(registry.hooks()[3].target)==MH_OK &&
+        MH_EnableHook(registry.hooks()[4].target)==MH_OK && !properties.publish(registry,provide));
     std::swap(reward_regions::nativeRegion,reward_regions::original);
     VERIFY(!routes.prepared());
     std::swap(reward_regions::nativeRegion,reward_regions::original);
@@ -312,6 +338,11 @@ int items(const nmb_test::OfflineImage& file,bool steam,bool expanded,Byte* cont
     VERIFY(replace(steam?0x2269750:0x2265da0,defaultSize));
     VERIFY(MH_EnableHook(MH_ALL_HOOKS)==MH_OK);
     VERIFY(routes.publish() && routes.ready() && !routes.publish());
+    auto wrongRegistry=registry;
+    VERIFY(!properties.publish(wrongRegistry,provide) && properties.publish(registry,provide) &&
+           !properties.publish(registry,provide));
+    SetLastError(220);
+    VERIFY(!property_hooks::current() && GetLastError()==220);
     // Earlier XML fixtures use the same number and case-fold helpers.
     const auto startNumbers=numbers,startDefaults=defaults,startFolded=folded;
     auto check=[&](uint16_t expected,uint32_t guid) {

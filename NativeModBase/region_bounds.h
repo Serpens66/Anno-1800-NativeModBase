@@ -2,6 +2,8 @@
 #include "unique_types.h"
 #include <array>
 
+namespace nmb::region::walks { class Group; }
+
 namespace nmb::region::bounds {
 using unique_types::Byte;
 struct Bound {
@@ -202,6 +204,14 @@ public:
     MaskPlan(const MaskPlan&)=delete;
 
     bool matches(Byte expected) const noexcept {
+        return matchesEntries(expected,[](const Bound&,Byte*){return true;});
+    }
+private:
+    // The three reward walks own both the entry detours and their paired
+    // count loads. Only their owner can reconstruct the hooked prologues.
+    friend class nmb::region::walks::Group;
+    template<class Check>
+    bool matchesEntries(Byte expected,Check check) const noexcept {
         // Reserve only the largest verified interval in this plan.
         static constexpr auto capacity=[] {
             unsigned bytes=0;
@@ -214,7 +224,8 @@ public:
         Byte code[capacity];
         for (auto& site:sites()) {
             const auto n=site.end-site.start,offset=site.operand-site.start;
-            if (n>sizeof code || offset>=n || !unique_types::read(base_+site.start,code,n)) return false;
+            if (n>sizeof code || offset>=n || !unique_types::read(base_+site.start,code,n) ||
+                !check(site,code)) return false;
             if (site.count!=Bound::Count::Immediate) {
                 auto before=site.encoding(false),op=site.encoding(expected==width);
                 if ((expected!=original && expected!=width) || site.maximum ||
@@ -254,6 +265,7 @@ public:
         }
         return true;
     }
+public:
     bool ready() const noexcept {
         if (written_ || !restored_ || !early() || !matches(original)) return false;
         for (auto& site:sites()) if (site.count!=Bound::Count::Immediate) {
@@ -290,6 +302,10 @@ public:
     // Called only during serialized startup. MH_UNKNOWN requires restart.
     MH_STATUS install(const HookRegistry& registry) noexcept {
         if (owner_!=&registry || !available(registry,true) || !ready()) return MH_ERROR_UNSUPPORTED_FUNCTION;
+        return installChecked();
+    }
+private:
+    MH_STATUS installChecked() noexcept {
         auto status=NmbStartupEdit(apply,this);
         if (!restored_ || (written_ && (status!=MH_OK || !matches(width)))) return MH_UNKNOWN;
         return status;

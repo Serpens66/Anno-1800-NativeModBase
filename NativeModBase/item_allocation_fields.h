@@ -30,6 +30,10 @@ private:
     const Site site_;
     uint16_t ordinal_{UINT16_MAX};
     uint64_t bits_{};
+    const Byte* groupReader_{};
+    bool exclusive_{};
+    uint16_t group_{UINT16_MAX};
+    bool groupSeen_{};
 
     Fields(const Names& names,Kind kind):prior_(top_),names_(names),site_(site(kind,names.steam())) {
         top_=this;
@@ -48,7 +52,28 @@ private:
         }
         SetLastError(error);
     }
+    void matchGroup(const void* token) {
+        group_=UINT16_MAX;
+        if(groupSeen_) return;
+        groupSeen_=true;
+        auto compare=reinterpret_cast<int(*)(const void*,const char*)>(names_.image()+0x50c20);
+        auto error=GetLastError();
+        size_t ordinal=exclusive_?Names::exclusiveFirst:Names::overlapFirst;
+        for(const auto& row:exclusive_?names_.exclusive():names_.overlap()) {
+            if(!compare(token,row.name.c_str())) {
+                group_=static_cast<uint16_t>(ordinal);
+                break;
+            }
+            ++ordinal;
+        }
+        SetLastError(error);
+    }
     void apply(Byte* target) const {
+        // Group fields are independent of the allocation or mask match.
+        if(group_!=UINT16_MAX) {
+            auto offset=exclusive_?anno1800::game::AllocationItem::exclusiveGroup.offset:0x28;
+            memcpy(target+offset,&group_,sizeof group_);
+        }
         if (site_.next) {
             if (!bits_) return;
             uint64_t mask{};
@@ -70,8 +95,12 @@ public:
     };
     // Called alongside other host observers of 77B40 and 506F0. A
     // different field in the same property can use the same helpers.
-    static void text(const void* caller,const void* token) {
+    static void text(const void* reader,const void* caller,const void* token) {
         auto f=top_;
+        if(f && reader && reader==f->groupReader_ && token) {
+            auto after=f->exclusive_?0x2291399:0x2295ba6;
+            if(caller==f->names_.image()+after+(f->names_.steam()?0x39b0:0)) f->matchGroup(token);
+        }
         if (f && !f->site_.next && token && caller==f->names_.image()+f->site_.first)
             f->match(token);
     }
@@ -86,6 +115,8 @@ public:
     static Byte property(const Names& names,Byte* target,Byte* reader,Invoke original) {
         static_assert(K==Kind::Item || K==Kind::Socket);
         Fields frame(names,K);
+        frame.exclusive_=K==Kind::Item;
+        if(!(frame.exclusive_?names.exclusive():names.overlap()).empty()) frame.groupReader_=reader;
         auto ok=original(target,reader);
         if (ok) frame.apply(target);
         return ok;

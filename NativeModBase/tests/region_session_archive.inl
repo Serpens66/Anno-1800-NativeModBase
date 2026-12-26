@@ -564,7 +564,7 @@ int loadCases(Byte* imageBase,bool steamProfile,Buffer& bytes,Buffer& other,cons
     auto oldLog=std::exchange(archive::src::logLine,+[](const char* line){writeLog=line;});
     const std::string sourceOwner="session-load-test";
     auto oldOwner=std::exchange(adapter::owner,&sourceOwner);
-    auto oldReceipt=std::exchange(archive::src::pass.receipt,17u);
+    auto oldReceipt=archive::src::pass.receipt.exchange(17u);
     auto oldCandidate=std::move(adapter::candidate);
     auto oldEpoch=mode::selected;
     auto oldExecute=std::exchange(adapter::execute,+[](void* job){executeBody(job);});
@@ -920,7 +920,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         using Phase=adapter::Scope::Phase;
         auto previousImage=std::exchange(adapter::image,jobImage);
         auto previousSteam=std::exchange(adapter::steam,steamImage);
-        auto previousReceipt=std::exchange(archive::src::pass.receipt,directory->receipt);
+        auto previousReceipt=archive::src::pass.receipt.exchange(directory->receipt);
         auto previousWorld=std::exchange(adapter::active,std::make_shared<archive::World>());
         adapter::active->key=key;
         adapter::active->directory=directory;

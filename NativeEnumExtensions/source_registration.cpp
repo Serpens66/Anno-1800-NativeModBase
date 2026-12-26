@@ -2,6 +2,8 @@
 #include "region_mapping.h"
 #include "item_allocation_mapping.h"
 #include "free_area_mapping.h"
+#include "overlap_mapping.h"
+#include "exclusive_mapping.h"
 #include <Windows.h>
 #include <algorithm>
 #include <array>
@@ -31,7 +33,8 @@ bool ReadSources(const NmbEnumSources& pass, std::vector<registration::Source>& 
 
 void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSources* regions,
                                  const NmbAllocationSources* allocations,
-                                 const NmbFreeAreaSources* freeAreas) {
+                                 const NmbFreeAreaSources* freeAreas,const NmbOverlapSources* overlaps,
+                                 const NmbExclusiveSources* exclusives) {
     if (pass.size < sizeof pass || pass.version != NMB_ENUM_SOURCES_VERSION ||
         !pass.source || !pass.entry || !pass.submit || pass.registered < saved::FirstOrdinal ||
         pass.registered > pass.limit || pass.limit > saved::CountLimit ||
@@ -40,16 +43,23 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         return;
     }
 
+    const bool socketOnly=exclusives && exclusives->socket_only;
+    if (socketOnly && (exclusives->socket_only!=1 || !regions || !allocations || !freeAreas ||
+        regions->regions || allocations->allocations || freeAreas->free_areas)) {
+        log_("serp.nativeenumextensions: invalid socket-only source prefix");
+        return;
+    }
     // Publication is atomic across all offered categories. Accept either
     // the complete proposal or the last confirmed tuple, never a mixture.
-    auto matches=[&](size_t unique,size_t regional,size_t items,size_t trees) {
+    auto matches=[&](size_t unique,size_t regional,size_t items,size_t trees,size_t radii,size_t groups) {
         return pass.registered==unique && (regions?regions->regions:0u)==regional &&
                (allocations?allocations->allocations:0u)==items &&
-               (freeAreas?freeAreas->free_areas:0u)==trees;
+               (freeAreas?freeAreas->free_areas:0u)==trees && (overlaps?overlaps->overlaps:0u)==radii &&
+               (exclusives?exclusives->exclusives:0u)==groups;
     };
     if (!matches(saved::FirstOrdinal+proposed_.size(),regionProcess_.size(),
-                 allocationProcess_.size(),freeAreaProcess_.size()) &&
-        !matches(confirmed_,regionConfirmed_,allocationConfirmed_,freeAreaConfirmed_)) {
+                 allocationProcess_.size(),freeAreaProcess_.size(),overlapProcess_.size(),exclusiveProcess_.size()) &&
+        !matches(confirmed_,regionConfirmed_,allocationConfirmed_,freeAreaConfirmed_,overlapConfirmed_,exclusiveConfirmed_)) {
         log_("serp.nativeenumextensions: inconsistent source prefix lengths");
         return;
     }
@@ -59,7 +69,9 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
     confirmed_ = pass.registered;
     regionConfirmed_=regions?regions->regions:0u;
     allocationConfirmed_=allocations?allocations->allocations:0u;
+    overlapConfirmed_=overlaps?overlaps->overlaps:0u;
     freeAreaConfirmed_=freeAreas?freeAreas->free_areas:0u;
+    exclusiveConfirmed_=exclusives?exclusives->exclusives:0u;
     std::vector<NmbEnumAddition> table(pass.registered);
     std::array<const char*,saved::FirstOrdinal> reserved{};
     std::set<uint16_t> ids;
@@ -160,6 +172,64 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         log_("serp.nativeenumextensions: changed FreeAreaType prefix");
         return;
     }
+    using Overlap=saved::OverlapMapping;
+    constexpr auto radiusSlots=Overlap::Width-Overlap::Names.size();
+    saved::Directory overlapPrefix;
+    if (overlaps) {
+        if (!freeAreas || overlaps->overlap_version!=1 || overlaps->overlaps>radiusSlots ||
+            !overlaps->overlap_entry || !overlaps->overlap_submit) {
+            log_("serp.nativeenumextensions: invalid SocketScopeRadiusOverlapCategory source extension");
+            return;
+        }
+        for (uint32_t i=0;i<overlaps->overlaps;++i) {
+            NmbOverlapAddition row{};
+            if (!overlaps->overlap_entry(i,&row) || !std::memchr(row.owner,0,sizeof row.owner) ||
+                !std::memchr(row.name,0,sizeof row.name) || row.ordinal!=Overlap::Names.size()+i ||
+                row.id!=row.ordinal) {
+                log_("serp.nativeenumextensions: invalid SocketScopeRadiusOverlapCategory prefix");
+                return;
+            }
+            // The Socket field uses a WORD, independent of the allocation mask.
+            overlapPrefix.push_back({{row.owner,"SocketScopeRadiusOverlapCategory",row.name},row.id,row.ordinal,0});
+            known.push_back(overlapPrefix.back().definition);
+        }
+    }
+    if (overlapPrefix.size()>overlapProcess_.size() ||
+        !std::equal(overlapPrefix.begin(),overlapPrefix.end(),overlapProcess_.begin())) {
+        log_("serp.nativeenumextensions: changed SocketScopeRadiusOverlapCategory prefix");
+        return;
+    }
+    using Exclusive=saved::ExclusiveMapping;
+    // Mod20 is ordinal 79 but dataset ID 84. The reserved FFFF ID
+    // limits the tail before the ordinal space runs out.
+    static_assert(Exclusive::Names.size()==80);
+    constexpr unsigned firstGroupId=85;
+    constexpr unsigned groupSlots=0xffffu-firstGroupId;
+    saved::Directory exclusivePrefix;
+    if (exclusives) {
+        if (!overlaps || exclusives->exclusive_version!=1 || exclusives->exclusives>groupSlots ||
+            !exclusives->exclusive_entry || !exclusives->exclusive_submit) {
+            log_("serp.nativeenumextensions: invalid SocketExclusiveGroup source extension");
+            return;
+        }
+        for (uint32_t i=0;i<exclusives->exclusives;++i) {
+            NmbExclusiveAddition row{};
+            if (!exclusives->exclusive_entry(i,&row) || !std::memchr(row.owner,0,sizeof row.owner) ||
+                !std::memchr(row.name,0,sizeof row.name) || row.ordinal!=Exclusive::Names.size()+i ||
+                row.id!=firstGroupId+i) {
+                log_("serp.nativeenumextensions: invalid SocketExclusiveGroup prefix");
+                return;
+            }
+            // The Item field uses a WORD, independent of the allocation mask.
+            exclusivePrefix.push_back({{row.owner,"SocketExclusiveGroup",row.name},row.id,row.ordinal,0});
+            known.push_back(exclusivePrefix.back().definition);
+        }
+    }
+    if (exclusivePrefix.size()>exclusiveProcess_.size() ||
+        !std::equal(exclusivePrefix.begin(),exclusivePrefix.end(),exclusiveProcess_.begin())) {
+        log_("serp.nativeenumextensions: changed SocketExclusiveGroup prefix");
+        return;
+    }
     if (allocationPrefix.size()>allocationProcess_.size() ||
         !std::equal(allocationPrefix.begin(),allocationPrefix.end(),allocationProcess_.begin())) {
         log_("serp.nativeenumextensions: changed ItemAllocation prefix");
@@ -177,6 +247,8 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         prefix_.resize(pass.registered);
         active_.clear();
     }
+    overlapProcess_.resize(overlapConfirmed_);
+    exclusiveProcess_.resize(exclusiveConfirmed_);
     freeAreaProcess_.resize(freeAreaConfirmed_);
     allocationProcess_.resize(allocationConfirmed_);
     regionProcess_.resize(regionConfirmed_);
@@ -184,14 +256,20 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         {"UniqueType",reserved,pass.limit-pass.registered},
         {"Region",Region::Names,capacity-prefix.size()},
         {"ItemAllocation",Allocation::Names,slots-allocationPrefix.size()},
-        {"FreeAreaType",FreeArea::Names,treeSlots-freeAreaPrefix.size()}};
-    auto claims=registration::CollectCategories(sources,{categories,freeAreas?4u:allocations?3u:regions?2u:1u},known);
+        {"FreeAreaType",FreeArea::Names,treeSlots-freeAreaPrefix.size()},
+        {"SocketScopeRadiusOverlapCategory",Overlap::Names,radiusSlots-overlapPrefix.size()},
+        {"SocketExclusiveGroup",Exclusive::Names,groupSlots-exclusivePrefix.size()}};
+    const registration::Category sockets[]{categories[0],categories[4],categories[5]};
+    auto claims=socketOnly ? registration::CollectCategories(sources,sockets,known)
+        : registration::CollectCategories(sources,{categories,exclusives?6u:overlaps?5u:freeAreas?4u:allocations?3u:regions?2u:1u},known);
     for (const auto& message : claims.diagnostics) log_(message.c_str());
 
-    std::vector<registration::Definition> regionActive,allocationActive,freeAreaActive;
+    std::vector<registration::Definition> regionActive,allocationActive,freeAreaActive,overlapActive,exclusiveActive;
     for (const auto& claim:claims.active) {
         if (claim.category=="Region") regionActive.push_back(claim);
         if (claim.category=="ItemAllocation") allocationActive.push_back(claim);
+        if (claim.category=="SocketScopeRadiusOverlapCategory") overlapActive.push_back(claim);
+        if (claim.category=="SocketExclusiveGroup") exclusiveActive.push_back(claim);
         if (claim.category=="FreeAreaType") freeAreaActive.push_back(claim);
     }
     std::erase_if(claims.active,[](const auto& claim){return claim.category!="UniqueType";});
@@ -227,6 +305,42 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         tree.id=static_cast<uint16_t>(row.id);
         trees.push_back(tree);
     }
+    Overlap radiusNames;
+    if (overlaps && radiusNames.Build({},overlapPrefix,overlapActive)!=saved::Status::Ok) {
+        log_("serp.nativeenumextensions: SocketScopeRadiusOverlapCategory mapping rejected");
+        return;
+    }
+    saved::Directory overlapProcess=radiusNames.Process();
+    std::vector<NmbOverlapAddition> radii;
+    for (size_t i=overlapPrefix.size();i<overlapProcess.size();++i) {
+        const auto& row=overlapProcess[i];
+        NmbOverlapAddition radius{};
+        std::memcpy(radius.owner,row.definition.modId.c_str(),row.definition.modId.size()+1);
+        std::memcpy(radius.name,row.definition.name.c_str(),row.definition.name.size()+1);
+        radius.ordinal=static_cast<uint16_t>(row.ordinal);
+        radius.id=static_cast<uint16_t>(row.id);
+        radii.push_back(radius);
+    }
+    Exclusive groupNames;
+    if (exclusives && groupNames.Build({},exclusivePrefix,exclusiveActive)!=saved::Status::Ok) {
+        log_("serp.nativeenumextensions: SocketExclusiveGroup mapping rejected");
+        return;
+    }
+    saved::Directory exclusiveProcess=groupNames.Process();
+    std::vector<NmbExclusiveAddition> groups;
+    for (size_t i=exclusivePrefix.size();i<exclusiveProcess.size();++i) {
+        const auto& row=exclusiveProcess[i];
+        if (i>=groupSlots || row.id!=firstGroupId+i || row.ordinal!=Exclusive::Names.size()+i) {
+            log_("serp.nativeenumextensions: invalid SocketExclusiveGroup assignment");
+            return;
+        }
+        NmbExclusiveAddition group{};
+        std::memcpy(group.owner,row.definition.modId.c_str(),row.definition.modId.size()+1);
+        std::memcpy(group.name,row.definition.name.c_str(),row.definition.name.size()+1);
+        group.ordinal=static_cast<uint16_t>(row.ordinal);
+        group.id=static_cast<uint16_t>(row.id);
+        groups.push_back(group);
+    }
     Region names;
     if (regions && Region::Build({},prefix,regionActive,names)!=saved::Status::Ok) {
         log_("serp.nativeenumextensions: Region mapping rejected");
@@ -247,6 +361,16 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
     if (saved::Reconcile({}, proposed_, claims.active, reserved, next) != saved::Status::Ok) {
         log_("serp.nativeenumextensions: UniqueType mapping rejected");
         return;
+    }
+    // The WORD range is wider than the archive budget. Reject an impossible
+    // fresh world before any host callback can publish its proposed suffix.
+    if (!overlapActive.empty() || !exclusiveActive.empty()) {
+        saved::Bytes probe;
+        if (saved::EncodeAll(next.Saved(),names.Saved(),reserved,probe,itemNames.Saved(),
+                             treeNames.Saved(),radiusNames.Saved(),groupNames.Saved())!=saved::Status::Ok) {
+            log_("serp.nativeenumextensions: active enum directory exceeds the new-world record budget");
+            return;
+        }
     }
     // Complete all allocations before borrowing the host transaction. Even
     // an empty tail matters when a mod has been removed or reactivated.
@@ -274,10 +398,24 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         log_("serp.nativeenumextensions: host rejected FreeAreaType submission");
         return;
     }
+    if (overlaps && !overlaps->overlap_submit(radii.empty()?nullptr:radii.data(),
+                                                 static_cast<uint32_t>(radii.size()))) {
+        log_("serp.nativeenumextensions: host rejected SocketScopeRadiusOverlapCategory submission");
+        return;
+    }
+    if (exclusives && !exclusives->exclusive_submit(groups.empty()?nullptr:groups.data(),
+                                                 static_cast<uint32_t>(groups.size()))) {
+        log_("serp.nativeenumextensions: host rejected SocketExclusiveGroup submission");
+        return;
+    }
     if (!pass.submit(count ? table.data() + pass.registered : nullptr, count)) {
         log_("serp.nativeenumextensions: host rejected UniqueType submission");
         return;
     }
+    overlapProcess_.swap(overlapProcess);
+    overlapActive_.swap(overlapActive);
+    exclusiveProcess_.swap(exclusiveProcess);
+    exclusiveActive_.swap(exclusiveActive);
     freeAreaProcess_.swap(freeAreaProcess);
     freeAreaActive_.swap(freeAreaActive);
     allocationProcess_.swap(allocationProcess);
@@ -308,7 +446,17 @@ uint32_t __cdecl SourceRegistration::Receive(const NmbEvent* event, void* contex
             self->revision_ = event->sequence;
             NmbEnumSources pass{};
             std::memcpy(&pass, event->payload, sizeof pass);
-            if (pass.size==sizeof(NmbFreeAreaSources) && event->payload_size==pass.size) {
+            if (pass.size==sizeof(NmbExclusiveSources) && event->payload_size==pass.size) {
+                NmbExclusiveSources trial{};
+                std::memcpy(&trial,event->payload,sizeof trial);
+                auto& fourth=trial.fifth.fourth;
+                self->Collect(pass,&fourth.combined.regional,&fourth.combined,&fourth,&trial.fifth,&trial);
+            } else if (pass.size==sizeof(NmbOverlapSources) && event->payload_size==pass.size) {
+                NmbOverlapSources trial{};
+                std::memcpy(&trial,event->payload,sizeof trial);
+                auto& fourth=trial.fourth;
+                self->Collect(pass,&fourth.combined.regional,&fourth.combined,&fourth,&trial);
+            } else if (pass.size==sizeof(NmbFreeAreaSources) && event->payload_size==pass.size) {
                 NmbFreeAreaSources trial{};
                 std::memcpy(&trial,event->payload,sizeof trial);
                 self->Collect(pass,&trial.combined.regional,&trial.combined,&trial);

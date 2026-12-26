@@ -66,10 +66,12 @@ struct SavedMenu {
 // all outputs intact.
 Status EncodeWorld(const Directory& unique, const Directory& regions,
                    std::span<const SavedMenu> menus, Reserved reserved, Bytes& output,
-                   const Directory& allocations = {}, const Directory& freeAreas = {});
+                   const Directory& allocations = {}, const Directory& freeAreas = {},
+                   const Directory& overlaps = {}, const Directory& exclusives = {});
 Status DecodeWorld(std::span<const std::uint8_t> bytes, Reserved reserved,
                    Directory& unique, Directory& regions, std::vector<SavedMenu>& menus,
-                   Directory* allocations = nullptr, Directory* freeAreas = nullptr);
+                   Directory* allocations = nullptr, Directory* freeAreas = nullptr,
+                   Directory* overlaps = nullptr, Directory* exclusives = nullptr);
 
 struct PinEdit {
     std::uint32_t peer,ordinal;
@@ -83,11 +85,12 @@ struct PinEdit {
 class MenuEditor {
     const std::uint64_t generation_,receipt_;
     const RegionMapping mapping_;
-    const Directory unique_, allocations_, freeAreas_;
+    const Directory unique_, allocations_, freeAreas_, overlaps_, exclusives_;
 public:
     MenuEditor(std::uint64_t generation,std::uint64_t receipt,const RegionMapping& mapping,
-               const Directory& unique,const Directory& allocations={},const Directory& freeAreas={})
-        : generation_(generation),receipt_(receipt),mapping_(mapping),unique_(unique),allocations_(allocations),freeAreas_(freeAreas) {}
+               const Directory& unique,const Directory& allocations={},const Directory& freeAreas={},
+               const Directory& overlaps={},const Directory& exclusives={})
+        : generation_(generation),receipt_(receipt),mapping_(mapping),unique_(unique),allocations_(allocations),freeAreas_(freeAreas),overlaps_(overlaps),exclusives_(exclusives) {}
     bool editNamed(std::uint64_t generation,std::uint64_t receipt,
                    std::span<const std::uint8_t> input,Reserved reserved,
                    std::string_view owner,std::string_view name,PinEdit edit,Bytes& output) const {
@@ -105,15 +108,15 @@ public:
         if (!generation || !receipt || generation!=generation_ || receipt!=receipt_) return false;
         auto saved=mapping_.WriteOrdinal(edit.ordinal);
         if (!saved || edit.peer>=16 || edit.ordinal<RegionMapping::Names.size()) return false;
-        Directory unique,regions,allocations,freeAreas;
+        Directory unique,regions,allocations,freeAreas,overlaps,exclusives;
         std::vector<SavedMenu> rows;
-        if (DecodeWorld(input,reserved,unique,regions,rows,&allocations,&freeAreas)!=Status::Ok ||
-            allocations!=allocations_ || freeAreas!=freeAreas_ ||
+        if (DecodeWorld(input,reserved,unique,regions,rows,&allocations,&freeAreas,&overlaps,&exclusives)!=Status::Ok ||
+            allocations!=allocations_ || freeAreas!=freeAreas_ || overlaps!=overlaps_ || exclusives!=exclusives_ ||
             unique!=unique_ || regions!=mapping_.Saved()) return false;
         for (auto& row:rows) {
             if (row.peer!=edit.peer || row.regionId!=saved->id) continue;
             if (!row.value.editPin(edit.left,edit.index,edit.button)) return false;
-            return EncodeWorld(unique,regions,rows,reserved,output,allocations,freeAreas)==Status::Ok;
+            return EncodeWorld(unique,regions,rows,reserved,output,allocations,freeAreas,overlaps,exclusives)==Status::Ok;
         }
         return false;
     }

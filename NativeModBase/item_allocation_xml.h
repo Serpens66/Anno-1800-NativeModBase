@@ -1,17 +1,23 @@
 #pragma once
 #include "enum_sources_api.h"
+#include "layouts/offsets.h"
 #include "region_pool_xml.h"
 #include "unique_types.h"
 #include <span>
+#include <set>
+#include <string>
+#include <vector>
 
 namespace nmb::item_allocation {
 using Byte=unsigned char;
 using Addition=NmbItemAllocationAddition;
+struct Overlap { std::string owner,name; };
 
 // One checked process table per pinned asset pass. Save ordinals have
 // already been translated by the module before reaching this boundary.
 class Names {
     std::array<Addition,21> rows_{};
+    std::vector<Overlap> overlap_,exclusive_;
     size_t count_{};
     Byte* image_;
     bool steam_;
@@ -47,6 +53,78 @@ public:
         }
         return names;
     }
+    // The overlap field is a separate WORD. Its process indices are
+    // unrelated to the 64 allocation bits and to dataset IDs 0 through 3.
+    static constexpr const char* overlapStock[]={"None","Guildhouse","Townhall","HarborOffice",
+        "Postbox","PassengerKiosk","Mod1","Mod2","Mod3","Mod4","Mod5","Mod6","Mod7","Mod8",
+        "Mod9","Mod10","Mod11","Mod12","Mod13","Mod14","Mod15","Mod16","Mod17","Mod18","Mod19","Mod20"};
+    static constexpr size_t overlapFirst=std::size(overlapStock);
+    static constexpr size_t overlapLimit=UINT16_MAX-overlapFirst;
+    static std::shared_ptr<const Names> withOverlap(Byte* image,bool steam,
+            const std::shared_ptr<const Names>& allocations,std::span<const Overlap> extra) {
+        return withGroups(image,steam,allocations,extra,false);
+    }
+    static constexpr const char* exclusiveStock[]={
+        "None","Specialist","Gear","Sail","Motor","Captain","Priest","Navigator","Doctor","Craftsman",
+        "Hunter","Police","Diplomat","AutoAttackProjectile","FactoryAct","CleanAirAct","AdministrationAct",
+        "EntertainmentAct","ResearchAct","EducationAct","Ordinance","EconomyAct","PublicHealthAct",
+        "FirePreventionAct","PublicGatheringAct","ChildRightsAct","HumanRightsAct","AlcoholAct",
+        "AlcoholTaxesAct","SecularizationAct","TaxesManagementAct","WorkingConditionsAct","CharityEdict",
+        "AmnestyEdict","TourismAdCampaign","NatalityRegulationEdict","WomenRightsAct","Flag","TradingTaxBill",
+        "Telescopes","Newspaper","Propaganda","EconomicDoctrine","AnarchyEssay","Sonar","Diver","DivingBell",
+        "Cables","Canons","GGJDistillery","GGJWasteManagement","GGJCoralPlants","GGJIndustrialAirFilters",
+        "GGJFertilizer","GGJSoilSampler","GGJLocalGarden","GGJEnactments","GGJRecyclingSpecialists",
+        "GGJPondPlants","GGJUrbanPlants","Mod1","Mod2","Mod3","Mod4","Mod5","Mod6","Mod7","Mod8",
+        "Mod9","Mod10","Mod11","Mod12","Mod13","Mod14","Mod15","Mod16","Mod17","Mod18","Mod19","Mod20"};
+    static constexpr size_t exclusiveFirst=std::size(exclusiveStock);
+    static constexpr size_t exclusiveLimit=UINT16_MAX-exclusiveFirst;
+    // The label reader uses ordinals. Registration also needs a free
+    // dataset ID, and the 80 original names occupy IDs through 84.
+    static constexpr size_t exclusiveFirstId=85;
+    static std::shared_ptr<const Names> withExclusive(Byte* image,bool steam,
+            const std::shared_ptr<const Names>& allocations,std::span<const Overlap> extra) {
+        return withGroups(image,steam,allocations,extra,true);
+    }
+private:
+    static std::shared_ptr<const Names> withGroups(Byte* image,bool steam,
+            const std::shared_ptr<const Names>& allocations,std::span<const Overlap> extra,bool exclusive) {
+        if(!image || extra.empty() || extra.size()>(exclusive?exclusiveLimit:overlapLimit) ||
+           (allocations && (allocations->image_!=image || allocations->steam_!=steam ||
+                            !(exclusive?allocations->exclusive_:allocations->overlap_).empty()))) return {};
+        auto table=image+(exclusive?(steam?0x52c3a70:0x52c01b0):(steam?0x52c3db0:0x52c0450));
+        std::set<std::string> used{"invalid","count"};
+        auto claim=[&](std::string name) {
+            for(auto& c:name) if(c>='A' && c<='Z') c+='a'-'A';
+            return used.insert(std::move(name)).second;
+        };
+        auto expected=exclusive?exclusiveStock:overlapStock;
+        for(size_t i=0;i<(exclusive?exclusiveFirst:overlapFirst);++i) {
+            const char* text{};
+            char actual[64]{};
+            if(!unique_types::read(table+8*i,&text,sizeof text) ||
+               !unique_types::read(text,actual,strlen(expected[i])+1) ||
+               strcmp(actual,expected[i]) || !claim(actual)) return {};
+        }
+        auto result=std::shared_ptr<Names>(allocations?new Names(*allocations):new Names(image,steam));
+        auto& target=exclusive?result->exclusive_:result->overlap_;
+        target.reserve(extra.size());
+        for(const auto& row:extra) {
+            if(row.owner.empty() || row.owner.size()>255 || row.name.empty() || row.name.size()>63 ||
+               !MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,row.owner.data(),
+                                    int(row.owner.size()),nullptr,0)) return {};
+            for(unsigned char c:row.owner) if(c<32 || c==127) return {};
+            for(size_t i=0;i<row.name.size();++i) {
+                char c=row.name[i];
+                if(!(c=='_' || (c>='A' && c<='Z') || (c>='a' && c<='z') || (i && c>='0' && c<='9'))) return {};
+            }
+            if(!claim(row.name)) return {};
+            target.push_back(row);
+        }
+        return result;
+    }
+public:
+    std::span<const Overlap> exclusive() const noexcept {return exclusive_;}
+    std::span<const Overlap> overlap() const noexcept {return overlap_;}
     Byte* image() const { return image_; }
     bool steam() const { return steam_; }
     std::span<const Addition> rows() const { return {rows_.data(),count_}; }
@@ -61,10 +139,33 @@ template<class Cell> class Columns {
     std::shared_ptr<const Names> names_;
     const Byte* property_;
     std::array<Cell,64> rows_{};
+    // The label reader sign-extends the WORD before indexing. Keep -1
+    // and the stock rows contiguous, with room below -1 for high codes.
+    using Config=anno1800::game::AllocationItemConfig;
+    static constexpr size_t start=Config::exclusiveGroupText.offset;
+    static constexpr size_t stockBytes=(Names::exclusiveFirst+1)*sizeof(uint32_t);
+    static_assert(start+Names::exclusiveFirst*4==Config::allocationText.offset);
+    std::vector<uint32_t> groups_;
+    size_t origin_{};
+    uint32_t* cell(uint16_t code) {
+        return groups_.data()+origin_+static_cast<int16_t>(code);
+    }
+    bool matches(const Byte* property) const {
+        return groups_.empty() || !memcmp(property+start-4,groups_.data()+origin_-1,stockBytes);
+    }
     Columns(std::shared_ptr<const Names> names,const Byte* property):names_(names),property_(property) {
         memcpy(rows_.data(),property+offset,43*sizeof(Cell));
     }
 public:
+    const Byte* groupView() const requires(texts) {
+        if(groups_.empty() || !matches(property_)) return nullptr;
+        return reinterpret_cast<const Byte*>(groups_.data()+origin_-start/4);
+    }
+    const uint32_t* groupAt(uint16_t code) const requires(texts) {
+        if(groups_.empty() || (code!=UINT16_MAX && code>=Names::exclusiveFirst+names_->exclusive().size()))
+            return nullptr;
+        return groups_.data()+origin_+static_cast<int16_t>(code);
+    }
     const Cell* at(size_t index) const {
         return index<43+names_->rows().size()?&rows_[index]:nullptr;
     }
@@ -135,6 +236,25 @@ public:
         Xml xml{reinterpret_cast<decltype(Xml::enter)>(image+0x8c250),
                 reinterpret_cast<decltype(Xml::number)>(image+0x90840)};
         region::PoolCursor cursor(reader);
+        if constexpr(texts) if(!names->exclusive().empty()) {
+            auto count=Names::exclusiveFirst+names->exclusive().size();
+            result->origin_=count>0x8000?0x8000:start/4;
+            uint32_t initial{};
+            memcpy(&initial,image+(names->steam()?0x642ac3c:0x6425a0c),sizeof initial);
+            if(parent) result->groups_=parent->groups_;
+            else result->groups_.resize(result->origin_+std::min<size_t>(count,0x8000),initial);
+            memcpy(result->cell(UINT16_MAX),property+start-4,stockBytes);
+            if(xml.enter(reader,"ExclusiveGroupText",0)) {
+                uint16_t code=Names::exclusiveFirst;
+                for(const auto& entry:names->exclusive()) {
+                    auto value=result->cell(code++);
+                    if(!xml.enter(reader,entry.name.c_str(),0)) continue;
+                    xml.number(reader,"Text",value);
+                    if(!Xml::leave(reader)) return {};
+                }
+                if(!Xml::leave(reader) || !cursor.restored()) return {};
+            }
+        }
         if (xml.enter(reader,texts?"AllocationText":"AllocationWeightUpgrade",0)) {
             for (auto& entry:names->rows()) {
                 if (!xml.enter(reader,entry.name,0)) continue;
@@ -154,7 +274,7 @@ public:
         if (source!=property_ || !target || target==source || !owner) return {};
         const void* actual{};
         memcpy(&actual,target+8,sizeof actual);
-        if (actual!=owner || memcmp(source,target,sizeof(void*)) ||
+        if (actual!=owner || !matches(source) || !matches(target) || memcmp(source,target,sizeof(void*)) ||
             memcmp(source+offset,rows_.data(),43*sizeof(Cell)) ||
             memcmp(target+offset,rows_.data(),43*sizeof(Cell))) return {};
         auto clone=std::unique_ptr<Columns>(new Columns(*this));

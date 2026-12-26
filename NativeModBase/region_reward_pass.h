@@ -14,13 +14,21 @@ public:
         uint32_t issued,done;
     };
     using Ticket=std::shared_ptr<RewardCatalog>;
+    // Optional source guard. The probe must only read atomic state because
+    // it also runs inside worker callbacks and under the cache mutex.
+    struct Selection {
+        uint64_t receipt;
+        bool (*active)(uint64_t) noexcept;
+        bool valid() const noexcept { return active ? receipt && active(receipt) : !receipt; }
+    };
     // Optional companion for a second family built by the same XML jobs.
     // Never use a cache or registry address alone as a generation number.
     class Access final {
         friend class RewardPass;
         enum class State {Loading,Ready,Retired};
         std::atomic<State> state_{State::Loading};
-        Access()=default;
+        const Selection selection_;
+        explicit Access(Selection selection):selection_(selection) {}
     public:
         bool writing() const noexcept;
         bool published() const noexcept;
@@ -35,6 +43,7 @@ private:
     std::mutex mutex_;
     const bool steam_;
     Ticket current_;
+    Selection selection_{};
     Byte* image_{};
     std::shared_ptr<Access> access_;
     RewardCatalog::Lease ready_;
@@ -58,6 +67,7 @@ private:
         access_.reset();
         image_=nullptr;
         current_.reset();
+        selection_={};
         ready_.reset();
         cache_=worker_=registry_=nullptr;
         afterWait_=0;
@@ -74,32 +84,37 @@ public:
     // Bind before the starter can enqueue even the first worker.
     Companion bind(const Ticket& ticket,Byte* image,bool steam) {
         std::lock_guard lock(mutex_);
-        if (!ticket || ticket!=current_ || image!=image_ || steam!=steam_ ||
+        if (!ticket || ticket!=current_ || !selection_.valid() || image!=image_ || steam!=steam_ ||
             access_ || registry_ || observed_ || dispatched_ || !queued_.empty()) return {};
-        return access_=std::shared_ptr<Access>(new Access);
+        return access_=std::shared_ptr<Access>(new Access(selection_));
     }
 
     // Before calling the starter, stop lending previous rows even if the
     // same worker, registry and property addresses will be reused.
-    Ticket start(Byte* image,const RegionTable& names,unsigned caller,const Sample& s) {
+    Ticket start(Byte* image,const RegionTable& names,unsigned caller,const Sample& s,Selection selection={}) {
         std::lock_guard lock(mutex_);
         clear();
-        if (!image || !s.cache || s.cache!=s.owner || !s.worker ||
+        if (!selection.valid() || !image || !s.cache || s.cache!=s.owner || !s.worker ||
             s.registry || s.local || s.issued || s.done) return {};
         if (caller==(steam_?0xe139cu:0xe0424u)) afterWait_=steam_?0xe14cdu:0xe0555u;
         else if (caller==(steam_?0xa67f04u:0xa645b4u)) afterWait_=steam_?0xa67f0cu:0xa645bcu;
         else return {};
+        selection_=selection;
         image_=image;
         cache_=s.cache;
         worker_=s.worker;
         return current_=std::make_shared<RewardCatalog>(image,steam_,names);
+    }
+    void retire(const Ticket& ticket) {
+        std::lock_guard lock(mutex_);
+        if (ticket && ticket==current_) clear();
     }
     bool started(const Ticket& ticket,const Sample& s) {
         std::lock_guard lock(mutex_);
         if (!ticket || ticket!=current_ || registry_) return false;
         // The starter increments +48 before dispatch. The worker may
         // already have completed by return, so +4C need not be zero.
-        if (!same(s) || !s.registry || s.registry!=s.local ||
+        if (!selection_.valid() || !same(s) || !s.registry || s.registry!=s.local ||
             (observed_ && observed_!=s.registry) || !s.issued || s.issued>INT32_MAX || s.done>s.issued) {
             clear();
             return false;
@@ -113,7 +128,7 @@ public:
     bool join(const Ticket& ticket,unsigned caller,const Sample& s) {
         std::lock_guard lock(mutex_);
         if (!ticket || ticket!=current_ || joined_) return false;
-        if (caller!=(steam_?0x203b88eu:0x2037edeu) || !same(s) || !registry_ ||
+        if (!selection_.valid() || caller!=(steam_?0x203b88eu:0x2037edeu) || !same(s) || !registry_ ||
             registry_!=s.registry || registry_!=s.local || pending_ || !first_ || !second_ ||
             s.issued<issuedAtStart_ || s.issued!=s.done || s.issued!=loads_ || dispatched_!=loads_ || !queued_.empty()) {
             clear();
@@ -126,7 +141,7 @@ public:
     bool finish(const Ticket& ticket,unsigned caller,const Sample& s) {
         std::lock_guard lock(mutex_);
         if (!ticket || ticket!=current_ || ready_ || !joined_ || pending_ || caller!=afterWait_) return false;
-        if (!same(s) || !registry_ || s.registry!=registry_ || s.local!=registry_ || s.issued || s.done)
+        if (!selection_.valid() || !same(s) || !registry_ || s.registry!=registry_ || s.local!=registry_ || s.issued || s.done)
             return false;
         ready_=ticket->finish();
         if (access_ && ready_) access_->state_.store(Access::State::Ready);
@@ -135,9 +150,13 @@ public:
     // The scheduler already owns a native job and its buffer before
     // inserting the (kind, argument) key. Never infer the producer from
     // a registry address at dispatch, which may occur on another thread.
+    bool owns(const Ticket& producer,const void* worker) {
+        std::lock_guard lock(mutex_);
+        return producer && producer==current_ && worker==worker_ && selection_.valid();
+    }
     bool enqueue(const Ticket& producer,const Job& job) {
         std::lock_guard lock(mutex_);
-        if (!producer || producer!=current_) return false;
+        if (!producer || producer!=current_ || !selection_.valid()) return false;
         try {
             if (!joined_ && job.address && job.worker==worker_ && job.buffer && job.argument &&
                 job.kind<=2 && queued_.emplace(job.address,job).second) return true;
@@ -148,6 +167,7 @@ public:
     class Load;
     class Operation;
     class Dispatch final {
+        friend class RewardPass;
         friend class Load;
         friend class Operation;
         friend class Access;
@@ -163,13 +183,22 @@ public:
             std::lock_guard lock(pass_.mutex_);
             top_=this;
             auto node=pass_.queued_.extract(job.address);
-            if (!node || node.mapped()!=job || pass_.joined_ || pass_.dispatched_==INT32_MAX) {
+            if (!pass_.selection_.valid() || !node || node.mapped()!=job || pass_.joined_ || pass_.dispatched_==INT32_MAX) {
                 pass_.clear();
                 return;
             }
             ticket_=pass_.current_;
             serial_=++pass_.dispatched_;
         }
+        // A loader reached outside the audited worker sites cannot lend
+        // its caller's job to nested submissions.
+        class Suspend final {
+            Dispatch* previous_=std::exchange(top_,nullptr);
+        public:
+            Suspend()=default;
+            Suspend(const Suspend&)=delete;
+            ~Suspend(){ top_=previous_; }
+        };
         Dispatch(const Dispatch&)=delete;
         ~Dispatch() {top_=previous_;}
         static Ticket producer(RewardPass& pass) {
@@ -180,6 +209,7 @@ public:
     // loader. Keep that invocation's identity across nested XML and clone
     // callbacks even when a reload replaces all three global identities.
     class Load final {
+        friend class RewardPass;
         friend class Operation;
         friend class Access;
         Companion access_;
@@ -193,6 +223,10 @@ public:
         unsigned site_{};
         inline static thread_local Load* top_{};
     public:
+        // A foreign loader masks both worker writes and gameplay lookups
+        // without consuming or retiring the enclosing dispatch.
+        explicit Load(RewardPass& pass)
+            :pass_(pass),previous_(top_),registry_(nullptr) { top_=this; }
         Load(RewardPass& pass,unsigned caller,const void* registry)
             :pass_(pass),previous_(top_),registry_(registry) {
             std::lock_guard lock(pass_.mutex_);
@@ -201,7 +235,7 @@ public:
             const unsigned delta=pass_.steam_?0x39b0u:0u;
             site_=caller-delta;
             constexpr unsigned sites[]{0x20448e0u,0x2044b7au,0x2044ea5u};
-            accepted_=ticket_ && ticket_==pass_.current_ && registry && !pass_.ready_ && !pass_.joined_ &&
+            accepted_=ticket_ && pass_.selection_.valid() && ticket_==pass_.current_ && registry && !pass_.ready_ && !pass_.joined_ &&
                 (!pass_.registry_ || registry==pass_.registry_) &&
                 (!pass_.observed_ || registry==pass_.observed_) &&
                 dispatch->kind_<3 && site_==sites[dispatch->kind_] && !std::exchange(dispatch->consumed_,true);
@@ -224,7 +258,7 @@ public:
             --pass_.pending_;
             // Job kinds 1 and 3 share the second loader. Reject a repeat
             // until the alternate job's completion contract is established.
-            if (!success_ || pass_.loads_==INT32_MAX ||
+            if (!pass_.selection_.valid() || !success_ || pass_.loads_==INT32_MAX ||
                 (site_==0x20448e0u && std::exchange(pass_.first_,true)) ||
                 (site_==0x2044b7au && std::exchange(pass_.second_,true))) {
                 pass_.clear();
@@ -245,7 +279,7 @@ public:
         Operation(RewardPass& pass,const void* registry,const Byte* property,bool copy=false)
             :pass_(pass),property_(property),copy_(copy) {
             std::lock_guard lock(pass_.mutex_);
-            if (!property || !pass_.current_) return;
+            if (!property || !pass_.current_ || !pass_.selection_.valid()) return;
             auto* frame=Load::top_;
             if (frame && &frame->pass_==&pass_ && frame->ticket_!=pass_.current_) return;
             if (!frame || &frame->pass_!=&pass_ || !frame->accepted_ || frame->registry_!=registry ||
@@ -273,6 +307,10 @@ public:
             ticket_=pass_.current_;
             ++pass_.pending_;
         }
+        static Operation fromLoader(RewardPass& pass,const Byte* property,bool copy) {
+            auto* frame=Load::top_;
+            return Operation(pass,frame?frame->registry_:nullptr,property,copy);
+        }
         Operation(const Operation&)=delete;
         ~Operation() {
             if (!complete_) complete(false);
@@ -294,7 +332,7 @@ public:
             // An operation cannot span two synchronous loader calls.
             // A reused stack address is not proof of dispatch identity.
             auto* frame=Load::top_;
-            if (success && frame && frame->ticket_==ticket_ && frame->accepted_ && !frame->returned_ &&
+            if (success && pass_.selection_.valid() && frame && frame->ticket_==ticket_ && frame->accepted_ && !frame->returned_ &&
                 frame->dispatch_==Dispatch::top_ && frame->dispatch_->serial_==serial_ &&
                 ticket_->populated(copy_?target:property_)) {
                 if (!copy_) return true;
@@ -314,22 +352,78 @@ public:
         if (it==owners_.end() || (expected && it->second.ticket!=*expected)) return {};
         auto entry=owners_.extract(it);
         auto ticket=std::move(entry.mapped().ticket);
-        if (ticket==current_) {
-            if (ready_ || entry.mapped().busy) clear();
-            else ticket->retire(property);
-        }
+        // Invalidate a clone's source snapshot even when the pass was
+        // replaced during the native call. Published leases own their rows.
+        ticket->retire(property);
+        if (ticket==current_ && (ready_ || entry.mapped().busy)) clear();
         return ticket;
+    }
+    // A property callback has no registry argument. Borrow the synchronous
+    // loader's registry, never the global cell from a possibly newer pass.
+    // Restore the native error after the last operation ticket is dropped.
+    struct NativeError {
+        DWORD value=GetLastError();
+        ~NativeError() { SetLastError(value); }
+    };
+    template<class Read>
+    Byte readProperty(Byte* property,Byte* reader,Read original) {
+        NativeError error;
+        auto op=Operation::fromLoader(*this,property,false);
+        SetLastError(error.value);
+        auto result=original(property,reader);
+        error.value=GetLastError();
+        if (op.ticket()) {
+            bool decoded=false;
+            try {
+                // The native reader can re-enter teardown. A ticket keeps
+                // the catalog alive, but cannot keep a game object alive.
+                decoded=result && capture()==op.ticket() && op.ticket()->decode(property,reader);
+            } catch (const std::bad_alloc&) {
+                // Preserve the game's result, discard an incomplete catalog.
+            }
+            op.complete(decoded);
+        }
+        return result;
+    }
+    template<class Clone>
+    Byte* cloneProperty(Byte* source,void* owner,Clone original) {
+        NativeError error;
+        auto op=Operation::fromLoader(*this,source,true);
+        auto invoke=[&](Byte* p,void* o) {
+            SetLastError(error.value);
+            auto result=original(p,o);
+            error.value=GetLastError();
+            return result;
+        };
+        if (!op.ticket()) return invoke(source,owner);
+        auto result=op.ticket()->clone(source,owner,invoke);
+        op.complete(result && result!=source,result);
+        return result;
+    }
+    template<class Destroy>
+    void* destroyProperty(Byte* property,unsigned flags,Destroy original) {
+        auto error=GetLastError();
+        release(property);
+        SetLastError(error);
+        return original(property,flags);
     }
     // Capture at dispatch, never rediscover a ticket on late completion.
     Ticket capture() {
         std::lock_guard lock(mutex_);
-        return current_;
+        return selection_.valid()?current_:Ticket{};
+    }
+    // A delayed or foreign loader must not acquire its successor's
+    // gameplay snapshot, even after the global registry address repeats.
+    Ticket lookupTicket() {
+        if (Load::top_ || Dispatch::top_) return {};
+        std::lock_guard lock(mutex_);
+        return ready_ && selection_.valid()?current_:Ticket{};
     }
     RewardCatalog::Lease pin(const Ticket& ticket,const Sample& s) {
         std::lock_guard lock(mutex_);
         // On reload the worker drops its registry before the global
         // cell changes. The old global address alone can still match.
-        if (!ticket || ticket!=current_ || !ready_ || !same(s) || s.issued || s.done ||
+        if (!ticket || ticket!=current_ || !selection_.valid() || !ready_ || !same(s) || s.issued || s.done ||
             s.registry!=registry_ || s.local!=registry_) return {};
         return ready_;
     }
@@ -338,10 +432,10 @@ public:
 inline bool RewardPass::Access::writing() const noexcept {
     auto* frame=Load::top_;
     return frame && frame->access_.get()==this && !frame->returned_ &&
-           Dispatch::top_==frame->dispatch_ && state_.load()==State::Loading;
+           Dispatch::top_==frame->dispatch_ && state_.load()==State::Loading && selection_.valid();
 }
 inline bool RewardPass::Access::published() const noexcept {
     // A delayed callback from the previous load must not see its successor.
-    return !Load::top_ && !Dispatch::top_ && state_.load()==State::Ready;
+    return !Load::top_ && !Dispatch::top_ && state_.load()==State::Ready && selection_.valid();
 }
 }

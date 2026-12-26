@@ -18,6 +18,32 @@ bool failed{};
 std::string lastLog;
 void __cdecl report(const char* line) { ++logs; lastLog=line; }
 uint64_t receive(const char* id,const void* bytes,uint32_t size) noexcept {
+    if (mode>=30 && mode<=34) {
+        if (size!=sizeof(NmbExclusiveSources)) {failed=true;return 0;}
+        auto& api=*static_cast<const NmbExclusiveSources*>(bytes);
+        auto& trees=api.fifth.fourth;
+        auto& items=trees.combined;
+        auto& regions=items.regional;
+        NmbRegionAddition north{"Creator","North",12,8};
+        NmbItemAllocationAddition item{"Creator","North",57,43};
+        NmbFreeAreaAddition tree{"Creator","North",21,nmb::free_area::Names::first};
+        NmbOverlapAddition radius{"Creator","North",26,26};
+        NmbExclusiveAddition group{"Creator","North",85,80};
+        if (api.socket_only!=1 || regions.regions || items.allocations || trees.free_areas ||
+            api.exclusives!=unsigned(mode==34) || api.fifth.overlaps!=api.exclusives) failed=true;
+        // A subscriber cannot recover a forbidden proposal by retrying
+        // with the mandatory empty tail in the same transaction.
+        if (mode==30 && regions.region_submit(&north,1)) failed=true;
+        if (!regions.region_submit(nullptr,0)) failed=true;
+        if (mode==31 && items.allocation_submit(&item,1)) failed=true;
+        if (!items.allocation_submit(nullptr,0)) failed=true;
+        if (mode==32 && trees.free_area_submit(&tree,1)) failed=true;
+        if (!trees.free_area_submit(nullptr,0) ||
+            !api.fifth.overlap_submit(mode==34?nullptr:&radius,mode!=34) ||
+            !api.exclusive_submit(mode==34?nullptr:&group,mode!=34) ||
+            !regions.base.submit(nullptr,0)) failed=true;
+        return 702;
+    }
     if (mode>=16) {
         if (size!=sizeof(NmbAllocationSources)) {failed=true;return 0;}
         auto& api=*static_cast<const NmbAllocationSources*>(bytes);
@@ -549,7 +575,7 @@ int queueTest() {
     // A writer that already holds the old lease must fail its manager check.
     namespace live=ea::live;
     VERIFY(!live::beginWorld(0) && live::beginWorld(8));
-    auto old=std::make_shared<ea::World>(outer);
+    auto old=std::make_shared<ea::World>(world);
     directory->recordOwner="test.owner";
     nmb::region::RegionTable registered;
     NmbRegionAddition regionRows[]{{"mod","West",12,8},{"mod","East",13,9},{"test","Dormant",14,10}};
@@ -570,10 +596,40 @@ int queueTest() {
     es::Sources empty;
     uint64_t token{};
     VERIFY(es::pass.take(empty,&token));
+    VERIFY(!live::stageWorld(old) && !live::candidate);
     es::pass.complete(token,9);
     VERIFY(live::stageWorld(old) && !live::stageWorld(old));
     VERIFY(!live::currentArchive().snapshot);
-    live::active=std::move(live::candidate);
+    {
+        // The unbound nested hooks must pass through without exposing
+        // the surrounding queue or manager, even for identical pointers.
+        auto savedWrite=live::write;
+        auto savedFinalize=live::finalize;
+        live::Loading loading;
+        live::Scope parent;
+        parent.loading=&loading;
+        parent.db=loader;
+        parent.directory=directory.get();
+        live::write=[](void* db,void* req)->uint8_t {
+            if (live::Scope::top || !db || !req || GetLastError()!=421) return 0;
+            SetLastError(422);
+            return 7;
+        };
+        live::finalize=[](void* db) {
+            if (!live::Scope::top && db && GetLastError()==423) SetLastError(424);
+        };
+        SetLastError(421);
+        VERIFY(live::WriteWorld(loader,&loading)==7 && GetLastError()==422 && live::Scope::top==&parent);
+        SetLastError(423);
+        live::Finalize(loader);
+        VERIFY(GetLastError()==424 && live::Scope::top==&parent && parent.loading==&loading &&
+            parent.db==loader && parent.directory==directory.get());
+        live::write=savedWrite;
+        live::finalize=savedFinalize;
+    }
+    auto firstNotice=live::beginLoaded(world.key);
+    VERIFY(firstNotice==old && !live::beginLoaded(world.key) && !live::finishLoaded({},world.key));
+    VERIFY(live::finishLoaded(firstNotice,world.key) && !live::finishLoaded(firstNotice,world.key));
     VERIFY(live::stillActive(world.key,directory,9));
     VERIFY(!live::stillActive(other,directory,9) && !live::stillActive(world.key,directory,10));
     VERIFY(!live::beginWorld(8) && !live::beginWorld(7));
@@ -690,15 +746,32 @@ int queueTest() {
     auto replacement=std::make_shared<ea::Directory>(*directory);
     next->key.generation=replacement->generation=9;
     next->directory=replacement;
-    VERIFY(live::stageWorld(next) && next->beginNotification(next->key,9));
+    VERIFY(live::stageWorld(next) && live::beginLoaded(next->key)==next);
     VERIFY(!live::stillActive(next->key,replacement,9));
-    VERIFY(next->publish(next->key,9));
-    live::active=std::move(live::candidate);
+    VERIFY(!live::finishLoaded(firstNotice,world.key) && live::candidate==next);
+    VERIFY(live::finishLoaded(next,next->key));
     VERIFY(!live::stillActive(world.key,directory,9));
     VERIFY(!live::stillActive(next->key,directory,9));
     VERIFY(live::stillActive(next->key,replacement,9) && !live::stageWorld(next));
     VERIFY(routes.apply(live::currentArchive(),assets[1],click,pinDispatch)==Result::Rejected);
     VERIFY(live::beginWorld(10) && !live::active);
+    auto interrupted=std::make_shared<ea::World>(world);
+    auto previous=std::make_shared<ea::Directory>(*directory);
+    interrupted->key.generation=previous->generation=10;
+    interrupted->directory=previous;
+    VERIFY(live::stageWorld(interrupted) && live::beginLoaded(interrupted->key)==interrupted);
+    // A native subscriber starts a new sort before returning to Loaded.
+    es::pass.begin();
+    es::pass.finish();
+    VERIFY(es::pass.take(empty,&token));
+    es::pass.complete(token,10);
+    VERIFY(!live::finishLoaded(interrupted,interrupted->key) && !live::active &&
+        interrupted->state==ea::World::State::Failed && !live::currentArchive().directory);
+    VERIFY(live::beginWorld(11));
+    interrupted->key.generation=previous->generation=11;
+    interrupted->state=ea::World::State::Consumed;
+    VERIFY(!live::stageWorld(interrupted) && !live::candidate);
+    std::puts("Enum archive notification: nested call, superseded world and changed source receipt rejected");
     live::latestGeneration=0;
     job[16]=1;
     VERIFY(!rejected.publish(world.key,9));
@@ -714,6 +787,461 @@ int queueTest() {
 #include "region_pools.inl"
 #include "region_xml.inl"
 #include "item_allocation.inl"
+#include "../enum_cache_group.h"
+int regionalCacheTest(const nmb_test::OfflineImage& file,bool steam) {
+    namespace sch=es::scheduler;
+    using P=nmb::region::RewardPass;
+    using Byte=unsigned char;
+    using pool_test::put;
+    namespace pt=pool_test;
+    namespace visit=pool_test::visitor_rewards;
+    auto image=file.base;
+    alignas(8) Byte owner[0x1600]{},nativeWorker[0x50]{},context[0x3f0]{},meta[0x350]{},
+        manager[0x158]{},sessionData[32]{},regionData[0x1240]{},random[0x90]{};
+    void *methods[8]{},*contextTable[4]{},*managerTable[62]{};
+    methods[7]=reinterpret_cast<void*>(&pt::noGroup);
+    methods[3]=reinterpret_cast<void*>(&pt::lookup);
+    methods[5]=reinterpret_cast<void*>(&pt::byType);
+    contextTable[3]=reinterpret_cast<void*>(&pt::inactive);
+    managerTable[61]=reinterpret_cast<void*>(&pt::sessionId);
+    auto tablePtr=methods;
+    auto reg=reinterpret_cast<Byte*>(&tablePtr);
+    put(owner,0x15f8,nativeWorker);
+    put(nativeWorker,0x40,reg);
+    put(meta,0x50,context);
+    put(meta,0x348,random);
+    put(context,0,contextTable);
+    put(context,0x18,meta);
+    put(context,0x20,4u);
+    put(context,0x208,manager);
+    put(manager,0,managerTable);
+    pt::bind(pt::session,0x2c0,sessionData);
+    pt::bind(pt::regionAsset,0x2bf,regionData);
+    put(sessionData,0x10,222u);
+    auto cacheCell=steam?0x62da320:0x62d5050;
+    auto metaCell=steam?0x62bc260:0x62b6f80;
+    VERIFY(pt::install(file,cacheCell,owner) && pt::install(file,cacheCell+16,reg) &&
+           pt::install(file,metaCell,meta+8));
+    auto tls=reinterpret_cast<Byte*>(*reinterpret_cast<uintptr_t*>(__readgsqword(0x58)));
+    VERIFY(tls+0x1568>=pt::storage && tls+0x15b0<=pt::storage+sizeof pt::storage &&
+           !sch::field<Byte*>(tls,0x1580));
+    put(tls,0x1580,context);
+    visit::Row links[]{{192728,0,1,1,1,0},{192729,0,1,1,1,0},
+                       {190615,0,1,1,1,0},{190617,0,1,1,1,0}};
+    for (unsigned i=0;i<4;++i) {
+        auto& pool=visit::pools[i+1];
+        pt::bind(pool.asset,0x2bd,pool.property);
+        put(pool.property,0x10,links+i);
+        put(pool.property,0x18,links+i+1);
+        put(pool.property,0x20,links+i+1);
+    }
+    for (uint16_t i=0;i<2;++i) {
+        auto& item=visit::items[i];
+        pt::bind(item.asset,0x2e1,item.property);
+        put(item.property,0x10,uint16_t{4});
+        put(item.property,0x18,i);
+    }
+    pt::rewardLookup=visit::asset;
+    auto resolve=reinterpret_cast<es::draw::Routes::Resolver>(image+(steam?0xf6c530:0xf68b90));
+    auto draw=[&](uint16_t ordinal,uint32_t expected) {
+        const bool enclosing=es::draw::Scope::resolving();
+        alignas(16) Byte request[0x130]{},output[12]{};
+        put(request,0,output);
+        put(request,8,output);
+        put(request,16,output+12);
+        put(regionData,0x18,ordinal);
+        resolve(request,190130,0,0,0,0,0,0);
+        return sch::field<Byte*>(request,8)==output+(expected?12:0) &&
+               sch::field<uint32_t>(output,4)==expected && es::draw::Scope::resolving()==enclosing;
+    };
+    namespace rr=pool_test::reward_regions;
+    auto walks=[&](unsigned width,unsigned extra) {
+        auto expand=reinterpret_cast<nmb::region::walks::Expand>(image+(steam?0xadde40:0xada4a0));
+        auto list=reinterpret_cast<nmb::region::walks::List>(image+(steam?0xaddb00:0xada160));
+        // A missing root reaches the separate third unwind interval.
+        pt::walkLookups=0;
+        pt::walkLookupSite=image+(steam?0xaddf89:0xada5e9);
+        expand(0xabcdef,0,nullptr,0,nullptr);
+        pt::walkLookupSite=nullptr;
+        if (pt::walkLookups!=1) return false;
+        uint32_t entries[][3]{{190130,0,0},{190130,1,0}};
+        Byte input[0x28]{};
+        put(input,0x10,entries);
+        put(input,0x18,entries+2);
+        for (bool indirect:{false,true}) {
+            pt::leafCount=pt::walkLookups=0;
+            pt::leafSite=image+(steam?0xadde6d:0xada4cd);
+            pt::walkLookupSite=image+(indirect?(steam?0xaddbff:0xada25f):(steam?0xaddf1f:0xada57f));
+            if (indirect) list(input,0,nullptr,0,nullptr);
+            else expand(190130,0,nullptr,0,nullptr);
+            pt::walkLookupSite=pt::leafSite=nullptr;
+            if (pt::walkLookups!=width || pt::leafCount!=(width==9?2u:1u) ||
+                pt::walkLeaves[0]!=190615 || (width==9 && pt::walkLeaves[1]!=(extra==1?190615u:190617u))) return false;
+        }
+        void* predicateMethods[]{reinterpret_cast<void*>(rr::copyCallback),nullptr,
+            reinterpret_cast<void*>(rr::accept),nullptr,reinterpret_cast<void*>(rr::releaseCallback)};
+        auto validate=reinterpret_cast<nmb::region::walks::Validate>(image+(steam?0xa64d90:0xa61440));
+        alignas(16) Byte callback[64]{};
+        put(callback,0,predicateMethods);
+        put(callback,0x38,callback);
+        rr::reject=UINT32_MAX;
+        rr::calls=rr::copies=rr::destroyed=0;
+        if (!validate(190130,callback) || rr::copies+1!=rr::destroyed || rr::calls!=width) return false;
+        for (unsigned i=0;i<width;++i)
+            if (rr::leaves[i]!=(i==1?190615u:i==8?(extra==1?190615u:190617u):0u)) return false;
+        return true;
+    };
+    auto& cache=*sch::binding.load();
+    auto& worker=cache.worker();
+    VERIFY(nmb::region::property_hooks::current()==&worker && !es::installed && !es::catalog.load());
+    es::installed.emplace(image,nmb::unique_types::layout(steam));
+    es::enabled=true;
+    auto selected=std::make_shared<es::Catalog>();
+    NmbRegionAddition row{"Creator","North",12,8};
+    VERIFY(selected->regions.append(&row,1));
+    es::catalog.store(selected);
+    struct Node {
+        uintptr_t unused{};
+        const char* name;
+        const char* value{};
+        int32_t mode{-1},pad{};
+        Node *child{},*next{};
+    };
+    Node root{0,"Extra"},group{0,"RewardPools"},north{0,"North"},pool{0,"RewardPool"};
+    root.child=&group;
+    Node stock{0,"Moderate"},value{0,"RewardPool","193230"};
+    stock.child=&value;
+    stock.next=&north;
+    group.child=&stock;
+    north.child=&pool;
+    alignas(8) Byte reader[0x140]{},property[0x38]{},job{},buffer{},argument{};
+    void* stack[8]{};
+    put(reader,8,stack);
+    put(reader,0x10,stack);
+    put(reader,0x18,stack+8);
+    put(reader,0x20,&root);
+    put(reader,0x138,&root);
+    reader[0x91]=1;
+    auto table=image+(steam?0x52ef7f0:0x52ec160);
+    alignas(8) Byte nested[0x38]{};
+    put(nested,0,table);
+    put(property,0,table);
+    pt::bind(visit::pools[0].asset,0x2ba,property);
+    put(property,0x30,UINT64_MAX);
+    auto read=sch::field<Byte(*)(Byte*,Byte*)>(table,8);
+    auto caller=steam?0xa67f04u:0xa645b4u;
+    P::Sample empty{owner,owner,nativeWorker};
+    P::Sample done{owner,owner,nativeWorker,reg,reg,2,2};
+    P::Sample joined{owner,owner,nativeWorker,reg,reg};
+    nmb::region::RewardCatalog::Lease previous;
+    P::Ticket last;
+    es::pass.begin();
+    for (uint64_t receipt:{11,12,13}) {
+        VERIFY(!worker.pin(last,joined) && !es::publishedCatalog());
+        es::pass.finish();
+        es::Sources sources;
+        uint64_t token{};
+        VERIFY(es::pass.take(sources,&token));
+        es::pass.complete(token,receipt,&selected->regions,&selected->items,&selected->trees);
+        auto ticket=cache.start(caller,empty);
+        VERIFY(ticket && !worker.pin(last,joined));
+        if (last) VERIFY(worker.release(property)==last && worker.release(nested)==last);
+        pool.value=receipt==12?"193231":"193230";
+        for (unsigned kind:{0u,1u}) {
+            P::Job task{&job,nativeWorker,&buffer,&argument,kind};
+            VERIFY(worker.enqueue(ticket,task));
+            P::Dispatch dispatch(worker,task);
+            unsigned pc=kind?0x2044b7a:0x20448e0;
+            auto load=[&](Byte* registry) -> Byte {
+                if (registry!=reg) return 0;
+                if (kind) return 1;
+                if (!read(property,reader)) return 0;
+                pool.value="193231";
+                // Keep the child free of the stock link to its own GUID.
+                group.child=&north;
+                auto result=read(nested,reader);
+                group.child=&stock;
+                return result;
+            };
+            VERIFY(sch::loadAt(image+pc+sch::shift(),pc,load,reg));
+        }
+        VERIFY(ticket->populated(property) && worker.started(ticket,done) &&
+               worker.join(ticket,0x2037ede+sch::shift(),done) && worker.finish(ticket,caller+8,joined));
+        auto rows=worker.pin(ticket,joined);
+        auto expected=receipt==12?193231u:193230u;
+        VERIFY(rows && sch::field<unsigned>(rows->lookup(property),0x30)==expected &&
+               sch::field<uint64_t>(property,0x30)==UINT64_MAX);
+        if (previous) VERIFY(sch::field<unsigned>(previous->lookup(property),0x30)!=expected);
+        VERIFY(es::draw::pin()==rows && draw(8,receipt==12?190617:190615) && draw(1,190615));
+        VERIFY(draw(32,0) && draw(UINT16_MAX,0) && walks(9,receipt==12?2:1));
+        put(nativeWorker,0x40,static_cast<Byte*>(nullptr));
+        VERIFY(!es::draw::pin() && draw(8,0) && draw(1,190615) && walks(8,0));
+        put(nativeWorker,0x40,reg);
+        {
+            P::Load foreign(worker);
+            VERIFY(!es::draw::pin() && draw(8,0));
+        }
+        VERIFY(es::draw::pin()==rows);
+        if (receipt==11) {
+            // The first Region lookup opens the next sort. An independent
+            // nested request loses the table, but 192728 must retain it
+            // when the original resolver recurses with its own output.
+            auto& second=visit::pools[3];
+            pt::bind(second.asset,0x2ba,nested);
+            put(second.asset,10,uint16_t{0x2bd});
+            put(second.asset,0x18,second.property);
+            put(second.asset,0x28,uint64_t{2});
+            bool switched=false;
+            static thread_local const std::function<void()>* action;
+            const std::function<void()> reopen=[&] {
+                es::pass.begin();
+                switched=!es::draw::pin() && draw(8,0);
+            };
+            action=&reopen;
+            pt::duringRegion=+[]{pt::duringRegion=nullptr; (*action)();};
+            VERIFY(draw(8,190617) && switched && !pt::duringRegion && !es::draw::pin());
+            action=nullptr;
+            pt::bind(second.asset,0x2bd,second.property);
+            VERIFY(draw(8,0) && draw(1,190615));
+        } else if (receipt==12) {
+            // Deliberately change the thread error when a lease is freed.
+            nmb::region::RewardCatalog::Lease releasing(rows.get(),[keep=rows](auto) mutable {
+                keep.reset();
+                SetLastError(771);
+            });
+            auto body=+[](Byte*,uint32_t,Byte,Byte,Byte,Byte,Byte,Byte){SetLastError(772);};
+            VERIFY(es::draw::Scope::resolve(std::move(releasing),false,body,property,0,0,0,0,0,0,0));
+            VERIFY(GetLastError()==772);
+            // The first leaf starts a new sort and a separate validation.
+            // That validation sees only eight stock cells per property.
+            // Native recursion in the outer call still sees nine per row.
+            auto& second=visit::pools[1];
+            pt::bind(second.asset,0x2ba,nested);
+            static thread_local const std::function<bool(uint32_t)>* predicate;
+            auto accept=+[](void*,const uint32_t* guid){return (*predicate)(*guid);};
+            void* callbackTable[]{reinterpret_cast<void*>(rr::copyCallback),nullptr,
+                reinterpret_cast<void*>(accept),nullptr,reinterpret_cast<void*>(rr::releaseCallback)};
+            auto check=[&] {
+                alignas(16) Byte callback[64]{};
+                put(callback,0,callbackTable);
+                put(callback,0x38,callback);
+                auto validate=reinterpret_cast<nmb::region::walks::Validate>(image+(steam?0xa64d90:0xa61440));
+                return validate(190130,callback) && !sch::field<void*>(callback,0x38);
+            };
+            unsigned outer{},inner{};
+            const std::function<bool(uint32_t)> stockOnly=[&](uint32_t guid) {
+                ++inner;
+                return !guid;
+            };
+            const std::function<bool(uint32_t)> withExtra=[&](uint32_t guid) {
+                auto i=outer++;
+                if (!i) {
+                    es::pass.begin();
+                    auto prior=std::exchange(predicate,&stockOnly);
+                    auto ok=!es::draw::pin() && check() && inner==15;
+                    predicate=prior;
+                    if (!ok) return false;
+                }
+                return guid==(i==9 || i==16?190617u:0u);
+            };
+            predicate=&withExtra;
+            rr::copies=rr::destroyed=0;
+            VERIFY(check() && outer==17 && inner==15 && rr::copies+2==rr::destroyed);
+            predicate=nullptr;
+            pt::bind(second.asset,0x2bd,second.property);
+        } else {
+            // The 2BD helper re-enters direct expansion for each row.
+            // Start the next sort inside its first group lookup.
+            auto& second=visit::pools[3];
+            pt::bind(second.asset,0x2ba,nested);
+            // Link 192728 both directly and through a group of one.
+            // The group's Standard property supplies the GUID to Vanilla.
+            alignas(8) Byte member[64]{},standard[32]{},groupData[24]{};
+            pt::bind(member,3,standard);
+            put(standard,0x10,192728u);
+            Byte* members[]{member};
+            put(groupData,8,members);
+            put(groupData,16,members+1);
+            static thread_local Byte* groupEntry;
+            groupEntry=groupData;
+            methods[7]=reinterpret_cast<void*>(+[](void* source,uint32_t key)->void* {
+                pt::noGroup(source,key);
+                return key==42?groupEntry:nullptr;
+            });
+            links[0].group=42;
+            const std::function<void()> restart=[] {es::pass.begin();};
+            pt::openingLink=&restart;
+            pt::leafSite=image+(steam?0xadde6d:0xada4cd);
+            pt::leafCount=0;
+            auto expand=reinterpret_cast<nmb::region::walks::Expand>(image+(steam?0xadde40:0xada4a0));
+            expand(190130,0,nullptr,0,nullptr);
+            VERIFY(!pt::openingLink && !es::draw::pin() && pt::leafCount==4);
+            for (unsigned i=0;i<4;++i) VERIFY(pt::walkLeaves[i]==190617);
+            pt::leafCount=0;
+            expand(190130,0,nullptr,0,nullptr);
+            VERIFY(!pt::leafCount);
+            methods[7]=reinterpret_cast<void*>(&pt::noGroup);
+            groupEntry=nullptr;
+            links[0].group=0;
+            pt::leafSite=nullptr;
+            pt::bind(second.asset,0x2bd,second.property);
+            es::pass.finish();
+            VERIFY(es::pass.take(sources,&token));
+        }
+        previous=rows;
+        last=ticket;
+    }
+    VERIFY(worker.release(property)==last && worker.release(nested)==last && !worker.pin(last,joined));
+    VERIFY(draw(8,0) && draw(1,190615));
+    put(tls,0x1580,static_cast<Byte*>(nullptr));
+    pt::rewardLookup=nullptr;
+    VERIFY(pt::install(file,cacheCell,nullptr,reinterpret_cast<uintptr_t>(owner)) &&
+           pt::install(file,cacheCell+16,nullptr,reinterpret_cast<uintptr_t>(reg)) &&
+           pt::install(file,metaCell,nullptr,reinterpret_cast<uintptr_t>(meta+8)));
+    es::enabled=false;
+    es::catalog.store(nullptr);
+    es::installed.reset();
+    es::pass.begin();
+    es::pass.finish();
+    es::Sources emptySources;
+    uint64_t finalToken{};
+    VERIFY(es::pass.take(emptySources,&finalToken));
+    es::pass.complete(finalToken,10);
+    return 0;
+}
+int cacheGroupTest(nmb::HookRegistry& registry,const nmb_test::OfflineImage& file,bool steam) {
+    auto image=file.base;
+    namespace group=es::cache_group;
+    namespace sch=es::scheduler;
+    const auto delta=steam?0x39b0u:0;
+    const auto count=registry.hooks().size();
+    VERIFY(count==14 && !group::prepare(registry,image,!steam,true) && !group::walks);
+    // Reject a conflict on the very last XML field without retaining
+    // earlier scheduler, text, weight or shared token registrations.
+    for (auto target:{steam?0xade02fu:0xada68fu,steam?0xadded3u:0xada533u,0x2044830u+delta,0x2365060u+delta,0x2365070u+delta,0x2298a30u+delta,0x50c20u}) {
+        auto collision=registry;
+        collision.reserve(image+target,0,1);
+        VERIFY(!group::prepare(collision,image,steam,true) && !group::walks && !group::properties && !group::text.routes && !group::cache &&
+            !group::owner && !sch::binding && !sch::checked && !group::owns(image+0x2044830+delta) &&
+            collision.hooks().size()==count && collision.reservations().size()==1 && !collision.rejection());
+    }
+    nmb::HookRegistry probe;
+    bool visited=false;
+    VERIFY(!nmb::enum_xml::Tokens::require(probe,image+0x1000,[&] {visited=true;return false;}) && visited);
+    VERIFY(group::prepare(registry,image,steam,true) && registry.hooks().size()==count+45 &&
+           !group::prepare(registry,image,steam) && !group::prepared(registry) && !group::publish(registry));
+    nmb::HookRegistry reserved;
+    VERIFY(!group::reserve(registry,registry) && group::reserve(registry,reserved));
+    VERIFY(reserved.hooks().size()==45 && !reserved.reservations().empty() &&
+           reserved.reservations().size()==registry.reservations().size());
+    for (const auto& spec:reserved.hooks()) VERIFY(group::owns(spec.target));
+    for (auto addr:{reserved.reservations().back().begin,
+                   reinterpret_cast<uintptr_t>(reserved.hooks().back().target)}) {
+        nmb::HookRegistry blocked;
+        blocked.reserve(reinterpret_cast<void*>(addr),0,1);
+        VERIFY(!group::reserve(registry,blocked) && blocked.hooks().empty() && blocked.reservations().size()==1);
+    }
+    nmb::HookRegistry builtin;
+    nmb::ReserveModuleParentSites(builtin,image,steam);
+    nmb::unique_types::reserve(builtin,image,nmb::unique_types::layout(steam));
+    ea::live::reserve(builtin,image,steam);
+    VERIFY(group::reserve(registry,builtin));
+    VERIFY(nmb::PrepareModuleParent(steam,image) && nmb::ModuleParentHooks().size()==1);
+    VERIFY(registry.require(nmb::ModuleParentHooks().front()));
+    auto conflict=reserved.hooks().back();
+    conflict.id="competing.cache";
+    void* original=nullptr;
+    conflict.original=&original;
+    nmb::HookRegistry rival;
+    VERIFY(rival.require(conflict) && !group::reserve(registry,rival) &&
+           rival.hooks().size()==1 && !rival.rejection() && rival.reservations().empty());
+    size_t created=0;
+    VERIFY(registry.create_all([&](const nmb::HookSpec& spec) {
+        ++created;
+        return MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK;
+    }) && created==60);
+    auto substitute=[&](unsigned rva,auto target) {
+        auto p=image+rva;
+        return MH_CreateHook(p,reinterpret_cast<void*>(target),nullptr)==MH_OK && MH_EnableHook(p)==MH_OK;
+    };
+    VERIFY(substitute(steam?0x43d8d00:0x43d5420,pool_test::child_test::compareBytes) &&
+           substitute(steam?0x43d8b60:0x43d5280,pool_test::child_test::zero) &&
+           substitute(steam?0x43d82b0:0x43d49d0,pool_test::child_test::moveBytes) &&
+           substitute(steam?0x43d5968:0x43d2088,pool_test::poolAllocate) &&
+           substitute(steam?0x43d5960:0x43d2080,pool_test::child_test::release));
+    VERIFY(!group::prepared(registry) && group::installWalks(registry)==MH_OK &&
+           group::installWalks(registry)==MH_ERROR_UNSUPPORTED_FUNCTION);
+    VERIFY(substitute(steam?0x2368630:0x2364c80,pool_test::reward_regions::zero) &&
+           substitute(0x51370,pool_test::fold) && substitute(steam?0x43f1ee0:0x43ee600,pool_test::decimal));
+    for (const auto& site:ea::live::hooks(nullptr)) {
+        const auto* code=static_cast<const unsigned char*>(*site.original);
+        VERIFY(code && !memcmp(code,site.target,5) && code[5]==0xff && code[6]==0x25 &&
+            ea::read<void*>(code,11)==static_cast<unsigned char*>(site.target)+5);
+    }
+    VERIFY(ea::live::verified(image,steam) && group::prepared(registry) && !group::publish(registry));
+    auto other=registry;
+    VERIFY(!group::prepared(other) && !group::publish(other));
+    // Enable one complete side, then all but the last hook of the other.
+    unsigned queued{};
+    for (const auto& spec:registry.hooks()) {
+        if (!group::owns(spec.target) || strncmp(spec.id,"enum.cache.",11)) continue;
+        VERIFY(MH_QueueEnableHook(spec.target)==MH_OK);
+        ++queued;
+    }
+    auto dormant=[&] {
+        return !group::publish(registry) && !sch::binding && !group::text.routes->ready() &&
+               !nmb::region::property_hooks::provider;
+    };
+    VERIFY(queued==8 && MH_ApplyQueued()==MH_OK && dormant());
+    void *last=nullptr,*reward=nullptr;
+    for (const auto& spec:registry.hooks()) {
+        if (!group::owns(spec.target) || !strncmp(spec.id,"enum.cache.",11)) continue;
+        if (spec.target==image+0x2364ef0+delta) { reward=spec.target; continue; }
+        if (spec.target==image+0x2298a30+delta) { last=spec.target; continue; }
+        VERIFY(MH_QueueEnableHook(spec.target)==MH_OK);
+        ++queued;
+    }
+    VERIFY(last && reward && queued==43 && MH_ApplyQueued()==MH_OK && dormant());
+    VERIFY(MH_EnableHook(last)==MH_OK && dormant());
+    VERIFY(MH_DisableHook(last)==MH_OK && MH_EnableHook(reward)==MH_OK && dormant());
+    ++queued;
+    for (const auto& spec:registry.hooks()) {
+        if (group::owns(spec.target)) continue;
+        VERIFY(MH_QueueEnableHook(spec.target)==MH_OK);
+        ++queued;
+    }
+    VERIFY(queued==59 && MH_QueueEnableHook(last)==MH_OK && MH_ApplyQueued()==MH_OK);
+    for (const auto& spec:registry.hooks()) {
+        nmb::HookPatch patch{spec};
+        VERIFY(NmbMinHookGetPatch(spec.target,&patch.address,patch.expected.data(),patch.expected.size(),&patch.size));
+        VERIFY(patch.address==spec.target && patch.size==5 && !memcmp(spec.target,patch.expected.data(),5));
+    }
+    for (auto target:{image+(steam?0x2025c90:0x20222e0),image+(steam?0x2026190:0x20227e0),
+                     image+(steam?0xf6c530:0xf68b90),image+(steam?0xadde40:0xada4a0),
+                     image+(steam?0xaddb00:0xada160),image+(steam?0xa64d90:0xa61440),
+                     image+(steam?0xaddd10:0xada370)}) {
+        VERIFY(MH_DisableHook(target)==MH_OK && dormant() && !es::draw::routes->ready());
+        VERIFY(MH_EnableHook(target)==MH_OK);
+    }
+    auto late=registry;
+    registry.reserve(image+(steam?0xf6c60a:0xf68c6a),0,1);
+    VERIFY(dormant() && !es::draw::routes->ready());
+    registry=late;
+    registry.reserve(image+0x2365060+delta,0,1);
+    VERIFY(dormant());
+    registry=late;
+    registry.reserve(image+0x2037ecf+delta,0,1);
+    VERIFY(dormant());
+    std::swap(registry,late);
+    VERIFY(group::publish(registry) && !group::publish(registry) && group::text.routes->ready() &&
+           sch::binding.load()==&*group::cache && !group::text.routes->current());
+    VERIFY(regionalCacheTest(file,steam)==0);
+    VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK);
+    sch::binding=nullptr;
+    VERIFY(!nmb::region::property_hooks::current());
+    std::puts("XML cache group: 60 enabled, 45 jointly published, partial queues and late reservation rejected");
+    return 0;
+}
 int wmain(int argc,wchar_t** argv) {
     VERIFY(queueTest()==0);
     const bool withCalls=argc==4 && !wcscmp(argv[3],L"index_calls");
@@ -734,20 +1262,11 @@ int wmain(int argc,wchar_t** argv) {
     VERIFY(!es::prepare(nullptr,!steam,b) && es::prepare(nullptr,steam,b));
     VERIFY(MH_Initialize()==MH_OK);
     nmb::HookRegistry registry;
-    for(const auto& site:es::hooks(nullptr)) {
-        VERIFY(registry.require(site));
-        VERIFY(MH_CreateHook(site.target,site.detour,site.original)==MH_OK);
-    }
+    for(const auto& site:es::hooks(nullptr)) VERIFY(registry.require(site));
     VERIFY(registry.hooks().size()==2);
     VERIFY(!ea::live::prepare(nullptr,!steam,b) && ea::live::prepare(nullptr,steam,b));
-    for (const auto& site:ea::live::hooks(nullptr)) {
-        VERIFY(registry.require(site));
-        VERIFY(MH_CreateHook(site.target,site.detour,site.original)==MH_OK);
-        const auto* code=static_cast<const unsigned char*>(*site.original);
-        VERIFY(code && !memcmp(code,site.target,5) && code[5]==0xff && code[6]==0x25 &&
-            ea::read<void*>(code,11)==static_cast<unsigned char*>(site.target)+5);
-    }
-    VERIFY(registry.hooks().size()==14 && ea::live::verified(b,steam));
+    for (const auto& site:ea::live::hooks(nullptr)) VERIFY(registry.require(site));
+    VERIFY(cacheGroupTest(registry,file,steam)==0);
     Fixture f;
     f.copy();
     es::Source result;
@@ -860,6 +1379,19 @@ int wmain(int argc,wchar_t** argv) {
     memcpy(b+plan.l.registry,&live,sizeof live);
     if(!VirtualProtect(b+plan.l.registry,sizeof live,old,&ignored)) return 102;
     VERIFY(restoreTest(plan,live)==0);
+    {
+        es::Catalog socket;
+        es::TreeRows pending;
+        for (mode=30;mode<=34;++mode) {
+            auto receipt=es::publish(selection,plan,live,&socket.regions,false,&socket.items,
+                                     &socket.trees,&pending,true,true,true);
+            VERIFY(!failed && receipt==(mode>=33?702u:0u) && plan.count==40);
+            VERIFY(!socket.regions.count && !socket.trees && !pending && bool(socket.items)==(mode>=33));
+        }
+        VERIFY(socket.items->rows().empty() && socket.items->overlap().size()==1 &&
+               socket.items->exclusive().size()==1);
+        mode=0;
+    }
     es::publish(selection,plan,0);
     VERIFY(!calls && plan.count==40);
     // Do not dereference an altered live name pointer in an SDK callback.
