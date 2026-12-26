@@ -1,6 +1,6 @@
 #pragma once
 #include "enum_archive_type.h"
-#include <bitset>
+#include <vector>
 
 namespace nmb::enum_archive {
 // Current FileDB only. Inspect the direct children without advancing the
@@ -51,7 +51,10 @@ class TreeRecords {
         if (!block_ || !fieldId(values_) || !scalar(enabled_,uint8_t{1}) || !dimensions() || !tag(block_) ||
             !scalar(mode_,uint8_t{1}) || !scalar(x_,uint16_t{16}) || !scalar(y_,uint16_t{16}) ||
             !scalar(zero_,uint8_t{0}) || !tag(0)) return false;
-        std::bitset<128*128> used;
+        // Block coordinates are tile origins. A New World row can have
+        // 148 pages, so a fixed 128-page pitch aliases distinct blocks.
+        const auto stride=width_/16;
+        std::vector<bool> used(size_t(stride)*(height_/16));
         while (tag(block_)) {
             Atom atom;
             if (!next(atom)) return false;
@@ -60,9 +63,9 @@ class TreeRecords {
             unsigned x,y;
             if (!coordinate(atom,x_,width_,x) || !coordinate(atom,y_,height_,y) ||
                 atom.id!=values_ || atom.data.size()!=256 || !tag(0)) return false;
-            auto index=(y/16)*128+x/16;
+            auto index=(y/16)*stride+x/16;
             if (used[index]) return false;
-            used.set(index);
+            used[index]=true;
             for (auto cell:atom.data) if (mapping_.read[cell]>255) return false;
         }
         return false;
@@ -85,10 +88,15 @@ class TreeRecords {
           mode_(native::dictionary(lookup,fields,"mode")),zero_(native::dictionary(lookup,fields,"default")),
           values_(native::dictionary(lookup,fields,"values")),bits_(native::dictionary(lookup,fields,"bits")) {}
 public:
+    // The native writer advances unsigned WORD coordinates by 16. The
+    // terminating step must fit too. Dimensions come from the live manager.
+    static bool validSize(unsigned w,unsigned h) noexcept {
+        return w && h && w<=UINT16_MAX && h<=UINT16_MAX && !(w%16) && !(h%16);
+    }
     struct Maps { bool sparse{},legacy{}; };
     static std::optional<Maps> inspect(void* db,const TypeCodec& codec,unsigned width,unsigned height,
-                                       const FreeAreaProjection& mapping) {
-        if (!width || !height || width>2048 || height>2048 || width%16 || height%16 || !codec.lookup) return {};
+                                       const FreeAreaProjection& mapping) try {
+        if (!validSize(width,height) || !codec.lookup) return {};
         auto bytes=codec.groupRecords(db,"RegrowManager");
         if (bytes.empty()) return {};
         auto groups=read<void*>(db,off::FileDb::groups.offset);
@@ -115,6 +123,6 @@ public:
             } else if (atom.id<0x8000 && !stream.skipGroup()) return {};
         }
         return {};
-    }
+    } catch (const std::bad_alloc&) { return {}; }
 };
 }

@@ -21,9 +21,8 @@ class TreeGrid {
     std::vector<uint8_t*> slots_;
 
     static bool shape(const Grid& grid) noexcept {
-        // Restrict the trial to whole pages within the observed session size.
-        if (grid.width<=0 || grid.height<=0 || grid.width>2048 || grid.height>2048 ||
-            grid.width%16 || grid.height%16 || grid.stride!=grid.width/16 || !grid.begin) return false;
+        if (!TreeRecords::validSize(grid.width,grid.height) ||
+            grid.stride!=grid.width/16 || !grid.begin) return false;
         const auto start=reinterpret_cast<uintptr_t>(grid.begin);
         const auto end=reinterpret_cast<uintptr_t>(grid.end);
         const auto capacityEnd=reinterpret_cast<uintptr_t>(grid.limit);
@@ -60,7 +59,8 @@ class TreeGrid {
         if (!shape(source)) return false;
         const size_t count=size_t(source.stride)*(source.height/16);
         slots_.resize(count);
-        pages_.reserve(count);
+        // Keep pointers stable without reserving a dense map for sparse worlds.
+        pages_.reserve(count-std::count(source.begin,source.end,nullptr));
         for (size_t i=0;i<count;++i) {
             auto page=source.begin[i];
             if (!page) continue;
