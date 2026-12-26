@@ -1,6 +1,7 @@
 #include "world_directory.h"
 #include "overlap_mapping.h"
 #include "exclusive_mapping.h"
+#include "directory_budget.h"
 #include "region_menus.h"
 #include <algorithm>
 #include <array>
@@ -320,20 +321,43 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
              treeStatus!=saved::Status::IdExhausted) ||
             world->freeAreas.Build(trees,{},{})!=saved::Status::Ok) return false;
     }
-    if (!MergeSocketNames<saved::OverlapMapping>(source_.log_,"SocketScopeRadiusOverlapCategory",
-            world->overlaps,source_.overlapProcess_,source_.overlapActive_) ||
-        !MergeSocketNames<saved::ExclusiveMapping>(source_.log_,"SocketExclusiveGroup",
-            world->exclusives,source_.exclusiveProcess_,source_.exclusiveActive_)) return false;
-    std::vector<saved::Definition> overflow;
-    const auto unique=saved::Reconcile(prior,source_.proposed_,source_.active_,reserved,world->mapping,&overflow);
+    auto uniqueActive=source_.active_;
+    auto exclusiveActive=source_.exclusiveActive_;
+    auto overlapActive=source_.overlapActive_;
+    const bool sockets=!world->exclusives.empty() || !world->overlaps.empty() ||
+                       !exclusiveActive.empty() || !overlapActive.empty();
+    saved::DirectoryBudget budget(source_.log_,world->original.size(),!menus.empty());
+    if (sockets) {
+        budget.ReserveTail(world->regions.Saved(),regions.size());
+        budget.ReserveTail(world->allocations.Saved(),allocations.size());
+        budget.ReserveTail(world->freeAreas.Saved(),trees.size());
+        auto uniqueBudget=budget;
+        uniqueBudget.Filter(uniqueActive,prior);
+    }
+    std::vector<saved::Skipped> omissions;
+    const auto unique=saved::Reconcile(prior,source_.proposed_,uniqueActive,reserved,world->mapping,&omissions);
     if (unique!=saved::Status::Ok) {
         ReportMismatch(source_.log_,"UniqueType",unique,prior,source_.proposed_);
         return false;
     }
-    for (auto& row:overflow) {
-        for (char& ch:row.modId) if (ch=='"') ch='?';
-        source_.log_(("ERROR enum archive ModID=\""+row.modId+"\" category=UniqueType name=\""+row.name+
-                      "\" reason=table full, no object translation").c_str());
+    for (auto& [row,owner]:omissions) {
+        for (auto* id:{&row.modId,&owner})
+            for (char& ch:*id) if (ch=='"' || static_cast<unsigned char>(ch)<32 || ch==127) ch='?';
+        if (!owner.empty())
+            source_.log_(("ERROR enum archive category=UniqueType reason=owner conflict name="+row.name+
+                " savedOwner=\""+row.modId+"\" processOwner=\""+owner+"\"").c_str());
+        else
+            source_.log_(("ERROR enum archive ModID=\""+row.modId+"\" category=UniqueType name=\""+row.name+
+                          "\" reason=table full, no object translation").c_str());
+    }
+    if (sockets) {
+        budget.ReserveTail(world->mapping.Saved(),prior.size());
+        budget.Filter(exclusiveActive,world->exclusives);
+        budget.Filter(overlapActive,world->overlaps);
+        if (!MergeSocketNames<saved::OverlapMapping>(source_.log_,"SocketScopeRadiusOverlapCategory",
+                world->overlaps,source_.overlapProcess_,overlapActive) ||
+            !MergeSocketNames<saved::ExclusiveMapping>(source_.log_,"SocketExclusiveGroup",
+                world->exclusives,source_.exclusiveProcess_,exclusiveActive)) return false;
     }
     if (saved::EncodeWorld(world->mapping.Saved(),world->regions.Saved(),menus,reserved,world->encoded,world->allocations.Saved(),
                            world->freeAreas.Saved(),world->overlaps,world->exclusives)!=saved::Status::Ok)

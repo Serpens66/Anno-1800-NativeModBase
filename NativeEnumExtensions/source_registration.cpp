@@ -4,6 +4,7 @@
 #include "free_area_mapping.h"
 #include "overlap_mapping.h"
 #include "exclusive_mapping.h"
+#include "directory_budget.h"
 #include <Windows.h>
 #include <algorithm>
 #include <array>
@@ -272,6 +273,17 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         if (claim.category=="FreeAreaType") freeAreaActive.push_back(claim);
     }
     std::erase_if(claims.active,[](const auto& claim){return claim.category!="UniqueType";});
+    // A long owner is repeated in every record. Limit the socket additions
+    // before allocating process slots, without rejecting unrelated claims.
+    if (!exclusiveActive.empty() || !overlapActive.empty()) {
+        saved::DirectoryBudget budget(log_);
+        budget.Reserve(claims.active);
+        budget.Reserve(regionActive);
+        budget.Reserve(allocationActive);
+        budget.Reserve(freeAreaActive);
+        budget.Filter(exclusiveActive);
+        budget.Filter(overlapActive);
+    }
     Allocation itemNames;
     if (allocations && Allocation::Build({},allocationPrefix,allocationActive,itemNames)!=saved::Status::Ok) {
         log_("serp.nativeenumextensions: ItemAllocation mapping rejected");
@@ -361,8 +373,7 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         log_("serp.nativeenumextensions: UniqueType mapping rejected");
         return;
     }
-    // The WORD range is wider than the archive budget. Reject an impossible
-    // fresh world before any host callback can publish its proposed suffix.
+    // Check the final wire representation before any host submission.
     if (!overlapActive.empty() || !exclusiveActive.empty()) {
         saved::Bytes probe;
         if (saved::EncodeAll(next.Saved(),names.Saved(),reserved,probe,itemNames.Saved(),

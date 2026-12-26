@@ -421,13 +421,13 @@ Status DecodeWorld(std::span<const std::uint8_t> bytes,Reserved reserved,
 
 Status Reconcile(const Directory& saved, const Directory& process,
                  std::span<const Definition> active, Reserved reserved, Mapping& output,
-                 std::vector<Definition>* overflow) {
-    return Mapping::Build(saved, process, active, reserved, output, Family::UniqueType, overflow);
+                 std::vector<Skipped>* omissions) {
+    return Mapping::Build(saved, process, active, reserved, output, Family::UniqueType, omissions);
 }
 
 Status Mapping::Build(const Directory& saved, const Directory& process,
                       std::span<const Definition> active, Reserved reserved, Mapping& output, Family family,
-                      std::vector<Definition>* overflow) {
+                      std::vector<Skipped>* omissions) {
     const auto domain=family==Family::SocketExclusiveGroup ? exclusive :
         family==Family::SocketScopeRadiusOverlapCategory ? overlap : family==Family::FreeAreaType ? freeArea :
         family==Family::ItemAllocation ? allocation : (family==Family::Region ? region : uniqueDomain);
@@ -446,10 +446,13 @@ Status Mapping::Build(const Directory& saved, const Directory& process,
     }
     // A full world keeps all prior definitions. Only the live UniqueType
     // loader opts into partial routes. Other callers retain strict errors.
-    std::vector<Definition> skipped;
+    std::vector<Skipped> skipped;
     for (const auto& [key, claim] : claims) {
         auto s = archive.Add(key, *claim);
-        if (s == Status::Full && overflow) skipped.push_back(*claim);
+        // Report a conflicting saved name once, when we visit its row below.
+        if (s == Status::OwnerConflict && omissions && runtime.index.contains(key) &&
+            runtime.rows[runtime.index.at(key)].definition.modId == claim->modId) continue;
+        if (s == Status::Full && omissions) skipped.push_back({*claim,{}});
         else if (s != Status::Ok) return s;
     }
 
@@ -459,10 +462,12 @@ Status Mapping::Build(const Directory& saved, const Directory& process,
     for (const auto& row : archive.rows) {
         const auto key = NameKey(row.definition.name);
         auto s = runtime.Add(key, row.definition);
-        if (s == Status::Full && overflow && next.toProcess_.size() < saved.size()) {
+        if (omissions && next.toProcess_.size() < saved.size() &&
+            (s == Status::Full || s == Status::OwnerConflict)) {
             // Preserve the saved slot, including its position and owner.
             // No other process slot may stand in for the missing name.
-            skipped.push_back(row.definition);
+            skipped.push_back({row.definition, s == Status::OwnerConflict
+                ? runtime.rows[runtime.index.at(key)].definition.modId : std::string{}});
             next.toProcess_.push_back({});
             continue;
         }
@@ -474,7 +479,7 @@ Status Mapping::Build(const Directory& saved, const Directory& process,
     }
     next.saved_ = std::move(archive.rows);
     next.process_ = std::move(runtime.rows);
-    if (overflow) *overflow = std::move(skipped);
+    if (omissions) *omissions = std::move(skipped);
     output = std::move(next);
     return Status::Ok;
 }

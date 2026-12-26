@@ -16,8 +16,8 @@
    The host owns the resulting immutable directory and numeric translations.
    Confirmation alone does not publish the world or permit saving. */
 enum { NMB_ENUM_STAGE=1, NMB_ENUM_CONFIRM=2, NMB_ENUM_PIN=3 };
-/* A full UniqueType process table may omit saved-only entries from the
-   route list. Keep the actual saved ordinal, including any resulting gap.
+/* A full UniqueType process table or a conflicting owner may leave
+   saved entries without a route. Keep the actual saved ordinal, including any resulting gap.
    Appended entries still form a contiguous suffix. */
 typedef struct NmbEnumRoute {
     uint16_t saved_id, saved_ordinal, process_ordinal, incoming;

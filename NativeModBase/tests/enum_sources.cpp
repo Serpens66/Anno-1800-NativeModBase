@@ -1518,19 +1518,24 @@ int wmain(int argc,wchar_t** argv) {
            !strcmp(plan.table->text[39],"North") && allocations->rows().back().ordinal==63);
     // A skipped saved family leaves a gap. It never authorizes a
     // lookup by its numeric ID or a fallback to an unrelated process row.
-    for (unsigned variant=0;variant<6;++variant) {
+    for (unsigned variant=0;variant<7;++variant) {
         ea::Directory projection;
         nmb::save_data::Record input{1,{1}};
         ea::Exchange exchange{variant==1?nullptr:&input,projection};
-        exchange.registered=variant==2?126:127;
+        exchange.registered=variant==2?41:variant==6?42:127;
         NmbEnumRoute rows[]{{68,39,126,1},{70,41,38,1}};
+        if (variant==2 || variant==6) rows[0].process_ordinal=39;
         if (variant==3) rows[1].saved_ordinal=39;
         if (variant==4) rows[1].saved_ordinal=127;
         if (variant==5) rows[0].incoming=rows[1].incoming=0;
         ea::current=&exchange;
         const auto routeAccepted=ea::freeze(input.bytes.data(),1,rows,2);
         ea::current=nullptr;
-        VERIFY(bool(routeAccepted)==(variant==0));
+        VERIFY(bool(routeAccepted)==(variant==0 || variant==6));
+        if (variant==6) {
+            VERIFY(projection.incoming(68)==39 && projection.outgoing(38)==70);
+            continue;
+        }
         if (routeAccepted) VERIFY(projection.incoming(67)==UINT16_MAX && projection.incoming(69)==UINT16_MAX &&
                              projection.incoming(68)==126 && projection.outgoing(38)==70 &&
                              projection.outgoing(39)==UINT16_MAX);

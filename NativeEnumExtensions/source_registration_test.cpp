@@ -288,7 +288,7 @@ void ColdConflict(const Source& mod) {
         host.calls=0;
         host.Exchange(worlds,generation,NMB_ENUM_STAGE);
         host.Exchange(worlds,generation,NMB_ENUM_CONFIRM);
-        Require(!host.calls && host.output.empty() && host.routes.empty() && host.input==original &&
+        Require(host.calls==1 && host.output==original && host.routes.empty() && host.input==original &&
                 sources.ProposedProcess()==published,"foreign owner published");
         Require(host.log.size()==1 && host.log.front().find(
             "category=UniqueType reason=owner conflict name=nORTH savedOwner=\"old?owner\" processOwner=\""+
@@ -302,6 +302,13 @@ void ColdConflict(const Source& mod) {
             host.routes.front().saved_ordinal==published.front().ordinal &&
             host.routes.front().process_ordinal==published.front().ordinal,
             "conflict poisoned subsequent load");
+    prior.push_back({{"second","UniqueType","Other"},68,39});
+    Require(Encode(prior,reserved,host.input)==Status::Ok,"mixed owner directory");
+    host.Exchange(worlds,4,NMB_ENUM_STAGE);
+    host.Exchange(worlds,4,NMB_ENUM_CONFIRM);
+    Require(host.output==host.input && host.routes.size()==1 && host.routes.front().incoming &&
+            host.routes.front().saved_id==68 && host.routes.front().saved_ordinal==39 &&
+            host.routes.front().process_ordinal==39,"conflict removed unrelated owner");
 }
 
 void CarryRegion(const Source& mod) {
@@ -531,20 +538,52 @@ void SocketSources(Fixture& files) {
     Require(host.freezes==2 && host.output==host.input,"socket-only passive directory");
 }
 
+void SocketBudget(Fixture& files,bool groups) {
+    Host host;
+    SourceRegistration sources(Host::Log);
+    nee::WorldDirectory worlds(sources);
+    host.trial=host.allocationTrial=host.treeTrial=host.radiusTrial=true;
+    host.groupTrial=groups;
+    host.socketOnly=groups?1u:0u;
+    host.mods={{std::string(255,'a'),files.a.root}};
+    const std::string kind=groups?"SocketExclusiveGroup":"SocketScopeRadiusOverlapCategory";
+    std::string xml=R"(<Enums><UniqueType Name="North"/>)";
+    for(unsigned i=0;i<3500;++i)
+        xml+="<"+kind+" Name=\""+(groups?"Group":"Radius")+std::to_string(1000+i)+"\"/>";
+    if (groups) xml+=R"(<SocketScopeRadiusOverlapCategory Name="RadiusLast"/>)";
+    files.Write(files.a,xml+"</Enums>");
+    host.Send(sources);
+    // Independent wire lengths. The 255-byte owner occurs in every row.
+    const size_t count=groups?3459:3317;
+    const auto cost=groups?303u:316u;
+    Require(host.calls==1 && host.last==1 && host.groups.size()+host.radii.size()==count &&
+            host.log.size()==3500-count+unsigned(groups) && host.log.front().find("category="+kind)!=std::string::npos &&
+            (!groups || (host.radii.empty() && host.log.back().find("category=SocketScopeRadiusOverlapCategory")!=std::string::npos)) &&
+            host.log.back().find("record budget")!=std::string::npos,"socket overflow blocked source");
+    host.Exchange(worlds,1,NMB_ENUM_STAGE);
+    host.Exchange(worlds,1,NMB_ENUM_CONFIRM);
+    Require(host.freezes==1 && host.routes.size()==1 && host.routes[0].saved_id==67 &&
+            host.output.size()==16+289+cost*count,"socket budget lost UniqueType");
+    host.input=host.output;
+    // A small replacement source fits on its own. Neither addition fits
+    // beside the dormant rows, but the original route must remain usable.
+    files.Write(files.a,"<Enums><UniqueType Name=\"South\"/><"+kind+" Name=\"Replacement\"/></Enums>");
+    host.Send(sources);
+    Require(host.calls==1 && host.last==1 && host.log.empty(),"replacement selection");
+    host.Exchange(worlds,2,NMB_ENUM_STAGE);
+    host.Exchange(worlds,2,NMB_ENUM_CONFIRM);
+    Require(host.freezes==2 && host.output==host.input && host.routes.size()==1 &&
+            host.routes[0].incoming && host.routes[0].saved_id==67 && host.routes[0].process_ordinal==38 &&
+            host.log.size()==2 && host.log[0].find("category=UniqueType")!=std::string::npos &&
+            host.log[1].find("category="+kind)!=std::string::npos,"old socket directory became opaque");
+}
+
 void ExclusiveSources(Fixture& files) {
     using namespace nee::saved;
     Host host;
     SourceRegistration sources(Host::Log);
     nee::WorldDirectory worlds(sources);
     host.trial=host.allocationTrial=host.treeTrial=host.radiusTrial=host.groupTrial=true;
-    host.mods={{std::string(255,'a'),files.a.root}};
-    std::string xml="<Enums>";
-    for(unsigned i=0;i<3500;++i)
-        xml+="<SocketExclusiveGroup Name=\"Group"+std::to_string(i)+"\"/>";
-    files.Write(files.a,xml+"</Enums>");
-    host.Send(sources);
-    Require(!host.calls && host.groups.empty() && !host.log.empty() &&
-            host.log.back().find("record budget")!=std::string::npos,"group budget");
     host.mods={files.a,files.b};
     files.Write(files.a,"<Enums><SocketExclusiveGroup Name=\"Twin\"/><SocketExclusiveGroup Name=\"Mod20\"/>"
         "<SocketExclusiveGroup Name=\"Specialist\"/><SocketExclusiveGroup Name=\"North\"/>"
@@ -608,13 +647,6 @@ void RadiusSources(Fixture& files) {
     SourceRegistration sources(Host::Log);
     host.trial=host.allocationTrial=host.treeTrial=host.radiusTrial=true;
     host.mods={{std::string(255,'a'),files.a.root}};
-    std::string xml="<Enums><FreeAreaType Name=\"North\"/>";
-    for (unsigned i=0;i<3500;++i)
-        xml+="<SocketScopeRadiusOverlapCategory Name=\"Radius"+std::to_string(i)+"\"/>";
-    files.Write(files.a,xml+"</Enums>");
-    host.Send(sources);
-    Require(!host.calls && host.radii.empty() && host.trees.empty() && !host.log.empty() &&
-            host.log.back().find("record budget")!=std::string::npos,"radius budget before submission");
     files.Write(files.a,"<Enums><SocketScopeRadiusOverlapCategory Name=\"North\"/></Enums>");
     host.Send(sources,127,true);
     Require(!host.calls && host.radii.empty(),"short radius event");
@@ -1302,6 +1334,8 @@ int main() try {
     CombinedRollback(files,true);
     AllocationRestart(files);
     SocketSources(files);
+    SocketBudget(files,true);
+    SocketBudget(files,false);
     ExclusiveSources(files);
     RadiusSources(files);
     FreeAreaSources(files);
