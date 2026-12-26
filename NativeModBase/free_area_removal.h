@@ -7,7 +7,8 @@ namespace nmb::free_area {
 class TreeRemoval {
     inline static thread_local TreeRemoval* active_{};
     TreeRemoval* previous_=active_;
-    const Names& names_;
+    const Byte* image_;
+    bool steam_;
     const Byte* grid_;
     int x_,y_;
     unsigned reads_{};
@@ -36,26 +37,28 @@ public:
             unique_types::read(image+queuePC-19,args,sizeof args) &&
             !memcmp(args,"\xc6\x44\x24\x20\0\x45\x0f\xb7\xcf\x44\x8b\xc6\x8b\xd7",14);
     }
-    TreeRemoval(const Names& names,void* manager,int x,int y)
-        :names_(names),grid_(static_cast<const Byte*>(manager)+0xa0),x_(x),y_(y) { active_=this; }
+    TreeRemoval(const Byte* image,bool steam,void* manager,int x,int y)
+        :image_(image),steam_(steam),grid_(static_cast<const Byte*>(manager)+0xa0),x_(x),y_(y) { active_=this; }
     TreeRemoval(const TreeRemoval&)=delete;
     ~TreeRemoval() { active_=previous_; }
 
     static void observe(const void* grid,int x,int y,Byte cell,const void* caller) noexcept {
         auto frame=active_;
-        if(!frame || caller!=frame->names_.image()+(frame->names_.steam()?0x8d4b78:0x8d1228)) return;
+        if(!frame || caller!=frame->image_+(frame->steam_?0x8d4b78:0x8d1228)) return;
         ++frame->reads_;
         if(grid!=frame->grid_ || frame->x_!=x || frame->y_!=y) frame->reads_=2;
         frame->type_=cell;
     }
-    static void append(Append original,void* queue,int x,int y,uint16_t type,Byte added,const void* caller) {
+    static void append(Append original,void* queue,int x,int y,uint16_t type,Byte added,const void* caller,const auto& permits) {
         auto frame=active_;
-        if(frame && caller==frame->names_.image()+(frame->names_.steam()?0x8d4bd0:0x8d1280)) {
+        if(frame && caller==frame->image_+(frame->steam_?0x8d4bd0:0x8d1280)) {
             if(frame->consumed_ || added || frame->x_!=x || frame->y_!=y || frame->reads_>1) return;
             frame->consumed_=true;
             // Keep the stock fallback for a zero or out-of-grid read.
             if(frame->reads_ && frame->type_>=Names::first) {
-                if(type!=1 || frame->type_>=Names::first+frame->names_.tail().size()) return;
+                // A saved-only tile must never decrement Lumberjack. The
+                // original removal still clears the tile and area counter.
+                if(type!=1 || !permits(frame->type_)) return;
                 type=frame->type_;
             }
         }

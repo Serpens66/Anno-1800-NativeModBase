@@ -5,7 +5,7 @@
 namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
-    enum class Entry { Five,Six,Seven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,RelativeJump };
+    enum class Entry { Five,Six,Seven,Nine,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,RelativeJump };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -65,7 +65,7 @@ struct HookCheck {
             saved[3]=0x0f;
             saved[4]=0x84;
         } else {
-            auto n=entry==Entry::Five?5u:entry==Entry::Six?6u:7u;
+            auto n=entry==Entry::Five?5u:entry==Entry::Six?6u:entry==Entry::Nine?9u:7u;
             if (!read(trampoline,saved,n) || !jump(trampoline+n,target+n) ||
                 memcmp(saved+5,code+5,n-5)) return false;
         }
