@@ -654,6 +654,8 @@ void Initialize() {
 #if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
         // The controlled fixture supplies no ItemAllocation or FreeAreaType.
         socketCatalog->sourceMode=NMB_SOURCE_ALL;
+#elif defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_TREE_TRIAL)
+        socketCatalog->sourceMode=NMB_SOURCE_SOCKETS_TREES;
 #else
         socketCatalog->sourceMode=NMB_SOURCE_SOCKETS;
 #endif

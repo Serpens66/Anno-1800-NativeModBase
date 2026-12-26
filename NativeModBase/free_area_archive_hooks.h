@@ -114,16 +114,8 @@ inline const Entry targets[]{
     target(0x957750,0x95b0a0,"\x48\x89\x5c\x24\x20\x48\x89\x4c\x24\x08\x55\x56\x57\x41\x54\x41","enum.tree.parse",Parse,parse),
     target(0x2b33b0,0x2b66a0,"\x48\x89\x5c\x24\x08\x57\x48\x83\xec\x20\x80\x79\x40\x00\x49\x8b","enum.tree.bits",Bits,bits)
 };
-inline bool prepare(HookRegistry& registry,Byte* base,bool s) {
+inline bool dependencies(Byte* base,bool s) {
     if (!base) return false;
-    auto staged=registry;
-    for (auto& e:targets) {
-        auto spec=e.hook;
-        spec.target=base+(s?e.s:e.u);
-        Byte bytes[16]{};
-        if (!unique_types::read(spec.target,bytes,sizeof bytes) ||
-            std::memcmp(bytes,e.bytes,sizeof bytes) || !staged.require(spec)) return false;
-    }
     void* method{};
     if (!unique_types::read(base+(s?0x50e98a8:0x50e6218)+0xa8,&method,sizeof method) ||
         method!=base+(s?0x8d2f30:0x8cf5e0)) return false;
@@ -135,6 +127,18 @@ inline bool prepare(HookRegistry& registry,Byte* base,bool s) {
     if (!src::direct(base,s?0x8d380b:0x8cfebb,s?0x90d2a0:0x909950) ||
         !src::direct(base,s?0x8d3669:0x8cfd19,s?0x95b0a0:0x957750) ||
         !src::direct(base,s?0x8d3858:0x8cff08,s?0x2b66a0:0x2b33b0)) return false;
+    return true;
+}
+inline bool prepare(HookRegistry& registry,Byte* base,bool s) {
+    if (!dependencies(base,s)) return false;
+    auto staged=registry;
+    for (auto& e:targets) {
+        auto spec=e.hook;
+        spec.target=base+(s?e.s:e.u);
+        Byte bytes[16]{};
+        if (!unique_types::read(spec.target,bytes,sizeof bytes) ||
+            std::memcmp(bytes,e.bytes,sizeof bytes) || !staged.require(spec)) return false;
+    }
     registry=std::move(staged);
     return true;
 }
