@@ -36,6 +36,7 @@ inline bool stageWorld(std::shared_ptr<World> world) {
     std::scoped_lock lock(guard,src::pass.lock);
     if (!world || !latestGeneration || world->key.generation!=latestGeneration ||
         active || candidate || !world->bound(world->key,src::pass.receipt)) return false;
+    if (world->directory->freeAreas) world->decodedTrees.resize(world->queue.size());
     candidate=std::move(world);
     return true;
 }
@@ -76,6 +77,45 @@ inline ArchiveView currentArchive() {
     if (!active || active->state!=World::State::Ready) return {};
     return {active->key,active->directory,active->frozen};
 }
+
+// The RegrowManager can replay already translated tiles before the loaded
+// notification. Never grant this exception to planting or delayed commands.
+struct TreeReplay {
+    Lease directory;
+    static World::TreeIdentity identity(const void* manager) {
+        return {manager,native::read<const void*>(manager,0xb0)};
+    }
+    static bool remember(const World* world,const void* manager) {
+        std::lock_guard lock(guard);
+        // ReadVisit holds an immutable snapshot of the admitted queue front.
+        if (!world || !candidate || candidate->state!=World::State::Reading ||
+            candidate->directory!=world->directory || candidate->key!=world->key ||
+            candidate->job!=world->job || candidate->index!=world->index ||
+            world->index>=candidate->decodedTrees.size()) return false;
+        auto& token=candidate->decodedTrees[world->index];
+        if (token.manager) return false;
+        token=identity(manager);
+        return token.pages!=nullptr;
+    }
+    explicit TreeReplay(const void* manager,uint8_t raw) {
+        std::lock_guard lock(guard);
+        const auto& world=active?active:candidate;
+        if (!world || !world->directory || world->decodedTrees.empty()) return;
+        const auto& map=world->directory->freeAreas;
+        if (!map || map->managerTable!=native::read<const void*>(manager,0) ||
+            map->write[raw]>UINT8_MAX || map->read[map->write[raw]]!=raw) return;
+        const auto token=identity(manager);
+        for (auto decoded:world->decodedTrees)
+            if (decoded==token) { directory=world->directory; break; }
+    }
+    bool permitsTree(const free_area::Trees::Pass& pass,uint16_t index) const {
+        if (!src::enabled.load(std::memory_order_acquire) || src::pass.treeRows().get()!=&pass) return false;
+        std::scoped_lock lock(guard,src::pass.lock);
+        const auto& world=active?active:candidate;
+        return world && directory && world->directory==directory && world->state!=World::State::Failed &&
+               world->bound(world->key,src::pass.receipt) && directory->freeAreas->permitsTree(pass,index);
+    }
+};
 
 struct MenuInput {
     uint64_t generation,receipt;

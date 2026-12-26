@@ -50,7 +50,8 @@ inline void Manager(void* self,void* db,void* context) {
                 SetLastError(error);
                 manager(self,db,context);
                 error=GetLastError();
-                if (src::pass.published()!=visit.receipt || !scope.finish()) SessionRead::rejectField(db);
+                if (src::pass.published()!=visit.receipt || !scope.finish() || !TreeReplay::remember(world,self))
+                    SessionRead::rejectField(db);
             }
         }
     } else {

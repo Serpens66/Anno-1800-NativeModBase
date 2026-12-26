@@ -1368,6 +1368,12 @@ Two local single-player data members (SHA-256 of their containing archives 0e04b
 
 In each private image the original named wrapper serialized and reloaded a 48 by 32 grid with six preallocated pointer slots. The empty grid, one page at (32,16) containing 00 through FF and that page plus a second page at (0,0) with endpoints 14 and 16 hex produced 328, 648 and 928 bytes. The images agreed byte for byte, including after reload. Independent field parsing found exactly 256 raw bytes per populated block. No XML ID conversion takes place in these blocks. The tests cover the named wrapper with substituted allocation services. The enclosing session reader, dense and older formats, other page dimensions, semantic use of high indices and actual placement remain unverified.
 
+#### RegrowManager replay of occupied cells
+
+The +C0 slot at 50E62D8 / 50E9968 points to 8D08A0 / 8D41F0. The first AF hex bytes through the placement call have SHA-256 738db776bb30832527bde21547b8757cc4d9a1238923b6d1926a12bdef6bbe64 on both builds. For each non-null page at manager +B0 the loop reads the byte at (y % 16) * 16 + x % 16, skipping zero. At 8D0933 / 8D4283 the bytes 83 F9 14 66 0F 42 C1 select the original byte only below 20. Otherwise AX remains 1. This is separate from the legacy bit import.
+
+At 8D094A / 8D429A the call E8 B1 0B 00 00 passes manager, x, y, zero and the clamped WORD to 8D1500 / 8D4E50. Successful placement writes the type back to the sparse page. A correct sparse decode alone therefore cannot preserve an extended type. The lookup at 3FF0E0 / 402460 addresses the same byte using the grid at manager +A0. The original loop continued to the epilogue with manager +1F0 clear in a paired single-cell test. That test used substitute location and rendering services and did not exercise the later area recount.
+
 #### RegrowManager session dispatch and copy boundary
 
 The constructor at 8CEF60 / 8D28B0 sets the label RegrowManager at +8, length 13 at +10 hex, the enable byte at +18 and the primary vtable 50E6218 / 50E98A8 at +0. The vtable entries +100 and +108 return the enable byte and label. Slot +A8 points to 8CF5E0 / 8D2F30. Slot +140 returns true (6B010). In the ordinary read branch 88DAA0 / 8913F0 opens this group with 99350 and returns from +A8 at 88DCDD / 89162D. The mode 11 writer tests +140 before scheduling. The group callback 916AD0 / 91A420 uses the manager at +28 and context at +30. Its write call to +A8 returns at 916B67 / 91A4B7. These offsets are hex. The immediate writer at dispatcher +3A5 is a separate path.

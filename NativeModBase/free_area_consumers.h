@@ -66,6 +66,21 @@ class Consumers {
     }
     static Byte place(void* owner,int x,int y,Byte flag,uint16_t type) {
         Context context;
+        // Only this loop clamps existing bytes >=20 to 1. Recover the exact
+        // translated tile. An absent provider leaves it untouched for re-save.
+        if(!flag && type==1 && _ReturnAddress()==base_+(steam_?0x8d429f:0x8d094f)) {
+            auto lookup=reinterpret_cast<Byte(*)(void*,int,int)>(base_+(steam_?0x402460:0x3ff0e0));
+            auto raw=lookup(static_cast<Byte*>(owner)+0xa0,x,y);
+            if(raw>=Names::first) {
+                enum_archive::live::TreeReplay replay(owner,raw);
+                if(!replay.directory) return place_(owner,x,y,flag,type);
+                auto result=TreeAccess::place(context.rows(),replay,place_,owner,x,y,flag,raw);
+                static std::atomic_bool reported{};
+                if(result && !reported.exchange(true))
+                    enum_archive::live::log("FreeAreaType restored extended tree from occupied cell");
+                return result;
+            }
+        }
         return TreeAccess::place(context.rows(),enum_archive::live::currentArchive(),place_,owner,x,y,flag,type);
     }
     struct Release {
@@ -78,7 +93,8 @@ class Consumers {
     // recount helper must tail-call the shared Region getter at the same PC.
     template<class Check>
     static bool dependencies(Byte* image,bool steam,Check check) {
-        return check(image+(steam?0xd60cc0:0xd5d320),0x1ca) &&
+        return check(image+(steam?0x8d41f0:0x8d08a0),0xaf) &&
+            check(image+(steam?0xd60cc0:0xd5d320),0x1ca) &&
             check(image+(steam?0x5121668:0x511dfd8),24) &&
             check(image+(steam?0x2368600:0x2364c50),0x29) &&
             check(image+(steam?0x52ed950:0x52e6aa8),32) &&
@@ -108,6 +124,8 @@ class Consumers {
                 "3db5e15da1efea329c0aa1237ba2aa2e5e9903b3caac17ade06492cb2cb2813c") &&
             TreeAccess::sites(image,steam) && TreeAccess::neighborSites(image,steam) &&
             TreeAccess::countSites(image,steam) &&
+            hash(steam?0x8d41f0:0x8d08a0,0xaf,
+                "738db776bb30832527bde21547b8757cc4d9a1238923b6d1926a12bdef6bbe64") &&
             hash(steam?0xd60cc0:0xd5d320,0x1ca,steam?
                 "012dc1fac10dca8086885e0d8b24f9bd145dfa50c8c77b718a66ca558f6ae9f9":
                 "194d876ed2d630cc2ba9f06e3d3d133af768ff5f579725a73de1a1d708013108") &&

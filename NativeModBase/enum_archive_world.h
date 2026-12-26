@@ -43,6 +43,12 @@ struct World {
     size_t index{};
     enum class State { Waiting, Reading, Parsed, Starting, Consumed, Notifying, Ready, Failed };
     State state=State::Waiting;
+    // Comparison tokens only. Each session supplies its own RegrowManager.
+    struct TreeIdentity {
+        const void *manager{}, *pages{};
+        bool operator==(const TreeIdentity&) const = default;
+    };
+    std::vector<TreeIdentity> decodedTrees;
     bool reject() { state=State::Failed; return false; }
     bool front(void* live) const {
         return live && job==live && index<queue.size() && remaining(live)==queue.size()-index &&
