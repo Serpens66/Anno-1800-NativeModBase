@@ -1,6 +1,9 @@
 #pragma once
 #include "region_bounds.h"
 #include "free_area_access.h"
+#include "item_allocation_hook_check.h"
+#include <atomic>
+#include <optional>
 
 
 namespace nmb::free_area {
@@ -20,14 +23,17 @@ private:
     const bool steam_;
     const Target* const cell_;
     inline static TreeAccess::Calculate calculate_{};
-    inline static Source source_{};
+    using Guard=item_allocation::HookCheck;
+    std::optional<HookPatch> patch_;
+    inline static std::atomic<Source> source_{};
     inline static Byte* image_{};
     inline static bool profileSteam_{};
     inline static Byte (*lookup_)(void*,int,int){};
     const Source provider_;
     static void invoke(void* receiver,Byte preview,float* factor,int* count,int bonus,void* exclusions) {
         auto error=GetLastError();
-        auto pass=source_?source_():nullptr;
+        auto source=source_.load(std::memory_order_acquire);
+        auto pass=source?source():nullptr;
         if(pass && (!pass->names() || pass->names()->image()!=image_ ||
                     pass->names()->steam()!=profileSteam_)) pass.reset();
         SetLastError(error);
@@ -110,6 +116,9 @@ public:
         if(!base_ || !encode(enabled,expected) || !encode(false,native) ||
            (enabled && !region::bounds::WalkCall::validCell(cell_,readCell)) ||
            !unique_types::read(base_+s.start,bytes,size)) return false;
+        // The first two instructions span seven bytes. Normalize only our
+        // verified five-byte jump, including its relay and trampoline check.
+        if(patch_ && !Guard::verifyPatch(*patch_,bytes,true,Guard::Entry::Seven)) return false;
         auto where=bytes+(s.operand-s.start);
         if(memcmp(where,expected.data(),expected.size())) return false;
         memcpy(where,native.data(),native.size());
@@ -143,14 +152,26 @@ public:
         return true;
     }
     MH_STATUS install(const HookRegistry& registry) noexcept {
-        if(owner_!=&registry || !calculate_ || !available(registry,true) || !ready()) return MH_ERROR_UNSUPPORTED_FUNCTION;
+        if(owner_!=&registry || !calculate_ || !available(registry,true) || written_ || !restored_)
+            return MH_ERROR_UNSUPPORTED_FUNCTION;
+        // Fetch metadata outside the backend lock held by NmbStartupEdit.
+        HookPatch patch{entry()};
+        if(!NmbMinHookGetPatch(patch.spec.target,&patch.address,patch.expected.data(),
+                               patch.expected.size(),&patch.size)) return MH_ERROR_UNSUPPORTED_FUNCTION;
+        patch_=patch;
+        if(!ready()) {
+            patch_.reset();
+            return MH_ERROR_UNSUPPORTED_FUNCTION;
+        }
+        // A failed protection restore may still leave the call reachable.
+        // Keep the stock lookup available even when no extension is published.
+        lookup_=reinterpret_cast<decltype(lookup_)>(base_+(steam_?0x402460:0x3ff0e0));
         auto status=NmbStartupEdit(apply,this);
         if(!restored_ || (written_ && (status!=MH_OK || !matches(true)))) return MH_UNKNOWN;
         if(status==MH_OK) {
-            lookup_=reinterpret_cast<decltype(lookup_)>(base_+(steam_?0x402460:0x3ff0e0));
             image_=base_;
             profileSteam_=steam_;
-            source_=provider_;
+            source_.store(provider_,std::memory_order_release);
         }
         return status;
     }
