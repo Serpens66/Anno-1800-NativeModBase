@@ -9,7 +9,6 @@ class TreeAccess {
     enum class Use { Select, Apply, Place, Count, Neighbor, Recount };
     inline static thread_local TreeAccess* active_{};
     TreeAccess* previous_=active_;
-    const Trees* trees_{};
     std::shared_ptr<const Trees> pinned_;
     const Trees::Pass& pass_;
     const Byte* property_{};
@@ -40,16 +39,12 @@ class TreeAccess {
         return int64_t(after)+delta==(steam?0x2026190:0x20227e0) &&
                !memcmp(code+5,expected,N-1);
     }
-    static bool ready(const Trees& trees) noexcept {
-        return sites(trees.names_->image(),trees.names_->steam());
+    static bool ready(const Trees::Pass& pass) noexcept {
+        auto names=pass.names();
+        return names && sites(names->image(),names->steam());
     }
-    TreeAccess(const Trees& trees,const Trees::Pass& pass,Use use,uint16_t index)
-        :trees_(&trees),pass_(pass),use_(use),index_(index) {
-        caller_=trees.names_->image()+returnRva(use,trees.names_->steam());
-        active_=this;
-    }
-    explicit TreeAccess(const Trees::Pass& pass)
-        :pass_(pass),use_(Use::Recount),index_(0) {
+    explicit TreeAccess(const Trees::Pass& pass,Use use=Use::Recount,uint16_t index=0)
+        :pass_(pass),use_(use),index_(index) {
         auto names=pass.names();
         caller_=names->image()+returnRva(use_,names->steam());
         active_=this;
@@ -88,12 +83,20 @@ public:
         return int64_t(after)+delta==(steam?0x202a690:0x2026ce0) &&
             !memcmp(code+5,"\x48\x85\xc0\x0f\x84\xfa\x01\0\0\x48\x89\x5c\x24\x60\x48\x0f\xbf\x58\x1c\x66\x3b\xde\x74\x73",24);
     }
-    static void count(const Trees& trees,const Trees::Pass& pass,Count original,void* receiver,
+    static void count(const Trees::Pass& pass,const Byte* (*region)(),Count original,void* receiver,
                       int x,int y,uint16_t index,Byte added) {
-        // The equal-type path skips the Region getter altogether.
-        if(index>=Names::first && index!=UINT16_MAX &&
-           !trees.forward(pass,trees.property_,index)) return;
-        TreeAccess frame(trees,pass,Use::Count,index);
+        if(!pass.names()) {
+            if(index<Names::first || index==UINT16_MAX) original(receiver,x,y,index,added);
+            return;
+        }
+        TreeAccess frame(pass,Use::Count,index);
+        // Equal types bypass the getter. Bind extra events to this session
+        // before dispatch, then verify the same property on the distinct path.
+        if(index>=Names::first && index!=UINT16_MAX) {
+            if(!region) return;
+            frame.pinned_=pass.find(region());
+            if(!frame.pinned_ || !frame.pinned_->row(index)) return;
+        }
         original(receiver,x,y,index,added);
     }
     using Calculate=void(*)(void*,Byte,float*,int*,int,void*);
@@ -117,8 +120,8 @@ public:
         if(raw<Names::first) return raw;
         auto frame=active_;
         if(!frame || !frame->projected_ || frame->use_!=Use::Recount || frame->calls_!=1 ||
-           frame->observations_!=1 || view!=frame->trees_->storage_.data() ||
-           raw>=Names::first+frame->trees_->names_->tail().size()) return 0;
+           frame->observations_!=1 || view!=frame->pinned_->storage_.data() ||
+           raw>=Names::first+frame->pinned_->names_->tail().size()) return 0;
         return raw;
     }
     using Neighbor=Byte(*)(Byte*,void**);
@@ -147,24 +150,29 @@ public:
     }
     // The collector can copy a callable. Borrow the projection only during
     // this invocation, never when the original callable is constructed.
-    static Byte neighbor(const Trees& trees,const Trees::Pass& pass,Neighbor original,
+    static Byte neighbor(const Trees::Pass& pass,Neighbor original,
                          Byte* capture,void** candidate) {
         uint16_t own{};
         const Byte* region{};
         memcpy(&own,capture+0x1c,2);
         memcpy(&region,capture+0x30,8);
+        if(!pass.names()) {
+            if(own>=Names::first && own!=UINT16_MAX) return 1;
+            return original(capture,candidate);
+        }
         alignas(16) Byte local[0x38]{};
         memcpy(local,capture,0x30);
-        if(!region && (&pass!=trees.pass_ || !trees.row(own==UINT16_MAX?0:own))) return 1;
-        if(region) {
-            if(!trees.forward(pass,region,own==UINT16_MAX?0:own)) return 1;
-            if(own>=Names::first && own!=UINT16_MAX) {
-                auto row=trees.row(own);
+        TreeAccess frame(pass,Use::Neighbor,own);
+        if(region) frame.pinned_=pass.find(region);
+        if(own>=Names::first && own!=UINT16_MAX) {
+            if(own>=Names::first+pass.names()->tail().size()) return 1;
+            if(region) {
+                if(!frame.pinned_) return 1;
+                auto row=frame.pinned_->row(own);
                 if(!row) return 1;
                 memcpy(local+0x20,&row->priority,4);
             }
         }
-        TreeAccess frame(trees,pass,Use::Neighbor,own);
         frame.property_=region;
         frame.local_=local;
         return original(local,candidate);
@@ -188,20 +196,24 @@ public:
             }
             return result;
         }
-        if(!frame) return result;
-        if(frame->use_==Use::Neighbor && caller==frame->caller_) {
+        if(caller==image+returnRva(Use::Neighbor,steam)) {
             uint16_t other{};
             memcpy(&other,result+0x1c,2);
-            if(!frame->property_)
-                return frame->trees_->row(other==UINT16_MAX?0:other)?result:nullptr;
-            // Signed -1 uses the original field preceding the stock table.
-            auto view=frame->trees_->forward(frame->pass_,frame->property_,other==UINT16_MAX?0:other);
-            if(!view) return nullptr;
+            const bool extra=other>=Names::first && other!=UINT16_MAX;
+            // Vanilla reads even a wildcard candidate before testing it.
+            if(!frame || frame->use_!=Use::Neighbor || caller!=frame->caller_) return extra?nullptr:result;
+            if(!frame->property_) return extra && other>=Names::first+frame->pass_.names()->tail().size()?nullptr:result;
+            auto view=frame->property_;
+            if(extra) {
+                if(!frame->pinned_) return nullptr;
+                view=frame->pinned_->forward(frame->pass_,frame->property_,other);
+                if(!view) return nullptr;
+            }
             memcpy(frame->local_+0x30,&view,8);
             return result;
         }
-        if(frame->use_!=Use::Count) return result;
-        auto& names=*frame->trees_->names_;
+        if(!frame || frame->use_!=Use::Count) return result;
+        auto& names=*frame->pass_.names();
         if(caller!=names.image()+(names.steam()?0xd5e1ba:0xd5a81a)) return result;
         ++frame->observations_;
         memcpy(&frame->configured_,result+0x1c,sizeof frame->configured_);
@@ -221,7 +233,6 @@ public:
                 // A missing projection must not suppress a stock-only read.
                 return frame->configured_<Names::first || frame->configured_==UINT16_MAX?property:nullptr;
             }
-            frame->trees_=rows;
             frame->projected_=true;
             return rows->storage_.data();
         }
@@ -231,32 +242,42 @@ public:
             if(!property || frame->calls_!=1 || frame->observations_!=1) return nullptr;
             for(auto index:{frame->configured_,frame->index_}) {
                 if(index<Names::first || index==UINT16_MAX) continue;
-                if(!frame->trees_->forward(frame->pass_,property,index)) return nullptr;
-                auto row=frame->trees_->row(index);
+                if(!frame->pinned_) frame->pinned_=frame->pass_.find(property);
+                if(!frame->pinned_ || !frame->pinned_->forward(frame->pass_,property,index)) return nullptr;
+                auto row=frame->pinned_->row(index);
                 if(!row || row->priority) return nullptr;
             }
             return property;
         }
-        if(frame->use_==Use::Select || frame->index_<Names::first) return property;
+        // Each command resolves its own native Region. A previous selection
+        // may belong to another session or a retired property generation.
+        if(frame->use_==Use::Select) {
+            if(frame->calls_==1) frame->pinned_=frame->pass_.find(property);
+            return property;
+        }
+        if(frame->index_<Names::first) return property;
         if(!property || frame->calls_!=1) return nullptr;
-        return frame->trees_->forward(frame->pass_,property,frame->index_);
+        frame->pinned_=frame->pass_.find(property);
+        return frame->pinned_?frame->pinned_->forward(frame->pass_,property,frame->index_):nullptr;
     }
 
     // Capture a fresh ArchiveView at each operation, including delayed commands.
     // Run stock selection first. Only an observed miss for a nonzero GUID
     // can become an additional selection. Zero also runs a cleanup path.
-    static void select(const Trees& trees,const Trees::Pass& pass,const auto& world,Select original,Byte* state,uint32_t guid) {
-        const Byte* property{};
+    static void select(const Trees::Pass& pass,const auto& world,Select original,Byte* state,uint32_t guid) {
+        if(!pass.names()) return original(state,guid);
+        std::shared_ptr<const Trees> pinned;
         {
-            TreeAccess frame(trees,pass,Use::Select,0);
+            TreeAccess frame(pass,Use::Select);
             original(state,guid);
-            if(frame.calls_!=1 || !frame.property_ || !guid) return;
-            property=frame.property_;
+            if(!guid || frame.calls_!=1 || !frame.pinned_) return;
+            pinned=std::move(frame.pinned_);
         }
+        const auto& trees=*pinned;
         uint16_t index{};
         memcpy(&index,state+0x2c,sizeof index);
-        if(index!=UINT16_MAX || !ready(trees)) return;
-        auto found=trees.firstMatch(pass,property,guid);
+        if(index!=UINT16_MAX || !ready(pass)) return;
+        auto found=trees.firstMatch(pass,trees.property_,guid);
         if(!found || *found<Names::first || !world.permitsTree(pass,*found)) return;
         auto row=trees.row(*found);
         void* dependent{};
@@ -273,16 +294,21 @@ public:
         if(auto info=status()) info[0x38]=0;
         update(dependent);
     }
-    static void apply(const Trees& trees,const Trees::Pass& pass,const auto& world,Apply original,void* owner,
+    static void apply(const Trees::Pass& pass,const auto& world,Apply original,void* owner,
                       uint16_t index,int count,uint16_t area,const int* rect) {
-        if(index>=Names::first && (!world.permitsTree(pass,index) || !ready(trees) || !trees.forward(pass,trees.property_,index))) return;
-        TreeAccess frame(trees,pass,Use::Apply,index);
+        if(!pass.names()) {
+            if(index<Names::first) original(owner,index,count,area,rect);
+            return;
+        }
+        if(index>=Names::first && (!world.permitsTree(pass,index) || !ready(pass))) return;
+        TreeAccess frame(pass,Use::Apply,index);
         original(owner,index,count,area,rect);
     }
-    static Byte place(const Trees& trees,const Trees::Pass& pass,const auto& world,Place original,void* owner,
+    static Byte place(const Trees::Pass& pass,const auto& world,Place original,void* owner,
                       int x,int y,Byte flag,uint16_t index) {
-        if(index>=Names::first && (!world.permitsTree(pass,index) || !ready(trees) || !trees.forward(pass,trees.property_,index))) return 0;
-        TreeAccess frame(trees,pass,Use::Place,index);
+        if(!pass.names()) return index<Names::first?original(owner,x,y,flag,index):0;
+        if(index>=Names::first && (!world.permitsTree(pass,index) || !ready(pass))) return 0;
+        TreeAccess frame(pass,Use::Place,index);
         return original(owner,x,y,flag,index);
     }
 };
