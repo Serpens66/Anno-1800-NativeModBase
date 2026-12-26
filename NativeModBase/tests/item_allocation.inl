@@ -1522,6 +1522,7 @@ static_assert(offsetof(Item,category)==0x4c && offsetof(Row,mask)==8 &&
               sizeof(Row)==24 && offsetof(Filter,end)==0x18);
 extern "C" uintptr_t AllocationBlock(void*,const void*,const void*,const void*);
 extern "C" uintptr_t AllocationSelected();
+extern "C" uintptr_t AllocationPicker(void*,const void*,const void*);
 uintptr_t accepted() { return 1; }
 uintptr_t rejected() { return 0; }
 uintptr_t invalid() { return 2; }
@@ -1533,9 +1534,12 @@ int blocks(nmb_test::OfflineImage& image,bool steam,unsigned count) {
     auto icon=image.base+sites[2].start;
     auto socket=image.base+sites[3].start;
     auto lists=image.base+sites[4].start;
+    auto picker=image.base+sites[5].start;
     auto stop=[](unsigned char* at,uintptr_t(*result)()) {
         return MH_CreateHook(at,reinterpret_cast<void*>(result),nullptr)==MH_OK;
     };
+    VERIFY(stop(picker+0xed,accepted) && stop(picker+0x1d6,rejected) && stop(picker+0x495,invalid));
+    VERIFY(stop(picker+0x2e8,accepted) && stop(picker+0x43c,rejected) && stop(picker+0x48f,invalid));
     VERIFY(stop(icon+0x96,AllocationSelected) && stop(icon+0xa2,rejected) && stop(icon+0x177,invalid));
     VERIFY(stop(socket+0x178,accepted) && stop(socket+0x157,rejected) && stop(socket+0x180,invalid));
     VERIFY(stop(lists+0x104,accepted) && stop(lists+0x146,rejected) && stop(lists+0x2bc,invalid));
@@ -1553,6 +1557,8 @@ int blocks(nmb_test::OfflineImage& image,bool steam,unsigned count) {
         icons[1].allocation=icons[2].allocation=item.allocation;
         for (unsigned j=0;j<count;++j) {
             row.mask=container.mask=uint64_t{1}<<j;
+            for(auto entry:{picker+0xc3,picker+0x2bd})
+                VERIFY(AllocationPicker(entry,&container,&item)==(i==j));
             VERIFY(AllocationBlock(socket+0x135,&container,&item,nullptr)==(i==j));
             for (auto entry:{lists+0xba,lists+0x1db})
                 VERIFY(AllocationBlock(entry,&row,&item,nullptr)==(i==j));
@@ -1560,6 +1566,8 @@ int blocks(nmb_test::OfflineImage& image,bool steam,unsigned count) {
             VERIFY(AllocationBlock(icon+0x60,&container,icons,icons+3)==reinterpret_cast<uintptr_t>(expected));
         }
         row.mask=container.mask=0;
+        for(auto entry:{picker+0xc3,picker+0x2bd})
+            VERIFY(!AllocationPicker(entry,&container,&item));
         VERIFY(!AllocationBlock(socket+0x135,&container,&item,nullptr));
         VERIFY(!AllocationBlock(icon+0x60,&container,icons,icons+3));
         for (auto entry:{lists+0xba,lists+0x1db}) {
@@ -1578,6 +1586,8 @@ int blocks(nmb_test::OfflineImage& image,bool steam,unsigned count) {
         item.allocation=icons[0].allocation=static_cast<uint16_t>(bad);
         row.mask=container.mask=1;
         VERIFY(AllocationBlock(icon+0x60,&container,icons,icons+3)==2);
+        for(auto entry:{picker+0xc3,picker+0x2bd})
+            VERIFY(AllocationPicker(entry,&container,&item)==2);
         VERIFY(AllocationBlock(socket+0x135,&container,&item,nullptr)==2);
         for (auto entry:{lists+0xba,lists+0x1db}) {
             VERIFY(AllocationBlock(entry,&row,&item,nullptr)==2);
@@ -1701,10 +1711,12 @@ int run(nmb_test::OfflineImage& image,bool steam,bool joint,RegisterNames publis
     VERIFY(plan.ready() && !wrong.ready() && sweep(plan.original)==0);
     VERIFY(MH_Initialize()==MH_OK && blocks(image,steam,plan.original)==0);
     VERIFY(MH_Uninitialize()==MH_OK && plan.matches(plan.original));
-    nmb::HookRegistry conflict;
     auto& registry=keyword::registryHooks;
-    conflict.reserve(image.base+sites.back().additional[0],0,1);
-    VERIFY(!plan.reserve(conflict) && plan.matches(plan.original));
+    for (auto& site:sites) if (site.additional[0]) {
+        nmb::HookRegistry conflict;
+        conflict.reserve(image.base+site.additional[0],0,1);
+        VERIFY(!plan.reserve(conflict) && plan.matches(plan.original));
+    }
     VERIFY(plan.reserve(registry) && !plan.reserve(registry));
     VERIFY(MH_Initialize()==MH_OK);
     VERIFY(plan.install(registry)==MH_OK && plan.matches(plan.width) && !plan.ready());

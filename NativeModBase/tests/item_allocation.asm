@@ -24,6 +24,25 @@ AllocationBlock PROC FRAME
     ret
 AllocationBlock ENDP
 
+; The two picker branches receive the item in RDI and RAX respectively.
+AllocationPicker PROC FRAME
+    push r12
+    .pushreg r12
+    push rdi
+    .pushreg rdi
+    sub rsp,28h
+    .allocstack 28h
+    .endprolog
+    mov r12,rdx
+    mov rdi,r8
+    mov rax,r8
+    call rcx
+    add rsp,28h
+    pop rdi
+    pop r12
+    ret
+AllocationPicker ENDP
+
 AllocationSelected PROC
     mov rax,rdx
     ret
