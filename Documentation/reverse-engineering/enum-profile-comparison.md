@@ -1819,3 +1819,20 @@ With a six-row parent and no element the child retained six rows without convert
 ### Replacement lookup entry boundaries
 
 On the paired baseline images the leaf at 203A0C0 / 203DA70 ends at RET +54, followed by CC padding. Its first seven bytes sign-extend DX into R10 and copy ECX into R8D. The last indexed read at +50 uses R10 times four. B24640 / B27FE0 begins with a six-byte save and stack adjustment and ends at RET +B1. Its manager call precedes the GUID test. A missing manager leaves the input intact. For a live manager the virtual lookup uses the global registry at 62D5060 / 62DA330 after the session GUID callback. The property getter is 20227E0 / 2026190. The private image comparison uses the original bodies for columns zero through seven only. No out-of-range native read is needed to establish the addressing mode.
+
+### Ordinary UniqueType comparison widths, 2026-12-26
+
+Paired disassembly of the eight limits in the five audited functions. At each pair the complete original comparison and the immediately following branch have identical bytes. The two-digit operands 25 and 26 below are hex, corresponding to last ordinal 37 and count 38.
+
+| Ubisoft RVA | Steam RVA | Compare bytes | Operand | Next branch |
+| --- | --- | --- | --- | --- |
+| 207A5A6 | 207DF56 | 41 83 FC 26 | r12d | JB rel32 |
+| 213E025 | 21419D5 | 83 FB 26 | ebx | JB rel8 |
+| 213E065 | 2141A15 | 66 83 FA 25 | dx | JA rel8 |
+| 213E0B5 | 2141A65 | 66 83 FA 26 | dx | JNE rel8 |
+| E19A6B | E1D40B | 66 83 F8 25 | ax | JA rel8 |
+| E19B24 | E1D4C4 | 66 83 FE 25 | si | JA rel8 |
+| E19DBC | E1D75C | 83 FF 26 | edi | JL rel8 |
+| E19DDA | E1D77A | 66 83 F8 25 | ax | JA rel8 |
+
+Opcode 83 sign-extends the immediate to the operand width. Four sites need the count itself. For 128 entries, 80 would compare against FFFFFF80 in both unsigned XML loops and in the signed ID loop, and FF80 in the count sentinel test. The four last-index checks still fit 127 at that boundary. Each comparison is followed immediately by live branch bytes. Widening the immediate in place would consume those bytes. The inverse name lookup also sign-extends DX into RDX before indexing. The eight comparisons alone do not prove any safe larger limit. The current 127-entry bound concerns these instructions, independently of the WORD stored for a type ID.

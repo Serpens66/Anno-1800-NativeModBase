@@ -57,6 +57,16 @@ Use a local ASI loader, scripts/NativeModBase.asi and NativeModBase/modules/Nati
 
 Configure NMB_UBISOFT_EXE and NMB_STEAM_EXE with absolute paths to include the image tests in CTest. See the [paired profile checks](../Documentation/reverse-engineering/enum-profile-comparison.md).
 
+## Dynamic table verification, 2026-12-26
+
+With the regular host and DLL on Ubisoft 34203, mod A registered Serp_CustomTerminalFamily and Serp_PostFamily as additional Area keys on platform 962. Mod C referenced those names in ModuleParentType on 964 and 966 without registering them again. From the construction menu both modules attached without preselecting the platform. A manual reload, platform demolition and reconstruction in reverse order worked. Repeating the test with NativeFixes enabled gave the same result. Demolition removed both attachments. A detached terminal could still be placed when no platform existed. The correction only supplies an eligible parent when the original lookup returns none.
+
+The initial autosave, manual save and both rebuilt worlds had identical 183-byte host fields. The platform kept stock ID 41 alongside 67 and 68. Replacing A with 87 unrelated registrations while C remained active retained both absent names. Reinstating A and removing the other provider preserved the complete 4,620-byte field byte for byte. The last saved entry was ID 155 at ordinal 126. This covers a union of 89 names. A larger union or a conflicting saved owner can still leave object keys without a translation. Do not resave such a world.
+
+Both executable profiles passed the original menu tests with simulated services, including Mod9, Mod20, unregistered names, missing owners, foreign islands and Session and Game controls. Steam gameplay was not tested. Historical tests below using a 40-row prefix refer to older experimental builds.
+
+The 127-entry limit comes from [eight signed immediate operands](../Documentation/reverse-engineering/enum-profile-comparison.md#ordinary-uniquetype-comparison-widths-2026-12-26). Four compare the count directly. The first 38 entries include Mod1 through Mod20. A family consumes one slot across all XML references. Loading a world also requires room for saved names absent from the current mod set.
+
 ## Review and evidence, 2026-12-24
 
 [Category contracts](../Documentation/reverse-engineering/enum-extension-specification-20261215.md), [UniqueType consumers](../Documentation/reverse-engineering/enum-uniquetype-specification-20261215.md), [ToolOne ordering](../Documentation/reverse-engineering/enum-toolone-initialization-20261215.md), [combat routing](../Documentation/reverse-engineering/combat-enum-functional-routing-20261215.md).
@@ -197,7 +207,7 @@ The [native merge test](../Documentation/reverse-engineering/enum-profile-compar
 
 A private Ubisoft [descriptor handoff run](../Documentation/reverse-engineering/enum-profile-comparison.md#child-descriptor-handoff) confirmed the saved directory was available to all three observed ConstructionAI writes via SessionWrites. The checked mappings were 8 to 12 and 31 to 35. The original writes still used Moderate. No additional Region entered gameplay.
 
-The [38-row startup test](../Documentation/reverse-engineering/enum-profile-comparison.md#uniquetype-publication-from-the-original-count) verifies physical storage for 89 additional names. The regular host now starts at the same 38 rows. Tests cover publication of all 89 names, refusal of the 90th and a directory round trip. Earlier in-game results below and above used the two extra fixed names.
+The [38-row startup test](../Documentation/reverse-engineering/enum-profile-comparison.md#uniquetype-publication-from-the-original-count) verifies physical storage for 89 additional names. The regular host now starts at the same 38 rows. Tests cover publication of all 89 names, refusal of the 90th and a directory round trip. The earlier 2026-12-24 and 2026-12-25 tests used the two extra fixed names.
 
 The [paired Area parent test](../Documentation/reverse-engineering/enum-profile-comparison.md#area-parent-eligibility-after-publication) now publishes through the host before exercising each new family. Its source is synthetic. The test verifies eligibility changes only after successful publication and repeats the original families at capacity.
 
