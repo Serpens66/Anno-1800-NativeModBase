@@ -45,8 +45,9 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
     }
 
     const auto sourceMode=exclusives ? exclusives->source_mode : NMB_SOURCE_ALL;
-    if (sourceMode && (sourceMode>NMB_SOURCE_SOCKETS_TREES || !regions || !allocations || !freeAreas ||
-        regions->regions || allocations->allocations || (sourceMode==NMB_SOURCE_SOCKETS && freeAreas->free_areas))) {
+    if (sourceMode && (sourceMode>NMB_SOURCE_SOCKETS_TREES_ITEMS || !regions || !allocations || !freeAreas ||
+        regions->regions || (!NmbSourceHasItems(sourceMode) && allocations->allocations) ||
+        (!NmbSourceHasTrees(sourceMode) && freeAreas->free_areas))) {
         log_("serp.nativeenumextensions: invalid restricted source prefix");
         return;
     }
@@ -259,9 +260,12 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         {"FreeAreaType",FreeArea::Names,treeSlots-freeAreaPrefix.size()},
         {"SocketScopeRadiusOverlapCategory",Overlap::Names,radiusSlots-overlapPrefix.size()},
         {"SocketExclusiveGroup",Exclusive::Names,groupSlots-exclusivePrefix.size()}};
-    const registration::Category sockets[]{categories[0],categories[4],categories[5],categories[3]};
+    registration::Category sockets[]{categories[0],categories[4],categories[5],categories[3],categories[2]};
+    size_t offered=3;
+    if (NmbSourceHasTrees(sourceMode)) ++offered;
+    if (NmbSourceHasItems(sourceMode)) sockets[offered++]=categories[2];
     auto claims=sourceMode ? registration::CollectCategories(sources,
-        {sockets,sourceMode==NMB_SOURCE_SOCKETS_TREES?4u:3u},known)
+        {sockets,offered},known)
         : registration::CollectCategories(sources,{categories,exclusives?6u:overlaps?5u:freeAreas?4u:allocations?3u:regions?2u:1u},known);
     for (const auto& message : claims.diagnostics) log_(message.c_str());
 

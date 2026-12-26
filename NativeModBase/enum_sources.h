@@ -351,7 +351,7 @@ inline int __cdecl allocationSubmit(const NmbItemAllocationAddition* rows,uint32
     auto& r=*current;
     auto reject=[&]{r.invalid=true;return 0;};
     if (!r.allocationsEnabled || r.allocationsSubmitted || !r.regionsSubmitted ||
-        r.submitted || ((r.restoreOnly || r.sourceMode) && count) || bool(rows)!=bool(count)) return reject();
+        r.submitted || ((r.restoreOnly || !NmbSourceHasItems(r.sourceMode)) && count) || bool(rows)!=bool(count)) return reject();
     auto old=r.allocations?r.allocations->rows():std::span<const NmbItemAllocationAddition>{};
     if (count>21-old.size()) return reject();
     if (count) {
@@ -459,7 +459,7 @@ inline int __cdecl freeAreaSubmit(const NmbFreeAreaAddition* rows,uint32_t count
     auto& r=*current;
     auto reject=[&]{r.invalid=true;return 0;};
     if (!r.freeAreasEnabled || r.freeAreasSubmitted || !r.allocationsSubmitted ||
-        r.submitted || ((r.restoreOnly || r.sourceMode==NMB_SOURCE_SOCKETS) && count) || bool(rows)!=bool(count)) return reject();
+        r.submitted || ((r.restoreOnly || !NmbSourceHasTrees(r.sourceMode)) && count) || bool(rows)!=bool(count)) return reject();
     const auto old=r.freeAreas?r.freeAreas->tail():std::span<const free_area::Entry>{};
     if (count>free_area::Names::limit-old.size()) return reject();
     if (count) {
@@ -486,10 +486,10 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
                         bool restoreOnly=false,AllocationTable* allocations=nullptr,
                         FreeAreaTable* freeAreas=nullptr,TreeRows* pending=nullptr,bool overlapTrial=false,
                         bool exclusiveTrial=false,uint32_t sourceMode=NMB_SOURCE_ALL) noexcept {
-    if (sourceMode>NMB_SOURCE_SOCKETS_TREES) return 0;
+    if (sourceMode>NMB_SOURCE_SOCKETS_TREES_ITEMS) return 0;
     if (sourceMode && (!exclusiveTrial || !trial || trial->count || !freeAreas ||
-        (sourceMode==NMB_SOURCE_SOCKETS && *freeAreas) ||
-        !allocations || (*allocations && !(*allocations)->rows().empty()))) return 0;
+        (!NmbSourceHasTrees(sourceMode) && *freeAreas) ||
+        !allocations || (!NmbSourceHasItems(sourceMode) && *allocations && !(*allocations)->rows().empty()))) return 0;
     if ((exclusiveTrial && !overlapTrial) || (overlapTrial && !freeAreas) ||
         (!exclusiveTrial && allocations && *allocations && !(*allocations)->exclusive().empty()) ||
         (!overlapTrial && allocations && *allocations && !(*allocations)->overlap().empty())) return 0;
@@ -604,7 +604,7 @@ inline uint64_t restoreSources(Pass& state,Plan& plan,uintptr_t registry,
                                region::RegionTable* trial=nullptr,AllocationTable* allocations=nullptr,
                                FreeAreaTable* freeAreas=nullptr,bool overlapTrial=false,bool exclusiveTrial=false,
                                uint32_t sourceMode=NMB_SOURCE_ALL) {
-    if (sourceMode>NMB_SOURCE_SOCKETS_TREES || (sourceMode && !exclusiveTrial)) return 0;
+    if (sourceMode>NMB_SOURCE_SOCKETS_TREES_ITEMS || (sourceMode && !exclusiveTrial)) return 0;
     if ((exclusiveTrial && !overlapTrial) || (overlapTrial && !freeAreas)) return 0;
     if ((trial && trial->count) || (allocations && (!trial || *allocations)) ||
         (freeAreas && (!allocations || *freeAreas))) return 0;

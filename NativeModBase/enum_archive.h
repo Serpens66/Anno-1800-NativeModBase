@@ -290,9 +290,9 @@ inline Lease prepareDirectory(const std::string& owner,uint64_t generation,const
                               src::Plan& plan,uintptr_t registry,src::Pass& pass,src::Dispatch dispatch,uint64_t expectedReceipt=0,
                               const region::RegionTable* trial=nullptr,const src::AllocationTable* items=nullptr,
                               const src::FreeAreaTable* trees=nullptr,uint32_t sourceMode=NMB_SOURCE_ALL) {
-    if (sourceMode>NMB_SOURCE_SOCKETS_TREES) return {};
-    if (sourceMode && (!trial || trial->count || !trees || (sourceMode==NMB_SOURCE_SOCKETS && *trees) || !items ||
-        (*items && !(*items)->rows().empty()))) return {};
+    if (sourceMode>NMB_SOURCE_SOCKETS_TREES_ITEMS) return {};
+    if (sourceMode && (!trial || trial->count || !trees || (!NmbSourceHasTrees(sourceMode) && *trees) || !items ||
+        (!NmbSourceHasItems(sourceMode) && *items && !(*items)->rows().empty()))) return {};
     if (trees && (!items || (*trees && ((*trees)->image()!=plan.base ||
         (*trees)->steam()!=(plan.l.registry==unique_types::steamLayout.registry))))) return {};
     if (items && (!trial || (*items && ((*items)->image()!=plan.base ||
@@ -378,10 +378,11 @@ inline Lease prepareDirectory(const std::string& owner,uint64_t generation,const
     // encoded definitions. Never publish routes to unbound session readers.
     if (sourceMode) {
         result->regions.reset();
-        result->allocations.reset();
+        if (!NmbSourceHasItems(sourceMode) || (result->allocations && !result->allocations->count))
+            result->allocations.reset();
         // A stock-only world needs no grid callbacks. A saved-only route
         // still needs both directions even when no XML provider is present.
-        if (sourceMode==NMB_SOURCE_SOCKETS || (result->freeAreas && !result->freeAreas->count))
+        if (!NmbSourceHasTrees(sourceMode) || (result->freeAreas && !result->freeAreas->count))
             result->freeAreas.reset();
     }
     if (!exchange.output.bytes.empty()) records.insert_or_assign(owner,std::move(exchange.output));

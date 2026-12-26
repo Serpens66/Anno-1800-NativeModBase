@@ -95,6 +95,15 @@ typedef struct NmbExclusiveAddition {
 #define NMB_SOURCE_ALL 0u
 #define NMB_SOURCE_SOCKETS 1u
 #define NMB_SOURCE_SOCKETS_TREES 2u
+#define NMB_SOURCE_SOCKETS_ITEMS 3u
+#define NMB_SOURCE_SOCKETS_TREES_ITEMS 4u
+
+static inline int NmbSourceHasTrees(uint32_t mode) {
+    return mode==NMB_SOURCE_ALL || mode==NMB_SOURCE_SOCKETS_TREES || mode==NMB_SOURCE_SOCKETS_TREES_ITEMS;
+}
+static inline int NmbSourceHasItems(uint32_t mode) {
+    return mode==NMB_SOURCE_ALL || mode==NMB_SOURCE_SOCKETS_ITEMS || mode==NMB_SOURCE_SOCKETS_TREES_ITEMS;
+}
 
 typedef struct NmbExclusiveSources {
     NmbOverlapSources fifth;

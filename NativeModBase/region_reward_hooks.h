@@ -154,6 +154,7 @@ public:
         return publishWith(registry,[]{return true;});
     }
     bool ready() const noexcept {return ready_.load(std::memory_order_acquire);}
+    bool intact() const noexcept {return ready() && check(Phase::Enabled);}
     // One physical Region getter serves both features. Reward lookup
     // consumes a pending index only at its own direct return address.
     const Byte* regionView(const Byte* property,const void* caller) const noexcept {

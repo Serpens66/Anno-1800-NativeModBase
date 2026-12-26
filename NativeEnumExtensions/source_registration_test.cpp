@@ -507,7 +507,7 @@ struct Fixture {
     }
 };
 
-void SocketSources(Fixture& files,bool trees) {
+void SocketSources(Fixture& files,bool trees,bool items=false) {
     Host host;
     SourceRegistration sources(Host::Log);
     nee::WorldDirectory worlds(sources);
@@ -516,26 +516,29 @@ void SocketSources(Fixture& files,bool trees) {
     files.Write(files.a,R"(<Enums><UniqueType Name="Joint"/><Region Name="Joint"/><ItemAllocation Name="Joint"/>
         <FreeAreaType Name="Joint"/><SocketScopeRadiusOverlapCategory Name="Joint"/>
         <SocketExclusiveGroup Name="Joint"/></Enums>)");
-    host.sourceMode=3;
+    host.sourceMode=NMB_SOURCE_SOCKETS_TREES_ITEMS+1;
     host.Send(sources);
     Require(!host.calls && !host.log.empty(),"invalid socket policy");
-    host.sourceMode=trees?NMB_SOURCE_SOCKETS_TREES:NMB_SOURCE_SOCKETS;
+    host.sourceMode=items?(trees?NMB_SOURCE_SOCKETS_TREES_ITEMS:NMB_SOURCE_SOCKETS_ITEMS):
+                          (trees?NMB_SOURCE_SOCKETS_TREES:NMB_SOURCE_SOCKETS);
     host.Send(sources);
     Require(host.calls==1 && host.last==1 && host.radii.size()==1 && host.groups.size()==1 &&
-            host.prefix.empty() && host.items.empty() && host.trees.size()==unsigned(trees) &&
+            host.prefix.empty() && host.items.size()==unsigned(items) && host.trees.size()==unsigned(trees) &&
             std::count_if(host.log.begin(),host.log.end(),[](const auto& line) {
                 return line.find("unsupported category")!=std::string::npos;
-            })==(trees?2:3),"restricted mixed source");
+            })==3-int(trees)-int(items),"restricted mixed source");
     host.Exchange(worlds,1,NMB_ENUM_STAGE);
     host.Exchange(worlds,1,NMB_ENUM_CONFIRM);
-    Require(host.freezes==1 && !host.output.empty() && host.treeRoutes.size()==unsigned(trees),"restricted directory");
+    Require(host.freezes==1 && !host.output.empty() && host.treeRoutes.size()==unsigned(trees) &&
+            host.allocationRoutes.size()==unsigned(items),"restricted directory");
     host.input=host.output;
     host.mods.clear();
     host.Send(sources);
     Require(host.calls==1 && !host.last,"socket-only removal");
     host.Exchange(worlds,2,NMB_ENUM_STAGE);
     host.Exchange(worlds,2,NMB_ENUM_CONFIRM);
-    Require(host.freezes==2 && host.output==host.input && host.treeRoutes.size()==unsigned(trees),"restricted passive directory");
+    Require(host.freezes==2 && host.output==host.input && host.treeRoutes.size()==unsigned(trees) &&
+            host.allocationRoutes.size()==unsigned(items),"restricted passive directory");
 }
 
 void LegacyMenuBudget(Fixture& files) {
@@ -1444,6 +1447,8 @@ int main() try {
     AllocationRestart(files);
     SocketSources(files,false);
     SocketSources(files,true);
+    SocketSources(files,false,true);
+    SocketSources(files,true,true);
     LegacyMenuBudget(files);
     SocketBudget(files,true);
     SocketBudget(files,false);

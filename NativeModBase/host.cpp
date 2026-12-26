@@ -674,7 +674,7 @@ void Initialize() {
         }
 #endif
 #endif
-#ifdef NMB_ENUM_ALLOCATION_TRIAL
+#ifdef NMB_ENUM_ALLOCATIONS
         if (!nmb::enum_sources::cache_group::prepareAllocations(hooks,reserved,base,steam))
             Log("ERROR ItemAllocation preflight failed, retaining the existing enum categories\r\n");
 #endif
@@ -684,6 +684,10 @@ void Initialize() {
         socketCatalog->sourceMode=NMB_SOURCE_ALL;
 #elif defined(NMB_ENUM_TREES)
         socketCatalog->sourceMode=sessionsAvailable?NMB_SOURCE_SOCKETS_TREES:NMB_SOURCE_SOCKETS;
+#ifdef NMB_ENUM_ALLOCATIONS
+        if (nmb::enum_sources::cache_group::allocations)
+            socketCatalog->sourceMode=sessionsAvailable?NMB_SOURCE_SOCKETS_TREES_ITEMS:NMB_SOURCE_SOCKETS_ITEMS;
+#endif
 #else
         socketCatalog->sourceMode=NMB_SOURCE_SOCKETS;
 #endif
@@ -859,7 +863,7 @@ void Initialize() {
         status=MH_UNKNOWN;
     }
 #endif
-#ifdef NMB_ENUM_ALLOCATION_TRIAL
+#ifdef NMB_ENUM_ALLOCATIONS
     if (status==MH_OK && socketDemand() && nmb::enum_sources::cache_group::allocations) {
         phase="enum_allocation_reward_adjustment_failed";
         status=nmb::enum_sources::cache_group::allocations->adjust(hooks);
@@ -920,7 +924,7 @@ void Initialize() {
         status=treeGroup.install(hooks);
     }
 #endif
-#ifdef NMB_ENUM_ALLOCATION_TRIAL
+#ifdef NMB_ENUM_ALLOCATIONS
     if (status==MH_OK && socketDemand() && nmb::enum_sources::cache_group::allocations) {
         phase="enum_allocation_display_failed";
         status=nmb::enum_sources::cache_group::allocations->install(hooks);
@@ -979,7 +983,9 @@ void Initialize() {
 #ifdef NMB_ENUM_SOCKETS
         if (socketCatalog) {
             nmb::enum_sources::catalog.store(std::move(socketCatalog));
-            Log("enum sockets ready for loader selection, allocation search unchanged\r\n");
+            Log(nmb::enum_sources::cache_group::allocations
+                ? "enum sockets ready for loader selection, ItemAllocation capacity 64\r\n"
+                : "enum sockets ready for loader selection, allocation search unchanged\r\n");
         }
 #endif
         nmb::enum_sources::enabled.store(true,std::memory_order_release);

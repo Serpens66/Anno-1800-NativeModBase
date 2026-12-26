@@ -70,7 +70,7 @@ public:
         return display_->install(hooks);
     }
     bool enabled(const HookRegistry& hooks) const {
-        return reward_ && reward_->ready() && display_->available(hooks,true) &&
+        return reward_ && reward_->intact() && display_->available(hooks,true) &&
                display_->matches(DisplayPlan::width);
     }
 };
