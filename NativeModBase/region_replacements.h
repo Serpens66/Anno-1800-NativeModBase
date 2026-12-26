@@ -6,6 +6,7 @@
 #include <span>
 #include <unordered_map>
 #include <vector>
+#include <utility>
 
 namespace nmb::region::replacements {
 using Original=std::array<uint32_t,8>;
@@ -39,6 +40,7 @@ struct Inheritance {
 struct XmlColumns {
     unsigned char (*enter)(void*,const char*,uint32_t);
     unsigned char (*number)(void*,const char*,uint32_t*);
+    bool (*copyDefault)(const Original*,Original&) noexcept{};
 
     static bool leave(unsigned char* reader) {
         // The native XML push may have grown the stack. Pop its current
@@ -59,6 +61,13 @@ struct XmlColumns {
         const auto* parent=inheritance?inheritance->resolve(source):nullptr;
         if (!reader || !reader[0x91] || !enter || !number || names.count>names.rows.size() ||
             bool(source)!=bool(inheritance) || (source && !parent)) return std::nullopt;
+        // Resolve by native address first. Only the shared fallback can
+        // change outside the synchronous parent/child property lifetime.
+        Original stable{};
+        if (source && source==&inheritance->fallback && copyDefault) {
+            if (!copyDefault(source,stable)) return std::nullopt;
+            source=&stable;
+        }
         Expanded row{};
         for (size_t j=0;j<8;++j) {
             if (source && (*source)[j]!=(*parent)[j]) return std::nullopt;
@@ -88,6 +97,7 @@ struct XmlColumns {
 // A complete, already inherited GUIDGroup set for one configuration pass.
 // No references to the original vector survive construction.
 class Groups {
+    friend class Configuration;
     uint32_t enabled_{};
     std::vector<Expanded> rows_;
     std::unordered_map<uint32_t,size_t> index_;
@@ -113,6 +123,14 @@ public:
                     if (auto id=copy.rows_[i][j]) copy.index_.try_emplace(id,i);
         }
         return copy;
+    }
+    // A copy must match every native row in order. Never use this
+    // comparison to infer a parent, since extra columns may differ.
+    bool matches(std::span<const Original> rows) const noexcept {
+        if (rows.size()!=rows_.size()) return false;
+        for (size_t i=0;i<rows.size();++i)
+            if (memcmp(rows[i].data(),rows_[i].data(),sizeof(Original))) return false;
+        return true;
     }
     // The derived map groups every nonzero cell under Moderate.
     // It does not use the first-match index. Preserve native insertions
@@ -149,6 +167,62 @@ public:
         // A missing group preserves the input. A zero destination in
         // the first matching group is itself the result.
         return rows_[row->second][ordinal];
+    }
+};
+
+// One present GUIDRegionReplacements element, after the native clear.
+// The parent and its default must remain alive through this read. Never
+// retain a destination pointer across insertions into the native vector.
+class RowCapture {
+    const void* const owner_;
+    const RegionTable* names_;
+    const Inheritance parent_;
+    const XmlColumns xml_;
+    std::vector<Expanded> rows_;
+    enum class State {Ready,Reading,Closed};
+    State state_;
+    bool close() noexcept {state_=State::Closed;return false;}
+public:
+    RowCapture(const void* owner,const RegionTable* names,Inheritance parent,XmlColumns xml)
+        :owner_(owner),names_(names),parent_(parent),xml_(xml),
+         state_(owner && names && names->count && names->count<=names->rows.size()?State::Ready:State::Closed) {}
+    RowCapture(const RowCapture&)=delete;
+    bool belongsTo(const void* owner,const RegionTable* names,const void* fallback,
+                   const Expanded& defaults) const noexcept {
+        return owner_==owner && names_==names && state_==State::Ready && rows_.empty() &&
+               &parent_.fallback==fallback && parent_.expandedFallback==defaults;
+    }
+    void discard() noexcept {close();}
+
+    template<class Current>
+    bool append(Current current,unsigned char* reader,std::span<const Original> destination,
+                const Original* target,const Original* source) noexcept {
+        if (state_!=State::Ready || destination.size()!=rows_.size()+1 ||
+            &destination.back()!=target || !source) return close();
+        // Reject the whole capture if a callback reenters it, even when
+        // the native destination still has the expected length.
+        state_=State::Reading;
+        try {
+            if (current()!=names_ || state_!=State::Reading) return close();
+            auto row=xml_.read(*names_,reader,*target,source,&parent_,0);
+            if (!row || current()!=names_ || state_!=State::Reading) return close();
+            rows_.push_back(*row);
+            if (current()!=names_ || state_!=State::Reading) return close();
+            state_=State::Ready;
+            return true;
+        } catch (...) {return close();}
+    }
+    // A changed prefix, omitted callback or lost XML pass rejects the
+    // complete result. Groups owns the finished rows independently.
+    template<class Current>
+    std::optional<Groups> finish(const void* owner,Current current,std::span<const Original> destination) noexcept {
+        if (std::exchange(state_,State::Closed)!=State::Ready || owner!=owner_) return std::nullopt;
+        try {
+            if (current()!=names_) return std::nullopt;
+            auto result=Groups::make(destination,rows_,UINT32_MAX>>(24-names_->count));
+            if (current()==names_) return result;
+        } catch (...) {}
+        return std::nullopt;
     }
 };
 }

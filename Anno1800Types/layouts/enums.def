@@ -34,11 +34,6 @@ NMB_FIELD(questOutlineColor, 0xD4, b32)
 NMB_FIELD(blueprintColorPerRegion, 0x2E4, b96)
 NMB_END()
 
-NMB_LAYOUT(RegionGlobalConfig, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(guidGroupBegin, 0x10C8, ptr)
-NMB_FIELD(guidGroupEnd, 0x10D0, ptr)
-NMB_END()
-
 NMB_LAYOUT(RegionGuidGroup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(replacements, 0x0, b32)
 NMB_END()

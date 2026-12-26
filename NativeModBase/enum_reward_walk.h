@@ -1,6 +1,7 @@
 #pragma once
 #include "enum_reward_draw.h"
 #include "region_reward_bounds.h"
+#include "region_building_readers.h"
 
 namespace nmb::region::walks {
 using Byte=unsigned char;
@@ -114,6 +115,8 @@ class Group final {
     }
     Cell cell_;
     Plan plan_;
+    // These are DWORD membership tests only. No array extent changes.
+    std::optional<bounds::SessionMasks> masks_;
     const HookRegistry* owner_{};
     std::array<HookSpec,4> specs_{};
     bool linked(Guard::Phase phase) const noexcept {
@@ -122,6 +125,54 @@ class Group final {
             "43ef024f1d0c4dcb563f54de3810dd520979b8500330dd37c3807b158c9b1a35":
             "51090951928228eb1b26d2913e9e2e8a540e204261bb8f05fb5717ff033ec679",phase);
     }
+    // Only change loop operands after the entry detours are live. If
+    // activation stops partway, every unmodified walk still uses Vanilla.
+    struct Edit {
+        Group& group;
+        bounds::ReaderPlan* readers;
+        HookPatch patches[3]{};
+        bool written_{},restored_=true;
+        static constexpr Byte width=Plan::width,original=Plan::original;
+        bool early() const noexcept {return group.plan_.early();}
+        bool matches(Byte count) const noexcept {
+            if (readers && !readers->matches(static_cast<Byte>(count-1))) return false;
+            if (group.masks_ && !group.masks_->matches(count)) return false;
+            return group.plan_.matchesEntries(count,[&](const bounds::Bound& site,Byte* code) {
+                auto i=&site-group.sites_.data();
+                return Guard::verifyPatch(patches[i],code,true,
+                    i==2?Guard::Entry::RewardExpand:Guard::Entry::Five);
+            });
+        }
+        bool ready() const noexcept {
+            return !written_ && restored_ && early() && group.plan_.walk_.valid() && matches(original);
+        }
+        void write(Byte count) const noexcept {
+            group.plan_.write(count);
+            if (group.masks_) group.masks_->write(count);
+            // The building loops compare with an inclusive maximum.
+            if (readers) readers->write(static_cast<Byte>(count-1));
+        }
+        static BOOL WINAPI apply(void* context) noexcept {
+            auto& edit=*static_cast<Edit*>(context);
+            // A failed readback or flush must undo all three sets.
+            if (edit.group.masks_) {
+                std::array<bounds::Bound,ubisoft.size()+bounds::sessionUbisoft.size()> all{};
+                auto next=std::copy(edit.group.sites_.begin(),edit.group.sites_.end(),all.begin());
+                auto& masks=edit.group.masks_->sites();
+                std::copy(masks.begin(),masks.end(),next);
+                if (edit.readers) {
+                    struct Page {unsigned operand;};
+                    std::array<Page,ubisoft.size()+bounds::sessionUbisoft.size()+std::tuple_size_v<bounds::ReaderPlan::Pairs>> pages{};
+                    size_t i=0;
+                    for (auto& site:all) pages[i++].operand=site.operand;
+                    for (auto& site:edit.readers->sites_) pages[i++].operand=site.operand;
+                    return bounds::applyPages(edit,edit.group.base_,pages);
+                }
+                return bounds::applyPages(edit,edit.group.base_,all);
+            }
+            return bounds::applyPages(edit,edit.group.base_,edit.group.sites_);
+        }
+    };
     bool installed_{};
     bool verify(const HookRegistry& registry,bool enabled) const noexcept {
         if (owner_!=&registry || !Guard::available(registry,specs_,nullptr,false)) return false;
@@ -134,6 +185,8 @@ class Group final {
                     !strcmp(hook.id,spec.id)) found=true;
             if (!found) return false;
         }
+        if (masks_ && (!masks_->available(registry,true) ||
+                       !masks_->matches(installed_?Plan::width:Plan::original))) return false;
         if (!linked(enabled?Guard::Phase::Enabled:Guard::Phase::Created)) return false;
         return plan_.matchesEntries(installed_?Plan::width:Plan::original,[&](const bounds::Bound& site,Byte* code){
             auto index=&site-sites_.data();
@@ -142,8 +195,9 @@ class Group final {
         });
     }
 public:
-    Group(Byte* image,bool steam)
+    Group(Byte* image,bool steam,bool withMasks=false)
         :base_(image),sites_(steam?steamSites:ubisoft),cell_(makeCell(image)),plan_(image,steam,{cell_.get(),Get}) {
+        if (withMasks) masks_.emplace(image,steam);
         auto set=[&]<class F>(unsigned i,const char* name,F detour,F& original) {
             const auto& site=sites_[i];
             specs_[i]={name,base_+site.start,reinterpret_cast<void*>(detour),reinterpret_cast<void**>(&original),
@@ -165,21 +219,39 @@ public:
         if (owner_ || !linked(Guard::Phase::Original) || !plan_.ready() || !Guard::available(registry,specs_,nullptr,false)) return false;
         auto staged=registry;
         for (auto& spec:specs_) if (!staged.require(spec)) return false;
+        if (masks_ && !masks_->reserve(staged)) return false;
         registry=std::move(staged);
+        if (masks_) masks_->owner_=&registry;
         owner_=&registry;
         return true;
     }
-    MH_STATUS install(const HookRegistry& registry) noexcept {
-        if (installed_ || !verify(registry,false) || !plan_.ready()) return MH_ERROR_UNSUPPORTED_FUNCTION;
-        auto status=plan_.installChecked();
+    MH_STATUS install(const HookRegistry& registry,bounds::ReaderPlan* readers=nullptr) noexcept {
+        if (readers && (!masks_ || readers->base_!=base_ || !readers->calls_ || readers->owner_!=&registry ||
+                        !readers->available(registry,true) || !readers->ready())) return MH_ERROR_UNSUPPORTED_FUNCTION;
+        if (installed_ || !verify(registry,true)) return MH_ERROR_UNSUPPORTED_FUNCTION;
+        Edit edit{*this,readers};
+        for (size_t i=0;i<3;++i) {
+            auto& patch=edit.patches[i];
+            patch.spec=specs_[i];
+            if (!NmbMinHookGetPatch(patch.spec.target,&patch.address,patch.expected.data(),
+                                    patch.expected.size(),&patch.size)) return MH_ERROR_UNSUPPORTED_FUNCTION;
+        }
+        if (!edit.ready()) return MH_ERROR_UNSUPPORTED_FUNCTION;
+        auto status=NmbStartupEdit(Edit::apply,&edit);
+        if (!edit.restored_ || (edit.written_ && status!=MH_OK)) status=MH_UNKNOWN;
         // A failed restoration can leave calls to the cell in the image.
         // Never retire it after a successful or indeterminate startup edit.
+        if (readers) {
+            readers->restored_=edit.restored_;
+            readers->written_=edit.written_;
+            if (status==MH_OK && !readers->matches(bounds::ReaderPlan::width)) status=MH_UNKNOWN;
+        }
         if (status==MH_OK || status==MH_UNKNOWN) cell_.release();
         if (status!=MH_OK) return status;
         installed_=true;
-        return verify(registry,false)?MH_OK:MH_UNKNOWN;
+        return verify(registry,true)?MH_OK:MH_UNKNOWN;
     }
-    bool prepared(const HookRegistry& registry) const noexcept {return installed_ && verify(registry,false);}
+    bool prepared(const HookRegistry& registry) const noexcept {return !installed_ && plan_.ready() && verify(registry,false);}
     bool enabled(const HookRegistry& registry) const noexcept {return installed_ && verify(registry,true);}
 };
 }

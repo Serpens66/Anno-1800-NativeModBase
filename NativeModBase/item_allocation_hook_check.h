@@ -5,7 +5,7 @@
 namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
-    enum class Entry { Five,Seven,Visitor,Upgrade,Producer,RewardExpand };
+    enum class Entry { Five,Six,Seven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -16,10 +16,17 @@ struct HookCheck {
                !memcmp(bytes+6,&to,sizeof to);
     }
     static bool verifyEntry(const HookSpec& spec,Byte* code,bool enabled,Entry entry) noexcept {
-        auto target=static_cast<Byte*>(spec.target);
         HookPatch patch{spec};
-        if (!NmbMinHookGetPatch(target,&patch.address,patch.expected.data(),patch.expected.size(),&patch.size) ||
-            patch.address!=target || patch.size!=5 || patch.expected[0]!=0xe9 ||
+        if (!NmbMinHookGetPatch(spec.target,&patch.address,patch.expected.data(),patch.expected.size(),&patch.size))
+            return false;
+        return verifyPatch(patch,code,enabled,entry);
+    }
+    // Startup edits already hold MinHook's lock. Use metadata captured
+    // before entering the backend and re-read the live control flow.
+    static bool verifyPatch(const HookPatch& patch,Byte* code,bool enabled,Entry entry) noexcept {
+        const auto& spec=patch.spec;
+        auto target=static_cast<Byte*>(spec.target);
+        if (patch.address!=target || patch.size!=5 || patch.expected[0]!=0xe9 ||
             (enabled && memcmp(code,patch.expected.data(),5))) return false;
         int32_t displacement{};
         memcpy(&displacement,patch.expected.data()+1,4);
@@ -35,11 +42,12 @@ struct HookCheck {
                 !read(trampoline+18,saved+4,5) || memcmp(saved+5,code+5,4) ||
                 !jump(trampoline+23,target+9)) return false;
             memcpy(saved,"\x85\xc9\x74\x69",4);
-        } else if (entry==Entry::Visitor || entry==Entry::Upgrade || entry==Entry::Producer) {
-            auto end=entry==Entry::Visitor?0x378:entry==Entry::Upgrade?0xe0a:0x681;
-            // Both visitors test RDX. The diving producer tests R8.
+        } else if (entry==Entry::Visitor || entry==Entry::Upgrade || entry==Entry::Producer || entry==Entry::SessionGroup) {
+            auto end=entry==Entry::Visitor?0x378:entry==Entry::Upgrade?0xe0a:
+                         entry==Entry::SessionGroup?0x9b:0x681;
+            // Both visitors test RDX. The producer and session group test R8.
             Byte test[]{0x48,0x85,0xd2,0x75,0x0e};
-            if (entry==Entry::Producer) {test[0]=0x4d;test[2]=0xc0;}
+            if (entry==Entry::Producer || entry==Entry::SessionGroup) {test[0]=0x4d;test[2]=0xc0;}
             // MinHook turns TEST / JE into TEST / JNE +14 / JMP ABS.
             if (!matches_bytes(trampoline,test) ||
                 !jump(trampoline+5,target+end) || !jump(trampoline+19,target+9)) return false;
@@ -47,7 +55,7 @@ struct HookCheck {
             saved[3]=0x0f;
             saved[4]=0x84;
         } else {
-            auto n=entry==Entry::Five?5u:7u;
+            auto n=entry==Entry::Five?5u:entry==Entry::Six?6u:7u;
             if (!read(trampoline,saved,n) || !jump(trampoline+n,target+n) ||
                 memcmp(saved+5,code+5,n-5)) return false;
         }

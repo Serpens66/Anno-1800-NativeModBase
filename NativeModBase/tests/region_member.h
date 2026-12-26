@@ -9,12 +9,8 @@ inline constexpr std::array<bounds::Bound,1> memberU{{
 inline constexpr std::array<bounds::Bound,1> memberS{{
     {0xd18a70,0xd18ba6,0xd18ab9,0x066713eaf9f3d38eULL,0,{0xd18b0f}}
 }};
-inline constexpr std::array<bounds::Bound,1> filtersU{{
-    {0xee0a00,0xee38fb,0xee1af6,0x688ea0057c7a01c2ULL,0,{0xee1bf7,0xee1d02,0xee1d85}}
-}};
-inline constexpr std::array<bounds::Bound,1> filtersS{{
-    {0xee43a0,0xee729b,0xee5496,0xc0a6426dae074a43ULL,0,{0xee5597,0xee56a2,0xee5725}}
-}};
+using bounds::filtersU;
+using bounds::filtersS;
 using FilterBounds=bounds::MaskPlan<filtersU,filtersS>;
 // The widened consumer requires an expanded owner at the same time.
 inline constexpr std::array<bounds::Bound,1> workforceU{{

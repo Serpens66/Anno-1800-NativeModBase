@@ -92,6 +92,23 @@ inline constexpr Sites steam{{
     {0x118aad0,0x118b41b,0x118accf,0x0083169885c81c64ULL}
 }};
 
+// Four accesses to the same DWORD at Building+70. The other immediate
+// eights in this builder have different meanings and remain unchanged.
+inline constexpr std::array<Bound,1> filtersU{{
+    {0xee0a00,0xee38fb,0xee1af6,0x688ea0057c7a01c2ULL,0,{0xee1bf7,0xee1d02,0xee1d85}}
+}};
+inline constexpr std::array<Bound,1> filtersS{{
+    {0xee43a0,0xee729b,0xee5496,0xc0a6426dae074a43ULL,0,{0xee5597,0xee56a2,0xee5725}}
+}};
+constexpr auto withFilters(const Sites& sites,const Bound& filters) {
+    std::array<Bound,std::tuple_size_v<Sites>+1> result{};
+    for (size_t i=0;i<sites.size();++i) result[i]=sites[i];
+    result.back()=filters;
+    return result;
+}
+inline constexpr auto sessionUbisoft=withFilters(ubisoft,filtersU.front());
+inline constexpr auto sessionSteam=withFilters(steam,filtersS.front());
+
 // All operands in one site must share its checked page. The backend
 // suspends other threads during this callback. No allocation or logging.
 template<class Owner,class Site,size_t N>
@@ -312,4 +329,5 @@ private:
     }
 };
 using Plan=MaskPlan<ubisoft,steam>;
+using SessionMasks=MaskPlan<sessionUbisoft,sessionSteam>;
 }

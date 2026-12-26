@@ -29,6 +29,12 @@ int regionField(F field,size_t offset) {
     return 0;
 }
 int main() {
+    using ConfigRows=catalog::RegionGlobalConfig;
+    using ConfigCopy=catalog::RegionGlobalConfigClone;
+    CHECK((!regionField<ConfigRows,std::uintptr_t>(ConfigRows::guidGroupBegin,0x10c8)));
+    CHECK((!regionField<ConfigRows,std::uintptr_t>(ConfigRows::guidGroupEnd,0x10d0)));
+    CHECK((!regionField<ConfigCopy,std::uintptr_t>(ConfigCopy::asset,0x08)));
+    CHECK((!regionField<ConfigCopy,std::uintptr_t>(ConfigCopy::guidGroupLimit,0x10d8)));
     CHECK((!regionField<catalog::AllocationItem,std::uint16_t>(catalog::AllocationItem::exclusiveGroup,0x1e)));
     CHECK(catalog::AllocationItemConfig::exclusiveGroupText.offset+80*sizeof(std::uint32_t)==
           catalog::AllocationItemConfig::allocationText.offset);

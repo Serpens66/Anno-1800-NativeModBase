@@ -84,6 +84,7 @@ class Capture {
     ~Capture(){ current_=prior_; }
     Capture(const Capture&)=delete;
 public:
+    using Valid=bool(*)(const RegionTable&) noexcept;
     static uint16_t parse(const RegionTable::Conversion& game,const void* caller,
                           const void* token,uint16_t fallback) {
         const auto result=game.parse(token,fallback);
@@ -104,18 +105,18 @@ public:
     }
     template<class Invoke>
     static void limit(const RegionTable& names,const unsigned char* image,
-                      const TokenMask& field,uint32_t& mask,Invoke invoke) {
+                      const TokenMask& field,uint32_t& mask,Invoke invoke,Valid valid=nullptr) {
         Capture scope(names,image+field.first);
         scope.next_=image+field.next;
         invoke();
-        mask|=scope.bits_;
+        if (scope.bits_ && (!valid || valid(names))) mask|=scope.bits_;
     }
 
     static unsigned char thirdParty(const RegionTable& names,const unsigned char* image,
-              const TokenMask& field,Reader original,void* property,void* reader) {
+              const TokenMask& field,Reader original,void* property,void* reader,Valid valid=nullptr) {
         Capture scope(names,image+field.first);
         scope.next_=image+field.next;
-        return scope.readMask(original,property,reader,anno1800::game::RegionThirdParty::allowedRegions.offset);
+        return scope.readMask(original,property,reader,anno1800::game::RegionThirdParty::allowedRegions.offset,valid);
     }
 
     // RegionID uses an inlined search, unlike TemplateRegion. Observe
@@ -128,25 +129,25 @@ public:
     // production row also takes a parent. Keep each original call typed.
     template<class Invoke>
     static unsigned char choice(const RegionTable& names,const unsigned char* image,
-                                const Choice& field,void* property,Invoke invoke) {
+                                const Choice& field,void* property,Invoke invoke,Valid valid=nullptr) {
         Capture scope(names,image+field.after);
         scope.kind_=field.viaParser?Kind::Template:Kind::Region;
         const unsigned char result=invoke();
-        if (result && scope.ordinal_!=UINT16_MAX)
+        if (result && scope.ordinal_!=UINT16_MAX && (!valid || valid(names)))
             memcpy(static_cast<unsigned char*>(property)+field.offset,&scope.ordinal_,sizeof scope.ordinal_);
         return result;
     }
 
     // The caller pins an immutable registration snapshot across this call.
     static unsigned char read(const RegionTable& names,const unsigned char* image,
-                              const Field& field,Reader original,void* property,void* reader) {
+                              const Field& field,Reader original,void* property,void* reader,Valid valid=nullptr) {
         Capture scope(names,image+field.afterParse);
-        return scope.readMask(original,property,reader,field.mask);
+        return scope.readMask(original,property,reader,field.mask,valid);
     }
 private:
-    unsigned char readMask(Reader original,void* property,void* reader,size_t offset) const {
+    unsigned char readMask(Reader original,void* property,void* reader,size_t offset,Valid valid=nullptr) const {
         const auto result=original(property,reader);
-        if (result && bits_) {
+        if (result && bits_ && (!valid || valid(names_))) {
             auto* target=static_cast<unsigned char*>(property)+offset;
             uint32_t mask{};
             memcpy(&mask,target,sizeof mask);

@@ -35,6 +35,8 @@ public:
     RewardCatalog(Byte* image,bool steam,const RegionTable& names)
         :image_(image),steam_(steam),names_(names) {}
 
+    const RegionTable& regions() const noexcept { return names_; }
+
     // Decode after the original property reader. Resolve the parent
     // through the game, including its second-level fallback.
     bool decode(const Byte* property,Byte* reader) {

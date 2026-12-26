@@ -116,6 +116,7 @@ private:
         return result;
     }
     static Byte invoke(Byte* property,Byte* reader) {
+        if (!source_) return original_(property,reader);
         auto error=GetLastError();
         auto pass=current();
         bool published=false;
@@ -128,17 +129,31 @@ private:
         return result;
     }
 public:
+    // RegionID and Trees are read by one game function. A combined
+    // registration wraps the tree reader and shares its trampoline.
+    using Adapter=Byte(*)(Byte*,Byte*,Reader);
+    template<Adapter adapt>
+    static Byte combined(Byte* property,Byte* reader) {return adapt(property,reader,invoke);}
+    template<Adapter adapt=nullptr>
+    static HookSpec readerSpec(Byte* image,bool steam) {
+        Reader entry=invoke;
+        if constexpr (adapt!=nullptr) entry=combined<adapt>;
+        return {"FreeAreaType.RegionReader",image+(steam?0x2364fd0:0x2361620),
+                reinterpret_cast<void*>(entry),reinterpret_cast<void**>(&original_),5,0x2e6c};
+    }
+    template<Adapter adapt=nullptr>
     static bool require(HookRegistry& registry,Byte* image,bool steam,Source source,Log log) {
         if(!source || !log || !sites(image,steam) || source_) return false;
-        auto at=image+(steam?0x2364fd0:0x2361620);
         auto resolver=image+(steam?0x2367e40:0x2364490);
         auto base=image+(steam?0x39b0:0);
         const HookSpec specs[]{
             {"FreeAreaType.RegionReset",base+0x2360c30,reinterpret_cast<void*>(reset),reinterpret_cast<void**>(&reset_),5,0x26},
             {"FreeAreaType.RegionDestroy",base+0x2360ad0,reinterpret_cast<void*>(destroy),reinterpret_cast<void**>(&destroy_),5,0x15a},
             {"FreeAreaType.RegionClone",base+0x2364510,reinterpret_cast<void*>(clone),reinterpret_cast<void**>(&clone_),5,0x731},
-            {"FreeAreaType.RegionParent",resolver,reinterpret_cast<void*>(resolve),reinterpret_cast<void**>(&resolver_)},
-            {"FreeAreaType.RegionReader",at,reinterpret_cast<void*>(invoke),reinterpret_cast<void**>(&original_),5,0x41}
+            // The resolver starts four bytes after the guarded reader.
+            // Its first instruction is a complete five-byte relative jump.
+            {"FreeAreaType.RegionParent",resolver,reinterpret_cast<void*>(resolve),reinterpret_cast<void**>(&resolver_),4,16},
+            readerSpec<adapt>(image,steam)
         };
         // Reservations also cover providers without a physical entry hook.
         for(const auto& spec:specs) {

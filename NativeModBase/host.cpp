@@ -26,6 +26,9 @@
 #include "enum_archive_live.h"
 #ifdef NMB_ENUM_CACHE_TRIAL
 #include "enum_cache_group.h"
+#ifdef NMB_ENUM_REWARD_TRIAL
+#include "enum_archive_session_group.h"
+#endif
 #endif
 #include "mod_modules.h"
 #include "mod_pass.h"
@@ -604,15 +607,42 @@ void Initialize() {
             !policies.wants(NMB_CAP_SAVE_DATA);
     };
     std::shared_ptr<nmb::enum_sources::Catalog> socketCatalog;
+#ifdef NMB_ENUM_REWARD_TRIAL
+    nmb::enum_archive::live::sessions::StartupGroup sessionTrial;
+#endif
     if (socketDemand()) {
-        if (!nmb::enum_sources::cache_group::prepare(hooks,base,steam) ||
+        // Isolated startup harness only. Neither ASI target requests
+        // the additional reward and session callbacks.
+#ifdef NMB_ENUM_REWARD_TRIAL
+        constexpr bool rewardTrial=true;
+#else
+        constexpr bool rewardTrial=false;
+#endif
+#ifdef NMB_ENUM_REGION_TRIAL
+        constexpr bool regionFields=true;
+#else
+        constexpr bool regionFields=false;
+#endif
+        if (!nmb::enum_sources::cache_group::prepare(hooks,base,steam,rewardTrial,regionFields) ||
             !nmb::enum_sources::cache_group::reserve(hooks,reserved)) {
             activation.store(NMB_CAP_UNAVAILABLE);
             Log("enum socket trial preflight failed\r\n");
             return;
         }
+#ifdef NMB_ENUM_REWARD_TRIAL
+        if (!sessionTrial.stage(hooks,reserved,base,steam)) {
+            activation.store(NMB_CAP_UNAVAILABLE);
+            Log("enum session trial preflight failed\r\n");
+            return;
+        }
+#endif
         socketCatalog=std::make_shared<nmb::enum_sources::Catalog>();
+#if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+        // The controlled fixture supplies no ItemAllocation or FreeAreaType.
+        socketCatalog->socketOnly=false;
+#else
         socketCatalog->socketOnly=true;
+#endif
     }
 #endif
     // The trial owns the entire reload sequence, including this call.
@@ -666,6 +696,9 @@ void Initialize() {
         return true;
 #else
 #ifdef NMB_ENUM_CACHE_TRIAL
+#ifdef NMB_ENUM_REWARD_TRIAL
+        if (sessionTrial.owns(spec.target)) return socketDemand();
+#endif
         if (socketCatalog && nmb::enum_sources::cache_group::owns(spec.target)) return socketDemand();
 #endif
         if (!std::strncmp(spec.id,"shared.",7)) return sharedHost.detours.needed(spec.target);
@@ -679,6 +712,9 @@ void Initialize() {
     const auto imageBase = reinterpret_cast<uintptr_t>(base);
     const auto rejectLocal=[&](const nmb::HookSpec& spec,const char* why) {
 #ifdef NMB_ENUM_CACHE_TRIAL
+#ifdef NMB_ENUM_REWARD_TRIAL
+        if (sessionTrial.owns(spec.target)) return false;
+#endif
         if (socketCatalog && nmb::enum_sources::cache_group::owns(spec.target)) return false;
 #endif
         bool local=sharedHost.detours.reject_site(spec.target,why);
@@ -761,6 +797,12 @@ void Initialize() {
         status = MH_UNKNOWN;
     }
 #endif
+#ifdef NMB_ENUM_REWARD_TRIAL
+    if (status==MH_OK && socketDemand() && !sessionTrial.verify(hooks,false)) {
+        phase="enum_session_trial_trampolines_failed";
+        status=MH_UNKNOWN;
+    }
+#endif
     if (status == MH_OK) {
         phase = "backend_activation_failed";
         if (policies.wants(NMB_CAP_ENUM_SOURCES) && !nmb::enum_sources::prepare(nullptr,steam,base)) {
@@ -778,6 +820,12 @@ void Initialize() {
         phase = "published_patch_mismatch";
         status = MH_UNKNOWN;
     }
+#ifdef NMB_ENUM_REWARD_TRIAL
+    if (status==MH_OK && socketDemand() && !sessionTrial.verify(hooks,true)) {
+        phase="enum_session_trial_activation_failed";
+        status=MH_UNKNOWN;
+    }
+#endif
     if (status==MH_OK && policies.wants(NMB_CAP_UNIQUE_TYPES)) {
         auto& plan=nmb::enum_sources::installed.emplace(base,nmb::unique_types::layout(steam));
         phase="unique_type_startup_failed";
@@ -794,6 +842,10 @@ void Initialize() {
         } else status=MH_UNKNOWN;
     }
 #ifdef NMB_ENUM_CACHE_TRIAL
+    if (status==MH_OK && socketDemand() && nmb::enum_sources::cache_group::walks) {
+        phase="enum_reward_walk_activation_failed";
+        status=nmb::enum_sources::cache_group::installWalks(hooks);
+    }
     if (status==MH_OK && socketDemand() && (!socketCatalog || !nmb::enum_sources::cache_group::publish(hooks))) {
         phase="enum_socket_publication_failed";
         status=MH_UNKNOWN;

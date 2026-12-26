@@ -248,6 +248,17 @@ public:
             }
             top_=this;
         }
+        // Borrow only for a synchronous reader. The enclosing TLS frame
+        // pins its ticket even when a nested callback retires this pass.
+        static const RegionTable* regions(const RewardPass* owner) noexcept {
+            auto frame=top_;
+            return frame && &frame->pass_==owner && frame->access_ && frame->access_->writing()
+                ? &frame->ticket_->regions() : nullptr;
+        }
+        // Only the first registry worker walks DefaultContainerValues.
+        static bool initialRegistry(const RewardPass* owner) noexcept {
+            return regions(owner) && top_->site_==0x20448e0;
+        }
         Load(const Load&)=delete;
         void returned(bool ok) noexcept {returned_=true;success_=ok;}
         ~Load() {
@@ -267,6 +278,21 @@ public:
             ++pass_.loads_;
         }
     };
+    // The final ordinary scenario publishes GlobalConfig inside dispatch,
+    // before incrementing done. This identifies the producer only. Readers
+    // must still pass lookupTicket() and pin() after the wait and build.
+    Ticket publicationTicket(unsigned caller,const Sample& s) {
+        auto job=Dispatch::top_;
+        if (caller!=(steam_?0x2047521u:0x2043b71u) || Load::top_ || !job ||
+            &job->pass_!=this || job->kind_!=2 || !job->consumed_ || !job->ticket_) return {};
+        std::lock_guard lock(mutex_);
+        if (job->ticket_!=current_ || !selection_.valid() || joined_ || ready_ || !same(s) ||
+            !observed_ || observed_!=s.registry || s.local!=s.registry || (registry_ && registry_!=s.registry) ||
+            !first_ || !second_ || pending_ || !queued_.empty() || loads_!=dispatched_ ||
+            s.issued!=loads_ || s.issued<issuedAtStart_ || !s.issued || s.done!=s.issued-1) return {};
+        return current_;
+    }
+
     class Operation final {
         RewardPass& pass_;
         Ticket ticket_;

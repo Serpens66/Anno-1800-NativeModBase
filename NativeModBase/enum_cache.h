@@ -48,7 +48,9 @@ public:
         if (!ticket) return {};
         ticket_=ticket;
         if (selected->items) columns_=hooks_.beginBound(selected->items,owner_,ticket);
-        const bool bound=selected->items ? bool(columns_) : hooks_.reserveStock(this);
+        // A region-only source still needs the worker lifetime guard.
+        const bool bound=selected->items ? bool(columns_) :
+            ((!selected->regions.count || owner_.bind(ticket,installed->base,hooks_.isSteam())) && hooks_.reserveStock(this));
         if (!bound || !selectionActive(receipt) || publishedCatalog()!=selected) {
             reset();
             return {};

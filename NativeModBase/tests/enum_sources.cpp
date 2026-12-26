@@ -5,6 +5,8 @@
 #include "../enum_archive_session.h"
 #include "../enum_archive_session_writer.h"
 #include "../region_pins.h"
+#include "../region_replacement_owners.h"
+#include <latch>
 #include "../region_active_archive.h"
 #include <cstdio>
 #include <thread>
@@ -784,6 +786,7 @@ int queueTest() {
     VERIFY(!world.settled(world.key));
     return 0;
 }
+#include "region_replacement_owners.inl"
 #include "region_pools.inl"
 #include "region_xml.inl"
 #include "item_allocation.inl"
@@ -877,6 +880,44 @@ int regionalCacheTest(const nmb_test::OfflineImage& file,bool steam) {
             pt::walkLookupSite=pt::leafSite=nullptr;
             if (pt::walkLookups!=width || pt::leafCount!=(width==9?2u:1u) ||
                 pt::walkLeaves[0]!=190615 || (width==9 && pt::walkLeaves[1]!=(extra==1?190615u:190617u))) return false;
+        }
+        // Supply existing GUID and category nodes. Let the original code
+        // allocate and link the first result for the extra Region only.
+        for (bool indirect:{false,true}) {
+            alignas(8) Byte destination[64]{},byGuid[88]{},byKind[88]{},head[32]{};
+            Byte* buckets[]{byGuid,byGuid,byKind,byKind,head,head};
+            put(destination,0x18,buckets);
+            put(byGuid,0x10,190617u);
+            put(byGuid,0x18+0x18,buckets+2);
+            put(byKind,0x10,uint16_t{2});
+            Byte* results=byKind+0x18;
+            put(results,0,1.0f);
+            put(results,8,head);
+            put(results,0x18,buckets+4);
+            put(results,0x38,uint64_t{1});
+            put(head,0,head);
+            put(head,8,head);
+            uint32_t payload[]{7,11,0xff};
+            namespace heap=pool_test::child_test;
+            const auto before=heap::issued,freed=heap::released;
+            pt::rewardLookup=[](uint32_t guid)->void* {
+                return guid==190615?nullptr:visit::asset(guid);
+            };
+            if (indirect) list(input,2,payload,37,destination);
+            else expand(190130,2,payload,37,destination);
+            pt::rewardLookup=visit::asset;
+            const bool inserted=width==9 && extra==2;
+            Byte* node=sch::field<Byte*>(head,0);
+            if (heap::invalid || heap::issued!=before+inserted || heap::released!=freed ||
+                sch::field<uint64_t>(results,0x10)!=unsigned(inserted) ||
+                node!=sch::field<Byte*>(head,8) || node!=buckets[4] || node!=buckets[5] ||
+                (node!=head)!=inserted) return false;
+            if (inserted) {
+                if (sch::field<Byte*>(node,0)!=head || sch::field<Byte*>(node,8)!=head ||
+                    sch::field<uint32_t>(node,0x10)!=37 || memcmp(node+0x14,payload,sizeof payload)) return false;
+                heap::release(node,32);
+                if (heap::invalid || heap::released!=freed+1) return false;
+            }
         }
         void* predicateMethods[]{reinterpret_cast<void*>(rr::copyCallback),nullptr,
             reinterpret_cast<void*>(rr::accept),nullptr,reinterpret_cast<void*>(rr::releaseCallback)};
@@ -1169,7 +1210,7 @@ int cacheGroupTest(nmb::HookRegistry& registry,const nmb_test::OfflineImage& fil
            substitute(steam?0x43d82b0:0x43d49d0,pool_test::child_test::moveBytes) &&
            substitute(steam?0x43d5968:0x43d2088,pool_test::poolAllocate) &&
            substitute(steam?0x43d5960:0x43d2080,pool_test::child_test::release));
-    VERIFY(!group::prepared(registry) && group::installWalks(registry)==MH_OK &&
+    VERIFY(group::prepared(registry) &&
            group::installWalks(registry)==MH_ERROR_UNSUPPORTED_FUNCTION);
     VERIFY(substitute(steam?0x2368630:0x2364c80,pool_test::reward_regions::zero) &&
            substitute(0x51370,pool_test::fold) && substitute(steam?0x43f1ee0:0x43ee600,pool_test::decimal));
@@ -1216,6 +1257,22 @@ int cacheGroupTest(nmb::HookRegistry& registry,const nmb_test::OfflineImage& fil
         VERIFY(NmbMinHookGetPatch(spec.target,&patch.address,patch.expected.data(),patch.expected.size(),&patch.size));
         VERIFY(patch.address==spec.target && patch.size==5 && !memcmp(spec.target,patch.expected.data(),5));
     }
+    // A partial activation must leave the stock count and getter together.
+    auto missingWalk=image+(steam?0xadde40:0xada4a0);
+    VERIFY(dormant() && MH_DisableHook(missingWalk)==MH_OK &&
+           group::installWalks(registry)==MH_ERROR_UNSUPPORTED_FUNCTION);
+    for (auto& site:steam?nmb::region::walks::steamSites:nmb::region::walks::ubisoft) {
+        auto stock=site.encoding(false);
+        VERIFY(!memcmp(image+site.operand,stock.bytes,stock.size) && image[site.after-5]==0xe8);
+    }
+    VERIFY(MH_EnableHook(missingWalk)==MH_OK && group::installWalks(registry)==MH_OK &&
+           group::installWalks(registry)==MH_ERROR_UNSUPPORTED_FUNCTION);
+    // At this point publication can succeed. Simulate lost hooks without
+    // running game code, restoring each before the next check.
+    for (auto target:{last,reward}) {
+        VERIFY(MH_DisableHook(target)==MH_OK && dormant() && !es::draw::routes->ready());
+        VERIFY(MH_EnableHook(target)==MH_OK);
+    }
     for (auto target:{image+(steam?0x2025c90:0x20222e0),image+(steam?0x2026190:0x20227e0),
                      image+(steam?0xf6c530:0xf68b90),image+(steam?0xadde40:0xada4a0),
                      image+(steam?0xaddb00:0xada160),image+(steam?0xa64d90:0xa61440),
@@ -1235,6 +1292,7 @@ int cacheGroupTest(nmb::HookRegistry& registry,const nmb_test::OfflineImage& fil
     std::swap(registry,late);
     VERIFY(group::publish(registry) && !group::publish(registry) && group::text.routes->ready() &&
            sch::binding.load()==&*group::cache && !group::text.routes->current());
+    VERIFY(replacement_test::concurrentOwners(image,steam)==0);
     VERIFY(regionalCacheTest(file,steam)==0);
     VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK);
     sch::binding=nullptr;

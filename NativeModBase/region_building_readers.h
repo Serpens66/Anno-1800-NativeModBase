@@ -49,6 +49,14 @@ public:
     SearchWindow()=default;
     SearchWindow(const SearchWindow&)=delete;
     const void* cell() const noexcept {return &pointer_;}
+    // A single XML pass can build the index more than once. Read the
+    // revision under the same lock that retires the borrowed filters.
+    uint64_t generation() noexcept {
+        AcquireSRWLockShared(&lock_);
+        auto value=owner_?source_.generation:0;
+        ReleaseSRWLockShared(&lock_);
+        return value;
+    }
     void withdrawExtras() noexcept {retire(8*24);}
     // Before the native builder frees the old arrays or the manager exits.
     // A caller synchronizing multiple reset notifications must also
@@ -139,6 +147,7 @@ struct ListCalls {
 };
 
 class ReaderPlan {
+    friend class nmb::region::walks::Group;
     struct Range {unsigned start,end; uint64_t stamp;};
     struct Pair {unsigned load,operand;};
     using Ranges=std::array<Range,6>;

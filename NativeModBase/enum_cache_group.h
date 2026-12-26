@@ -1,5 +1,10 @@
 #pragma once
 #include "enum_reward_walk.h"
+#include "enum_region_fields.h"
+#include "enum_building_index.h"
+#ifdef NMB_ENUM_REGION_TRIAL
+#include "enum_replacement_publish.h"
+#endif
 
 namespace nmb::enum_sources::cache_group {
 namespace ia=item_allocation;
@@ -13,12 +18,17 @@ inline std::array<void*,8> workers{};
 inline std::optional<region::property_hooks::Group> properties;
 inline std::array<void*,6> rewardSites{};
 inline std::optional<region::walks::Group> walks;
+inline std::optional<regional_fields::Group> regional;
+inline std::optional<building_index::Group> buildings;
+#ifdef NMB_ENUM_REGION_TRIAL
+inline std::optional<replacement_hooks::Group> replacements;
+#endif
 inline size_t firstRange{},endRange{};
 
 // Serialized host setup, before creation. The registry itself must keep
 // its address because the reader checks use it again before publication.
 inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
-                    bool regionalRewards=false) {
+                    bool regionalRewards=false,bool regionalFields=false) {
     if (owner || cache || draw::routes || text.routes || scheduler::binding || scheduler::checked || registry.rejection()) return false;
     auto prior=registry;
     const auto offset=prior.hooks().size();
@@ -29,6 +39,11 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
         labels={};
         weights={};
         fields={};
+#ifdef NMB_ENUM_REGION_TRIAL
+        replacements.reset();
+#endif
+        buildings.reset();
+        regional.reset();
         walks.reset();
         draw::routes.reset();
         properties.reset();
@@ -42,7 +57,7 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
         if (registry.hooks().size()!=offset+workers.size() ||
             (regionalRewards && (!properties.emplace(imageBase,steamProfile).prepare(registry) ||
                           !draw::prepare(registry,imageBase,steamProfile) ||
-                          !walks.emplace(imageBase,steamProfile).prepare(registry)))) {
+                          !walks.emplace(imageBase,steamProfile,regionalFields).prepare(registry)))) {
             restore();
             return false;
         }
@@ -50,7 +65,12 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
         cache.emplace(routes);
         const auto expected=offset+workers.size()+(regionalRewards?rewardSites.size()+4:0);
         if (registry.hooks().size()!=expected || !routes.prepare(registry) ||
-            !routes.prepareColumns<labels,weights,fields>()) {
+            !routes.prepareColumns<labels,weights,fields>() ||
+            (regionalFields && (!regionalRewards || !regional.emplace(imageBase,steamProfile).prepare(registry) ||
+#ifdef NMB_ENUM_REGION_TRIAL
+                                !replacements.emplace(imageBase,steamProfile).prepare(registry) ||
+#endif
+                                !buildings.emplace(imageBase,steamProfile).prepare(registry)))) {
             restore();
             return false;
         }
@@ -67,7 +87,10 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
     return true;
 }
 inline bool owns(const void* target) noexcept {
-    return target && text.routes && (text.routes->owns(target) || (walks && walks->owns(target)) ||
+#ifdef NMB_ENUM_REGION_TRIAL
+    if (replacements && replacements->owns(target)) return true;
+#endif
+    return target && text.routes && (text.routes->owns(target) || (buildings && buildings->owns(target)) || (regional && regional->owns(target)) || (walks && walks->owns(target)) ||
         (properties && std::find(rewardSites.begin(),rewardSites.end(),target)!=rewardSites.end()) ||
         std::find(workers.begin(),workers.end(),target)!=workers.end());
 }
@@ -97,14 +120,21 @@ inline bool reserve(const HookRegistry& registry,HookRegistry& reserved) {
 inline bool created(const HookRegistry& registry) {
     if (owner!=&registry) return false;
     scheduler::checked=nullptr;
-    return text.routes->prepared() && (!properties || (draw::routes->prepared() && properties->prepared(registry))) &&
+#ifdef NMB_ENUM_REGION_TRIAL
+    if (replacements && !replacements->verify(registry,replacement_hooks::Phase::Created)) return false;
+#endif
+    return (!regional || regional->verify(registry,regional_fields::Phase::Created)) &&
+           (!buildings || buildings->verify(registry,building_index::Phase::Created)) &&
+           text.routes->prepared() && (!properties || (draw::routes->prepared() && properties->prepared(registry))) &&
            scheduler::prepared(registry);
 }
-// All trampolines must exist, with none of the entries enabled yet.
-// A failed or partial installation is terminal for this startup.
+// Call after ApplyQueued and the host's integrity check. Keep the
+// scheduler receipt for publication after the loop edits succeed.
 inline MH_STATUS installWalks(const HookRegistry& registry) {
-    if (!walks || !created(registry)) return MH_ERROR_UNSUPPORTED_FUNCTION;
-    scheduler::checked=nullptr;
+    if (!walks || owner!=&registry || scheduler::checked!=&registry) return MH_ERROR_UNSUPPORTED_FUNCTION;
+#ifdef NMB_ENUM_REGION_TRIAL
+    if (buildings) return buildings->install(registry,*walks);
+#endif
     return walks->install(registry);
 }
 inline bool prepared(const HookRegistry& registry) {
@@ -113,7 +143,13 @@ inline bool prepared(const HookRegistry& registry) {
 // No new source receipt is visible until the host publishes its catalog.
 // Keep both sides dormant on a partial queue or a late conflict.
 inline bool publish(const HookRegistry& registry) {
-    if (owner!=&registry || (walks && !walks->enabled(registry))) return false;
+    if (owner!=&registry || (regional && !regional->verify(registry,regional_fields::Phase::Enabled)) ||
+        (buildings && !buildings->verify(registry,building_index::Phase::Enabled)) ||
+        (walks && !walks->enabled(registry))) return false;
+#ifdef NMB_ENUM_REGION_TRIAL
+    if (replacements && !replacements->verify(registry,replacement_hooks::Phase::Enabled)) return false;
+    if (buildings && !buildings->enabled()) return false;
+#endif
     auto activate=[&]{return scheduler::publish(registry,*cache,true,properties?&*properties:nullptr);};
     if (properties ? !draw::routes->publishWith(&registry,activate) : !activate()) return false;
     owner=nullptr;

@@ -3444,7 +3444,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionCraftingPopup
                                                  : Layout<Tag>{Hash, 0x44};
     inline static constexpr Field<Tag,std::array<std::byte,32>> itemFilterPerRegion{layout, 0x24}; // b32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionGlobalConfig {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3452,6 +3452,15 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionGlobalConfig 
                                                  : Layout<Tag>{Hash, 0x10D8};
     inline static constexpr Field<Tag,std::uintptr_t> guidGroupBegin{layout, 0x10C8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> guidGroupEnd{layout, 0x10D0}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionGlobalConfigClone {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10E0)
+                                                 : Layout<Tag>{Hash, 0x10E0};
+    inline static constexpr Field<Tag,std::uintptr_t> asset{layout, 0x8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> guidGroupLimit{layout, 0x10D8}; // ptr
 };
 // enums.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionGlobalConstructionAIBalancing {
@@ -5445,6 +5454,8 @@ using RegionCraftingPopup = detail::RegionCraftingPopup<profiles::ubisoft34203, 
 static_assert(RegionCraftingPopup::layout.extent > 0);
 using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::ubisoft34203, true>;
 static_assert(RegionGlobalConfig::layout.extent > 0);
+using RegionGlobalConfigClone = detail::RegionGlobalConfigClone<profiles::ubisoft34203, true>;
+static_assert(RegionGlobalConfigClone::layout.extent > 0);
 using RegionGlobalConstructionAIBalancing = detail::RegionGlobalConstructionAIBalancing<profiles::ubisoft34203, true>;
 static_assert(RegionGlobalConstructionAIBalancing::layout.extent > 0);
 using RegionGoodFilterRow = detail::RegionGoodFilterRow<profiles::ubisoft34203, true>;
@@ -6412,6 +6423,8 @@ using RegionCraftingPopup = detail::RegionCraftingPopup<profiles::ubisoft34203>;
 static_assert(RegionCraftingPopup::layout.extent > 0);
 using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::ubisoft34203>;
 static_assert(RegionGlobalConfig::layout.extent > 0);
+using RegionGlobalConfigClone = detail::RegionGlobalConfigClone<profiles::ubisoft34203>;
+static_assert(RegionGlobalConfigClone::layout.extent > 0);
 using RegionGlobalConstructionAIBalancing = detail::RegionGlobalConstructionAIBalancing<profiles::ubisoft34203>;
 static_assert(RegionGlobalConstructionAIBalancing::layout.extent > 0);
 using RegionGoodFilterRow = detail::RegionGoodFilterRow<profiles::ubisoft34203>;
@@ -7380,6 +7393,8 @@ using RegionCraftingPopup = detail::RegionCraftingPopup<profiles::steam34201>;
 static_assert(RegionCraftingPopup::layout.extent > 0);
 using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::steam34201>;
 static_assert(RegionGlobalConfig::layout.extent > 0);
+using RegionGlobalConfigClone = detail::RegionGlobalConfigClone<profiles::steam34201>;
+static_assert(RegionGlobalConfigClone::layout.extent > 0);
 using RegionGlobalConstructionAIBalancing = detail::RegionGlobalConstructionAIBalancing<profiles::steam34201>;
 static_assert(RegionGlobalConstructionAIBalancing::layout.extent > 0);
 using RegionGoodFilterRow = detail::RegionGoodFilterRow<profiles::steam34201>;

@@ -345,20 +345,17 @@ inline constexpr unsigned edges[][4]{
     {0x73637d,0x739c3d,0x98f20,0x98f20},
     {0x736397,0x739c57,0x98ec0,0x98ec0}
 };
-inline bool prepare(HookRegistry& registry,Byte* base,bool s) {
-    if (!base) return false;
-    auto staged=registry;
-    for (auto& e:targets) {
-        auto spec=e.hook;
-        spec.target=base+(s?e.s:e.u);
-        Byte bytes[16]{};
-        auto expected=s && e.u==0xb3660
+inline const char* expectedEntry(const Entry& e,bool s) {
+    return s && e.u==0xb3660
             ? "\x48\x89\x54\x24\x08\x48\x8d\x05\x64\xdf\xf9\x04\x48\x89\x02\x4c" : e.bytes;
-        if (!unique_types::read(spec.target,bytes,sizeof bytes) ||
-            std::memcmp(bytes,expected,sizeof bytes) || !staged.require(spec)) return false;
-    }
+}
+inline bool dependencies(Byte* base,bool s) {
+    if (!base) return false;
     for (auto& edge:edges)
         if (!src::direct(base,edge[s],edge[2+s])) return false;
+    // The session group trampoline branches here on a null manager.
+    Byte terminal{};
+    if (!unique_types::read(base+(s?0x739c6b:0x7363ab),&terminal,1) || terminal!=0xc3) return false;
     Byte lookup[16]{};
     if (!unique_types::read(base+(s?0x366b40:0x363850),lookup,sizeof lookup) ||
         std::memcmp(lookup,"\x48\x89\x5c\x24\x08\x57\x48\x83\xec\x20\x48\x8b\xf9\x8b\xda\x44",16)) return false;
@@ -379,6 +376,19 @@ inline bool prepare(HookRegistry& registry,Byte* base,bool s) {
         !pointer((s?0x50515d0:0x504e550)+0x10,0xb3570) ||
         !pointer((s?0x50e2e98:0x50df808)+8,s?0x91a420:0x916ad0) ||
         !unique_types::read(base+0xc8875,dispatch,3) || std::memcmp(dispatch,"\xff\x50\x10",3)) return false;
+    return true;
+}
+inline bool prepare(HookRegistry& registry,Byte* base,bool s) {
+    if (!dependencies(base,s)) return false;
+    auto staged=registry;
+    for (auto& e:targets) {
+        auto spec=e.hook;
+        spec.target=base+(s?e.s:e.u);
+        Byte bytes[16]{};
+        auto expected=expectedEntry(e,s);
+        if (!unique_types::read(spec.target,bytes,sizeof bytes) ||
+            std::memcmp(bytes,expected,sizeof bytes) || !staged.require(spec)) return false;
+    }
     registry=std::move(staged);
     return true;
 }

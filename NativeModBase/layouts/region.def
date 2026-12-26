@@ -277,3 +277,15 @@ NMB_FIELD(loadState, 0x20, u32)
 NMB_FIELD(loadJob, 0x28, ptr)
 NMB_FIELD(manager, 0x208, ptr)
 NMB_END()
+
+// GlobalConfig property 1FC, borrowed during the synchronous copy.
+NMB_LAYOUT(RegionGlobalConfig, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(guidGroupBegin, 0x10C8, ptr)
+NMB_FIELD(guidGroupEnd, 0x10D0, ptr)
+NMB_END()
+
+// Additional ownership and capacity checks for cloning, separate from lookup.
+NMB_LAYOUT(RegionGlobalConfigClone, Both, "enum-profile-comparison.md")
+NMB_FIELD(asset, 0x08, ptr)
+NMB_FIELD(guidGroupLimit, 0x10D8, ptr)
+NMB_END()
