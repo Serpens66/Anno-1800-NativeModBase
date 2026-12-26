@@ -67,6 +67,16 @@ The startup log reports capability states and reasons, plus the guarded and actu
 hooks. An explicit, read-only integrity check is available through the optional `NativeModBaseCheckHooksV1` export.
 See the [diagnostic contract](../Documentation/reverse-engineering/native-modbase-development.md#diagnose-the-installed-host).
 
+## Enum extensions and socket support
+
+The regular NativeModBase target includes the socket bindings. Use the matching [NativeEnumExtensions module](../NativeEnumExtensions/README.md#register-socket-groups-and-radius-categories) for registration and examples. The module supplies names and archive definitions. The host owns the loader, XML, cache and gameplay hooks. NativeFixes is optional.
+
+The socket path requires the exclusive enum archive and source pair, both UniqueType and ModuleParent capabilities, and no competing save provider. The regular configuration accepts UniqueType, SocketExclusiveGroup and SocketScopeRadiusOverlapCategory. Region, ItemAllocation and FreeAreaType remain outside this registration path. The original allocation search range remains unchanged.
+
+A successful startup logs `enum sockets ready for loader selection, allocation search unchanged`. This precedes mod selection. On a clean socket preflight failure the host restores the prior hook plan and logs `ERROR enum socket preflight failed, continuing with UniqueType only`. Later hook verification or publication failures can prevent activation. Restart after a failure and check the log before using an affected save.
+
+The Ubisoft 34203 single-player test covered group conflicts, independent equipment and saved items. Radius overlap and Steam 34201 have offline evidence only. Individual group label rendering and multiplayer remain unverified.
+
 ## Offline verification and staging
 
 Pass NMB_UBISOFT_EXE and NMB_STEAM_EXE as local CMake cache paths to the exact audited inputs to enable both-build

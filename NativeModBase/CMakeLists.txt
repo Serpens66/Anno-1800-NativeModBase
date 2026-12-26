@@ -38,7 +38,7 @@ add_compile_definitions($<$<COMPILE_LANGUAGE:CXX>:_DISABLE_CONSTEXPR_MUTEX_CONST
 add_library(NativeModBase MODULE host.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp module_parent_hooks.cpp)
 target_compile_features(NativeModBase PRIVATE cxx_std_20)
 target_compile_options(NativeModBase PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
-target_compile_definitions(NativeModBase PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_compile_definitions(NativeModBase PRIVATE NMB_ENUM_SOCKETS WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(NativeModBase PRIVATE minhook bcrypt nmb_ffi)
 set_target_properties(NativeModBase PROPERTIES SUFFIX ".asi")
 

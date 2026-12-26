@@ -570,7 +570,8 @@ inline uint64_t publish(Sources& selected,Plan& plan,uintptr_t registry,region::
     }
     if (!request.size) {
         const bool ok=plan.matches() && unique_types::registryMatches(plan.base,plan.l,registry);
-        logLine(ok ? "enum sources verified, no new entries" : "enum table integrity failed");
+        logLine(ok ? (socketOnly ? "enum sources verified, socket catalog staged, no new UniqueType entries" :
+                      "enum sources verified, no new entries") : "enum table integrity failed");
         if (ok && trial) *trial=*staged;
         if (ok && allocations) *allocations=std::move(request.allocations);
         if (ok && freeAreas) *freeAreas=std::move(request.freeAreas);
