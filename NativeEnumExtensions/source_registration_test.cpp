@@ -316,22 +316,22 @@ void CarryRegion(const Source& mod) {
     Require(EncodeAll({},regions,reserved,host.input)==Status::Ok,"fixture region");
     host.Exchange(worlds,1,NMB_ENUM_STAGE);
     host.Exchange(worlds,1,NMB_ENUM_CONFIRM);
-    Require(host.output==host.input && host.routes.empty() && host.table.size()==40,"spurious route");
+    Require(host.output==host.input && host.routes.empty() && host.table.size()==38,"spurious route");
 
-    Directory incoming{{{mod.modId,"UniqueType","North"},67,40,0}};
+    Directory incoming{{{mod.modId,"UniqueType","North"},67,38,0}};
     Require(EncodeAll(incoming,regions,reserved,host.input)==Status::Ok,"fixture both");
     host.output.clear();
     host.Exchange(worlds,2,NMB_ENUM_STAGE);
     host.Exchange(worlds,2,NMB_ENUM_CONFIRM);
     Require(host.output==host.input && host.routes.size()==1 && host.routes[0].saved_id==67 &&
-        host.routes[0].incoming && host.table.size()==41,"lost inactive region");
+        host.routes[0].incoming && host.table.size()==39,"lost inactive region");
 
     Host active;
     SourceRegistration source(Host::Log);
     nee::WorldDirectory first(source);
     active.mods={mod};
     active.Send(source);
-    Require(active.table.size()==41,"active source");
+    Require(active.table.size()==39,"active source");
     for (unsigned i=0;i<FirstOrdinal;++i) reserved[i]=active.table[i].name;
     Require(EncodeAll({},regions,reserved,active.input)==Status::Ok,"inactive region input");
     active.Exchange(first,1,NMB_ENUM_STAGE);
@@ -916,7 +916,7 @@ void RegionSources(Fixture& files) {
     Require(host.calls==1 && host.prefix.empty(),"failed transaction published");
     host.reject=false;
     host.Send(sources);
-    Require(host.prefix.size()==1 && host.table.size()==40,"region-only registration");
+    Require(host.prefix.size()==1 && host.table.size()==38,"region-only registration");
     host.Exchange(worlds,1,NMB_ENUM_STAGE);
     host.Exchange(worlds,1,NMB_ENUM_CONFIRM);
     std::array<const char*,FirstOrdinal> reserved{};
@@ -943,7 +943,7 @@ void RegionSources(Fixture& files) {
     host.malformed=false;
     host.mods={files.b,files.a};
     host.Send(sources);
-    Require(host.prefix.size()==2 && host.table.size()==41 && host.log.size()==1,"mixed categories");
+    Require(host.prefix.size()==2 && host.table.size()==39 && host.log.size()==1,"mixed categories");
     for (unsigned i=0;i<FirstOrdinal;++i) reserved[i]=host.table[i].name;
     host.Exchange(worlds,2,NMB_ENUM_STAGE);
     host.Exchange(worlds,2,NMB_ENUM_CONFIRM);
@@ -1057,14 +1057,14 @@ void Worlds(Fixture& files) {
     tail=loaded.Tail(6);
     restarted.table.push_back(tail.front());
     auto privateA=loaded.Confirm(6,restarted.table,restarted.sequence);
-    Require(privateA && privateA->mapping.ReadId(67)==saved::Numbers{68,41} &&
+    Require(privateA && privateA->mapping.ReadId(67)==saved::Numbers{68,39} &&
         !privateA->mapping.ReadId(68) && !loaded.Active(6),"private translation before children");
     loaded.Abort(6);
     Require(!loaded.Commit(loadA,restarted.sequence) && sources.ProposedProcess().size()==2,"aborted publication");
     auto b=missing(7);
     Require(loaded.Stage(b,restarted.table,restarted.sequence) && loaded.Confirm(7,restarted.table,restarted.sequence) && loaded.Commit(b,restarted.sequence),"world B");
     auto activeB=loaded.Active(7);
-    Require(activeB->mapping.Saved().size()==1 && !activeB->mapping.FromProcessOrdinal(41),"B inherited A");
+    Require(activeB->mapping.Saved().size()==1 && !activeB->mapping.FromProcessOrdinal(39),"B inherited A");
     loadA.world_generation=8;
     Require(loaded.Stage(loadA,restarted.table,restarted.sequence) && loaded.Tail(8).empty() && loaded.Confirm(8,restarted.table,restarted.sequence),
             "reuse canceled slot");
@@ -1093,8 +1093,8 @@ void Worlds(Fixture& files) {
     auto returned=present(9,extended);
     Require(loaded.Stage(returned,restarted.table,restarted.sequence) && loaded.Confirm(9,restarted.table,restarted.sequence),"owner return");
     loaded.Retire(8);
-    Require(loaded.Commit(returned,restarted.sequence) && loaded.Active(9)->mapping.ReadId(68)==saved::Numbers{67,40} &&
-            loaded.Active(9)->mapping.ReadId(67)==saved::Numbers{68,41},"stable identity");
+    Require(loaded.Commit(returned,restarted.sequence) && loaded.Active(9)->mapping.ReadId(68)==saved::Numbers{67,38} &&
+            loaded.Active(9)->mapping.ReadId(67)==saved::Numbers{68,39},"stable identity");
     auto changed=present(10,extended);
     Require(loaded.Stage(changed,restarted.table,restarted.sequence),"source reload fixture");
     restarted.Send(sources);
@@ -1113,24 +1113,24 @@ void Worlds(Fixture& files) {
     SourceRegistration retried(Host::Log);
     rollback.mods={files.a,files.b};
     rollback.Send(retried);
-    Require(rollback.table.size()==42,"proposal");
-    rollback.table.resize(41);
+    Require(rollback.table.size()==40,"proposal");
+    rollback.table.resize(39);
     rollback.Send(retried);
     Require(!rollback.calls,"partial rollback accepted");
-    rollback.table.resize(40);
+    rollback.table.resize(38);
     rollback.mods={files.a};
     rollback.Send(retried);
-    Require(rollback.calls==1 && rollback.table.size()==41 && rollback.table[40].id==67 &&
-        !strcmp(rollback.table[40].name,"Zulu"),"complete rollback prevented retry");
+    Require(rollback.calls==1 && rollback.table.size()==39 && rollback.table[38].id==67 &&
+        !strcmp(rollback.table[38].name,"Zulu"),"complete rollback prevented retry");
     WorldDirectory accepted(retried);
     Require(accepted.Stage(missing(1),rollback.table,rollback.sequence),"verified source prefix");
-    rollback.table.resize(40);
+    rollback.table.resize(38);
     rollback.Send(retried);
     Require(!rollback.calls,"confirmed prefix shortened");
     Host constrained;
     SourceRegistration limited(Host::Log);
     WorldDirectory blank(limited);
-    constrained.Send(limited,40);
+    constrained.Send(limited,38);
     Require(!blank.Stage(present(1,a),constrained.table,constrained.sequence),"ignored host limit");
     Require(!blank.Stage(missing(2),constrained.table,0),"missing host receipt");
     auto empty=missing(3);
@@ -1152,19 +1152,19 @@ void FullArchive(Fixture& files) {
     SourceRegistration sources(Host::Log);
     WorldDirectory directory(sources);
     std::string xml="<Enums>";
-    for (unsigned i=1;i<=85;++i)
+    for (unsigned i=1;i<=87;++i)
         xml+="<UniqueType Name=\"Capacity"+std::to_string(1000+i).substr(1)+"\"/>";
     xml+=R"(<UniqueType Name="Terminal"/><UniqueType Name="ZZOverflow"/><UniqueType Name="Mod1"/><UniqueType Name="Duplicate"/></Enums>)";
     files.Write(files.a,xml);
     files.Write(files.b,R"(<Enums><UniqueType Name="AnotherFamily"/><UniqueType Name="duplicate"/></Enums>)");
     first.mods={files.a,files.b};
     first.Send(sources);
-    Require(first.log.size()==4 && first.last==87 && first.table.size()==127 &&
+    Require(first.log.size()==4 && first.last==89 && first.table.size()==127 &&
             !std::strcmp(first.table[126].name,"Terminal"),"full source selection");
     first.Exchange(directory,1,NMB_ENUM_STAGE);
     Require(first.calls==2 && !first.last && first.output.empty(),"fresh stage");
     first.Exchange(directory,1,NMB_ENUM_CONFIRM);
-    Require(first.routes.size()==87 && !first.output.empty(),"fresh directory");
+    Require(first.routes.size()==89 && !first.output.empty(),"fresh directory");
 
     // Restart with no content mods. All incoming routes must come from the
     // save, even when the previous world filled the entire physical suffix.
@@ -1172,20 +1172,20 @@ void FullArchive(Fixture& files) {
     SourceRegistration receiver(Host::Log);
     WorldDirectory restored(receiver);
     empty.Send(receiver);
-    Require(empty.calls==1 && !empty.last && empty.table.size()==40,"empty startup");
+    Require(empty.calls==1 && !empty.last && empty.table.size()==38,"empty startup");
     empty.input=first.output;
     empty.Exchange(restored,1,NMB_ENUM_STAGE);
-    Require(empty.calls==2 && empty.last==87 && empty.output.empty() && empty.table.size()==127,
+    Require(empty.calls==2 && empty.last==89 && empty.output.empty() && empty.table.size()==127,
             "restore full suffix");
     empty.Exchange(restored,1,NMB_ENUM_CONFIRM);
-    Require(empty.output==first.output && empty.routes.size()==87,"directory changed without owners");
-    for (unsigned i=0;i<87;++i) {
+    Require(empty.output==first.output && empty.routes.size()==89,"directory changed without owners");
+    for (unsigned i=0;i<89;++i) {
         const auto& out=first.routes[i];
         const auto& in=empty.routes[i];
-        Require(out.saved_id==67+i && out.saved_ordinal==40+i && out.process_ordinal==40+i && !out.incoming &&
+        Require(out.saved_id==67+i && out.saved_ordinal==38+i && out.process_ordinal==38+i && !out.incoming &&
                 in.saved_id==out.saved_id && in.saved_ordinal==out.saved_ordinal &&
                 in.process_ordinal==out.process_ordinal && in.incoming==1 &&
-                empty.table[40+i].id==67+i && !std::strcmp(first.table[40+i].name,empty.table[40+i].name),
+                empty.table[38+i].id==67+i && !std::strcmp(first.table[38+i].name,empty.table[38+i].name),
                 "full restore route mismatch");
     }
     empty.output.clear();
@@ -1193,7 +1193,7 @@ void FullArchive(Fixture& files) {
     Require(empty.output.empty(),"replayed confirmation");
 
     // Two worlds can use the same ID for different names. Reproduce the
-    // observed 153/68 collision without depending on private game saves.
+    // 155/68 collision at the new limit without depending on private game saves.
     files.Write(files.a,R"(<Enums><UniqueType Name="Terminal"/></Enums>)");
     files.Write(files.b,R"(<Enums><UniqueType Name="AnotherFamily"/></Enums>)");
     Host small;
@@ -1204,14 +1204,14 @@ void FullArchive(Fixture& files) {
     small.Exchange(shortDirectory,1,NMB_ENUM_STAGE);
     small.Exchange(shortDirectory,1,NMB_ENUM_CONFIRM);
     Require(small.routes.size()==2 && small.routes[1].saved_id==68 &&
-            !std::strcmp(small.table[41].name,"Terminal"),"short world fixture");
+            !std::strcmp(small.table[39].name,"Terminal"),"short world fixture");
     for (bool active:{false,true}) for (bool shortFirst:{false,true}) {
         Host game;
         SourceRegistration current(Host::Log);
         WorldDirectory worlds(current);
         if (active) game.mods={files.a};
         game.Send(current);
-        const unsigned terminal=active?40:shortFirst?41:126;
+        const unsigned terminal=active?38:shortFirst?39:126;
         for (unsigned generation=1;generation<=3;++generation) {
             const bool two=generation==2?!shortFirst:shortFirst;
             game.input=two?small.output:first.output;
@@ -1219,18 +1219,18 @@ void FullArchive(Fixture& files) {
             game.routes.clear();
             game.Exchange(worlds,generation,NMB_ENUM_STAGE);
             game.Exchange(worlds,generation,NMB_ENUM_CONFIRM);
-            Require(game.output==game.input && game.routes.size()==(two?2u:87u) &&
-                    game.table.size()==(generation==1 && two?42u:127u),"world directory leaked");
+            Require(game.output==game.input && game.routes.size()==(two?2u:89u) &&
+                    game.table.size()==(generation==1 && two?40u:127u),"world directory leaked");
             const auto& original=two?small:first;
             for (size_t i=0;i<game.routes.size();++i) {
                 const auto& route=game.routes[i];
-                Require(route.incoming==1 && route.saved_id==67+i && route.saved_ordinal==40+i &&
+                Require(route.incoming==1 && route.saved_id==67+i && route.saved_ordinal==38+i &&
                         route.process_ordinal<game.table.size() &&
-                        !std::strcmp(game.table[route.process_ordinal].name,original.table[40+i].name),
+                        !std::strcmp(game.table[route.process_ordinal].name,original.table[38+i].name),
                         "world selected a different process name");
             }
             Require(game.routes.back().process_ordinal==terminal &&
-                    game.routes.back().saved_id==(two?68:153),"unstable terminal key");
+                    game.routes.back().saved_id==(two?68:155),"unstable terminal key");
         }
         // A fresh world receives only active families. An empty successful
         // freeze must be distinguishable from a missing provider callback.
@@ -1247,7 +1247,7 @@ void FullArchive(Fixture& files) {
             Require(saved::DecodeWorld(game.output,reserved,rows,areas,menus,&items)==saved::Status::Ok &&
                     areas.empty() && items.empty() && menus.empty() && rows.size()==1 &&
                     rows.front().definition.name=="Terminal" && rows.front().definition.modId==files.a.modId &&
-                    rows.front().ordinal==40 && rows.front().id==67 &&
+                    rows.front().ordinal==38 && rows.front().id==67 &&
                     game.routes.size()==1 && !game.routes[0].incoming &&
                     game.routes[0].process_ordinal==terminal && game.routes[0].saved_id==67,
                     "fresh world inherited a dormant registration");
@@ -1272,9 +1272,20 @@ int main() try {
     RegionSources(files);
     Worlds(files);
     FullArchive(files);
+    {
+        Host demo;
+        SourceRegistration claims(Host::Log);
+        files.Write(files.a,R"(<Enums><UniqueType Name="Mod22"/><UniqueType Name="Mod20"/><UniqueType Name="Mod21"/></Enums>)");
+        demo.mods={files.a};
+        demo.Send(claims);
+        Require(demo.calls==1 && demo.last==2 && demo.log.size()==1 && demo.table.size()==40 &&
+                !strcmp(demo.table[38].name,"Mod21") && demo.table[38].id==67 &&
+                !strcmp(demo.table[39].name,"Mod22") && demo.table[39].id==68,
+                "only Mod20 is reserved among these three names");
+    }
     Host host;
     SourceRegistration receiver(Host::Log);
-    files.Write(files.a, R"(<Enums><UniqueType Name="Zulu"/><UniqueType Name="Mod21"/></Enums>)");
+    files.Write(files.a, R"(<Enums><UniqueType Name="Zulu"/><UniqueType Name="Mod20"/></Enums>)");
     files.Write(files.b, R"(<Enums><UniqueType Name="Apple"/></Enums>)");
     host.mods = {files.a, files.b};
     host.Send(receiver, 127, true);
@@ -1291,12 +1302,12 @@ int main() try {
         receiver.ProposedActive().empty(), "rejected state leaked");
     host.reject = false;
     host.Send(receiver);
-    Require(host.calls == 1 && host.table.size() == 42 && host.log.size() == 1, "initial transaction");
-    Require(!strcmp(host.table[40].name, "Apple") && host.table[40].id == 67 &&
-            !strcmp(host.table[41].name, "Zulu") && host.table[41].id == 68, "wrong assignment");
+    Require(host.calls == 1 && host.table.size() == 40 && host.log.size() == 1, "initial transaction");
+    Require(!strcmp(host.table[38].name, "Apple") && host.table[38].id == 67 &&
+            !strcmp(host.table[39].name, "Zulu") && host.table[39].id == 68, "wrong assignment");
     auto first = receiver.ProposedProcess();
-    Require(first.size() == 2 && first[0].definition.modId == "beta" && first[0].ordinal == 40 &&
-        first[1].definition.modId == "alpha" && first[1].ordinal == 41, "lost owners");
+    Require(first.size() == 2 && first[0].definition.modId == "beta" && first[0].ordinal == 38 &&
+        first[1].definition.modId == "alpha" && first[1].ordinal == 39, "lost owners");
     std::reverse(host.mods.begin(), host.mods.end());
     host.Send(receiver);
     Require(host.calls == 1 && !host.last && receiver.ProposedProcess() == first, "order-dependent reload");
@@ -1307,23 +1318,23 @@ int main() try {
         receiver.ProposedProcess() == first, "removed source reused");
     host.mods = {files.a};
     files.Write(files.a, R"(<Enums><UniqueType Name="apple"/><UniqueType Name="zULU"/><UniqueType Name="Aardvark"/></Enums>)");
-    host.Send(receiver, 42);
+    host.Send(receiver, 40);
     Require(host.calls == 1 && !host.last && host.log.size() == 2 &&
         receiver.ProposedActive().size() == 1 && receiver.ProposedActive()[0] == first[1].definition,
         "owner, spelling or capacity");
     host.Send(receiver);
-    Require(host.calls == 1 && host.last == 1 && host.table[42].id == 69 &&
-        !strcmp(host.table[42].name, "Aardvark") && receiver.ProposedActive().size() == 2, "append");
+    Require(host.calls == 1 && host.last == 1 && host.table[40].id == 69 &&
+        !strcmp(host.table[40].name, "Aardvark") && receiver.ProposedActive().size() == 2, "append");
     auto process = receiver.ProposedProcess();
     host.mods.clear();
-    host.table[40].id = 82;
+    host.table[38].id = 82;
     host.Send(receiver);
     Require(!host.calls && !host.log.empty(), "changed dynamic ID");
-    host.table[40].id = 67;
-    host.table[41].name[0] = 'Y';
+    host.table[38].id = 67;
+    host.table[39].name[0] = 'Y';
     host.Send(receiver);
     Require(!host.calls && !host.log.empty(), "changed dynamic name");
-    host.table[41].name[0] = 'Z';
+    host.table[39].name[0] = 'Z';
     std::swap(host.table[1], host.table[2]);
     host.Send(receiver);
     Require(!host.calls && !host.log.empty(), "changed base order");

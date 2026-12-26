@@ -31,7 +31,7 @@ bool Base(Reserved reserved, Names& names) {
     names = {"count", "invalid", "[none]"};
     for (const char* name : reserved)
         if (!name || !*name || !names.insert(NameKey(name)).second) return false;
-    return names.contains("none") && names.contains("mod21") && names.contains("mod22");
+    return names.contains("none") && names.contains("mod1") && names.contains("mod20");
 }
 
 struct Domain {

@@ -15,7 +15,7 @@
 
 namespace es=nmb::enum_sources;
 namespace {
-unsigned logs{},mode{},calls{};
+unsigned logs{},mode{},calls{},reservedId{};
 bool failed{};
 std::string lastLog;
 void __cdecl report(const char* line) { ++logs; lastLog=line; }
@@ -108,10 +108,15 @@ uint64_t receive(const char* id,const void* bytes,uint32_t size) noexcept {
     if (strcmp(id,NMB_CAP_ENUM_SOURCES) || size!=sizeof api || api.sources!=1 ||
         api.source(0,owner,1,path,256) || api.source(1,owner,30,path,256) ||
         !api.source(0,owner,30,path,256) || wcscmp(path,L"C:\\Example\\one\\child") ||
-        strcmp(owner,"MyMod") || api.registered!=40 || api.limit!=127 ||
-        !api.entry(39,&row) || strcmp(row.name,"Mod22") || row.id!=66 ||
-        api.entry(40,&row)) failed=true;
+        strcmp(owner,"MyMod") || api.registered!=38 || api.limit!=127 ||
+        !api.entry(37,&row) || strcmp(row.name,"Mod20") || row.id!=64 ||
+        api.entry(38,&row)) failed=true;
     NmbEnumAddition tail{"Verified",67};
+    if (reservedId) {
+        tail.id=static_cast<uint16_t>(reservedId);
+        if (api.submit(&tail,1)) failed=true;
+        return 501;
+    }
     if (!api.submit(&tail,1)) failed=true;
     if (mode==1 && api.submit(&tail,1)) failed=true;
     return mode!=2 ? 501 : 0;
@@ -136,7 +141,7 @@ es::Pass archivePass;
 uint64_t exchange(const char* id,const void* bytes,uint32_t size) noexcept {
     if (strcmp(id,NMB_CAP_ENUM_ARCHIVE) || size!=sizeof(NmbEnumArchive)) return 0;
     const auto& api=*static_cast<const NmbEnumArchive*>(bytes);
-    if (api.generation!=44 || api.source_sequence!=501 || api.registered!=41 || api.bytes) return 0;
+    if (api.generation!=44 || api.source_sequence!=501 || api.registered!=39 || api.bytes) return 0;
     if (api.phase==NMB_ENUM_STAGE) {
         if (fault==1) return 0;
         if (!api.copy_record(nullptr,0) || !api.extend(nullptr,0)) return 0;
@@ -144,11 +149,11 @@ uint64_t exchange(const char* id,const void* bytes,uint32_t size) noexcept {
         return 502;
     }
     if (api.phase!=NMB_ENUM_CONFIRM || fault==3) return 0;
-    NmbEnumRoute route{67,40,40,0};
+    NmbEnumRoute route{67,38,38,0};
     if (fault==4) route.incoming=1;
-    if (fault==5) route.process_ordinal=41;
+    if (fault==5) route.process_ordinal=39;
     if (fault==6) route.saved_id=66;
-    if (fault==7) route.saved_ordinal=41;
+    if (fault==7) route.saved_ordinal=39;
     const uint8_t payload[]{1,2};
     if (fault==10) {
         static const uint8_t oversized[NMB_ENUM_RECORD_LIMIT+1]{};
@@ -167,7 +172,7 @@ uint64_t restoreEvent(const char* id,const void* bytes,uint32_t size) noexcept {
     if (strcmp(id,NMB_CAP_ENUM_SOURCES) || size!=sizeof(NmbEnumSources)) return 0;
     const auto& api=*static_cast<const NmbEnumSources*>(bytes);
     NmbEnumAddition row{};
-    if (api.sources || api.registered!=40 || !api.entry(39,&row) || strcmp(row.name,"Mod22")) return 0;
+    if (api.sources || api.registered!=38 || !api.entry(37,&row) || strcmp(row.name,"Mod20")) return 0;
     if (restoreFault==1) return 502;
     if (restoreFault==2) {
         NmbEnumAddition added{"NotSaved",67};
@@ -263,7 +268,7 @@ int restoreFlagsTest(es::Plan& plan,uintptr_t live) {
                !state.publishedFor(nullptr,nullptr) && !state.publishedFor(&trial,nullptr));
         VERIFY(receipt==(coldFault?0u:604u) && state.published()==receipt && !failed);
         VERIFY(!es::restoreSources(state,plan,live,&trial,&items) && coldCalls==coldFault+1);
-        VERIFY(!trial.count && !items && plan.count==40 && !es::current && !es::running.test());
+        VERIFY(!trial.count && !items && plan.count==38 && !es::current && !es::running.test());
     }
     // A successful base callback cannot replace an omitted Region submission.
     coldFault=2;
@@ -327,7 +332,7 @@ int restoreTest(es::Plan& plan,uintptr_t live) {
     for (restoreFault=1;restoreFault<=3;++restoreFault) {
         es::Pass rejected;
         VERIFY(!restore(rejected) && !rejected.published() && !restore(rejected));
-        VERIFY(plan.count==40 && !failed && !es::running.test() && !es::current);
+        VERIFY(plan.count==38 && !failed && !es::running.test() && !es::current);
     }
     restoreFault=0;
     es::Pass interrupted;
@@ -425,7 +430,7 @@ int archiveTest(es::Plan& plan,uintptr_t live) {
         };
         VERIFY(!ea::prepareDirectory("test.owner",44,{sd::FieldStatus::Missing},plan,live,
                                      check,replace,501,&changed));
-        VERIFY(changed.count==1 && plan.count==41 && plan.matches() && !check.publishedFor(&changed,nullptr));
+        VERIFY(changed.count==1 && plan.count==39 && plan.matches() && !check.publishedFor(&changed,nullptr));
     }
     archivePass.begin();
     archivePass.finish();
@@ -441,7 +446,7 @@ int archiveTest(es::Plan& plan,uintptr_t live) {
     VERIFY(!create({}));
     auto world=create(missing);
     VERIFY(world && world->recordOwner=="test.owner");
-    VERIFY(world && world->receipt==501 && world->outgoing(40)==67 && world->incoming(67)==UINT16_MAX);
+    VERIFY(world && world->receipt==501 && world->outgoing(38)==67 && world->incoming(67)==UINT16_MAX);
     sd::Records records;
     VERIFY(sd::Decode(world->envelope,records) && records.size()==1 && records.contains("test.owner"));
     std::vector<uint8_t> data;
@@ -449,7 +454,7 @@ int archiveTest(es::Plan& plan,uintptr_t live) {
     VERIFY(sd::Encode(records,data) && !create({sd::FieldStatus::Present,0,0,data}));
     auto opaque=ea::preserveField({sd::FieldStatus::Present,0,0,data},44,501);
     VERIFY(opaque && opaque->opaque && opaque->envelope==data && opaque->incoming(67)==UINT16_MAX &&
-        opaque->outgoing(40)==UINT16_MAX && !ea::preserveField(missing,44,501) &&
+        opaque->outgoing(38)==UINT16_MAX && !ea::preserveField(missing,44,501) &&
         !ea::preserveField({sd::FieldStatus::Unreadable,0,0,data},44,501));
     records.clear();
     for (unsigned i=0;i<sd::MaxRecords;++i) records.emplace("test."+std::to_string(i),sd::Record{1,{1}});
@@ -483,7 +488,7 @@ uint64_t pinDispatch(const char* id,const void* bytes,uint32_t size) noexcept {
     if (pinFault==2) api.copy_record(&value,1);
     if (pinFault==3) return 1;
     if (pinFault==4) {
-        NmbEnumRoute route{67,40,40,1};
+        NmbEnumRoute route{67,38,38,1};
         api.freeze(&value,1,&route,1);
     }
     value=42;
@@ -1429,7 +1434,7 @@ int wmain(int argc,wchar_t** argv) {
     VERIFY(!p.published());
     VERIFY(!es::submit(nullptr,0));
     es::Plan plan{b,nmb::unique_types::layout(steam)};
-    VERIFY(plan.build() && NmbStartupEdit(plan.apply,&plan)==MH_OK);
+    VERIFY(plan.buildBase() && NmbStartupEdit(plan.apply,&plan)==MH_OK);
     es::logLine=report; es::dispatch=receive;
     uintptr_t live=reinterpret_cast<uintptr_t>(&f);
     DWORD old{},ignored{};
@@ -1443,7 +1448,7 @@ int wmain(int argc,wchar_t** argv) {
         for (mode=30;mode<=34;++mode) {
             auto receipt=es::publish(selection,plan,live,&socket.regions,false,&socket.items,
                                      &socket.trees,&pending,true,true,true);
-            VERIFY(!failed && receipt==(mode>=33?702u:0u) && plan.count==40);
+            VERIFY(!failed && receipt==(mode>=33?702u:0u) && plan.count==38);
             VERIFY(!socket.regions.count && !socket.trees && !pending && bool(socket.items)==(mode>=33));
         }
         VERIFY(socket.items->rows().empty() && socket.items->overlap().size()==1 &&
@@ -1451,7 +1456,7 @@ int wmain(int argc,wchar_t** argv) {
         mode=0;
     }
     es::publish(selection,plan,0);
-    VERIFY(!calls && plan.count==40);
+    VERIFY(!calls && plan.count==38);
     // Do not dereference an altered live name pointer in an SDK callback.
     auto cell=&plan.table->text[1];
     const auto originalName=*cell;
@@ -1459,7 +1464,7 @@ int wmain(int argc,wchar_t** argv) {
     *cell=nullptr;
     VERIFY(VirtualProtect(cell,sizeof *cell,old,&ignored));
     es::publish(selection,plan,live);
-    VERIFY(!calls && plan.count==40);
+    VERIFY(!calls && plan.count==38);
     VERIFY(VirtualProtect(cell,sizeof *cell,PAGE_READWRITE,&old));
     *cell=originalName;
     VERIFY(VirtualProtect(cell,sizeof *cell,old,&ignored));
@@ -1468,7 +1473,7 @@ int wmain(int argc,wchar_t** argv) {
     for (mode=7;mode<=15;++mode) {
         auto before=allocations;
         auto receipt=es::publish(selection,plan,live,&trial,false,&allocations);
-        VERIFY(!failed && receipt==((mode==12 || mode==13)?700u:0u) && plan.count==40);
+        VERIFY(!failed && receipt==((mode==12 || mode==13)?700u:0u) && plan.count==38);
         VERIFY(trial.count==unsigned(mode>=12) && bool(allocations)==(mode>=12));
         if (mode!=12) VERIFY(allocations==before);
         VERIFY(!es::allocationSubmit(nullptr,0) && !es::allocationEntry(0,nullptr));
@@ -1476,7 +1481,7 @@ int wmain(int argc,wchar_t** argv) {
     trial={};
     for (mode=3;mode<=5;++mode) {
         VERIFY(!es::publish(selection,plan,live,&trial));
-        VERIFY(!failed && !trial.count && plan.count==40);
+        VERIFY(!failed && !trial.count && plan.count==38);
     }
     mode=6;
     VERIFY(es::publish(selection,plan,live,&trial)==600);
@@ -1489,24 +1494,28 @@ int wmain(int argc,wchar_t** argv) {
     NmbRegionAddition extra{"MyMod","Long",13,9};
     memset(extra.name,'x',sizeof extra.name);
     VERIFY(!trial.append(&extra,1) && !trial.append(&extra,24) && !es::regionSubmit(nullptr,0));
+    mode=0;
+    for (reservedId=65;reservedId<=66;++reservedId)
+        VERIFY(!es::publish(selection,plan,live) && !failed && plan.count==38);
+    reservedId=0;
     mode=1; VERIFY(!es::publish(selection,plan,live));
-    VERIFY(!failed && plan.count==40);
+    VERIFY(!failed && plan.count==38);
     mode=2; VERIFY(!es::publish(selection,plan,live));
-    VERIFY(!failed && plan.count==40);
+    VERIFY(!failed && plan.count==38);
     mode=0; VERIFY(es::publish(selection,plan,live)==501);
-    VERIFY(!failed && calls==3 && plan.count==41 && !es::current && !es::submit(nullptr,0));
-    VERIFY(nmb::module_parent::typeCount.load()==41 && !strcmp(plan.table->text[40],"Verified"));
+    VERIFY(!failed && calls==5 && plan.count==39 && !es::current && !es::submit(nullptr,0));
+    VERIFY(nmb::module_parent::typeCount.load()==39 && !strcmp(plan.table->text[38],"Verified"));
     VERIFY(archiveTest(plan,live)==0);
     trial={};
     allocations.reset();
     for (mode=16;mode<=19;++mode) {
         VERIFY(es::publish(selection,plan,live,&trial,false,&allocations)==(mode==19?701u:0u));
         VERIFY(!failed && !es::current && !es::running.test());
-        if (mode!=19) VERIFY(!trial.count && !allocations && plan.count==41);
+        if (mode!=19) VERIFY(!trial.count && !allocations && plan.count==39);
     }
-    VERIFY(trial.count==1 && allocations && allocations->rows().size()==21 && plan.count==42);
+    VERIFY(trial.count==1 && allocations && allocations->rows().size()==21 && plan.count==40);
     VERIFY(!strcmp(trial.rows[0].name,"North") && !strcmp(allocations->rows()[0].name,"North") &&
-           !strcmp(plan.table->text[41],"North") && allocations->rows().back().ordinal==63);
+           !strcmp(plan.table->text[39],"North") && allocations->rows().back().ordinal==63);
     // The active XML prefix survives every failed or world-only confirmation.
     for (unsigned scenario=0;scenario<20;++scenario) {
         ea::Directory projected;

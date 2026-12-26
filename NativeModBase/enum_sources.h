@@ -301,6 +301,7 @@ inline int __cdecl entry(uint32_t index,NmbEnumAddition* out) {
     out->id=table.id[index];
     return 1;
 }
+inline constexpr unsigned firstUniqueId=67;
 inline int __cdecl submit(const NmbEnumAddition* rows,uint32_t count) {
     if(!current) return 0;
     auto& r=*current;
@@ -309,6 +310,12 @@ inline int __cdecl submit(const NmbEnumAddition* rows,uint32_t count) {
         (r.restoreOnly && count) ||
         count>unsigned(unique_types::maxCount-r.plan.count) ||
         (count && (!rows || !read(rows,r.rows.data(),count*sizeof(*rows))))) {
+        r.invalid=true;
+        return 0;
+    }
+    // Loader and archive restoration share this boundary. Neither may
+    // assign a stock ID or reclaim the two former demo IDs.
+    for (uint32_t i=0;i<count;++i) if (r.rows[i].id<firstUniqueId) {
         r.invalid=true;
         return 0;
     }

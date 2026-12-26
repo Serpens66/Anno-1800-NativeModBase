@@ -115,7 +115,7 @@ void MixedRoundTrip() {
     using R=RegionMapping;
     Fixture f;
     std::string xml="<Enums>";
-    for (unsigned i=0;i<88;++i) {
+    for (unsigned i=0;i<90;++i) {
         const auto key="X"+std::to_string(100+i);
         xml+="<UniqueType Name='"+key+"'/>";
         if (i<25) xml+="<Region Name='"+key+"'/>";
@@ -123,7 +123,7 @@ void MixedRoundTrip() {
     f.Write(0,xml+"</Enums>");
     const Category domains[]{{"UniqueType",base,MaxEntries},{"Region",R::Names,R::Width-R::Names.size()}};
     const auto claims=CollectCategories(f.mods,domains,{});
-    Require(claims.active.size()==111 && claims.diagnostics.size()==2,"independent overflow");
+    Require(claims.active.size()==113 && claims.diagnostics.size()==2,"independent overflow");
     std::vector<Definition> families,areas;
     for (const auto& row:claims.active)
         (row.category=="Region"?areas:families).push_back(row);
@@ -131,7 +131,7 @@ void MixedRoundTrip() {
     R regions;
     Require(Reconcile({},{},families,base,unique)==Status::Ok &&
             R::Build({},{},areas,regions)==Status::Ok,"fresh domains");
-    Require(unique.Saved().size()==87 && regions.Saved().size()==24 &&
+    Require(unique.Saved().size()==89 && regions.Saved().size()==24 &&
             regions.Saved().back().mask==0x80000000u,"last available slots");
     Bytes wire;
     Require(EncodeAll(unique.Saved(),regions.Saved(),base,wire)==Status::Ok,"encode claims");

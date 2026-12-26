@@ -87,9 +87,8 @@ void SourceRegistration::Collect(const NmbEnumSources& pass,const NmbRegionSourc
         if (i < reserved.size()) reserved[i] = row.name;
     }
     if (table[0].id || std::strcmp(reserved[0], "None") ||
-        table[38].id != 65 || std::strcmp(reserved[38], "Mod21") ||
-        table[39].id != 66 || std::strcmp(reserved[39], "Mod22")) {
-        log_("serp.nativeenumextensions: incompatible fixed UniqueType entries");
+        table[37].id != 64 || std::strcmp(reserved[37], "Mod20")) {
+        log_("serp.nativeenumextensions: incompatible stock UniqueType entries");
         return;
     }
 

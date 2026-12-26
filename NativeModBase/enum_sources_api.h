@@ -10,7 +10,7 @@
    Called before the modded ToolOne pass. Borrowed functions work only during
    this callback and on this thread. Copy source data before returning.
    Source indices contain only filesystem mods accepted by the final filter.
-   The registered prefix includes the 38 original and two fixed names.
+   The registered prefix includes the 38 original names followed by any published additions.
    Submit the whole new tail once. The host checks it again before publishing.
    No persistent state may be committed on the strength of submit alone. */
 typedef struct NmbEnumAddition {

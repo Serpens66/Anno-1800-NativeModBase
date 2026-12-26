@@ -8,7 +8,7 @@
 namespace nmb::enum_archive {
 namespace src=enum_sources;
 namespace sd=save_data;
-constexpr unsigned first=40, firstId=67, limit=unique_types::maxCount;
+constexpr unsigned first=unique_types::baseCount, firstId=src::firstUniqueId, limit=unique_types::maxCount;
 
 // Private world-local mask projection. Unregistered bits have no identity.
 // The XML catalog always retains its original, independently owned prefix.

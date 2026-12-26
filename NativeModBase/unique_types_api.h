@@ -2,10 +2,10 @@
 #include "module_api.h"
 #include <string.h>
 
-#define NMB_CAP_UNIQUE_TYPES "enum.unique_type.mod21_mod22"
+#define NMB_CAP_UNIQUE_TYPES "enum.unique_type.dynamic.v1"
 #define NMB_UNIQUE_TYPES_VERSION 1u
 
-/* Immutable ordinary Mod21 and Mod22, ordinals 38/39 and persistent IDs 65/66. Identical requests share one installation. Startup only, no callback. */
+/* Reserve the ordinary table with all 38 original entries. Active sources append names. Identical requests share one installation. Startup only, no callback. */
 static inline uint32_t __cdecl NmbUniqueTypesNoVote(const NmbEvent* event, void* user) {
     (void)event;
     (void)user;

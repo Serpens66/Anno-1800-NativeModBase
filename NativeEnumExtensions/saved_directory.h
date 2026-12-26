@@ -8,7 +8,8 @@ using registration::Definition;
 using Reserved = std::span<const char* const>;
 using Bytes = std::vector<std::uint8_t>;
 
-inline constexpr std::uint32_t FirstOrdinal = 40, FirstId = 67, CountLimit = 127;
+// Do not recycle IDs 65 and 66 from the earlier fixed-name experiment.
+inline constexpr std::uint32_t FirstOrdinal = 38, FirstId = 67, CountLimit = 127;
 inline constexpr std::size_t MaxEntries = CountLimit - FirstOrdinal;
 inline constexpr std::size_t MaxOwnerBytes = 255;
 
@@ -25,7 +26,7 @@ enum class Status {
     InvalidEntry, Duplicate, OwnerConflict, Full, IdExhausted
 };
 
-// Supply the preflighted base table (38 stock names and the two fixed names).
+// Supply the preflighted base table (38 stock names).
 // All calls preserve the previous output on failure. Missing payload is a
 // separate host state. Never treat a failed Decode as an empty directory.
 Status Encode(const Directory& saved, Reserved reserved, Bytes& output);

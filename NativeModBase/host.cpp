@@ -483,7 +483,7 @@ void Initialize() {
          "Accepted filesystem sources before a full ToolOne reload. Experimental single-player.",NMB_VOTE_NONE},
         {NMB_CAP_UNIQUE_TYPES,nmb::unique_types::prepare,
          +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
-         "Fixed Mod21/22 mapping required on reload. Experimental single-player.",NMB_VOTE_NONE},
+         "Dynamic UniqueType mappings require the world directory. Experimental single-player.",NMB_VOTE_NONE},
         {NMB_CAP_SESSION_DATA,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Current session policy callbacks only. Save transfer only. No live replication.",NMB_VOTE_NONE},
         {NMB_CAP_PLACE,nmb::place::prepare,
@@ -829,10 +829,10 @@ void Initialize() {
     if (status==MH_OK && policies.wants(NMB_CAP_UNIQUE_TYPES)) {
         auto& plan=nmb::enum_sources::installed.emplace(base,nmb::unique_types::layout(steam));
         phase="unique_type_startup_failed";
-        status=plan.build() ? NmbStartupEdit(plan.apply,&plan) : MH_ERROR_MEMORY_ALLOC;
+        status=plan.buildBase() ? NmbStartupEdit(plan.apply,&plan) : MH_ERROR_MEMORY_ALLOC;
         if (status==MH_OK && plan.matches()) {
             nmb::module_parent::typeCount.store(plan.count,std::memory_order_release);
-            Log("UniqueType installed before ToolOne registry publication; 14 sites verified; Mod21=38/65 Mod22=39/66\r\n");
+            Log("UniqueType installed before ToolOne registry publication; 14 sites verified; 38 stock entries ready for active sources\r\n");
         } else if (!plan.written && plan.restored && status!=MH_UNKNOWN) {
             for (auto& cap:capabilities)
                 if (!strcmp(cap.id,NMB_CAP_UNIQUE_TYPES)) cap.state=NMB_CAP_UNAVAILABLE;

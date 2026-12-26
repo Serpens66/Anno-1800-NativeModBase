@@ -5,9 +5,9 @@
    The borrowed callback layout and outer module record remain at version 1. */
 #define NMB_CAP_ENUM_ARCHIVE "enum.archive.v4"
 #define NMB_ENUM_ARCHIVE_VERSION 1u
-/* Header and CRC plus up to 87 UniqueType and 24 Region definitions.
+/* Header and CRC plus up to 89 UniqueType and 24 Region definitions.
    This byte budget grants no additional live routes. */
-#define NMB_ENUM_DIRECTORY_LIMIT 38437u
+#define NMB_ENUM_DIRECTORY_LIMIT 39131u
 #define NMB_ENUM_RECORD_LIMIT 1048576u
 
 /* A single owner in the active sources group. Synchronous, thread-scoped
