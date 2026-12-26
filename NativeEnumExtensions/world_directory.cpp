@@ -287,53 +287,21 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
         if (saved::DecodeWorld(world->original,reserved,prior,regions,menus,&allocations,&trees,
                                &world->overlaps,&world->exclusives)!=saved::Status::Ok) return false;
     }
-    const auto status=saved::RegionMapping::Build(regions,source_.regionProcess_,source_.regionActive_,world->regions);
-    world->combined=source_.combined_;
-    world->regionPrefix={source_.regionProcess_.size(),status==saved::Status::Ok};
-    if (status!=saved::Status::Ok) {
-        ReportMismatch(source_.log_,"Region",status,regions,source_.regionProcess_);
-        // A valid but incompatible Region directory stays intact. Disable
-        // edits for this world without losing independent UniqueType routes.
-        if ((status!=saved::Status::OwnerConflict && status!=saved::Status::Full &&
-             status!=saved::Status::IdExhausted) ||
-            saved::RegionMapping::Build(regions,{},{},world->regions)!=saved::Status::Ok) return false;
-        source_.log_("serp.nativeenumextensions: incompatible Region registrations, preserving saved regions without edits");
-    }
-    auto allocationStatus=saved::ItemAllocationMapping::Build(allocations,source_.allocationProcess_,
-                                                              source_.allocationActive_,world->allocations);
-    world->allocationPrefix={source_.allocationProcess_.size(),allocationStatus==saved::Status::Ok};
-    if (allocationStatus!=saved::Status::Ok) {
-        ReportMismatch(source_.log_,"ItemAllocation",allocationStatus,allocations,source_.allocationProcess_);
-        // The private trial has no gameplay routes. Preserve the existing
-        // directory without accepting an incompatible set of additions.
-        if ((allocationStatus!=saved::Status::OwnerConflict && allocationStatus!=saved::Status::Full &&
-             allocationStatus!=saved::Status::IdExhausted) ||
-            saved::ItemAllocationMapping::Build(allocations,{},{},world->allocations)!=saved::Status::Ok) return false;
-    }
-    world->freeAreaTrial=source_.freeAreaTrial_;
-    const auto treeStatus=world->freeAreas.Build(trees,source_.freeAreaProcess_,source_.freeAreaActive_);
-    world->freeAreaPrefix={source_.freeAreaProcess_.size(),treeStatus==saved::Status::Ok};
-    if (treeStatus!=saved::Status::Ok) {
-        ReportMismatch(source_.log_,"FreeAreaType",treeStatus,trees,source_.freeAreaProcess_);
-        // As with the allocation trial, an incompatible world keeps its original
-        // directory without publishing any translation for this category.
-        if ((treeStatus!=saved::Status::OwnerConflict && treeStatus!=saved::Status::Full &&
-             treeStatus!=saved::Status::IdExhausted) ||
-            world->freeAreas.Build(trees,{},{})!=saved::Status::Ok) return false;
-    }
-    auto uniqueActive=source_.active_;
     auto exclusiveActive=source_.exclusiveActive_;
     auto overlapActive=source_.overlapActive_;
     const bool sockets=!world->exclusives.empty() || !world->overlaps.empty() ||
                        !exclusiveActive.empty() || !overlapActive.empty();
     saved::DirectoryBudget budget(source_.log_,world->original.size(),!menus.empty());
-    if (sockets) {
-        budget.ReserveTail(world->regions.Saved(),regions.size());
-        budget.ReserveTail(world->allocations.Saved(),allocations.size());
-        budget.ReserveTail(world->freeAreas.Saved(),trees.size());
-        auto uniqueBudget=budget;
-        uniqueBudget.Filter(uniqueActive,prior);
-    }
+    // Filter a world-local copy. Charge only the accepted rows after each
+    // mapping, since a rejected proposal must not reduce the next budget.
+    const auto fit=[&](auto active,const saved::Directory& existing) {
+        if (sockets) {
+            auto remaining=budget;
+            remaining.Filter(active,existing);
+        }
+        return active;
+    };
+    auto uniqueActive=fit(source_.active_,prior);
     std::vector<saved::Skipped> omissions;
     const auto unique=saved::Reconcile(prior,source_.proposed_,uniqueActive,reserved,world->mapping,&omissions);
     if (unique!=saved::Status::Ok) {
@@ -350,8 +318,48 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
             source_.log_(("ERROR enum archive ModID=\""+row.modId+"\" category=UniqueType name=\""+row.name+
                           "\" reason=table full, no object translation").c_str());
     }
+    if (sockets) budget.ReserveTail(world->mapping.Saved(),prior.size());
+    auto regionActive=fit(source_.regionActive_,regions);
+    const auto status=saved::RegionMapping::Build(regions,source_.regionProcess_,regionActive,world->regions);
+    world->combined=source_.combined_;
+    world->regionPrefix={source_.regionProcess_.size(),status==saved::Status::Ok};
+    if (status!=saved::Status::Ok) {
+        ReportMismatch(source_.log_,"Region",status,regions,source_.regionProcess_);
+        // A valid but incompatible Region directory stays intact. Disable
+        // edits for this world without losing independent UniqueType routes.
+        if ((status!=saved::Status::OwnerConflict && status!=saved::Status::Full &&
+             status!=saved::Status::IdExhausted) ||
+            saved::RegionMapping::Build(regions,{},{},world->regions)!=saved::Status::Ok) return false;
+        source_.log_("serp.nativeenumextensions: incompatible Region registrations, preserving saved regions without edits");
+    }
+    if (sockets) budget.ReserveTail(world->regions.Saved(),regions.size());
+    auto allocationActive=fit(source_.allocationActive_,allocations);
+    auto allocationStatus=saved::ItemAllocationMapping::Build(allocations,source_.allocationProcess_,
+                                                              allocationActive,world->allocations);
+    world->allocationPrefix={source_.allocationProcess_.size(),allocationStatus==saved::Status::Ok};
+    if (allocationStatus!=saved::Status::Ok) {
+        ReportMismatch(source_.log_,"ItemAllocation",allocationStatus,allocations,source_.allocationProcess_);
+        // The private trial has no gameplay routes. Preserve the existing
+        // directory without accepting an incompatible set of additions.
+        if ((allocationStatus!=saved::Status::OwnerConflict && allocationStatus!=saved::Status::Full &&
+             allocationStatus!=saved::Status::IdExhausted) ||
+            saved::ItemAllocationMapping::Build(allocations,{},{},world->allocations)!=saved::Status::Ok) return false;
+    }
+    if (sockets) budget.ReserveTail(world->allocations.Saved(),allocations.size());
+    auto freeAreaActive=fit(source_.freeAreaActive_,trees);
+    world->freeAreaTrial=source_.freeAreaTrial_;
+    const auto treeStatus=world->freeAreas.Build(trees,source_.freeAreaProcess_,freeAreaActive);
+    world->freeAreaPrefix={source_.freeAreaProcess_.size(),treeStatus==saved::Status::Ok};
+    if (treeStatus!=saved::Status::Ok) {
+        ReportMismatch(source_.log_,"FreeAreaType",treeStatus,trees,source_.freeAreaProcess_);
+        // As with the allocation trial, an incompatible world keeps its original
+        // directory without publishing any translation for this category.
+        if ((treeStatus!=saved::Status::OwnerConflict && treeStatus!=saved::Status::Full &&
+             treeStatus!=saved::Status::IdExhausted) ||
+            world->freeAreas.Build(trees,{},{})!=saved::Status::Ok) return false;
+    }
     if (sockets) {
-        budget.ReserveTail(world->mapping.Saved(),prior.size());
+        budget.ReserveTail(world->freeAreas.Saved(),trees.size());
         budget.Filter(exclusiveActive,world->exclusives);
         budget.Filter(overlapActive,world->overlaps);
         if (!MergeSocketNames<saved::OverlapMapping>(source_.log_,"SocketScopeRadiusOverlapCategory",

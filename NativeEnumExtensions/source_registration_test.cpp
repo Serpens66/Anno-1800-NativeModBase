@@ -576,6 +576,60 @@ void SocketBudget(Fixture& files,bool groups) {
             host.routes[0].incoming && host.routes[0].saved_id==67 && host.routes[0].process_ordinal==38 &&
             host.log.size()==2 && host.log[0].find("category=UniqueType")!=std::string::npos &&
             host.log[1].find("category="+kind)!=std::string::npos,"old socket directory became opaque");
+
+    if (!groups) return;
+    // A cold process proposes three fixed-width additions. The loaded
+    // world has only 174 bytes free, less than any of the new rows.
+    Host cold;
+    SourceRegistration fresh(Host::Log);
+    nee::WorldDirectory selected(fresh);
+    cold.trial=cold.allocationTrial=cold.treeTrial=cold.radiusTrial=cold.groupTrial=true;
+    cold.mods=host.mods;
+    cold.input=host.input;
+    files.Write(files.a,R"(<Enums><UniqueType Name="North"/><Region Name="NewMap"/>
+        <ItemAllocation Name="NewSlot"/><FreeAreaType Name="NewTree"/></Enums>)");
+    cold.Send(fresh);
+    Require(cold.calls==1 && cold.prefix.size()==1 && cold.items.size()==1 && cold.trees.size()==1 &&
+            cold.log.empty(),"mixed budget fixture");
+    auto exchange=[&](unsigned generation) {
+        cold.Exchange(selected,generation,NMB_ENUM_STAGE);
+        cold.Exchange(selected,generation,NMB_ENUM_CONFIRM);
+    };
+    exchange(1);
+    Require(cold.freezes==1 && cold.output==cold.input && cold.routes.size()==1 && cold.routes[0].incoming &&
+            cold.compatible && !cold.allocationConflict && !cold.treeConflict &&
+            cold.regionRoutes.empty() && cold.allocationRoutes.empty() && cold.treeRoutes.empty() &&
+            cold.log.size()==3,"fixed-width additions displaced a full socket directory");
+    for (auto category:{"Region","ItemAllocation","FreeAreaType"})
+        Require(std::count_if(cold.log.begin(),cold.log.end(),[&](const auto& line) {
+            return line.find(std::string("category=")+category+" ")!=std::string::npos &&
+                   line.find("record budget exceeded")!=std::string::npos;
+        })==1,"missing fixed-width overflow diagnostic");
+    cold.input.clear();
+    exchange(2);
+    Require(cold.freezes==2 && cold.regionRoutes.size()==1 && cold.allocationRoutes.size()==1 &&
+            cold.treeRoutes.size()==1,"world-local budget rejection changed the process");
+    // A shorter, independent claim still fits beside the unchanged rows.
+    cold.input=host.input;
+    cold.mods.push_back(files.b);
+    files.Write(files.b,R"(<Enums><FreeAreaType Name="Willow"/></Enums>)");
+    cold.Send(fresh);
+    exchange(3);
+    Require(cold.freezes==3 && cold.routes.size()==1 && cold.routes[0].incoming &&
+            cold.output.size()==cold.input.size()+19+4+12+6 && cold.treeRoutes.size()==1 &&
+            cold.treeRoutes[0].process_ordinal==21 && cold.treeRoutes[0].saved_ordinal==20 &&
+            !cold.treeRoutes[0].incoming && cold.log.size()==3,"short tree lost after returning to full world");
+    using namespace nee::saved;
+    std::array<const char*,FirstOrdinal> reserved{};
+    for (size_t i=0;i<reserved.size();++i) reserved[i]=cold.table[i].name;
+    Directory unique,regions,items,trees,radii,exclusive;
+    std::vector<SavedMenu> menus;
+    Require(DecodeWorld(cold.output,reserved,unique,regions,menus,&items,&trees,&radii,&exclusive)==Status::Ok &&
+            trees==Directory{{{"beta","FreeAreaType","Willow"},21,20}} && regions.empty() && items.empty() &&
+            menus.empty() && radii.empty() && exclusive.size()==count,"unexpected mixed directory");
+    Bytes previous;
+    Require(EncodeWorld(unique,regions,menus,reserved,previous,items,{},radii,exclusive)==Status::Ok &&
+            previous==cold.input,"unrelated IDs changed beside Willow");
 }
 
 void ExclusiveSources(Fixture& files) {
