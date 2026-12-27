@@ -428,6 +428,54 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         pass.retire(parent);
         VERIFY(!pass.find(parent));
         VERIFY(!base->row(20) && !decode(child,parent,base.get()) && !nested->row(20) && cursor.restored());
+
+        // The fixed table uses the same native row and productivity readers.
+        auto fixedNames=Names::fixed(image,isSteam);
+        VERIFY(fixedNames && !Names::fixed(image,!isSteam) && !Names::fixed(nullptr,isSteam));
+        VERIFY(fixedNames->tail().size()==236);
+        for(size_t i=0;i<236;++i) {
+            const auto& entry=fixedNames->tail()[i];
+            VERIFY(entry.owner.empty() && entry.name=="Mod"+std::to_string(i+11));
+        }
+        tail[0].owner.clear();
+        VERIFY(!Names::create(image,isSteam,tail));
+
+        Node firstTree{0,"Mod11"},lastTree{0,"Mod246"},invalidTree{0,"Mod247"};
+        Node firstGuid{0,"GUID","1200"},lastGuid{0,"GUID","1500"},invalidGuid{0,"GUID","1700"};
+        trees.child=&invalidTree;
+        invalidTree.child=&invalidGuid;
+        invalidTree.next=&lastTree;
+        lastTree.child=&lastGuid;
+        lastTree.next=&firstTree;
+        firstTree.child=&firstGuid;
+        Trees::Pass fixedPass(fixedNames);
+        Trees::Read fixedRead(fixedPass,child);
+        fixedRead.observe(child,nullptr,code+0x2360c50);
+        fixedRead.observe(child,nullptr,code+0x236165d);
+        auto fixedRows=fixedRead.finish(true,fixedNames,input,nullptr);
+        VERIFY(fixedRows && cursor.restored() && fixedRows->firstMatch(fixedPass,child,1200)==20 &&
+               fixedRows->firstMatch(fixedPass,child,1500)==255 && !fixedRows->firstMatch(fixedPass,child,1700));
+        VERIFY(!fixedRows->row(256) && !fixedRows->forward(fixedPass,child,256));
+        for(unsigned j=0;j<24;++j) VERIFY(child[0x1230+j]==0x5a);
+
+        using nmb::free_area::Productivity;
+        VERIFY(Productivity::sites(image,isSteam));
+        auto productivity=reinterpret_cast<Productivity::Reader>(image+(isSteam?0x22474a0:0x2243af0));
+        Node freeType{0,"FreeAreaType"};
+        root.child=&freeType;
+        auto checkType=[&](const char* token,uint16_t expected) {
+            alignas(16) Byte object[0x80]{};
+            void* vtable[]{nullptr,nullptr,nullptr,reinterpret_cast<void*>(reset)};
+            put(object,0,+vtable);
+            put(object,0x1c,uint16_t{7}); // The inert reset preserves the inherited value on a miss.
+            freeType.value=token;
+            if(!Productivity::read(fixedNames.get(),object,input,productivity) || !cursor.restored()) return false;
+            uint16_t result{};
+            memcpy(&result,object+0x1c,sizeof result);
+            return result==expected;
+        };
+        VERIFY(checkType("Mod10",19) && checkType("Mod11",20) && checkType("Mod246",255) &&
+               checkType("Mod247",7) && checkType("[NONE]",UINT16_MAX) && allocated==released);
     }
     const Reader raw[]{original[0],original[1],original[2],thirdOriginal,productOriginal,properties[0],properties[1],properties[2],properties[3]};
     for(unsigned i=0;i<13;++i) {

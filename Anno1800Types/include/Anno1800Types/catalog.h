@@ -1957,6 +1957,16 @@ template<const char (&Hash)[65], bool Paired = false> struct EconomyArea {
     inline static constexpr Field<Tag,std::uint16_t> context{layout, 0x4A}; // u16
     inline static constexpr Field<Tag,std::uintptr_t> economy{layout, 0x178}; // ptr
 };
+// items.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct EnumGroupToken {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
+    inline static constexpr Field<Tag,std::array<std::byte,16>> storage{layout, 0x0}; // b16
+    inline static constexpr Field<Tag,std::uint64_t> length{layout, 0x10}; // u64
+    inline static constexpr Field<Tag,std::uint64_t> capacity{layout, 0x18}; // u64
+};
 // simulation.def | Both | event-update-foundations.md
 template<const char (&Hash)[65], bool Paired = false> struct EventCallback {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5273,6 +5283,8 @@ using DlcReplacementProperty = detail::DlcReplacementProperty<profiles::ubisoft3
 static_assert(DlcReplacementProperty::layout.extent > 0);
 using EconomyArea = detail::EconomyArea<profiles::ubisoft34203, true>;
 static_assert(EconomyArea::layout.extent > 0);
+using EnumGroupToken = detail::EnumGroupToken<profiles::ubisoft34203, true>;
+static_assert(EnumGroupToken::layout.extent > 0);
 using EventCallback = detail::EventCallback<profiles::ubisoft34203, true>;
 static_assert(EventCallback::layout.extent > 0);
 using EventSelectorNode = detail::EventSelectorNode<profiles::ubisoft34203, true>;
@@ -6266,6 +6278,8 @@ using DlcReplacementProperty = detail::DlcReplacementProperty<profiles::ubisoft3
 static_assert(DlcReplacementProperty::layout.extent > 0);
 using EconomyArea = detail::EconomyArea<profiles::ubisoft34203>;
 static_assert(EconomyArea::layout.extent > 0);
+using EnumGroupToken = detail::EnumGroupToken<profiles::ubisoft34203>;
+static_assert(EnumGroupToken::layout.extent > 0);
 using EventCallback = detail::EventCallback<profiles::ubisoft34203>;
 static_assert(EventCallback::layout.extent > 0);
 using EventSelectorNode = detail::EventSelectorNode<profiles::ubisoft34203>;
@@ -7260,6 +7274,8 @@ using DlcReplacementProperty = detail::DlcReplacementProperty<profiles::steam342
 static_assert(DlcReplacementProperty::layout.extent > 0);
 using EconomyArea = detail::EconomyArea<profiles::steam34201>;
 static_assert(EconomyArea::layout.extent > 0);
+using EnumGroupToken = detail::EnumGroupToken<profiles::steam34201>;
+static_assert(EnumGroupToken::layout.extent > 0);
 using EventCallback = detail::EventCallback<profiles::steam34201>;
 static_assert(EventCallback::layout.extent > 0);
 using EventSelectorNode = detail::EventSelectorNode<profiles::steam34201>;

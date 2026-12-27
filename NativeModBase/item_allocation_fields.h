@@ -52,6 +52,22 @@ private:
         }
         SetLastError(error);
     }
+    // Use only the decimal suffix to select one candidate. The original
+    // comparator below still decides the full spelling and case match.
+    static unsigned candidate(const void* token) noexcept {
+        using T=anno1800::game::EnumGroupToken;
+        auto raw=static_cast<const Byte*>(token);
+        uint64_t size{},capacity{};
+        memcpy(&size,raw+T::length.offset,sizeof size);
+        memcpy(&capacity,raw+T::capacity.offset,sizeof capacity);
+        if(size<5 || size>8 || capacity<size) return 0;
+        auto text=reinterpret_cast<const char*>(raw+T::storage.offset);
+        if(capacity>=16) memcpy(&text,raw+T::storage.offset,sizeof text);
+        if(!text) return 0;
+        unsigned number{};
+        auto parsed=std::from_chars(text+3,text+size,number);
+        return parsed.ec==std::errc{} && parsed.ptr==text+size?number:0;
+    }
     void matchGroup(const void* token) {
         group_=UINT16_MAX;
         if(groupSeen_) return;
@@ -59,7 +75,14 @@ private:
         auto compare=reinterpret_cast<int(*)(const void*,const char*)>(names_.image()+0x50c20);
         auto error=GetLastError();
         size_t ordinal=exclusive_?Names::exclusiveFirst:Names::overlapFirst;
-        for(const auto& row:exclusive_?names_.exclusive():names_.overlap()) {
+        if(auto count=names_.fixedCount(exclusive_)) {
+            auto number=candidate(token);
+            if(number>=21 && number-21<count) {
+                char name[9];
+                Names::groupName(name,number);
+                if(!compare(token,name)) group_=static_cast<uint16_t>(ordinal+number-21);
+            }
+        } else for(const auto& row:exclusive_?names_.exclusive():names_.overlap()) {
             if(!compare(token,row.name.c_str())) {
                 group_=static_cast<uint16_t>(ordinal);
                 break;
@@ -116,7 +139,7 @@ public:
         static_assert(K==Kind::Item || K==Kind::Socket);
         Fields frame(names,K);
         frame.exclusive_=K==Kind::Item;
-        if(!(frame.exclusive_?names.exclusive():names.overlap()).empty()) frame.groupReader_=reader;
+        if(names.groupCount(frame.exclusive_)) frame.groupReader_=reader;
         auto ok=original(target,reader);
         if (ok) frame.apply(target);
         return ok;

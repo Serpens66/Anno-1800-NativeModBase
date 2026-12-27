@@ -546,6 +546,7 @@ int lifetime(Byte* image,bool steam,Byte* reader,Node& root,
         auto last=field<const char*>(groupTable,79*8);
         std::array<Overlap,1> single{{{"Creator","Example"}}};
         VERIFY(seed(size_t(groupTable-image)+79*8,"Replacement"));
+        VERIFY(!Names::fixedGroups(image,steam,1,0));
         auto altered=Names::withExclusive(image,steam,nullptr,single);
         VERIFY(seed(size_t(groupTable-image)+79*8,last) && !altered);
         std::vector<Overlap> full;
@@ -592,6 +593,32 @@ int lifetime(Byte* image,bool steam,Byte* reader,Node& root,
         VERIFY(hooks.withdraw(display::labels::replacement));
         display::labels::replacement.reset();
         destroy(large,1);
+        // B7 has five fewer dataset IDs than available WORD ordinals.
+        auto fixed=Names::fixedGroups(image,steam,65450,65509);
+        VERIFY(fixed && !Names::fixedGroups(image,steam,65451,0) && !Names::fixedGroups(image,steam,0,65510));
+        auto fixedPass=hooks.begin(fixed);
+        VERIFY(fixedPass);
+        high.name="Mod32708";
+        negative.name="Mod32709";
+        end.name="Mod65470";
+        root.child=&exclusive;
+        auto fixedProperty=ctor(heap::acquire(size),newOwner);
+        LARGE_INTEGER startTime{},endTime{},frequency{};
+        VERIFY(QueryPerformanceFrequency(&frequency) && QueryPerformanceCounter(&startTime));
+        VERIFY(read(fixedProperty,reader) && cursor.restored());
+        VERIFY(QueryPerformanceCounter(&endTime));
+        std::printf("Fixed B7 ItemConfig: 65450 extra keys, 3 overrides, %lld us\n",
+            (endTime.QuadPart-startTime.QuadPart)*1000000/frequency.QuadPart);
+        auto fixedRows=fixedPass->texts.lookup(fixedProperty);
+        VERIFY(fixedRows && *fixedRows->groupAt(80)==39 && !fixedRows->groupAt(65530));
+        VERIFY(display::labels::exclusiveLabel(fixedProperty,seed,32767,841)==0);
+        VERIFY(display::labels::exclusiveLabel(fixedProperty,seed,32768,842)==0);
+        VERIFY(display::labels::exclusiveLabel(fixedProperty,seed,65529,843)==0);
+        auto fixedCopy=clone(fixedProperty,newOwner);
+        VERIFY(fixedCopy && display::labels::exclusiveLabel(fixedCopy,seed,65529,843)==0);
+        destroy(fixedCopy,1);
+        destroy(fixedProperty,1);
+        VERIFY(hooks.withdraw(fixedPass));
         root.child=nullptr;
     }
     VERIFY(heap::intact() && heap::issued==heap::released && cursor.restored());
@@ -636,6 +663,8 @@ template<K Kind,class Node> int exercise(std::shared_ptr<const Names> tableNames
     constexpr size_t size=Kind==K::Item?0x58:Kind==K::Socket?0x90:Kind==K::Icon?16:24;
     std::array<Byte,size> control{};
     unsigned index=64;
+    std::array<Parsed,21> fixedRows{};
+    bool fixedRead=false;
     constexpr size_t siblingOffset=Kind==K::Item?0x1e:0x28;
     uint16_t siblingSeed=3,siblingExpected=3;
     uint16_t* radiusOutput{};
@@ -671,7 +700,7 @@ template<K Kind,class Node> int exercise(std::shared_ptr<const Names> tableNames
         // Pass actual hook outputs to the predicates. Icon rows come
         // from the native vector builder later, never a direct call.
         if (patched && actual==expected && index<64) {
-            auto& out=parsed[index];
+            auto& out=fixedRead?fixedRows[index-43]:parsed[index];
             if constexpr (Kind==K::Item) memcpy(out.item,p,sizeof out.item);
             if constexpr (Kind==K::Socket) memcpy(out.socket,p,sizeof out.socket);
             if constexpr (Kind==K::Filter) memcpy(out.filter,p,sizeof out.filter);
@@ -713,6 +742,26 @@ template<K Kind,class Node> int exercise(std::shared_ptr<const Names> tableNames
         VERIFY(checkSibling("Extra20",3));
         VERIFY(checkSibling("[NONE]",UINT16_MAX));
         VERIFY(checkSibling("mOd1",exclusive?60:6));
+        {
+            auto& hooks=*keyword::routes;
+            auto fixed=Names::fixedGroups(names.image(),names.steam(),65450,65509);
+            VERIFY(fixed && fixed->rows().empty() && !Names::fixedGroups(names.image(),names.steam(),1,1,fixed));
+            auto pass=hooks.begin(fixed);
+            VERIFY(pass);
+            auto checkFixed=[&](const char* text,uint16_t code) {
+                sibling.value=text;
+                siblingExpected=code;
+                return run("Extra0",flags?0:5,false,true);
+            };
+            VERIFY(checkFixed("Mod20",exclusive?79:25) && checkFixed("mOd21",exclusive?80:26));
+            VERIFY(checkFixed(exclusive?"Mod65470":"Mod65529",exclusive?65529:65534));
+            VERIFY(checkFixed(exclusive?"Mod65471":"Mod65530",3));
+            for(auto bad:{"xod21","Mod021","Mod21x","Mod-21","Mod21;Mod23","Mod123456789012345",""})
+                VERIFY(checkFixed(bad,3));
+            VERIFY(checkFixed("[NONE]",UINT16_MAX) && checkFixed("None",0));
+            VERIFY(hooks.withdraw(pass));
+            siblingExpected=3;
+        }
         if constexpr(Kind==K::Item) {
             Overlap extra[]{{"Creator","Extra0"},{"Creator","NewGroup"}};
             auto combined=names.exclusive().empty()?Names::withExclusive(names.image(),names.steam(),tableNames,extra):tableNames;
@@ -799,6 +848,57 @@ template<K Kind,class Node> int exercise(std::shared_ptr<const Names> tableNames
         siblingExpected=3;
         item.next=nullptr;
     }
+    {
+        auto fixed=Names::fixedAllocations(names.image(),names.steam());
+        VERIFY(fixed && fixed->rows().size()==21 && !Names::create(names.image(),names.steam(),fixed->rows()));
+        auto combined=Names::fixedGroups(names.image(),names.steam(),65450,65509,fixed);
+        auto& hooks=*keyword::routes;
+        auto pass=hooks.begin(combined);
+        VERIFY(pass);
+        Node same{0,Kind==K::Item?"ExclusiveGroup":"SocketScopeRadiusOverlapCategory","Mod21"};
+        if constexpr(property) {
+            item.next=&same;
+            siblingSeed=siblingExpected=3;
+        }
+        for(unsigned i=0;i<21;++i) {
+            char keyName[10]{};
+            sprintf_s(keyName,"Mod%u",21+i);
+            const auto& row=combined->rows()[i];
+            VERIFY(!strcmp(row.name,keyName) && !row.owner[0] && row.ordinal==43+i && row.id==57+i);
+            // The standalone icon entry has no vector context.
+            const uint64_t expected=flags?uint64_t{1}<<(43+i):Kind==K::Icon?5:43+i;
+            siblingExpected=3;
+            VERIFY(run(keyName,flags?0:5,false));
+            siblingExpected=Kind==K::Item?80:26;
+            index=43+i;
+            fixedRead=true;
+            VERIFY(run(keyName,expected,false,true));
+            fixedRead=false;
+            index=64;
+        }
+        if constexpr(property) {
+            item.next=nullptr;
+            siblingExpected=3;
+            // A reused string may keep its heap even for a short new token.
+            struct Token {const char* ptr; uint64_t unused,length,capacity;};
+            char buffer[32]="Mod21";
+            Token token{buffer,0,5,31};
+            Byte target[size]{};
+            auto invoke=[&](Byte*,Byte* r) -> Byte {
+                auto pc=names.image()+(Kind==K::Item?0x2291399:0x2295ba6)+(names.steam()?0x39b0:0);
+                Fields::text(r,pc,&token);
+                return 1;
+            };
+            VERIFY(Fields::property<Kind>(*combined,target,reader,invoke) &&
+                   field<uint16_t>(target,siblingOffset)==(Kind==K::Item?80:26));
+        }
+        VERIFY(run("Mod42",flags?0:5,false) && run("Mod42",flags?0:5,false,true));
+        if constexpr(flags) {
+            VERIFY(run("Mod20;Mod21;mOd41",uint64_t{1}<<42,false));
+            VERIFY(run("Mod20;Mod21;mOd41",0x80000c0000000000ULL,false,true));
+        }
+        VERIFY(hooks.withdraw(pass));
+    }
     Node unrelated{0,"Rarity","Extra20"};
     if constexpr (Kind==K::Item) item.next=&unrelated;
     VERIFY(pair(nullptr,inherited,inherited));
@@ -812,6 +912,18 @@ template<K Kind,class Node> int exercise(std::shared_ptr<const Names> tableNames
         auto expected=flags?uint64_t{1}<<i:i;
         index=i;
         VERIFY(pair(name,i<43?expected:(flags?0:5),expected));
+        if constexpr(Kind!=K::Icon) if (i>=43) {
+            // Keep the dynamic control, then feed the fixed XML output
+            // to the actual selection and mask consumers below.
+            auto copy=[](auto& target,const auto& source) {
+                if (memcmp(target,source,sizeof target)) return false;
+                memcpy(target,source,sizeof target);
+                return true;
+            };
+            if constexpr(Kind==K::Item) VERIFY(copy(parsed[i].item,fixedRows[i-43].item));
+            if constexpr(Kind==K::Socket) VERIFY(copy(parsed[i].socket,fixedRows[i-43].socket));
+            if constexpr(Kind==K::Filter) VERIFY(copy(parsed[i].filter,fixedRows[i-43].filter));
+        }
         index=64;
         if (i) all+=';';
         all+=name;
@@ -1253,6 +1365,23 @@ int columns(unsigned char* image,bool steam,bool joint,RegisterNames publishName
     VERIFY(keyword::run(actual,equippedPass,parsed,equipped,lastOnly,joint,seed)==0 && !hooks.current());
     field<void*(*)(Byte*,unsigned)>(linkedTable,0)(lastOnly,0);
     VERIFY(!equipment.lookup(lastOnly) && *linkedRows->at(63)==uint32_t(-7));
+    {
+        auto fixed=Names::fixedAllocations(image,steam);
+        auto pass=hooks.begin(fixed);
+        VERIFY(pass);
+        vector.child=iconRows;
+        for(unsigned i=0;i<21;++i) iconValues[i].value=fixed->rows()[20-i].name;
+        VERIFY(readConfig(actual,reader) && cursor.restored());
+        auto fixedIcons=field<Byte*>(actual,0x2c8);
+        VERIFY(fixedIcons && field<Byte*>(actual,0x2d0)==fixedIcons+64*16);
+        for(unsigned i=0;i<64;++i) {
+            auto row=fixedIcons+i*16;
+            VERIFY(field<uint16_t>(row,0)==63-i && !field<void*>(row,8));
+            memcpy(parsed[63-i].icon,row,sizeof parsed[63-i].icon);
+        }
+        vector.child=&firstIcon;
+        VERIFY(hooks.withdraw(pass));
+    }
     // Each withdrawal is followed by a fresh native read. Even a reused
     // property address must start with neither family's previous rows.
     equippedPass->texts.close();

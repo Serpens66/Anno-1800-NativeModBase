@@ -31,23 +31,39 @@ public:
         "Mod7","Mod8","Mod9","Mod10"};
     static constexpr size_t first=std::size(stock);
     // The command uses a WORD, but placement stores just AL in a tile.
-    // This is a representation ceiling, not a released slot budget.
     static constexpr size_t limit=256-first;
-    static std::shared_ptr<const Names> create(Byte* image,bool steam,std::span<const Entry> extra) {
-        if (!image || extra.empty() || extra.size()>limit) return {};
+private:
+    static bool stockMatches(Byte* image,bool steam) {
+        if(!image) return false;
         auto table=image+(steam?0x52d1fb0:0x52ce6d0);
-        std::set<std::string> used{"invalid","count"};
-        auto claim=[&](std::string key) {
-            for(auto& c:key) if(c>='A' && c<='Z') c+='a'-'A';
-            return used.insert(std::move(key)).second;
-        };
         for(size_t i=0;i<first;++i) {
             const char* address{};
             char actual[64]{};
             if (!unique_types::read(table+8*i,&address,sizeof address) ||
                 !unique_types::read(address,actual,strlen(stock[i])+1) ||
-                strcmp(actual,stock[i]) || !claim(stock[i])) return {};
+                strcmp(actual,stock[i])) return false;
         }
+        return true;
+    }
+public:
+    static std::shared_ptr<const Names> fixed(Byte* image,bool steam) {
+        static_assert(first==20 && limit==236);
+        if(!stockMatches(image,steam)) return {};
+        auto names=std::shared_ptr<Names>(new Names(image,steam));
+        names->tail_.reserve(limit);
+        // Mod11 occupies tile value 20 even when no content mod uses it.
+        for(size_t i=0;i<limit;++i)
+            names->tail_.push_back({{},"Mod"+std::to_string(11+i)});
+        return names;
+    }
+    static std::shared_ptr<const Names> create(Byte* image,bool steam,std::span<const Entry> extra) {
+        if (extra.empty() || extra.size()>limit || !stockMatches(image,steam)) return {};
+        std::set<std::string> used{"invalid","count"};
+        auto claim=[&](std::string key) {
+            for(auto& c:key) if(c>='A' && c<='Z') c+='a'-'A';
+            return used.insert(std::move(key)).second;
+        };
+        for(auto name:stock) if(!claim(name)) return {};
         auto names=std::shared_ptr<Names>(new Names(image,steam));
         for(auto& entry:extra) {
             if(entry.owner.empty() || entry.owner.size()>255 || entry.name.empty() || entry.name.size()>63 ||

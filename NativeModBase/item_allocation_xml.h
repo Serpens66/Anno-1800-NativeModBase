@@ -19,11 +19,29 @@ class Names {
     std::array<Addition,21> rows_{};
     std::vector<Overlap> overlap_,exclusive_;
     size_t count_{};
+    size_t fixedExclusive_{},fixedOverlap_{};
     Byte* image_;
     bool steam_;
     Names(Byte* image,bool steam):image_(image),steam_(steam) {}
 public:
     static std::shared_ptr<const Names> create(Byte* image,bool steam,std::span<const Addition> tail) {
+        return allocationNames(image,steam,tail,false);
+    }
+    static std::shared_ptr<const Names> fixedAllocations(Byte* image,bool steam) {
+        std::array<Addition,21> rows{};
+        for (size_t i=0;i<rows.size();++i) {
+            char key[9];
+            groupName(key,21+i);
+            memcpy(rows[i].name,key,strlen(key)+1);
+            rows[i].ordinal=static_cast<uint16_t>(43+i);
+            rows[i].id=static_cast<uint16_t>(57+i);
+        }
+        return allocationNames(image,steam,rows,true);
+    }
+private:
+    // Only the internally constructed fixed set may omit the owner.
+    static std::shared_ptr<const Names> allocationNames(Byte* image,bool steam,
+            std::span<const Addition> tail,bool fixed) {
         if (!image || tail.empty() || tail.size()>21) return {};
         auto names=std::shared_ptr<Names>(new Names(image,steam));
         auto stock=image+(steam?0x52d1090:0x52cd630);
@@ -31,8 +49,8 @@ public:
             auto i=names->count_;
             auto& row=names->rows_[i];
             if (!unique_types::read(&input,&row,sizeof row) || row.ordinal!=43+i || row.id!=57+i ||
-                !row.owner[0] || !memchr(row.owner,0,sizeof row.owner) ||
-                !MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,row.owner,-1,nullptr,0) ||
+                (!fixed && (!row.owner[0] || !memchr(row.owner,0,sizeof row.owner) ||
+                !MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,row.owner,-1,nullptr,0))) ||
                 !row.name[0] || !memchr(row.name,0,sizeof row.name)) return {};
             for (const auto* p=reinterpret_cast<const unsigned char*>(row.owner);*p;++p)
                 if (*p<32 || *p==127) return {};
@@ -53,6 +71,7 @@ public:
         }
         return names;
     }
+public:
     // The overlap field is a separate WORD. Its process indices are
     // unrelated to the 64 allocation bits and to dataset IDs 0 through 3.
     static constexpr const char* overlapStock[]={"None","Guildhouse","Townhall","HarborOffice",
@@ -81,30 +100,59 @@ public:
     // The label reader uses ordinals. Registration also needs a free
     // dataset ID, and the 80 original names occupy IDs through 84.
     static constexpr size_t exclusiveFirstId=85;
+    // Do not allocate an owner and string for every possible WORD.
+    // The highest usable B7 ID is FFFE, five above its ordinal.
+    static constexpr size_t fixedExclusiveLimit=UINT16_MAX-exclusiveFirstId;
+    static std::shared_ptr<const Names> fixedGroups(Byte* image,bool steam,size_t exclusive,size_t overlap,
+            const std::shared_ptr<const Names>& allocations={}) {
+        if (!image || (!exclusive && !overlap) || exclusive>fixedExclusiveLimit || overlap>overlapLimit ||
+            (allocations && (allocations->image_!=image || allocations->steam_!=steam ||
+                allocations->groupCount(true) || allocations->groupCount(false)))) return {};
+        if ((exclusive && !stockMatches(image,steam,true)) || (overlap && !stockMatches(image,steam,false))) return {};
+        auto result=std::shared_ptr<Names>(allocations?new Names(*allocations):new Names(image,steam));
+        result->fixedExclusive_=exclusive;
+        result->fixedOverlap_=overlap;
+        return result;
+    }
+    size_t fixedCount(bool exclusive) const noexcept { return exclusive?fixedExclusive_:fixedOverlap_; }
+    size_t groupCount(bool exclusive) const noexcept {
+        return fixedCount(exclusive)+(exclusive?exclusive_:overlap_).size();
+    }
+    static void groupName(char (&out)[9],size_t number) noexcept {
+        memcpy(out,"Mod",3);
+        auto converted=std::to_chars(out+3,out+8,number);
+        *converted.ptr=0;
+    }
     static std::shared_ptr<const Names> withExclusive(Byte* image,bool steam,
             const std::shared_ptr<const Names>& allocations,std::span<const Overlap> extra) {
         return withGroups(image,steam,allocations,extra,true);
     }
 private:
+    static bool stockMatches(Byte* image,bool steam,bool exclusive) {
+        auto table=image+(exclusive?(steam?0x52c3a70:0x52c01b0):(steam?0x52c3db0:0x52c0450));
+        auto expected=exclusive?exclusiveStock:overlapStock;
+        for(size_t i=0;i<(exclusive?exclusiveFirst:overlapFirst);++i) {
+            const char* text{};
+            char actual[64]{};
+            if(!unique_types::read(table+8*i,&text,sizeof text) ||
+               !unique_types::read(text,actual,strlen(expected[i])+1) || strcmp(actual,expected[i])) return false;
+        }
+        return true;
+    }
     static std::shared_ptr<const Names> withGroups(Byte* image,bool steam,
             const std::shared_ptr<const Names>& allocations,std::span<const Overlap> extra,bool exclusive) {
         if(!image || extra.empty() || extra.size()>(exclusive?exclusiveLimit:overlapLimit) ||
            (allocations && (allocations->image_!=image || allocations->steam_!=steam ||
-                            !(exclusive?allocations->exclusive_:allocations->overlap_).empty()))) return {};
-        auto table=image+(exclusive?(steam?0x52c3a70:0x52c01b0):(steam?0x52c3db0:0x52c0450));
+                            allocations->groupCount(exclusive)))) return {};
+        if(!stockMatches(image,steam,exclusive)) return {};
         std::set<std::string> used{"invalid","count"};
         auto claim=[&](std::string name) {
             for(auto& c:name) if(c>='A' && c<='Z') c+='a'-'A';
             return used.insert(std::move(name)).second;
         };
         auto expected=exclusive?exclusiveStock:overlapStock;
-        for(size_t i=0;i<(exclusive?exclusiveFirst:overlapFirst);++i) {
-            const char* text{};
-            char actual[64]{};
-            if(!unique_types::read(table+8*i,&text,sizeof text) ||
-               !unique_types::read(text,actual,strlen(expected[i])+1) ||
-               strcmp(actual,expected[i]) || !claim(actual)) return {};
-        }
+        for(size_t i=0;i<(exclusive?exclusiveFirst:overlapFirst);++i)
+            if(!claim(expected[i])) return {};
         auto result=std::shared_ptr<Names>(allocations?new Names(*allocations):new Names(image,steam));
         auto& target=exclusive?result->exclusive_:result->overlap_;
         target.reserve(extra.size());
@@ -162,7 +210,7 @@ public:
         return reinterpret_cast<const Byte*>(groups_.data()+origin_-start/4);
     }
     const uint32_t* groupAt(uint16_t code) const requires(texts) {
-        if(groups_.empty() || (code!=UINT16_MAX && code>=Names::exclusiveFirst+names_->exclusive().size()))
+        if(groups_.empty() || (code!=UINT16_MAX && code>=Names::exclusiveFirst+names_->groupCount(true)))
             return nullptr;
         return groups_.data()+origin_+static_cast<int16_t>(code);
     }
@@ -236,8 +284,8 @@ public:
         Xml xml{reinterpret_cast<decltype(Xml::enter)>(image+0x8c250),
                 reinterpret_cast<decltype(Xml::number)>(image+0x90840)};
         region::PoolCursor cursor(reader);
-        if constexpr(texts) if(!names->exclusive().empty()) {
-            auto count=Names::exclusiveFirst+names->exclusive().size();
+        if constexpr(texts) if(names->groupCount(true)) {
+            auto count=Names::exclusiveFirst+names->groupCount(true);
             result->origin_=count>0x8000?0x8000:start/4;
             uint32_t initial{};
             memcpy(&initial,image+(names->steam()?0x642ac3c:0x6425a0c),sizeof initial);
@@ -245,10 +293,12 @@ public:
             else result->groups_.resize(result->origin_+std::min<size_t>(count,0x8000),initial);
             memcpy(result->cell(UINT16_MAX),property+start-4,stockBytes);
             if(xml.enter(reader,"ExclusiveGroupText",0)) {
-                uint16_t code=Names::exclusiveFirst;
-                for(const auto& entry:names->exclusive()) {
-                    auto value=result->cell(code++);
-                    if(!xml.enter(reader,entry.name.c_str(),0)) continue;
+                for(size_t i=0;i<names->groupCount(true);++i) {
+                    char key[9];
+                    if(names->fixedCount(true)) Names::groupName(key,21+i);
+                    const auto name=names->fixedCount(true)?key:names->exclusive()[i].name.c_str();
+                    if(!xml.enter(reader,name,0)) continue;
+                    auto value=result->cell(static_cast<uint16_t>(Names::exclusiveFirst+i));
                     xml.number(reader,"Text",value);
                     if(!Xml::leave(reader)) return {};
                 }

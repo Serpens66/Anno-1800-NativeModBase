@@ -1,3 +1,10 @@
+// Synchronous 77B40 output for Item and ItemContainer group fields.
+NMB_LAYOUT(EnumGroupToken, Both, "enum-profile-comparison.md")
+NMB_FIELD(storage, 0x0, b16)
+NMB_FIELD(length, 0x10, u64)
+NMB_FIELD(capacity, 0x18, u64)
+NMB_END()
+
 NMB_LAYOUT(AllocationItem, Both, "enum-profile-comparison.md")
 NMB_FIELD(allocation, 0x10, u16)
 NMB_FIELD(exclusiveGroup, 0x1E, u16)
