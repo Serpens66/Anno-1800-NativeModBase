@@ -3,6 +3,8 @@
 #include "item_allocation_hook_check.h"
 #ifdef NMB_ENUM_REGION_TRIAL
 #include "enum_archive_live.h"
+#include "region_pins.h"
+#include "region_building_cache.h"
 #endif
 
 namespace nmb::region::property_hooks {
@@ -394,6 +396,109 @@ inline void (*update)(Byte*,unsigned,unsigned,unsigned,unsigned){};
 inline void (*secondScene)(Byte*){};
 inline Byte* image{};
 inline bool steam{};
+
+// Only on the UI thread with a stable player context. Keep the key and
+// roster borrowed for this lookup. A raw zero can also mean no match.
+inline std::optional<uint16_t> menuPeer() {
+    RewardPass::NativeError error;
+    using Context=anno1800::game::MenuPlayerContext;
+    using Key=anno1800::game::MenuPlayerKey;
+    using Row=anno1800::game::MenuPlayerRow;
+    if (!image) return {};
+    auto pointer=[](const Byte* p,size_t offset) {
+        Byte* result;
+        std::memcpy(&result,p+offset,sizeof result);
+        return result;
+    };
+    auto base=pointer(image,steam?0x62d5b98:0x62d08c8);
+    if (reinterpret_cast<uintptr_t>(base)<=8) return {};
+    auto roster=pointer(base-8,Context::roster.offset);
+    auto source=pointer(base-8,Context::source.offset);
+    if (!roster || !source) return {};
+    auto key=reinterpret_cast<const Byte*(*)(Byte*)>(image+(steam?0x107960:0x1069e0))(source);
+    if (!key) return {};
+    uint64_t length;
+    // The getter adds its member displacement even to a null identity.
+    if (!Guard::read(key+Key::length.offset,&length,sizeof length) || !length) return {};
+    auto row=reinterpret_cast<const Byte*(*)(Byte*,const Byte*)>(image+(steam?0xbb1e80:0xbae4e0))(roster,key);
+    if (!row) return {};
+    uint16_t slot;
+    std::memcpy(&slot,row+Row::peer.offset,sizeof slot);
+    return verifiedPeer(reinterpret_cast<uint16_t(*)()>(image+(steam?0x3de320:0x3db030))(),slot);
+}
+// Build both projections at the edit, while registry and manager are
+// stable. The native index drops later assets with a repeated ordinal.
+// Consume immediately on the same thread. A registry rebuild invalidates
+// the projection even when the world directory remains unchanged.
+inline std::optional<PinRoutes> menuRoutes(const enum_archive::Lease& world) try {
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!world || !ticket || !image) return {};
+    auto active=[&]{return pinGameplay(pass)==ticket && archive::currentArchive().directory==world;};
+    using Table=anno1800::game::RegionBuildingRegistryTable;
+    using Range=anno1800::game::RegionBuildingRange;
+    using Node=anno1800::game::MenuRegionNode;
+    using Index=anno1800::game::MenuRegionIndex;
+    using Property=const Byte*(*)(const Byte*);
+    using Enumerate=const Byte*(*)(const Byte*,uint32_t);
+    auto pointer=[](const Byte* p,size_t offset) {
+        const Byte* result{};
+        if (p) std::memcpy(&result,p+offset,sizeof result);
+        return result;
+    };
+    auto& layout=steam?buildings::steam:buildings::ubisoft;
+    auto& session=steam?sessions::steamLayout:sessions::ubisoftLayout;
+    auto registry=pointer(image,layout.registry);
+    auto manager=pointer(image,layout.cache);
+    auto table=pointer(registry,0);
+    Enumerate enumerate{};
+    if (!table || !manager || !active()) return {};
+    std::memcpy(&enumerate,table+Table::enumerate.offset,sizeof enumerate);
+    auto range=enumerate?enumerate(registry,0x2bf):nullptr;
+    if (!range || !active()) return {};
+    auto first=reinterpret_cast<uintptr_t>(pointer(range,Range::first.offset));
+    auto last=reinterpret_cast<uintptr_t>(pointer(range,Range::last.offset));
+    if (!first || last<=first || (first|last)%sizeof(void*)) return {};
+    std::vector<RegionAsset> assets,index;
+    std::vector<RegionName> names;
+    for (;first!=last;first+=sizeof(void*)) {
+        if (!active()) return {};
+        auto asset=pointer(reinterpret_cast<const Byte*>(first),0);
+        if (!asset) return {};
+        auto standard=reinterpret_cast<Property>(image+layout.standard)(asset);
+        if (!active()) return {};
+        if (!standard) continue;
+        RegionAsset row{};
+        std::memcpy(&row.guid,standard+anno1800::game::RegionBuildingStandard::guid.offset,sizeof row.guid);
+        auto region=reinterpret_cast<Property>(image+session.region)(asset);
+        if (!active()) return {};
+        if (!region) continue;
+        std::memcpy(&row.ordinal,region+anno1800::game::RegionAsset::regionId.offset,sizeof row.ordinal);
+        assets.push_back(row);
+    }
+    index.reserve(assets.size());
+    if (!active()) return {};
+    auto head=pointer(manager,Index::head.offset);
+    if (!head) return {};
+    for (auto node=pointer(head,Node::next.offset);node!=head;node=pointer(node,Node::next.offset)) {
+        if (!node || index.size()>=assets.size()) return {};
+        RegionAsset row{};
+        std::memcpy(&row.guid,node+Node::guid.offset,sizeof row.guid);
+        std::memcpy(&row.ordinal,node+Node::ordinal.offset,sizeof row.ordinal);
+        index.push_back(row);
+    }
+    const auto& registered=ticket->regions();
+    for (unsigned i=0;i<registered.count;++i) {
+        const auto& row=registered.rows[i];
+        names.push_back({row.ordinal,row.owner,row.name});
+    }
+    PinRoutes result(world,assets,index,names);
+    if (!active()) return {};
+    return result;
+} catch (const std::bad_alloc&) {
+    return {};
+}
 inline void Update(Byte* cache,unsigned mode,unsigned building,unsigned context,unsigned category) {
     RewardPass::NativeError error;
     ListFrame frame;
@@ -824,7 +929,22 @@ class Group final {
             return Guard::read(table+index*8,&value,8) && value==(steam_ && steamRva?image_+steamRva:address(rva));
         };
         {
-            if (!dependency(address(0x23b9890),0x94,steam_?
+            if (!dependency(image_+(steam_?0x3de320:0x3db030),9,steam_?
+                    "ca6e406153f28a3e51b8012bdb8ddf882dfc53ae1ae156524493081c57a70cf4":
+                    "115ae294c95de039a3a675ea27481b10a12768e596812dee2d4c0b361bf12a30") ||
+                !dependency(image_+(steam_?0xf3abcd0:0x68fcf90),0x66,steam_?
+                    "854733f2b6603fef5b78fa97c240bd87bd03167e8424ea64f059e1b68c5f028b":
+                    "06cbc9a8ab8c7f4fffab28dabff0efd22957ca4407d78051c5a1f4e84d19f538") ||
+                !dependency(image_+(steam_?0x107960:0x1069e0),0x68,steam_?
+                    "a5f63fe6c0d90b3dd8fcd444a9342b262d70de856b19fe2f05a1baa1235d20cd":
+                    "7ef5dceda32e14362eac4a0a4269f563e69ada9131e7c6c2538cfa313d71a6e3") ||
+                !dependency(image_+(steam_?0xbb1e80:0xbae4e0),0x61,steam_?
+                    "eb68c95dcbb35fc83bea28d27169dcad65a7279c3ec8f333e8186d04aa19f8d6":
+                    "39cac1a905403dc0d0b28e890c1571ed7478426082ec9c73d5058ed16ffa983a") ||
+                !dependency(image_+0x4e920,0x61,steam_?
+                    "4d515e43a281f962e04ce18b1aff3660e160005d4f50a6d837cdf903afa8d31f":
+                    "1deeabe631ba59faaba528c5086fb09700b77c15ed9034217f89a338114163a7") ||
+                !dependency(address(0x23b9890),0x94,steam_?
                     "425ac624d935b7f521c92b22f12097a14c4e8adccc03e13302a2cc979554ab1f":
                     "758f41b6c3f950a78776ccf5a0830def1ff5502f53f09bf3ba3c151f035f81be") ||
                 !dependency(address(0x20191e0),0xfd,steam_?

@@ -2303,6 +2303,49 @@ template<const char (&Hash)[65], bool Paired = false> struct LuaNativeClosure {
                                                  : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::uintptr_t> function{layout, 0x18}; // ptr
 };
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct MenuPlayerContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1A0)
+                                                 : Layout<Tag>{Hash, 0x1A0};
+    inline static constexpr Field<Tag,std::uintptr_t> source{layout, 0x38}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> roster{layout, 0x198}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct MenuPlayerKey {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
+    inline static constexpr Field<Tag,std::uint64_t> length{layout, 0x10}; // u64
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct MenuPlayerRow {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2)
+                                                 : Layout<Tag>{Hash, 0x2};
+    inline static constexpr Field<Tag,std::uint16_t> peer{layout, 0x0}; // u16
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct MenuRegionIndex {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x210)
+                                                 : Layout<Tag>{Hash, 0x210};
+    inline static constexpr Field<Tag,std::uintptr_t> head{layout, 0x208}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct MenuRegionNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
+    inline static constexpr Field<Tag,std::uintptr_t> next{layout, 0x0}; // ptr
+    inline static constexpr Field<Tag,std::uint16_t> ordinal{layout, 0x10}; // u16
+    inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x14}; // u32
+};
 // vanilla.def | Both | vanilla-hotel-restore-20261214.md
 template<const char (&Hash)[65], bool Paired = false> struct MeshPlacementAsset {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5288,6 +5331,16 @@ using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::ubisoft34203, tr
 static_assert(LuaAudioTextRecord::layout.extent > 0);
 using LuaNativeClosure = detail::LuaNativeClosure<profiles::ubisoft34203, true>;
 static_assert(LuaNativeClosure::layout.extent > 0);
+using MenuPlayerContext = detail::MenuPlayerContext<profiles::ubisoft34203, true>;
+static_assert(MenuPlayerContext::layout.extent > 0);
+using MenuPlayerKey = detail::MenuPlayerKey<profiles::ubisoft34203, true>;
+static_assert(MenuPlayerKey::layout.extent > 0);
+using MenuPlayerRow = detail::MenuPlayerRow<profiles::ubisoft34203, true>;
+static_assert(MenuPlayerRow::layout.extent > 0);
+using MenuRegionIndex = detail::MenuRegionIndex<profiles::ubisoft34203, true>;
+static_assert(MenuRegionIndex::layout.extent > 0);
+using MenuRegionNode = detail::MenuRegionNode<profiles::ubisoft34203, true>;
+static_assert(MenuRegionNode::layout.extent > 0);
 using MeshPlacementAsset = detail::MeshPlacementAsset<profiles::ubisoft34203, true>;
 static_assert(MeshPlacementAsset::layout.extent > 0);
 using MetaCollector = detail::MetaCollector<profiles::ubisoft34203, true>;
@@ -6269,6 +6322,16 @@ using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::ubisoft34203>;
 static_assert(LuaAudioTextRecord::layout.extent > 0);
 using LuaNativeClosure = detail::LuaNativeClosure<profiles::ubisoft34203>;
 static_assert(LuaNativeClosure::layout.extent > 0);
+using MenuPlayerContext = detail::MenuPlayerContext<profiles::ubisoft34203>;
+static_assert(MenuPlayerContext::layout.extent > 0);
+using MenuPlayerKey = detail::MenuPlayerKey<profiles::ubisoft34203>;
+static_assert(MenuPlayerKey::layout.extent > 0);
+using MenuPlayerRow = detail::MenuPlayerRow<profiles::ubisoft34203>;
+static_assert(MenuPlayerRow::layout.extent > 0);
+using MenuRegionIndex = detail::MenuRegionIndex<profiles::ubisoft34203>;
+static_assert(MenuRegionIndex::layout.extent > 0);
+using MenuRegionNode = detail::MenuRegionNode<profiles::ubisoft34203>;
+static_assert(MenuRegionNode::layout.extent > 0);
 using MeshPlacementAsset = detail::MeshPlacementAsset<profiles::ubisoft34203>;
 static_assert(MeshPlacementAsset::layout.extent > 0);
 using MetaCollector = detail::MetaCollector<profiles::ubisoft34203>;
@@ -7251,6 +7314,16 @@ using LuaAudioTextRecord = detail::LuaAudioTextRecord<profiles::steam34201>;
 static_assert(LuaAudioTextRecord::layout.extent > 0);
 using LuaNativeClosure = detail::LuaNativeClosure<profiles::steam34201>;
 static_assert(LuaNativeClosure::layout.extent > 0);
+using MenuPlayerContext = detail::MenuPlayerContext<profiles::steam34201>;
+static_assert(MenuPlayerContext::layout.extent > 0);
+using MenuPlayerKey = detail::MenuPlayerKey<profiles::steam34201>;
+static_assert(MenuPlayerKey::layout.extent > 0);
+using MenuPlayerRow = detail::MenuPlayerRow<profiles::steam34201>;
+static_assert(MenuPlayerRow::layout.extent > 0);
+using MenuRegionIndex = detail::MenuRegionIndex<profiles::steam34201>;
+static_assert(MenuRegionIndex::layout.extent > 0);
+using MenuRegionNode = detail::MenuRegionNode<profiles::steam34201>;
+static_assert(MenuRegionNode::layout.extent > 0);
 using MeshPlacementAsset = detail::MeshPlacementAsset<profiles::steam34201>;
 static_assert(MeshPlacementAsset::layout.extent > 0);
 using MetaCollector = detail::MetaCollector<profiles::steam34201>;
