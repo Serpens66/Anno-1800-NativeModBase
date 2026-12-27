@@ -1,6 +1,7 @@
 #pragma once
 #include "enum_cache_scheduler.h"
 #include "region_child_bindings.h"
+#include "region_ai_callers.h"
 
 namespace nmb::enum_sources::ai {
 namespace c=region::children;
@@ -10,7 +11,7 @@ using Ticket=scheduler::Ticket;
 inline void (*reset)(Byte*){};
 
 // Trial only. A pointer is usable only during the caller's serialized
-// owner operation. Never change the global WORD getter: 8 is also a miss.
+// owner operation. An unqualified WORD of 8 can still mean a miss.
 struct Owner {
     Ticket ticket;
     c::Source source;
@@ -47,6 +48,25 @@ inline Byte* lookup(const Byte* context) {
     std::lock_guard lock(mutex);
     auto it=owners.find(parent);
     return it!=owners.end() && it->second==row?row->group.get(row->source,*id):nullptr;
+}
+
+extern "C" void AiChild();
+inline Byte* (*stock)(Byte*,uint16_t){};
+extern "C" Byte* SelectAiChild(Byte* parent,uint16_t ordinal,const Byte* pc,const Byte* const* registers) {
+    if (ordinal>=8 && ordinal<32 && scheduler::propertyOwner()) {
+        region::RewardPass::NativeError error;
+        auto at=reinterpret_cast<uintptr_t>(pc)-reinterpret_cast<uintptr_t>(scheduler::base)-5;
+        auto it=std::lower_bound(std::begin(pairs),std::end(pairs),at,
+            [](auto site,auto target){return site.call(scheduler::steam)<target;});
+        if (it!=std::end(pairs) && it->call(scheduler::steam)==at) {
+            using C=anno1800::game::RegionConstructionContext;
+            auto context=registers[it->context];
+            if (context && c::read<Byte*>(context,C::runtime.offset)==parent &&
+                c::read<uint16_t>(context,C::cachedRegion.offset)==ordinal)
+                if (auto child=lookup(context)) return child;
+        }
+    }
+    return stock(parent,ordinal);
 }
 
 __declspec(noinline) inline void Reset(Byte* parent) {
@@ -119,6 +139,9 @@ inline constexpr Site sites[]{
     {0x20228e0,0x2026290,0xfd,0xfd,
      "1ede257f54077f68f0fb9d86ebf3c3f19832a9fb2de992b302b398b844f01119",
      "c797ae635b91acb2bbf43cfea49bfbce5e1fcdaf849e73dcc8c701331718839d"},
+    {0x1450130,0x1453af0,0x7e,0x7e,
+     "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",
+     "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a"},
     {0x18c3ab0,0x18c7470,0x9,0x9,
      "1b77a37a75486438d9917a204fc88a484be48ede4784f918e456a3d222f9aa1c",
      "1f29bd17d94ce555d715d8bd62a35abf8d8dd31aaa6063d2c5a0eb60ad051766"}
@@ -126,15 +149,41 @@ inline constexpr Site sites[]{
 class Plan {
     Byte* base_;
     bool steam_;
-    HookSpec spec_;
+    HookSpec spec_,getter_;
 public:
     Plan(Byte* base,bool steam):base_(base),steam_(steam),
         spec_{"enum.construction.reset",base+(steam?0x18c7470:0x18c3ab0),
-              reinterpret_cast<void*>(Reset),reinterpret_cast<void**>(&reset),0,9} {}
-    bool owns(const void* p) const noexcept {return p==spec_.target;}
+              reinterpret_cast<void*>(Reset),reinterpret_cast<void**>(&reset),0,9},
+        getter_{"enum.construction.child",base+(steam?0x18c6f50:0x18c3590),
+              reinterpret_cast<void*>(AiChild),reinterpret_cast<void**>(&stock),0,0xf8} {}
+    bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
-        if (!Guard::available(registry,std::array{spec_},nullptr,false)) return false;
+        if (!Guard::available(registry,std::array{spec_,getter_},nullptr,false)) return false;
         Byte code[0x646];
+        auto dependency=[&](Byte* p,unsigned n) {
+            auto start=reinterpret_cast<uintptr_t>(p);
+            auto overlaps=[&](HookRange r){return r.begin<start+n && start<r.end;};
+            for (auto& h:registry.hooks()) if (overlaps(*guarded_range(h))) return false;
+            bool reserved=false;
+            for (auto r:registry.reservations()) if (overlaps(r)) {
+                if (stage || reserved || r.begin!=start || r.end!=start+n) return false;
+                reserved=true;
+            }
+            if (stage) stage->reserve(p,0,n);
+            return stage || reserved;
+        };
+        for (auto& pair:pairs)
+            if (!pair.matches(base_,steam_) ||
+                !dependency(base_+pair.call(steam_)+5-pair.length(),pair.length())) return false;
+        if (!Guard::verify(getter_,code,0xf8,steam_?
+                "1518f3f81cdd065c20d45fbd793aac432f2b07ba7b68473a91174858374058d3":
+                "50161c585edb092398d5efdc9782d3e377942c9db32c7aaf09d8276eb787abe1",phase,Guard::Entry::Six)) return false;
+        if (stage) {
+            if (!stage->require(getter_)) return false;
+        } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {
+            return h.target==getter_.target && h.detour==getter_.detour && h.original==getter_.original &&
+                   !h.guarded_before && h.guarded_after==0xf8 && !strcmp(h.id,getter_.id);
+        })) return false;
         for (auto& site:sites) {
             auto p=base_+(steam_?site.s:site.u);
             auto n=steam_?site.ns:site.nu;
@@ -148,16 +197,7 @@ public:
                 return false;
             }
             if (!Guard::verify({"dependency",p,nullptr,nullptr},code,n,hash,Phase::Original)) return false;
-            auto start=reinterpret_cast<uintptr_t>(p);
-            auto overlaps=[&](HookRange r){return r.begin<start+n && start<r.end;};
-            for (auto& h:registry.hooks()) if (overlaps(*guarded_range(h))) return false;
-            bool reserved=false;
-            for (auto r:registry.reservations()) if (overlaps(r)) {
-                if (stage || reserved || r.begin!=start || r.end!=start+n) return false;
-                reserved=true;
-            }
-            if (stage) stage->reserve(p,0,n);
-            else if (!reserved) return false;
+            if (!dependency(p,n)) return false;
         }
         return false;
     }

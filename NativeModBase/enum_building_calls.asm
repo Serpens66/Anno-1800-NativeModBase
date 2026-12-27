@@ -4,6 +4,7 @@ IFDEF NMB_ENUM_REGION_TRIAL
 EXTERN ExtraGenerator:PROC
 EXTERN ExtraObject:PROC
 EXTERN ExtraDecoration:PROC
+EXTERN SelectAiChild:PROC
 ENDIF
 
 .code
@@ -170,6 +171,26 @@ extendedCount:
     mov edx,r15d
     jmp ExtraDecoration
 DecorationCount ENDP
+
+; The six possible context bases are nonvolatile at the child call.
+; Pass register values only. C++ checks the original return PC before
+; reading a context. No extra reads from the game's frame.
+AiChild PROC FRAME
+    sub rsp,58h
+    .allocstack 58h
+    .endprolog
+    mov r8,[rsp+58h]
+    lea r9,[rsp+20h]
+    mov [r9],rbx
+    mov [r9+8],rbp
+    mov [r9+10h],rsi
+    mov [r9+18h],rdi
+    mov [r9+20h],r13
+    mov [r9+28h],r14
+    call SelectAiChild
+    add rsp,58h
+    ret
+AiChild ENDP
 ENDIF
 
 END
