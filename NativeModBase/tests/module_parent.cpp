@@ -343,7 +343,8 @@ void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s,sources::Plan& 
         }
     };
     checkOriginalFamilies();
-    for (const uint16_t family : {uint16_t{0},uint16_t{17},uint16_t{38},uint16_t{53},uint16_t{0xffff}}) {
+    const bool fixed=plan.count==127;
+    for (const uint16_t family : {uint16_t{0},uint16_t{17},uint16_t{127},uint16_t{153},uint16_t{0xffff}}) {
         f.Reset(family); menu(Module,0); Check(untouched() && !f.handlerCalls,"None, non-Mod, out of range and XML ID bypass Area lookup");
     }
     const Readers readers{reinterpret_cast<Readers::Row>(image.base+plan.l.functions[0].begin),
@@ -353,6 +354,38 @@ void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s,sources::Plan& 
     Check(readers.resolve("mod20","Area","MOD20",37,1),"Vanilla family resolves through both name scans");
     Check(readers.resolve("Mod20","MissingScope","Mod20",37,2,2),"unknown scope preserves inherited Session");
     Check(readers.resolve("[NONE]","[NONE]","[NONE]",65535,65535),"explicit NONE clears type and scope");
+    if (fixed) {
+        Check(plan.matches() && nmb::module_parent::typeCount.load()==127,"complete fixed table at startup");
+        for (uint16_t ordinal=38;ordinal<127;++ordinal) {
+            char type[16]{},request[16]{};
+            sprintf_s(type,"Mod%u",unsigned(ordinal)-17);
+            sprintf_s(request,"mOD%u",unsigned(ordinal)-17);
+            Check(plan.table->id[ordinal]==ordinal+27,"fixed persistent ID");
+            f.Reset(ordinal);
+            Check(readers.resolve(type,"Area",request,ordinal,1),"fixed family in row, parent and inverse");
+            menu(Module,0);
+            Check(chosen() && f.handlerCalls==1,"fixed Area selection through original menu");
+            f.Reset(ordinal); f.area=OtherArea; menu(Module,0);
+            Check(untouched(),"fixed Area on another island");
+            f.Reset(ordinal); f.runtimeOwner=false; menu(Module,0);
+            Check(untouched(),"missing fixed owner");
+            for (uint16_t scope : {uint16_t{2},uint16_t{3}}) {
+                f.Reset(ordinal);
+                Check(readers.resolve(type,scope==2?"Session":"Game",request,ordinal,scope),"fixed scope");
+                menu(Module,0);
+                Check(untouched(),"fixed non-Area scope cannot select an Area parent");
+            }
+        }
+        f.Reset(126);
+        Check(readers.resolve("Mod110","Area","MOD110",17,1),"out-of-range name preserves prior values");
+        menu(Module,0);
+        Check(untouched() && !f.handlerCalls && !allocations && !releases,"no alias or heap strings");
+        return;
+    }
+    for (uint16_t value : {uint16_t{38},uint16_t{53}}) {
+        f.Reset(value); menu(Module,0);
+        Check(untouched() && !f.handlerCalls,"unpublished ordinals bypass Area lookup");
+    }
     sources::Sources selected{{"Fixture",L"C:\\Fixture"}};
     sources::logLine=[](const char*) {};
     sources::dispatch=Propose;
@@ -444,7 +477,8 @@ void VerifyBehavior(nmb_test::OfflineImage& image,const Sites& s,sources::Plan& 
 }
 
 int wmain(int argc,wchar_t** argv) {
-    if (argc != 3) return 2;
+    const bool fixed=argc==4 && !std::wcscmp(argv[3],L"fixed");
+    if (argc!=3 && !fixed) return 2;
     const bool steam = !std::wcscmp(argv[2],L"steam");
     if (!steam && std::wcscmp(argv[2],L"ubisoft")) return 2;
     const auto& s = steam ? Steam : Ubisoft;
@@ -467,8 +501,11 @@ int wmain(int argc,wchar_t** argv) {
     if (tls+0x1574 < start || tls+0x1576 > start+sizeof tlsSpace) return 2;
     Put(tlsSpace,tls+0x1574-start,Owner);
     sources::Plan plan{image.base,nmb::unique_types::layout(steam)};
-    if (MH_Initialize()!=MH_OK || !plan.buildBase() || NmbStartupEdit(plan.apply,&plan)!=MH_OK ||
-        !SubstituteServices(image,s)) return 2;
+    if (fixed && (plan.buildFixed(0) || plan.buildFixed(90) || plan.table)) return 2;
+    if (MH_Initialize()!=MH_OK || !(fixed ? plan.buildFixed(89) : plan.buildBase()) ||
+        NmbStartupEdit(plan.apply,&plan)!=MH_OK || !plan.matches()) return 2;
+    if (fixed) nmb::module_parent::typeCount.store(plan.count,std::memory_order_release);
+    if (!SubstituteServices(image,s)) return 2;
     if (MH_CreateHook(spec.target,spec.detour,spec.original) != MH_OK) return 2;
     nmb::PatchBytes patch{};
     const void* address{};

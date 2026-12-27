@@ -229,6 +229,7 @@ if(BUILD_TESTING)
             add_test(NAME place_${profile} COMMAND NmbPlaceTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME match_${profile} COMMAND NmbMatchTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME module_parent_${profile} COMMAND NmbModuleParentTests "${NMB_${store}_EXE}" "${profile}")
+            add_test(NAME module_parent_fixed_${profile} COMMAND NmbModuleParentTests "${NMB_${store}_EXE}" "${profile}" fixed)
             add_test(NAME dlc_mode_${profile} COMMAND NmbSlotOreModeTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME dlc_trace_${profile} COMMAND "${Python3_EXECUTABLE}" -B
                 "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_ore_trace.py" "$<TARGET_FILE:NmbSlotTraceTests>"

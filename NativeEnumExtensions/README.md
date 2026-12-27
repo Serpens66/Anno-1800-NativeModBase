@@ -1,5 +1,11 @@
 # NativeEnumExtensions 0.1.0
 
+## Fixed-slot transition (offline only)
+
+The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves. Production activation and gameplay checks remain pending.
+
+## Current dynamic build
+
 Experimental SDK 4 module for **UniqueType**, **SocketExclusiveGroup**, **SocketScopeRadiusOverlapCategory**, **FreeAreaType** and **ItemAllocation** on Ubisoft 21.35902.2.34203 and Steam 21.35902.2.34201 (offline only). Requires the matching [NativeModBase](../NativeModBase) with [table support](../NativeModBase/unique_types_api.h), [active sources](../NativeModBase/enum_sources_api.h) and the [private enum archive](../NativeModBase/enum_archive_api.h). Single-player tests used the Ubisoft build. NativeFixes is independent. The regular host starts with the 38 original UniqueType values. All 89 additional slots require registration. Mod21 and Mod22 are available as ordinary names. IDs 65 and 66 from the earlier demo stay unused.
 
 The original 38 UniqueType triples stay unchanged. Use fresh test worlds for the new prefix. Earlier experimental directories starting at ordinal 40 are incompatible. Use the matching host and extension on every load. Changing even an unrelated registration can renumber a dynamic entry in the process after restarting. Current archives carry a per-world directory. Older experimental saves with bare numbers have no such information. **Do not rely on recovering an extended save without its directory.** A skipped or rejected module cannot stop Anno loading XML or a save. Test only with disposable single-player profiles.

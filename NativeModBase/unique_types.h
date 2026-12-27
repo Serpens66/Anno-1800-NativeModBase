@@ -4,6 +4,7 @@
 #include "hook_diagnostics.h"
 #include <MinHook.h>
 #include <span>
+#include <charconv>
 #include <atomic>
 #include <cstdint>
 
@@ -166,6 +167,21 @@ struct Plan {
     }
     bool build(std::span<const Addition> extra) noexcept {
         return !extra.empty() && prepareTable(extra);
+    }
+    // The stock Mod1..Mod20 rows end at ID 64. Build the whole suffix
+    // before registry publication, independent of the selected content mods.
+    bool buildFixed(unsigned additions) noexcept {
+        if (!additions || additions>maxCount-baseCount) return false;
+        Addition rows[maxCount-baseCount]{};
+        char tokens[maxCount-baseCount][8]{};
+        for (unsigned i=0;i<additions;++i) {
+            auto& name=tokens[i];
+            memcpy(name,"Mod",3);
+            auto result=std::to_chars(name+3,name+sizeof(name)-1,21u+i);
+            if (result.ec!=std::errc{}) return false;
+            rows[i]={name,static_cast<uint16_t>(ids[baseCount-1]+1+i)};
+        }
+        return build({rows,additions});
     }
     // Reserve table storage without publishing any experimental rows.
     // The first loader pass may append from the exact Vanilla count.
