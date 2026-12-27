@@ -18,7 +18,11 @@ inline std::optional<SelectedCache> cache;
 inline HookRegistry* owner{};
 inline std::array<void*,8> workers{};
 inline std::optional<region::property_hooks::Group> properties;
+#ifdef NMB_ENUM_REGION_TRIAL
+inline std::array<void*,16> rewardSites{};
+#else
 inline std::array<void*,6> rewardSites{};
+#endif
 inline std::optional<region::walks::Group> walks;
 inline std::optional<regional_fields::Group> regional;
 inline std::optional<building_index::Group> buildings;

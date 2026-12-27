@@ -413,7 +413,7 @@ public:
     }
 #ifdef NMB_ENUM_REGION_TRIAL
     template<class Read>
-    Byte readMap(generation::Source kind,Byte* property,Byte* reader,Read original) {
+    Byte readMap(generation::Source kind,Byte* property,Byte* reader,const generation::ParentResult& parent,Read original) {
         NativeError error;
         auto op=Operation::fromLoader(*this,property,false);
         SetLastError(error.value);
@@ -422,7 +422,8 @@ public:
         if (op.ticket()) {
             bool decoded=false;
             try {
-                decoded=result && capture()==op.ticket() && op.ticket()->decodeMap(op.ticket(),kind,property,reader,
+                decoded=result && parent.resolved && capture()==op.ticket() &&
+                    op.ticket()->decodeMap(op.ticket(),kind,property,parent.property,reader,
                     [&]{return Load::regions(this);});
             } catch (const std::bad_alloc&) {}
             op.complete(decoded);

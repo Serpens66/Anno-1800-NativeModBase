@@ -11,6 +11,10 @@ struct Limits {
 using Sizes=std::array<Limits,3>;
 static_assert(sizeof(Sizes)==0x18);
 enum class Source { Generator, Object };
+struct ParentResult {
+    const Byte* property{};
+    bool resolved{};
+};
 
 // A column lives outside the three native 0xC0 rows. The caller supplies
 // the exact parent or initialized default for this property and XML pass.

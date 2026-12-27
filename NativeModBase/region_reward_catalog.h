@@ -88,7 +88,7 @@ public:
     }
     template<class Current>
     bool decodeMap(const std::shared_ptr<RewardCatalog>& pass,generation::Source kind,
-                   const Byte* property,Byte* reader,Current current) {
+                   const Byte* property,const Byte* parent,Byte* reader,Current current) {
         if (pass.get()!=this || !image_ || !property || current()!=&names_) return false;
         uint64_t serial;
         {
@@ -99,9 +99,6 @@ public:
             ++pending_;
         }
         Pending pending{*this};
-        auto address=kind==generation::Source::Generator?0x22a8600:0x2358150;
-        auto resolve=reinterpret_cast<const Byte*(*)(const Byte*)>(image_+address+(steam_?0x39b0:0));
-        auto parent=resolve(property);
         Map inherited;
         if (parent) {
             std::lock_guard lock(mutex_);

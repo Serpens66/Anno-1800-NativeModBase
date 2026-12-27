@@ -32,6 +32,59 @@ inline void* Destroy(Byte* p,unsigned flags) {
     return pass?pass->destroyProperty(p,flags,destroy):destroy(p,flags);
 }
 
+#ifdef NMB_ENUM_REGION_TRIAL
+// Both readers call Reset first, then resolve their own XML parent.
+// Capture the latter result without repeating a stateful game lookup.
+template<generation::Source Kind>
+struct MapCallbacks {
+    inline static decltype(reader) read{};
+    inline static decltype(clone) copy{};
+    inline static decltype(destroy) drop{};
+    inline static Byte* (*parent)(Byte*){};
+    inline static void (*reset)(Byte*){};
+    inline static const Byte* afterParent{};
+    struct Frame {
+        Byte* property;
+        generation::ParentResult inherited{};
+        Frame* previous=active;
+        explicit Frame(Byte* value):property(value){active=this;}
+        ~Frame(){active=previous;}
+    };
+    inline static thread_local Frame* active{};
+    static Byte ReadMap(Byte* p,Byte* xml) {
+        auto pass=current();
+        if (!pass) return read(p,xml);
+        Frame scope(p);
+        return pass->readMap(Kind,p,xml,scope.inherited,read);
+    }
+    __declspec(noinline) static Byte* Parent(Byte* p) {
+        auto pc=_ReturnAddress();
+        auto result=parent(p);
+        if (active && active->property==p && pc==afterParent) {
+            active->inherited={result,true};
+        }
+        return result;
+    }
+    __declspec(noinline) static void Reset(Byte* p) {
+        // The reader's reset returns exactly MOV RCX,reg / CALL rel32
+        // before its parent return PC. Other resets invalidate the row.
+        if (!active || active->property!=p || _ReturnAddress()!=afterParent-8) {
+            RewardPass::NativeError error;
+            if (auto pass=current()) pass->release(p);
+        }
+        reset(p);
+    }
+    static Byte* Copy(Byte* p,void* asset) {
+        auto pass=current();
+        return pass?pass->cloneProperty(p,asset,copy):copy(p,asset);
+    }
+    static void* Drop(Byte* p,unsigned flags) {
+        auto pass=current();
+        return pass?pass->destroyProperty(p,flags,drop):drop(p,flags);
+    }
+};
+#endif
+
 // One host registration. The provider borrows a stable scheduler owner
 // for the full native invocation and is published only after activation.
 class Group final {
@@ -41,7 +94,11 @@ class Group final {
     bool checked_{};
     bool validate(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
         if (provider || registry.rejection() || (!stage && owner_!=&registry)) return false;
+#ifdef NMB_ENUM_REGION_TRIAL
+        Byte code[0xdf1];
+#else
         Byte code[0x180];
+#endif
         auto address=[&](unsigned rva){return image_+rva+(steam_?0x39b0u:0);};
         auto slot=[&](unsigned index,unsigned rva) {
             Byte* value{};
@@ -67,16 +124,101 @@ class Group final {
         auto add=[&]<class F>(unsigned rva,size_t length,const char* u,const char* s,const char* name,F detour,F& original) {
             // The clone starts two bytes beyond the parent resolver.
             // Guard accepts only a regular five-byte jump, never patch-above.
+            unsigned before=rva==0x23650f0?0u:5u;
+            auto entry=Guard::Entry::Five;
+#ifdef NMB_ENUM_REGION_TRIAL
+            // The generator reset ends immediately at the reader.
+            if (rva==0x22a81d0 || rva==0x23581d0) before=0;
+            if (rva==0x22a8600) entry=Guard::Entry::RelativeJump;
+#endif
             HookSpec spec{name,address(rva),reinterpret_cast<void*>(detour),reinterpret_cast<void**>(&original),
-                          rva==0x23650f0?0u:5u,length};
+                          before,length};
             if (!Guard::available(registry,std::array{spec},nullptr,false) ||
-                !Guard::verify(spec,code,length,steam_?s:u,phase)) return false;
+                !Guard::verify(spec,code,length,steam_?s:u,phase,entry)) return false;
             if (stage) return stage->require(spec);
             for (auto& h:registry.hooks())
                 if (h.target==spec.target && h.detour==spec.detour && h.original==spec.original &&
                     h.guarded_before==spec.guarded_before && h.guarded_after==length && !strcmp(h.id,name)) return true;
             return false;
         };
+#ifdef NMB_ENUM_REGION_TRIAL
+        auto mapSlot=[&](Byte* table,unsigned index,unsigned rva) {
+            Byte* value{};
+            return Guard::read(table+index*8,&value,8) && value==address(rva);
+        };
+        {
+            // The two generator entry jumps lead into separate code
+            // sections. Reserve both complete destinations as well.
+            if (!dependency(image_+(steam_?0x18416800:0x77364c0),steam_?0x7e:0x84,steam_?
+                "1d0f2ed0d9a6ce59056827598fa32f69dd3a169cd692bf2910245c22e208a4d2":
+                "a7a964ebc7b7bec61041904162cbfba06c586fd384462188c39e75b0737fa096") ||
+                !dependency(image_+(steam_?0x18410db0:0x772d1b0),steam_?0x183:0x18a,steam_?
+                "dff003879c485adf67ce17b5917f37b0bfbdd4dfe52a3b142c30cd18331bdcd9":
+                "3c9d426adb7414542340a542e6e0e86f9c330298ab2ed1dd29fa9b801500ed63")) return false;
+            using M=MapCallbacks<generation::Source::Generator>;
+            auto table=image_+(steam_?0x52eb100:0x52e43e8);
+            if (!dependency(table,0x48,nullptr) ||
+                !dependency(address(0x22a7380),0x9,steam_?
+                    "13cb4fd6bbb405e05447ad80bce924be870493ef5ac2a562e41a6a3112e33390":
+                    "ad07a9443ea1ef4e3f098b986df02fc0d636734300819cd21fa5ac3815d50e53") ||
+                !mapSlot(table,0,0x22a7f40) ||
+                !mapSlot(table,1,0x22a81d0) ||
+                !mapSlot(table,3,0x22a8000) ||
+                !mapSlot(table,8,0x22a8680) ||
+                !add(0x22a7f40,0x34,
+                    "d7fa3645c833f4d450cb9a9d579a2f029046929fc07c83fc4d2ba38de7f04c56",
+                    "89e4ed06520cc056aec7b2cfd50f0ad1a0783f5413f2d473f6a285ee38cbe0ff",
+                    "enum.map.generator.destroy",M::Drop,M::drop) ||
+                !add(0x22a81d0,0x42a,
+                    "565b73023a8dd4c4ee19d90aaff86904938c2aa61432b294477fe293afe8d580",
+                    "141bf3047d97c99bdcd984a77952c45d53ae601ec3a43a335da1a7c493064e80",
+                    "enum.map.generator.read",M::ReadMap,M::read) ||
+                !add(0x22a8000,0x1d0,
+                    "097cfdf0a7e95e73c372e03624b79371ad260cddb4adb2e4dac4d0f4578486b3",
+                    "ff78f69f4533050cdb14df7879e36d42f1271117f3c19c53257938cd9c1a1e92",
+                    "enum.map.generator.reset",M::Reset,M::reset) ||
+                !add(0x22a8680,0x118,
+                    "487cd9e8e20cb05f3f3f91c9df1b0be306b10ecb544eb7537253fdbb3c18e6e3",
+                    "8451c04caecdbf024a806a8c2ca6adf64da6e9389a76228694ffb088f69465fe",
+                    "enum.map.generator.clone",M::Copy,M::copy) ||
+                !add(0x22a8600,0x9,
+                    "a1b51602de7121949dfeefc3f6ef82ab6c5da57bb537bd0a69b95f893454490e",
+                    "dab718faabeeef8a668a31c306b9364c6bae91aecafa55d4eaaae02800fda364",
+                    "enum.map.generator.parent",M::Parent,M::parent)) return false;
+        }
+        {
+            using M=MapCallbacks<generation::Source::Object>;
+            auto table=image_+(steam_?0x52efe30:0x52ecd90);
+            if (!dependency(table,0x48,nullptr) ||
+                !dependency(address(0x2355e40),0x183,steam_?
+                    "9a123b94294481f863b5ebfa94376203c0c0da093f55f64f7d9c5f4db72dc429":
+                    "37b934a905ef5c1cafade71de8a2cf5f124e3e590cd6ebbefcbe1331bb8ed5a1") ||
+                !mapSlot(table,0,0x2356d50) ||
+                !mapSlot(table,1,0x2357350) ||
+                !mapSlot(table,3,0x2356df0) ||
+                !mapSlot(table,8,0x23581d0) ||
+                !add(0x2356d50,0x34,
+                    "0346f35f4133892887930ab6f335af9ed83c32180920392e7736eaa18042ed20",
+                    "09208a6f5acc50a79fed20dcb9b0a25291ae1b819e5fb528ac286871b562cc82",
+                    "enum.map.object.destroy",M::Drop,M::drop) ||
+                !add(0x2357350,0xdf1,
+                    "362a54004e0e02b16d19de187985763a1d23f9420a85e7541092e77641dda540",
+                    "a249f551c7d6ff3df3cf91ad26465cad9be7f7adfb0e5218ab12b759bd1511b9",
+                    "enum.map.object.read",M::ReadMap,M::read) ||
+                !add(0x2356df0,0x1a7,
+                    "1adf8117766b0b803f566ca5188e8c04ec56b983963af63ed85b96b5dbf47880",
+                    "1adf8117766b0b803f566ca5188e8c04ec56b983963af63ed85b96b5dbf47880",
+                    "enum.map.object.reset",M::Reset,M::reset) ||
+                !add(0x23581d0,0x137,
+                    "be89619c38dbc78b19cfa26df71663d9a4f0fbeb8cebdc48351669066cfe7090",
+                    "67d5b1fdb4dd658117f1f3d41810e4ac421a37d9b9e12afc68e6668a7b936cfa",
+                    "enum.map.object.clone",M::Copy,M::copy) ||
+                !add(0x2358150,0x7e,
+                    "1da32cb225c50e426ddc8d718796e092645a8a719644f13107a3ce5f606abedb",
+                    "1da32cb225c50e426ddc8d718796e092645a8a719644f13107a3ce5f606abedb",
+                    "enum.map.object.parent",M::Parent,M::parent)) return false;
+        }
+#endif
         // Include all three chained unwind ranges of the XML reader.
         return add(0x2364ef0,0x180,
             "53134c554187f4a9b888eb49d59ded9284da834e006eaff8dcca394c00840d4e",
@@ -109,6 +251,10 @@ public:
     template<class Activate>
     bool publish(const HookRegistry& registry,Provider get,Activate activate) {
         if (!get || !checked_ || !validate(registry,Phase::Enabled) || !activate()) return false;
+#ifdef NMB_ENUM_REGION_TRIAL
+        MapCallbacks<generation::Source::Generator>::afterParent=image_+(steam_?0x22abbb5:0x22a8205);
+        MapCallbacks<generation::Source::Object>::afterParent=image_+(steam_?0x235ad3d:0x235738d);
+#endif
         provider.store(get,std::memory_order_release);
         return true;
     }
