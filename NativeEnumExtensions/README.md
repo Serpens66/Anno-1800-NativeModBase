@@ -1,12 +1,40 @@
 # NativeEnumExtensions 0.1.0
 
-## Fixed-slot transition (offline only)
+## Fixed slots
 
-The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves. Production activation and gameplay checks remain pending.
+Experimental single-player module for Ubisoft 34203 and Steam 34201. Use the matching [host](../NativeModBase/README.md#enum-extensions-and-socket-support) on every load. Test on copies of Vanilla saves. Saves from the earlier demo and dynamic builds have no migration path. The current module ignores `enums.xml`.
+
+Use the numbered value directly in the existing XML field. Two mods using the same number in the same category deliberately share it. Coordinate usage with other authors. Removing an asset mod leaves the number defined while the extension remains active. It cannot restore absent assets.
+
+| Category | Additional names | Native positions |
+| --- | --- | --- |
+| UniqueType and ModuleParentType | Mod21–Mod109 | 38–126, save IDs 65–153 |
+| SocketExclusiveGroup | Mod21–Mod65470 | 80–65529 |
+| SocketScopeRadiusOverlapCategory | Mod21–Mod65529 | 26–65534 |
+| FreeAreaType | Mod11–Mod246 | 20–255 |
+| ItemAllocation | Mod21–Mod41 | 43–63 |
+
+For example, set the building family in one mod and the matching parent field on a compatible module in another.
+
+    <UniqueType>Mod21</UniqueType>
+    <ModuleParentType>Mod21</ModuleParentType>
+
+These are separate field examples. Keep the usual Area scope and compatible module definitions. Parent selection is automatic. Check the host report for the active capabilities before testing. Region is still confined to the private test host.
+
+## Offline evidence
+
+The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves. Gameplay checks remain pending.
 
 Fixed XML probes cover ItemAllocation Mod21–Mod41 (bits 43–63), SocketExclusiveGroup Mod21–Mod65470 (words 80–65529), SocketScopeRadiusOverlapCategory Mod21–Mod65529 (words 26–65534) and FreeAreaType Mod11–Mod246 (tile bytes 20–255). These are offline test ceilings. The two socket fields select one numeric candidate before the original name comparison. The label test reads three overrides in an otherwise empty extension, checks both sides of the signed index boundary and clones the property. A dense label projection uses 256 KiB for a full ItemConfig, with 65,450 key probes when the group is present. Measure real load cost before publishing the range. Fixed allocation fields and icons feed the 64-position selector tests. Text and reward fixtures still include synthetic names. The tree fixture checks both ends of the table and an unknown name using simulated reset and resolver events.
 
-## Current dynamic build
+The two `enum_fixed` tests check startup without a loader sort, three reloads with reused addresses and tree access after the world notification. No enum directory is produced. These fixtures simulate the finished session job.
+
+<details>
+<summary>Historical dynamic development notes and private test procedures</summary>
+
+The registration examples and experimental archive rules below belong to the previous development version.
+
+## Historical dynamic build
 
 Experimental SDK 4 module for **UniqueType**, **SocketExclusiveGroup**, **SocketScopeRadiusOverlapCategory**, **FreeAreaType** and **ItemAllocation** on Ubisoft 21.35902.2.34203 and Steam 21.35902.2.34201 (offline only). Requires the matching [NativeModBase](../NativeModBase) with [table support](../NativeModBase/unique_types_api.h), [active sources](../NativeModBase/enum_sources_api.h) and the [private enum archive](../NativeModBase/enum_archive_api.h). Single-player tests used the Ubisoft build. NativeFixes is independent. The regular host starts with the 38 original UniqueType values. All 89 additional slots require registration. Mod21 and Mod22 are available as ordinary names. IDs 65 and 66 from the earlier demo stay unused.
 
@@ -642,3 +670,5 @@ The private [settlement and sound tests](../Documentation/reverse-engineering/en
 The private [crafting and commuter tests](../Documentation/reverse-engineering/enum-profile-comparison.md#crafting-and-commuter-harbour-region-lists) cover the crafter list and search, four filter selections and both harbour lists. An active harbour loop retains its second GUID after the catalog drops the row. The next call sees an empty list. Real item indexing and graphical interaction remain open.
 
 The private [colour tests](../Documentation/reverse-engineering/enum-profile-comparison.md#regional-colour-selection) distinguish missing rows from explicit zero and exercise the ghost, quest and both blueprint branches. ConsoleDecalColor is captured and cloned. Its use by the game remains unverified.
+
+</details>

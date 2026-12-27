@@ -1,43 +1,64 @@
 #include "unique_types_api.h"
 #include "module_parent_api.h"
-#include "enum_archive_api.h"
 
 namespace {
-NmbCapability cap{sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_UNIQUE_TYPES,1,NMB_VOTE_NONE,0,0,nullptr};
-NmbCapability parent{sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_MODULE_PARENT,1,NMB_VOTE_NONE,0,0,nullptr};
-NmbCapability sources{sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_ENUM_SOURCES,1,NMB_VOTE_NONE,0,0,nullptr};
-NmbCapability archive{sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_ENUM_ARCHIVE,1,NMB_VOTE_NONE,0,0,nullptr};
-unsigned active{}, pending{};
-bool rejectSources{}, hideSources{}, oldArchive{};
-bool rejectSharedParent{};
-const char* group{};
+enum Feature : unsigned { Parent=1, Types=2, Sockets=4, Trees=8, Items=16, All=31 };
+struct Group { const char* name; unsigned feature,required; };
+constexpr Group groups[]{
+    {"module-parent",Parent,Parent},
+    {"unique-types",Types,Parent|Types},
+    {"sockets",Sockets,Parent|Types|Sockets},
+    {"trees",Trees,Parent|Types|Sockets|Trees},
+    {"items",Items,Parent|Types|Sockets|Items}
+};
+NmbCapability caps[]{
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_MODULE_PARENT,1,NMB_VOTE_NONE,0,0,nullptr},
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_UNIQUE_TYPES,1,NMB_VOTE_NONE,0,0,nullptr},
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_SOCKETS,1,NMB_VOTE_NONE,0,0,nullptr},
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_TREES,1,NMB_VOTE_NONE,0,0,nullptr},
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_ITEMS,1,NMB_VOTE_NONE,0,0,nullptr}
+};
+unsigned active{},pending{},rejectParentIn{};
+bool unexpectedRequest{},legacyOnly{},legacyId{};
+const Group* group{};
 uint64_t __cdecl Begin(const char* id) {
-    if (group || !id || (strcmp(id,"module-parent") && strcmp(id,"unique-types"))) return 0;
-    group=id;
-    return 1;
+    if (group || !id) return 0;
+    for (const auto& candidate:groups) {
+        if (strcmp(id,candidate.name)) continue;
+        if (active & candidate.feature) return 0;
+        group=&candidate;
+        return candidate.feature;
+    }
+    unexpectedRequest=true;
+    return 0;
 }
 int __cdecl Submit(int accepted) {
-    // Each group owns its subscriptions. The extension requires all four capabilities.
-    const unsigned feature = group && !strcmp(group,"module-parent") ? 1u : 2u;
-    const bool ok=group && accepted && pending==(feature==1u ? 1u : 15u) && !(active & feature);
-    if (ok) active|=feature;
+    // Every prerequisite must be subscribed in this group, not just elsewhere.
+    const bool ok=group && accepted && pending==group->required;
+    if (ok) active|=group->feature;
     group=nullptr;
     pending=0;
     return ok;
 }
 void __cdecl Log(const char*) {}
 const NmbCapability* __cdecl Find(const char* id) {
-    if (!strcmp(id,NMB_CAP_MODULE_PARENT)) return &parent;
-    if (!strcmp(id,NMB_CAP_ENUM_SOURCES)) return hideSources ? nullptr : &sources;
-    if (!strcmp(id,oldArchive ? "enum.archive.v3" : NMB_CAP_ENUM_ARCHIVE)) return &archive;
-    return strcmp(id,NMB_CAP_UNIQUE_TYPES) ? nullptr : &cap;
+    static const NmbCapability old{sizeof(NmbCapability),NMB_CAP_PREPARED,"enum.unique_type.dynamic.v1",1,NMB_VOTE_NONE,0,0,nullptr};
+    if (legacyId && !strcmp(id,NMB_CAP_FIXED_UNIQUE_TYPES)) return &old;
+    for (auto& cap:caps) {
+        if (strcmp(id,cap.id)) continue;
+        if (legacyOnly && &cap!=caps) return nullptr;
+        return &cap;
+    }
+    // A fixed module must never ask for dynamic sources or an archive.
+    unexpectedRequest=true;
+    return nullptr;
 }
 int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) {
+    if (legacyId && !strcmp(id,NMB_CAP_FIXED_UNIQUE_TYPES)) { unexpectedRequest=true; return 0; }
     auto* found=Find(id);
-    if (!found || !policy || !group || bool(user)!=(found==&sources || found==&archive)) return 0;
-    const unsigned bit=found==&parent ? 1u : found==&cap ? 2u : found==&sources ? 4u : 8u;
-    if ((pending & bit) || (rejectSources && found==&sources)) return 0;
-    if (rejectSharedParent && found==&parent && !strcmp(group,"unique-types")) return 0;
+    if (!found || !policy || !group || user) return 0;
+    const unsigned bit=groups[found-caps].feature;
+    if ((pending & bit) || (bit==Parent && rejectParentIn==group->feature)) return 0;
     if (policy(nullptr,user)!=NMB_VOTE_NONE) return 0;
     pending|=bit;
     return 1;
@@ -71,44 +92,32 @@ int wmain(int argc, wchar_t** argv) {
     incomplete.log=Log;
     auto check=[&](unsigned expected) {
         active=0;
-        return mod->init(&incomplete)==int(expected!=0) && active==expected && !pending && !group;
+        return mod->init(&incomplete)==int(expected!=0) && active==expected && !pending && !group &&
+            !unexpectedRequest;
     };
-    parent.state=NMB_CAP_UNAVAILABLE;
-    if (!check(0)) return 9;
-    parent.state=NMB_CAP_PREPARED;
-    parent.payload_version=2;
-    if (!check(0)) return 10;
-    parent.payload_version=1;
-    cap.state=NMB_CAP_UNAVAILABLE;
-    if (!check(1)) return 11;
-    cap.state=NMB_CAP_PREPARED;
-    cap.payload_version=2;
-    if (!check(1)) return 12;
-    cap.payload_version=1;
-    rejectSharedParent=true;
-    if (!check(1)) return 15;
-    rejectSharedParent=false;
-    hideSources=true;
-    if (!check(1)) return 16;
-    hideSources=false;
-    rejectSources=true;
-    if (!check(1)) return 17;
-    rejectSources=false;
-    sources.state=NMB_CAP_UNAVAILABLE;
-    if (!check(1)) return 18;
-    sources.state=NMB_CAP_PREPARED;
-    sources.payload_version=2;
-    if (!check(1)) return 19;
-    sources.payload_version=NMB_ENUM_SOURCES_VERSION;
-    oldArchive=true;
-    if (!check(1)) return 22;
-    oldArchive=false;
-    archive.payload_version=2;
-    if (!check(1)) return 20;
-    archive.payload_version=NMB_ENUM_ARCHIVE_VERSION;
-    archive.state=NMB_CAP_UNAVAILABLE;
-    if (!check(1)) return 21;
-    archive.state=NMB_CAP_PREPARED;
-    if (!check(3)) return 13;
-    return mod->init(&incomplete)==0 && active==3 && !group ? 0 : 14;
+    // Missing fixed capabilities and a mismatched legacy descriptor must both leave only stock parents.
+    legacyOnly=true;
+    if (!check(Parent)) return 9;
+    legacyOnly=false;
+    legacyId=true;
+    if (!check(Parent)) return 16;
+    legacyId=false;
+    constexpr unsigned fallback[]{0,Parent,Parent|Types,All^Trees,All^Items};
+    for (auto& cap:caps) {
+        const auto index=&cap-caps;
+        cap.state=NMB_CAP_UNAVAILABLE;
+        if (!check(fallback[index])) return 10;
+        cap.state=NMB_CAP_PREPARED;
+        cap.payload_version=2;
+        if (!check(fallback[index])) return 11;
+        cap.payload_version=1;
+        cap.allowed_votes=NMB_VOTE_DENY;
+        if (!check(fallback[index])) return 12;
+        cap.allowed_votes=NMB_VOTE_NONE;
+        rejectParentIn=groups[index].feature;
+        if (!check(fallback[index])) return 13;
+        rejectParentIn=0;
+    }
+    if (!check(All)) return 14;
+    return mod->init(&incomplete)==0 && active==All && !group && !pending && !unexpectedRequest ? 0 : 15;
 }

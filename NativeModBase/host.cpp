@@ -27,6 +27,24 @@
 #ifdef NMB_ENUM_CACHE_TRIAL
 #define NMB_ENUM_SOCKETS
 #endif
+#if defined(NMB_ENUM_SOCKETS) && !defined(NMB_ENUM_CACHE_TRIAL)
+#define NMB_FIXED_TABLES
+#ifndef NMB_ENUM_TREES
+#define NMB_ENUM_TREES
+#endif
+#ifndef NMB_ENUM_ALLOCATIONS
+#define NMB_ENUM_ALLOCATIONS
+#endif
+constexpr bool FixedTables=true;
+constexpr auto UniqueCapability=NMB_CAP_FIXED_UNIQUE_TYPES;
+constexpr auto SocketCapability=NMB_CAP_FIXED_SOCKETS;
+constexpr auto TreeCapability=NMB_CAP_FIXED_TREES;
+#else
+constexpr bool FixedTables=false;
+constexpr auto UniqueCapability=NMB_CAP_UNIQUE_TYPES;
+constexpr auto SocketCapability=NMB_CAP_ENUM_SOURCES;
+constexpr auto TreeCapability=NMB_CAP_ENUM_ARCHIVE;
+#endif
 #ifdef NMB_ENUM_SOCKETS
 #include "enum_cache_group.h"
 #if defined(NMB_ENUM_TREES) || defined(NMB_ENUM_REWARD_TRIAL)
@@ -188,6 +206,16 @@ const NmbCapability* __cdecl CapabilityAt(uint32_t index) {
 const NmbCapability* __cdecl FindCapability(const char* id) { return policies.find(id); }
 int __cdecl SubscribePolicy(const char* id, NmbPolicy callback, void* user) {
     if (!moduleRegistration) return 0;
+    if (id) {
+        const bool extra=!strcmp(id,NMB_CAP_FIXED_TREES) || !strcmp(id,NMB_CAP_FIXED_ITEMS);
+        const bool sockets=extra || !strcmp(id,NMB_CAP_FIXED_SOCKETS);
+        if (((sockets || !strcmp(id,NMB_CAP_FIXED_UNIQUE_TYPES)) && !policies.requested_here(NMB_CAP_MODULE_PARENT)) ||
+            (sockets && !policies.requested_here(NMB_CAP_FIXED_UNIQUE_TYPES)) ||
+            (extra && !policies.requested_here(NMB_CAP_FIXED_SOCKETS))) {
+            if (auto group=policies.current_group()) group->reject("missing fixed enum prerequisite in this group");
+            return 0;
+        }
+    }
     if (id && !strcmp(id,NMB_CAP_ENUM_SOURCES) &&
         (!policies.requested_here(NMB_CAP_MODULE_PARENT) || !policies.requested_here(NMB_CAP_UNIQUE_TYPES))) {
         if(auto group=policies.current_group()) group->reject("enum sources require parent and UniqueType in this group");
@@ -486,6 +514,18 @@ void Initialize() {
         {NMB_CAP_MODULE_PARENT,+[](const char*,bool s,unsigned char* image){return nmb::PrepareModuleParent(s,image);},
          +[](const char*){return nmb::ModuleParentHooks();},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Area-scoped published mod types build-menu selection; live acceptance pending",NMB_VOTE_NONE},
+#ifdef NMB_FIXED_TABLES
+        {TreeCapability,nmb::enum_archive::live::prepareFixed,nmb::enum_archive::live::hooks,NMB_EVIDENCE_STATIC,
+         "Fixed FreeAreaType and world-bound tree replay. Single-player.",NMB_VOTE_NONE},
+        {SocketCapability,nmb::enum_sources::prepare,nmb::enum_sources::hooks,NMB_EVIDENCE_STATIC,
+         "Fixed socket groups and radius categories. Single-player.",NMB_VOTE_NONE},
+        {UniqueCapability,nmb::unique_types::prepare,
+         +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
+         "Fixed UniqueType families Mod21 to Mod109. Single-player.",NMB_VOTE_NONE},
+        {NMB_CAP_FIXED_ITEMS,nmb::enum_sources::prepare,
+         +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
+         "Fixed ItemAllocation up to bit 63. Single-player.",NMB_VOTE_NONE},
+#else
         {NMB_CAP_ENUM_ARCHIVE,nmb::enum_archive::live::prepare,nmb::enum_archive::live::hooks,NMB_EVIDENCE_STATIC,
          "Single-player UniqueType archive only. Experimental. Ubisoft round trip, Steam offline.",NMB_VOTE_NONE},
         {NMB_CAP_ENUM_SOURCES,nmb::enum_sources::prepare,nmb::enum_sources::hooks,NMB_EVIDENCE_STATIC,
@@ -493,6 +533,7 @@ void Initialize() {
         {NMB_CAP_UNIQUE_TYPES,nmb::unique_types::prepare,
          +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
          "Dynamic UniqueType mappings require the world directory. Experimental single-player.",NMB_VOTE_NONE},
+#endif
         {NMB_CAP_SESSION_DATA,PrepareOre,OreHooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Current session policy callbacks only. Save transfer only. No live replication.",NMB_VOTE_NONE},
         {NMB_CAP_PLACE,nmb::place::prepare,
@@ -557,7 +598,15 @@ void Initialize() {
     for (size_t i=0;i<2;++i)
         if (!observerReady(i!=0)) capabilities[observerStart+i].state=NMB_CAP_UNAVAILABLE;
     policies.reject_unavailable();
+#ifdef NMB_FIXED_TABLES
+    const auto unavailableEnum=[&](const char* id) {
+        for (auto& cap:capabilities)
+            if (!strcmp(cap.id,id)) cap.state=NMB_CAP_UNAVAILABLE;
+        policies.reject_unavailable();
+    };
+#else
     policies.require_exclusive_pair(NMB_CAP_ENUM_ARCHIVE,NMB_CAP_ENUM_SOURCES);
+#endif
     const auto reportCapabilities = [&](const char* reason) {
         const auto report = [&](const char* id, bool wanted) {
             if (!wanted) LogCapabilityStatus(id, "unused", "no_accepted_subscription");
@@ -605,16 +654,20 @@ void Initialize() {
     for(auto offset:nmb::enum_sources::targets(steam)) reserved.reserve(base+offset);
     for(auto rva:{0xa65d5u,0xa6b51u,0xa3b7cu,0xa6a85u})
         reserved.reserve(base+rva,0,5);
-    if (policies.wants(NMB_CAP_UNIQUE_TYPES)) nmb::unique_types::reserve(reserved,base,nmb::unique_types::layout(steam));
+    if (policies.wants(UniqueCapability)) nmb::unique_types::reserve(reserved,base,nmb::unique_types::layout(steam));
     MODULEINFO bounds{};
     if (!K32GetModuleInformation(GetCurrentProcess(),GetModuleHandleW(nullptr),&bounds,sizeof bounds)
         || bounds.lpBaseOfDll!=base) bounds.SizeOfImage=0;
 #ifdef NMB_ENUM_SOCKETS
     bool socketAvailable=true;
     const auto socketDemand=[&] {
+#ifdef NMB_FIXED_TABLES
+        return socketAvailable && policies.wants(SocketCapability);
+#else
         return socketAvailable && policies.exclusive_pair(NMB_CAP_ENUM_ARCHIVE,NMB_CAP_ENUM_SOURCES) &&
             policies.wants(NMB_CAP_UNIQUE_TYPES) && policies.wants(NMB_CAP_MODULE_PARENT) &&
             !policies.wants(NMB_CAP_SAVE_DATA);
+#endif
     };
     std::shared_ptr<nmb::enum_sources::Catalog> socketCatalog;
 #ifdef NMB_ENUM_SESSIONS
@@ -623,6 +676,16 @@ void Initialize() {
 #endif
     bool sessionsAvailable=false;
     nmb::enum_archive::live::sessions::StartupGroup sessionGroup;
+#endif
+#ifdef NMB_FIXED_TABLES
+    if (socketDemand()) {
+        socketCatalog=nmb::enum_sources::Catalog::makeFixed(base,steam,NMB_SOURCE_SOCKETS);
+        if (!socketCatalog) unavailableEnum(SocketCapability);
+    }
+    const auto fixedDemandMatches=[&] {
+        return !socketDemand() || (socketCatalog && sessionsAvailable==policies.wants(TreeCapability) &&
+            bool(nmb::enum_sources::cache_group::allocations)==policies.wants(NMB_CAP_FIXED_ITEMS));
+    };
 #endif
     if (socketDemand()) {
         // The extra reward hooks are only used by the regional test.
@@ -648,22 +711,39 @@ void Initialize() {
             // success. Keep the independently validated UniqueType path.
             hooks=std::move(beforeSockets);
             socketAvailable=false;
+#ifdef NMB_FIXED_TABLES
+            socketCatalog.reset();
+            unavailableEnum(SocketCapability);
+#endif
             Log("ERROR enum socket preflight failed, continuing with UniqueType only\r\n");
         }
     }
     if (socketDemand()) {
 #ifdef NMB_ENUM_SESSIONS
 #ifdef NMB_ENUM_TREES
-        // Keep both registries at the socket boundary until the session
-        // callbacks and all tree consumers have passed preflight.
-        auto beforeTrees=hooks;
-        auto socketClaims=reserved;
-        sessionsAvailable=sessionGroup.stage(hooks,reserved,base,steam) &&
-            treeGroup.stage(hooks,reserved,base,steam,ModuleLog);
-        if (!sessionsAvailable) {
-            hooks=std::move(beforeTrees);
-            reserved=std::move(socketClaims);
-            Log("ERROR FreeAreaType preflight failed, continuing with sockets and UniqueType\r\n");
+#ifdef NMB_FIXED_TABLES
+        if (policies.wants(TreeCapability)) {
+            socketCatalog->trees=nmb::free_area::Names::fixed(base,steam);
+            if (!socketCatalog->trees) unavailableEnum(TreeCapability);
+        }
+        if (policies.wants(TreeCapability))
+#endif
+        {
+            // Keep both registries at the socket boundary until the session
+            // callbacks and all tree consumers have passed preflight.
+            auto beforeTrees=hooks;
+            auto socketClaims=reserved;
+            sessionsAvailable=sessionGroup.stage(hooks,reserved,base,steam) &&
+                treeGroup.stage(hooks,reserved,base,steam,ModuleLog);
+            if (!sessionsAvailable) {
+                hooks=std::move(beforeTrees);
+                reserved=std::move(socketClaims);
+#ifdef NMB_FIXED_TABLES
+                socketCatalog->trees.reset();
+                unavailableEnum(TreeCapability);
+#endif
+                Log("ERROR FreeAreaType preflight failed, continuing with sockets and UniqueType\r\n");
+            }
         }
 #else
         sessionsAvailable=sessionGroup.stage(hooks,reserved,base,steam);
@@ -674,11 +754,23 @@ void Initialize() {
         }
 #endif
 #endif
+#ifdef NMB_FIXED_TABLES
+        if (policies.wants(NMB_CAP_FIXED_ITEMS)) {
+            auto items=nmb::enum_sources::Catalog::makeFixed(base,steam,NMB_SOURCE_SOCKETS_ITEMS);
+            if (items && nmb::enum_sources::cache_group::prepareAllocations(hooks,reserved,base,steam)) {
+                socketCatalog->items=items->items;
+            } else {
+                unavailableEnum(NMB_CAP_FIXED_ITEMS);
+                Log("ERROR ItemAllocation preflight failed, retaining the existing enum categories\r\n");
+            }
+        }
+#else
 #ifdef NMB_ENUM_ALLOCATIONS
         if (!nmb::enum_sources::cache_group::prepareAllocations(hooks,reserved,base,steam))
             Log("ERROR ItemAllocation preflight failed, retaining the existing enum categories\r\n");
 #endif
         socketCatalog=std::make_shared<nmb::enum_sources::Catalog>();
+#endif
 #if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
         // The controlled fixture supplies no ItemAllocation or FreeAreaType.
         socketCatalog->sourceMode=NMB_SOURCE_ALL;
@@ -709,6 +801,12 @@ void Initialize() {
             }
         }
     } completion;
+#ifdef NMB_FIXED_TABLES
+    if (!fixedDemandMatches()) {
+        reportCapabilities("fixed_enum_dependency_withdrawn");
+        return;
+    }
+#endif
     for (const auto& g:policies.groups()) if (!g->valid())
         PolicyFault(g->owner.c_str(),g->id.c_str(),g->reason.c_str());
     if (policies.wants(NMB_CAP_LOADER_PASS)) hooks.require(loaderSite);
@@ -730,7 +828,7 @@ void Initialize() {
         Log("shared detour binding failed\r\n");
         return;
     }
-    if (hooks.hooks().empty() && !policies.wants(NMB_CAP_UNIQUE_TYPES)) {
+    if (hooks.hooks().empty() && !policies.wants(UniqueCapability)) {
         reportCapabilities("no_physical_hook_requested");
         return;
     }
@@ -770,6 +868,13 @@ void Initialize() {
         if (sessionsAvailable && sessionGroup.owns(spec.target)) return false;
 #endif
         if (socketCatalog && nmb::enum_sources::cache_group::owns(spec.target)) return false;
+#endif
+#ifdef NMB_FIXED_TABLES
+        // Once the tree readers are staged, losing one of their world
+        // hooks would leave a partially installed category.
+        if (sessionsAvailable)
+            for (const auto& entry:nmb::enum_archive::live::hooks(nullptr))
+                if (entry.target==spec.target) return false;
 #endif
         bool local=sharedHost.detours.reject_site(spec.target,why);
 #ifndef NMB_ORE_TRACE
@@ -826,6 +931,12 @@ void Initialize() {
         if (status == MH_OK) status = MH_UNKNOWN;
     }
 #ifdef NMB_ENUM_SOCKETS
+#ifdef NMB_FIXED_TABLES
+    if (status==MH_OK && !fixedDemandMatches()) {
+        phase="fixed_enum_dependency_withdrawn";
+        status=MH_UNKNOWN;
+    }
+#endif
     if (status==MH_OK && socketCatalog && socketDemand() && !nmb::enum_sources::cache_group::prepared(hooks)) {
         phase="enum_socket_hooks_incomplete";
         status=MH_UNKNOWN;
@@ -834,7 +945,7 @@ void Initialize() {
     if (status == MH_OK) {
         phase = "backend_hook_queue_failed";
         std::erase_if(patches,[&](const auto& p){return !needed(p.spec);});
-        if (patches.empty() && !policies.wants(NMB_CAP_UNIQUE_TYPES)) {
+        if (patches.empty() && !policies.wants(UniqueCapability)) {
             reportCapabilities("no_remaining_hook");
             return;
         }
@@ -871,10 +982,10 @@ void Initialize() {
 #endif
     if (status == MH_OK) {
         phase = "backend_activation_failed";
-        if (policies.wants(NMB_CAP_ENUM_SOURCES) && !nmb::enum_sources::prepare(nullptr,steam,base)) {
+        if (policies.wants(SocketCapability) && !nmb::enum_sources::prepare(nullptr,steam,base)) {
             phase = "enum_loader_target_changed";
             status = MH_UNKNOWN;
-        } else if (policies.wants(NMB_CAP_ENUM_ARCHIVE) && !nmb::enum_archive::live::verified(base,steam)) {
+        } else if (policies.wants(TreeCapability) && !nmb::enum_archive::live::verified(base,steam)) {
             phase = "enum_archive_target_changed";
             status = MH_UNKNOWN;
         } else if (!sharedHost.detours.verify()) {
@@ -898,16 +1009,17 @@ void Initialize() {
         status=MH_UNKNOWN;
     }
 #endif
-    if (status==MH_OK && policies.wants(NMB_CAP_UNIQUE_TYPES)) {
+    if (status==MH_OK && policies.wants(UniqueCapability)) {
         auto& plan=nmb::enum_sources::installed.emplace(base,nmb::unique_types::layout(steam));
         phase="unique_type_startup_failed";
-        status=plan.buildBase() ? NmbStartupEdit(plan.apply,&plan) : MH_ERROR_MEMORY_ALLOC;
+        const bool built=FixedTables ? plan.buildFixed(NMB_FIXED_UNIQUE_COUNT) : plan.buildBase();
+        status=built ? NmbStartupEdit(plan.apply,&plan) : MH_ERROR_MEMORY_ALLOC;
         if (status==MH_OK && plan.matches()) {
             nmb::module_parent::typeCount.store(plan.count,std::memory_order_release);
-            Log("UniqueType installed before ToolOne registry publication; 14 sites verified; 38 stock entries ready for active sources\r\n");
+            Log(std::format("UniqueType installed before ToolOne registry publication; 14 sites verified; {} entries ready\r\n",plan.count));
         } else if (!plan.written && plan.restored && status!=MH_UNKNOWN) {
             for (auto& cap:capabilities)
-                if (!strcmp(cap.id,NMB_CAP_UNIQUE_TYPES)) cap.state=NMB_CAP_UNAVAILABLE;
+                if (!strcmp(cap.id,UniqueCapability)) cap.state=NMB_CAP_UNAVAILABLE;
             policies.reject_unavailable();
             Log("UniqueType unavailable; startup edit rejected\r\n");
             status=MH_OK;
@@ -934,6 +1046,17 @@ void Initialize() {
         phase="enum_socket_publication_failed";
         status=MH_UNKNOWN;
     }
+#ifdef NMB_FIXED_TABLES
+    if (status==MH_OK && socketDemand()) {
+        namespace src=nmb::enum_sources;
+        src::logLine=ModuleLog;
+        src::catalog.store(socketCatalog);
+        if (!src::publishFixed(src::pass.claimRestore(),socketCatalog,0)) {
+            phase="fixed_enum_publication_failed";
+            status=MH_UNKNOWN;
+        }
+    }
+#endif
 #endif
     if (status != MH_OK) {
         activation.store(NMB_CAP_UNAVAILABLE, std::memory_order_release);
@@ -964,9 +1087,15 @@ void Initialize() {
         nmb::match::enabled.store(true, std::memory_order_release);
     }
     activation.store(NMB_CAP_ACTIVE, std::memory_order_release);
-    if (policies.wants(NMB_CAP_PLACE) && policies.wants(NMB_CAP_ENUM_SOURCES))
+    if (policies.wants(NMB_CAP_PLACE) && policies.wants(SocketCapability))
         nmb::place::services.extraPlanter=nmb::enum_sources::extraPlanter;
     nmb::deliveryEnabled.store(true, std::memory_order_release);
+#ifdef NMB_FIXED_TABLES
+    if (socketDemand()) {
+        nmb::enum_sources::enabled.store(true,std::memory_order_release);
+        Log("fixed enum tables ready before ToolOne\r\n");
+    }
+#else
     if (auto pair=policies.exclusive_pair(NMB_CAP_ENUM_ARCHIVE,NMB_CAP_ENUM_SOURCES);
         pair && pair->active() && policies.wants(NMB_CAP_UNIQUE_TYPES) && policies.wants(NMB_CAP_MODULE_PARENT)
         && !policies.wants(NMB_CAP_SAVE_DATA)) {
@@ -990,6 +1119,7 @@ void Initialize() {
 #endif
         nmb::enum_sources::enabled.store(true,std::memory_order_release);
     }
+#endif
     if (policies.wants(nmb::mods::ListCap)) nmb::enum_sources::observer.store(nmb::mods::observe);
 #ifdef NMB_ORE_TRACE
     nmb::trace::Probe{}.emit("active",{installedPatches.size()});

@@ -754,5 +754,12 @@ inline bool prepare(const char*,bool s,Byte* base) {
     specs=registry.hooks();
     return true;
 }
+inline bool prepareFixed(const char* id,bool s,Byte* base) {
+    if (!prepare(id,s,base)) return false;
+    // The native UniqueType codec already round-trips the fixed IDs.
+    return std::erase_if(specs,[](const auto& spec) {
+        return !std::strcmp(spec.id,"enum.archive.type");
+    })==1;
+}
 inline std::span<const HookSpec> hooks(const char*) noexcept { return specs; }
 } // namespace nmb::enum_archive::live

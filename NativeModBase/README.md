@@ -69,13 +69,13 @@ See the [diagnostic contract](../Documentation/reverse-engineering/native-modbas
 
 ## Enum extensions and socket support
 
-The regular NativeModBase target includes the socket bindings. Use the matching [NativeEnumExtensions module](../NativeEnumExtensions/README.md#register-socket-groups-and-radius-categories) for registration and examples. The module supplies names and archive definitions. The host owns the loader, XML, cache and gameplay hooks. NativeFixes is optional.
+Use the matching [NativeEnumExtensions module](../NativeEnumExtensions/README.md#fixed-slots) and the [fixed table API](unique_types_api.h). The module selects the features. The host owns the startup edits, loader, XML, cache, world and gameplay hooks. NativeFixes is optional.
 
-The socket path requires the exclusive enum archive and source pair, both UniqueType and ModuleParent capabilities, and no competing save provider. The regular configuration accepts UniqueType, SocketExclusiveGroup, SocketScopeRadiusOverlapCategory, FreeAreaType and ItemAllocation. Region remains outside this registration path. Independent preflight checks can withdraw tree or allocation support before any edits.
+Each group requests the prerequisites in order. The parent hook can run alone. Fixed UniqueType requires that hook. Socket groups and radius categories require both. FreeAreaType and ItemAllocation each require the socket group. The regular host offers no dynamic enum callbacks. Tree replay still checks the active world, session and manager. The ordinary UniqueType archive reader uses the extended table directly.
 
-With ItemAllocation support the host logs `enum sockets ready for loader selection, ItemAllocation capacity 64`. The suffix `allocation search unchanged` indicates the original search width. This precedes mod selection. On a clean socket preflight failure the host restores the prior hook plan and logs `ERROR enum socket preflight failed, continuing with UniqueType only`. Later hook verification or publication failures can prevent activation. Restart after a failure and check the log before using an affected save.
+Check the activation report for each capability. A clean socket preflight failure retains UniqueType. A rejected tree or item preflight can leave the other category active. After a later hook verification or publication failure restart before using any affected save.
 
-The Ubisoft 34203 single-player test covered group conflicts, independent equipment and saved items. The [radius test](../NativeEnumExtensions/README.md#ubisoft-single-player-radius-test) covered placement, relocation, demolition, reload and removal of the provider. Steam 34201 has offline evidence only. Individual group label rendering and multiplayer remain unverified.
+The dynamic predecessor had Ubisoft 34203 single-player coverage for group conflicts, radius placement, relocation, demolition, reload and removal of the provider. The fixed version requires a fresh gameplay check. Steam 34201 has offline coverage only.
 
 ## Offline verification and staging
 

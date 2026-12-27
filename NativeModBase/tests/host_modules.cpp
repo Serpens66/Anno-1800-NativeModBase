@@ -146,6 +146,26 @@ int wmain(int argc,wchar_t** argv) {
             && SubscribePolicy(NMB_CAP_ENUM_ARCHIVE,InspectLegacySnapshot,nullptr) &&
             policies.submit_group() && !policies.finish(false) && !policies.size(),
             "complete enum group accepted and module rollback removes all subscriptions");
+        capabilities.clear();
+        for (auto id : {NMB_CAP_MODULE_PARENT,NMB_CAP_FIXED_UNIQUE_TYPES,NMB_CAP_FIXED_SOCKETS,
+                        NMB_CAP_FIXED_TREES,NMB_CAP_FIXED_ITEMS})
+            capabilities.push_back({sizeof(NmbCapability),NMB_CAP_PREPARED,id,1,NMB_VOTE_NONE,0,0,"fixture"});
+        auto requestFixed=[](const char* id){return SubscribePolicy(id,NmbUniqueTypesNoVote,nullptr);};
+        TestCheck(policies.begin("fixed-check") && policies.begin_group("no-parent") &&
+            !requestFixed(NMB_CAP_FIXED_UNIQUE_TYPES) && !policies.submit_group(),
+            "fixed families require a parent in their group");
+        TestCheck(policies.begin_group("no-types") && requestFixed(NMB_CAP_MODULE_PARENT) &&
+            !requestFixed(NMB_CAP_FIXED_SOCKETS) && !policies.submit_group(),
+            "fixed sockets require the installed families");
+        for (auto id : {NMB_CAP_FIXED_TREES,NMB_CAP_FIXED_ITEMS}) {
+            TestCheck(policies.begin_group(id) && requestFixed(NMB_CAP_MODULE_PARENT) &&
+                requestFixed(NMB_CAP_FIXED_UNIQUE_TYPES) && !requestFixed(id) && !policies.submit_group(),
+                "optional tables require sockets in the same group");
+        }
+        TestCheck(policies.begin_group("full") && requestFixed(NMB_CAP_MODULE_PARENT) &&
+            requestFixed(NMB_CAP_FIXED_UNIQUE_TYPES) && requestFixed(NMB_CAP_FIXED_SOCKETS) &&
+            requestFixed(NMB_CAP_FIXED_TREES) && requestFixed(NMB_CAP_FIXED_ITEMS) && policies.submit_group() &&
+            !policies.finish(false) && !policies.size(),"fixed enum group rolls back together");
         moduleRegistration=false;
         capabilities.clear();
         const auto sources=std::filesystem::absolute(argv[1]);
