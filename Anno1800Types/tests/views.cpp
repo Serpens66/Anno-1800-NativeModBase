@@ -89,8 +89,9 @@ int main() {
     CHECK((!regionField<catalog::RegionConstructionRuntime,std::uintptr_t>(catalog::RegionConstructionRuntime::buckets,0x60)));
     CHECK((!regionField<catalog::RegionConstructionRuntime,std::uint64_t>(catalog::RegionConstructionRuntime::mask,0x78)));
     CHECK((!regionField<catalog::RegionConstructionRuntime,std::uintptr_t>(catalog::RegionConstructionRuntime::config,0x360)));
-    CHECK((!regionField<catalog::RegionConstructionConfig,std::uintptr_t>(catalog::RegionConstructionConfig::limitBegin,0x1d8)));
-    CHECK((!regionField<catalog::RegionConstructionConfig,std::uintptr_t>(catalog::RegionConstructionConfig::limitEnd,0x1e0)));
+    CHECK((!regionField<catalog::RegionConstructionAI,std::uintptr_t>(catalog::RegionConstructionAI::limitsBegin,0x1d8)));
+    CHECK((!regionField<catalog::RegionConstructionAI,std::uintptr_t>(catalog::RegionConstructionAI::limitsEnd,0x1e0)));
+    static_assert(catalog::RegionConstructionAI::ornaments.offset==0x208);
     CHECK((!regionField<catalog::RegionConstructionChild,std::uint32_t>(catalog::RegionConstructionChild::streets,0x3c)));
     CHECK((!regionField<catalog::RegionConstructionChild,std::uint32_t>(catalog::RegionConstructionChild::primaryMap,0x198)));
     CHECK((!regionField<catalog::RegionConstructionChild,std::uint32_t>(catalog::RegionConstructionChild::requirements,0x1d8)));

@@ -3,6 +3,7 @@
 #ifdef NMB_ENUM_REGION_TRIAL
 #include "region_generation.h"
 #include "region_street_rows.h"
+#include "region_ornament_catalog.h"
 #endif
 #include <mutex>
 #include <unordered_map>
@@ -50,8 +51,15 @@ class RewardCatalog final {
     }
 
 public:
+#ifdef NMB_ENUM_REGION_TRIAL
+    children::OrnamentCatalog ornaments;
+#endif
     RewardCatalog(Byte* image,bool steam,const RegionTable& names)
-        :image_(image),steam_(steam),names_(names) {}
+        :image_(image),steam_(steam),names_(names)
+#ifdef NMB_ENUM_REGION_TRIAL
+        ,ornaments(image,steam,names)
+#endif
+    {}
 
     const RegionTable& regions() const noexcept { return names_; }
 

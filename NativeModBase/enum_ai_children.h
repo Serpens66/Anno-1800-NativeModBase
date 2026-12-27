@@ -47,12 +47,13 @@ inline void configureChildren(Byte* parent) {
     if (!owner || pin(manager())!=owner->ticket) return;
     auto config=c::read<Byte*>(parent,anno1800::game::RegionConstructionRuntime::config.offset);
     if (!config) return;
-    using Config=anno1800::game::RegionConstructionConfig;
-    const auto first=c::read<uintptr_t>(config,Config::limitBegin.offset);
-    const auto end=c::read<uintptr_t>(config,Config::limitEnd.offset);
+    using Config=anno1800::game::RegionConstructionAI;
+    const auto first=c::read<uintptr_t>(config,Config::limitsBegin.offset);
+    const auto end=c::read<uintptr_t>(config,Config::limitsEnd.offset);
     if ((!first && end) || first%alignof(c::Limit) || end<first || (end-first)%sizeof(c::Limit)) return;
     std::span<const c::Limit> limits{reinterpret_cast<const c::Limit*>(first),(end-first)/sizeof(c::Limit)};
     c::BuildingSelection selection(scheduler::base,scheduler::steam);
+    c::Ornaments ornaments(scheduler::base,scheduler::steam);
     c::ProductionGraph graph(scheduler::base,scheduler::steam);
     auto insert=c::insertion(scheduler::base,scheduler::steam);
     namespace sessions=region::sessions;
@@ -73,6 +74,9 @@ inline void configureChildren(Byte* parent) {
         };
         if (!graph.build(owner->group,owner->source,id,prepare)) return;
         auto child=owner->group.get(owner->source,id);
+        auto row=owner->ticket->ornaments.get(config+Config::ornaments.offset,id.ordinal);
+        if (!row) ornaments.clear(child);
+        else if (!ornaments.build(owner->group,owner->source,id,row->view())) return;
         if (!c::limits(child,limits,insert)) return;
     }
 }
@@ -189,6 +193,15 @@ inline constexpr Site sites[]{
     {0x1450130,0x1453af0,0x7e,0x7e,
      "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",
      "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a"},
+    {0x18cf230,0x18d2bf0,0xa3c,0xa3c,
+     "b1f1744659bda3fed301ee0a384d42d499e1594b62228356af65347900ae2dd0",
+     "fa0826d56109e0a8c647a5469392ace9d13ca4d2cfa0c185b3d54f1748798b7c"},
+    {0x18ca890,0x18ce250,0x6b,0x6b,
+     "afcf60fdc9f10f3fda5a16e3b6d0cf533fa8c1faff533e86483e092a7a11c5fb",
+     "afcf60fdc9f10f3fda5a16e3b6d0cf533fa8c1faff533e86483e092a7a11c5fb"},
+    {0x18a05c0,0x18a3f80,0xbb,0xbb,
+     "1e74643b4798c8af7b0f531122c192b1cd31a1a9d3d208915746bcf50b212f77",
+     "3e1a1d1b856c8b9581ec50916009743e8e4271ad85ecf3a4dce87072dd03a998"},
     {0x18cb1b0,0x18ceb70,0x23a,0x23a,
      "4ec1dd8a615a2bdc2019e78ad7d9e5d52cd089427f565fe29bf8bc1e3284954a",
      "411a35a2a3730daf033670d4e0c5960a1789573e43e9b777ae95ed18e7d134f6"},
@@ -272,7 +285,7 @@ public:
     bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
         if (!Guard::available(registry,std::array{spec_,getter_,configure_},nullptr,false)) return false;
-        Byte code[0x987];
+        Byte code[0xa3c];
         auto dependency=[&](Byte* p,unsigned n) {
             auto start=reinterpret_cast<uintptr_t>(p);
             auto overlaps=[&](HookRange r){return r.begin<start+n && start<r.end;};

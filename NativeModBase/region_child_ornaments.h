@@ -41,7 +41,21 @@ class Ornaments {
         Scratch(const Scratch&)=delete;
         Scratch& operator=(const Scratch&)=delete;
     };
+    static void replace(Byte* target,Scratch& temp) {
+        // Inline arrays have no self pointers. Exchange complete blocks
+        // so their original destructors release the previous heap buffers.
+        static_assert(C::ornamentUsage.offset+4*stride==C::parent.offset);
+        memcpy(target+C::ornamentProbabilities.offset,temp.child+C::ornamentProbabilities.offset,12);
+        std::swap_ranges(temp.child+C::ornamentUsage.offset,temp.child+C::parent.offset,
+                         target+C::ornamentUsage.offset);
+    }
 public:
+    // On reconfiguration a missing source must not leave the previous
+    // profile's choices in the child.
+    void clear(Byte* target) const {
+        Scratch temp(init_,destroy_);
+        replace(target,temp);
+    }
     using Row=std::span<const Byte,0x130>;
     Ornaments(Byte* image,bool isSteam)
         :init_(reinterpret_cast<Action>(image+(isSteam?0x18ce250:0x18ca890))),
@@ -57,7 +71,9 @@ public:
         if (!maps_.validatePrimary(target) || !valid(row.data())) return false;
         auto parent=source.parent;
         auto end=read<const Byte*>(parent,R::endNode.offset);
-        std::vector<Node> nodes(read<size_t>(parent,R::count.offset));
+        std::vector<Node> nodes;
+        try {nodes.resize(read<size_t>(parent,R::count.offset));}
+        catch (const std::bad_alloc&) {return false;}
         Byte root[16]{},owner[0x368]{},config[0x338]{};
         Byte* bucket[]{root,root};
         auto node=read<const Byte*>(end,0);
@@ -73,7 +89,9 @@ public:
             store(data,B::regions.offset,(read<uint32_t>(node,B::regions.offset)>>id.ordinal)&1u);
             node=read<const Byte*>(node,B::next.offset);
         }
-        memcpy(config+0x208,row.data(),row.size());
+        constexpr auto offset=anno1800::game::RegionConstructionAI::ornaments.offset;
+        static_assert(offset+Row::extent==sizeof config);
+        memcpy(config+offset,row.data(),row.size());
         store(owner,R::config.offset,config);
         store(owner,R::endNode.offset,root);
         store(owner,R::buckets.offset,bucket);
@@ -81,12 +99,7 @@ public:
         store(temp.child,C::parent.offset,owner);
         populate_(temp.child);
         if (group.get(source,id)!=target) return false;
-        // Inline arrays have no self pointers. Exchange complete blocks
-        // so their original destructors release the previous heap buffers.
-        static_assert(C::ornamentUsage.offset+4*stride==C::parent.offset);
-        memcpy(target+C::ornamentProbabilities.offset,temp.child+C::ornamentProbabilities.offset,12);
-        std::swap_ranges(temp.child+C::ornamentUsage.offset,temp.child+C::parent.offset,
-                         target+C::ornamentUsage.offset);
+        replace(target,temp);
         return true;
     }
 };

@@ -33,6 +33,69 @@ inline void* Destroy(Byte* p,unsigned flags) {
 }
 
 #ifdef NMB_ENUM_REGION_TRIAL
+struct LookAndFeel {
+    inline static void (*decode)(Byte*,Byte*,Byte*){};
+    inline static Byte* (*assign)(Byte*,Byte*){};
+    inline static void (*destroy)(Byte*){};
+    static RewardPass::Ticket active(RewardPass* pass) {
+        if (!pass) return {};
+        auto ticket=RewardPass::Dispatch::producer(*pass);
+        if (!ticket || RewardPass::Load::regions(pass)!=&ticket->regions() ||
+            pass->capture()!=ticket) return {};
+        return ticket;
+    }
+    static void Decode(Byte* p,Byte* xml,Byte* source) {
+        RewardPass::NativeError error;
+        auto pass=current();
+        auto ticket=active(pass);
+        SetLastError(error.value);
+        decode(p,xml,source);
+        error.value=GetLastError();
+        if (!ticket || active(pass)!=ticket) return;
+        // Parse on a private stack so a failed extra row cannot move
+        // the cursor used by the remaining LookAndFeel properties.
+        if (!xml || !xml[0x91]) return ticket->ornaments.retire(p);
+        alignas(16) Byte local[0x140]{};
+        void* stack[24]{};
+        auto first=+stack,last=stack+24;
+        memcpy(local+8,&first,8);
+        memcpy(local+16,&first,8);
+        memcpy(local+24,&last,8);
+        memcpy(local+0x20,xml+0x20,8);
+        memcpy(local+0x138,xml+0x20,8);
+        local[0x91]=1;
+        try {
+            ticket->ornaments.decode(p,source,local);
+        } catch (const std::bad_alloc&) { ticket->ornaments.retire(p); }
+    }
+    static Byte* Assign(Byte* p,Byte* source) {
+        RewardPass::NativeError error;
+        auto pass=current();
+        auto ticket=active(pass);
+        SetLastError(error.value);
+        auto result=assign(p,source);
+        error.value=GetLastError();
+        if (ticket && active(pass)==ticket) {
+            try {
+                if (result==p) ticket->ornaments.assign(p,source);
+                else ticket->ornaments.retire(p);
+            } catch (const std::bad_alloc&) { ticket->ornaments.retire(p); }
+        }
+        return result;
+    }
+    static void Destroy(Byte* p) {
+        {
+            RewardPass::NativeError error;
+            if (auto pass=current()) {
+                auto ticket=active(pass);
+                if (!ticket) ticket=pass->lookupTicket();
+                if (ticket) ticket->ornaments.retire(p);
+            }
+        }
+        destroy(p);
+    }
+};
+
 // Both readers call Reset first, then resolve their own XML parent.
 // Capture the latter result without repeating a stateful game lookup.
 template<auto Kind>
@@ -147,6 +210,7 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x2183200) entry=Guard::Entry::Six;
             // The generator reset ends immediately at the reader.
             if (rva==0x22a81d0 || rva==0x23581d0) before=0;
             if (rva==0x22a8600 || rva==0x225c9c0) entry=Guard::Entry::RelativeJump;
@@ -294,6 +358,33 @@ class Group final {
                     "a60ab652724c292e8ee3dcde2e78086eaaa8268b0b689bbf6882e72462d9feb7",
                     "enum.streets.clone",M::Copy,M::copy)) return false;
         }
+        if (!add(0x2183200,0x167,
+                "2d6a75ee1bf12816129599de2a4f724b674a2cefbbd04ed46425d5cc670d3f55",
+                "04cb622f434d8257ff3aa8d4f91e77027eaa02633e0461d85198d5d82becda24",
+                "enum.ornaments.read",LookAndFeel::Decode,LookAndFeel::decode) ||
+            !add(0x2184480,0x9c,
+                "a04837a01a153d6e94245e66e916f7c55b2b17b0582503779986b835dc42fdb3",
+                "a04837a01a153d6e94245e66e916f7c55b2b17b0582503779986b835dc42fdb3",
+                "enum.ornaments.assign",LookAndFeel::Assign,LookAndFeel::assign) ||
+            !add(0x2183d80,0x8a,
+                "b9f6d08acabf62a3b360c1a4d0c3db811203d577597b15f1932778cdeb6924e2",
+                "bbea030147e237875519fd537c4434cc4b59b64be2d4d76939e8d731e144b83f",
+                "enum.ornaments.destroy",LookAndFeel::Destroy,LookAndFeel::destroy) ||
+            !dependency(address(0x2182cd0),0xe8,steam_?
+                "07ff4fa3eeef512a164a473bc2aa83f522da981e6de1fd6140803ff6bff0bccc":
+                "07ff4fa3eeef512a164a473bc2aa83f522da981e6de1fd6140803ff6bff0bccc") ||
+            !dependency(address(0x2182ee0),0xa8,steam_?
+                "5ceaca6fe00a861f795aeda2f8a52c315db75e8f2a2f0822094f5b59e81defed":
+                "d07ec751af183c68b1a09dd4c5d32f34ffa18908bac9c27f68c64eda785d4c9a") ||
+            !dependency(address(0x2181b60),0x45,steam_?
+                "b6c6e82be639643e407630cf4753731369a6d30c14e8a462f37abc719a533938":
+                "b6c6e82be639643e407630cf4753731369a6d30c14e8a462f37abc719a533938") ||
+            !dependency(address(0x2181bb0),0x24,steam_?
+                "fb92897e764045cc66418ad774e2d89baf307bbc2f4b3adc88381ba246e939d3":
+                "788f222387b9d6069becb9e3731f96438a5c474126a96dd65a6c9e43456fc224") ||
+            !dependency(address(0x2183130),0xc6,steam_?
+                "5831261f8b5a58446e267802e26f8fce60c790a1efcf7525a6c10b0ac66fdedb":
+                "e4a72ffb9255b80b8dfa588fe4aee48e04642a8d902a62961021e1b073902007")) return false;
 #endif
         // Include all three chained unwind ranges of the XML reader.
         return add(0x2364ef0,0x180,
