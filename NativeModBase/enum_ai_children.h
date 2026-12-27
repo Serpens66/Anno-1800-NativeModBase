@@ -373,8 +373,102 @@ struct RequirementPass {
     }
 };
 
+// The BP <= 7 branch bypasses the getter. Extend only the outer search,
+// leaving the recursive checks and their definition lifetimes native.
+struct Eligibility {
+    using Check=bool(*)(Byte*,uint16_t,uint32_t,bool,const Byte*,uint16_t);
+    inline static Check original{};
+    struct Scope {
+        uint16_t& slot;
+        uint16_t previous;
+        explicit Scope(uint16_t participant)
+            :slot(*reinterpret_cast<uint16_t*>(*reinterpret_cast<Byte**>(__readgsqword(0x58))+
+                anno1800::game::GameThreadBlock::participant.offset)),previous(slot) { slot=participant; }
+        ~Scope() { if (previous!=169) slot=previous; }
+    };
+    __declspec(noinline) static bool CheckBuilding(Byte* parent,uint16_t participant,uint32_t building,
+                                                  bool search,const Byte* flags,uint16_t ordinal) {
+        auto site=_ReturnAddress();
+        region::RewardPass::NativeError error;
+        auto native=[&] {
+            SetLastError(error.value);
+            bool result=original(parent,participant,building,search,flags,ordinal);
+            error.value=GetLastError();
+            return result;
+        };
+        if (!search || ordinal<8 || (ordinal>=32 && ordinal!=0xffff) ||
+            !scheduler::propertyOwner()) return native();
+        auto owner=findOwner(parent);
+        if (!owner || pin(manager())!=owner->ticket || owner->bindings.identities().empty()) return native();
+        auto base=scheduler::base;
+        bool steamProfile=scheduler::steam;
+        Byte* preferred{};
+        if (ordinal!=0xffff) {
+            using C=anno1800::game::RegionConstructionContext;
+            if (site!=base+(steamProfile?0x148cce9:0x1489329) || !flags) return native();
+            auto context=flags-C::eligibilityFlags.offset;
+            if (c::read<uint16_t>(context,C::participant.offset)!=participant ||
+                c::read<uint16_t>(context,C::cachedRegion.offset)!=ordinal ||
+                c::read<Byte*>(context,C::runtime.offset)!=parent ||
+                !(preferred=lookup(context))) return native();
+        }
+        using Flag=bool(*)(const Byte*,uint8_t);
+        using Map=uint32_t*(*)(Byte*,uint32_t*,const uint32_t*);
+        using Allowed=bool(*)(Byte*,uint32_t,bool,bool);
+        using ChildKey=uint32_t*(*)(Byte*,uint32_t*,uint32_t);
+        auto flag=reinterpret_cast<Flag>(base+(steamProfile?0xe1cb00:0xe19160));
+        auto map=reinterpret_cast<Map>(base+(steamProfile?0x18c73b0:0x18c39f0));
+        auto allowed=reinterpret_cast<Allowed>(base+(steamProfile?0x783790:0x77fe20));
+        auto key=reinterpret_cast<ChildKey>(base+(steamProfile?0x18d1370:0x18cd9b0));
+        if (flag(flags,3)) return true;
+        Scope scope(participant);
+        uint32_t mapped{};
+        map(parent,&mapped,&building);
+        if (!allowed(nullptr,mapped,false,false)) return false;
+        auto accepts=[&](uint32_t guid) {
+            return original(parent,participant,guid,false,flags,ordinal);
+        };
+        uint32_t guid{};
+        if (preferred) {
+            key(preferred,&guid,building);
+            // Even a zero result must pass the native check before fallback.
+            if (!accepts(guid)) return false;
+            if (guid) return true;
+        }
+        auto candidate=[&](Byte* child) {
+            if (!child) return false;
+            key(child,&guid,building);
+            return guid && accepts(guid);
+        };
+        constexpr auto first=anno1800::game::RegionConstructionRuntime::firstChild.offset;
+        for (unsigned i=0;i<8;++i)
+            if (candidate(c::read<Byte*>(parent,first+i*sizeof(Byte*)))) return true;
+        for (auto id:owner->bindings.identities()) {
+            if (findOwner(parent)!=owner || pin(manager())!=owner->ticket) return false;
+            if (confirmed(owner->ticket,owner->source.manager,id.guid,id.ordinal) &&
+                candidate(owner->group.get(owner->source,id))) return true;
+        }
+        return false;
+    }
+};
+
 struct Site { unsigned u,s,nu,ns; const char *hu,*hs; };
 inline constexpr Site sites[]{
+    {0x14892d0,0x148cc90,0x74,0x74,
+     "6e34a5a5a08ce2ad36159d8e83f1f624d7d38784b4c8a7656d0bea4bc13f52d8",
+     "6e34a5a5a08ce2ad36159d8e83f1f624d7d38784b4c8a7656d0bea4bc13f52d8"},
+    {0xe19160,0xe1cb00,0x82,0x82,
+     "254373be0ba36fb6ea10fdedf6623d8b8a0b6e9b6be3540e2b59e33ae4537cc3",
+     "38a231c531255ceb91434dcc9ae68f6e979f839ec45f8be0d674fa166ce29e0b"},
+    {0x18c39f0,0x18c73b0,0xb9,0xb9,
+     "ceedc54fa759e5626dcc388e46f0510d7bf028ccc5b2da3b3750150b63008b50",
+     "ceedc54fa759e5626dcc388e46f0510d7bf028ccc5b2da3b3750150b63008b50"},
+    {0x77fe20,0x783790,0x314,0x314,
+     "849dfde98fc2eabb9e73bd358b2b5745e99ac23c513eea6f6290db9d847dd1a9",
+     "034f05a1f62c2bdf6a70fbaae24221de96512550e5035cf4974f16808bf982a7"},
+    {0x18cd9b0,0x18d1370,0x11d,0x11d,
+     "8a1e11164eea0c54a545b0d72cae7dcbdcd29d619c7beef40f7ed36a54e01476",
+     "355d2609d95cf119a0e769c4056cd0da74f3009052700de80f64d747a96d5396"},
     {0x203bf60,0x203f910,0xa5,0xa5,
      "905b6ea284de5cdd115f441ac37e8b161be80c658b0998c90fa1883165763007",
      "905b6ea284de5cdd115f441ac37e8b161be80c658b0998c90fa1883165763007"},
@@ -542,7 +636,7 @@ inline constexpr Site sites[]{
 class Plan {
     Byte* base_;
     bool steam_;
-    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_;
+    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_;
 public:
     Plan(Byte* base,bool steam):base_(base),steam_(steam),
         spec_{"enum.construction.reset",base+(steam?0x18c7470:0x18c3ab0),
@@ -558,11 +652,13 @@ public:
         process_{"enum.construction.requests",base+(steam?0x18bf180:0x18bb7c0),
                 reinterpret_cast<void*>(RequirementPass::Process),reinterpret_cast<void**>(&RequirementPass::process),0,0x48c},
         merge_{"enum.construction.merge",base+(steam?0x18bf610:0x18bbc50),
-                reinterpret_cast<void*>(RequirementPass::Merge),reinterpret_cast<void**>(&RequirementPass::merge),0,0x199} {}
+                reinterpret_cast<void*>(RequirementPass::Merge),reinterpret_cast<void**>(&RequirementPass::merge),0,0x199},
+        eligibility_{"enum.construction.eligibility",base+(steam?0x148cd10:0x1489350),
+                reinterpret_cast<void*>(Eligibility::CheckBuilding),reinterpret_cast<void**>(&Eligibility::original),0,0x1b3} {}
     bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target || p==sort_.target || p==select_.target ||
-        p==process_.target || p==merge_.target;}
+        p==process_.target || p==merge_.target || p==eligibility_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
-        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_},nullptr,false)) return false;
+        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_},nullptr,false)) return false;
         Byte code[0xa3c];
         auto dependency=[&](Byte* p,unsigned n) {
             auto start=reinterpret_cast<uintptr_t>(p);
@@ -604,7 +700,10 @@ public:
         if (!Guard::verify(merge_,code,0x199,steam_?
                 "37705255e6d337504b17e1c7b163a0cb57079042b29f374b311ac29610efcbf8":
                 "3ede3bde310bd356ac793205c14e6fe258d6972b921ef595c89d9b084378f7d6",phase)) return false;
-        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_}) {
+        if (!Guard::verify(eligibility_,code,0x1b3,steam_?
+                "536aa12ed906557ad20eebffe07b76970fc85b796f2a6ead07cb951a193d01d9":
+                "a266d10c519990bb648b934f36fb0c7c0f2014df964b031eb1907fa7794f509d",phase)) return false;
+        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_,eligibility_}) {
             if (stage) {
                 if (!stage->require(hook)) return false;
             } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {

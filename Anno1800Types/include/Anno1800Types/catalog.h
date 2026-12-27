@@ -3327,11 +3327,13 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionC
 template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionContext {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xD8)
-                                                 : Layout<Tag>{Hash, 0xD8};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xE1)
+                                                 : Layout<Tag>{Hash, 0xE1};
+    inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0xB8}; // u16
     inline static constexpr Field<Tag,std::uint32_t> sessionGuid{layout, 0xBC}; // u32
     inline static constexpr Field<Tag,std::uint16_t> cachedRegion{layout, 0xC0}; // u16
     inline static constexpr Field<Tag,std::uintptr_t> runtime{layout, 0xD0}; // ptr
+    inline static constexpr Field<Tag,std::uint8_t> eligibilityFlags{layout, 0xE0}; // u8
 };
 // region.def | Both | enum-profile-comparison.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionEligibility {
@@ -3409,6 +3411,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionR
     struct Tag;
     inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x368)
                                                  : Layout<Tag>{Hash, 0x368};
+    inline static constexpr Field<Tag,std::uintptr_t> firstChild{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> endNode{layout, 0x50}; // ptr
     inline static constexpr Field<Tag,std::uint64_t> count{layout, 0x58}; // u64
     inline static constexpr Field<Tag,std::uintptr_t> buckets{layout, 0x60}; // ptr
