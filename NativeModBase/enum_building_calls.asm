@@ -31,6 +31,27 @@ EXTERN NestedPoolReject:QWORD
 EXTERN IslandOverlapOriginal:QWORD
 EXTERN IslandOverlapTest:QWORD
 EXTERN IslandOverlapReject:QWORD
+EXTERN CraftingFilter:PROC
+EXTERN RegionalList:PROC
+EXTERN IndexCraftItems:PROC
+EXTERN HasCraftItem:PROC
+EXTERN PopupMainOriginal:QWORD
+EXTERN PopupMainNext:QWORD
+EXTERN PopupLeftOriginal:QWORD
+EXTERN PopupLeftNext:QWORD
+EXTERN PopupRightOriginal:QWORD
+EXTERN PopupRightNext:QWORD
+EXTERN PopupOpenOriginal:QWORD
+EXTERN PopupOpenNext:QWORD
+EXTERN CraftListOriginal:QWORD
+EXTERN CraftListNext:QWORD
+EXTERN CraftLookupOriginal:QWORD
+EXTERN CraftLookupNext:QWORD
+EXTERN CraftIndexOriginal:QWORD
+EXTERN CommuterFirstOriginal:QWORD
+EXTERN CommuterFirstNext:QWORD
+EXTERN CommuterSecondOriginal:QWORD
+EXTERN CommuterSecondNext:QWORD
 EXTERN RegionSignal:PROC
 EXTERN ArticleOriginal:QWORD
 EXTERN StateOriginal:QWORD
@@ -434,6 +455,101 @@ SelectItemFilter PROC
 stockItemFilter:
     jmp qword ptr [ItemFilterOriginal]
 SelectItemFilter ENDP
+
+SelectPopup MACRO site, indexReg, outputReg
+    LOCAL stock
+Select&site PROC
+    cmp indexReg,8
+    jb stock
+    mov rcx,rax
+    mov rdx,indexReg
+    sub rsp,20h
+    call CraftingFilter
+    add rsp,20h
+    mov outputReg,eax
+    jmp qword ptr [site&Next]
+stock:
+    jmp qword ptr [site&Original]
+Select&site ENDP
+ENDM
+SelectPopup PopupMain,rbx,eax
+SelectPopup PopupLeft,rdi,edx
+SelectPopup PopupRight,rbx,edx
+SelectPopup PopupOpen,rdi,edi
+
+; The next native instruction compares the returned begin/end pointers.
+SelectCraftList PROC
+    movzx edx,word ptr [rbx+50h]
+    cmp edx,8
+    jb stockList
+    mov rcx,rax
+    xor r8d,r8d
+    sub rsp,30h
+    lea r9,[rsp+20h]
+    call RegionalList
+    mov rsi,[rsp+20h]
+    mov rbx,rax
+    add rsp,30h
+    jmp qword ptr [CraftListNext]
+stockList:
+    jmp qword ptr [CraftListOriginal]
+SelectCraftList ENDP
+
+; The property after a hit can itself be absent. Mark extras exhausted
+; before rejoining the getter so a null result cannot retry forever.
+SelectCraftLookup PROC
+    cmp ebx,7
+    jne stockLookup
+    mov rcx,rbp
+    mov edx,edi
+    sub rsp,20h
+    call HasCraftItem
+    add rsp,20h
+    test al,al
+    jz stockLookup
+    mov ebx,8
+    jmp qword ptr [CraftLookupNext]
+stockLookup:
+    jmp qword ptr [CraftLookupOriginal]
+SelectCraftLookup ENDP
+
+SelectCraftIndex PROC
+    lea rcx,[r14-0d0h]
+    mov edx,esi
+    mov r8d,r15d
+    mov r9,[rbp+10h]
+    sub rsp,20h
+    call IndexCraftItems
+    add rsp,20h
+    jmp qword ptr [CraftIndexOriginal]
+SelectCraftIndex ENDP
+
+SelectCommuter MACRO site, isSecond
+    LOCAL stock
+Select&site PROC
+    cmp ax,8
+    jb stock
+    mov rcx,r13
+    movzx edx,ax
+    mov r8d,1
+    sub rsp,30h
+    lea r9,[rsp+20h]
+    call RegionalList
+    mov rcx,[rsp+20h]
+    add rsp,30h
+    IF isSecond
+        mov r13,rax
+        mov rax,rcx
+    ELSE
+        mov [rsp+48h],rax
+    ENDIF
+    jmp qword ptr [site&Next]
+stock:
+    jmp qword ptr [site&Original]
+Select&site ENDP
+ENDM
+SelectCommuter CommuterFirst,0
+SelectCommuter CommuterSecond,1
 
 ; Only the first settlement uses this table. Repeats and other
 ; participants still read their own fields immediately after it.

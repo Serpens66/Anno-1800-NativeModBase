@@ -411,3 +411,15 @@ NMB_END()
 NMB_LAYOUT(RegionMetaSoundConfig, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(stRegionConfig, 0x74, b32)
 NMB_END()
+
+NMB_LAYOUT(RegionItemCrafter, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(craftableItemsInRegion, 0x10, b192)
+NMB_END()
+
+NMB_LAYOUT(RegionCraftingPopup, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(itemFilterPerRegion, 0x24, b32)
+NMB_END()
+
+NMB_LAYOUT(RegionCommuterHarbourScene, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(workforceToRegion, 0x20, b192)
+NMB_END()

@@ -11,6 +11,7 @@
 #include "region_workforce_xml.h"
 #include "region_festival_xml.h"
 #include "region_filter_xml.h"
+#include "region_guid_lists.h"
 #include "region_general_incident.h"
 #include "region_menu_xml.h"
 #include "region_sessions.h"
@@ -69,7 +70,8 @@ public:
     SpecialistCatalog specialists;
     workforce::Catalog workforce;
     festivals::Catalog festivals;
-    filters::Catalog<false> itemFilters,articles,states;
+    filters::Catalog<false> itemFilters,articles,states,craftFilters;
+    lists::Catalog craftItems,commuters;
     filters::Catalog<true> kontorFilters;
     filters::Catalog<false,4> tradeFilters;
     incidents::Catalog incidents;
@@ -87,6 +89,12 @@ public:
                   "RegionSettledArticles","Article",steam?0x642ac24:0x64259f4),
          states(image,steam,names_,anno1800::game::RegionMetaSoundConfig::stRegionConfig.offset,
                 "STRegionConfig","State",steam?0x642b00c:0x6425ddc),
+         craftFilters(image,steam,names_,anno1800::game::RegionCraftingPopup::itemFilterPerRegion.offset,
+                      "ItemFilterPerRegion","CraftingItemFilter",steam?0x642746c:0x642223c),
+         craftItems(image,steam,names_,anno1800::game::RegionItemCrafter::craftableItemsInRegion.offset,
+                    "CraftableItemsInRegion",steam?0x642aca0:0x6425a70,0x2296d30),
+         commuters(image,steam,names_,anno1800::game::RegionCommuterHarbourScene::workforceToRegion.offset,
+                   "WorkforceToRegion",steam?0x642c478:0x6427248,0x22fff20),
          kontorFilters(image,steam,names_),tradeFilters(image,steam,names_),
          incidents(image,steam,names_),general(image,steam,names_),
          wheel(image,steam,names_),bar(image,steam,names_)

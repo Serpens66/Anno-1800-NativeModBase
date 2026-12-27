@@ -55,10 +55,6 @@ NMB_FIELD(weight, 0x8, f32)
 NMB_FIELD(spawnPlace, 0xC, u16)
 NMB_END()
 
-NMB_LAYOUT(RegionCommuterHarbourScene, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(workforceToRegion, 0x20, b192)
-NMB_END()
-
 NMB_LAYOUT(RegionConstructionMenu, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(regionMenu, 0x10, b768)
 NMB_FIELD(pinButtonRegions, 0x350, b384)
@@ -66,14 +62,6 @@ NMB_END()
 
 NMB_LAYOUT(RegionRightClickMenu, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(regions, 0x18, b192)
-NMB_END()
-
-NMB_LAYOUT(RegionCraftingPopup, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(itemFilterPerRegion, 0x24, b32)
-NMB_END()
-
-NMB_LAYOUT(RegionItemCrafter, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(craftableItemsInRegion, 0x10, b192)
 NMB_END()
 
 NMB_LAYOUT(RegionItemSocketSet, Both, "enum-region-specification-20261215.md")

@@ -5,7 +5,7 @@
 namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
-    enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,RelativeJump };
+    enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,PopupLong,PopupShort,RelativeJump };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -44,6 +44,15 @@ struct HookCheck {
             if (static_cast<uintptr_t>(offset)!=delta) return false;
             saved[0]=0xe9;
             memcpy(saved+1,&offset,4);
+        } else if (entry==Entry::PopupLong || entry==Entry::PopupShort) {
+            // TEST RAX,RAX / JE over the indexed filter load.
+            const Byte prefix[]{0x48,0x85,0xc0,0x75,0x0e};
+            Byte distance=entry==Entry::PopupLong?10:6;
+            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+5,target+5+distance) ||
+                !jump(trampoline+19,target+5)) return false;
+            memcpy(saved,prefix,3);
+            saved[3]=0x74;
+            saved[4]=distance;
         } else if (entry==Entry::ProductRegion) {
             // CMP DI,7 / JA +7Eh becomes JBE over an absolute jump.
             const Byte prefix[]{0x66,0x83,0xff,0x07,0x76,0x0e};
