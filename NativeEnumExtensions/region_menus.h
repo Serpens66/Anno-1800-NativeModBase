@@ -111,31 +111,58 @@ public:
     bool editNamed(std::uint64_t generation,std::uint64_t receipt,
                    std::span<const std::uint8_t> input,Reserved reserved,
                    std::string_view owner,std::string_view name,PinEdit edit,Bytes& output) const {
+        return updateNamed(generation,receipt,input,reserved,owner,name,edit.peer,false,
+                           [&](RegionMenu& value,bool){return edit.apply(value);},output);
+    }
+    bool editPin(std::uint64_t generation,std::uint64_t receipt,
+                 std::span<const std::uint8_t> input,Reserved reserved,PinEdit edit,Bytes& output) const {
+        return update(generation,receipt,input,reserved,edit.peer,edit.ordinal,false,
+                      [&](RegionMenu& value,bool){return edit.apply(value);},output);
+    }
+    template<class Apply>
+    bool updateNamed(std::uint64_t generation,std::uint64_t receipt,
+                     std::span<const std::uint8_t> input,Reserved reserved,
+                     std::string_view owner,std::string_view name,std::uint32_t peer,
+                     bool create,Apply apply,Bytes& output) const {
         const auto key=registration::NameKey(name);
         for (const auto& entry:mapping_.Process()) {
             if (entry.definition.modId!=owner || registration::NameKey(entry.definition.name)!=key)
                 continue;
-            edit.ordinal=entry.ordinal;
-            return editPin(generation,receipt,input,reserved,edit,output);
+            return update(generation,receipt,input,reserved,peer,entry.ordinal,create,apply,output);
         }
         return false;
     }
-    bool editPin(std::uint64_t generation,std::uint64_t receipt,
-                 std::span<const std::uint8_t> input,Reserved reserved,PinEdit edit,Bytes& output) const {
+private:
+    template<class Apply>
+    bool update(std::uint64_t generation,std::uint64_t receipt,
+                std::span<const std::uint8_t> input,Reserved reserved,
+                std::uint32_t peer,std::uint32_t ordinal,bool create,Apply apply,Bytes& output) const {
         if (!generation || !receipt || generation!=generation_ || receipt!=receipt_) return false;
-        auto saved=mapping_.WriteOrdinal(edit.ordinal);
-        if (!saved || edit.peer>=16 || edit.ordinal<RegionMapping::Names.size()) return false;
+        auto saved=mapping_.WriteOrdinal(ordinal);
+        if (!saved || peer>=16 || ordinal<RegionMapping::Names.size()) return false;
         Directory unique,regions,allocations,freeAreas,overlaps,exclusives;
         std::vector<SavedMenu> rows;
         if (DecodeWorld(input,reserved,unique,regions,rows,&allocations,&freeAreas,&overlaps,&exclusives)!=Status::Ok ||
             allocations!=allocations_ || freeAreas!=freeAreas_ || overlaps!=overlaps_ || exclusives!=exclusives_ ||
             unique!=unique_ || regions!=mapping_.Saved()) return false;
-        for (auto& row:rows) {
-            if (row.peer!=edit.peer || row.regionId!=saved->id) continue;
-            if (!edit.apply(row.value)) return false;
-            return EncodeWorld(unique,regions,rows,reserved,output,allocations,freeAreas,overlaps,exclusives)==Status::Ok;
+        // The serialized key uses the saved ID even if process order changed.
+        const auto key=std::pair{peer,saved->id};
+        auto row=std::lower_bound(rows.begin(),rows.end(),key,[](const SavedMenu& item,auto target) {
+            return std::pair{item.peer,item.regionId}<target;
+        });
+        const bool exists=row!=rows.end() && row->peer==peer && row->regionId==saved->id;
+        if (!exists && !create) return false;
+        RegionMenu value=exists?row->value:RegionMenu{};
+        if (!apply(value,exists)) return false;
+        if (exists && value==row->value) {
+            // Keep the exact original format for read-only requests and no-ops.
+            Bytes unchanged(input.begin(),input.end());
+            output.swap(unchanged);
+            return true;
         }
-        return false;
+        if (exists) row->value=std::move(value);
+        else rows.insert(row,{peer,saved->id,std::move(value)});
+        return EncodeWorld(unique,regions,rows,reserved,output,allocations,freeAreas,overlaps,exclusives)==Status::Ok;
     }
 };
 

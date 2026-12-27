@@ -119,6 +119,59 @@ bool FreezeRoutes(const Mapping& mapping,WorldDirectory::World::Prefix prefix,ui
     return freeze(1,table.empty()?nullptr:table.data(),static_cast<uint32_t>(table.size()),
         saved.empty()?nullptr:routes.data(),static_cast<uint32_t>(saved.size()))!=0;
 }
+bool ValidMenuRequest(const NmbEnumMenu& menu) {
+    const auto& pin=menu.target;
+    if (pin.index || pin.left || pin.production_chain || pin.building || !menu.submit ||
+        menu.wheel>9 || uint64_t{menu.left}+menu.right>NMB_ENUM_RECORD_LIMIT/5) return false;
+    if (menu.mode==NMB_MENU_LOOKUP)
+        return !menu.defaults && !menu.valid && !menu.wheel && !menu.left && !menu.right;
+    return menu.defaults && ((menu.mode==NMB_MENU_DEFAULTS && !menu.valid) ||
+                             (menu.mode==NMB_MENU_REPAIR && menu.valid));
+}
+
+bool ApplyMenu(const NmbEnumMenu& request,saved::RegionMenu& value,bool exists) {
+    if (request.mode==NMB_MENU_LOOKUP) return exists;
+    const auto count=request.wheel+request.left+request.right;
+    std::vector<NmbMenuButton> batch(count,NmbMenuButton{0,0,2,0});
+    if (count && request.defaults(batch.data(),count)!=1) return false;
+    std::vector<saved::MenuDefaults::Slot> slots(count);
+    for (size_t i=0;i<batch.size();++i) {
+        const auto& button=batch[i];
+        if (button.reserved || button.production_chain || button.present>1 ||
+            (!button.present && button.building)) return false;
+        if (button.present) slots[i]=button.building;
+    }
+    const std::span<const saved::MenuDefaults::Slot> all(slots);
+    const saved::MenuDefaults defaults{all.first(request.wheel),all.subspan(request.wheel,request.left),
+                                      all.last(request.right)};
+    if (!exists) saved::ApplyMenuDefaults(value,defaults);
+    else if (request.mode==NMB_MENU_REPAIR) {
+        bool failed=false;
+        saved::RepairMenu(value,defaults,[&](uint32_t guid) {
+            if (failed) return false;
+            const auto result=request.valid(guid);
+            failed=result!=0 && result!=1;
+            return result==1;
+        });
+        if (failed) return false;
+    }
+    return true;
+}
+
+bool SubmitMenu(const NmbEnumMenu& request,const saved::RegionMenu& value) {
+    std::vector<NmbMenuButton> batch;
+    batch.reserve(value.buttons.size()+value.left.size()+value.right.size());
+    auto append=[&](const auto& buttons) {
+        for (const auto& button:buttons)
+            batch.push_back({button.building,button.productionChain,1,0});
+    };
+    append(value.buttons);
+    append(value.left);
+    append(value.right);
+    return request.submit(value.lockPosition,batch.data(),static_cast<uint32_t>(value.left.size()),
+                          static_cast<uint32_t>(value.right.size()))==1;
+}
+
 struct Release {
     std::atomic_flag& flag;
     ~Release() { flag.clear(); }
@@ -133,13 +186,21 @@ uint32_t __cdecl WorldDirectory::Receive(const NmbEvent* event,void* context) no
     NmbEnumArchive pass{};
     std::memcpy(&pass,event->payload,sizeof pass);
     if (pass.phase==NMB_ENUM_PIN) {
-        const bool wheel=pass.size==sizeof(NmbEnumWheel);
-        if (event->payload_size!=pass.size || (!wheel && pass.size!=sizeof(NmbEnumPin))) return NMB_VOTE_NONE;
-        NmbEnumWheel edit{};
-        std::memcpy(&edit,event->payload,pass.size);
-        if (wheel && !NmbValidWheelEdit(&edit)) return NMB_VOTE_NONE;
+        if (event->payload_size!=pass.size) return NMB_VOTE_NONE;
         // An edit failure must never abort an unrelated pending load.
-        try { self->EditPin(edit.target,wheel?&edit:nullptr); } catch (...) {}
+        try {
+            if (pass.size==sizeof(NmbEnumMenu)) {
+                NmbEnumMenu menu{};
+                std::memcpy(&menu,event->payload,sizeof menu);
+                self->EditPin(menu.target,nullptr,&menu);
+            } else if (pass.size==sizeof(NmbEnumWheel) || pass.size==sizeof(NmbEnumPin)) {
+                NmbEnumWheel edit{};
+                std::memcpy(&edit,event->payload,pass.size);
+                const bool wheel=pass.size==sizeof edit;
+                if (!wheel || NmbValidWheelEdit(&edit))
+                    self->EditPin(edit.target,wheel?&edit:nullptr,nullptr);
+            }
+        } catch (...) {}
         return NMB_VOTE_NONE;
     }
     if (self->exchanging_.test_and_set()) return NMB_VOTE_NONE;
@@ -164,10 +225,11 @@ uint32_t __cdecl WorldDirectory::Receive(const NmbEvent* event,void* context) no
     return NMB_VOTE_NONE;
 }
 
-bool WorldDirectory::EditPin(const NmbEnumPin& pin,const NmbEnumWheel* wheel) {
+bool WorldDirectory::EditPin(const NmbEnumPin& pin,const NmbEnumWheel* wheel,const NmbEnumMenu* menu) {
     const auto& pass=pin.header;
     const auto editor=editor_.load();
-    if (!editor || pass.size!=(wheel?sizeof *wheel:sizeof pin) || pass.version!=NMB_ENUM_ARCHIVE_VERSION ||
+    if (!editor || pass.size!=(menu?sizeof *menu:wheel?sizeof *wheel:sizeof pin) ||
+        (menu && !ValidMenuRequest(*menu)) || pass.version!=NMB_ENUM_ARCHIVE_VERSION ||
         !pass.generation || !pass.source_sequence || pass.registered || pass.record_version!=1 ||
         !pass.bytes || pass.bytes>NMB_ENUM_RECORD_LIMIT || pass.entry || pass.extend ||
         !pass.copy_record || !pass.freeze || pin.peer>=16 || pin.left>1 || pin.index<0 ||
@@ -177,13 +239,26 @@ bool WorldDirectory::EditPin(const NmbEnumPin& pin,const NmbEnumWheel* wheel) {
     if (!pass.copy_record(input.data(),pass.bytes)) return false;
     std::array<const char*,saved::FirstOrdinal> reserved{};
     for (size_t i=0;i<reserved.size();++i) reserved[i]=editor->reserved[i].c_str();
-    saved::PinEdit edit{pin.peer,0,pin.left!=0,pin.index,{pin.building,pin.production_chain}};
-    if (wheel) {
-        edit.kind=wheel->operation==NMB_WHEEL_BUTTON?saved::MenuAction::Button:saved::MenuAction::Position;
-        edit.position=wheel->position;
+    if (menu) {
+        saved::RegionMenu result;
+        auto apply=[&](saved::RegionMenu& value,bool exists) {
+            if (editor_.load()!=editor || !ApplyMenu(*menu,value,exists)) return false;
+            result=value;
+            return true;
+        };
+        if (!editor->menus.updateNamed(pass.generation,pass.source_sequence,input,reserved,pin.owner,pin.name,
+                                       pin.peer,menu->mode!=NMB_MENU_LOOKUP,apply,output) ||
+            editor_.load()!=editor || !SubmitMenu(*menu,result)) return false;
+    } else {
+        saved::PinEdit edit{pin.peer,0,pin.left!=0,pin.index,{pin.building,pin.production_chain}};
+        if (wheel) {
+            edit.kind=wheel->operation==NMB_WHEEL_BUTTON?saved::MenuAction::Button:saved::MenuAction::Position;
+            edit.position=wheel->position;
+        }
+        if (!editor->menus.editNamed(pass.generation,pass.source_sequence,input,reserved,pin.owner,pin.name,edit,output))
+            return false;
     }
-    if (!editor->menus.editNamed(pass.generation,pass.source_sequence,input,reserved,pin.owner,pin.name,edit,output) ||
-        editor_.load()!=editor) return false;
+    if (editor_.load()!=editor) return false;
     return pass.freeze(output.data(),static_cast<uint32_t>(output.size()),nullptr,0)!=0;
 }
 
@@ -391,7 +466,8 @@ bool WorldDirectory::Stage(const NmbSaveDataRecord& input, std::span<const NmbEn
     if (saved::EncodeWorld(world->mapping.Saved(),world->regions.Saved(),menus,reserved,world->encoded,world->allocations.Saved(),
                            world->freeAreas.Saved(),world->overlaps,world->exclusives)!=saved::Status::Ok)
         return false;
-    if (!menus.empty() && status==saved::Status::Ok) {
+    // The first visit must be able to seed a row even in a world without any menus.
+    if (status==saved::Status::Ok && !world->regions.Saved().empty()) {
         auto editor=std::make_shared<Editor>(last_,receipt,world->regions,world->mapping.Saved(),world->allocations.Saved(),
                            world->freeAreas.Saved(),world->overlaps,world->exclusives);
         for (size_t i=0;i<reserved.size();++i) editor->reserved[i]=reserved[i];

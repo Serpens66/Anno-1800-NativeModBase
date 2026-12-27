@@ -55,8 +55,9 @@ public:
         : directory_(std::move(directory)),assets_(assets.begin(),assets.end()),
           index_(index.begin(),index.end()),names_(names.begin(),names.end()) {}
 
-    PinResult apply(const archive::ArchiveView& view,RegionAsset session,PinChange change,
-                    enum_sources::Dispatch dispatch) const noexcept {
+private:
+    PinResult identify(const archive::ArchiveView& view,RegionAsset session,std::optional<uint16_t> peer,
+                       NmbEnumPin& pin) const noexcept {
         // Keep ordinary Vanilla fallback behavior unless an extra region
         // claims the same GUID. Never forward a known extra ordinal.
         auto conflicts=[&](auto row) { return row.guid==session.guid || row.ordinal==session.ordinal; };
@@ -65,14 +66,13 @@ public:
             for (auto row:assets_) if (row.guid==session.guid && row.ordinal>=8) return PinResult::Rejected;
             return PinResult::Vanilla;
         }
-        if (!change.peer || !directory_ || view.directory!=directory_ || !session.guid || session.ordinal>=32 ||
+        if (!peer || *peer>=16 || !directory_ || view.directory!=directory_ || !session.guid || session.ordinal>=32 ||
             !unique(assets_,session,conflicts) || !unique(index_,session,conflicts)) return PinResult::Rejected;
         const RegionName* binding=nullptr;
         for (const auto& row:names_) if (row.ordinal==session.ordinal) {
             if (binding) return PinResult::Rejected;
             binding=&row;
         }
-        NmbEnumPin pin{};
         if (!binding || binding->owner.empty() || binding->owner.size()>=sizeof pin.owner ||
             binding->name.empty() || binding->name.size()>=sizeof pin.name ||
             binding->owner.find('\0')!=std::string::npos || binding->name.find('\0')!=std::string::npos)
@@ -86,7 +86,23 @@ public:
             unique_types::sameName(row.name.c_str(),binding->name.c_str())) return PinResult::Rejected;
         std::memcpy(pin.owner,binding->owner.data(),binding->owner.size());
         std::memcpy(pin.name,binding->name.data(),binding->name.size());
-        pin.peer=*change.peer;
+        pin.peer=*peer;
+        return PinResult::Updated;
+    }
+public:
+    PinResult open(const archive::ArchiveView& view,RegionAsset session,std::optional<uint16_t> peer,
+                   const archive::MenuSeed& seed,archive::MenuValues& output,
+                   enum_sources::Dispatch dispatch) const noexcept {
+        NmbEnumPin pin{};
+        auto route=identify(view,session,peer,pin);
+        if (route!=PinResult::Updated) return route;
+        return archive::openMenu(view,pin,seed,output,dispatch)?PinResult::Updated:PinResult::Rejected;
+    }
+    PinResult apply(const archive::ArchiveView& view,RegionAsset session,PinChange change,
+                    enum_sources::Dispatch dispatch) const noexcept {
+        NmbEnumPin pin{};
+        auto route=identify(view,session,change.peer,pin);
+        if (route!=PinResult::Updated) return route;
         pin.index=change.slot;
         pin.left=change.left!=0;
         pin.building=change.building;

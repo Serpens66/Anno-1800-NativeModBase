@@ -61,7 +61,7 @@ public:
                                     uint32_t*, uint32_t*, void*) noexcept;
 private:
     bool Exchange(const NmbEnumArchive&,const NmbRegionArchive*,const NmbAllocationArchive*,const NmbFreeAreaArchive*);
-    bool EditPin(const NmbEnumPin&,const NmbEnumWheel*);
+    bool EditPin(const NmbEnumPin&,const NmbEnumWheel*,const NmbEnumMenu*);
     // An in-flight edit must never deny the next source pass or world load.
     std::atomic<std::shared_ptr<const Editor>> editor_;
     std::atomic_flag exchanging_{};

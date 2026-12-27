@@ -125,7 +125,7 @@ struct MenuInput {
 // menu change before returning. It never sees other owners' records.
 // Do not repeat an edit against a newer snapshot after a conflict.
 template<class Edit>
-bool reviseMenus(const ArchiveView view,Edit edit) noexcept {
+bool reviseMenus(const ArchiveView view,Edit edit,bool keepIdentical=false) noexcept {
     try {
         const auto& base=view.snapshot;
         const auto& dir=view.directory;
@@ -149,6 +149,10 @@ bool reviseMenus(const ArchiveView view,Edit edit) noexcept {
         std::vector<uint8_t> updated;
         if (!edit(MenuInput{dir->generation,dir->receipt,row->second.bytes},updated) ||
             updated.empty() || updated.size()>NMB_ENUM_RECORD_LIMIT) return false;
+        if (keepIdentical && updated==row->second.bytes) {
+            std::scoped_lock lock(guard,src::pass.lock);
+            return matches();
+        }
         // Encode into separate host storage before taking the locks again.
         row->second.bytes=std::move(updated);
         auto next=std::make_shared<sd::Snapshot>();
@@ -163,10 +167,65 @@ bool reviseMenus(const ArchiveView view,Edit edit) noexcept {
     } catch (...) { return false; }
 }
 
+struct MenuSeed {
+    uint32_t mode,wheel,left,right;
+    std::span<const NmbMenuButton> slots;
+    int (*valid)(uint32_t) noexcept;
+};
+struct MenuValues {
+    uint64_t position{};
+    uint32_t left{},right{};
+    std::vector<NmbMenuButton> slots;
+};
+
+// The native UI receives copied values only after the record and world
+// have both been confirmed. No host lock spans the registry lookup.
+struct MenuReply {
+    const MenuSeed& seed;
+    MenuValues result;
+    bool copied{};
+    unsigned checks{};
+    inline static thread_local MenuReply* active{};
+    static bool accepting() noexcept {
+        return active && current && current->editing && current->copied && !current->submitted &&
+               !current->invalid && active->result.slots.empty();
+    }
+    static int reject() noexcept {
+        return active && current?current->reject():0;
+    }
+    static int __cdecl defaults(NmbMenuButton* out,uint32_t count) noexcept {
+        if (!accepting() || active->copied || !active->seed.mode || !out || !count ||
+            count!=active->seed.slots.size() ||
+            !unique_types::read(active->seed.slots.data(),out,active->seed.slots.size_bytes())) return reject();
+        active->copied=true;
+        return 1;
+    }
+    static int __cdecl valid(uint32_t guid) noexcept {
+        if (accepting() && active->copied && active->seed.valid && guid && ++active->checks<=active->seed.wheel) {
+            auto result=active->seed.valid(guid);
+            if (result==0 || result==1) return result;
+        }
+        reject();
+        return -1;
+    }
+    static int __cdecl submit(uint64_t position,const NmbMenuButton* buttons,uint32_t left,uint32_t right) noexcept {
+        if (!accepting() || (!active->seed.slots.empty() && !active->copied) || !buttons ||
+            uint64_t(left)+right>NMB_ENUM_RECORD_LIMIT/5) return reject();
+        auto& row=active->result;
+        try {row.slots.resize(9ull+left+right);} catch (...) {return reject();}
+        if (!unique_types::read(buttons,row.slots.data(),row.slots.size()*sizeof(*buttons))) return reject();
+        for (auto button:row.slots) if (button.present!=1 || button.reserved) return reject();
+        row.position=position;
+        row.left=left;
+        row.right=right;
+        return 1;
+    }
+};
+
 // The physical UI adapter must resolve ownership from the published
 // Region table and hold the original world view throughout dispatch.
 template<class Payload>
-inline bool sendMenuEdit(const ArchiveView& view,Payload& payload,src::Dispatch dispatch) noexcept {
+inline bool sendMenuEdit(const ArchiveView& view,Payload& payload,src::Dispatch dispatch,MenuReply* reply=nullptr) noexcept {
     static_assert(sizeof payload<=NMB_MAX_PAYLOAD);
     auto& pin=[](Payload& edit)->NmbEnumPin& {
         if constexpr (std::is_same_v<Payload,NmbEnumPin>) return edit;
@@ -185,12 +244,32 @@ inline bool sendMenuEdit(const ArchiveView& view,Payload& payload,src::Dispatch 
             input.generation,input.receipt,1,static_cast<uint32_t>(input.bytes.size()),
             nullptr,copyRecord,nullptr,freeze};
         current=&exchange;
+        MenuReply::active=reply;
         const auto ok=dispatch(NMB_CAP_ENUM_ARCHIVE,&payload,sizeof payload);
+        MenuReply::active=nullptr;
         current=nullptr;
+        if (reply && (reply->result.slots.empty() ||
+            (!reply->seed.mode && exchange.output.bytes!=record.bytes))) return false;
         if (!ok || exchange.invalid || !exchange.copied || !exchange.submitted) return false;
         out.swap(exchange.output.bytes);
         return true;
-    });
+    },reply!=nullptr);
+}
+
+inline bool openMenu(const ArchiveView& view,NmbEnumPin identity,const MenuSeed& seed,
+                     MenuValues& output,src::Dispatch dispatch) noexcept {
+    if (identity.index || identity.building || identity.production_chain || identity.left ||
+        seed.mode>NMB_MENU_REPAIR || seed.wheel>9 || uint64_t(seed.left)+seed.right>NMB_ENUM_RECORD_LIMIT/5 ||
+        seed.slots.size()!=uint64_t(seed.wheel)+seed.left+seed.right ||
+        (!seed.mode && !seed.slots.empty()) || bool(seed.valid)!=(seed.mode==NMB_MENU_REPAIR)) return false;
+    for (auto slot:seed.slots)
+        if (slot.reserved || slot.production_chain || slot.present>1 || (!slot.present && slot.building)) return false;
+    NmbEnumMenu payload{identity,seed.mode,seed.wheel,seed.left,seed.right,
+        seed.mode?MenuReply::defaults:nullptr,seed.valid?MenuReply::valid:nullptr,MenuReply::submit};
+    MenuReply reply{seed,{}};
+    if (!sendMenuEdit(view,payload,dispatch,&reply)) return false;
+    output=std::move(reply.result);
+    return true;
 }
 
 inline bool editPin(const ArchiveView& view,NmbEnumPin pin,src::Dispatch dispatch) noexcept {

@@ -96,6 +96,29 @@ static inline int NmbValidWheelEdit(const NmbEnumWheel* edit) {
     return edit->operation==NMB_WHEEL_POSITION && !edit->target.index && !edit->target.building;
 }
 
+/* NMB_ENUM_PIN with sizeof(NmbEnumMenu). The target contains only
+   identity and peer. LOOKUP reads an existing row. DEFAULTS creates a
+   missing one. REPAIR also checks existing choices once after loading.
+   Values in each batch are ordered wheel, left bar, right bar. A missing
+   default is different from a resolved building GUID of zero.
+   After copy_record, fetch all nonempty defaults once, then optionally
+   validate up to wheel GUIDs (1 valid, 0 absent, -1 abort). Submit one
+   position and 9+left+right present buttons before freeze. LOOKUP must
+   return the original record unchanged. All callbacks are synchronous. */
+enum { NMB_MENU_LOOKUP=0, NMB_MENU_DEFAULTS=1, NMB_MENU_REPAIR=2 };
+typedef struct NmbMenuButton {
+    uint32_t building;
+    uint8_t production_chain,present;
+    uint16_t reserved;
+} NmbMenuButton;
+typedef struct NmbEnumMenu {
+    NmbEnumPin target;
+    uint32_t mode,wheel,left,right;
+    int (__cdecl *defaults)(NmbMenuButton* out,uint32_t count);
+    int (__cdecl *valid)(uint32_t guid);
+    int (__cdecl *submit)(uint64_t position,const NmbMenuButton* buttons,uint32_t left,uint32_t right);
+} NmbEnumMenu;
+
 static inline int NmbRequestEnumArchive(const NmbApi* api,NmbPolicy callback,void* user) {
     if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION ||
         !api->find_capability || !api->subscribe || !callback) return 0;

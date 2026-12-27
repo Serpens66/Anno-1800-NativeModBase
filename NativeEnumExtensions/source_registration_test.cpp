@@ -450,6 +450,199 @@ void WheelEvents(const Source& mod) {
     send(position,true);
 }
 
+void MenuEvents(const Source& mod) {
+    using namespace nee::saved;
+    Host host;
+    SourceRegistration sources(Host::Log);
+    nee::WorldDirectory world(sources);
+    host.mods={mod};
+    host.Send(sources);
+    std::array<const char*,FirstOrdinal> reserved{};
+    for (unsigned i=0;i<FirstOrdinal;++i) reserved[i]=host.table[i].name;
+    const Directory unique{{{mod.modId,"UniqueType","North"},67,38,0}};
+    const Directory regions{{{"owner","Region","North"},12,8,256}};
+    std::vector<SavedMenu> menus{{15,12,{}}};
+    menus.reserve(3);
+    auto& saved=menus.front().value;
+    saved.lockPosition=0x1234567887654321ull;
+    saved.buttons[0]={111,255};
+    saved.buttons[1]={222,128};
+    saved.buttons[2]={333,37};
+    saved.left={{777,254}};
+    auto expected=[&] {
+        Bytes bytes;
+        Require(EncodeWorld(unique,regions,menus,reserved,bytes)==Status::Ok,"menu fixture");
+        return bytes;
+    };
+    host.input=expected();
+    host.Exchange(world,3,NMB_ENUM_STAGE);
+    host.Exchange(world,3,NMB_ENUM_CONFIRM);
+    Require(host.output==host.input,"menu load changed initial bytes");
+
+    // The callback ABI has no context. Trace every phase, including refused submissions.
+    static std::string trace;
+    static std::vector<NmbMenuButton> defaults{{11,0,1},{},{0,0,1},{44,0,1},
+                                               {},{0,0,1},{55,0,1},{66,0,1},{}};
+    static const RegionMenu* answer;
+    static char fail;
+    NmbEnumMenu lookup{};
+    auto& pin=lookup.target;
+    pin.header={sizeof lookup,NMB_ENUM_ARCHIVE_VERSION,NMB_ENUM_PIN,0,3,host.sequence,
+        1,0,nullptr,[](void* out,uint32_t bytes) {
+            trace+='C';
+            return fail=='C'?0:Host::Copy(out,bytes);
+        },nullptr,[](const void* data,uint32_t bytes,const NmbEnumRoute* routes,uint32_t count) {
+            trace+='F';
+            return Host::Freeze(data,bytes,routes,count);
+        }};
+    strcpy_s(pin.owner,"owner");
+    strcpy_s(pin.name,"nOrTh");
+    pin.peer=15;
+    lookup.submit=[](uint64_t position,const NmbMenuButton* buttons,uint32_t left,uint32_t right) {
+        trace+='S';
+        if (!answer || !buttons || position!=answer->lockPosition ||
+            left!=answer->left.size() || right!=answer->right.size()) return 0;
+        auto matches=[&](const auto& slots) {
+            for (auto slot:slots) {
+                auto b=*buttons++;
+                if (b.present!=1 || b.reserved || b.building!=slot.building ||
+                    b.production_chain!=slot.productionChain) return false;
+            }
+            return true;
+        };
+        return int(matches(answer->buttons) && matches(answer->left) && matches(answer->right) && fail!='S');
+    };
+    auto create=lookup;
+    create.mode=NMB_MENU_DEFAULTS;
+    create.wheel=4;
+    create.left=3;
+    create.right=2;
+    create.defaults=[](NmbMenuButton* out,uint32_t count) {
+        trace+='D';
+        if (!out || count!=defaults.size() || fail=='D') return 0;
+        std::copy(defaults.begin(),defaults.end(),out);
+        return 1;
+    };
+    auto repair=create;
+    repair.mode=NMB_MENU_REPAIR;
+    repair.valid=[](uint32_t guid) {
+        trace+=guid==111?'1':guid==222?'2':guid==333?'3':'?';
+        return fail=='V'?-1:int(guid==111);
+    };
+    auto send=[&](NmbEnumMenu request,const char* order=nullptr,uint32_t size=sizeof(NmbEnumMenu)) {
+        request.target.header.bytes=static_cast<uint32_t>(host.input.size());
+        struct Envelope { NmbEnumMenu request; uint64_t tail; } payload{request,0};
+        NmbEvent event{sizeof event,size,NMB_CAP_ENUM_ARCHIVE,++host.eventSequence,&payload};
+        auto before=host.freezes;
+        host.output.clear();
+        trace.clear();
+        Require(nee::WorldDirectory::Receive(&event,&world)==NMB_VOTE_NONE,"menu vote");
+        if (order) Require(trace==order,"menu callback order");
+        else Require(trace.find('S')==std::string::npos,"unexpected menu submission");
+        if (!order || trace.back()!='F') {
+            Require(host.freezes==before && host.output.empty(),"failed menu published");
+            return;
+        }
+        Require(host.freezes==before+1 && host.routes.empty() && host.output==expected(),"menu bytes");
+        host.input=host.output;
+    };
+    answer=&saved;
+    auto reject=[&](auto change) { auto malformed=create; change(malformed); send(malformed); };
+    reject([](auto& v){ v.mode=3; });
+    reject([](auto& v){ v.target.index=1; });
+    reject([](auto& v){ v.target.left=1; });
+    reject([](auto& v){ v.target.building=1; });
+    reject([](auto& v){ v.target.production_chain=1; });
+    reject([](auto& v){ v.target.reserved=1; });
+    reject([](auto& v){ v.target.peer=16; });
+    reject([](auto& v){ v.target.owner[0]='O'; });
+    reject([](auto& v){ ++v.target.header.source_sequence; });
+    reject([](auto& v){ --v.target.header.size; });
+    reject([](auto& v){ v.defaults=nullptr; });
+    reject([](auto& v){ v.submit=nullptr; });
+    for (unsigned i=0;i<3;++i) {
+        auto malformed=create;
+        if (!i) malformed.wheel=10;
+        if (i==1) malformed.left=NMB_ENUM_RECORD_LIMIT/5;
+        if (i==2) malformed.right=UINT32_MAX;
+        send(malformed);
+        Require(trace.find('D')==std::string::npos,"out-of-range defaults requested");
+    }
+    reject([&](auto& v){ v.valid=repair.valid; });
+    auto bad=repair;
+    bad.valid=nullptr;
+    send(bad);
+    bad=lookup;
+    bad.defaults=create.defaults;
+    send(bad);
+    bad=lookup;
+    bad.right=1;
+    send(bad);
+    send(lookup,nullptr,sizeof lookup+1);
+    send(lookup,nullptr,sizeof lookup-1);
+    for (NmbMenuButton invalid:std::array<NmbMenuButton,4>{{{1,0,0},{0,0,2},{1,1,1},{1,0,1,1}}}) {
+        defaults.back()=invalid;
+        send(create,"CD");
+    }
+    defaults.back()={};
+    fail='C'; send(create,"C");
+    fail='D'; send(create,"CD");
+    fail='V'; send(repair,"CD1");
+    fail='S'; send(lookup,"CS");
+    fail=0;
+    send(lookup,"CSF");
+    send(create,"CDSF");
+    // Valid choice survives, absent fallback leaves 222 alone, resolved zero clears 333.
+    saved.buttons[2]={};
+    saved.buttons[3]={44,0};
+    saved.right={{66,0}};
+    send(repair,"CD123SF");
+    send(lookup,"CSF");
+
+    pin.peer=0;
+    send(lookup);
+    create.target.peer=0;
+    menus.insert(menus.begin(),SavedMenu{0,12,{}});
+    answer=&menus.front().value;
+    menus.front().value.buttons[0]={11,0};
+    menus.front().value.buttons[3]={44,0};
+    menus.front().value.left={{0,0},{55,0}};
+    menus.front().value.right={{66,0}};
+    send(create,"CDSF");
+    send(lookup,"CSF");
+    auto empty=create;
+    empty.target.peer=1;
+    empty.wheel=empty.left=empty.right=0;
+    menus.insert(menus.begin()+1,SavedMenu{1,12,{}});
+    answer=&menus[1].value;
+    send(empty,"CSF");
+    answer=&menus.front().value;
+    host.duringPin=&world;
+    send(create,"C");
+    Require(!host.duringPin,"menu skipped overlapping load");
+    host.Exchange(world,4,NMB_ENUM_CONFIRM);
+    Require(host.output==expected(),"menu changed next world");
+    send(lookup);
+    pin.header.generation=4;
+    send(lookup,"CSF");
+
+    // A region can be registered before any peer has opened a menu.
+    const auto first=menus.front();
+    menus.clear();
+    host.input=expected();
+    host.Exchange(world,5,NMB_ENUM_STAGE);
+    host.Exchange(world,5,NMB_ENUM_CONFIRM);
+    Require(host.output==host.input,"empty menu load changed bytes");
+    pin.header.generation=create.target.header.generation=5;
+    answer=nullptr;
+    send(lookup,"C");
+    menus.push_back(first);
+    answer=&menus.front().value;
+    send(create,"CDSF");
+    send(lookup,"CSF");
+    answer=nullptr;
+}
+
 void CarryRegion(const Source& mod) {
     using namespace nee::saved;
     Host host;
@@ -1582,6 +1775,7 @@ int main() try {
     ColdConflict(files.a);
     CarryRegion(files.a);
     WheelEvents(files.a);
+    MenuEvents(files.a);
     CombinedRollback(files,false);
     CombinedRollback(files,true);
     AllocationRestart(files);

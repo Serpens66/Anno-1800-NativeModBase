@@ -667,6 +667,165 @@ int wheelTest(const ea::live::ArchiveView& start,const nmb::region::PinRoutes& r
     }
     return 0;
 }
+namespace menu_test {
+namespace live=ea::live;
+constexpr NmbMenuButton defaults[]{{0,0,1,0},{0,0,0,0},{962,0,1,0},{964,0,1,0}};
+enum class Fault {
+    None, EarlyDefaults, EarlySubmit, WrongCount, DuplicateDefaults, LateDefaults,
+    BadCheck, ExcessChecks, LateCheck, MissingButton, Reserved, NoSubmit, DoubleSubmit,
+    EarlyFreeze, NoFreeze, Declined, LookupWrite
+};
+Fault fault{};
+NmbEnumMenu borrowedMenu{};
+unsigned dispatched{},checked{};
+uint8_t record{};
+uint32_t expectedMode{};
+bool skipDefaults{},emptySeed{};
+int valid(uint32_t guid) noexcept {
+    ++checked;
+    return guid==962?1:guid==964?0:-1;
+}
+
+uint64_t dispatch(const char* id,const void* bytes,uint32_t size) noexcept {
+    ++dispatched;
+    if (strcmp(id,NMB_CAP_ENUM_ARCHIVE) || !bytes || size!=sizeof(NmbEnumMenu)) return 0;
+    const auto& menu=*static_cast<const NmbEnumMenu*>(bytes);
+    const auto& pin=menu.target;
+    const auto& api=pin.header;
+    const bool seeded=expectedMode!=NMB_MENU_LOOKUP,repair=expectedMode==NMB_MENU_REPAIR;
+    const bool populated=seeded && !emptySeed;
+    if (api.size!=size || api.version!=NMB_ENUM_ARCHIVE_VERSION || api.phase!=NMB_ENUM_PIN ||
+        api.generation!=8 || api.source_sequence!=9 || api.registered || api.entry || api.extend ||
+        api.record_version!=1 || api.bytes!=1 || !api.copy_record || !api.freeze ||
+        strcmp(pin.owner,"mod") || strcmp(pin.name,"West") || pin.peer!=15 || pin.index ||
+        pin.building || pin.left || pin.production_chain || pin.reserved || !menu.submit ||
+        menu.mode!=expectedMode || bool(menu.defaults)!=seeded || bool(menu.valid)!=repair ||
+        menu.wheel!=(populated?2u:0u) || menu.left!=unsigned(populated) || menu.right!=unsigned(populated))
+        return 0;
+    borrowedMenu=menu;
+    NmbMenuButton input[4]{},slots[12]{};
+    for (unsigned i=0;i<12;++i) slots[i]={900+i,uint8_t(i&1),1,0};
+    auto submit=[&]{return menu.submit(wheelPosition,slots,1,2);};
+    uint8_t value{};
+    auto freeze=[&]{return api.freeze(&value,1,nullptr,0);};
+    // Ignore a failed callback deliberately. It must poison the whole edit.
+    if (fault==Fault::EarlyDefaults) menu.defaults(input,4);
+    if (fault==Fault::EarlySubmit) submit();
+    if (!api.copy_record(&value,1) || value!=record) return 0;
+    if (fault==Fault::WrongCount) menu.defaults(input,3);
+    if (populated && !skipDefaults) {
+        if (!menu.defaults(input,4) || memcmp(input,defaults,sizeof input)) return 0;
+        if (fault==Fault::DuplicateDefaults) menu.defaults(input,4);
+    }
+    if (repair) {
+        if (fault==Fault::BadCheck) menu.valid(965);
+        else if (fault!=Fault::LateCheck) {
+            if (menu.valid(962)!=1 || menu.valid(964)!=0) return 0;
+            if (fault==Fault::ExcessChecks) menu.valid(962);
+        }
+    }
+    if (fault==Fault::EarlyFreeze) freeze();
+    if (fault==Fault::MissingButton) slots[11].present=0;
+    if (fault==Fault::Reserved) slots[9].reserved=1;
+    if (fault!=Fault::NoSubmit && !submit()) return 0;
+    if (fault==Fault::DoubleSubmit) submit();
+    if (fault==Fault::LateDefaults) menu.defaults(input,4);
+    if (fault==Fault::LateCheck) menu.valid(962);
+    slots[11].building=1; // Submitted bytes are no longer borrowed.
+    if (fault==Fault::NoFreeze) return 1;
+    if (repair || fault==Fault::LookupWrite) ++value;
+    return freeze() && fault!=Fault::Declined;
+}
+
+int run(const live::ArchiveView& start) {
+    NmbEnumPin identity{};
+    strcpy_s(identity.owner,"mod");
+    strcpy_s(identity.name,"West");
+    identity.peer=15;
+    const live::MenuSeed lookup{NMB_MENU_LOOKUP,0,0,0,{},nullptr};
+    const live::MenuSeed create{NMB_MENU_DEFAULTS,2,1,1,defaults,nullptr};
+    const live::MenuSeed repair{NMB_MENU_REPAIR,2,1,1,defaults,valid};
+    sd::Records records;
+    VERIFY(start.snapshot && sd::Decode(start.snapshot->bytes,records));
+    auto& owner=records.at("test.owner").bytes;
+    VERIFY(owner.size()==1);
+    record=owner[0];
+    live::MenuValues out{17,3,4,{{123,0,1,0}}};
+    auto unchanged=[&] {
+        return live::currentArchive().snapshot==start.snapshot && !ea::current &&
+            out.position==17 && out.left==3 && out.right==4 && out.slots.size()==1 &&
+            out.slots[0].building==123;
+    };
+    auto bad=identity;
+    bad.index=1;
+    VERIFY(!live::openMenu(start,bad,lookup,out,dispatch));
+    bad=identity; bad.building=9;
+    VERIFY(!live::openMenu(start,bad,lookup,out,dispatch));
+    auto invalid=create;
+    invalid.mode=NMB_MENU_LOOKUP;
+    VERIFY(!live::openMenu(start,identity,invalid,out,dispatch));
+    invalid.mode=3;
+    VERIFY(!live::openMenu(start,identity,invalid,out,dispatch));
+    invalid=create; invalid.left=2;
+    VERIFY(!live::openMenu(start,identity,invalid,out,dispatch));
+    invalid=repair; invalid.valid=nullptr;
+    VERIFY(!live::openMenu(start,identity,invalid,out,dispatch));
+    NmbMenuButton malformed[]{defaults[0],defaults[1],defaults[2],defaults[3]};
+    invalid=create; invalid.slots=malformed;
+    for (auto slot:{NmbMenuButton{1,0,0,0},NmbMenuButton{1,0,2,0},
+                   NmbMenuButton{1,1,1,0},NmbMenuButton{1,0,1,1}}) {
+        malformed[0]=slot;
+        VERIFY(!live::openMenu(start,identity,invalid,out,dispatch));
+    }
+    VERIFY(!dispatched && unchanged());
+    fault=Fault::LookupWrite;
+    VERIFY(!live::openMenu(start,identity,lookup,out,dispatch) && dispatched==1 && unchanged());
+
+    expectedMode=NMB_MENU_REPAIR;
+    for (auto error:{Fault::EarlyDefaults,Fault::EarlySubmit,Fault::WrongCount,Fault::DuplicateDefaults,
+                    Fault::LateDefaults,Fault::BadCheck,Fault::ExcessChecks,Fault::LateCheck,Fault::MissingButton,Fault::Reserved,
+                    Fault::NoSubmit,Fault::DoubleSubmit,Fault::EarlyFreeze,Fault::NoFreeze,Fault::Declined}) {
+        fault=error;
+        auto prior=dispatched;
+        VERIFY(!live::openMenu(start,identity,repair,out,dispatch));
+        VERIFY(dispatched==prior+1 && unchanged());
+    }
+    fault=Fault::None;
+    const live::MenuSeed empty{NMB_MENU_DEFAULTS,0,0,0,{},nullptr};
+    skipDefaults=true;
+    for (auto seed:{create,repair}) {
+        expectedMode=seed.mode;
+        VERIFY(!live::openMenu(start,identity,seed,out,dispatch) && unchanged());
+    }
+    skipDefaults=false;
+    for (auto seed:{lookup,empty,create,repair}) {
+        emptySeed=seed.slots.empty();
+        expectedMode=seed.mode;
+        checked=0;
+        out={};
+        VERIFY(live::openMenu(start,identity,seed,out,dispatch) && !ea::current);
+        VERIFY(out.position==wheelPosition && out.left==1 && out.right==2 && out.slots.size()==12);
+        for (unsigned i=0;i<12;++i) {
+            const auto& slot=out.slots[i];
+            VERIFY(slot.building==900+i && slot.present==1 && slot.production_chain==(i&1) && !slot.reserved);
+        }
+        VERIFY(checked==(seed.mode==NMB_MENU_REPAIR?2u:0u));
+        if (seed.mode!=NMB_MENU_REPAIR) VERIFY(live::currentArchive().snapshot==start.snapshot);
+    }
+    auto after=live::currentArchive();
+    VERIFY(after.snapshot && after.snapshot->id==start.snapshot->id+1 && after.directory==start.directory);
+    sd::Records decoded;
+    VERIFY(sd::Decode(start.snapshot->bytes,decoded) && decoded==records);
+    ++owner[0];
+    VERIFY(sd::Decode(after.snapshot->bytes,decoded) && decoded==records);
+    NmbMenuButton slots[9]{};
+    VERIFY(borrowedMenu.valid(962)==-1 && checked==2);
+    VERIFY(!borrowedMenu.defaults(slots,4) && !borrowedMenu.submit(0,slots,0,0));
+    auto prior=dispatched;
+    VERIFY(!live::openMenu(start,identity,lookup,out,dispatch) && dispatched==prior);
+    return 0;
+}
+}
 int queueTest() {
     struct Request { void* descriptor; void* data; void* control; } request{};
     uintptr_t descriptor[10]{0,88};
@@ -904,6 +1063,7 @@ int queueTest() {
     records.at("test.owner").bytes[0]=42;
     VERIFY(sd::Decode(revised.snapshot->bytes,decoded) && decoded==records);
     VERIFY(wheelTest(revised,routes,records)==0);
+    VERIFY(menu_test::run(live::currentArchive())==0);
     revised=live::currentArchive();
     VERIFY(live::stillActive(original.key,original.directory,9));
     VERIFY(!live::reviseMenus(original,change));

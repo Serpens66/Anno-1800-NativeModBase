@@ -72,3 +72,9 @@ The experimental bounds plan is specific to nine AnimalBase guards and two Build
 ### Right-click menu revisions
 
 The optional 424-byte NmbEnumWheel uses NMB_ENUM_PIN with matching payload and header sizes. It starts with the existing named target. NMB_WHEEL_BUTTON accepts index 0 through 8 and replaces the GUID, retaining the existing chain flag. NMB_WHEEL_POSITION accepts the two native DWORDs as an opaque 64-bit value. All unused fields must be zero. Neither operation creates a menu or changes the global lock flag. The exclusive enum archive subscriber must return the complete owner record through the same bounded copy and freeze sequence. A stale snapshot never retries against a later edit. No ABI or saved format version change is needed for this optional event.
+
+### Reading and initializing a regional menu
+
+The optional 448-byte NmbEnumMenu shares the NMB_ENUM_PIN target. PinRoutes checks the active world, independently supplied region lists, registered owner and peer before dispatch. A saved definition alone cannot authorize an edit through this route. The synchronous exchange copies the owner record, requests any nonempty defaults once, optionally validates wheel entries during repair, accepts one result and freezes the record. The result holds the position, nine wheel buttons and the two bar lists. The callback data expires when dispatch returns.
+
+LOOKUP requires an existing row and identical record bytes. DEFAULTS creates a missing row. REPAIR also fills empty bar sides and replaces invalid wheel choices where a default is available. The caller supplies the validator. A missing default and an explicit zero GUID have distinct meanings. Unchanged bytes keep the existing snapshot after a second world and revision check. The private XML adapter bounds each bar before allocating the projected buttons. This interface does not yet resolve the active peer or handle UI clicks.

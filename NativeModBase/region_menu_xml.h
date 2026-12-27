@@ -1,7 +1,9 @@
 #pragma once
 #include "region_pool_xml.h"
+#include "enum_archive_api.h"
 #include <mutex>
 #include <optional>
+#include <stdexcept>
 #include <unordered_map>
 
 namespace nmb::region::menu {
@@ -38,6 +40,17 @@ public:
         uint32_t guid;
         memcpy(&guid,config+0x10,sizeof guid);
         return guid;
+    }
+    // The profile resolves each menu item separately. A failed getter
+    // must not be collapsed into a valid property with building GUID 0.
+    std::vector<NmbMenuButton> buttons(unsigned region,unsigned side) const {
+        auto n=size(region,side);
+        if (sides_==1 && n>9) n=9;
+        if (n>NMB_ENUM_RECORD_LIMIT/5) throw std::length_error("regional pin list exceeds archive limit");
+        std::vector<NmbMenuButton> out(n);
+        for (size_t i=0;i<n;++i)
+            if (auto guid=building(region,side,i)) out[i]={*guid,0,1,0};
+        return out;
     }
     Byte* asset(unsigned region,unsigned side,size_t index) const {
         return index<size(region,side)?rows_[region-8][side].first[index]:nullptr;
