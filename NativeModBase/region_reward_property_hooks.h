@@ -37,12 +37,13 @@ inline void* Destroy(Byte* p,unsigned flags) {
 // Capture the latter result without repeating a stateful game lookup.
 template<generation::Source Kind>
 struct MapCallbacks {
+    inline static void (*defaults)(Byte*,Byte*){};
     inline static decltype(reader) read{};
     inline static decltype(clone) copy{};
     inline static decltype(destroy) drop{};
     inline static Byte* (*parent)(Byte*){};
     inline static void (*reset)(Byte*){};
-    inline static const Byte* afterParent{};
+    inline static const Byte *afterParent{},*afterDefaults{},*defaultMatrix{};
     struct Frame {
         Byte* property;
         generation::ParentResult inherited{};
@@ -51,6 +52,19 @@ struct MapCallbacks {
         ~Frame(){active=previous;}
     };
     inline static thread_local Frame* active{};
+    __declspec(noinline) static void Defaults(Byte* target,Byte* xml) {
+        auto pc=_ReturnAddress();
+        auto pass=current();
+        if (!pass || pc!=afterDefaults || target!=defaultMatrix ||
+            !RewardPass::Load::initialRegistry(pass)) return defaults(target,xml);
+        RewardPass::NativeError error;
+        auto ticket=RewardPass::Dispatch::producer(*pass);
+        SetLastError(error.value);
+        defaults(target,xml);
+        error.value=GetLastError();
+        if (ticket && pass->capture()==ticket &&
+            (!RewardPass::Load::initialRegistry(pass) || !ticket->refresh(Kind,xml))) pass->retire(ticket);
+    }
     static Byte ReadMap(Byte* p,Byte* xml) {
         auto pass=current();
         if (!pass) return read(p,xml);
@@ -165,6 +179,16 @@ class Group final {
                 !mapSlot(table,1,0x22a81d0) ||
                 !mapSlot(table,3,0x22a8000) ||
                 !mapSlot(table,8,0x22a8680) ||
+                !dependency(address(0x22a75c0),0x9b,steam_?
+                    "202633c4fa3f7dbd387bbfdb8370d4f5c263a7146963e359ffd9eb54caf59a0a":
+                    "7371e75ac18634691a6816fbcbbb6a16c95e4dd8e0b3635c94182cefcfd07bae") ||
+                !dependency(address(0x22a7cb0),0x70,steam_?
+                    "4e97b1e9673797b299f105e548ade9790f6b1ca1603e0019e38a9ba8002abe35":
+                    "78dcb4d37f781557f4e0a3e942c90d7d681988f9cc4711eff75c0bbed96b99e6") ||
+                !add(0x22a79a0,0x1d6,
+                    "e9701dcc74daafcd19f8c59a0ae6d60aa15825a71a38bbfaaba36cc5ff544768",
+                    "932fba999c16dda09d6659a43f71931eccce4464ec44e9866c0a1d1f07dd84b1",
+                    "enum.map.generator.defaults",M::Defaults,M::defaults) ||
                 !add(0x22a7f40,0x34,
                     "d7fa3645c833f4d450cb9a9d579a2f029046929fc07c83fc4d2ba38de7f04c56",
                     "89e4ed06520cc056aec7b2cfd50f0ad1a0783f5413f2d473f6a285ee38cbe0ff",
@@ -197,6 +221,13 @@ class Group final {
                 !mapSlot(table,1,0x2357350) ||
                 !mapSlot(table,3,0x2356df0) ||
                 !mapSlot(table,8,0x23581d0) ||
+                !dependency(address(0x2356080),0x9b,steam_?
+                    "9906406b2cd587685a2a7ae652ee022f84f9e3f1ab9ca4f4c68e28f622d159ad":
+                    "391e357e32c3586b9eb023f5e6bcf8af4aa6ff36bfbfe29a4cc5cc326a2dc07a") ||
+                !add(0x23563a0,0x1d6,
+                    "5b9e9387deb6ac14435498173eebca8be9d01aa8117f612fd13133b64b2e13b1",
+                    "5c9ed1aa5cfa7743630a8937b0ddc076b2c9bc110180a4021ee80fb9ec08f01c",
+                    "enum.map.object.defaults",M::Defaults,M::defaults) ||
                 !add(0x2356d50,0x34,
                     "0346f35f4133892887930ab6f335af9ed83c32180920392e7736eaa18042ed20",
                     "09208a6f5acc50a79fed20dcb9b0a25291ae1b819e5fb528ac286871b562cc82",
@@ -252,8 +283,14 @@ public:
     bool publish(const HookRegistry& registry,Provider get,Activate activate) {
         if (!get || !checked_ || !validate(registry,Phase::Enabled) || !activate()) return false;
 #ifdef NMB_ENUM_REGION_TRIAL
-        MapCallbacks<generation::Source::Generator>::afterParent=image_+(steam_?0x22abbb5:0x22a8205);
-        MapCallbacks<generation::Source::Object>::afterParent=image_+(steam_?0x235ad3d:0x235738d);
+        using Generator=MapCallbacks<generation::Source::Generator>;
+        using Object=MapCallbacks<generation::Source::Object>;
+        Generator::afterDefaults=image_+(steam_?0x18415fcd:0x22a7ddd);
+        Generator::defaultMatrix=image_+(steam_?0x642af10:0x6425ce0);
+        Object::afterDefaults=image_+(steam_?0x235a4f6:0x2356b46);
+        Object::defaultMatrix=image_+(steam_?0x642df00:0x6428cd0);
+        Generator::afterParent=image_+(steam_?0x22abbb5:0x22a8205);
+        Object::afterParent=image_+(steam_?0x235ad3d:0x235738d);
 #endif
         provider.store(get,std::memory_order_release);
         return true;

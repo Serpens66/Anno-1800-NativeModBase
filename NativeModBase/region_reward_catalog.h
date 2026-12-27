@@ -19,6 +19,10 @@ class RewardCatalog final {
         std::shared_ptr<const generation::Columns> map{};
 #endif
     };
+#ifdef NMB_ENUM_REGION_TRIAL
+    std::array<generation::Columns::Defaults,2> defaults_{};
+    std::array<uint64_t,2> defaultRevision_{};
+#endif
     Byte* const image_;
     const bool steam_;
     const RegionTable names_;
@@ -82,10 +86,21 @@ public:
 
 #ifdef NMB_ENUM_REGION_TRIAL
     using Map=std::shared_ptr<const generation::Columns>;
+    bool refresh(generation::Source source,Byte* xml) {
+        auto rows=generation::Columns::defaults(source,names_,xml,image_,steam_);
+        auto index=static_cast<size_t>(source);
+        std::lock_guard lock(mutex_);
+        if (!rows || closed_) return false;
+        defaults_[index]=*rows;
+        ++defaultRevision_[index];
+        return true;
+    }
+private:
     Map findMap(const Byte* property) const {
         auto it=entries_.find(property);
         return it==entries_.end()?nullptr:it->second.map;
     }
+public:
     template<class Current>
     bool decodeMap(const std::shared_ptr<RewardCatalog>& pass,generation::Source kind,
                    const Byte* property,const Byte* parent,Byte* reader,Current current) {
@@ -106,13 +121,24 @@ public:
             if (!inherited || !inherited->matches({kind,parent,&names_})) return false;
         }
         generation::Columns defaults(kind,pass);
+        auto index=static_cast<size_t>(kind);
+        uint64_t revision{};
+        if (!parent) {
+            generation::Columns::Defaults seed;
+            {
+                std::lock_guard lock(mutex_);
+                revision=defaultRevision_[index];
+                seed=defaults_[index];
+            }
+            defaults.initialize(seed,image_,steam_);
+        }
         auto value=(inherited?*inherited:defaults).read(property,parent,reader,image_,steam_,current);
         if (!value) return false;
         auto rows=std::make_shared<const generation::Columns>(std::move(*value));
         std::lock_guard lock(mutex_);
         auto it=entries_.find(property);
         if (closed_ || it==entries_.end() || it->second.ticket!=serial ||
-            (parent && findMap(parent)!=inherited)) return false;
+            (parent?findMap(parent)!=inherited:revision!=defaultRevision_[index])) return false;
         it->second.map=std::move(rows);
         return true;
     }

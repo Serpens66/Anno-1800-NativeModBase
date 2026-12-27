@@ -62,6 +62,44 @@ public:
         return data_[ordinal-8].decoration;
     }
 
+    using Defaults=std::array<Sizes,24>;
+    // DefaultContainerValues has one Region row for all three amounts.
+    // The native tail reader already applied ContainerValues/Region to
+    // the common size row before visiting individual Region children.
+    static std::optional<Defaults> defaults(Source source,const RegionTable& names,
+                                             Byte* reader,Byte* image,bool steam) {
+        if (!reader || !reader[0x91] || !image || names.count>24) return {};
+        auto delta=steam?0x39b0:0;
+        auto get=reinterpret_cast<const Sizes*(*)()>(image+delta+
+            (source==Source::Generator?0x22a75c0:0x2356080));
+        auto leaf=reinterpret_cast<Leaf>(image+delta+(source==Source::Generator?0x22a7380:0x2355e40));
+        auto enter=reinterpret_cast<decltype(replacements::XmlColumns::enter)>(image+0x8c250);
+        Defaults rows{};
+        Sizes common;
+        memcpy(&common,get(),sizeof common);
+        rows.fill(common);
+        PoolCursor root(reader);
+        if (enter(reader,"Region",0)) {
+            for (size_t j=0;j<names.count;++j) {
+                if (!enter(reader,names.rows[j].name,0)) continue;
+                PoolCursor saved(reader);
+                leaf(&rows[j],reader,&common);
+                if (!saved.restored() || !replacements::XmlColumns::leave(reader)) return {};
+            }
+            if (!replacements::XmlColumns::leave(reader)) return {};
+        }
+        if (!root.restored()) return {};
+        return rows;
+    }
+    void initialize(const Defaults& rows,Byte* image,bool steam) noexcept {
+        auto count=source_==Source::Generator?
+            *reinterpret_cast<const uint32_t*(*)()>(image+(steam?0x22ab660:0x22a7cb0))():0u;
+        for (size_t j=0;j<data_.size();++j) {
+            data_[j].amounts.fill(rows[j]);
+            data_[j].decoration=count;
+        }
+    }
+
     // Read relative to the property, using the same scalar decoder and
     // IslandSize reader as the corresponding eight original rows.
     template<class Current>
