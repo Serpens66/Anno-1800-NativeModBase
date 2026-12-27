@@ -4,6 +4,7 @@
 #include "region_ai_callers.h"
 #include "region_child_graph.h"
 #include "region_child_selection.h"
+#include "region_session_selection.h"
 
 namespace nmb::enum_sources::ai {
 namespace c=region::children;
@@ -161,8 +162,97 @@ __declspec(noinline) inline void Reset(Byte* parent) {
     }
 }
 
+namespace pr=region::priorities;
+inline bool confirmed(const Ticket& ticket,const Byte* cache,uint32_t guid,uint16_t ordinal) {
+    if (ordinal>=8+ticket->regions().count || manager()!=cache ||
+        c::eligible(cache,ordinal)!=true) return false;
+    using Guid=uint32_t(*)(const Byte*,uint16_t);
+    auto resolve=reinterpret_cast<Guid>(scheduler::base+(scheduler::steam?c::steam:c::ubisoft).guid);
+    return resolve(cache,ordinal)==guid && pin(manager())==ticket;
+}
+inline pr::Sort sortOriginal{};
+__declspec(noinline) inline void Sort(pr::Record* first,pr::Record* last,ptrdiff_t count,const void* config) {
+    auto site=_ReturnAddress();
+    auto pc=scheduler::base+(scheduler::steam?0x18ae574:0x18aabb4);
+    // Recursive partitions and heap fallback stay inside the original.
+    if (site==pc && config && count>1 && scheduler::propertyOwner()) {
+        region::RewardPass::NativeError error;
+        auto cache=manager();
+        auto ticket=pin(cache);
+        if (ticket) {
+            auto field=static_cast<const Byte*>(config)+pr::Catalog::offset;
+            if (auto table=ticket->priorities.get(field)) {
+                namespace sessions=region::sessions;
+                sessions::Sessions registry(scheduler::base,scheduler::steam?sessions::steamLayout:sessions::ubisoftLayout);
+                auto confirm=[&](uint32_t guid,uint16_t ordinal) {
+                    return confirmed(ticket,cache,guid,ordinal);
+                };
+                // The ticket already matched this exact config field and all eight stock values.
+                pr::dispatch(*table,registry,confirm,sortOriginal,site,pc,config,
+                             first,last,count,config);
+                return;
+            }
+        }
+    }
+    sortOriginal(first,last,count,config);
+}
+
+using Selector=uint32_t*(*)(Byte*,uint32_t*,const uint32_t*);
+inline Selector selectOriginal{};
+inline uint32_t* Select(Byte* list,uint32_t* output,const uint32_t* mask) {
+    if (!scheduler::propertyOwner()) return selectOriginal(list,output,mask);
+    region::RewardPass::NativeError error;
+    using namespace anno1800::game;
+    if (!output) return nullptr;
+    auto requested=mask?*mask:0u;
+    *output=0;
+    if (!list || !mask) return output;
+    auto root=c::read<Byte*>(list,RegionSessionList::owner.offset);
+    if (!root) return output;
+    auto parent=c::read<Byte*>(root,RegionSessionOwner::runtime.offset);
+    if (!parent) return output;
+    auto config=c::read<Byte*>(parent,RegionConstructionRuntime::config.offset);
+    auto owner=findOwner(parent);
+    if (!config) return output;
+    // The original checks even rejected candidates against 8. Never
+    // hand an unconfirmed extra to it, even for a stock-only request.
+    auto ticket=pin(manager());
+    auto table=owner && ticket && owner->ticket==ticket?
+        ticket->priorities.get(config+pr::Catalog::offset):std::nullopt;
+    bool extended=table.has_value();
+    if (!extended) {
+        int32_t stockValues[8];
+        memcpy(stockValues,config+RegionConstructionAI::regionPriorities.offset,sizeof stockValues);
+        table.emplace(std::span<const int32_t>(stockValues));
+    }
+    auto confirm=[&](uint32_t guid,uint16_t ordinal) {
+        return extended && owner->group.get(owner->source,{guid,ordinal}) &&
+               confirmed(ticket,owner->source.manager,guid,ordinal);
+    };
+    pr::Selection selection(scheduler::base,scheduler::steam);
+    try {
+        auto result=selection.select(list,*table,requested,confirm,pr::Selection::Invalid::Skip);
+        if (result && (!extended || (pin(manager())==ticket && findOwner(parent)==owner))) *output=*result;
+    } catch (const std::bad_alloc&) {
+        // Do not invoke the stateful candidate producer a second time.
+    }
+    return output;
+}
+
 struct Site { unsigned u,s,nu,ns; const char *hu,*hs; };
 inline constexpr Site sites[]{
+    {0x18bf320,0x18c2ce0,0x406,0x406,
+     "d98ab332a07ba09f9402bc2ecc051fbdddd3d39e8e2ed02b702e05d275b652f4",
+     "df99c32052ee3a9edd80a8eade9f89dbbef3c7b0e8cebdae89616de15e79f103"},
+    {0x18bf730,0x18c30f0,0x3c5,0x3c5,
+     "3d5310ec09daded23a0c15b8d71686aaefee1ec48a44d5e3a28cf23a1d191e68",
+     "6bd62a32c4188a8ae9ab1b36bf3affee2f506c75ace557947ab96b1bb3ca9454"},
+    {0x18bfcf0,0x18c36b0,0x4a,0x4a,
+     "c683713058d9fd1b0aecd3bc379d591189322f1d25265fb491fe5f37be65cb6f",
+     "ba81e7baa6b89aecc4a7cd94114c7df8cb8ffec7ff2a4e2253b5caf0b9c26ff1"},
+    {0x18aab4d,0x18ae50d,0x67,0x67,
+     "50e4969457c1e22940095fecc038ca0e1b53de8934346b3cfced3ab8d7c218c9",
+     "50e4969457c1e22940095fecc038ca0e1b53de8934346b3cfced3ab8d7c218c9"},
     {0x18c2020,0x18c59e0,0x37f,0x37f,
      "6378c690259afb655e4e58bc6776d42eb4471ed6e76f869da79e0e82c4755c8a",
      "4791815bdb42050c749a62cec7b218cf1d21e1c207f4c99fec03fc5a5832b4dc"},
@@ -273,7 +363,7 @@ inline constexpr Site sites[]{
 class Plan {
     Byte* base_;
     bool steam_;
-    HookSpec spec_,getter_,configure_;
+    HookSpec spec_,getter_,configure_,sort_,select_;
 public:
     Plan(Byte* base,bool steam):base_(base),steam_(steam),
         spec_{"enum.construction.reset",base+(steam?0x18c7470:0x18c3ab0),
@@ -281,10 +371,14 @@ public:
         getter_{"enum.construction.child",base+(steam?0x18c6f50:0x18c3590),
               reinterpret_cast<void*>(AiChild),reinterpret_cast<void**>(&stock),0,0xf8},
         configure_{"enum.construction.configure",base+(steam?0x18c8850:0x18c4e90),
-              reinterpret_cast<void*>(Configure),reinterpret_cast<void**>(&afterChildren),0,0x987} {}
-    bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target;}
+              reinterpret_cast<void*>(Configure),reinterpret_cast<void**>(&afterChildren),0,0x987},
+        sort_{"enum.construction.sort",base+(steam?0x18f8a30:0x18f5070),
+              reinterpret_cast<void*>(Sort),reinterpret_cast<void**>(&sortOriginal),0,0x154},
+        select_{"enum.construction.select",base+(steam?0x18c4d70:0x18c13b0),
+                reinterpret_cast<void*>(Select),reinterpret_cast<void**>(&selectOriginal),0,0x93d} {}
+    bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target || p==sort_.target || p==select_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
-        if (!Guard::available(registry,std::array{spec_,getter_,configure_},nullptr,false)) return false;
+        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_},nullptr,false)) return false;
         Byte code[0xa3c];
         auto dependency=[&](Byte* p,unsigned n) {
             auto start=reinterpret_cast<uintptr_t>(p);
@@ -314,7 +408,13 @@ public:
         if (!Guard::verify(configure_,code,0x987,steam_?
                 "2ae501f407a20b3a5ab5d1d7a2fed1f80ef320bb97cc5ef8e6e9f97dab8f984b":
                 "136cc1352491e9dcd4a802bd28b4462607ed6dbe806369fe69ca2e203e8da2c6",phase)) return false;
-        for (auto& hook:{getter_,configure_}) {
+        if (!Guard::verify(sort_,code,0x154,steam_?
+                "4bb3717609543acf2586493d42d9bcf794acd11406edaa59d756e344ad99879b":
+                "4bb3717609543acf2586493d42d9bcf794acd11406edaa59d756e344ad99879b",phase)) return false;
+        if (!Guard::verify(select_,code,0x93d,steam_?
+                "f26858b77d6fc47c0109c026452f4250043c404cc8bd2176290ebeca655e1189":
+                "2272c8788e06c1033210da4b593eda46c54f01610cf7efdb05d8382f9eafbcf3",phase)) return false;
+        for (auto& hook:{getter_,configure_,sort_,select_}) {
             if (stage) {
                 if (!stage->require(hook)) return false;
             } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {

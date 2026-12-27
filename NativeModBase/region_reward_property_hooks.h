@@ -33,7 +33,8 @@ inline void* Destroy(Byte* p,unsigned flags) {
 }
 
 #ifdef NMB_ENUM_REGION_TRIAL
-struct LookAndFeel {
+template<auto Member,size_t DestroyOffset=0>
+struct ConfigField {
     inline static void (*decode)(Byte*,Byte*,Byte*){};
     inline static Byte* (*assign)(Byte*,Byte*){};
     inline static void (*destroy)(Byte*){};
@@ -54,7 +55,7 @@ struct LookAndFeel {
         if (!ticket || active(pass)!=ticket) return;
         // Parse on a private stack so a failed extra row cannot move
         // the cursor used by the remaining LookAndFeel properties.
-        if (!xml || !xml[0x91]) return ticket->ornaments.retire(p);
+        if (!xml || !xml[0x91]) return (ticket.get()->*Member).retire(p);
         alignas(16) Byte local[0x140]{};
         void* stack[24]{};
         auto first=+stack,last=stack+24;
@@ -65,8 +66,8 @@ struct LookAndFeel {
         memcpy(local+0x138,xml+0x20,8);
         local[0x91]=1;
         try {
-            ticket->ornaments.decode(p,source,local);
-        } catch (const std::bad_alloc&) { ticket->ornaments.retire(p); }
+            (ticket.get()->*Member).decode(p,source,local);
+        } catch (const std::bad_alloc&) { (ticket.get()->*Member).retire(p); }
     }
     static Byte* Assign(Byte* p,Byte* source) {
         RewardPass::NativeError error;
@@ -77,9 +78,9 @@ struct LookAndFeel {
         error.value=GetLastError();
         if (ticket && active(pass)==ticket) {
             try {
-                if (result==p) ticket->ornaments.assign(p,source);
-                else ticket->ornaments.retire(p);
-            } catch (const std::bad_alloc&) { ticket->ornaments.retire(p); }
+                if (result==p) (ticket.get()->*Member).assign(p,source);
+                else (ticket.get()->*Member).retire(p);
+            } catch (const std::bad_alloc&) { (ticket.get()->*Member).retire(p); }
         }
         return result;
     }
@@ -89,12 +90,16 @@ struct LookAndFeel {
             if (auto pass=current()) {
                 auto ticket=active(pass);
                 if (!ticket) ticket=pass->lookupTicket();
-                if (ticket) ticket->ornaments.retire(p);
+                if (ticket) (ticket.get()->*Member).retire(p+DestroyOffset);
             }
         }
         destroy(p);
     }
 };
+
+using LookAndFeel=ConfigField<&RewardCatalog::ornaments>;
+// MultiSession has no field destructor. Retire it at ConstructionAI teardown.
+using MultiSession=ConfigField<&RewardCatalog::priorities,priorities::Catalog::offset>;
 
 // Both readers call Reset first, then resolve their own XML parent.
 // Capture the latter result without repeating a stateful game lookup.
@@ -210,10 +215,10 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
-            if (rva==0x2183200) entry=Guard::Entry::Six;
+            if (rva==0x2183200 || rva==0x2186de0) entry=Guard::Entry::Six;
             // The generator reset ends immediately at the reader.
             if (rva==0x22a81d0 || rva==0x23581d0) before=0;
-            if (rva==0x22a8600 || rva==0x225c9c0) entry=Guard::Entry::RelativeJump;
+            if (rva==0x2186bc0 || rva==0x22a8600 || rva==0x225c9c0) entry=Guard::Entry::RelativeJump;
 #endif
             HookSpec spec{name,address(rva),reinterpret_cast<void*>(detour),reinterpret_cast<void**>(&original),
                           before,length};
@@ -385,6 +390,21 @@ class Group final {
             !dependency(address(0x2183130),0xc6,steam_?
                 "5831261f8b5a58446e267802e26f8fce60c790a1efcf7525a6c10b0ac66fdedb":
                 "e4a72ffb9255b80b8dfa588fe4aee48e04642a8d902a62961021e1b073902007")) return false;
+        if (!add(0x2186bc0,0x9,
+                "5cca72987762608d8762def1647f95dd17a1c4f88c136bdc9f5f711718c33996",
+                "ff09802a1450ea64e08ff4f7adfec948f2fc5b935c75b82395133a8d9d2d9d22",
+                "enum.priorities.read",MultiSession::Decode,MultiSession::decode) ||
+            !add(0x2186de0,0x68,
+                "68be860966f083a8c07554e0edccf11e14b93a99c369894476a8bf247bb977b6",
+                "68be860966f083a8c07554e0edccf11e14b93a99c369894476a8bf247bb977b6",
+                "enum.priorities.assign",MultiSession::Assign,MultiSession::assign) ||
+            !add(0x218ad90,0x1a1,
+                "9f173567b225577a69da92dd7d9ebdb56d3164c7e9f9065cf9c3d093420aeac2",
+                "d5605a3b08ecefb0794d7fd63308e0d380c7f22d83aa2726c9a60ca9bae03518",
+                "enum.priorities.destroy",MultiSession::Destroy,MultiSession::destroy) ||
+            !dependency(image_+(steam_?0xfd50e90:0x74c6a00),0x180,steam_?
+                "815cbafc5d21c827acaed3eda792797faf7b9cddd2947c149ff510f3bae7ab1f":
+                "5d30f461ac8991586843b1564626f8702d645ddadfd3e3d8f44d230ba517b90f")) return false;
 #endif
         // Include all three chained unwind ranges of the XML reader.
         return add(0x2364ef0,0x180,

@@ -48,6 +48,8 @@ int producer(const nmb_test::OfflineImage& file,bool steam,void** methods) {
     for (auto slot:slots) VERIFY(install(file,slot,owner+8));
     static Byte source[64]{},target[64]{},sessionProperty[0xb0]{},regionProperty[32]{};
     static Byte profileAsset[64]{},settingsAsset[64]{};
+    static Byte foreign[64]{},foreignSession[0xb0]{};
+    bind(foreign,0x2c0,foreignSession);
     bind(source,0x2c0,sessionProperty);
     bind(target,0x2bf,regionProperty);
     auto old=methods[3];
@@ -55,6 +57,8 @@ int producer(const nmb_test::OfflineImage& file,bool steam,void** methods) {
         static Byte emptyAsset[64]{};
         if (guid==765) return profileAsset;
         if (guid==0x2bf44) return settingsAsset;
+        if (guid==1001 && foreignSession[0x82]) return foreign;
+        if (guid==903) return target;
         if (guid==900 || (guid>1000 && guid<1100)) return source;
         if (guid==901) return target;
         if (guid==902) return emptyAsset;
@@ -127,6 +131,15 @@ int producer(const nmb_test::OfflineImage& file,bool steam,void** methods) {
                 put(regionProperty,0x18,uint16_t(index));
                 VERIFY(selection.select(list,priorities,1u<<index,confirm)==result);
                 VERIFY(selection.select(list,priorities,mask,confirm)==0u);
+                if (n==31 && profileMode) {
+                    // A different asset claims the same ordinal. Skip the
+                    // first GUID but release the original 31-row allocation.
+                    memcpy(foreignSession,sessionProperty,sizeof foreignSession);
+                    put(foreignSession,0x10,903u);
+                    VERIFY(selection.select(list,priorities,1u<<index,confirm,Selection::Invalid::Skip)==1002u);
+                    memset(foreignSession,0,sizeof foreignSession);
+                    VERIFY(child_test::intact() && child_test::issued-child_test::released==baseline);
+                }
                 if (n) {
                     VERIFY(!selection.select(list,priorities,mask,[](uint32_t,uint16_t){return false;}));
                     VERIFY(!selection.select(list,Table(std::span(values).first(index)),mask,confirm));

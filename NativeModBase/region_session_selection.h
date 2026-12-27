@@ -51,18 +51,27 @@ public:
     // Called with the native list and participant scope pinned. Confirm
     // extra candidate GUIDs before deriving the occupancy mask, even for
     // rows later removed by the request filter.
+    enum class Invalid { Reject, Skip };
     template<class Confirm>
-    std::optional<uint32_t> select(Byte* list,const Table& table,uint32_t mask,Confirm confirm) const {
+    std::optional<uint32_t> select(Byte* list,const Table& table,uint32_t mask,Confirm confirm,Invalid invalid=Invalid::Reject) const {
         if (!list) return {};
         Rows rows(release_);
         collect_(list,&rows);
         if (!rows.valid()) return {};
-        std::span<const Candidate> input(rows.data(),static_cast<size_t>(rows.count));
-        for (auto& row:input) {
-            if (row.region>=32) return {};
-            if (row.region>=8 && sessions_.resolve(row.guid,confirm)!=row.region) return {};
+        // Compact only our temporary rows. The original count continues
+        // to select the correct storage and release path across 30/31.
+        auto data=rows.data();
+        size_t used{};
+        for (int32_t j=0;j<rows.count;++j) {
+            auto& row=data[j];
+            if (row.region>=32 || (row.region>=8 && sessions_.resolve(row.guid,confirm)!=row.region)) {
+                if (invalid==Invalid::Reject) return {};
+                continue;
+            }
+            if (used!=static_cast<size_t>(j)) data[used]=row;
+            ++used;
         }
-        return table.select(input,mask,immediate(list));
+        return table.select({data,used},mask,immediate(list));
     }
 };
 }

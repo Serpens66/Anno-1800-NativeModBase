@@ -4,6 +4,7 @@
 #include "region_generation.h"
 #include "region_street_rows.h"
 #include "region_ornament_catalog.h"
+#include "region_priority_xml.h"
 #endif
 #include <mutex>
 #include <unordered_map>
@@ -53,11 +54,12 @@ class RewardCatalog final {
 public:
 #ifdef NMB_ENUM_REGION_TRIAL
     children::OrnamentCatalog ornaments;
+    priorities::Catalog priorities;
 #endif
     RewardCatalog(Byte* image,bool steam,const RegionTable& names)
         :image_(image),steam_(steam),names_(names)
 #ifdef NMB_ENUM_REGION_TRIAL
-        ,ornaments(image,steam,names)
+        ,ornaments(image,steam,names),priorities(image,steam,names_)
 #endif
     {}
 
