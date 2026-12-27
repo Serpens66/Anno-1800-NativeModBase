@@ -53,6 +53,12 @@ inline constexpr TokenMask thirdPartyUbisoft{0x20fc9a0,0x506f0,0x20fca4a,0x20fcb
 inline constexpr TokenMask thirdPartySteam{0x2100350,0x506f0,0x21003fa,0x210053c};
 inline constexpr TokenMask productUbisoft{0x2334b10,0x506f0,0x2334f0f,0x233506f};
 inline constexpr TokenMask productSteam{0x23384c0,0x506f0,0x23388bf,0x2338a1f};
+inline constexpr TokenMask randomIslandUbisoft{0x2354a00,0x506f0,0x2354ad9,0x2354c27};
+inline constexpr TokenMask randomIslandSteam{0x23583b0,0x506f0,0x2358489,0x23585d7};
+inline constexpr TokenMask resourceSetConditionUbisoft{0x236dd10,0x506f0,0x236ddb7,0x236defe};
+inline constexpr TokenMask resourceSetConditionSteam{0x23716c0,0x506f0,0x2371767,0x23718ae};
+inline constexpr TokenMask objectPoolUbisoft{0x230f260,0x506f0,0x230f302,0x230f43e};
+inline constexpr TokenMask objectPoolSteam{0x2312c10,0x506f0,0x2312cb2,0x2312dee};
 inline constexpr TokenMask limitUbisoft{0x217f4f0,0x506f0,0x217f579,0x217f6ae};
 inline constexpr TokenMask limitSteam{0x2182ea0,0x506f0,0x2182f29,0x218305e};
 

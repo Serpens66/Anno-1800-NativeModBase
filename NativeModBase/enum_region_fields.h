@@ -7,10 +7,10 @@ namespace nmb::enum_sources::regional_fields {
 using Guard=item_allocation::HookCheck;
 using Phase=Guard::Phase;
 using namespace region::xml;
-inline Reader original[8]{};
+inline Reader original[10]{};
 using Row=void(*)(void*,void*);
 using Product=void(*)(void*,void*,const void*);
-inline Row rows[3]{},limitRow{};
+inline Row rows[3]{},limitRow{},objectPoolRow{};
 inline Product product{};
 inline region::RegionTable::Conversion game{};
 inline const region::RegionTable* current() noexcept {
@@ -39,6 +39,14 @@ Byte read(void* property,void* reader) {
     else if constexpr (I==7)
         return Capture::tokenMask(table,scheduler::base,scheduler::steam?productSteam:productUbisoft,
                                   anno1800::game::RegionProduct::associatedRegion.offset,original[I],property,reader,valid);
+#ifdef NMB_ENUM_REGION_TRIAL
+    else if constexpr (I==8)
+        return Capture::tokenMask(table,scheduler::base,scheduler::steam?randomIslandSteam:randomIslandUbisoft,
+                                  anno1800::game::RegionRandomIsland::islandRegion.offset,original[I],property,reader,valid);
+    else if constexpr (I==9)
+        return Capture::tokenMask(table,scheduler::base,scheduler::steam?resourceSetConditionSteam:resourceSetConditionUbisoft,
+                                  anno1800::game::RegionResourceSetCondition::allowedRegion.offset,original[I],property,reader,valid);
+#endif
     else if constexpr (I>=3)
         return Capture::choice(table,scheduler::base,layout.choices[I-2],property,
                                [&]{return original[I](property,reader);},valid);
@@ -64,6 +72,16 @@ inline void limits(void* property,void* reader) {
                    *static_cast<uint32_t*>(property),[&]{limitRow(property,reader);},valid);
 }
 
+#ifdef NMB_ENUM_REGION_TRIAL
+inline void objectPool(void* property,void* reader) {
+    // Default and vector rows already contain the GUID and inherited mask.
+    // The reader reuses the saved R8 slot as its token cursor, not a parent.
+    auto* mask=static_cast<Byte*>(property)+anno1800::game::RegionObjectPoolRow::region.offset;
+    Capture::limit(tableForReader(),scheduler::base,scheduler::steam?objectPoolSteam:objectPoolUbisoft,
+                   *reinterpret_cast<uint32_t*>(mask),[&]{objectPoolRow(property,reader);},valid);
+}
+#endif
+
 inline Byte regionId(Byte* property,Byte* reader,free_area::TreeLoader::Reader next) {
     const auto& layout=scheduler::steam?steam:ubisoft;
     return Capture::choice(tableForReader(),scheduler::base,layout.choices[0],property,
@@ -72,7 +90,7 @@ inline Byte regionId(Byte* property,Byte* reader,free_area::TreeLoader::Reader n
 
 struct Group {
 #ifdef NMB_ENUM_REGION_TRIAL
-    static constexpr size_t count=15;
+    static constexpr size_t count=18;
 #else
     static constexpr size_t count=14;
 #endif
@@ -129,6 +147,15 @@ struct Group {
         add(13,"enum.region.product",(isSteam?productSteam:productUbisoft).reader,0xf22,
             "5d803137641e35fd940e3a78833b84d3fff620606bac776abd6f09c62e5a37f1",
             "cc22998ad9edf81cfb582a777bd473a50c51d5a50b8e514ca127fce029fcca23",read<7>,original[7]);
+        add(14,"enum.region.randomIsland",(isSteam?randomIslandSteam:randomIslandUbisoft).reader,0xf28,
+            "f7629f0ee3e71ce09b39d84c0d814ae34ae819e7b62a1cd2b7198a586f9d616b",
+            "5e38e86cf3b9f198f5029dac4bc6fa9eb446ba8ceeaa9472831c855202277833",read<8>,original[8]);
+        add(15,"enum.region.resourceSetCondition",(isSteam?resourceSetConditionSteam:resourceSetConditionUbisoft).reader,0xe97,
+            "8f7955a005b1b5809f625ee8e370adbbf78868b353e2c8a37af66193e8068304",
+            "3f6ea0701d3d604bd38292560479f41b27ad236b58b45bf68f6d42f6272cbfc9",read<9>,original[9]);
+        add(16,"enum.region.objectPool",(isSteam?objectPoolSteam:objectPoolUbisoft).reader,0x37c,
+            "c57543d2322cf7e120f43cce723272f9db98358b5bff75ce523d372f762a67a1",
+            "f43efb756b564961dd33a9b6b788830461c3bb174c078711158a2c8f2bf4d409",objectPool,objectPoolRow);
 #endif
         specs.back()=free_area::TreeLoader::readerSpec<regionId>(imageBase,isSteam);
         hashes[count-1]=isSteam?"37dfcb51591d800fe9e9c3ff2c20f3a34f0d799b3ae3c6a3a5d42b055f3b9cb4":

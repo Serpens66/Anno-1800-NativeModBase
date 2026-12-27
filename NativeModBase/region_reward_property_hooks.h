@@ -404,10 +404,40 @@ __declspec(noinline) inline void TradeRow(Byte* p,Byte* xml,Byte* source) {
 
 namespace selection {
 extern "C" {
+    void CheckResourceFirst();
+    inline void (*ResourceFirstOriginal)(){};
+    inline Byte *ResourceFirstTest{},*ResourceFirstReject{};
+    void CheckResourceSecond();
+    inline void (*ResourceSecondOriginal)(){};
+    inline Byte *ResourceSecondTest{},*ResourceSecondReject{};
+    void CheckIslandFallback();
+    inline void (*IslandFallbackOriginal)(){};
+    inline Byte *IslandFallbackTest{},*IslandFallbackReject{};
+    void CheckScannerPool();
+    inline void (*ScannerPoolOriginal)(){};
+    inline Byte *ScannerPoolTest{},*ScannerPoolReject{};
+    void CheckNestedPool();
+    inline void (*NestedPoolOriginal)(){};
+    inline Byte *NestedPoolTest{},*NestedPoolReject{};
+    void CheckIslandOverlap();
+    inline void (*IslandOverlapOriginal)(){};
+    inline Byte *IslandOverlapTest{},*IslandOverlapReject{};
     void CheckProductMask();
     void CheckProductionRegion();
     inline void (*ProductMaskOriginal)(){},(*ProductionRegionOriginal)(){};
     inline Byte *ProductMaskTest{},*ProductMaskReject{},*ProductionDlc{},*ProductionReject{};
+}
+// Spare bits may survive inheritance. Only currently published names
+// can extend the native eight-bit intersection.
+extern "C" Byte RegisteredOverlap(uint32_t common) {
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return 0;
+    const auto& names=ticket->regions();
+    for (unsigned i=0;i<names.count && i<24;++i)
+        if ((common & (1u<<(8+i))) && names.rows[i].ordinal==8+i) return 1;
+    return 0;
 }
 extern "C" Byte RegisteredProductRegion(unsigned ordinal) {
     RewardPass::NativeError error;
@@ -981,6 +1011,12 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x117ddb9) { before=0; entry=Guard::Entry::Five; }
+            if (rva==0x117ebfc) { before=0; entry=Guard::Entry::Five; }
+            if (rva==0x11732f6) { before=0; entry=Guard::Entry::Seven; }
+            if (rva==0xa4c6e0) { before=0; entry=Guard::Entry::Eight; }
+            if (rva==0xcb5352) { before=0; entry=Guard::Entry::Seven; }
+            if (rva==0x6d5a534) { before=0; entry=Guard::Entry::Seven; }
             if (rva==0x24a6434 || rva==0x24ac641) {
                 before=0;
                 entry=rva==0x24a6434?Guard::Entry::Eight:Guard::Entry::Seven;
@@ -1038,6 +1074,12 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva==0x117ddb9) target=image_+0x1181759;
+            if (steam_ && rva==0x117ebfc) target=image_+0x118259c;
+            if (steam_ && rva==0x11732f6) target=image_+0x1176c96;
+            if (steam_ && rva==0xa4c6e0) target=image_+0xa50030;
+            if (steam_ && rva==0xcb5352) target=image_+0xcb8cf2;
+            if (steam_ && rva==0x6d5a534) target=image_+0xf72d774;
             if (steam_ && rva==0x258dd4c) target=image_+0x25916bc;
             if (steam_ && (rva==0x275e4e4 || rva==0x275e55f)) target=image_+rva+0x38e0;
             if (steam_ && rva==0x15d27ef) target=image_+0x15d61af;
@@ -1207,6 +1249,48 @@ class Group final {
                     "ef50409ce22495ebd98a3b00597bc97386c72dfe5d5f0bfa266acc3c95ce01fb",
                     "008ea9da8259511b0e0d844bc1e3e0dec9469959107718225ed3f92bb5cdae19",
                     "enum.filter.subfilter",CheckSubfilter,SubfilterOriginal)) return false;
+            if (!dependency(image_+(steam_?0x1181704:0x117dd64),0x55,steam_?
+                    "d8947d4446d85c7f0d26b05980717f1bf181ff1ea5471a502480b1fc8ae9765e":
+                    "0189cc6117a0a165d60b7cabb408d7181e419bab6f38eecb60cc395ba7386471") ||
+                !add(0x117ddb9,0x63,
+                    "374a69c85a5f8e5fbd7dde5cc6ba507e03cf024cef75877771fe3859e6c27d5c",
+                    "7a51856457b4fabcb2f8e417613fd821ef6986bba23c4e14186c9be0b639df4b",
+                    "enum.world.ResourceFirst",selection::CheckResourceFirst,selection::ResourceFirstOriginal) ||
+                !dependency(image_+(steam_?0x1182547:0x117eba7),0x55,steam_?
+                    "27021ae0c018cd9c2b3b8d3923bd5c7218d99d47cd2cd8e3033243cd3739889e":
+                    "bfa998da5bcc92c3f4210bb6854995ca0b9e652cf1fb2ca08ecc4637b0149d1a") ||
+                !add(0x117ebfc,0x63,
+                    "6a638679448757cbf2877c277595af9443b2d3197c422db7c87ed543917aaa1c",
+                    "1c0213e43d3b9b012a1796cd69871d6462364f0c54eec0e81572a8b383e141da",
+                    "enum.world.ResourceSecond",selection::CheckResourceSecond,selection::ResourceSecondOriginal) ||
+                !dependency(image_+(steam_?0x1176bb0:0x1173210),0xe6,steam_?
+                    "5b65212074c1e8ffb4975d8fea07bdc5aa2af90bed8f74767562b6d93bd39c4c":
+                    "af683406c05c3658b01c8f21d4b8d3fa6b9c616da541368787e6ea0464900299") ||
+                !add(0x11732f6,0x186,
+                    "cd21b07bc67b93c55b435d9fc0e8f0f1f43203f2570ae758ae95de928b88e8d8",
+                    "833a6e736a121ef279ba6ff7d2cb580dc59c78d8718adcb54966926b3a1398d9",
+                    "enum.world.IslandFallback",selection::CheckIslandFallback,selection::IslandFallbackOriginal) ||
+                !dependency(image_+(steam_?0xa50000:0xa4c6b0),0x30,steam_?
+                    "b97eb7ad6b43cc06aa7b113f0be7121a97b085ab2207b0690f7f09d3a4902a96":
+                    "b97eb7ad6b43cc06aa7b113f0be7121a97b085ab2207b0690f7f09d3a4902a96") ||
+                !add(0xa4c6e0,0x83,
+                    "f63e00444c2619725d54906dac17ec4ff92d3f54823c7766db954790b2162e0d",
+                    "dbdfe679e62ca55b56b85a8c904985f96bff24d5765f3cc48879d8f390e4bc6d",
+                    "enum.world.ScannerPool",selection::CheckScannerPool,selection::ScannerPoolOriginal) ||
+                !dependency(image_+(steam_?0xcb8cb0:0xcb5310),0x42,steam_?
+                    "cb0ed4a3fefb287bbec187a692b3c3c7ceeb0bed9a09afe06161d07f4c7d738d":
+                    "cb0ed4a3fefb287bbec187a692b3c3c7ceeb0bed9a09afe06161d07f4c7d738d") ||
+                !add(0xcb5352,0x94,
+                    "c23fe164d8e169888e911c720e238c0b94e7265941e4a8aee4a4a2825d89cb2c",
+                    "149a1f083b3268ba0a1878c08d58930b4145092583d1a7a82590919a8ac347e1",
+                    "enum.world.NestedPool",selection::CheckNestedPool,selection::NestedPoolOriginal) ||
+                !dependency(image_+(steam_?0xf72d6b0:0x6d5a480),steam_?0xc4:0xb4,steam_?
+                    "8c8f82e87a70a01a7307d1fb4b48abb96ce1a77c9042e2fa267e69ca243b9851":
+                    "656280a3c2cbd0597ff8bc4a197304fccd314bd801a1330aa91469ab9086b6bb") ||
+                !add(0x6d5a534,0xa1,
+                    "851de6877d7abfb3240a07067e4cecfc903e079b0bf30d5a2ad44d3d2656d391",
+                    "3c8b18ce9d585d18aa59186699f1abb3053ccdc02966f04fec9409b8dc48fd72",
+                    "enum.world.IslandOverlap",selection::CheckIslandOverlap,selection::IslandOverlapOriginal)) return false;
             if (!dependency(image_+(steam_?0x15d6100:0x15d2740),9,steam_?
                     "3979d7dcab7a861bb832d91c7eb3a1621db7c6e7da1f1626b8c561c7808cb058":
                     "423bcfc198148ced6557814bf9dc7310d338998c1c93fb8ff478f2a59aca227b") ||
@@ -2241,6 +2325,18 @@ public:
             FilterEmpty=image_+(steam_?0x2762032:0x275e752);
             ProductFilterNext=image_+(steam_?0x2465f33:0x2462583);
             ItemFilterNext=image_+(steam_?0x2465fdb:0x246262b);
+            selection::ResourceFirstTest=image_+(steam_?0x1181768:0x117ddc8);
+            selection::ResourceFirstReject=image_+(steam_?0x11817b3:0x117de13);
+            selection::ResourceSecondTest=image_+(steam_?0x11825ab:0x117ec0b);
+            selection::ResourceSecondReject=image_+(steam_?0x11825f6:0x117ec56);
+            selection::IslandFallbackTest=image_+(steam_?0x1176ca3:0x1173303);
+            selection::IslandFallbackReject=image_+(steam_?0x1176cc3:0x1173323);
+            selection::ScannerPoolTest=image_+(steam_?0xa5003e:0xa4c6ee);
+            selection::ScannerPoolReject=image_+(steam_?0xa500a6:0xa4c756);
+            selection::NestedPoolTest=image_+(steam_?0xcb8cff:0xcb535f);
+            selection::NestedPoolReject=image_+(steam_?0xcb8d66:0xcb53c6);
+            selection::IslandOverlapTest=image_+(steam_?0xf72d790:0x6d5a550);
+            selection::IslandOverlapReject=image_+(steam_?0xf72d77d:0x6d5a53d);
             selection::ProductMaskTest=image_+(steam_?0xf778e2b:0x6dcaefb);
             selection::ProductMaskReject=image_+(steam_?0xf778e48:0x6dcaf18);
             selection::ProductionDlc=image_+(steam_?0x15d61b9:0x15d27f9);

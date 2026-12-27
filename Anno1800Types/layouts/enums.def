@@ -111,19 +111,6 @@ NMB_LAYOUT(RegionGlobalConstructionAIBalancing, Both, "enum-region-specification
 NMB_FIELD(regionStreets, 0xD8, b288)
 NMB_END()
 
-NMB_LAYOUT(RegionRandomIsland, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(islandRegion, 0x18, u32)
-NMB_END()
-
-NMB_LAYOUT(RegionResourceSetCondition, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(allowedRegion, 0x14, u32)
-NMB_END()
-
-NMB_LAYOUT(RegionObjectPoolRow, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(guid, 0x0, u32)
-NMB_FIELD(region, 0x4, u32)
-NMB_END()
-
 NMB_LAYOUT(RegionConstructionLimitRow, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(regions, 0x0, u32)
 NMB_END()

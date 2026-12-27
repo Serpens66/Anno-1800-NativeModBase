@@ -390,3 +390,16 @@ NMB_LAYOUT(RegionGlobalConfigClone, Both, "enum-profile-comparison.md")
 NMB_FIELD(asset, 0x08, ptr)
 NMB_FIELD(guidGroupLimit, 0x10D8, ptr)
 NMB_END()
+
+NMB_LAYOUT(RegionRandomIsland, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(islandRegion, 0x18, u32)
+NMB_END()
+
+NMB_LAYOUT(RegionResourceSetCondition, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(allowedRegion, 0x14, u32)
+NMB_END()
+
+NMB_LAYOUT(RegionObjectPoolRow, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(guid, 0x0, u32)
+NMB_FIELD(region, 0x4, u32)
+NMB_END()

@@ -3736,7 +3736,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionNewspaperBala
                                                  : Layout<Tag>{Hash, 0x17C};
     inline static constexpr Field<Tag,std::uint32_t> activeInRegion{layout, 0x178}; // u32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionObjectPoolRow {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3779,7 +3779,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionProperty {
                                                  : Layout<Tag>{Hash, 0x1230};
     inline static constexpr Field<Tag,std::array<std::byte,240>> planters{layout, 0x1140}; // b240
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionRandomIsland {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3816,7 +3816,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionResolverEntry
     inline static constexpr Field<Tag,float> weight{layout, 0x8}; // f32
     inline static constexpr Field<Tag,std::uint16_t> spawnPlace{layout, 0xC}; // u16
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionResourceSetCondition {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;

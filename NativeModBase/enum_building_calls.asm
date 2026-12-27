@@ -13,6 +13,25 @@ EXTERN SelectedFilterNext:QWORD
 EXTERN FilterEmpty:QWORD
 EXTERN ProductFilterNext:QWORD
 EXTERN ItemFilterNext:QWORD
+EXTERN ResourceFirstOriginal:QWORD
+EXTERN ResourceFirstTest:QWORD
+EXTERN ResourceFirstReject:QWORD
+EXTERN ResourceSecondOriginal:QWORD
+EXTERN ResourceSecondTest:QWORD
+EXTERN ResourceSecondReject:QWORD
+EXTERN IslandFallbackOriginal:QWORD
+EXTERN IslandFallbackTest:QWORD
+EXTERN IslandFallbackReject:QWORD
+EXTERN ScannerPoolOriginal:QWORD
+EXTERN ScannerPoolTest:QWORD
+EXTERN ScannerPoolReject:QWORD
+EXTERN NestedPoolOriginal:QWORD
+EXTERN NestedPoolTest:QWORD
+EXTERN NestedPoolReject:QWORD
+EXTERN IslandOverlapOriginal:QWORD
+EXTERN IslandOverlapTest:QWORD
+EXTERN IslandOverlapReject:QWORD
+EXTERN RegisteredOverlap:PROC
 EXTERN RegisteredProductRegion:PROC
 EXTERN ProductMaskOriginal:QWORD
 EXTERN ProductionRegionOriginal:QWORD
@@ -410,6 +429,77 @@ SelectItemFilter PROC
 stockItemFilter:
     jmp qword ptr [ItemFilterOriginal]
 SelectItemFilter ENDP
+
+; All five tests have an aligned caller frame. Preserve the active
+; condition (R9), difficulty (R9W), zero (R10) and the original index.
+WorldMask MACRO site, source
+    LOCAL stock, rejected
+Check&site PROC
+    IFIDNI <source>,<resource>
+        movsx rdx,word ptr [r10+0Ch]
+    ELSEIFIDNI <source>,<fallback>
+        mov rdx,r11
+    ELSEIFIDNI <source>,<scanner>
+        movsx rdx,si
+    ELSE
+        mov rdx,rbp
+    ENDIF
+    cmp rdx,8
+    jb stock
+    sub rsp,40h
+    mov [rsp+20h],rdx
+    mov [rsp+28h],r9
+    mov [rsp+30h],r10
+    mov [rsp+38h],r11
+    mov ecx,edx
+    call RegisteredProductRegion
+    mov rdx,[rsp+20h]
+    mov r9,[rsp+28h]
+    mov r10,[rsp+30h]
+    mov r11,[rsp+38h]
+    add rsp,40h
+    test al,al
+    jz rejected
+    IFIDNI <source>,<fallback>
+        mov rcx,r11
+    ENDIF
+    jmp qword ptr [site&Test]
+rejected:
+    jmp qword ptr [site&Reject]
+stock:
+    jmp qword ptr [site&Original]
+Check&site ENDP
+ENDM
+WorldMask ResourceFirst,resource
+WorldMask ResourceSecond,resource
+WorldMask IslandFallback,fallback
+WorldMask ScannerPool,scanner
+WorldMask NestedPool,nested
+
+; The stock loop already checked bits 0..7. Resume at GameTypes
+; only for a published high bit common to the request and condition.
+CheckIslandOverlap PROC
+    cmp rdx,7
+    jb stockOverlap
+    mov ecx,[rbx+14h]
+    and ecx,[r11+4]
+    test ecx,0ffffff00h
+    jz noOverlap
+    sub rsp,30h
+    mov [rsp+20h],r9
+    mov [rsp+28h],r11
+    call RegisteredOverlap
+    mov r9,[rsp+20h]
+    mov r11,[rsp+28h]
+    add rsp,30h
+    test al,al
+    jz noOverlap
+    jmp qword ptr [IslandOverlapTest]
+noOverlap:
+    jmp qword ptr [IslandOverlapReject]
+stockOverlap:
+    jmp qword ptr [IslandOverlapOriginal]
+CheckIslandOverlap ENDP
 
 ; The native mask predicate sign-extends the WORD to RBX. Reject
 ; unsupported values before its bounds error and retain the property in R8.

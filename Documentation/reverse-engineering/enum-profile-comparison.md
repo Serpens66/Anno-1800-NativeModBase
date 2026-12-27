@@ -2202,3 +2202,30 @@ The default reader at 20BEAC0/20C2470 enters GoodFilter. ContainerValues/FilterP
 The panel 258DB60/25914D0 obtains asset 7A278h through 20C1020/20C49D0. Mail resets scene+F0 to zero before the shared Kontor selection. At 258DD4C/25916BC (49 0F BF 4F 08) R14 is the property, [R15+8] the mode WORD and AX the selected Region. The original combines two signed values into an unchecked index. The trial preserves the native lookup for valid stock cells and supplies EDI at 258DD5E/25916CE for other pairs. Zero requests the existing default filter. Invalid modes or unknown regions never index the matrix.
 
 Both offline images checked scalar 615 and common extra 616 in all four modes. The XML clone retained 601 through 604 for Moderate and 611 through 614 for Extra0 after a Mail-only override and parent destruction. The adjacent headline remained 777. The selection probe used 21 cases per run, including clamps, an empty list, invalid regions and modes, and Mail selecting the first row. It stops before the following Kontor item getter. Actual filter application, interactive route editing and concurrent updates remain untested.
+
+## Island requests and object pool membership
+
+Static audit on Ubisoft 34203 and Steam 34201 (paired RVAs below). The [mask transport study](enum-region-mask-width-20261215.md) describes the separate problem of growing beyond a DWORD. The following paths use existing storage only. Hashes of both readers and the row, the six instruction intervals and their preceding blocks are pinned in enum_region_fields.h and region_reward_property_hooks.h. Relocated blocks must be paired at the instruction, even when both entry points are known.
+
+| Source | XML reader | DWORD | Lifetime |
+| --- | --- | --- | --- |
+| RandomIsland, property 1C7 | 2354A00/23583B0 | IslandRegion +18 | Reset 23548B0/2358260, clone 2355930/23592E0, 48h bytes |
+| ResourceSetCondition, 1C8 | 236DD10/23716C0 | AllowedRegion +14 | Reset 236DC10/23715C0, clone 236EBB0/2372560, 38h bytes |
+| ObjectPool, 202 | 230F260/2312C10 | Region +4 after GUID | Row of 8 bytes, initialized at 7809BBC/18504CEC or inherited/default at 230FC06/23135B6. Owner reset 230F770/2313120 and clone 230FD50/2313700 |
+
+Both virtual readers take property and XML in RCX/RDX and return AL. The row returns void and reuses the saved R8 slot as a cursor. Presence clears the mask before the 506F0 splitter. Absence preserves the initialized value. See region_xml.h for the first and subsequent return sites. SourceInfo 1175DE0/1179780 and metadata writer 116C45F/116FDFF transport IslandRegion to +60. No change to allocation, destruction, vector stride or serialized data is implied.
+
+| Consumer | Entry bytes | Continue with test | No match |
+| --- | --- | --- | --- |
+| Resource amounts +12, 117DDB9/1181759 | 49 0F BF 52 0C | 117DDC8/1181768 | 117DE13/11817B3 |
+| Resource amounts +14, 117EBFC/118259C | 49 0F BF 52 0C | 117EC0B/11825AB | 117EC56/11825F6 |
+| Empty request fallback 11732F6/1176C96 | 49 8B CB 49 83 FB 08 | 1173303/1176CA3 | 1173323/1176CC3 |
+| ConditionScanner A4C6E0/A50030 | 48 0F BF D6 48 83 FA 08 | A4C6EE/A5003E | A4C756/A500A6 |
+| Recursive pool CB5352/CB8CF2 | 48 8B D5 48 83 FD 08 | CB535F/CB8CFF | CB53C6/CB8D66 |
+| Intersection after bit 7, 6D5A534/F72D774 | 48 FF C2 48 83 FA 08 | 6D5A550/F72D790 | 6D5A53D/F72D77D |
+
+1177010/117A9B0 calls 117DBB0/1181550 and 117E9F0/1182390. Both first test the independent resource amount then sign-extend the region from R10+C and test R9+14. Both call 1173210/1176BB0 (actor, request, region, subregion, game type). Only actor+F4 with empty metadata and a non-FFFF region constructs a bit in R14D. The stack scratch is reused for other fields. Preserve R9W, R10 and R11. Both paths use 1176030/11799D0 to reach 6D5A480/F72D6B0 (RCX request, RDX condition, AL result). The high intersection uses request+4 and condition+14 and resumes at GameTypes with R9/R11 intact. Steam has 10h additional bytes before the region loop. The entry delta alone places the instruction inside a shift.
+
+A4C530/A4FE80 takes destination and source, obtains the region in SI, copies each mask to RBP+6B and can call CB5310/CB8CB0 with output vector, property and R8W. The recursive copy is at RSP+4C. Both skip negative WORDs before membership. The five individual bounds failures reach 22FDB0/2331A0. A missing published ordinal must skip the candidate or leave the empty fallback unchanged. Only the original intersection handles bits 0 through 7.
+
+Offline evidence uses synthetic metadata, empty labels, simulated XML resets and an asset lookup with a nested pool. The resource and outer scanner windows end at the native membership result. Complete map creation, scanner output processing, exceptions across assembly frames and live world changes remain unverified.
