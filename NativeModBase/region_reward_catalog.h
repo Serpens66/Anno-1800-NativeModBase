@@ -1,5 +1,8 @@
 #pragma once
 #include "region_reward_pool.h"
+#ifdef NMB_ENUM_REGION_TRIAL
+#include "region_generation.h"
+#endif
 #include <mutex>
 #include <unordered_map>
 
@@ -9,7 +12,13 @@ namespace nmb::region {
 class RewardCatalog final {
     using Byte=unsigned char;
     using Rows=std::shared_ptr<const RegionalRewards>;
-    struct Entry {uint64_t ticket; Rows rows;};
+    struct Entry {
+        uint64_t ticket;
+        Rows rows;
+#ifdef NMB_ENUM_REGION_TRIAL
+        std::shared_ptr<const generation::Columns> map{};
+#endif
+    };
     Byte* const image_;
     const bool steam_;
     const RegionTable names_;
@@ -71,12 +80,59 @@ public:
         return true;
     }
 
+#ifdef NMB_ENUM_REGION_TRIAL
+    using Map=std::shared_ptr<const generation::Columns>;
+    Map findMap(const Byte* property) const {
+        auto it=entries_.find(property);
+        return it==entries_.end()?nullptr:it->second.map;
+    }
+    template<class Current>
+    bool decodeMap(const std::shared_ptr<RewardCatalog>& pass,generation::Source kind,
+                   const Byte* property,Byte* reader,Current current) {
+        if (pass.get()!=this || !image_ || !property || current()!=&names_) return false;
+        uint64_t serial;
+        {
+            std::lock_guard lock(mutex_);
+            if (closed_) return false;
+            serial=++next_;
+            entries_.insert_or_assign(property,Entry{serial,{}});
+            ++pending_;
+        }
+        Pending pending{*this};
+        auto address=kind==generation::Source::Generator?0x22a8600:0x2358150;
+        auto resolve=reinterpret_cast<const Byte*(*)(const Byte*)>(image_+address+(steam_?0x39b0:0));
+        auto parent=resolve(property);
+        Map inherited;
+        if (parent) {
+            std::lock_guard lock(mutex_);
+            inherited=findMap(parent);
+            if (!inherited || !inherited->matches({kind,parent,&names_})) return false;
+        }
+        generation::Columns defaults(kind,pass);
+        auto value=(inherited?*inherited:defaults).read(property,parent,reader,image_,steam_,current);
+        if (!value) return false;
+        auto rows=std::make_shared<const generation::Columns>(std::move(*value));
+        std::lock_guard lock(mutex_);
+        auto it=entries_.find(property);
+        if (closed_ || it==entries_.end() || it->second.ticket!=serial ||
+            (parent && findMap(parent)!=inherited)) return false;
+        it->second.map=std::move(rows);
+        return true;
+    }
+#endif
+
     template<class Invoke>
     Byte* clone(Byte* source,void* owner,Invoke original) {
         Rows before;
+#ifdef NMB_ENUM_REGION_TRIAL
+        Map beforeMap;
+#endif
         {
             std::lock_guard lock(mutex_);
             before=find(source);
+#ifdef NMB_ENUM_REGION_TRIAL
+            beforeMap=findMap(source);
+#endif
             ++pending_;
         }
         Pending pending{*this};
@@ -89,6 +145,9 @@ public:
         try {
             auto& entry=entries_.emplace(result,Entry{++next_,{}}).first->second;
             if (before && find(source)==before) entry.rows=before->copyTo(source,result,owner);
+#ifdef NMB_ENUM_REGION_TRIAL
+            if (beforeMap && findMap(source)==beforeMap) entry.map=beforeMap->copyTo(source,result,owner);
+#endif
         } catch (const std::bad_alloc&) {
             // The game still owns its clone. Never publish a partial pass.
             closed_=true;
@@ -98,6 +157,9 @@ public:
 
     bool populated(const Byte* property) {
         std::lock_guard lock(mutex_);
+#ifdef NMB_ENUM_REGION_TRIAL
+        if (!closed_ && findMap(property)) return true;
+#endif
         return !closed_ && bool(find(property));
     }
 
@@ -109,6 +171,14 @@ public:
     class Snapshot {
         friend class RewardCatalog;
         std::unordered_map<const Byte*,RegionalRewards::Walk> rows_;
+#ifdef NMB_ENUM_REGION_TRIAL
+        std::unordered_map<const void*,Map> maps_;
+    public:
+        Map columns(const void* property) const noexcept {
+            auto it=maps_.find(property);
+            return it==maps_.end()?nullptr:it->second;
+        }
+#endif
     public:
         const Byte* lookup(const Byte* property) const noexcept {
             auto it=rows_.find(property);
@@ -121,6 +191,12 @@ public:
         if (closed_ || pending_) return {};
         auto result=std::make_shared<Snapshot>();
         for (auto& [property,entry]:entries_) {
+#ifdef NMB_ENUM_REGION_TRIAL
+            if (entry.map) {
+                result->maps_.emplace(property,entry.map);
+                continue;
+            }
+#endif
             if (!entry.rows) return {};
             result->rows_.try_emplace(property,*entry.rows);
         }

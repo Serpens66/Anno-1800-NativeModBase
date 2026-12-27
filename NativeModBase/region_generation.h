@@ -1,5 +1,6 @@
 #pragma once
-#include "region_reward_pass.h"
+#include "region_pool_xml.h"
+#include <memory>
 
 namespace nmb::region::generation {
 using Byte=unsigned char;
@@ -15,7 +16,9 @@ enum class Source { Generator, Object };
 // the exact parent or initialized default for this property and XML pass.
 class Columns {
     Source source_;
-    RewardPass::Ticket ticket_;
+    // The catalog owns its decoded columns. The reverse link must
+    // expire with that catalog even when a reader retains a snapshot.
+    std::weak_ptr<const RegionTable> ticket_;
     const void* owner_{};
     struct Column {std::array<Sizes,3> amounts{}; uint32_t decoration{};};
     std::array<Column,24> data_{};
@@ -26,17 +29,31 @@ public:
         const void* property;
         const RegionTable* names;
     };
-    Columns(Source source,RewardPass::Ticket ticket):source_(source),ticket_(std::move(ticket)){}
+    template<class Catalog>
+    Columns(Source source,const std::shared_ptr<Catalog>& ticket):source_(source) {
+        if (ticket) ticket_=std::shared_ptr<const RegionTable>(ticket,&ticket->regions());
+    }
+    std::shared_ptr<const Columns> copyTo(const Byte* source,const Byte* target,const void* owner) const {
+        if (!target || source!=owner_ || !source || source==target || ticket_.expired()) return {};
+        const void* actual{};
+        memcpy(&actual,target+sizeof(void*),sizeof actual);
+        if (actual!=owner || memcmp(source,target,sizeof(void*))) return {};
+        auto copy=std::make_shared<Columns>(*this);
+        copy->owner_=target;
+        return copy;
+    }
     bool matches(Identity id) const noexcept {
-        return owner_ && id.property==owner_ && source_==id.source && ticket_ && &ticket_->regions()==id.names;
+        return owner_ && id.property==owner_ && source_==id.source && id.names && ticket_.lock().get()==id.names;
     }
     std::optional<Limits> select(Identity id,unsigned ordinal,unsigned amount,unsigned size) const noexcept {
-        if (ordinal<8 || ordinal-8>=data_.size() || !matches(id) || ordinal-8>=id.names->count || amount>=3 || size>=3)
+        auto hold=ticket_.lock();
+        if (!hold || ordinal<8 || ordinal-8>=data_.size() || !matches(id) || ordinal-8>=id.names->count || amount>=3 || size>=3)
             return std::nullopt;
         return data_[ordinal-8].amounts[amount][size];
     }
     std::optional<uint32_t> decoration(Identity id,unsigned ordinal) const noexcept {
-        if (source_!=Source::Generator || ordinal<8 || ordinal-8>=data_.size() || !matches(id) || ordinal-8>=id.names->count)
+        auto hold=ticket_.lock();
+        if (!hold || source_!=Source::Generator || ordinal<8 || ordinal-8>=data_.size() || !matches(id) || ordinal-8>=id.names->count)
             return std::nullopt;
         return data_[ordinal-8].decoration;
     }
@@ -47,14 +64,15 @@ public:
     std::optional<Columns> read(const void* property,const void* inherited,Byte* reader,
                                 Byte* image,bool steam,Current current) const {
         if (!property || property==inherited || owner_!=inherited) return std::nullopt;
+        auto locked=ticket_.lock();
         if (!reader || !reader[0x91] || !image ||
-            !ticket_ || current()!=&ticket_->regions() || ticket_->regions().count>data_.size()) return std::nullopt;
+            !locked || current()!=locked.get() || locked->count>data_.size()) return std::nullopt;
         using Xml=replacements::XmlColumns;
         Xml xml{reinterpret_cast<decltype(Xml::enter)>(image+0x8c250),
                 reinterpret_cast<decltype(Xml::number)>(image+0x90840)};
         auto leaf=reinterpret_cast<Leaf>(image+(steam?0x39b0:0)+
             (source_==Source::Generator?0x22a7380:0x2355e40));
-        const auto& names=ticket_->regions();
+        const auto& names=*locked;
         PoolCursor root(reader);
         auto result=*this;
         result.owner_=property;
@@ -90,27 +108,4 @@ public:
     }
 };
 
-#ifdef NMB_ENUM_REGION_TRIAL
-// Offline only. Bind the decoded property for one synchronous generator
-// invocation. Never share a borrowed XML result with another worker.
-class Binding {
-    inline static thread_local const Binding* active_{};
-    const Binding* previous_=active_;
-    const Columns& columns_;
-    const RegionTable* names_;
-public:
-    Binding(const Columns& columns,const RegionTable* names):columns_(columns),names_(names){active_=this;}
-    Binding(const Binding&)=delete;
-    ~Binding(){active_=previous_;}
-    static uint64_t limits(Source source,const void* owner,unsigned region,unsigned amount,unsigned size) noexcept {
-        if (!active_) return 0;
-        auto pair=active_->columns_.select({source,owner,active_->names_},region,amount,size);
-        return pair?(uint64_t(pair->maximum)<<32)|pair->minimum:0;
-    }
-    static uint32_t count(const void* owner,unsigned region) noexcept {
-        if (!active_) return 0;
-        return active_->columns_.decoration({Source::Generator,owner,active_->names_},region).value_or(0);
-    }
-};
-#endif
 }

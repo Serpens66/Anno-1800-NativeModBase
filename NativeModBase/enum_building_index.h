@@ -262,14 +262,31 @@ public:
 };
 #ifdef NMB_ENUM_REGION_TRIAL
 namespace gen=region::generation;
+// Borrow one completed pass, never a worker's partially built rows.
+// The snapshot contains both property families and every live clone.
+inline uint64_t mapValue(gen::Source kind,const void* owner,unsigned ordinal,
+                         unsigned amount,unsigned size,bool count=false) noexcept {
+    region::RewardPass::NativeError error;
+    auto worker=scheduler::propertyOwner();
+    auto ticket=worker?worker->lookupTicket():Ticket{};
+    if (!ticket) return 0;
+    auto cache=scheduler::field<Byte*>(scheduler::base,scheduler::steam?0x62da320:0x62d5050);
+    auto snapshot=worker->pin(ticket,scheduler::sample(cache));
+    auto rows=snapshot?snapshot->columns(owner):nullptr;
+    if (!rows) return 0;
+    gen::Columns::Identity id{kind,owner,&ticket->regions()};
+    if (count) return rows->decoration(id,ordinal).value_or(0);
+    auto pair=rows->select(id,ordinal,amount,size);
+    return pair?(uint64_t(pair->maximum)<<32)|pair->minimum:0;
+}
 extern "C" uint64_t ExtraGenerator(const void* owner,unsigned ordinal,unsigned amount,unsigned size) noexcept {
-    return gen::Binding::limits(gen::Source::Generator,owner,ordinal,amount,size);
+    return mapValue(gen::Source::Generator,owner,ordinal,amount,size);
 }
 extern "C" uint64_t ExtraObject(const void* owner,unsigned ordinal,unsigned amount,unsigned size) noexcept {
-    return gen::Binding::limits(gen::Source::Object,owner,ordinal,amount,size);
+    return mapValue(gen::Source::Object,owner,ordinal,amount,size);
 }
 extern "C" uint32_t ExtraDecoration(const void* owner,unsigned ordinal) noexcept {
-    return gen::Binding::count(owner,ordinal);
+    return static_cast<uint32_t>(mapValue(gen::Source::Generator,owner,ordinal,0,0,true));
 }
 extern "C" const void* ProjectRow(unsigned site,uint16_t ordinal,const void* cache,const void* receiver) noexcept {
     return Group::project(site,ordinal,cache,receiver);

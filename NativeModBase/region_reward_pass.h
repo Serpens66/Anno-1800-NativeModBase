@@ -411,6 +411,25 @@ public:
         }
         return result;
     }
+#ifdef NMB_ENUM_REGION_TRIAL
+    template<class Read>
+    Byte readMap(generation::Source kind,Byte* property,Byte* reader,Read original) {
+        NativeError error;
+        auto op=Operation::fromLoader(*this,property,false);
+        SetLastError(error.value);
+        auto result=original(property,reader);
+        error.value=GetLastError();
+        if (op.ticket()) {
+            bool decoded=false;
+            try {
+                decoded=result && capture()==op.ticket() && op.ticket()->decodeMap(op.ticket(),kind,property,reader,
+                    [&]{return Load::regions(this);});
+            } catch (const std::bad_alloc&) {}
+            op.complete(decoded);
+        }
+        return result;
+    }
+#endif
     template<class Clone>
     Byte* cloneProperty(Byte* source,void* owner,Clone original) {
         NativeError error;
