@@ -52,7 +52,30 @@ public:
     SpecialistCatalog(Byte* image,bool steam,const RegionTable& names)
         :image_(image),steam_(steam),names_(names) {}
 
-    bool decode(const Byte* target,const Byte* source,Byte* reader) {
+    // Slot +18 also runs on its own. The original has just assigned
+    // all eight headers, independently of any later XML override.
+    void reset(const Byte* target,const Byte* source) {
+        std::lock_guard lock(mutex_);
+        entries_.erase(target);
+        if (!target || closed_ || !names_.count) return;
+        Rows rows;
+        if (source) {
+            auto it=entries_.find(source);
+            if (it==entries_.end() || !it->second.rows) return;
+            rows=it->second.rows;
+        } else rows=SpecialistRows::defaults(image_,steam_,names_);
+        auto lists=retain(target,*rows);
+        if (lists) entries_.emplace(target,Entry{std::move(rows),std::move(lists),++next_});
+    }
+    void overrideRows(const Byte* target,const Byte* source,Byte* reader) {
+        // The second resolver matters only if this group exists.
+        auto enter=reinterpret_cast<decltype(replacements::XmlColumns::enter)>(image_+0x8c250);
+        if (!enter(reader,"RegionSpecialistPools",0)) return;
+        if (!replacements::XmlColumns::leave(reader)) return retire(target);
+        decode(target,source,reader,true);
+    }
+
+    bool decode(const Byte* target,const Byte* source,Byte* reader,bool initialized=false) {
         if (!target) return false;
         Rows inherited;
         uint64_t ticket;
@@ -65,6 +88,7 @@ public:
         }
         // Never treat a missing parent as the game's default branch.
         if (source==target || (source && !inherited)) return false;
+        if (initialized && !source) inherited=SpecialistRows::defaults(image_,steam_,names_);
         Rows rows=SpecialistRows::parse(image_,steam_,reader,names_,inherited.get());
         if (!rows) return false;
         // The native reader can reenter. Revalidate before touching the

@@ -41,6 +41,16 @@ class SpecialistRows {
         ~Temporary(){destroy(&header);}
     };
 public:
+    // Call only after native reset or group entry has initialized the
+    // shared row. A mod may populate its SpecialistPools list.
+    static std::shared_ptr<const SpecialistRows> defaults(unsigned char* image,bool steam,const RegionTable& names) {
+        auto code=image+(steam?0x39b0:0);
+        auto native=reinterpret_cast<const PoolHeader*(*)()>(code+0x20fee10)();
+        auto result=std::shared_ptr<SpecialistRows>(new SpecialistRows(names,code));
+        if (native->first!=native->last)
+            for (size_t i=0;i<names.count;++i) result->rows_[i].assign(native->first,native->last);
+        return result;
+    }
     // Start on TourismFeature in stack mode. The game allocates and
     // releases the temporary vector. Only the two meaningful fields escape.
     static std::unique_ptr<SpecialistRows> parse(unsigned char* image,bool steam,unsigned char* reader,

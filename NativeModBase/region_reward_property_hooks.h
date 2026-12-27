@@ -61,8 +61,13 @@ struct ConfigField {
     }
     static RewardPass::Ticket writing(RewardPass* pass,Byte* target) {
         auto ticket=active(pass);
-        if (!ticket && pass)
-            if (auto published=pass->lookupTicket()) (published.get()->*Member).retire(target);
+        if (!ticket && pass) {
+            // A foreign loader may destroy or overwrite an object, but
+            // cannot publish rows. Invalidate before native address reuse.
+            auto published=std::is_same_v<decltype(Member),SpecialistCatalog RewardCatalog::*>?
+                pass->capture():pass->lookupTicket();
+            if (published) (published.get()->*Member).retire(target);
+        }
         return ticket;
     }
     inline static Byte* (*initialize)(Byte*){};
@@ -121,7 +126,8 @@ struct ConfigField {
             RewardPass::NativeError error;
             if (auto pass=current()) {
                 auto ticket=active(pass);
-                if (!ticket) ticket=pass->lookupTicket();
+                if (!ticket) ticket=std::is_same_v<decltype(Member),SpecialistCatalog RewardCatalog::*>?
+                    pass->capture():pass->lookupTicket();
                 if (ticket) {
                     (ticket.get()->*Member).retire(p+DestroyOffset);
                     if constexpr (DestroyOffset==priorities::Catalog::offset) ticket->defenses.retire(p);
@@ -158,19 +164,20 @@ inline void ReadMaterials(Byte* target,Byte* xml,Byte* source) {
 
 // The full reader resets first, then resolves the XML parent again.
 // A missing container keeps its reset values even if the second source differs.
-struct DefenseConfig {
+template<auto Member>
+struct InheritedConfig {
     inline static void (*reset)(Byte*){};
     inline static Byte (*read)(Byte*,Byte*){};
     inline static void (*copy)(Byte*,Byte*){};
     inline static Byte* (*parent)(Byte*){};
-    inline static const Byte *afterResetParent{},*afterReadParent{};
-    inline static thread_local DefenseConfig* top{};
-    DefenseConfig* prior=top;
+    inline static std::atomic<const Byte*> afterResetParent{},afterReadParent{};
+    inline static thread_local InheritedConfig* top{};
+    InheritedConfig* prior=top;
     Byte* target;
     const Byte *site,*source{};
     bool resolved{};
-    DefenseConfig(Byte* p,const Byte* pc):target(p),site(pc) { top=this; }
-    ~DefenseConfig() { top=prior; }
+    InheritedConfig(Byte* p,const Byte* pc):target(p),site(pc) { top=this; }
+    ~InheritedConfig() { top=prior; }
     __declspec(noinline) static Byte* Parent(Byte* p) {
         auto pc=_ReturnAddress();
         auto result=parent(p);
@@ -184,22 +191,18 @@ struct DefenseConfig {
     static void update(Byte* p,Invoke invoke,Capture capture) {
         RewardPass::NativeError error;
         auto pass=current();
-        auto ticket=MultiSession::active(pass);
-        // A write outside the XML producer cannot reconstruct extra rows.
-        // Invalidate only the published generation visible to this caller.
-        if (pass && !ticket)
-            if (auto published=pass->lookupTicket()) published->defenses.retire(p);
+        auto ticket=ConfigField<Member>::writing(pass,p);
         SetLastError(error.value);
         invoke();
         error.value=GetLastError();
         if (!ticket || MultiSession::active(pass)!=ticket) return;
         // Catalog invalidates the destination before building it. Never
         // discard a newer snapshot if native parsing reenters this hook.
-        try { capture(ticket->defenses); }
+        try { capture(ticket.get()->*Member); }
         catch (const std::bad_alloc&) {}
     }
     static void Reset(Byte* p) {
-        DefenseConfig scope(p,afterResetParent);
+        InheritedConfig scope(p,afterResetParent);
         update(p,[&]{ reset(p); },[&](auto& rows) {
             if (scope.resolved) rows.reset(p,scope.source);
             else rows.retire(p);
@@ -210,16 +213,64 @@ struct DefenseConfig {
         update(p,[&]{ copy(p,source); },[&](auto& rows) { rows.assign(p,source); });
     }
     static Byte Read(Byte* p,Byte* xml) {
-        DefenseConfig scope(p,afterReadParent);
+        InheritedConfig scope(p,afterReadParent);
         Byte result{};
         update(p,[&]{ result=read(p,xml); },[&](auto& rows) {
             if (!result || !scope.resolved || !xml || !xml[0x91]) return rows.retire(p);
             PrivateCursor cursor(xml);
-            rows.decode(p,scope.source,cursor.local);
+            if constexpr (std::is_same_v<std::remove_reference_t<decltype(rows)>,SpecialistCatalog>)
+                rows.overrideRows(p,scope.source,cursor.local);
+            else rows.decode(p,scope.source,cursor.local);
         });
         return result;
     }
 };
+
+using DefenseConfig=InheritedConfig<&RewardCatalog::defenses>;
+using Tourism=InheritedConfig<&RewardCatalog::specialists>;
+using TourismField=ConfigField<&RewardCatalog::specialists>;
+
+namespace visitors {
+inline Byte* (*clone)(Byte*,void*){};
+inline Byte* (*getter)(Byte*){};
+inline uint32_t (*select)(Byte*){};
+inline const Byte* after{};
+inline RewardPass::Ticket (*pin)(RewardPass*){};
+
+inline Byte* Clone(Byte* p,void* owner) {
+    RewardPass::NativeError error;
+    auto ticket=TourismField::active(current());
+    auto invoke=[&](Byte* source,void* asset) {
+        SetLastError(error.value);
+        auto result=clone(source,asset);
+        error.value=GetLastError();
+        return result;
+    };
+    return ticket?ticket->specialists.clone(p,owner,invoke):invoke(p,owner);
+}
+__declspec(noinline) inline Byte* Getter(Byte* asset) {
+    auto pc=_ReturnAddress();
+    auto native=getter(asset);
+    if (!SpecialistSelection::active()) return native;
+    return static_cast<Byte*>(const_cast<void*>(SpecialistSelection::property(pc,after,native)));
+}
+inline uint32_t Select(Byte* visitor) {
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pin?pin(pass):RewardPass::Ticket{};
+    SetLastError(error.value);
+    auto invoke=[&] {
+        auto result=select(visitor);
+        error.value=GetLastError();
+        return result;
+    };
+    if (!pass || (!ticket && !pass->regionalStarted()) || (ticket && !ticket->regions().count)) return invoke();
+    // With no usable generation, exit at the selector's null-property
+    // branch. The region WORD is loaded only after that branch.
+    auto result=SpecialistSelection::select(ticket?&ticket->specialists:nullptr,invoke);
+    return ticket && pin(pass)==ticket?result:0;
+}
+}
 
 // Both readers call Reset first, then resolve their own XML parent.
 // Capture the latter result without repeating a stateful game lookup.
@@ -303,7 +354,7 @@ class Group final {
     bool validate(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
         if (provider || registry.rejection() || (!stage && owner_!=&registry)) return false;
 #ifdef NMB_ENUM_REGION_TRIAL
-        Byte code[0x1cd9];
+        Byte code[0x1f61];
 #else
         Byte code[0x180];
 #endif
@@ -335,12 +386,18 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x20120e0) entry=Guard::Entry::Seven;
+            if (rva==0x21025c0) entry=Guard::Entry::RelativeJump;
             if (rva==0x2183200 || rva==0x2186de0) entry=Guard::Entry::Six;
             // The generator reset ends immediately at the reader.
             if (rva==0x22a81d0 || rva==0x23581d0) before=0;
             if (rva==0x217d5e0 || rva==0x2186bc0 || rva==0x22a8600 || rva==0x225c9c0) entry=Guard::Entry::RelativeJump;
 #endif
-            HookSpec spec{name,address(rva),reinterpret_cast<void*>(detour),reinterpret_cast<void**>(&original),
+            auto target=address(rva);
+#ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva==SpecialistSelection::ubisoft.selector) target=image_+SpecialistSelection::steam.selector;
+#endif
+            HookSpec spec{name,target,reinterpret_cast<void*>(detour),reinterpret_cast<void**>(&original),
                           before,length};
             if (!Guard::available(registry,std::array{spec},nullptr,false) ||
                 !Guard::verify(spec,code,length,steam_?s:u,phase,entry)) return false;
@@ -355,6 +412,69 @@ class Group final {
             Byte* value{};
             return Guard::read(table+index*8,&value,8) && value==address(rva);
         };
+        {
+            auto table=image_+(steam_?0x52c0f58:0x52bd768);
+            if (!dependency(table,0x48,nullptr) ||
+                !mapSlot(table,0,0x20ffdb0) || !mapSlot(table,1,0x2100650) ||
+                !mapSlot(table,3,0x20ffed0) || !mapSlot(table,8,0x2102640) ||
+                !dependency(image_+(steam_?0xfca8120:0x742e540),steam_?0x8a:0x88,steam_?
+                    "023c4cce725834d2de5cecc8046b3715b46ad662df0be87af15fc5e21433a621":
+                    "f7df5d8d426123fda79992f95c3dc41b9e88c7a788dfeb14f91cdecc01b7874a") ||
+                !dependency(address(0x20fee10),0x8a,steam_?
+                    "8805d4c6f91d29f281828445d17cfaba22b78ecb19bcfa9e936e5300c88c0d96":
+                    "9155d22bd30f4752e8d7a8b427684dea7e63d4064f4c05cdc01d1138f00b7ad5") ||
+                !dependency(address(0x20fe910),0x4f9,steam_?
+                    "aa7a97eda38610b60b76034f166d0547ee0796d14ccfa08ef2000bdefe3d2a74":
+                    "e54a608f813632a354a0ff04a35512f1120af8afb5e4df293078d6bfe439cbe9") ||
+                !dependency(address(0x20a7710),0x1bd,steam_?
+                    "28c4c05e39173c15fe76f626059f52966062db48030e62d0ba8f329a65c10761":
+                    "e76a980fc7932a0b5008c49ebab907da58c7579294dae7ed95035efa1f546b4e") ||
+                !dependency(image_+0xc89b0,0x12,"87684764eb6584e2be4c7d2cc0a00b0189734c6847d7e38cca12c14d0d387f5c") ||
+                !dependency(address(0x2102690),0x56a,"49da6ef7a66f498c73f2626c55ef2dd986e415e50719dcb74437be117453c2f0") ||
+                !dependency(address(0x20fe870),0x75,steam_?
+                    "5705c112dd721102c8f4ce8dded33d914bb2fab16cd90154abbc0f95557047af":
+                    "4a060a9b7bf6b4e8fd3676c82dc9c27badbe38c4ebc1e24f540f8e4182a5b7b5") ||
+                !dependency(address(0x20fe680),0x1f0,steam_?
+                    "dd5a484e482b5662406549afcb658dbd2765c7507bf6322b0e10866ca2c0adec":
+                    "38a2adf20f4e03a047fb998f639da67b3ca3278ac3b0f4d9a11be1017184ba90") ||
+                !dependency(image_+0x82590,0x5b,steam_?
+                    "f42b8eb8792b3533cecdfd5ac6dc95b67bea8fcf491c1b4f62951902f6c161bc":
+                    "7997db553eddee9553106e474bb33c69ccc99fa9ae0f905ff0b3f4d1eb89cf8a") ||
+                !dependency(address(0x20ffdb0),0x34,steam_?
+                    "3ce83a00c8e6afa104ceeac4e1a912339ee1aa0fef5a65b0fb1e3020b242ae66":
+                    "1b6c202f100596a4005d4f3994e1eb54d9b795a297670da42923a5090552a748") ||
+                !dependency(address(0x20ffc70),0x131,steam_?
+                    "0e644edc43cdd8f266f7a20e94063f54568618c2150c7bcf70a510e0ecaabdb0":
+                    "d9431225d3cc6b9563d7e7077e95e4bd2176dd85d424d5d17edf7ca9755b10f0") ||
+                !add(0x20ffdf0,0xd2,
+                    "bce8c6f170c8ac64f7c8e09766725b29d8bfeb5ddc927ca58f902c300df5f0a3",
+                    "f43de5a80356143110cef4658c864af4411d784c3cbf8f2ba05b9a8d60650b5e",
+                    "enum.tourism.destroy",TourismField::Destroy,TourismField::destroy) ||
+                !add(0x2100650,0x1f61,
+                    "ba179f4b6ba3afbd0970b0eb4e223e91599194ffd0599f5e11be4b5b73dc7e39",
+                    "c6227a88c865bc232b093cd84eef35565aff035d0ef1176e115563f182c6a89a",
+                    "enum.tourism.read",Tourism::Read,Tourism::read) ||
+                !add(0x20ffed0,0x779,
+                    "27386a83c94038e0f9669f1a3de43319644a4334b4219f61df0b5fce56a49e47",
+                    "674f3c4ab23f4847c652d6ce7cc538b8ac629dc730a768733ebf70f2ab74aa14",
+                    "enum.tourism.reset",Tourism::Reset,Tourism::reset) ||
+                !add(0x2102640,0x46,
+                    "d8846f359ec11be2ca12a19954c5bcf415a790a243ebc314f7128162812c2883",
+                    "ea5bae4e720c0698005a356dfbd6d32df10f03457175ca050fb467c7d84f5024",
+                    "enum.tourism.clone",visitors::Clone,visitors::clone) ||
+                !add(0x21025c0,0x9,
+                    "a8e610e78d436f8afc35c3a165368e0423b1bc945220ab09ab8a280034119769",
+                    "0793c48362b845bcf9fbb9c600bddbfe21a3df7532c3217bd20a2add9ee3dc5f",
+                    "enum.tourism.parent",Tourism::Parent,Tourism::parent) ||
+                !add(0x20120e0,0xfd,
+                    "dd98ad65120a595e61434ea2ebd25b5e18e68cf43e2f361d77a7a09dc7578cf1",
+                    "f79de2a622f0ad6752dc399558a461b84d8cf3dba3d0447631da9358aedd790c",
+                    "enum.tourism.getter",visitors::Getter,visitors::getter) ||
+                !add(0x1005420,0x178,
+                    "84d8f883aac00de0c50b1251c71c70df094a5ee46af819fe86bc0fcb9a8f645e",
+                    "8ecd5903829f31bdea0a69d084b571cb72bba8e524f806970f76e33ad9d608f0",
+                    "enum.tourism.select",visitors::Select,visitors::select)) return false;
+        }
         {
             // The two generator entry jumps lead into separate code
             // sections. Reserve both complete destinations as well.
@@ -650,6 +770,9 @@ public:
         using Generator=MapCallbacks<generation::Source::Generator>;
         using Object=MapCallbacks<generation::Source::Object>;
         MapCallbacks<children::StreetSource::Balancing>::afterParent=image_+(steam_?0x225fb8c:0x225c1dc);
+        Tourism::afterResetParent=image_+(steam_?0x21038a6:0x20ffef6);
+        Tourism::afterReadParent=image_+(steam_?0x210403c:0x210068c);
+        visitors::after=image_+(steam_?SpecialistSelection::steam:SpecialistSelection::ubisoft).after;
         DefenseConfig::afterResetParent=image_+(steam_?0x218e912:0x218af62);
         DefenseConfig::afterReadParent=image_+(steam_?0x218ef10:0x218b560);
         Generator::afterDefaults=image_+(steam_?0x18415fcd:0x22a7ddd);

@@ -45,6 +45,7 @@ private:
     Ticket current_;
 #ifdef NMB_ENUM_REGION_TRIAL
     std::array<std::shared_ptr<const RewardCatalog::Seed>,2> seeds_{};
+    bool regionalStarted_{};
 #endif
     Selection selection_{};
     Byte* image_{};
@@ -97,6 +98,9 @@ public:
     Ticket start(Byte* image,const RegionTable& names,unsigned caller,const Sample& s,Selection selection={}) {
         std::lock_guard lock(mutex_);
         clear();
+#ifdef NMB_ENUM_REGION_TRIAL
+        regionalStarted_|=names.count!=0;
+#endif
         if (!selection.valid() || !image || !s.cache || s.cache!=s.owner || !s.worker ||
             s.registry || s.local || s.issued || s.done) return {};
         if (caller==(steam_?0xe139cu:0xe0424u)) afterWait_=steam_?0xe14cdu:0xe0555u;
@@ -113,6 +117,12 @@ public:
         return current_;
     }
 #ifdef NMB_ENUM_REGION_TRIAL
+    // Losing the ticket does not prove that the loaded Session has
+    // stopped using extended WORDs. Only bypass before the first pass.
+    bool regionalStarted() {
+        std::lock_guard lock(mutex_);
+        return regionalStarted_;
+    }
     // Even an unexpected writer can mutate the static matrix. Discard
     // both the retained seed and this pass's working copy before entry.
     void withdrawDefaults(generation::Source kind) {

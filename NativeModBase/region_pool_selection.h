@@ -24,6 +24,8 @@ public:
     static constexpr Sites ubisoft{0x1005420,0x20120e0,0x100545b};
     static constexpr Sites steam{0x1008dc0,0x2015a90,0x1008dfb};
 
+    static bool active() noexcept { return top_!=nullptr; }
+
     // Only for the active extension. The ordinary getter must run first.
     // Missing projection takes the original null-property exit before
     // the unchecked signed Region index. Never retry with the eight rows.
