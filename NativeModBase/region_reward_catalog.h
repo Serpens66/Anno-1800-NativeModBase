@@ -2,6 +2,7 @@
 #include "region_reward_pool.h"
 #ifdef NMB_ENUM_REGION_TRIAL
 #include "region_generation.h"
+#include "region_street_rows.h"
 #endif
 #include <mutex>
 #include <unordered_map>
@@ -12,11 +13,15 @@ namespace nmb::region {
 class RewardCatalog final {
     using Byte=unsigned char;
     using Rows=std::shared_ptr<const RegionalRewards>;
+#ifdef NMB_ENUM_REGION_TRIAL
+    using Roads=std::shared_ptr<const children::StreetRows>;
+#endif
     struct Entry {
         uint64_t ticket;
         Rows rows;
 #ifdef NMB_ENUM_REGION_TRIAL
         std::shared_ptr<const generation::Columns> map{};
+        Roads streets{};
 #endif
     };
 #ifdef NMB_ENUM_REGION_TRIAL
@@ -115,11 +120,38 @@ public:
             if (saved[i]) saved[i]->restore(image_,names_,defaults_[i]);
     }
 private:
+    Roads findRoads(const Byte* property) const {
+        auto it=entries_.find(property);
+        return it==entries_.end()?nullptr:it->second.streets;
+    }
     Map findMap(const Byte* property) const {
         auto it=entries_.find(property);
         return it==entries_.end()?nullptr:it->second.map;
     }
 public:
+    template<class Current>
+    bool decodeMap(const std::shared_ptr<RewardCatalog>& pass,children::StreetSource,
+                   const Byte* property,const Byte* parent,Byte* reader,Current current) {
+        if (pass.get()!=this || !property || property==parent || current()!=&names_) return false;
+        Roads inherited;
+        uint64_t serial;
+        {
+            std::lock_guard lock(mutex_);
+            if (closed_ || (parent && !(inherited=findRoads(parent)))) return false;
+            serial=++next_;
+            entries_.insert_or_assign(property,Entry{serial,{}});
+            ++pending_;
+        }
+        Pending pending{*this};
+        auto value=std::make_shared<children::StreetRows>();
+        if (!value->decode(image_,steam_,reader,names_,inherited.get()) || current()!=&names_) return false;
+        std::lock_guard lock(mutex_);
+        auto it=entries_.find(property);
+        if (closed_ || it==entries_.end() || it->second.ticket!=serial ||
+            (parent && findRoads(parent)!=inherited)) return false;
+        it->second.streets=std::move(value);
+        return true;
+    }
     template<class Current>
     bool decodeMap(const std::shared_ptr<RewardCatalog>& pass,generation::Source kind,
                    const Byte* property,const Byte* parent,Byte* reader,Current current) {
@@ -168,12 +200,14 @@ public:
         Rows before;
 #ifdef NMB_ENUM_REGION_TRIAL
         Map beforeMap;
+        Roads roads;
 #endif
         {
             std::lock_guard lock(mutex_);
             before=find(source);
 #ifdef NMB_ENUM_REGION_TRIAL
             beforeMap=findMap(source);
+            roads=findRoads(source);
 #endif
             ++pending_;
         }
@@ -188,6 +222,8 @@ public:
             auto& entry=entries_.emplace(result,Entry{++next_,{}}).first->second;
             if (before && find(source)==before) entry.rows=before->copyTo(source,result,owner);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (roads && findRoads(source)==roads && children::read<void*>(result,8)==owner &&
+                !memcmp(source,result,sizeof(void*))) entry.streets=roads;
             if (beforeMap && findMap(source)==beforeMap) entry.map=beforeMap->copyTo(source,result,owner);
 #endif
         } catch (const std::bad_alloc&) {
@@ -200,7 +236,7 @@ public:
     bool populated(const Byte* property) {
         std::lock_guard lock(mutex_);
 #ifdef NMB_ENUM_REGION_TRIAL
-        if (!closed_ && findMap(property)) return true;
+        if (!closed_ && (findMap(property) || findRoads(property))) return true;
 #endif
         return !closed_ && bool(find(property));
     }
@@ -215,7 +251,12 @@ public:
         std::unordered_map<const Byte*,RegionalRewards::Walk> rows_;
 #ifdef NMB_ENUM_REGION_TRIAL
         std::unordered_map<const void*,Map> maps_;
+        std::unordered_map<const void*,Roads> streets_;
     public:
+        Roads streets(const void* property) const noexcept {
+            auto it=streets_.find(property);
+            return it==streets_.end()?nullptr:it->second;
+        }
         Map columns(const void* property) const noexcept {
             auto it=maps_.find(property);
             return it==maps_.end()?nullptr:it->second;
@@ -234,6 +275,10 @@ public:
         auto result=std::make_shared<Snapshot>();
         for (auto& [property,entry]:entries_) {
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (entry.streets) {
+                result->streets_.emplace(property,entry.streets);
+                continue;
+            }
             if (entry.map) {
                 result->maps_.emplace(property,entry.map);
                 continue;

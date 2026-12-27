@@ -82,6 +82,8 @@ public:
         return out;
     }
 
+    std::span<const Identity> identities() const { return {entries_.data(),count_}; }
+
     bool build(Group& group,Source source) const {
         if (!current(source) || !group.build(source,{entries_.data(),count_})) return false;
         if (current(source)) {

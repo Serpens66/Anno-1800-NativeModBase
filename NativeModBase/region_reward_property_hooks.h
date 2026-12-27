@@ -35,7 +35,7 @@ inline void* Destroy(Byte* p,unsigned flags) {
 #ifdef NMB_ENUM_REGION_TRIAL
 // Both readers call Reset first, then resolve their own XML parent.
 // Capture the latter result without repeating a stateful game lookup.
-template<generation::Source Kind>
+template<auto Kind>
 struct MapCallbacks {
     inline static void (*defaults)(Byte*,Byte*){};
     inline static decltype(reader) read{};
@@ -149,7 +149,7 @@ class Group final {
 #ifdef NMB_ENUM_REGION_TRIAL
             // The generator reset ends immediately at the reader.
             if (rva==0x22a81d0 || rva==0x23581d0) before=0;
-            if (rva==0x22a8600) entry=Guard::Entry::RelativeJump;
+            if (rva==0x22a8600 || rva==0x225c9c0) entry=Guard::Entry::RelativeJump;
 #endif
             HookSpec spec{name,address(rva),reinterpret_cast<void*>(detour),reinterpret_cast<void**>(&original),
                           before,length};
@@ -255,6 +255,45 @@ class Group final {
                     "1da32cb225c50e426ddc8d718796e092645a8a719644f13107a3ce5f606abedb",
                     "enum.map.object.parent",M::Parent,M::parent)) return false;
         }
+        {
+            using M=MapCallbacks<children::StreetSource::Balancing>;
+            auto table=image_+(steam_?0x52ed5e0:0x52e6418);
+            if (!dependency(table,0x48,nullptr) ||
+                !mapSlot(table,0,0x225bb60) || !mapSlot(table,1,0x225c1a0) ||
+                !mapSlot(table,3,0x225bc10) || !mapSlot(table,8,0x225ca40) ||
+                !dependency(image_+(steam_?0x183041e0:0x7649e40),steam_?0x85:0x8a,steam_?
+                    "fa73508ae56ec98bdbdbc2e91377c2af87abf7f2d1822b4d5a54d3ead7a3f10f":
+                    "e7a229506553fcf3625f9ef7a0b4baaf69049451d6be9f552617db2413740548") ||
+                !dependency(address(0x225b800),0xc4,steam_?
+                    "3ed0ea9833c1ab9fd53852ddbd17ee53a412c6d3e3d4fb919709b59987a3cc69":
+                    "30c29482518cede39f19672c6de2dd76306d2239fc29bc9b32ce012d116ea1ea") ||
+                !dependency(address(0x225b8d0),0x86,steam_?
+                    "fbab3e4f363764d835154d56b463ac03fa9c3d318c87a9a419197c40c3a4dfb3":
+                    "1f8e031430bb92c0567124ac4a71ee3e861ecbb9f88cd88dd05d5f3012846742") ||
+                !dependency(address(0x202d7e0),0xfd,steam_?
+                    "1a879aac6f0e29d550cd8fd3f3d14dd93306da25f59e65333383a05f2f3b65e9":
+                    "7d9e1b9733738d078978b2a3a1b76463d2f6803183d141046c9e4931dca6f06a") ||
+                !add(0x225bb60,0x34,
+                    "f621c784866bc9a22f84650c6abb561e9ead0d48ac0936043e6282c97470e2b1",
+                    "b39873925602c06a547eac7a4b276eab5b90c6368d4f64882fffa8402ad6d661",
+                    "enum.streets.destroy",M::Drop,M::drop) ||
+                !add(0x225c1a0,0x813,
+                    "1aea4cafcdcb59f5655bf7d35baf9e3c9a031994e6619e1a1620e7dbf6a9dd44",
+                    "9310255ee0993f09a74de08b978b9d55b4cd9e84aa8eecbdf0d1faeac1779498",
+                    "enum.streets.read",M::ReadMap,M::read) ||
+                !add(0x225bc10,0x584,
+                    "c49c9d80243b3f379befbdb7e906636d6a0287bf776a0d1f383a89e6adfef119",
+                    "c49c9d80243b3f379befbdb7e906636d6a0287bf776a0d1f383a89e6adfef119",
+                    "enum.streets.reset",M::Reset,M::reset) ||
+                !add(0x225c9c0,0x9,
+                    "3727e64516f4df0efab8588bb774957e2ca2d2a300db8e8437e80d3685e0d894",
+                    "04e2b81df61ecebae67215e529b3439b9d23adca359437fef5e4201ee998e953",
+                    "enum.streets.parent",M::Parent,M::parent) ||
+                !add(0x225ca40,0x46,
+                    "1aa2f0cd477ea5e924bdc10077c95fdeb8352ca9c7534bdeb2b498523d900682",
+                    "a60ab652724c292e8ee3dcde2e78086eaaa8268b0b689bbf6882e72462d9feb7",
+                    "enum.streets.clone",M::Copy,M::copy)) return false;
+        }
 #endif
         // Include all three chained unwind ranges of the XML reader.
         return add(0x2364ef0,0x180,
@@ -291,6 +330,7 @@ public:
 #ifdef NMB_ENUM_REGION_TRIAL
         using Generator=MapCallbacks<generation::Source::Generator>;
         using Object=MapCallbacks<generation::Source::Object>;
+        MapCallbacks<children::StreetSource::Balancing>::afterParent=image_+(steam_?0x225fb8c:0x225c1dc);
         Generator::afterDefaults=image_+(steam_?0x18415fcd:0x22a7ddd);
         Generator::defaultMatrix=image_+(steam_?0x642af10:0x6425ce0);
         Object::afterDefaults=image_+(steam_?0x235a4f6:0x2356b46);

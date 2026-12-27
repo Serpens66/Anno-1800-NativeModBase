@@ -432,8 +432,8 @@ public:
         return result;
     }
 #ifdef NMB_ENUM_REGION_TRIAL
-    template<class Read>
-    Byte readMap(generation::Source kind,Byte* property,Byte* reader,const generation::ParentResult& parent,Read original) {
+    template<class Kind,class Read>
+    Byte readMap(Kind kind,Byte* property,Byte* reader,const generation::ParentResult& parent,Read original) {
         NativeError error;
         auto op=Operation::fromLoader(*this,property,false);
         SetLastError(error.value);

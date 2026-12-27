@@ -32,17 +32,48 @@ inline Ticket pin(Byte* manager) {
 inline Byte* manager() {
     return scheduler::field<Byte*>(scheduler::base,(scheduler::steam?c::steam:c::ubisoft).manager);
 }
+inline std::shared_ptr<Owner> findOwner(Byte* parent) {
+    std::lock_guard lock(mutex);
+    auto it=owners.find(parent);
+    return it==owners.end()?nullptr:it->second;
+}
+
+// The original loop has already processed its eight slots. Keep the
+// extra rows separate from parent+48, the start of the building map.
+inline void configureStreets(Byte* parent) {
+    auto owner=findOwner(parent);
+    if (!owner || pin(manager())!=owner->ticket ||
+        !c::read<Byte*>(parent,anno1800::game::RegionConstructionRuntime::config.offset)) return;
+    namespace sessions=region::sessions;
+    sessions::Sessions registry(scheduler::base,scheduler::steam?sessions::steamLayout:sessions::ubisoftLayout);
+    auto property=registry.balancing();
+    auto worker=scheduler::propertyOwner();
+    auto snapshot=worker?worker->pin(owner->ticket,scheduler::sample(manager())):nullptr;
+    auto rows=snapshot?snapshot->streets(property):nullptr;
+    if (!rows) return;
+    for (auto id:owner->bindings.identities()) {
+        auto row=rows->get(id.ordinal);
+        if (!row || !registry.matchesRegion(id.guid,id.ordinal) || findOwner(parent)!=owner ||
+            pin(manager())!=owner->ticket) return;
+        auto child=owner->group.get(owner->source,id);
+        if (!child) return;
+        c::streets(child,*row,registry);
+    }
+}
+inline void (*afterChildren)(Byte*){};
+__declspec(noinline) inline void Configure(Byte* parent) {
+    region::RewardPass::NativeError error;
+    if (_ReturnAddress()==scheduler::base+(scheduler::steam?0x18c6c44:0x18c3284))
+        configureStreets(parent);
+    SetLastError(error.value);
+    afterChildren(parent);
+    error.value=GetLastError();
+}
 inline Byte* lookup(const Byte* context) {
     if (!context) return nullptr;
     auto parent=c::read<Byte*>(context,anno1800::game::RegionConstructionContext::runtime.offset);
-    std::shared_ptr<Owner> row;
-    {
-        std::lock_guard lock(mutex);
-        auto it=owners.find(parent);
-        if (it==owners.end()) return nullptr;
-        row=it->second;
-    }
-    if (pin(manager())!=row->ticket) return nullptr;
+    auto row=findOwner(parent);
+    if (!row || pin(manager())!=row->ticket) return nullptr;
     auto id=row->bindings.resolve(row->group,row->source,context);
     if (!id || pin(manager())!=row->ticket) return nullptr;
     std::lock_guard lock(mutex);
@@ -142,6 +173,13 @@ inline constexpr Site sites[]{
     {0x1450130,0x1453af0,0x7e,0x7e,
      "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",
      "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a"},
+    {0x18c3278,0x18c6c38,0xc,0xc,
+     "43be92c79c9c943ba9be2258685ec5280ed60bfb2373ccc4c6bf5dcd90b8b0ff",
+     "43be92c79c9c943ba9be2258685ec5280ed60bfb2373ccc4c6bf5dcd90b8b0ff"},
+    // The building index already guards the shared Street getter at 200D3E0 / 2010D90.
+    {0x2007be0,0x200b590,0xfd,0xfd,
+     "c66db47b92016b426fde72b01b9bfa8c9b39352c7927b48396fefadc37a92f59",
+     "d93c89d010d60110bad4bc9ea10042a37ad4bd6b170128c13d6073cdec79c776"},
     {0x18c3ab0,0x18c7470,0x9,0x9,
      "1b77a37a75486438d9917a204fc88a484be48ede4784f918e456a3d222f9aa1c",
      "1f29bd17d94ce555d715d8bd62a35abf8d8dd31aaa6063d2c5a0eb60ad051766"}
@@ -149,17 +187,19 @@ inline constexpr Site sites[]{
 class Plan {
     Byte* base_;
     bool steam_;
-    HookSpec spec_,getter_;
+    HookSpec spec_,getter_,configure_;
 public:
     Plan(Byte* base,bool steam):base_(base),steam_(steam),
         spec_{"enum.construction.reset",base+(steam?0x18c7470:0x18c3ab0),
               reinterpret_cast<void*>(Reset),reinterpret_cast<void**>(&reset),0,9},
         getter_{"enum.construction.child",base+(steam?0x18c6f50:0x18c3590),
-              reinterpret_cast<void*>(AiChild),reinterpret_cast<void**>(&stock),0,0xf8} {}
-    bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target;}
+              reinterpret_cast<void*>(AiChild),reinterpret_cast<void**>(&stock),0,0xf8},
+        configure_{"enum.construction.configure",base+(steam?0x18c8850:0x18c4e90),
+              reinterpret_cast<void*>(Configure),reinterpret_cast<void**>(&afterChildren),0,0x987} {}
+    bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
-        if (!Guard::available(registry,std::array{spec_,getter_},nullptr,false)) return false;
-        Byte code[0x646];
+        if (!Guard::available(registry,std::array{spec_,getter_,configure_},nullptr,false)) return false;
+        Byte code[0x987];
         auto dependency=[&](Byte* p,unsigned n) {
             auto start=reinterpret_cast<uintptr_t>(p);
             auto overlaps=[&](HookRange r){return r.begin<start+n && start<r.end;};
@@ -178,21 +218,26 @@ public:
         if (!Guard::verify(getter_,code,0xf8,steam_?
                 "1518f3f81cdd065c20d45fbd793aac432f2b07ba7b68473a91174858374058d3":
                 "50161c585edb092398d5efdc9782d3e377942c9db32c7aaf09d8276eb787abe1",phase,Guard::Entry::Six)) return false;
-        if (stage) {
-            if (!stage->require(getter_)) return false;
-        } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {
-            return h.target==getter_.target && h.detour==getter_.detour && h.original==getter_.original &&
-                   !h.guarded_before && h.guarded_after==0xf8 && !strcmp(h.id,getter_.id);
-        })) return false;
+        if (!Guard::verify(configure_,code,0x987,steam_?
+                "2ae501f407a20b3a5ab5d1d7a2fed1f80ef320bb97cc5ef8e6e9f97dab8f984b":
+                "136cc1352491e9dcd4a802bd28b4462607ed6dbe806369fe69ca2e203e8da2c6",phase)) return false;
+        for (auto& hook:{getter_,configure_}) {
+            if (stage) {
+                if (!stage->require(hook)) return false;
+            } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {
+                return h.target==hook.target && h.detour==hook.detour && h.original==hook.original &&
+                       !h.guarded_before && h.guarded_after==hook.guarded_after && !strcmp(h.id,hook.id);
+            })) return false;
+        }
         for (auto& site:sites) {
             auto p=base_+(steam_?site.s:site.u);
             auto n=steam_?site.ns:site.nu;
             auto hash=steam_?site.hs:site.hu;
-            if (owns(p)) {
+            if (p==spec_.target) {
                 if (!Guard::verify(spec_,code,n,hash,phase,Guard::Entry::RelativeJump)) return false;
                 if (stage) return stage->require(spec_);
                 for (auto& h:registry.hooks())
-                    if (owns(h.target) && h.detour==spec_.detour && h.original==spec_.original &&
+                    if (h.target==spec_.target && h.detour==spec_.detour && h.original==spec_.original &&
                         !h.guarded_before && h.guarded_after==n && !strcmp(h.id,spec_.id)) return true;
                 return false;
             }
