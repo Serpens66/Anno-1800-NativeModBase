@@ -89,4 +89,28 @@ public:
         return result;
     }
 };
+
+#ifdef NMB_ENUM_REGION_TRIAL
+// Offline only. Bind the decoded property for one synchronous generator
+// invocation. Never share a borrowed XML result with another worker.
+class Binding {
+    inline static thread_local const Binding* active_{};
+    const Binding* previous_=active_;
+    const Columns& columns_;
+    const RegionTable* names_;
+public:
+    Binding(const Columns& columns,const RegionTable* names):columns_(columns),names_(names){active_=this;}
+    Binding(const Binding&)=delete;
+    ~Binding(){active_=previous_;}
+    static uint64_t limits(Source source,const void* owner,unsigned region,unsigned amount,unsigned size) noexcept {
+        if (!active_) return 0;
+        auto pair=active_->columns_.select({source,owner,active_->names_},region,amount,size);
+        return pair?(uint64_t(pair->maximum)<<32)|pair->minimum:0;
+    }
+    static uint32_t count(const void* owner,unsigned region) noexcept {
+        if (!active_) return 0;
+        return active_->columns_.decoration({Source::Generator,owner,active_->names_},region).value_or(0);
+    }
+};
+#endif
 }

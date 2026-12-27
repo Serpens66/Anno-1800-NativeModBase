@@ -1,5 +1,10 @@
 option casemap:none
 EXTERN ProjectRow:PROC
+IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN ExtraGenerator:PROC
+EXTERN ExtraObject:PROC
+EXTERN ExtraDecoration:PROC
+ENDIF
 
 .code
 ; Enter via the caller's real CALL. No writes in its home area. RCX holds
@@ -91,5 +96,80 @@ READ_LIST List6, 6, rbx
 READ_LIST List7, 7, rbx
 READ_LIST List8, 8, rbx
 READ_LIST List9, 9, rdi
+
+IFDEF NMB_ENUM_REGION_TRIAL
+; Both sites feed EDX and R8D directly into the original RNG call.
+; Inputs are sign-extended WORDs. Never form a native row for an extra.
+GeneratorLimits PROC FRAME
+    sub rsp,28h
+    .allocstack 28h
+    .endprolog
+    cmp rsi,8
+    jae extendedGenerator
+    lea rdx,[rsi+rdi*8]
+    lea r9,[rdx+rdx*2]
+    add r9,rbx
+    mov r8d,[rax+r9*8+2Ch]
+    mov edx,[rax+r9*8+28h]
+    jmp generatorDone
+extendedGenerator:
+    mov rcx,rax
+    mov edx,esi
+    mov r8d,edi
+    mov r9d,ebx
+    call ExtraGenerator
+    mov edx,eax
+    shr rax,32
+    mov r8d,eax
+generatorDone:
+    add rsp,28h
+    ret
+GeneratorLimits ENDP
+
+ObjectLimits PROC FRAME
+    sub rsp,38h
+    .allocstack 38h
+    .endprolog
+    ; Keep the property and both dimensions across the original virtual
+    ; size query. Only its low WORD is defined on return.
+    mov [rsp+20h],rax
+    mov [rsp+28h],rdx
+    mov [rsp+30h],rcx
+    mov rax,[r15]
+    mov rcx,r15
+    call qword ptr [rax+18h]
+    movsx r9,ax
+    mov rcx,[rsp+20h]
+    mov rdx,[rsp+28h]
+    mov r8,[rsp+30h]
+    cmp rdx,8
+    jae extendedObject
+    lea rdx,[rdx+r8*8]
+    lea rdx,[rdx+rdx*2]
+    add rdx,r9
+    mov r8d,[rcx+rdx*8+34h]
+    mov edx,[rcx+rdx*8+30h]
+    jmp objectDone
+extendedObject:
+    call ExtraObject
+    mov edx,eax
+    shr rax,32
+    mov r8d,eax
+objectDone:
+    add rsp,38h
+    ret
+ObjectLimits ENDP
+
+DecorationCount PROC
+    cmp r15,8
+    jae extendedCount
+    mov eax,[rax+r15*4+268h]
+    ret
+extendedCount:
+    mov rcx,rax
+    mov edx,r15d
+    jmp ExtraDecoration
+DecorationCount ENDP
+ENDIF
 
 END

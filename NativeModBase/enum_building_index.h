@@ -2,6 +2,9 @@
 #include "enum_cache_scheduler.h"
 #include "region_building_lifetime.h"
 #include "enum_storage.h"
+#ifdef NMB_ENUM_REGION_TRIAL
+#include "region_generation.h"
+#endif
 
 namespace nmb::enum_sources::building_index {
 namespace b=region::buildings;
@@ -14,6 +17,7 @@ inline b::Select selectBuilding{};
 
 #ifdef NMB_ENUM_REGION_TRIAL
 extern "C" {
+    void GeneratorLimits(); void ObjectLimits(); void DecorationCount();
     void List0(); void List1(); void List2(); void List3(); void List4();
     void List5(); void List6(); void List7(); void List8(); void List9();
 }
@@ -41,7 +45,7 @@ class Group {
         cells_.reset(static_cast<Calls::Targets*>(enum_storage::allocate(base_,sizeof(Calls::Targets))));
         if (!cells_) return false;
         *cells_={List0,List1,List2,List3,List4,List5,List6,List7,List8,List9,
-                 reinterpret_cast<void(*)()>(allowsRegion)};
+                 reinterpret_cast<void(*)()>(allowsRegion),GeneratorLimits,ObjectLimits,DecorationCount};
         DWORD old{};
         if (!VirtualProtect(cells_.get(),sizeof *cells_,PAGE_READONLY,&old)) return false;
         Calls table{cells_.get(),*cells_};
@@ -257,6 +261,16 @@ public:
     }
 };
 #ifdef NMB_ENUM_REGION_TRIAL
+namespace gen=region::generation;
+extern "C" uint64_t ExtraGenerator(const void* owner,unsigned ordinal,unsigned amount,unsigned size) noexcept {
+    return gen::Binding::limits(gen::Source::Generator,owner,ordinal,amount,size);
+}
+extern "C" uint64_t ExtraObject(const void* owner,unsigned ordinal,unsigned amount,unsigned size) noexcept {
+    return gen::Binding::limits(gen::Source::Object,owner,ordinal,amount,size);
+}
+extern "C" uint32_t ExtraDecoration(const void* owner,unsigned ordinal) noexcept {
+    return gen::Binding::count(owner,ordinal);
+}
 extern "C" const void* ProjectRow(unsigned site,uint16_t ordinal,const void* cache,const void* receiver) noexcept {
     return Group::project(site,ordinal,cache,receiver);
 }

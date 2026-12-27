@@ -1882,3 +1882,13 @@ Ubisoft 34203 / Steam 34201, same pinned profiles. The three amount names at 52B
 The resolver 22A8600 / 22ABFB0 jumps to 77364C0 / 18416800. Its property getter 2025FE0 / 2029990 selects 2F7. The object resolver 2358150 / 235BB00 uses 200C9E0 / 2010390 for 161. Both follow property +8 to asset +40 and can try a grandparent. In the Ubisoft image the generator resolver exchanges a DWORD at 7C1541D after its first parent lookup. The private test temporarily made the corresponding page writable and non-executable and restored the DWORD and protection. It used simulated asset links, XML nodes, initialized CRT guards and a numeric conversion substitute. The native size readers and both parent searches ran without replacing their entries.
 
 The slot generator occupies [117F560,1180D57) / [1182F00,11846F7). At 117FC56 / 11835F6 it selects a pair at +28 using the signed Region, amount and size. At 1180056 / 11839F6 the override instead selects the region before a virtual size call and loads the pair at +30 afterwards. Both pass EDX and R8D to 117CB00 / 11804A0. The decoration load at 1180EF2 / 1184892 selects a DWORD at +268. Region eight would alias the next amount, the following property field or the end of the property. These consumer observations are static.
+
+### Slot and decoration read windows
+
+Paired offline execution on Ubisoft 34203 and Steam 34201 used the two slot windows above (21 and 34 bytes) and the eight-byte decoration window inside [1180D60,11811CB) / [1184700,1184B6B). Original bytes in address order on both profiles:
+
+- `488d14fe4c8d0c524c03cb468b44c82c428b54c828`
+- `488d14ca488d0c52488d3cc8498b07498bcfff5018480fbfc8448b44cf348b54cf30`
+- `428b84b868020000`
+
+A private caller supplied sign-extended WORDs, a property and a simulated island with a counted size method at vtable +18. The first call receives RSI, RDI and RBX. The second receives RDX and RCX before the virtual call and consumes AX afterwards. RDI from the original override calculation is dead on both successors (new definitions at 11800C5 or 1180243, Steam +39A0). The decoration call receives R15. Stops before the original MOV RCX,R12 or ADD EAX,R13D captured all 72 stock pairs per source, the nine inherited pairs at ordinal 8 and the decoration limits including 42 for ordinal 8. This exercised the redirected instructions in the image. No RNG, island creation or full generator invocation was executed.

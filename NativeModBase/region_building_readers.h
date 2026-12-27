@@ -109,7 +109,27 @@ public:
 // protected page as the bound. The targets live in a sealed data page.
 struct ListCalls {
 #ifdef NMB_ENUM_REGION_TRIAL
-    using Targets=std::array<void(*)(),11>;
+    using Targets=std::array<void(*)(),14>;
+    using MapCode=std::array<Byte,34>;
+    struct MapSite {unsigned start,length; MapCode stock;};
+    inline static constexpr MapSite maps[]{
+        {0x117fc56,21,{0x48,0x8d,0x14,0xfe,0x4c,0x8d,0x0c,0x52,0x4c,0x03,0xcb,0x46,0x8b,0x44,0xc8,0x2c,0x42,0x8b,0x54,0xc8,0x28}},
+        {0x1180056,34,{0x48,0x8d,0x14,0xca,0x48,0x8d,0x0c,0x52,0x48,0x8d,0x3c,0xc8,0x49,0x8b,0x07,0x49,0x8b,0xcf,0xff,0x50,0x18,0x48,0x0f,0xbf,0xc8,0x44,0x8b,0x44,0xcf,0x34,0x8b,0x54,0xcf,0x30}},
+        {0x1180ef2,8,{0x42,0x8b,0x84,0xb8,0x68,0x02,0x00,0x00}},
+    };
+    static constexpr unsigned mapSite(size_t i,bool steamProfile) {
+        return maps[i].start+(steamProfile?0x39a0:0);
+    }
+    bool encodeMap(size_t i,const Byte* at,MapCode& out) const noexcept {
+        const auto delta=reinterpret_cast<intptr_t>(&(*cells)[11+i])-reinterpret_cast<intptr_t>(at+6);
+        if (delta<INT32_MIN || delta>INT32_MAX) return false;
+        out.fill(0x90);
+        out[0]=0xff;
+        out[1]=0x15;
+        const auto rel=static_cast<int32_t>(delta);
+        memcpy(out.data()+2,&rel,4);
+        return true;
+    }
     // Keep the stock mask address and original return PC. MOVSX EDX
     // consumes one byte less than MOVSX RDX, making room for CALL [RIP].
     using AiCode=std::array<Byte,20>;
@@ -119,7 +139,7 @@ struct ListCalls {
                 0xe8,static_cast<Byte>(steamProfile?0x70:0xe0),0xdf,0x55,0xff};
     }
     bool encodeAi(const Byte* at,AiCode& out) const noexcept {
-        const auto delta=reinterpret_cast<intptr_t>(&cells->back())-reinterpret_cast<intptr_t>(at+20);
+        const auto delta=reinterpret_cast<intptr_t>(&(*cells)[10])-reinterpret_cast<intptr_t>(at+20);
         if (delta<INT32_MIN || delta>INT32_MAX) return false;
         out={0x0f,0xbf,0x91,0xc0,0,0,0,0x48,0x8d,0x8b,0x6c,1,0,0,0xff,0x15};
         const auto rel=static_cast<int32_t>(delta);
@@ -171,7 +191,7 @@ class ReaderPlan {
     struct Range {unsigned start,end; uint64_t stamp;};
     struct Pair {unsigned load,operand;};
 #ifdef NMB_ENUM_REGION_TRIAL
-    using Ranges=std::array<Range,7>;
+    using Ranges=std::array<Range,9>;
 #else
     using Ranges=std::array<Range,6>;
 #endif
@@ -184,6 +204,8 @@ class ReaderPlan {
         {0xb44310,0xb45498,0xcae78c1bceb980f6ULL},
         {0xc642c0,0xc646bb,0x58d39cbfd37b1a62ULL},
 #ifdef NMB_ENUM_REGION_TRIAL
+        {0x117f560,0x1180d57,0x048833320d684de5ULL},
+        {0x1180d60,0x11811cb,0xe3dde293f92947e4ULL},
         {0x147b750,0x147b9b4,0xdc0f528ef0ee8c71ULL},
 #endif
     }};
@@ -195,6 +217,8 @@ class ReaderPlan {
         {0xb47cb0,0xb48e38,0xd3b008befc31d2deULL},
         {0xc67c60,0xc6805b,0xc48dafca54252d4dULL},
 #ifdef NMB_ENUM_REGION_TRIAL
+        {0x1182f00,0x11846f7,0x7eca35857e75084cULL},
+        {0x1184700,0x1184b6b,0x0a697878031128d2ULL},
         {0x147f110,0x147f374,0xf62189e3e90c1fe3ULL},
 #endif
     }};
@@ -223,13 +247,20 @@ class ReaderPlan {
         std::array<Pair,std::tuple_size_v<ListCalls::Targets>> result{};
         std::copy(sites_.begin(),sites_.end(),result.begin());
 #ifdef NMB_ENUM_REGION_TRIAL
-        result.back().operand=ListCalls::aiSite(steam_);
+        result[10].operand=ListCalls::aiSite(steam_);
+        for (size_t i=0;i<std::size(ListCalls::maps);++i) result[11+i].operand=ListCalls::mapSite(i,steam_);
 #endif
         return result;
     }
     void write(Byte maximum) noexcept {
 #ifdef NMB_ENUM_REGION_TRIAL
         if (calls_) {
+            for (size_t i=0;i<std::size(ListCalls::maps);++i) {
+                auto* target=base_+ListCalls::mapSite(i,steam_);
+                auto bytes=ListCalls::maps[i].stock;
+                if (maximum!=original && !calls_->encodeMap(i,target,bytes)) return;
+                memcpy(target,bytes.data(),ListCalls::maps[i].length);
+            }
             auto* at=base_+ListCalls::aiSite(steam_);
             auto code=ListCalls::originalAi(steam_);
             if (maximum!=original && !calls_->encodeAi(at,code)) return;
@@ -291,12 +322,27 @@ public:
     bool matches(Byte maximum) const noexcept {
         if (maximum!=original && maximum!=width) return false;
         if (calls_ && !calls_->valid()) return false;
-        Byte code[0x1200];
+        Byte code[0x1800];
+#ifdef NMB_ENUM_REGION_TRIAL
+        size_t mapCount=0;
+#endif
         size_t count=0;
         for (auto r:ranges()) {
             const auto n=r.end-r.start;
             if (n>sizeof code || !unique_types::read(base_+r.start,code,n)) return false;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (calls_) for (size_t i=0;i<std::size(ListCalls::maps);++i) {
+                const auto site=ListCalls::mapSite(i,steam_);
+                if (site<r.start || site>=r.end) continue;
+                const auto& spec=ListCalls::maps[i];
+                ListCalls::MapCode edited{};
+                if (spec.length<6 || spec.length>edited.size() || site+spec.length>r.end ||
+                    (site>>12)!=((site+spec.length-1)>>12) || !calls_->encodeMap(i,base_+site,edited)) return false;
+                auto bytes=code+(site-r.start);
+                if (memcmp(bytes,(maximum==original?spec.stock:edited).data(),spec.length)) return false;
+                memcpy(bytes,spec.stock.data(),spec.length);
+                ++mapCount;
+            }
             if (calls_ && r.start==ranges().back().start) {
                 const auto site=ListCalls::aiSite(steam_);
                 auto stock=ListCalls::originalAi(steam_);
@@ -341,6 +387,9 @@ public:
             for (unsigned i=0;i<n;++i) hash=(hash^code[i])*1099511628211ULL;
             if (hash!=r.stamp) return false;
         }
+#ifdef NMB_ENUM_REGION_TRIAL
+        if (calls_ && mapCount!=std::size(ListCalls::maps)) return false;
+#endif
         return count==sites_.size();
     }
     bool ready() const noexcept {return !written_ && restored_ && early() && matches(original);}
