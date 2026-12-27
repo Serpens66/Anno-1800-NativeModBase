@@ -452,6 +452,51 @@ struct Eligibility {
     }
 };
 
+// The first lookup in the demand calculation reads the indexed list
+// and three hash fields. Nested definition lookups need the full owner.
+struct DefenseDemand {
+    using Calculate=Byte*(*)(Byte*,Byte*,int32_t,uint32_t,const Byte*);
+    inline static Calculate original{};
+    inline static const void* (*runtime)(const void*){};
+    __declspec(noinline) static const void* Runtime(const void* context) {
+        auto site=_ReturnAddress();
+        auto result=runtime(context);
+        return region::defense::DemandScope::owner(site,context,result);
+    }
+    static Byte* Run(Byte* self,Byte* out,int32_t amount,uint32_t mode,const Byte* counts) {
+        using namespace anno1800::game;
+        auto layer=c::read<Byte*>(self,RegionDefenseDemand::layer.offset);
+        auto context=c::read<Byte*>(layer,RegionDefenseLayer::context.offset);
+        auto ordinal=c::read<uint16_t>(context,RegionConstructionContext::cachedRegion.offset);
+        if (ordinal<8) return original(self,out,amount,mode,counts);
+        // This is a new output vector, initialized before the signed index.
+        memset(out,0,3*sizeof(void*));
+        if (ordinal>=32 || mode>1) return out;
+        region::RewardPass::NativeError error;
+        auto parent=c::read<Byte*>(context,RegionConstructionContext::runtime.offset);
+        auto owner=findOwner(parent);
+        if (!owner || pin(manager())!=owner->ticket) return out;
+        auto config=c::read<Byte*>(parent,RegionConstructionRuntime::config.offset);
+        auto view=owner->ticket->defenses.get(config);
+        if (!view) return out;
+        namespace sessions=region::sessions;
+        sessions::Sessions registry(scheduler::base,scheduler::steam?sessions::steamLayout:sessions::ubisoftLayout);
+        auto confirm=[&](uint32_t guid,uint16_t index) {
+            return index==ordinal && confirmed(owner->ticket,owner->source.manager,guid,index) &&
+                findOwner(parent)==owner && owner->group.get(owner->source,{guid,index}) &&
+                c::read<Byte*>(context,RegionConstructionContext::runtime.offset)==parent &&
+                owner->ticket->defenses.get(config)==view;
+        };
+        auto pc=scheduler::base+(scheduler::steam?0x146ae33:0x1467473);
+        view->demand(registry,context,mode,confirm,pc,config,[&] {
+            SetLastError(error.value);
+            original(self,out,amount,mode,counts);
+            error.value=GetLastError();
+        });
+        return out;
+    }
+};
+
 struct Site { unsigned u,s,nu,ns; const char *hu,*hs; };
 inline constexpr Site sites[]{
     {0x14892d0,0x148cc90,0x74,0x74,
@@ -553,9 +598,9 @@ inline constexpr Site sites[]{
     {0x20228e0,0x2026290,0xfd,0xfd,
      "1ede257f54077f68f0fb9d86ebf3c3f19832a9fb2de992b302b398b844f01119",
      "c797ae635b91acb2bbf43cfea49bfbce5e1fcdaf849e73dcc8c701331718839d"},
-    {0x1450130,0x1453af0,0x7e,0x7e,
-     "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",
-     "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a"},
+    {0x14676f0,0x146b0b0,0x6c8,0x6c8,
+     "8d9ee04f127061558ce41b60245e4bda7b2393d56b758cea79d379bee1db3fed",
+     "4c3b1680441326a3d37b98b87c37d2387693cc353584dc2bfe1022410fe3855d"},
     {0x18cf230,0x18d2bf0,0xa3c,0xa3c,
      "b1f1744659bda3fed301ee0a384d42d499e1594b62228356af65347900ae2dd0",
      "fa0826d56109e0a8c647a5469392ace9d13ca4d2cfa0c185b3d54f1748798b7c"},
@@ -636,7 +681,7 @@ inline constexpr Site sites[]{
 class Plan {
     Byte* base_;
     bool steam_;
-    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_;
+    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_;
 public:
     Plan(Byte* base,bool steam):base_(base),steam_(steam),
         spec_{"enum.construction.reset",base+(steam?0x18c7470:0x18c3ab0),
@@ -654,11 +699,15 @@ public:
         merge_{"enum.construction.merge",base+(steam?0x18bf610:0x18bbc50),
                 reinterpret_cast<void*>(RequirementPass::Merge),reinterpret_cast<void**>(&RequirementPass::merge),0,0x199},
         eligibility_{"enum.construction.eligibility",base+(steam?0x148cd10:0x1489350),
-                reinterpret_cast<void*>(Eligibility::CheckBuilding),reinterpret_cast<void**>(&Eligibility::original),0,0x1b3} {}
+                reinterpret_cast<void*>(Eligibility::CheckBuilding),reinterpret_cast<void**>(&Eligibility::original),0,0x1b3},
+        demand_{"enum.construction.demand",base+(steam?0x146adc0:0x1467400),
+                reinterpret_cast<void*>(DefenseDemand::Run),reinterpret_cast<void**>(&DefenseDemand::original),0,0x2e8},
+        runtime_{"enum.construction.owner",base+(steam?0x1453af0:0x1450130),
+                reinterpret_cast<void*>(DefenseDemand::Runtime),reinterpret_cast<void**>(&DefenseDemand::runtime),0,0x7e} {}
     bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target || p==sort_.target || p==select_.target ||
-        p==process_.target || p==merge_.target || p==eligibility_.target;}
+        p==process_.target || p==merge_.target || p==eligibility_.target || p==demand_.target || p==runtime_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
-        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_},nullptr,false)) return false;
+        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_},nullptr,false)) return false;
         Byte code[0xa3c];
         auto dependency=[&](Byte* p,unsigned n) {
             auto start=reinterpret_cast<uintptr_t>(p);
@@ -703,7 +752,13 @@ public:
         if (!Guard::verify(eligibility_,code,0x1b3,steam_?
                 "536aa12ed906557ad20eebffe07b76970fc85b796f2a6ead07cb951a193d01d9":
                 "a266d10c519990bb648b934f36fb0c7c0f2014df964b031eb1907fa7794f509d",phase)) return false;
-        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_,eligibility_}) {
+        if (!Guard::verify(demand_,code,0x2e8,steam_?
+                "9e9873c6ec0a240e4c44c20cbbe61ef9fe43e1af5afc032a2c3b695403fff326":
+                "9e9873c6ec0a240e4c44c20cbbe61ef9fe43e1af5afc032a2c3b695403fff326",phase) ||
+            !Guard::verify(runtime_,code,0x7e,steam_?
+                "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a":
+                "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",phase,Guard::Entry::Eleven)) return false;
+        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_}) {
             if (stage) {
                 if (!stage->require(hook)) return false;
             } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {

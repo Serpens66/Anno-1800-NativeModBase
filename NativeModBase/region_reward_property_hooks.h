@@ -33,6 +33,20 @@ inline void* Destroy(Byte* p,unsigned flags) {
 }
 
 #ifdef NMB_ENUM_REGION_TRIAL
+struct PrivateCursor {
+    alignas(16) Byte local[0x140]{};
+    void* stack[24]{};
+    explicit PrivateCursor(const Byte* xml) {
+        auto first=+stack,last=stack+24;
+        memcpy(local+8,&first,8);
+        memcpy(local+16,&first,8);
+        memcpy(local+24,&last,8);
+        memcpy(local+0x20,xml+0x20,8);
+        memcpy(local+0x138,xml+0x20,8);
+        local[0x91]=1;
+    }
+};
+
 template<auto Member,size_t DestroyOffset=0>
 struct ConfigField {
     inline static void (*decode)(Byte*,Byte*,Byte*){};
@@ -56,17 +70,9 @@ struct ConfigField {
         // Parse on a private stack so a failed extra row cannot move
         // the cursor used by the remaining LookAndFeel properties.
         if (!xml || !xml[0x91]) return (ticket.get()->*Member).retire(p);
-        alignas(16) Byte local[0x140]{};
-        void* stack[24]{};
-        auto first=+stack,last=stack+24;
-        memcpy(local+8,&first,8);
-        memcpy(local+16,&first,8);
-        memcpy(local+24,&last,8);
-        memcpy(local+0x20,xml+0x20,8);
-        memcpy(local+0x138,xml+0x20,8);
-        local[0x91]=1;
+        PrivateCursor cursor(xml);
         try {
-            (ticket.get()->*Member).decode(p,source,local);
+            (ticket.get()->*Member).decode(p,source,cursor.local);
         } catch (const std::bad_alloc&) { (ticket.get()->*Member).retire(p); }
     }
     static Byte* Assign(Byte* p,Byte* source) {
@@ -90,7 +96,10 @@ struct ConfigField {
             if (auto pass=current()) {
                 auto ticket=active(pass);
                 if (!ticket) ticket=pass->lookupTicket();
-                if (ticket) (ticket.get()->*Member).retire(p+DestroyOffset);
+                if (ticket) {
+                    (ticket.get()->*Member).retire(p+DestroyOffset);
+                    if constexpr (DestroyOffset==priorities::Catalog::offset) ticket->defenses.retire(p);
+                }
             }
         }
         destroy(p);
@@ -100,6 +109,71 @@ struct ConfigField {
 using LookAndFeel=ConfigField<&RewardCatalog::ornaments>;
 // MultiSession has no field destructor. Retire it at ConstructionAI teardown.
 using MultiSession=ConfigField<&RewardCatalog::priorities,priorities::Catalog::offset>;
+
+// The full reader resets first, then resolves the XML parent again.
+// A missing container keeps its reset values even if the second source differs.
+struct DefenseConfig {
+    inline static void (*reset)(Byte*){};
+    inline static Byte (*read)(Byte*,Byte*){};
+    inline static void (*copy)(Byte*,Byte*){};
+    inline static Byte* (*parent)(Byte*){};
+    inline static const Byte *afterResetParent{},*afterReadParent{};
+    inline static thread_local DefenseConfig* top{};
+    DefenseConfig* prior=top;
+    Byte* target;
+    const Byte *site,*source{};
+    bool resolved{};
+    DefenseConfig(Byte* p,const Byte* pc):target(p),site(pc) { top=this; }
+    ~DefenseConfig() { top=prior; }
+    __declspec(noinline) static Byte* Parent(Byte* p) {
+        auto pc=_ReturnAddress();
+        auto result=parent(p);
+        if (top && top->target==p && top->site==pc) {
+            top->source=result;
+            top->resolved=true;
+        }
+        return result;
+    }
+    template<class Invoke,class Capture>
+    static void update(Byte* p,Invoke invoke,Capture capture) {
+        RewardPass::NativeError error;
+        auto pass=current();
+        auto ticket=MultiSession::active(pass);
+        // A write outside the XML producer cannot reconstruct extra rows.
+        // Invalidate only the published generation visible to this caller.
+        if (pass && !ticket)
+            if (auto published=pass->lookupTicket()) published->defenses.retire(p);
+        SetLastError(error.value);
+        invoke();
+        error.value=GetLastError();
+        if (!ticket || MultiSession::active(pass)!=ticket) return;
+        // Catalog invalidates the destination before building it. Never
+        // discard a newer snapshot if native parsing reenters this hook.
+        try { capture(ticket->defenses); }
+        catch (const std::bad_alloc&) {}
+    }
+    static void Reset(Byte* p) {
+        DefenseConfig scope(p,afterResetParent);
+        update(p,[&]{ reset(p); },[&](auto& rows) {
+            if (scope.resolved) rows.reset(p,scope.source);
+            else rows.retire(p);
+        });
+    }
+    static void Copy(Byte* p,Byte* source) {
+        if (p==source) return copy(p,source);
+        update(p,[&]{ copy(p,source); },[&](auto& rows) { rows.assign(p,source); });
+    }
+    static Byte Read(Byte* p,Byte* xml) {
+        DefenseConfig scope(p,afterReadParent);
+        Byte result{};
+        update(p,[&]{ result=read(p,xml); },[&](auto& rows) {
+            if (!result || !scope.resolved || !xml || !xml[0x91]) return rows.retire(p);
+            PrivateCursor cursor(xml);
+            rows.decode(p,scope.source,cursor.local);
+        });
+        return result;
+    }
+};
 
 // Both readers call Reset first, then resolve their own XML parent.
 // Capture the latter result without repeating a stateful game lookup.
@@ -183,7 +257,7 @@ class Group final {
     bool validate(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
         if (provider || registry.rejection() || (!stage && owner_!=&registry)) return false;
 #ifdef NMB_ENUM_REGION_TRIAL
-        Byte code[0xdf1];
+        Byte code[0x1cd9];
 #else
         Byte code[0x180];
 #endif
@@ -390,6 +464,50 @@ class Group final {
             !dependency(address(0x2183130),0xc6,steam_?
                 "5831261f8b5a58446e267802e26f8fce60c790a1efcf7525a6c10b0ac66fdedb":
                 "e4a72ffb9255b80b8dfa588fe4aee48e04642a8d902a62961021e1b073902007")) return false;
+        if (!add(0x218af40,0x5d2,
+                "967a789e5f74ee377629ab7e12981af356bb3358c264bfdde6e11716f863cc63",
+                "c10973b640bef6fb8da6e8f42ef4d36a4a609eac774312bfd4647d1008800316",
+                "enum.defense.reset",DefenseConfig::Reset,DefenseConfig::reset) ||
+            !add(0x218b520,0x1cd9,
+                "8c66b61c82ab8726c352f0f7edcf63f50ae0de53ce5a340f0a427deb1ef45ec1",
+                "5832eb948c3a54188d2e6245c9b156fe2fec4b7ab3ae535aac460210527d651e",
+                "enum.defense.read",DefenseConfig::Read,DefenseConfig::read) ||
+            !add(0x218d2d0,0x472,
+                "6c2300008bfdfc65da7ab2f03d35dad5b60d0b6e97b90c027b4cf58545a5e809",
+                "6c2300008bfdfc65da7ab2f03d35dad5b60d0b6e97b90c027b4cf58545a5e809",
+                "enum.defense.copy",DefenseConfig::Copy,DefenseConfig::copy) ||
+            !add(0x218d200,0x7e,
+                "2265f96544a91308ab46a7382404971cb9415b891c7c84a61dfca064a02247e1",
+                "2265f96544a91308ab46a7382404971cb9415b891c7c84a61dfca064a02247e1",
+                "enum.defense.parent",DefenseConfig::Parent,DefenseConfig::parent) ||
+            !dependency(address(0x2188140),0xb5,steam_?
+                "299faeafb199ee014d7f76674ecc2f3b2e333ea19df09049249684791427aeae":
+                "b70b6e080aeb0b5be1ae33748174dd23b6b2fdd5187b47368a5538530bae71f3") ||
+            !dependency(address(0x2188d10),0xb5,steam_?
+                "3707f6e5e2444bf64a366a3e2fbe3155f24744a10e99570f32c8276953ff17e0":
+                "fe5d7e25e1f338c1ddfbf52e4b6bb354142f556a8eef0e7415cb747fb7b7ed20") ||
+            !dependency(address(0x21876d0),0x52,steam_?
+                "d3a79bd1ab6fb648b394f55c66696fbc744aa71b86417048f28c5b4385908594":
+                "bc9d6783166f39dd1d5d7c821fbb21fe01fda4d8bf90cf2a6d27311fbaacb8c0") ||
+            !dependency(address(0x2188300),0x52,steam_?
+                "da7a5b08a4f6e176fc577e7df88cce5eb2c10660d5dadd6433a48e4ae7f8d80a":
+                "476221cc5ca368889f03dba4e1513f5e5a4f13c7382c92760ca8d3ada6f83ddf") ||
+            !dependency(address(0x2187730),0x34,steam_?
+                "e7843311681f5cf06d5754bc222a4f9323cc90f11c65cd5392f1794d68d0c40d":
+                "a28705d1e3efdc1ca033be977c40afdc2b35f9733112d6d7073c984163bd6b7e") ||
+            !dependency(address(0x2187f00),0x90,
+                "d0ed95fd23159beae810edc52891b72a12f5532fa64620e34409eab4bf666421") ||
+            !dependency(image_+0x8c250,0x11b,
+                "7ece6d3193f8b0eed5524f574bb067cd1a8ef750f7261fe2000b3283b9fce15c") ||
+            !dependency(address(0x2188ad0),0x8a,steam_?
+                "cb34111f38a3211294e7892f18504f93b0d68b03b50fb709bdeab07cd90f56f6":
+                "cb34111f38a3211294e7892f18504f93b0d68b03b50fb709bdeab07cd90f56f6") ||
+            !dependency(address(0x2187770),0x6b7,steam_?
+                "99e44fe291c4c4c213c74489df281c664cb96c2bee911259dc8a2739d3670459":
+                "6278881d2187ca64d686b47ffa780248a1d9b5574a5581ab3699cdfb53a11d19") ||
+            !dependency(address(0x2188360),0x6a4,steam_?
+                "cb783a1d748c2ddbaea74ff58d6ff970902808484bd38ee20ac461fb9336a319":
+                "2c5ae7dc1455732bd8de38b7cb08e6f4d85a1048393e4437eca8797ea83c3b30")) return false;
         if (!add(0x2186bc0,0x9,
                 "5cca72987762608d8762def1647f95dd17a1c4f88c136bdc9f5f711718c33996",
                 "ff09802a1450ea64e08ff4f7adfec948f2fc5b935c75b82395133a8d9d2d9d22",
@@ -442,6 +560,8 @@ public:
         using Generator=MapCallbacks<generation::Source::Generator>;
         using Object=MapCallbacks<generation::Source::Object>;
         MapCallbacks<children::StreetSource::Balancing>::afterParent=image_+(steam_?0x225fb8c:0x225c1dc);
+        DefenseConfig::afterResetParent=image_+(steam_?0x218e912:0x218af62);
+        DefenseConfig::afterReadParent=image_+(steam_?0x218ef10:0x218b560);
         Generator::afterDefaults=image_+(steam_?0x18415fcd:0x22a7ddd);
         Generator::defaultMatrix=image_+(steam_?0x642af10:0x6425ce0);
         Object::afterDefaults=image_+(steam_?0x235a4f6:0x2356b46);

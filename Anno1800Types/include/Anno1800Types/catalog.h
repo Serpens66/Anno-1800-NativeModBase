@@ -3455,6 +3455,22 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionCraftingPopup
                                                  : Layout<Tag>{Hash, 0x44};
     inline static constexpr Field<Tag,std::array<std::byte,32>> itemFilterPerRegion{layout, 0x24}; // b32
 };
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionDefenseDemand {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x10)
+                                                 : Layout<Tag>{Hash, 0x10};
+    inline static constexpr Field<Tag,std::uintptr_t> layer{layout, 0x8}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionDefenseLayer {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
+                                                 : Layout<Tag>{Hash, 0x8};
+    inline static constexpr Field<Tag,std::uintptr_t> context{layout, 0x0}; // ptr
+};
 // region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionGlobalConfig {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5477,6 +5493,10 @@ using RegionCrafterRow = detail::RegionCrafterRow<profiles::ubisoft34203, true>;
 static_assert(RegionCrafterRow::layout.extent > 0);
 using RegionCraftingPopup = detail::RegionCraftingPopup<profiles::ubisoft34203, true>;
 static_assert(RegionCraftingPopup::layout.extent > 0);
+using RegionDefenseDemand = detail::RegionDefenseDemand<profiles::ubisoft34203, true>;
+static_assert(RegionDefenseDemand::layout.extent > 0);
+using RegionDefenseLayer = detail::RegionDefenseLayer<profiles::ubisoft34203, true>;
+static_assert(RegionDefenseLayer::layout.extent > 0);
 using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::ubisoft34203, true>;
 static_assert(RegionGlobalConfig::layout.extent > 0);
 using RegionGlobalConfigClone = detail::RegionGlobalConfigClone<profiles::ubisoft34203, true>;
@@ -6450,6 +6470,10 @@ using RegionCrafterRow = detail::RegionCrafterRow<profiles::ubisoft34203>;
 static_assert(RegionCrafterRow::layout.extent > 0);
 using RegionCraftingPopup = detail::RegionCraftingPopup<profiles::ubisoft34203>;
 static_assert(RegionCraftingPopup::layout.extent > 0);
+using RegionDefenseDemand = detail::RegionDefenseDemand<profiles::ubisoft34203>;
+static_assert(RegionDefenseDemand::layout.extent > 0);
+using RegionDefenseLayer = detail::RegionDefenseLayer<profiles::ubisoft34203>;
+static_assert(RegionDefenseLayer::layout.extent > 0);
 using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::ubisoft34203>;
 static_assert(RegionGlobalConfig::layout.extent > 0);
 using RegionGlobalConfigClone = detail::RegionGlobalConfigClone<profiles::ubisoft34203>;
@@ -7424,6 +7448,10 @@ using RegionCrafterRow = detail::RegionCrafterRow<profiles::steam34201>;
 static_assert(RegionCrafterRow::layout.extent > 0);
 using RegionCraftingPopup = detail::RegionCraftingPopup<profiles::steam34201>;
 static_assert(RegionCraftingPopup::layout.extent > 0);
+using RegionDefenseDemand = detail::RegionDefenseDemand<profiles::steam34201>;
+static_assert(RegionDefenseDemand::layout.extent > 0);
+using RegionDefenseLayer = detail::RegionDefenseLayer<profiles::steam34201>;
+static_assert(RegionDefenseLayer::layout.extent > 0);
 using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::steam34201>;
 static_assert(RegionGlobalConfig::layout.extent > 0);
 using RegionGlobalConfigClone = detail::RegionGlobalConfigClone<profiles::steam34201>;

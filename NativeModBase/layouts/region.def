@@ -58,6 +58,14 @@ NMB_FIELD(lookup, 0x18, ptr)
 NMB_FIELD(enumerate, 0x28, ptr)
 NMB_END()
 
+NMB_LAYOUT(RegionDefenseDemand, Both, "enum-profile-comparison.md")
+NMB_FIELD(layer, 0x8, ptr)
+NMB_END()
+
+NMB_LAYOUT(RegionDefenseLayer, Both, "enum-profile-comparison.md")
+NMB_FIELD(context, 0x0, ptr)
+NMB_END()
+
 NMB_LAYOUT(RegionConstructionContext, Both, "enum-profile-comparison.md")
 NMB_FIELD(participant, 0xB8, u16)
 NMB_FIELD(sessionGuid, 0xBC, u32)
