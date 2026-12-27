@@ -1,6 +1,21 @@
 option casemap:none
 EXTERN ProjectRow:PROC
 IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN WheelButtons:PROC
+EXTERN WheelLocation:PROC
+EXTERN WriteWheelLocation:PROC
+EXTERN WriteWheelButton:PROC
+EXTERN WheelButtonsOriginal:QWORD
+EXTERN WheelIndexOriginal:QWORD
+EXTERN WheelLoadOriginal:QWORD
+EXTERN WheelStoreOriginal:QWORD
+EXTERN WheelEditOriginal:QWORD
+EXTERN WheelButtonsContinue:QWORD
+EXTERN WheelCenter:QWORD
+EXTERN WheelApplyLocation:QWORD
+EXTERN WheelSkipLocation:QWORD
+EXTERN WheelLocationDone:QWORD
+EXTERN WheelButtonDone:QWORD
 EXTERN PinRowOriginal:QWORD
 EXTERN PinRowEnd:QWORD
 EXTERN OrnamentsOriginal:QWORD
@@ -293,6 +308,86 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; RAX holds the selected profile, BX the stock fallback. An extra
+; wheel borrows its nine copied buttons for the whole painter call.
+SelectWheelButtons PROC
+    sub rsp,30h
+    mov [rsp+20h],rax
+    call WheelButtons
+    mov r14,rax
+    mov rax,[rsp+20h]
+    add rsp,30h
+    test r14,r14
+    jz stockWheelButtons
+    jmp qword ptr [WheelButtonsContinue]
+stockWheelButtons:
+    jmp qword ptr [WheelButtonsOriginal]
+SelectWheelButtons ENDP
+
+; The movie count is queried again after every callback. The ninth
+; button always belongs to the separate center widget.
+CheckWheelIndex PROC
+    cmp ebx,8
+    jae centerButton
+    jmp qword ptr [WheelIndexOriginal]
+centerButton:
+    jmp qword ptr [WheelCenter]
+CheckWheelIndex ENDP
+
+LoadWheelLocation PROC
+    sub rsp,40h
+    mov [rsp+20h],rcx
+    mov [rsp+28h],rdx
+    movzx ecx,r14w
+    lea rdx,[rsp+30h]
+    call WheelLocation
+    test al,al
+    jz stockLocation
+    cmp al,1
+    jne skipLocation
+    mov edx,[rsp+30h]
+    mov r8d,[rsp+34h]
+    add rsp,40h
+    jmp qword ptr [WheelApplyLocation]
+skipLocation:
+    add rsp,40h
+    jmp qword ptr [WheelSkipLocation]
+stockLocation:
+    mov rcx,[rsp+20h]
+    mov rdx,[rsp+28h]
+    add rsp,40h
+    jmp qword ptr [WheelLoadOriginal]
+LoadWheelLocation ENDP
+
+StoreWheelLocation PROC
+    mov rcx,[rsp+0a0h]
+    call WriteWheelLocation
+    test al,al
+    jnz stockStore
+    jmp qword ptr [WheelLocationDone]
+stockStore:
+    jmp qword ptr [WheelStoreOriginal]
+StoreWheelLocation ENDP
+
+StoreWheelButton PROC
+    sub rsp,30h
+    mov [rsp+20h],rcx
+    mov [rsp+28h],rdx
+    mov ecx,ebx
+    lea r9,[rdi+334h]
+    mov edx,[r9]
+    mov r8d,ebp
+    call WriteWheelButton
+    mov rcx,[rsp+20h]
+    mov rdx,[rsp+28h]
+    add rsp,30h
+    test al,al
+    jnz stockWheelEdit
+    jmp qword ptr [WheelButtonDone]
+stockWheelEdit:
+    jmp qword ptr [WheelEditOriginal]
+StoreWheelButton ENDP
 
 ; The movie can report a larger count after resize. R12 still borrows
 ; the input range. RBX is assigned by the displaced LEA or restored on exit.

@@ -602,6 +602,7 @@ extern "C" void RememberCategory(const Byte* widget,unsigned ordinal,unsigned mo
 
 }
 #include "region_menu_actions.h"
+#include "region_menu_wheel.h"
 namespace nmb::region::property_hooks {
 using General=InheritedConfig<&RewardCatalog::general>;
 using GeneralField=ConfigField<&RewardCatalog::general>;
@@ -900,6 +901,11 @@ class Group final {
                 entry=rva==0x24a6434?Guard::Entry::Eight:Guard::Entry::Seven;
             }
             if (rva==0x23b9924) before=0;
+            if (rva==0x263e5e6 || rva==0x263ed94 || rva==0x263e640 || rva==0x263f24e) {
+                entry=(rva==0x263e640 || rva==0x263f24e)?Guard::Entry::Seven:Guard::Entry::Eight;
+                before=0;
+            }
+            if (rva==0x263decf) before=0;
             if (rva==0x24aa3aa || rva==0x24aafe0 || rva==0x24ac150) {
                 entry=rva==0x24ac150?Guard::Entry::Seven:Guard::Entry::Eight;
                 before=0;
@@ -935,6 +941,7 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva>=0x263decf && rva<=0x263f24e) target=image_+rva+0x38e0;
             if (steam_ && (rva==0x24ac150 || rva==0x24aafe0 || rva==0x24aa350 || rva==0x24aa3aa ||
                            rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6434 || rva==0x24a6700 ||
                            rva==0x24a67ab || rva==0x24a6b58 || rva==0x24a864d || rva==0x24ac641 || rva==0x24bafe0))
@@ -964,6 +971,41 @@ class Group final {
             return Guard::read(table+index*8,&value,8) && value==(steam_ && steamRva?image_+steamRva:address(rva));
         };
         {
+            auto wheel=image_+(steam_?0x38e0:0);
+            if (!dependency(wheel+0x263ddd0,0xff,steam_?
+                    "8d5ee5cd540e0f80040dc2961cf2a54b7ec1b3a0bba07e67dbbc92e7df17009a":
+                    "06aaae7cf72af0429f803403fed66d21c855a600d4899d7249d0f6d891d93558") ||
+                !add(0x263decf,0x89,
+                    "53d6a2ec19b88bf4161d042a2b6bc5611c85ab725d7b84126511842947c5782f",
+                    "1bff7dff148045a278e4af17ec7d8ce904afc9acf0451c81f656ac728c571e87",
+                    "enum.wheel.load",selection::LoadWheelLocation,selection::WheelLoadOriginal) ||
+                !add(0x263e520,0xc6,
+                    "856c38502b5428241fe265dd9508a979465da6e09b8e30a32691443ab4f22b1f",
+                    "687e5d5bc8b9e37ffcfb6b99def0b0f84df6f287aaa340781a2c67b528056009",
+                    "enum.wheel.draw",selection::DrawWheel,selection::drawWheel) ||
+                !add(0x263e5e6,0x5a,
+                    "45142899c7d4aa78c0de427b4815d6d5f1184c65971994e2ebe39b8847d32629",
+                    "45142899c7d4aa78c0de427b4815d6d5f1184c65971994e2ebe39b8847d32629",
+                    "enum.wheel.rows",selection::SelectWheelButtons,selection::WheelButtonsOriginal) ||
+                !add(0x263e640,0x111,
+                    "ad6d37e99f29c024ee844b8da47b37e6dbd63639a2310ca1a237c23cfe800171",
+                    "ee02c49212d4ef42d44b15833eb7fdb5022e921c6ce5cf5a8871b51015fc5b86",
+                    "enum.wheel.index",selection::CheckWheelIndex,selection::WheelIndexOriginal) ||
+                !add(0x263ec00,0x194,
+                    "605fe5b2af4a163b090ab1c3cd90efb39bc3f4d5baa19a11b26ceb7a510f2473",
+                    "4facc2c99913c26166c216620a6ee86425e546291c2993839d263e8b44171e00",
+                    "enum.wheel.lock",selection::LockWheel,selection::lockWheel) ||
+                !add(0x263ed94,0x95,
+                    "49e4b668d0f90830e5d3d49cc076a7c3dd5d44d27d3bdcfea459856f3b8aaa36",
+                    "63376dee304a6c5e2e4439a3d2af5e5221ad00771777c6516a58a4c64d525107",
+                    "enum.wheel.store",selection::StoreWheelLocation,selection::WheelStoreOriginal) ||
+                !dependency(wheel+0x263f080,0x1ce,steam_?
+                    "30b9f664fe5ca9d95020e5be1338752d87efcaeb89686a5ca97e0d0d6d781994":
+                    "39415bc4d717bf8dd3b5351da7625fe7ab162eefac06ae28d37be64636f47dfa") ||
+                !add(0x263f24e,0x120,
+                    "71b1ffab7574aad231ac50cc09760dad33373952c0a74337eb33d2c00a296eab",
+                    "f3e156e4f6b59b6d5f524fbd52f282909850fa4d7849f41d7c4954f7c0057459",
+                    "enum.wheel.edit",selection::StoreWheelButton,selection::WheelEditOriginal)) return false;
             if (!add(0x24aafe0,0x23c,
                     "94d61697bd46714f5a10196b853db5154b28c750e123fb3ef704e670cceb91d8",
                     "351553d2e7e6bc2d80c41204a39695169de1f6d4a540e7912fe2e069782dc836",
@@ -1939,6 +1981,13 @@ public:
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
         if (checked_) {
+            auto wheelBase=image_+(steam_?0x38e0:0);
+            selection::WheelButtonsContinue=wheelBase+0x263e5f9;
+            selection::WheelCenter=wheelBase+0x263e68c;
+            selection::WheelApplyLocation=wheelBase+0x263ded7;
+            selection::WheelSkipLocation=wheelBase+0x263dee0;
+            selection::WheelLocationDone=wheelBase+0x263ed9f;
+            selection::WheelButtonDone=wheelBase+0x263f30d;
             selection::PinRowEnd=image_+(steam_?0x24ae356:0x24aa9e6);
             selection::OrnamentsContinue=image_+(steam_?0x24a9dc6:0x24a6456);
             selection::ToggleOn=image_+(steam_?0x24affec:0x24ac67c);
