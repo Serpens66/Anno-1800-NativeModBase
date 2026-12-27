@@ -43,6 +43,9 @@ private:
     std::mutex mutex_;
     const bool steam_;
     Ticket current_;
+#ifdef NMB_ENUM_REGION_TRIAL
+    std::array<std::shared_ptr<const RewardCatalog::Seed>,2> seeds_{};
+#endif
     Selection selection_{};
     Byte* image_{};
     std::shared_ptr<Access> access_;
@@ -103,8 +106,25 @@ public:
         image_=image;
         cache_=s.cache;
         worker_=s.worker;
-        return current_=std::make_shared<RewardCatalog>(image,steam_,names);
+        current_=std::make_shared<RewardCatalog>(image,steam_,names);
+#ifdef NMB_ENUM_REGION_TRIAL
+        current_->restoreDefaults(seeds_);
+#endif
+        return current_;
     }
+#ifdef NMB_ENUM_REGION_TRIAL
+    // Even an unexpected writer can mutate the static matrix. Discard
+    // both the retained seed and this pass's working copy before entry.
+    void withdrawDefaults(generation::Source kind) {
+        std::lock_guard lock(mutex_);
+        seeds_[static_cast<size_t>(kind)].reset();
+        if (current_) current_->withdrawDefaults(kind);
+    }
+    void remember(generation::Source kind,const Ticket& ticket,std::shared_ptr<const RewardCatalog::Seed> seed) {
+        std::lock_guard lock(mutex_);
+        if (ticket && ticket==current_) seeds_[static_cast<size_t>(kind)]=std::move(seed);
+    }
+#endif
     void retire(const Ticket& ticket) {
         std::lock_guard lock(mutex_);
         if (ticket && ticket==current_) clear();

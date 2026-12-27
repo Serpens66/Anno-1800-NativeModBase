@@ -55,15 +55,21 @@ struct MapCallbacks {
     __declspec(noinline) static void Defaults(Byte* target,Byte* xml) {
         auto pc=_ReturnAddress();
         auto pass=current();
-        if (!pass || pc!=afterDefaults || target!=defaultMatrix ||
-            !RewardPass::Load::initialRegistry(pass)) return defaults(target,xml);
+        if (!pass || target!=defaultMatrix) return defaults(target,xml);
         RewardPass::NativeError error;
-        auto ticket=RewardPass::Dispatch::producer(*pass);
+        pass->withdrawDefaults(Kind);
+        auto ticket=pc==afterDefaults && RewardPass::Load::initialRegistry(pass)?
+            RewardPass::Dispatch::producer(*pass):RewardPass::Ticket{};
         SetLastError(error.value);
         defaults(target,xml);
         error.value=GetLastError();
-        if (ticket && pass->capture()==ticket &&
-            (!RewardPass::Load::initialRegistry(pass) || !ticket->refresh(Kind,xml))) pass->retire(ticket);
+        if (!ticket || pass->capture()!=ticket) return;
+        std::shared_ptr<const RewardCatalog::Seed> seed;
+        try {
+            if (RewardPass::Load::initialRegistry(pass)) seed=ticket->refresh(Kind,target,xml);
+        } catch (const std::bad_alloc&) {}
+        if (seed) pass->remember(Kind,ticket,std::move(seed));
+        else pass->retire(ticket);
     }
     static Byte ReadMap(Byte* p,Byte* xml) {
         auto pass=current();

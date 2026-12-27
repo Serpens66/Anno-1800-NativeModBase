@@ -86,14 +86,33 @@ public:
 
 #ifdef NMB_ENUM_REGION_TRIAL
     using Map=std::shared_ptr<const generation::Columns>;
-    bool refresh(generation::Source source,Byte* xml) {
-        auto rows=generation::Columns::defaults(source,names_,xml,image_,steam_);
+    using Seed=generation::Columns::Seed;
+    std::shared_ptr<const Seed> refresh(generation::Source source,const Byte* matrix,Byte* xml) {
+        auto seed=std::make_shared<Seed>();
+        auto rows=generation::Columns::defaults(source,names_,xml,image_,steam_,seed->common);
+        if (!rows) return {};
+        seed->image=image_;
+        seed->matrix=matrix;
+        memcpy(seed->stock.data(),matrix,sizeof seed->stock);
+        seed->names=names_;
+        seed->rows=*rows;
         auto index=static_cast<size_t>(source);
         std::lock_guard lock(mutex_);
-        if (!rows || closed_) return false;
+        if (closed_) return {};
         defaults_[index]=*rows;
         ++defaultRevision_[index];
-        return true;
+        return seed;
+    }
+    void withdrawDefaults(generation::Source source) {
+        auto index=static_cast<size_t>(source);
+        std::lock_guard lock(mutex_);
+        defaults_[index]={};
+        ++defaultRevision_[index];
+    }
+    void restoreDefaults(const std::array<std::shared_ptr<const Seed>,2>& saved) noexcept {
+        // Called only during construction, before the first worker.
+        for (size_t i=0;i<saved.size();++i)
+            if (saved[i]) saved[i]->restore(image_,names_,defaults_[i]);
     }
 private:
     Map findMap(const Byte* property) const {

@@ -63,11 +63,39 @@ public:
     }
 
     using Defaults=std::array<Sizes,24>;
+    // Default matrices are process data. A second registry load can
+    // omit the entire section, leaving the previous stock rows in place.
+    struct Seed {
+        const Byte* image{};
+        const Byte* matrix{};
+        std::array<Sizes,8> stock{};
+        RegionTable names{};
+        Defaults rows{};
+        Sizes common{};
+        bool restore(const Byte* base,const RegionTable& active,Defaults& result) const noexcept {
+            if (base!=image || !matrix || names.count>rows.size() || active.count>rows.size() ||
+                memcmp(matrix,stock.data(),sizeof stock)) return false;
+            // New names receive only the common island sizes. Never
+            // borrow a named override from the same slot or another mod.
+            result.fill(common);
+            for (size_t i=0;i<active.count;++i) {
+                for (size_t j=0;j<names.count;++j) {
+                    const auto& a=active.rows[i];
+                    const auto& b=names.rows[j];
+                    if (!strncmp(a.owner,b.owner,sizeof a.owner) && !strncmp(a.name,b.name,sizeof a.name)) {
+                        result[i]=rows[j];
+                        break;
+                    }
+                }
+            }
+            return true;
+        }
+    };
     // DefaultContainerValues has one Region row for all three amounts.
     // The native tail reader already applied ContainerValues/Region to
     // the common size row before visiting individual Region children.
     static std::optional<Defaults> defaults(Source source,const RegionTable& names,
-                                             Byte* reader,Byte* image,bool steam) {
+                                             Byte* reader,Byte* image,bool steam,Sizes& common) {
         if (!reader || !reader[0x91] || !image || names.count>24) return {};
         auto delta=steam?0x39b0:0;
         auto get=reinterpret_cast<const Sizes*(*)()>(image+delta+
@@ -75,7 +103,6 @@ public:
         auto leaf=reinterpret_cast<Leaf>(image+delta+(source==Source::Generator?0x22a7380:0x2355e40));
         auto enter=reinterpret_cast<decltype(replacements::XmlColumns::enter)>(image+0x8c250);
         Defaults rows{};
-        Sizes common;
         memcpy(&common,get(),sizeof common);
         rows.fill(common);
         PoolCursor root(reader);
