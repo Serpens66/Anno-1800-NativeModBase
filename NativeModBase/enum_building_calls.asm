@@ -8,6 +8,15 @@ EXTERN SelectAiChild:PROC
 EXTERN FinishDefenseScan:PROC
 EXTERN ResolveWorkforce:PROC
 EXTERN WorkforceOriginal:QWORD
+EXTERN ResolverOriginal:QWORD
+EXTERN ResolverContinue:QWORD
+EXTERN ResolverEmpty:QWORD
+EXTERN FirstOriginal:QWORD
+EXTERN FirstContinue:QWORD
+EXTERN SecondOriginal:QWORD
+EXTERN SecondContinue:QWORD
+EXTERN ExtraMurmur:PROC
+EXTERN ExtraResolver:PROC
 EXTERN FestivalOriginal:QWORD
 EXTERN FestivalContinue:QWORD
 EXTERN AllowedFestivals:PROC
@@ -263,6 +272,54 @@ FestivalMask PROC
 stockMask:
     jmp qword ptr [FestivalOriginal]
 FestivalMask ENDP
+
+; The original callers have aligned shadow space at these three sites.
+; Signed, invalid region values land outside the unsigned stock range.
+ResolverRow PROC
+    cmp r13,200h
+    jb resolverStock
+    mov rcx,rbx
+    mov rdx,r13
+    sar rdx,6
+    call ExtraResolver
+    test rax,rax
+    jz resolverMissing
+    mov r13,rax
+    jmp qword ptr [ResolverContinue]
+resolverMissing:
+    jmp qword ptr [ResolverEmpty]
+resolverStock:
+    jmp qword ptr [ResolverOriginal]
+ResolverRow ENDP
+
+FirstMurmur PROC
+    test rcx,rcx
+    jz firstExtra
+    cmp rax,8
+    jb firstStock
+firstExtra:
+    mov edx,eax
+    call ExtraMurmur
+    mov esi,eax
+    jmp qword ptr [FirstContinue]
+firstStock:
+    jmp qword ptr [FirstOriginal]
+FirstMurmur ENDP
+
+SecondMurmur PROC
+    test rax,rax
+    jz secondExtra
+    cmp rcx,8
+    jb secondStock
+secondExtra:
+    mov edx,ecx
+    mov rcx,rax
+    call ExtraMurmur
+    mov edi,eax
+    jmp qword ptr [SecondContinue]
+secondStock:
+    jmp qword ptr [SecondOriginal]
+SecondMurmur ENDP
 ENDIF
 
 END
