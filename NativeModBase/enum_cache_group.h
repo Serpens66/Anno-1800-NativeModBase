@@ -5,6 +5,7 @@
 #include "item_allocation_group.h"
 #ifdef NMB_ENUM_REGION_TRIAL
 #include "enum_replacement_publish.h"
+#include "enum_ai_children.h"
 #endif
 
 namespace nmb::enum_sources::cache_group {
@@ -28,6 +29,7 @@ inline std::optional<regional_fields::Group> regional;
 inline std::optional<building_index::Group> buildings;
 #ifdef NMB_ENUM_REGION_TRIAL
 inline std::optional<replacement_hooks::Group> replacements;
+inline std::optional<ai::Plan> children;
 #endif
 inline size_t firstRange{},endRange{};
 
@@ -46,6 +48,7 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
         weights={};
         fields={};
 #ifdef NMB_ENUM_REGION_TRIAL
+        children.reset();
         replacements.reset();
 #endif
         buildings.reset();
@@ -75,6 +78,7 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
             (regionalFields && (!regionalRewards || !regional.emplace(imageBase,steamProfile).prepare(registry) ||
 #ifdef NMB_ENUM_REGION_TRIAL
                                 !replacements.emplace(imageBase,steamProfile).prepare(registry) ||
+                                !children.emplace(imageBase,steamProfile).prepare(registry) ||
 #endif
                                 !buildings.emplace(imageBase,steamProfile).prepare(registry)))) {
             restore();
@@ -107,6 +111,7 @@ inline bool prepareAllocations(HookRegistry& registry,HookRegistry& claims,Byte*
 inline bool owns(const void* target) noexcept {
     if (allocations && allocations->owns(target)) return true;
 #ifdef NMB_ENUM_REGION_TRIAL
+    if (children && children->owns(target)) return true;
     if (replacements && replacements->owns(target)) return true;
 #endif
     return target && text.routes && (text.routes->owns(target) || (buildings && buildings->owns(target)) || (regional && regional->owns(target)) || (walks && walks->owns(target)) ||
@@ -140,6 +145,7 @@ inline bool created(const HookRegistry& registry) {
     if (owner!=&registry) return false;
     scheduler::checked=nullptr;
 #ifdef NMB_ENUM_REGION_TRIAL
+    if (children && !children->verify(registry,ai::Phase::Created)) return false;
     if (replacements && !replacements->verify(registry,replacement_hooks::Phase::Created)) return false;
 #endif
     return (!regional || regional->verify(registry,regional_fields::Phase::Created)) &&
@@ -171,6 +177,7 @@ inline bool publish(const HookRegistry& registry) {
         (walks && !walks->enabled(registry))) return false;
 #ifdef NMB_ENUM_REGION_TRIAL
     if (replacements && !replacements->verify(registry,replacement_hooks::Phase::Enabled)) return false;
+    if (children && !children->verify(registry,ai::Phase::Enabled)) return false;
     if (buildings && !buildings->enabled()) return false;
 #endif
     if (allocations && !allocations->enabled(registry)) return false;
