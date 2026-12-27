@@ -104,7 +104,7 @@ int config(Byte* base,bool isSteam,void** methods,Byte* parent,Make make,Reset r
             memset(ref+0x408,0xab,36);
             memset(extra+0x408,0xab,36);
             VERIFY(RunChildRows(code+0x18c2edb,&ref)==64);
-            streets(extra,row,registry);
+            streets(extra,&row,registry);
             VERIFY(!memcmp(ref+0x3c,extra+0x3c,36) && !memcmp(ref+0x408,extra+0x408,36));
             if (row.normal==112113) {
                 VERIFY(read<unsigned>(ref,0x408)==101328 && read<unsigned>(ref,0x414)==101328);

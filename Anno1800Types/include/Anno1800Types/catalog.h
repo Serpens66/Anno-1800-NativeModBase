@@ -3324,6 +3324,15 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionC
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x9AC}; // u32
 };
 // region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionConfig {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1E8)
+                                                 : Layout<Tag>{Hash, 0x1E8};
+    inline static constexpr Field<Tag,std::uintptr_t> limitBegin{layout, 0x1D8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> limitEnd{layout, 0x1E0}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionContext {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -5428,6 +5437,8 @@ using RegionConstructionBuilding = detail::RegionConstructionBuilding<profiles::
 static_assert(RegionConstructionBuilding::layout.extent > 0);
 using RegionConstructionChild = detail::RegionConstructionChild<profiles::ubisoft34203, true>;
 static_assert(RegionConstructionChild::layout.extent > 0);
+using RegionConstructionConfig = detail::RegionConstructionConfig<profiles::ubisoft34203, true>;
+static_assert(RegionConstructionConfig::layout.extent > 0);
 using RegionConstructionContext = detail::RegionConstructionContext<profiles::ubisoft34203, true>;
 static_assert(RegionConstructionContext::layout.extent > 0);
 using RegionConstructionEligibility = detail::RegionConstructionEligibility<profiles::ubisoft34203, true>;
@@ -6397,6 +6408,8 @@ using RegionConstructionBuilding = detail::RegionConstructionBuilding<profiles::
 static_assert(RegionConstructionBuilding::layout.extent > 0);
 using RegionConstructionChild = detail::RegionConstructionChild<profiles::ubisoft34203>;
 static_assert(RegionConstructionChild::layout.extent > 0);
+using RegionConstructionConfig = detail::RegionConstructionConfig<profiles::ubisoft34203>;
+static_assert(RegionConstructionConfig::layout.extent > 0);
 using RegionConstructionContext = detail::RegionConstructionContext<profiles::ubisoft34203>;
 static_assert(RegionConstructionContext::layout.extent > 0);
 using RegionConstructionEligibility = detail::RegionConstructionEligibility<profiles::ubisoft34203>;
@@ -7367,6 +7380,8 @@ using RegionConstructionBuilding = detail::RegionConstructionBuilding<profiles::
 static_assert(RegionConstructionBuilding::layout.extent > 0);
 using RegionConstructionChild = detail::RegionConstructionChild<profiles::steam34201>;
 static_assert(RegionConstructionChild::layout.extent > 0);
+using RegionConstructionConfig = detail::RegionConstructionConfig<profiles::steam34201>;
+static_assert(RegionConstructionConfig::layout.extent > 0);
 using RegionConstructionContext = detail::RegionConstructionContext<profiles::steam34201>;
 static_assert(RegionConstructionContext::layout.extent > 0);
 using RegionConstructionEligibility = detail::RegionConstructionEligibility<profiles::steam34201>;

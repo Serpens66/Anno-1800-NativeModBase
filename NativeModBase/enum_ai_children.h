@@ -2,6 +2,7 @@
 #include "enum_cache_scheduler.h"
 #include "region_child_bindings.h"
 #include "region_ai_callers.h"
+#include "region_child_maps.h"
 
 namespace nmb::enum_sources::ai {
 namespace c=region::children;
@@ -40,31 +41,40 @@ inline std::shared_ptr<Owner> findOwner(Byte* parent) {
 
 // The original loop has already processed its eight slots. Keep the
 // extra rows separate from parent+48, the start of the building map.
-inline void configureStreets(Byte* parent) {
+inline void configureChildren(Byte* parent) {
     auto owner=findOwner(parent);
-    if (!owner || pin(manager())!=owner->ticket ||
-        !c::read<Byte*>(parent,anno1800::game::RegionConstructionRuntime::config.offset)) return;
+    if (!owner || pin(manager())!=owner->ticket) return;
+    auto config=c::read<Byte*>(parent,anno1800::game::RegionConstructionRuntime::config.offset);
+    if (!config) return;
+    using Config=anno1800::game::RegionConstructionConfig;
+    const auto first=c::read<uintptr_t>(config,Config::limitBegin.offset);
+    const auto end=c::read<uintptr_t>(config,Config::limitEnd.offset);
+    if ((!first && end) || first%alignof(c::Limit) || end<first || (end-first)%sizeof(c::Limit)) return;
+    std::span<const c::Limit> limits{reinterpret_cast<const c::Limit*>(first),(end-first)/sizeof(c::Limit)};
+    c::BuildingMaps maps(scheduler::base,scheduler::steam);
+    auto insert=c::insertion(scheduler::base,scheduler::steam);
     namespace sessions=region::sessions;
     sessions::Sessions registry(scheduler::base,scheduler::steam?sessions::steamLayout:sessions::ubisoftLayout);
     auto property=registry.balancing();
     auto worker=scheduler::propertyOwner();
     auto snapshot=worker?worker->pin(owner->ticket,scheduler::sample(manager())):nullptr;
-    auto rows=snapshot?snapshot->streets(property):nullptr;
-    if (!rows) return;
+    if (!snapshot) return;
+    auto rows=snapshot->streets(property);
+    if (property && !rows) return;
     for (auto id:owner->bindings.identities()) {
-        auto row=rows->get(id.ordinal);
-        if (!row || !registry.matchesRegion(id.guid,id.ordinal) || findOwner(parent)!=owner ||
+        if (!registry.matchesRegion(id.guid,id.ordinal) || findOwner(parent)!=owner ||
             pin(manager())!=owner->ticket) return;
         auto child=owner->group.get(owner->source,id);
-        if (!child) return;
-        c::streets(child,*row,registry);
+        if (!child || !maps.list(child)) return;
+        c::streets(child,rows?rows->get(id.ordinal):nullptr,registry);
+        if (!maps.primary(child) || !c::limits(child,limits,insert)) return;
     }
 }
 inline void (*afterChildren)(Byte*){};
 __declspec(noinline) inline void Configure(Byte* parent) {
     region::RewardPass::NativeError error;
     if (_ReturnAddress()==scheduler::base+(scheduler::steam?0x18c6c44:0x18c3284))
-        configureStreets(parent);
+        configureChildren(parent);
     SetLastError(error.value);
     afterChildren(parent);
     error.value=GetLastError();
@@ -173,6 +183,18 @@ inline constexpr Site sites[]{
     {0x1450130,0x1453af0,0x7e,0x7e,
      "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",
      "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a"},
+    {0x80bba0,0x80f4f0,0x211,0x211,
+     "56e45eb3842b64beecaaca1f3b5ec3561291cdf46e7f563f6dd86a332dca9ce4",
+     "5b5b7c5f36063a8f7f7ed8087d52811585da9f011ca49a77889b616af0d385a6"},
+    {0x23e550,0x241840,0x83,0x83,
+     "1e387eea82c3fbfdc530d5dfefa22d7838085c2d11a656f64d4410a910dd2b31",
+     "f78bba0f30461b9d505c315a28a7220a1aed9e949075bfcc0983b3a74e0266ec"},
+    {0x18f74d0,0x18fae90,0x256,0x256,
+     "8bb4ab7129f1caac1da69c083becc313ff037d3400557f85a3298ac90c3683ec",
+     "84883a5e0f6511ef09dfe1bbb27c64747ed1639c80eadf9aca0995f20d73a48f"},
+    {0xa76680,0xa7a020,0x24d,0x24d,
+     "8f291fea0da5c8d63cc28ffa8b5780121bd667b33a83615f5e8f108b61efef7d",
+     "1e2e8d0a72d3ba5d8c9f96e49b65b0a7de08431fd81bca25fab02936a0be98c4"},
     {0x18c3278,0x18c6c38,0xc,0xc,
      "43be92c79c9c943ba9be2258685ec5280ed60bfb2373ccc4c6bf5dcd90b8b0ff",
      "43be92c79c9c943ba9be2258685ec5280ed60bfb2373ccc4c6bf5dcd90b8b0ff"},

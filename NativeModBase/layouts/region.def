@@ -133,6 +133,11 @@ NMB_FIELD(list, 0x90, ptr)
 NMB_FIELD(runtime, 0xC8, ptr)
 NMB_END()
 
+NMB_LAYOUT(RegionConstructionConfig, Both, "enum-profile-comparison.md")
+NMB_FIELD(limitBegin, 0x1D8, ptr)
+NMB_FIELD(limitEnd, 0x1E0, ptr)
+NMB_END()
+
 NMB_LAYOUT(RegionConstructionRuntime, Both, "enum-profile-comparison.md")
 NMB_FIELD(endNode, 0x50, ptr)
 NMB_FIELD(count, 0x58, u64)

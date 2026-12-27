@@ -35,13 +35,19 @@ inline std::optional<Bridge> resolveBridge(const sessions::Sessions& registry,ui
 
 // The caller owns a pinned child and supplies a selected row, never an
 // unchecked index into the eight inline rows of asset 141032.
-inline void streets(Byte* child,const Streets& row,const sessions::Sessions& registry) {
+inline void streets(Byte* child,const Streets* row,const sessions::Sessions& registry) {
     using C=anno1800::game::RegionConstructionChild;
-    const uint32_t ordered[]{row.quay,row.normal,row.fast,row.rail,row.pipe,
-        row.railNormal,row.railFast,row.pipeNormal,row.pipeFast};
-    memcpy(child+C::streets.offset,ordered,sizeof ordered);
+    if (row) {
+        const uint32_t ordered[]{row->quay,row->normal,row->fast,row->rail,row->pipe,
+            row->railNormal,row->railFast,row->pipeNormal,row->pipeFast};
+        memcpy(child+C::streets.offset,ordered,sizeof ordered);
+    }
+    // A missing balancing property still refreshes the bridges from
+    // the child's current streets, including the fast-road fallback.
+    auto data=child+C::streets.offset;
+    auto normal=read<uint32_t>(data,4),fast=read<uint32_t>(data,8),rail=read<uint32_t>(data,12);
     auto out=child+C::bridges.offset;
-    for (auto id:{row.normal,row.fast?row.fast:row.normal,row.rail}) {
+    for (auto id:{normal,fast?fast:normal,rail}) {
         // A zero street clears just the GUID. A failed lookup writes nothing.
         if (!id) memcpy(out,&id,sizeof id);
         else if (auto bridge=resolveBridge(registry,id)) memcpy(out,&*bridge,sizeof(Bridge));
