@@ -3,6 +3,9 @@
 #include "layouts/offsets.h"
 #include "region_replacement_owners.h"
 #include "item_allocation_hook_check.h"
+#include <cerrno>
+#include <charconv>
+#include <cstdlib>
 
 namespace nmb::enum_sources::replacement_hooks {
 using Guard=item_allocation::HookCheck;
@@ -553,9 +556,56 @@ inline void Build(Byte* owner) {
     SetLastError(error);
 }
 
+inline void (*textNative)(Byte**,const char*,Byte*){};
+
+// Vanilla formats a signed DWORD. All such keys fit inline.
+struct TextKey {
+    char bytes[16]{};
+    size_t length{},capacity{15};
+    explicit TextKey(unsigned id) {
+        auto result=std::to_chars(bytes,bytes+15,static_cast<int32_t>(id));
+        length=result.ptr-bytes;
+    }
+};
+static_assert(sizeof(TextKey)==32);
+
+// The caller still owns both strings here. Borrow the original label
+// for the extra assignments before the caller handles the stock columns.
+__declspec(noinline) inline void Text(Byte** owner,const char* key,Byte* label) {
+    if (_ReturnAddress()!=scheduler::base+(scheduler::steam?0x766bde:0x76331e) || !owners.published())
+        return textNative(owner,key,label);
+    auto error=GetLastError();
+    auto saved=errno;
+    unsigned source{};
+    owners.derive(currentSelection,[&]{
+        errno=saved;
+        SetLastError(error);
+        textNative(owner,key,label);
+        error=GetLastError();
+        saved=errno;
+        // Match the caller's signed 32-bit conversion, including prefix
+        // acceptance and rejection of an out-of-range key.
+        auto data=reinterpret_cast<const Byte*>(key);
+        if (!scheduler::field<size_t>(data,16)) return false;
+        auto raw=scheduler::field<size_t>(data,24)<16?key:scheduler::field<const char*>(data,0);
+        if (!raw) return false;
+        char* end{};
+        errno=0;
+        source=static_cast<unsigned>(std::strtol(raw,&end,10));
+        return end!=raw && !errno && source;
+    },[&](const auto& groups,auto emit){groups.textTargets(source,true,emit);},
+    [&](unsigned id){
+        TextKey dest(id);
+        textNative(owner,reinterpret_cast<const char*>(&dest),label);
+        return true;
+    });
+    errno=saved;
+    SetLastError(error);
+}
+
 class Group {
-    std::array<HookSpec,12> hooks_{};
-    std::array<HookSpec,8> rowDependencies_{};
+    std::array<HookSpec,13> hooks_{};
+    std::array<HookSpec,9> rowDependencies_{};
     const char* ancestorHash_{};
     const char* resetHash_{};
     const char* rowBodyHash_{};
@@ -595,7 +645,7 @@ class Group {
         // hashes of the complete readers and reset routine.
         if (!branch(static_cast<Byte*>(rowDependencies_[1].target),0xe8,hooks_[5].target)) return false;
         if (index==4 && (!branch(static_cast<Byte*>(rowDependencies_[5].target),0xe9,hooks_[10].target) ||
-            !original(6,indexHash_) || !original(7,insertHash_))) return false;
+            !original(6,indexHash_) || !original(7,insertHash_) || !original(8,textCallerHash_))) return false;
         if (phase!=Phase::Enabled && !branch(entry,0xe9,body)) return false;
         if (phase==Phase::Original) return true;
         HookPatch patch{spec};
@@ -609,7 +659,8 @@ class Group {
                (phase!=Phase::Enabled || (Guard::read(entry,code,5) && !memcmp(code,patch.expected.data(),5)));
     }
     HookSpec completion_{};
-    const char* hashes_[12]{};
+    const char* hashes_[13]{};
+    const char* textCallerHash_{};
     const char* indexHash_{};
     const char* insertHash_{};
 public:
@@ -672,6 +723,12 @@ public:
                          "1291796369c1f2ab5096a8a584f61c2197bb5b59db3dfb44849dd9f6768d5fa8";
         insertHash_=steam?"632c119f92a16f2722d1e2f0a3287d74a1be7d87b23877c992576b7ccfacd196":
                           "b0528c9b333104a58dd3b8155696a49ae9dd49aab5b9e3bcf0d79f7fe0f8ea02";
+        add(12,"enum.replacements.text",steam?0x766f90:0x7636d0,0x19d,Text,textNative,
+            "cf676370e9966f9edd1fdccd9ae371870fedfebadc987a467fc9223bccc9d108",
+            "105d864a9dedd5d614e55dd7743acc4a535c658dfab79db0ad0d9879b3aba496");
+        rowDependencies_[8]={"enum.replacements.text.caller",imageBase+(steam?0x766720:0x762e60),nullptr,nullptr,0,0x846};
+        textCallerHash_=steam?"548069c3af6707473566c3422c78462b749359386ce6f39af2d7f221f37b4dda":
+                              "2c402645ae7e97e425121fcceb955dc0f9ca96d9130283bd9cc52771b67065bf";
         completion_={"enum.replacements.completion",imageBase+(steam?0x2047430:0x2043a80),nullptr,nullptr,0,0x30d};
         hashes_[4]=steam?"075862aa4ccf7db9d87ca9727d0488d5133df62c8d8868564e12ac517eed6a49":
                           "df90ac63bedd818f02293fecf7b59d4056443b3635d573c98b315a0c1f9c7219";
@@ -701,7 +758,7 @@ public:
         for (size_t i=0;i<hooks_.size();++i) {
             auto& spec=hooks_[i];
             if ((i==4 || i==7)?!verifyJump(registry,phase,i):!Guard::verify(spec,code,spec.guarded_after,hashes_[i],phase,
-                               i==8?Guard::Entry::Seven:(i==0 || i>=9)?Guard::Entry::Six:Guard::Entry::Five)) return false;
+                               i==8?Guard::Entry::Seven:(i==0 || (i>=9 && i<=11))?Guard::Entry::Six:Guard::Entry::Five)) return false;
             if (phase==Phase::Original) continue;
             if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const HookSpec& h){
                 return h.target==spec.target && h.detour==spec.detour && h.original==spec.original &&
