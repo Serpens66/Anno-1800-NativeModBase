@@ -172,7 +172,8 @@ extendedCount:
     jmp ExtraDecoration
 DecorationCount ENDP
 
-; The six possible context bases are nonvolatile at the child call.
+; Six context bases are nonvolatile. One additional site holds its
+; context in RAX just before the child call.
 ; Pass register values only. C++ checks the original return PC before
 ; reading a context. No extra reads from the game's frame.
 AiChild PROC FRAME
@@ -187,6 +188,7 @@ AiChild PROC FRAME
     mov [r9+18h],rdi
     mov [r9+20h],r13
     mov [r9+28h],r14
+    mov [r9+30h],rax
     call SelectAiChild
     add rsp,58h
     ret

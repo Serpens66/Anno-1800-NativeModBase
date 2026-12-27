@@ -5,6 +5,7 @@
 #include "region_child_graph.h"
 #include "region_child_selection.h"
 #include "region_requests.h"
+#include "region_replacement_config.h"
 
 namespace nmb::enum_sources::ai {
 namespace c=region::children;
@@ -102,6 +103,67 @@ inline Byte* lookup(const Byte* context) {
     return it!=owners.end() && it->second==row?row->group.get(row->source,*id):nullptr;
 }
 
+inline bool confirmed(const Ticket&,const Byte*,uint32_t,uint16_t);
+// These callers do not have the adjacent owner-query sequence. Check
+// each guarded source independently, including the resolver's missing 8.
+inline Byte* otherChild(unsigned at,Byte* parent,uint16_t ordinal,const Byte* const* registers) {
+    using namespace anno1800::game;
+    auto steamProfile=scheduler::steam;
+    auto code=steamProfile?0x39c0u:0;
+    if (at==0x147cd33+code) {
+        auto context=registers[raxContext];
+        if (context && c::read<Byte*>(context,RegionConstructionContext::runtime.offset)==parent &&
+            c::read<uint16_t>(context,RegionConstructionContext::cachedRegion.offset)==ordinal)
+            return lookup(context);
+        return nullptr;
+    }
+    auto owner=findOwner(parent);
+    if (!owner || pin(manager())!=owner->ticket) return nullptr;
+    namespace sessions=region::sessions;
+    sessions::Sessions registry(scheduler::base,steamProfile?sessions::steamLayout:sessions::ubisoftLayout);
+    c::Identity id{};
+    if (at==0x18bb0fe+code) {
+        using Job=RegionRequirementJob;
+        auto job=registers[r14],data=registers[rdi];
+        if (!job || !data) return nullptr;
+        auto root=c::read<const Byte*>(job,Job::owner.offset);
+        auto first=c::read<uintptr_t>(job,Job::first.offset);
+        auto last=c::read<uintptr_t>(job,Job::last.offset);
+        auto address=reinterpret_cast<uintptr_t>(data);
+        if (!root || c::read<const Byte*>(root,RegionSessionOwner::requirementJob.offset)!=job ||
+            c::read<const Byte*>(root,RegionSessionOwner::runtime.offset)!=parent ||
+            !first || address<first || address>=last || last-address<sizeof(c::UnlockRequirement) ||
+            (address-first)%sizeof(c::UnlockRequirement)) return nullptr;
+        auto row=c::read<c::UnlockRequirement>(data,0);
+        if (row.ordinal!=ordinal) return nullptr;
+        auto requirement=owner->bindings.unlock(owner->group,owner->source,row);
+        if (!requirement) return nullptr;
+        id=requirement->region;
+    } else if (at==0x1a3f8f6+code) {
+        using Resolve=region::replacements::SessionOrdinal;
+        auto active=reinterpret_cast<decltype(Resolve::manager)>(scheduler::base+(steamProfile?0xea2a0:0xe9320));
+        auto regionId=reinterpret_cast<decltype(Resolve::regionGuid)>(scheduler::base+(steamProfile?0x894470:0x890b20));
+        auto context=active();
+        if (!context) return nullptr;
+        id={regionId(context),ordinal};
+        if (!registry.matchesRegion(id.guid,ordinal) || active()!=context) return nullptr;
+    } else {
+        uint32_t session{};
+        if (at==0x18aaa69+code)
+            session=static_cast<uint32_t>(reinterpret_cast<uintptr_t>(registers[rbx]));
+        else if (at==(steamProfile?0xf7d2860u:0x6ea7260u) && registers[rsi])
+            session=c::read<uint32_t>(registers[rsi],RegionConstructionProductRequest::sessionGuid.offset);
+        else return nullptr;
+        auto resolved=registry.resolve(session,[&](uint32_t guid,uint16_t value){
+            id={guid,value};
+            return value==ordinal;
+        });
+        if (resolved!=ordinal) return nullptr;
+    }
+    if (!confirmed(owner->ticket,owner->source.manager,id.guid,ordinal) || findOwner(parent)!=owner) return nullptr;
+    return owner->group.get(owner->source,id);
+}
+
 extern "C" void AiChild();
 inline Byte* (*stock)(Byte*,uint16_t){};
 extern "C" Byte* SelectAiChild(Byte* parent,uint16_t ordinal,const Byte* pc,const Byte* const* registers) {
@@ -116,6 +178,8 @@ extern "C" Byte* SelectAiChild(Byte* parent,uint16_t ordinal,const Byte* pc,cons
             if (context && c::read<Byte*>(context,C::runtime.offset)==parent &&
                 c::read<uint16_t>(context,C::cachedRegion.offset)==ordinal)
                 if (auto child=lookup(context)) return child;
+        } else if (at<=UINT32_MAX) {
+            if (auto child=otherChild(static_cast<unsigned>(at),parent,ordinal,registers)) return child;
         }
     }
     return stock(parent,ordinal);
@@ -326,6 +390,36 @@ inline constexpr Site sites[]{
     {0x99af30,0x99e880,0xa7,0xa7,
      "54a25e2d91c08b056b0f6f56c08fd12d04d75cb72a4ae0068d2c49b8ce650f93",
      "54a25e2d91c08b056b0f6f56c08fd12d04d75cb72a4ae0068d2c49b8ce650f93"},
+    {0x18aaa48,0x18ae408,0x26,0x26,
+     "237d2d9d1aef487bdcc32795569c999d490d6bdb1191fcd44aa5d5e487085716",
+     "237d2d9d1aef487bdcc32795569c999d490d6bdb1191fcd44aa5d5e487085716"},
+    {0x6ea7244,0xf7d2844,0x21,0x21,
+     "0b9caffa62bd1f1a360eeaa68467962b45a91bbe85cff7ef950ad05bf3b0a29c",
+     "749ca6822692b21809d6159268379ea697eaf9f985b802baec3050c7d4eb75ba"},
+    {0x147cd25,0x14806e5,0x13,0x13,
+     "e707549ec146f3ba0f14f45ac2eccdf82dbdf3839b46acc4580f37462be7eebc",
+     "e707549ec146f3ba0f14f45ac2eccdf82dbdf3839b46acc4580f37462be7eebc"},
+    {0x18bb0f1,0x18beab1,0x12,0x12,
+     "d6acbfa00b78f5045cc516db2e79d1b6619bfdf1fc0eec977a177175b8ab062d",
+     "d6acbfa00b78f5045cc516db2e79d1b6619bfdf1fc0eec977a177175b8ab062d"},
+    {0x1a3f8d7,0x1a43297,0x24,0x24,
+     "ce15c761b614db296aeb04765c76c89d94b547bbf47b2307192ce048355bcde5",
+     "d3d9b9fa08646801750c1cbdbcadb828e76b6e47787ce913780a88d104429ec1"},
+    {0x18bfd40,0x18c3700,0x9,0x9,
+     "a7a67e008da97eeed7bf0a42f32075e10f60e1202f22359419facd80202ff1bd",
+     "4ab4f7dd752b6f93fc3cc9f8fcee1428936bdc7bcad5d7b570bae3800f85f8a6"},
+    {0x6eaabf0,0xf7d5130,0x60,0x60,
+     "52fe3a901cee7ad523ea787588fd3b07d6980cf0af40683d86d355a57768cd4c",
+     "e604e960f23fd54b939ac0a9c2fcc27d16a9b33f4bc08e29ac6c350097eb694a"},
+    {0x890d30,0x894680,0x41,0x41,
+     "9f0a92112a39cc41b2d58b5075da6cdda1ca46ef788e819f40c06dee0d3754d0",
+     "532edc147a7332c0ef4e88d1451daddf5799889e36579fec8f087c7382f4bd94"},
+    {0x890b20,0x894470,0x209,0x209,
+     "eb796ea9afc360987a323c11686e3c28bef3d2db513cb38ff0bd664474e0211d",
+     "8099cd4a4c3395e113582a829be03ef4539fbce74c56b3132173f9c90807622e"},
+    {0xe9320,0xea2a0,0x5d,0x5d,
+     "a7e28441efb1f061e3201ba90fef19859081bb51bc21e0fbd3876f05eaa66d07",
+     "c79e1e97058a4427a05df2d7b588a5806b2a3af0d6a3707ba5728fe0e12cfe44"},
     {0x18bf320,0x18c2ce0,0x406,0x406,
      "d98ab332a07ba09f9402bc2ecc051fbdddd3d39e8e2ed02b702e05d275b652f4",
      "df99c32052ee3a9edd80a8eade9f89dbbef3c7b0e8cebdae89616de15e79f103"},

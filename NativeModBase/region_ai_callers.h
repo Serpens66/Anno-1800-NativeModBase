@@ -5,7 +5,7 @@ namespace nmb::enum_sources::ai {
 // Only adjacent CALL owner / MOVZX EDX,[context+C0] / MOV RCX,RAX /
 // CALL child sequences. Use the actual WORD source, never the ordinal
 // alone. Each address is the second CALL, sorted on both images.
-enum Register : unsigned { rbx,rbp,rsi,rdi,r13,r14 };
+enum Register : unsigned { rbx,rbp,rsi,rdi,r13,r14,raxContext };
 struct Caller {
     unsigned u,s;
     Register context;

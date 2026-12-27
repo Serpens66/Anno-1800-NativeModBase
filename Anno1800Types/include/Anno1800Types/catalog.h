@@ -3396,6 +3396,14 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionM
     inline static constexpr Field<Tag,std::array<std::byte,384>> pinButtonRegions{layout, 0x350}; // b384
 };
 // region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionProductRequest {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x14)
+                                                 : Layout<Tag>{Hash, 0x14};
+    inline static constexpr Field<Tag,std::uint32_t> sessionGuid{layout, 0x10}; // u32
+};
+// region.def | Both | enum-profile-comparison.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionRuntime {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3764,11 +3772,12 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionSessionList {
 template<const char (&Hash)[65], bool Paired = false> struct RegionSessionOwner {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
-    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xD0)
-                                                 : Layout<Tag>{Hash, 0xD0};
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xD8)
+                                                 : Layout<Tag>{Hash, 0xD8};
     inline static constexpr Field<Tag,std::uintptr_t> profile{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> list{layout, 0x90}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> runtime{layout, 0xC8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> requirementJob{layout, 0xD0}; // ptr
 };
 // region.def | Both | enum-profile-comparison.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionSessionProperty {
@@ -5453,6 +5462,8 @@ using RegionConstructionMap = detail::RegionConstructionMap<profiles::ubisoft342
 static_assert(RegionConstructionMap::layout.extent > 0);
 using RegionConstructionMenu = detail::RegionConstructionMenu<profiles::ubisoft34203, true>;
 static_assert(RegionConstructionMenu::layout.extent > 0);
+using RegionConstructionProductRequest = detail::RegionConstructionProductRequest<profiles::ubisoft34203, true>;
+static_assert(RegionConstructionProductRequest::layout.extent > 0);
 using RegionConstructionRuntime = detail::RegionConstructionRuntime<profiles::ubisoft34203, true>;
 static_assert(RegionConstructionRuntime::layout.extent > 0);
 using RegionConstructionStreet = detail::RegionConstructionStreet<profiles::ubisoft34203, true>;
@@ -6424,6 +6435,8 @@ using RegionConstructionMap = detail::RegionConstructionMap<profiles::ubisoft342
 static_assert(RegionConstructionMap::layout.extent > 0);
 using RegionConstructionMenu = detail::RegionConstructionMenu<profiles::ubisoft34203>;
 static_assert(RegionConstructionMenu::layout.extent > 0);
+using RegionConstructionProductRequest = detail::RegionConstructionProductRequest<profiles::ubisoft34203>;
+static_assert(RegionConstructionProductRequest::layout.extent > 0);
 using RegionConstructionRuntime = detail::RegionConstructionRuntime<profiles::ubisoft34203>;
 static_assert(RegionConstructionRuntime::layout.extent > 0);
 using RegionConstructionStreet = detail::RegionConstructionStreet<profiles::ubisoft34203>;
@@ -7396,6 +7409,8 @@ using RegionConstructionMap = detail::RegionConstructionMap<profiles::steam34201
 static_assert(RegionConstructionMap::layout.extent > 0);
 using RegionConstructionMenu = detail::RegionConstructionMenu<profiles::steam34201>;
 static_assert(RegionConstructionMenu::layout.extent > 0);
+using RegionConstructionProductRequest = detail::RegionConstructionProductRequest<profiles::steam34201>;
+static_assert(RegionConstructionProductRequest::layout.extent > 0);
 using RegionConstructionRuntime = detail::RegionConstructionRuntime<profiles::steam34201>;
 static_assert(RegionConstructionRuntime::layout.extent > 0);
 using RegionConstructionStreet = detail::RegionConstructionStreet<profiles::steam34201>;

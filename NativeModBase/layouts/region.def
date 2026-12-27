@@ -138,6 +138,11 @@ NMB_LAYOUT(RegionSessionOwner, Both, "enum-profile-comparison.md")
 NMB_FIELD(profile, 0x8, ptr)
 NMB_FIELD(list, 0x90, ptr)
 NMB_FIELD(runtime, 0xC8, ptr)
+NMB_FIELD(requirementJob, 0xD0, ptr)
+NMB_END()
+
+NMB_LAYOUT(RegionConstructionProductRequest, Both, "enum-profile-comparison.md")
+NMB_FIELD(sessionGuid, 0x10, u32)
 NMB_END()
 
 NMB_LAYOUT(RegionConstructionAI, Both, "enum-region-specification-20261215.md")
