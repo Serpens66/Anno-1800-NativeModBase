@@ -148,7 +148,11 @@ inline bool created(const HookRegistry& registry) {
 inline MH_STATUS installWalks(const HookRegistry& registry) {
     if (!walks || owner!=&registry || scheduler::checked!=&registry) return MH_ERROR_UNSUPPORTED_FUNCTION;
 #ifdef NMB_ENUM_REGION_TRIAL
-    if (buildings) return buildings->install(registry,*walks);
+    if (buildings) {
+        if (!replacements || !replacements->verify(registry,replacement_hooks::Phase::Enabled) ||
+            !walks->bindSelector(replacements->directSelector())) return MH_ERROR_UNSUPPORTED_FUNCTION;
+        return buildings->install(registry,*walks);
+    }
 #endif
     return walks->install(registry);
 }

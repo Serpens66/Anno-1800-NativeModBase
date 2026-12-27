@@ -100,14 +100,27 @@ inline constexpr std::array<Bound,1> filtersU{{
 inline constexpr std::array<Bound,1> filtersS{{
     {0xee43a0,0xee729b,0xee5496,0xc0a6426dae074a43ULL,0,{0xee5597,0xee56a2,0xee5725}}
 }};
-constexpr auto withFilters(const Sites& sites,const Bound& filters) {
-    std::array<Bound,std::tuple_size_v<Sites>+1> result{};
+// Private runs only. Never widen D150D0 on a live eight-column resolver.
+inline constexpr std::array<Bound,1> memberU{{
+    {0xd150d0,0xd15206,0xd15119,0x272c916513866e3bULL,0,{0xd1516f}}
+}};
+inline constexpr std::array<Bound,1> memberS{{
+    {0xd18a70,0xd18ba6,0xd18ab9,0x066713eaf9f3d38eULL,0,{0xd18b0f}}
+}};
+template<class Rows>
+constexpr auto withFilters(const Rows& sites,const Bound& filters) {
+    std::array<Bound,std::tuple_size_v<Rows>+1> result{};
     for (size_t i=0;i<sites.size();++i) result[i]=sites[i];
     result.back()=filters;
     return result;
 }
+#ifdef NMB_ENUM_REGION_TRIAL
+inline constexpr auto sessionUbisoft=withFilters(withFilters(ubisoft,filtersU.front()),memberU.front());
+inline constexpr auto sessionSteam=withFilters(withFilters(steam,filtersS.front()),memberS.front());
+#else
 inline constexpr auto sessionUbisoft=withFilters(ubisoft,filtersU.front());
 inline constexpr auto sessionSteam=withFilters(steam,filtersS.front());
+#endif
 
 // All operands in one site must share its checked page. The backend
 // suspends other threads during this callback. No allocation or logging.

@@ -733,6 +733,7 @@ public:
         hashes_[4]=steam?"075862aa4ccf7db9d87ca9727d0488d5133df62c8d8868564e12ac517eed6a49":
                           "df90ac63bedd818f02293fecf7b59d4056443b3635d573c98b315a0c1f9c7219";
     }
+    const HookSpec& directSelector() const noexcept {return hooks_[8];}
     bool owns(const void* target) const noexcept {
         for (auto& h:hooks_) if (target==h.target) return true;
         return false;

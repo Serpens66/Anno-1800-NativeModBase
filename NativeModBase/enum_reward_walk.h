@@ -117,6 +117,9 @@ class Group final {
     Plan plan_;
     // These are DWORD membership tests only. No array extent changes.
     std::optional<bounds::SessionMasks> masks_;
+#ifdef NMB_ENUM_REGION_TRIAL
+    HookPatch selector_{};
+#endif
     const HookRegistry* owner_{};
     std::array<HookSpec,4> specs_{};
     bool linked(Guard::Phase phase) const noexcept {
@@ -135,6 +138,16 @@ class Group final {
         static constexpr Byte width=Plan::width,original=Plan::original;
         bool early() const noexcept {return group.plan_.early();}
         bool matches(Byte count) const noexcept {
+#ifdef NMB_ENUM_REGION_TRIAL
+            // The second Building mask is reached only through the direct
+            // selector. Check its active trampoline under the edit lock.
+            if (group.masks_) {
+                Byte entry[7];
+                auto& patch=group.selector_;
+                if (!readers || !Guard::read(patch.spec.target,entry,sizeof entry) ||
+                    !Guard::verifyPatch(patch,entry,true,Guard::Entry::Seven)) return false;
+            }
+#endif
             if (readers && !readers->matches(static_cast<Byte>(count-1))) return false;
             if (group.masks_ && !group.masks_->matches(count)) return false;
             return group.plan_.matchesEntries(count,[&](const bounds::Bound& site,Byte* code) {
@@ -225,6 +238,14 @@ public:
         owner_=&registry;
         return true;
     }
+#ifdef NMB_ENUM_REGION_TRIAL
+    bool bindSelector(const HookSpec& spec) noexcept {
+        if (installed_ || !masks_ || spec.target!=base_+(&sites_==&steamSites?0x203da70:0x203a0c0)) return false;
+        selector_.spec=spec;
+        return NmbMinHookGetPatch(spec.target,&selector_.address,selector_.expected.data(),
+                                  selector_.expected.size(),&selector_.size)!=FALSE;
+    }
+#endif
     MH_STATUS install(const HookRegistry& registry,bounds::ReaderPlan* readers=nullptr) noexcept {
         if (readers && (!masks_ || readers->base_!=base_ || !readers->calls_ || readers->owner_!=&registry ||
                         !readers->available(registry,true) || !readers->ready())) return MH_ERROR_UNSUPPORTED_FUNCTION;

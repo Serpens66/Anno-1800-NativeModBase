@@ -2,13 +2,8 @@
 #include "../region_bounds.h"
 namespace pool_test::replacement_test {
 namespace bounds=nmb::region::bounds;
-// Private runs only. Never widen D150D0 on a live eight-column resolver.
-inline constexpr std::array<bounds::Bound,1> memberU{{
-    {0xd150d0,0xd15206,0xd15119,0x272c916513866e3bULL,0,{0xd1516f}}
-}};
-inline constexpr std::array<bounds::Bound,1> memberS{{
-    {0xd18a70,0xd18ba6,0xd18ab9,0x066713eaf9f3d38eULL,0,{0xd18b0f}}
-}};
+using bounds::memberU;
+using bounds::memberS;
 using bounds::filtersU;
 using bounds::filtersS;
 using FilterBounds=bounds::MaskPlan<filtersU,filtersS>;
