@@ -701,6 +701,57 @@ class Group final {
                 !dependency(address(0x21906d0),0xa6,steam_?
                     "dfb1378657612a32ef1cc392925f864d6138c7869aa7abb58935442bfe0d45de":
                     "dfb1378657612a32ef1cc392925f864d6138c7869aa7abb58935442bfe0d45de") ||
+                !dependency(address(0x218e630),0x70,steam_?
+                    "29ce77fa12a18589d9219c6f1084d891a9591ac5188a65a79b62f2f61ca22c17":
+                    "753ccffb60f488002636430122e2e9c8eb1f160fafde0277e89001f62c51cf42") ||
+                !dependency(address(0x218e6a0),0x1d,steam_?
+                    "3d68e79a72fb1133155e4409b4b5f30acb4f6680b991c50d2b8f7f2545944e81":
+                    "3d68e79a72fb1133155e4409b4b5f30acb4f6680b991c50d2b8f7f2545944e81") ||
+                !dependency(address(0x218e6c0),0x4f6,steam_?
+                    "f02cb09eaa91edffa9038c1e6e9dc97502c09d024f85356ad789321381947e62":
+                    "2e8aa97d35670ab50d15bd0e26e94c2fc0647808c79b4029147bb2212c764009") ||
+                !dependency(address(0x218ebc0),0x8a,steam_?
+                    "9e135b533fc335c38fe6c5f23e72c4e3bf3f320d5c831bce49fc6cd576dd4b5c":
+                    "05ed6d01ab99f38b3b165c59cb0d7dee1c50e52d5d6c742a03352cd92adf3557") ||
+                !dependency(address(0x218ec50),0x70,steam_?
+                    "46c32e2e9c1a891d5164a6360df26b3e17ea8163ad2f8f034d0f32467be1db4d":
+                    "8067cb3baabb4cbc21b8daa8b2d34d109100bbed651a55ad6e1619880fb21487") ||
+                !dependency(address(0x218ecc0),0x4f6,steam_?
+                    "16f997085a8fefa32302f92143c98d168694fb8782fabc70af2289ae1bb94642":
+                    "085d5aa7aa0f5f09a154418fabe77744f7f0c0c44b9df8f938be79f972c479f2") ||
+                !dependency(address(0x218f1c0),0x8a,steam_?
+                    "bcd9d136013936d94569003deb93d71dd3fa93702d2e0f3daded99e0545a71b1":
+                    "51cc2fa7afa7147726be7348687cec730c9dbd7b9ac1e45fe3403c55f4435959") ||
+                !dependency(address(0x218f250),0x67,steam_?
+                    "b6d0a7ff84f8b30e2696b57b01601fb78a4c2eab3a6435b5d0b3c9622c923110":
+                    "b0a4b3afe5cb9db996ec5089b80e7f4e0e6913977f727ad619e9db41fa411094") ||
+                !dependency(address(0x218f2c0),0x46,steam_?
+                    "72c4215217f59f37af01bab892e9e9c4ec32f6c9426f138ced3cbd28c2e0a2ef":
+                    "e6f3166c3577915799b8ac12a8774058a5772d734c6f96eb4f61d4069594f3f4") ||
+                !dependency(address(0x218f310),0x9,steam_?
+                    "b004cc0f848417dd90f500b3a60c24306b558bc3a33e61582f747256ff7ff498":
+                    "9715bd156251ab038984bb24d516b37cb0fede29301c3ea934dbb8fff76ad658") ||
+                !dependency(image_+(steam_?0xfd5f860:0x74d2250),steam_?0x293:0x296,steam_?
+                    "0e2c6becc99777cbe0f4e015b3892f3e12895c4acc765b761eb4cb62ec8e6775":
+                    "065241e7b6930887f46208f62a8ff2158614c0827e0b780e0e5df551209cf33e") ||
+                !dependency(address(0x218f5a0),0x7c,steam_?
+                    "15a9a7549e844301530126c5e969d169421be84a2c25af0bdf600e8bd42a0a46":
+                    "15a9a7549e844301530126c5e969d169421be84a2c25af0bdf600e8bd42a0a46") ||
+                !dependency(address(0x218f620),0xa9,steam_?
+                    "7869d1d910ca6c4b88ad7abacbe8b3ccb5e182520e08e065dc1b1f3b6dd9e3e6":
+                    "7869d1d910ca6c4b88ad7abacbe8b3ccb5e182520e08e065dc1b1f3b6dd9e3e6") ||
+                !dependency(address(0x218f6d0),0x2dd,steam_?
+                    "b2fe276735b69db022eee728cee5df8b551a6471cee82c4cee80ac81a547a9cf":
+                    "53e5290494c080ff6e0ef37adaf7812d9b38a62a5afd8f7ae58cea8ec32003a6") ||
+                !dependency(address(0x218f9b0),0x140,steam_?
+                    "50a0d5034f8f19f63dcfe44f069cc47889420ac4475b1d7b389b937772ccac5f":
+                    "be43f3f64e996a511edff764c4cb8f19a6bd0c0ff223c4433e2ae792a003debb") ||
+                !dependency(address(0x20a63a0),0x1a6,steam_?
+                    "e8ae958f4ee21323c7a7cda671c567bbd44b637a87c7f522afd11aa4c3db5f12":
+                    "eb478ce1fa88202192154c697f4bb6284f1372c37c22e4c406946d37c463f43a") ||
+                !dependency(address(0x20d17a0),0x12,steam_?
+                    "99da817b880ff1fd4067759f02f8c88b59bec8f99266da861be97976443357d5":
+                    "2f4ff4562c798b082202eea58e6559a0944b166f61a028f69e81582dbba17d50") ||
                 !dependency(address(0x2190780),0x24,steam_?
                     "ffeeab98ef5b1be020ee0e23cfdb2dfa73e8387335455d5c2e5b45ca102a2d46":
                     "f171d23318715642a829b2b4c78160fd00a8c8ac489913646ffddb97beb3a4cc") ||

@@ -4,12 +4,15 @@
 #include <mutex>
 #include <optional>
 #include <stdexcept>
+#include <span>
 #include <unordered_map>
 
 namespace nmb::region::menu {
 using Byte=unsigned char;
 struct Assets { Byte **first,**last,**end; };
-static_assert(sizeof(Assets)==0x18);
+struct Ids { uint32_t *first,*last,*end; };
+using Categories=std::array<Ids,4>;
+static_assert(sizeof(Assets)==0x18 && sizeof(Categories)==0x60);
 
 // The wheel owns one native asset vector per region. The bar owns two.
 // Slot 7 can modify nested assets, so even clones require independent copies.
@@ -20,13 +23,21 @@ class Rows {
     // Keep that chain alive through the last embedded asset destructor.
     std::shared_ptr<const Rows> parent_;
     const Byte* (*config_)(Byte*){};
-    unsigned count_{},sides_;
+    std::unique_ptr<Categories[]> categories_;
+    void (*destroyCategories_)(Categories*){};
+    unsigned count_{},sides_,categoryCount_{};
     void (*destroy_)(Assets*);
 public:
     Rows(const Rows&)=delete;
     Rows(unsigned sides,void (*destroy)(Assets*)):sides_(sides),destroy_(destroy){}
     ~Rows() {
         while (count_) destroy_(rows_[--count_].data());
+        while (categoryCount_) destroyCategories_(&categories_[--categoryCount_]);
+    }
+    std::span<const uint32_t> categories(unsigned region,unsigned mode) const {
+        if (region<8 || region-8>=categoryCount_ || mode>=4) return {};
+        const auto& list=categories_[region-8][mode];
+        return list.first==list.last?std::span<const uint32_t>{}:std::span<const uint32_t>{list.first,list.last};
     }
     size_t size(unsigned region,unsigned side) const {
         if (region<8 || region-8>=count_ || side>=sides_) return 0;
@@ -69,11 +80,37 @@ class Catalog {
     std::unordered_map<const Byte*,Entry> entries_;
     uint64_t serial_{};
 
+    // RegionMenu and PinButtonRegions share the outer property, but
+    // an omitted group keeps the earlier reset result. The game resolves
+    // the parent again between reset and decoding the two groups.
+    bool categories(Rows& rows,const Lease& parent,Byte* xml,bool present) {
+        auto init=reinterpret_cast<Categories*(*)(Categories*)>(code_+0x218f250);
+        auto assign=reinterpret_cast<Categories*(*)(Categories*,const Categories*)>(code_+0x218f620);
+        auto read=reinterpret_cast<void(*)(Categories*,Byte*,const Categories*)>(code_+0x218f310);
+        auto defaults=parent?nullptr:reinterpret_cast<const Categories*(*)()>(code_+0x218f9b0)();
+        rows.destroyCategories_=reinterpret_cast<void(*)(Categories*)>(code_+0x218f2c0);
+        rows.categories_=std::make_unique<Categories[]>(names_.count);
+        for (unsigned i=0;i<names_.count;++i) {
+            auto dst=&rows.categories_[i];
+            auto src=parent?&parent->categories_[i]:defaults;
+            init(dst);
+            ++rows.categoryCount_;
+            assign(dst,src);
+            if (present && enter_(xml,names_.rows[i].name,0)) {
+                read(dst,xml,src);
+                if (!replacements::XmlColumns::leave(xml)) return false;
+            }
+        }
+        return !present || replacements::XmlColumns::leave(xml);
+    }
+
     void capture(const Byte* target,const Byte* source,Byte* xml,const Lease* expected=nullptr) {
         if (!target || !names_.count || names_.count>24) return;
         std::optional<PoolCursor> cursor;
         if (xml) cursor.emplace(xml);
-        if (xml && !enter_(xml,Bar?"PinButtonRegions":"RightClickMenuRegions",0)) return;
+        if constexpr (!Bar) {
+            if (xml && !enter_(xml,"RightClickMenuRegions",0)) return;
+        }
         uint64_t serial;
         Lease retired,parent;
         {
@@ -86,6 +123,18 @@ class Catalog {
         if (source && (!parent || (expected && *expected!=parent))) return;
         auto rows=std::make_shared<Rows>(sides,reinterpret_cast<void(*)(Assets*)>(
             code_+(Bar?0x2190780:0x2373460)));
+        bool pins=xml!=nullptr;
+        if constexpr (Bar) {
+            const bool present=xml && enter_(xml,"RegionMenu",0);
+            if (xml && !present && !retired) return;
+            if (!categories(*rows,xml && !present?retired:parent,xml,present) ||
+                (xml && !cursor->restored())) return;
+            pins=xml && enter_(xml,"PinButtonRegions",0);
+            if (xml && !pins) {
+                if (!retired) return;
+                parent=retired;
+            }
+        }
         rows->parent_=parent;
         rows->config_=reinterpret_cast<decltype(rows->config_)>(code_+0x20078e0);
         auto defaults=parent?nullptr:reinterpret_cast<const Assets*(*)()>(
@@ -99,12 +148,12 @@ class Catalog {
             init(dst);
             ++rows->count_;
             for (unsigned j=0;j<sides;++j) assign(dst+j,src[j].first,src[j].last);
-            if (xml && enter_(xml,names_.rows[i].name,0)) {
+            if (pins && enter_(xml,names_.rows[i].name,0)) {
                 read(dst,xml,src);
                 if (!replacements::XmlColumns::leave(xml)) return;
             }
         }
-        if (xml && (!replacements::XmlColumns::leave(xml) || !cursor->restored())) return;
+        if (pins && (!replacements::XmlColumns::leave(xml) || !cursor->restored())) return;
         std::lock_guard lock(mutex_);
         auto it=entries_.find(target);
         if (it!=entries_.end() && it->second.serial==serial) it->second.value=std::move(rows);
