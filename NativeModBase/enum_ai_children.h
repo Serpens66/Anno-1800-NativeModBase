@@ -3,6 +3,7 @@
 #include "region_child_bindings.h"
 #include "region_ai_callers.h"
 #include "region_child_graph.h"
+#include "region_child_selection.h"
 
 namespace nmb::enum_sources::ai {
 namespace c=region::children;
@@ -51,7 +52,7 @@ inline void configureChildren(Byte* parent) {
     const auto end=c::read<uintptr_t>(config,Config::limitEnd.offset);
     if ((!first && end) || first%alignof(c::Limit) || end<first || (end-first)%sizeof(c::Limit)) return;
     std::span<const c::Limit> limits{reinterpret_cast<const c::Limit*>(first),(end-first)/sizeof(c::Limit)};
-    c::BuildingMaps maps(scheduler::base,scheduler::steam);
+    c::BuildingSelection selection(scheduler::base,scheduler::steam);
     c::ProductionGraph graph(scheduler::base,scheduler::steam);
     auto insert=c::insertion(scheduler::base,scheduler::steam);
     namespace sessions=region::sessions;
@@ -66,7 +67,7 @@ inline void configureChildren(Byte* parent) {
         if (!registry.matchesRegion(id.guid,id.ordinal) || findOwner(parent)!=owner ||
             pin(manager())!=owner->ticket) return;
         auto prepare=[&](Byte* child) {
-            if (!maps.list(child)) return false;
+            if (!selection.initialize(owner->group,owner->source,id)) return false;
             c::streets(child,rows?rows->get(id.ordinal):nullptr,registry);
             return findOwner(parent)==owner && pin(manager())==owner->ticket;
         };
@@ -188,6 +189,36 @@ inline constexpr Site sites[]{
     {0x1450130,0x1453af0,0x7e,0x7e,
      "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",
      "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a"},
+    {0x18cb1b0,0x18ceb70,0x23a,0x23a,
+     "4ec1dd8a615a2bdc2019e78ad7d9e5d52cd089427f565fe29bf8bc1e3284954a",
+     "411a35a2a3730daf033670d4e0c5960a1789573e43e9b777ae95ed18e7d134f6"},
+    {0x18cb3f0,0x18cedb0,0x2df,0x2df,
+     "dfec5680ee4b0004924f50481f8691488e483401a5b7f958513b5d871a4dc303",
+     "df454095785dc654d19cf4b1af4b6ad1dc6365ddf6dffa82d752642e03dcc721"},
+    {0x18ef770,0x18f3130,0x84,0x84,
+     "887116e990e6555fafdbcf4438f7bf5c9612f4c26789d265e7c9a3eb86832974",
+     "07a35e09207e95eba4d6145bfadd202a624fddc20746b3deb1c3a1f90ca3dc9f"},
+    {0x5a930,0x5a930,0x84,0x84,
+     "8cd262be4fcb795449374197f252458eeb1620e5ba2f77eda401c1c2b010f55a",
+     "8cd262be4fcb795449374197f252458eeb1620e5ba2f77eda401c1c2b010f55a"},
+    {0x18cfc70,0x18d3630,0x8f,0x8f,
+     "67a9d1502eac985ba635ea1bb68157cfbb576b701a43a7e97a02b030fe4907a1",
+     "37796669f956da838856947ca79f7ca1238f70a1ad470d5dcdb00ea3a6456530"},
+    {0x145ae70,0x145e830,0x1a9,0x1a9,
+     "a5c1dcad01f4c845d2cbc45db878254bc2f58f043df9bd537b80c9927895f128",
+     "2759e20bb2fdf83caa5ec6e9836758caa1d587c453c4c03b6f4b74cb5a56b141"},
+    {0x18f8320,0x18fbce0,0xdc,0xdc,
+     "991916f0c6951e702b559690d9ef8e60debadab61596cfc4daed6f43e6488523",
+     "991916f0c6951e702b559690d9ef8e60debadab61596cfc4daed6f43e6488523"},
+    {0x18cdef0,0x18d18b0,0x7e2,0x7e2,
+     "cdf2b64805290fd3b5c9561a335567ce7cf5d9c34f3267d4d526a12f9e003b86",
+     "49423585b9e92b6968c60448f179699d394a1af11b14a5204a68033d6a8f7432"},
+    {0x203c010,0x203f9c0,0xbf,0xbf,
+     "9f31eb78172a50ce27dcd9fb91f2bbcafa2ddf72de499342ea73f7b4b79c60a5",
+     "3064579edd6e2636c055b22888da49f908230ec1205c88b43f5755ec41276ce0"},
+    {0x56200,0x56200,0xf,0xf,
+     "0023ec064136180522c9527806ab0976f8030fd0ab0a50dfd757d940bb1cc75b",
+     "0f19ae1292c7a66676f918f66f7a48ea0dbc713f83e3b897b3e25005ceef1f50"},
     {0x18cd620,0x18d0fe0,0x122,0x122,
      "adb4f16052b0ff5fcfeae0bd9e852c6ca5f33aa7f13d4402d92f23c7f7a95145",
      "600a370c80a3c4e957736c3e71c4e9558c44a549d3058ec584e05b4f45c3ad36"},
@@ -254,6 +285,13 @@ public:
             if (stage) stage->reserve(p,0,n);
             return stage || reserved;
         };
+        // The visitor invokes the inline callback (+10) and consumes it
+        // through +20. The table contains relocated pointers.
+        auto table=base_+(steam_?0x519ce50:0x51997b0);
+        Byte *visit{},*drop{};
+        if (!dependency(table,0x28) || !Guard::read(table+0x10,&visit,8) ||
+            !Guard::read(table+0x20,&drop,8) || visit!=base_+(steam_?0x18fbce0:0x18f8320) ||
+            drop!=base_+0x56200) return false;
         for (auto& pair:pairs)
             if (!pair.matches(base_,steam_) ||
                 !dependency(base_+pair.call(steam_)+5-pair.length(),pair.length())) return false;

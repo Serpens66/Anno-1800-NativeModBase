@@ -290,7 +290,11 @@ int run(Byte* base,bool steam,Byte* manager,void** methods,Byte* parent,Make mak
     VERIFY(read<uint32_t>(produced,0x1a8)==1 && read<uint32_t>(produced,0x148)==1);
     VERIFY(read<float>(produced,0x14c)==0.25f && read<uint32_t>(produced,0x150)==66);
     VERIFY(read<uint32_t>(last,8)==971 && read<uint64_t>(last,0x2e8)==1);
-    VERIFY(find(last,uint64_t{1}<<32)==fallback && !selection.initialize(group,source,ids[0]));
+    VERIFY(find(last,uint64_t{1}<<32)==fallback && selection.initialize(group,source,ids[0]));
+    produced=find(last,0);
+    VERIFY(produced!=fallback && read<uint32_t>(produced,0x1a8)==1 &&
+        read<float>(produced,0x14c)==0.25f && read<uint32_t>(produced,0x150)==66);
+    VERIFY(read<uint32_t>(last,8)==971 && read<uint64_t>(last,0x2e8)==1 && read<uint64_t>(last,0x3d8)==1);
     VERIFY(selection.initialize(group,source,ids[1]) && find(absent,0)==fallback);
     // Start from the manager built by the original Regional XML readers.
     // The producer writes 12 bytes including padding, with no count.

@@ -69,11 +69,12 @@ public:
 
     // The original population pass resolves the asset GUID again. The
     // manager's key and the Region asset's own ordinal must agree.
+    // Repeated calls require the same pinned population sources. Vanilla
+    // refreshes matching levels in place and retains absent group keys.
     // Caller holds the configured parent and group across both calls.
     bool initialize(Group& group,Source source,Identity id) const {
         auto child=group.get(source,id);
         if (!child || !read<const Byte*>(source.parent,anno1800::game::RegionConstructionRuntime::config.offset) ||
-            read<uint64_t>(child,C::sourceMap.offset+M::count.offset) ||
             !registry_.matchesRegion(id.guid,id.ordinal) || group.get(source,id)!=child ||
             !maps_.validateList(child)) return false;
         populate_(child);
