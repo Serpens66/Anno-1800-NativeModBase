@@ -2067,3 +2067,9 @@ Of 65 direct references to 20287E0/202C190 per image, three consumers of these f
 The construction child entry 18CAF50/18CE910 jumps to 6EB33B0/F7FD420. At 6EB3400/F7FD478 the trial validates the child and pins its row for the invocation. Only the two loads at 6EB355A/6EB3562 or F7FD5BA/F7FD5C2 use R12 as a base for vector bounds. The configuration GUIDs are global at +10. Repeated entries and disabled types terminate the loop.
 
 Private offline probes on both images used synthetic XML, session and registry services and a substitute level lookup. Nine regions, five unlocks and 24 message fields, missing assets and withdrawn worker, cloned rows after source destruction and two child lifetimes were checked. No proof of indirect consumers, concurrent mutation, reentrant replacement during cloning, exception unwinding through assembly or incident delivery in game.
+
+### Right-click menu edits and regional fallback
+
+The private images for 34203 and 34201 both store nine eight-byte buttons after the eight-byte position of each RightClickMenuSettings row. The edit in 263F080/2642960 writes only the GUID at 263F259/2642B39 (DWORD [RDX+RCX*8+8], EBP). The index at [RDI+334] is sign-extended. The invalid-region path at 263F2F8/2642BD8 redirects to 1. The lock action in 263EC00/26424E0 stores a QWORD at [R14] at 263ED9C/264267C. The separate lock byte 62D0910/62D5BE0 is global.
+
+The sender uses 2654790/2658070 or 26548A0/2658180 after the local button update. For event 0724AFA0, handler 1503C30/15075F0 skips the settings write when the received peer matches the local one at 1503E2A/15077EA. The other branch writes a single DWORD at 1503EE4/15078A4. An extra region needs its own local edit. Widening the FileDB loops alone would still leave edits targeting Moderate and would cross the fixed eight-row arrays. This is static evidence. No network session or remote receiver was exercised.

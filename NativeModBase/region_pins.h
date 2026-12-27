@@ -29,6 +29,8 @@ struct PinChange {
     uint8_t left;
     uint32_t building;
     uint8_t chain;
+    uint32_t operation{};
+    uint64_t position{};
 };
 enum class PinResult { Vanilla, Rejected, Updated };
 
@@ -89,7 +91,10 @@ public:
         pin.left=change.left!=0;
         pin.building=change.building;
         pin.production_chain=change.chain;
-        return archive::editPin(view,pin,dispatch) ? PinResult::Updated : PinResult::Rejected;
+        if (change.operation)
+            return archive::editWheel(view,{pin,change.operation,0,change.position},dispatch)
+                ? PinResult::Updated : PinResult::Rejected;
+        return !change.position && archive::editPin(view,pin,dispatch) ? PinResult::Updated : PinResult::Rejected;
     }
 };
 }

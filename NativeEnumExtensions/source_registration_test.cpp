@@ -311,6 +311,145 @@ void ColdConflict(const Source& mod) {
             host.routes.front().process_ordinal==39,"conflict removed unrelated owner");
 }
 
+void WheelEvents(const Source& mod) {
+    using namespace nee::saved;
+    Host host;
+    SourceRegistration sources(Host::Log);
+    nee::WorldDirectory world(sources);
+    host.mods={mod};
+    host.Send(sources);
+    std::array<const char*,FirstOrdinal> reserved{};
+    for (unsigned i=0;i<FirstOrdinal;++i) reserved[i]=host.table[i].name;
+    const Directory unique{{{mod.modId,"UniqueType","North"},67,38,0}};
+    const Directory regions{{{"owner","Region","North"},12,8,256}};
+    const Directory allocations{{{"absent","ItemAllocation","North"},67,43,1ull<<43}};
+    std::vector<SavedMenu> menus{{0,12,{}},{15,12,{}}};
+    menus.front().value.buttons[8]={711,1};
+    auto& target=menus.back().value;
+    target.lockPosition=0x0102030405060708ull;
+    target.buttons[0]={111,1};
+    target.buttons[8]={888,1};
+    target.left={{321,1}};
+    target.right={{456,0},{789,1}};
+    auto expected=[&] {
+        Bytes bytes;
+        Require(EncodeWorld(unique,regions,menus,reserved,bytes,allocations)==Status::Ok,"wheel fixture");
+        return bytes;
+    };
+    host.input=expected();
+    host.Exchange(world,3,NMB_ENUM_STAGE);
+    host.Exchange(world,3,NMB_ENUM_CONFIRM);
+    Require(host.output==host.input,"wheel load changed initial bytes");
+
+    NmbEnumWheel button{};
+    auto& pin=button.target;
+    pin.header={sizeof button,NMB_ENUM_ARCHIVE_VERSION,NMB_ENUM_PIN,0,3,host.sequence,
+        1,static_cast<uint32_t>(host.input.size()),nullptr,Host::Copy,nullptr,Host::Freeze};
+    strcpy_s(pin.owner,"owner");
+    strcpy_s(pin.name,"nOrTh");
+    pin.peer=15;
+    pin.index=8;
+    pin.building=0x81234567u;
+    button.operation=NMB_WHEEL_BUTTON;
+    auto position=button;
+    position.operation=NMB_WHEEL_POSITION;
+    position.target.index=0;
+    position.target.building=0;
+    position.position=0xfedcba9876543210ull;
+
+    auto send=[&](NmbEnumWheel edit,bool accept,uint32_t size=sizeof(NmbEnumWheel)) {
+        // Leave storage for a malformed oversized envelope without reading past the fixture.
+        struct Envelope { NmbEnumWheel edit; uint64_t tail; } payload{edit,0};
+        NmbEvent event{sizeof event,size,NMB_CAP_ENUM_ARCHIVE,++host.eventSequence,&payload};
+        const auto before=host.freezes;
+        host.output.clear();
+        Require(nee::WorldDirectory::Receive(&event,&world)==NMB_VOTE_NONE,"wheel vote");
+        if (!accept) {
+            Require(host.freezes==before && host.output.empty(),"invalid wheel edit published");
+            return;
+        }
+        // Compare the entire record, including the other peer, both pin lists,
+        // dormant allocation owner and the production-chain bytes.
+        Require(host.freezes==before+1 && host.routes.empty() && host.output==expected(),
+                "wheel edit changed unrelated bytes or lost a prior edit");
+        host.input=host.output;
+    };
+    for (auto edit:{button,position}) {
+        auto reject=[&](auto change) { auto bad=edit; change(bad); send(bad,false); };
+        reject([](auto& v){ v.operation=0; });
+        reject([](auto& v){ v.operation=3; });
+        reject([](auto& v){ v.reserved=1; });
+        reject([](auto& v){ v.target.reserved=1; });
+        reject([](auto& v){ v.target.left=1; });
+        reject([](auto& v){ v.target.production_chain=1; });
+        reject([](auto& v){ v.target.peer=16; });
+        reject([](auto& v){ v.target.peer=1; }); // valid peer, no menu
+        reject([](auto& v){ v.target.owner[0]='O'; });
+        reject([](auto& v){ memset(v.target.name,'x',sizeof v.target.name); });
+        reject([](auto& v){ --v.target.header.generation; });
+        reject([](auto& v){ ++v.target.header.source_sequence; });
+        reject([](auto& v){ v.target.header.size=sizeof(NmbEnumPin); });
+        send(edit,false,sizeof(NmbEnumPin));
+        for (auto size:{sizeof(NmbEnumWheel)-1,sizeof(NmbEnumWheel)+1}) {
+            send(edit,false,static_cast<uint32_t>(size));
+            auto bad=edit;
+            bad.target.header.size=static_cast<uint32_t>(size);
+            send(bad,false,bad.target.header.size);
+        }
+    }
+    auto bad=button;
+    bad.target.index=-1;
+    send(bad,false);
+    bad.target.index=9;
+    send(bad,false);
+    bad=button;
+    bad.position=1;
+    send(bad,false);
+    bad=position;
+    bad.target.index=1;
+    send(bad,false);
+    bad=position;
+    bad.target.building=1;
+    send(bad,false);
+    host.input.back()^=1;
+    send(position,false);
+    host.input.back()^=1;
+
+    // Same byte count and valid checksum, but a different directory owner.
+    auto foreign=regions;
+    foreign.front().definition.modId="other";
+    Require(EncodeWorld(unique,foreign,menus,reserved,host.input,allocations)==Status::Ok &&
+            host.input.size()==pin.header.bytes,"foreign wheel record fixture");
+    send(button,false);
+    send(position,false);
+    host.input=expected();
+
+    target.buttons[8].building=pin.building;
+    send(button,true);
+    target.lockPosition=position.position;
+    send(position,true);
+    pin.index=4;
+    pin.building=777;
+    target.buttons[4].building=777;
+    send(button,true);
+    pin.index=0;
+    pin.building=0;
+    target.buttons[0].building=0;
+    send(button,true);
+
+    // Copy starts generation four before the old callback can publish.
+    position.position=0;
+    host.duringPin=&world;
+    send(position,false);
+    Require(!host.duringPin,"wheel edit skipped the overlapping load");
+    host.Exchange(world,4,NMB_ENUM_CONFIRM);
+    Require(host.output==expected(),"rejected wheel edit changed next world");
+    send(position,false);
+    position.target.header.generation=4;
+    target.lockPosition=0;
+    send(position,true);
+}
+
 void CarryRegion(const Source& mod) {
     using namespace nee::saved;
     Host host;
@@ -1442,6 +1581,7 @@ int main() try {
     files.Write(files.a,R"(<Enums><UniqueType Name="North"/></Enums>)");
     ColdConflict(files.a);
     CarryRegion(files.a);
+    WheelEvents(files.a);
     CombinedRollback(files,false);
     CombinedRollback(files,true);
     AllocationRestart(files);

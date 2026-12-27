@@ -165,8 +165,13 @@ bool reviseMenus(const ArchiveView view,Edit edit) noexcept {
 
 // The physical UI adapter must resolve ownership from the published
 // Region table and hold the original world view throughout dispatch.
-inline bool editPin(const ArchiveView& view,NmbEnumPin pin,src::Dispatch dispatch) noexcept {
-    static_assert(sizeof pin<=NMB_MAX_PAYLOAD);
+template<class Payload>
+inline bool sendMenuEdit(const ArchiveView& view,Payload& payload,src::Dispatch dispatch) noexcept {
+    static_assert(sizeof payload<=NMB_MAX_PAYLOAD);
+    auto& pin=[](Payload& edit)->NmbEnumPin& {
+        if constexpr (std::is_same_v<Payload,NmbEnumPin>) return edit;
+        else return edit.target;
+    }(payload);
     if (!dispatch || current || src::current || pin.reserved || pin.peer>=16 ||
         pin.index<0 || pin.left>1 || !pin.owner[0] || !pin.name[0] ||
         !std::memchr(pin.owner,0,sizeof pin.owner) || !std::memchr(pin.name,0,sizeof pin.name))
@@ -176,16 +181,23 @@ inline bool editPin(const ArchiveView& view,NmbEnumPin pin,src::Dispatch dispatc
         Directory scratch;
         Exchange exchange{&record,scratch};
         exchange.editing=true;
-        pin.header={sizeof pin,NMB_ENUM_ARCHIVE_VERSION,NMB_ENUM_PIN,0,
+        pin.header={sizeof payload,NMB_ENUM_ARCHIVE_VERSION,NMB_ENUM_PIN,0,
             input.generation,input.receipt,1,static_cast<uint32_t>(input.bytes.size()),
             nullptr,copyRecord,nullptr,freeze};
         current=&exchange;
-        const auto ok=dispatch(NMB_CAP_ENUM_ARCHIVE,&pin,sizeof pin);
+        const auto ok=dispatch(NMB_CAP_ENUM_ARCHIVE,&payload,sizeof payload);
         current=nullptr;
         if (!ok || exchange.invalid || !exchange.copied || !exchange.submitted) return false;
         out.swap(exchange.output.bytes);
         return true;
     });
+}
+
+inline bool editPin(const ArchiveView& view,NmbEnumPin pin,src::Dispatch dispatch) noexcept {
+    return sendMenuEdit(view,pin,dispatch);
+}
+inline bool editWheel(const ArchiveView& view,NmbEnumWheel wheel,src::Dispatch dispatch) noexcept {
+    return NmbValidWheelEdit(&wheel) && sendMenuEdit(view,wheel,dispatch);
 }
 
 inline bool enabled() { return src::enabled.load(std::memory_order_acquire) && owner && delivery_active(); }

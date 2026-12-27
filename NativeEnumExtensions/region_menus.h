@@ -74,11 +74,27 @@ Status DecodeWorld(std::span<const std::uint8_t> bytes, Reserved reserved,
                    Directory* allocations = nullptr, Directory* freeAreas = nullptr,
                    Directory* overlaps = nullptr, Directory* exclusives = nullptr);
 
+enum class MenuAction { Pin, Button, Position };
 struct PinEdit {
     std::uint32_t peer,ordinal;
     bool left;
     std::int32_t index;
     MenuButton button;
+    MenuAction kind=MenuAction::Pin;
+    std::uint64_t position{};
+    bool apply(RegionMenu& menu) const {
+        if (kind==MenuAction::Pin) return !position && menu.editPin(left,index,button);
+        if (left || button.productionChain) return false;
+        if (kind==MenuAction::Button) {
+            if (position || index<0 || static_cast<std::size_t>(index)>=menu.buttons.size()) return false;
+            // Both native stores leave the adjacent chain byte untouched.
+            menu.buttons[static_cast<std::size_t>(index)].building=button.building;
+            return true;
+        }
+        if (kind!=MenuAction::Position || index || button.building) return false;
+        menu.lockPosition=position;
+        return true;
+    }
 };
 
 // The host supplies the latest confirmed record, not the original load
@@ -116,7 +132,7 @@ public:
             unique!=unique_ || regions!=mapping_.Saved()) return false;
         for (auto& row:rows) {
             if (row.peer!=edit.peer || row.regionId!=saved->id) continue;
-            if (!row.value.editPin(edit.left,edit.index,edit.button)) return false;
+            if (!edit.apply(row.value)) return false;
             return EncodeWorld(unique,regions,rows,reserved,output,allocations,freeAreas,overlaps,exclusives)==Status::Ok;
         }
         return false;

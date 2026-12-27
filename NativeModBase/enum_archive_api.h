@@ -78,6 +78,24 @@ typedef struct NmbEnumPin {
     uint16_t reserved;
 } NmbEnumPin;
 
+/* Optional NMB_ENUM_PIN payload for an existing right-click menu.
+   Both sizes must equal sizeof(NmbEnumWheel). A button edit changes
+   just its GUID. Position is an opaque pair of native DWORDs. */
+enum { NMB_WHEEL_BUTTON=1, NMB_WHEEL_POSITION=2 };
+typedef struct NmbEnumWheel {
+    NmbEnumPin target;
+    uint32_t operation,reserved;
+    uint64_t position;
+} NmbEnumWheel;
+
+static inline int NmbValidWheelEdit(const NmbEnumWheel* edit) {
+    if (!edit || edit->reserved || edit->target.reserved || edit->target.left ||
+        edit->target.production_chain) return 0;
+    if (edit->operation==NMB_WHEEL_BUTTON)
+        return edit->target.index>=0 && edit->target.index<9 && !edit->position;
+    return edit->operation==NMB_WHEEL_POSITION && !edit->target.index && !edit->target.building;
+}
+
 static inline int NmbRequestEnumArchive(const NmbApi* api,NmbPolicy callback,void* user) {
     if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION ||
         !api->find_capability || !api->subscribe || !callback) return 0;

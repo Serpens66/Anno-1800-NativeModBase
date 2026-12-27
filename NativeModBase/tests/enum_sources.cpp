@@ -539,6 +539,134 @@ uint64_t pinDispatch(const char* id,const void* bytes,uint32_t size) noexcept {
     if (pinFault==6) return 0;
     return 1;
 }
+// A distinct mock keeps the extended payload contract independent of pins.
+// Only the owner's byte is revised. Parsing the menu belongs to the module.
+constexpr uint64_t wheelPosition=0xfedcba9876543210ULL;
+unsigned wheelCalls{},wheelFault{};
+uint64_t wheelDispatch(const char* id,const void* bytes,uint32_t size) noexcept {
+    ++wheelCalls;
+    if (strcmp(id,NMB_CAP_ENUM_ARCHIVE) || !bytes || size!=sizeof(NmbEnumWheel)) return 0;
+    const auto& wheel=*static_cast<const NmbEnumWheel*>(bytes);
+    const auto& pin=wheel.target;
+    const auto& api=pin.header;
+    if (api.size!=size || api.version!=NMB_ENUM_ARCHIVE_VERSION || api.phase!=NMB_ENUM_PIN ||
+        api.generation!=8 || api.source_sequence!=9 || api.registered || api.entry || api.extend ||
+        api.bytes!=1 || api.record_version!=1 || !api.copy_record || !api.freeze ||
+        strcmp(pin.owner,"mod") || strcmp(pin.name,"West") || pin.peer!=15 || pin.left ||
+        pin.production_chain || pin.reserved || wheel.reserved) return 0;
+    borrowed=api;
+    uint8_t value{};
+    if (!api.copy_record(&value,1)) return 0;
+    // The byte also proves that each operation saw its predecessor.
+    if (value==42 || value==44) {
+        if (wheel.operation!=NMB_WHEEL_BUTTON || wheel.position ||
+            pin.index!=(value==42?8:0) || pin.building!=(value==42?962u:0u)) return 0;
+    } else if (value==43 || value==45) {
+        if (wheel.operation!=NMB_WHEEL_POSITION || pin.index || pin.building ||
+            wheel.position!=(value==43?wheelPosition:0)) return 0;
+    } else return 0;
+    ++value;
+    if (wheelFault==1) return 1; // No replacement.
+    if (!api.freeze(&value,1,nullptr,0)) return 0;
+    if (wheelFault==2) api.freeze(&value,1,nullptr,0);
+    return wheelFault==3?0:1;
+}
+
+int wheelTest(const ea::live::ArchiveView& start,const nmb::region::PinRoutes& routes,sd::Records records) {
+    namespace live=ea::live;
+    namespace region=nmb::region;
+    using Result=region::PinResult;
+    const region::RegionAsset west{222,8};
+    NmbEnumWheel button{};
+    strcpy_s(button.target.owner,"mod");
+    strcpy_s(button.target.name,"West");
+    button.target.peer=15;
+    button.target.index=8;
+    button.target.building=962;
+    button.operation=NMB_WHEEL_BUTTON;
+    auto position=button;
+    position.operation=NMB_WHEEL_POSITION;
+    position.target.index=0;
+    position.target.building=0;
+    position.position=wheelPosition;
+    auto reject=[&](NmbEnumWheel bad) {
+        return !live::editWheel(start,bad,wheelDispatch) && !wheelCalls &&
+            live::currentArchive().snapshot==start.snapshot;
+    };
+    VERIFY(!live::editWheel(start,button,nullptr));
+    auto bad=button;
+    bad.target.index=-1; VERIFY(reject(bad));
+    bad.target.index=9; VERIFY(reject(bad));
+    bad=button; bad.position=1; VERIFY(reject(bad));
+    bad=button; bad.operation=0; VERIFY(reject(bad));
+    bad.operation=3; VERIFY(reject(bad));
+    bad=position; bad.target.index=1; VERIFY(reject(bad));
+    bad=position; bad.target.building=962; VERIFY(reject(bad));
+    for (auto valid:{button,position}) {
+        bad=valid; bad.target.left=1; VERIFY(reject(bad));
+        bad=valid; bad.target.production_chain=1; VERIFY(reject(bad));
+        bad=valid; bad.target.reserved=1; VERIFY(reject(bad));
+        bad=valid; bad.reserved=1; VERIFY(reject(bad));
+        bad=valid; bad.target.peer=16; VERIFY(reject(bad));
+        bad=valid; bad.target.name[0]=0; VERIFY(reject(bad));
+        bad=valid; memset(bad.target.owner,'x',sizeof bad.target.owner); VERIFY(reject(bad));
+    }
+
+    const region::PinChange click{uint16_t{15},8,0,962,0,NMB_WHEEL_BUTTON,0};
+    const region::PinChange move{uint16_t{15},0,0,0,0,NMB_WHEEL_POSITION,wheelPosition};
+    const region::RegionAsset assets[]{west},collision[]{west,{222,9}};
+    const region::RegionName names[]{{8,"mod","West"}},wrong[]{{8,"other","West"}};
+    for (auto edit:{click,move}) {
+        VERIFY(routes.apply(start,{50,1},edit,wheelDispatch)==Result::Vanilla);
+        VERIFY(routes.apply(start,{222,1},edit,wheelDispatch)==Result::Rejected);
+        for (auto invalid:{region::PinRoutes(start.directory,collision,assets,names),
+                           region::PinRoutes(start.directory,assets,collision,names),
+                           region::PinRoutes(start.directory,assets,assets,wrong)})
+            VERIFY(invalid.apply(start,west,edit,wheelDispatch)==Result::Rejected);
+        auto invalid=edit;
+        invalid.peer.reset();
+        VERIFY(routes.apply(start,west,invalid,wheelDispatch)==Result::Rejected);
+        invalid=edit; invalid.left=1;
+        VERIFY(routes.apply(start,west,invalid,wheelDispatch)==Result::Rejected);
+        invalid=edit; invalid.chain=1;
+        VERIFY(routes.apply(start,west,invalid,wheelDispatch)==Result::Rejected);
+    }
+    auto unknown=click;
+    unknown.operation=3;
+    VERIFY(routes.apply(start,west,unknown,wheelDispatch)==Result::Rejected && !wheelCalls);
+    unknown=move; unknown.operation=0; // A pin cannot silently discard the position.
+    VERIFY(routes.apply(start,west,unknown,wheelDispatch)==Result::Rejected && !wheelCalls);
+    for (wheelFault=1;wheelFault<=3;++wheelFault) {
+        VERIFY(!live::editWheel(start,button,wheelDispatch) && wheelCalls==wheelFault);
+        VERIFY(live::currentArchive().snapshot==start.snapshot && !ea::current);
+        uint8_t output{};
+        VERIFY(!borrowed.copy_record(&output,1) && !borrowed.freeze(&output,1,nullptr,0));
+    }
+    wheelFault=0;
+    auto view=start;
+    sd::Records decoded;
+    for (unsigned step=0;step<4;++step) {
+        const auto before=view;
+        if (step<2) {
+            VERIFY(routes.apply(view,west,step?move:click,wheelDispatch)==Result::Updated);
+        } else {
+            auto clear=step==2?button:position;
+            clear.target.index=0;
+            clear.target.building=0;
+            clear.position=0;
+            VERIFY(live::editWheel(view,clear,wheelDispatch));
+        }
+        view=live::currentArchive();
+        VERIFY(view.directory==start.directory && view.snapshot && view.snapshot->id==before.snapshot->id+1);
+        VERIFY(sd::Decode(before.snapshot->bytes,decoded) && decoded==records);
+        records.at("test.owner").bytes[0]++;
+        VERIFY(sd::Decode(view.snapshot->bytes,decoded) && decoded==records);
+        // An older UI event cannot overwrite the winning edit or retry it.
+        VERIFY(routes.apply(before,west,move,wheelDispatch)==Result::Rejected);
+        VERIFY(!live::editWheel(before,button,wheelDispatch) && wheelCalls==step+4 && !ea::current);
+    }
+    return 0;
+}
 int queueTest() {
     struct Request { void* descriptor; void* data; void* control; } request{};
     uintptr_t descriptor[10]{0,88};
@@ -769,12 +897,14 @@ int queueTest() {
         out.push_back(99);
         return true;
     }));
-    const auto revised=live::currentArchive();
+    auto revised=live::currentArchive();
     VERIFY(won && caller.snapshot==revised.snapshot && revised.snapshot && revised.snapshot->id==9 && revised.directory==original.directory);
     sd::Records decoded;
     VERIFY(sd::Decode(original.snapshot->bytes,decoded) && decoded==records);
     records.at("test.owner").bytes[0]=42;
     VERIFY(sd::Decode(revised.snapshot->bytes,decoded) && decoded==records);
+    VERIFY(wheelTest(revised,routes,records)==0);
+    revised=live::currentArchive();
     VERIFY(live::stillActive(original.key,original.directory,9));
     VERIFY(!live::reviseMenus(original,change));
     VERIFY(!live::reviseMenus(revised,[&](auto in,auto& out) {

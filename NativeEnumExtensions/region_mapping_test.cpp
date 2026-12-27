@@ -185,7 +185,29 @@ int main() {
     auto expected=all;
     expected.back().value.right[16]=edit.button;
     CHECK(decoded==expected && regions==full);
+    // Exercise both ends of the wheel under reverse process order. The
+    // adjacent flag, the other eight buttons and both pin lists must survive.
+    auto menuBytes=again;
+    for (auto index:{0,8}) {
+        PinEdit button{15,8,false,index,{static_cast<unsigned>(765+index),0},MenuAction::Button};
+        CHECK(editor.editNamed(1,501,menuBytes,nee::test::base,"mod","r23",button,again));
+        expected.back().value.buttons[index].building=button.button.building;
+        CHECK(DecodeWorld(again,nee::test::base,unique,regions,decoded)==Status::Ok && decoded==expected);
+        menuBytes=again;
+    }
+    PinEdit position{0,31,false,0,{},MenuAction::Position,0xff8000007fc00000ull};
+    CHECK(editor.editPin(1,501,menuBytes,nee::test::base,position,again));
+    expected.front().value.lockPosition=position.position;
+    CHECK(DecodeWorld(again,nee::test::base,unique,regions,decoded)==Status::Ok && decoded==expected);
+    auto afterRestart=RegionMenus::Restore(restart,decoded);
+    CHECK(afterRestart && afterRestart->find(0,8) && afterRestart->find(15,31) &&
+          *afterRestart->find(0,8)==expected.front().value &&
+          *afterRestart->find(15,31)==expected.back().value);
     const auto previous=again;
+    for (auto index:{-1,9,INT32_MAX}) {
+        PinEdit bad{15,8,false,index,{},MenuAction::Button};
+        CHECK(!editor.editPin(1,501,bytes,nee::test::base,bad,again) && again==previous);
+    }
     CHECK(!otherEditor.editPin(1,501,bytes,nee::test::base,edit,again));
     CHECK(!later.editPin(1,502,bytes,nee::test::base,edit,again));
     CHECK(!later.editPin(2,501,bytes,nee::test::base,edit,again));

@@ -133,11 +133,13 @@ uint32_t __cdecl WorldDirectory::Receive(const NmbEvent* event,void* context) no
     NmbEnumArchive pass{};
     std::memcpy(&pass,event->payload,sizeof pass);
     if (pass.phase==NMB_ENUM_PIN) {
-        if (event->payload_size!=sizeof(NmbEnumPin)) return NMB_VOTE_NONE;
-        NmbEnumPin pin{};
-        std::memcpy(&pin,event->payload,sizeof pin);
+        const bool wheel=pass.size==sizeof(NmbEnumWheel);
+        if (event->payload_size!=pass.size || (!wheel && pass.size!=sizeof(NmbEnumPin))) return NMB_VOTE_NONE;
+        NmbEnumWheel edit{};
+        std::memcpy(&edit,event->payload,pass.size);
+        if (wheel && !NmbValidWheelEdit(&edit)) return NMB_VOTE_NONE;
         // An edit failure must never abort an unrelated pending load.
-        try { self->EditPin(pin); } catch (...) {}
+        try { self->EditPin(edit.target,wheel?&edit:nullptr); } catch (...) {}
         return NMB_VOTE_NONE;
     }
     if (self->exchanging_.test_and_set()) return NMB_VOTE_NONE;
@@ -162,10 +164,10 @@ uint32_t __cdecl WorldDirectory::Receive(const NmbEvent* event,void* context) no
     return NMB_VOTE_NONE;
 }
 
-bool WorldDirectory::EditPin(const NmbEnumPin& pin) {
+bool WorldDirectory::EditPin(const NmbEnumPin& pin,const NmbEnumWheel* wheel) {
     const auto& pass=pin.header;
     const auto editor=editor_.load();
-    if (!editor || pass.size!=sizeof pin || pass.version!=NMB_ENUM_ARCHIVE_VERSION ||
+    if (!editor || pass.size!=(wheel?sizeof *wheel:sizeof pin) || pass.version!=NMB_ENUM_ARCHIVE_VERSION ||
         !pass.generation || !pass.source_sequence || pass.registered || pass.record_version!=1 ||
         !pass.bytes || pass.bytes>NMB_ENUM_RECORD_LIMIT || pass.entry || pass.extend ||
         !pass.copy_record || !pass.freeze || pin.peer>=16 || pin.left>1 || pin.index<0 ||
@@ -175,8 +177,12 @@ bool WorldDirectory::EditPin(const NmbEnumPin& pin) {
     if (!pass.copy_record(input.data(),pass.bytes)) return false;
     std::array<const char*,saved::FirstOrdinal> reserved{};
     for (size_t i=0;i<reserved.size();++i) reserved[i]=editor->reserved[i].c_str();
-    if (!editor->menus.editNamed(pass.generation,pass.source_sequence,input,reserved,pin.owner,pin.name,
-        {pin.peer,0,pin.left!=0,pin.index,{pin.building,pin.production_chain}},output) ||
+    saved::PinEdit edit{pin.peer,0,pin.left!=0,pin.index,{pin.building,pin.production_chain}};
+    if (wheel) {
+        edit.kind=wheel->operation==NMB_WHEEL_BUTTON?saved::MenuAction::Button:saved::MenuAction::Position;
+        edit.position=wheel->position;
+    }
+    if (!editor->menus.editNamed(pass.generation,pass.source_sequence,input,reserved,pin.owner,pin.name,edit,output) ||
         editor_.load()!=editor) return false;
     return pass.freeze(output.data(),static_cast<uint32_t>(output.size()),nullptr,0)!=0;
 }
