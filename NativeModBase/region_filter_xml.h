@@ -18,7 +18,11 @@ class Catalog final {
     static constexpr unsigned index(unsigned ordinal,unsigned mode) {
         return ordinal<8?8*mode+ordinal:8*Modes+24*mode+ordinal-8;
     }
-    static constexpr auto offset=Modes==4?anno1800::game::RegionTradeRoutesScene::filterPerRegion.offset:
+    // A single GUID per region is also used for settlement articles
+    // and sound states. Their group, member and common value differ.
+    const char* group_=Modes==4?"GoodFilter":Kontor?"Regions":"RegionFilter";
+    const char* member_="Filter";
+    size_t offset=Modes==4?anno1800::game::RegionTradeRoutesScene::filterPerRegion.offset:
                                  Kontor?anno1800::game::RegionKontorScene::regions.offset:
                                        anno1800::game::RegionItemFiltersScene::regionFilter.offset;
     struct Entry { uint64_t id; std::optional<Rows> values; };
@@ -35,7 +39,7 @@ class Catalog final {
             if constexpr (Kontor) {
                 xml_.number(input,"ProductFilter",&extra[j][0]);
                 xml_.number(input,"ItemFilter",&extra[j][1]);
-            } else xml_.number(input,"Filter",extra+j);
+            } else xml_.number(input,member_,extra+j);
             if (!xml_.leave(input)) return false;
         }
         return true;
@@ -92,6 +96,14 @@ public:
         :names_(names),common_(image+(Modes==4?(steam?0x6423294:0x641e064):Kontor?(steam?0x642c520:0x64272f0):(steam?0x642acec:0x6425abc))),
          xml_{reinterpret_cast<decltype(xml_.enter)>(image+0x8c250),
               reinterpret_cast<decltype(xml_.number)>(image+0x90840)} {}
+    Catalog(Byte* image,bool steam,const RegionTable& names,size_t field,const char* group,
+            const char* member,unsigned common) requires (!Kontor && Modes==1)
+        :Catalog(image,steam,names) {
+        group_=group;
+        member_=member;
+        offset=field;
+        common_=image+common;
+    }
     // GoodFilter has a common row shared by all four modes. The game
     // resets it from the scalar before applying FilterPerRegion overrides.
     void resetDefaults() requires (Modes==4) {
@@ -113,7 +125,7 @@ public:
     void decode(const Byte* p,const Byte* parent,Byte* input) {
         PoolCursor cursor(input);
         // An omitted group retains the result of the earlier reset.
-        if (xml_.enter(input,Modes==4?"GoodFilter":Kontor?"Regions":"RegionFilter",0)) capture(p,parent,input,&cursor);
+        if (xml_.enter(input,group_,0)) capture(p,parent,input,&cursor);
     }
     void retire(const Byte* p) {
         std::lock_guard lock(mutex_);

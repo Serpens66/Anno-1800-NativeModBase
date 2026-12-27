@@ -628,3 +628,5 @@ The private [Kontor and item filter tests](../Documentation/reverse-engineering/
 The private [trade route filter tests](../Documentation/reverse-engineering/enum-profile-comparison.md#trade-route-filter-matrix) read GoodFilter entries for Normal, Charter, Oil and Mail. Mail still selects the first region row. A separate default probe uses one common extra filter in all four modes. The tests stop before applying the selected filter to the graphical list.
 
 The private [island and pool tests](../Documentation/reverse-engineering/enum-profile-comparison.md#island-requests-and-object-pool-membership) cover IslandRegion, AllowedRegion and ObjectPool rows. The ninth region reaches the native request matcher and nested pool expansion. Complete map generation and the outer scanner remain to be tested in game.
+
+The private [settlement and sound tests](../Documentation/reverse-engineering/enum-profile-comparison.md#settlement-articles-and-regional-sound-states) select the article and sound state of the extra region without using the repeat article or sound group as a regional value. Actual notifications and audio remain unverified.

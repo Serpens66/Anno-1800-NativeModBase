@@ -24,10 +24,6 @@ NMB_LAYOUT(RegionWorkforceTransferFeature, Both, "enum-region-specification-2026
 NMB_FIELD(transferShipForRegion, 0x10, b32)
 NMB_END()
 
-NMB_LAYOUT(RegionIslandSettledNewsTracker, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(regionSettledArticles, 0x10, b32)
-NMB_END()
-
 NMB_LAYOUT(RegionColorConfig, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(slotGhostColor, 0xB4, b32)
 NMB_FIELD(questOutlineColor, 0xD4, b32)
@@ -74,10 +70,6 @@ NMB_END()
 
 NMB_LAYOUT(RegionCraftingPopup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(itemFilterPerRegion, 0x24, b32)
-NMB_END()
-
-NMB_LAYOUT(RegionMetaSoundConfig, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(stRegionConfig, 0x74, b32)
 NMB_END()
 
 NMB_LAYOUT(RegionItemCrafter, Both, "enum-region-specification-20261215.md")

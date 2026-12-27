@@ -345,6 +345,24 @@ struct FilterHooks : InheritedConfig<Member> {
         return drop(p,flags);
     }
 };
+using Articles=FilterHooks<&RewardCatalog::articles>;
+using States=FilterHooks<&RewardCatalog::states>;
+extern "C" {
+    void SelectArticle();
+    void SelectState();
+    inline void (*ArticleOriginal)(){},(*StateOriginal)(){};
+    inline Byte *ArticleNext{},*StateNext{};
+}
+extern "C" uint32_t RegionSignal(const Byte* property,unsigned ordinal,unsigned sound) {
+    RewardPass::NativeError error;
+    if (ordinal>=32) return 0;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return 0;
+    auto& rows=sound?ticket->states:ticket->articles;
+    auto result=rows.get(property,ordinal).value_or(0);
+    return pinGameplay(pass)==ticket?result:0;
+}
 using ItemFilters=FilterHooks<&RewardCatalog::itemFilters>;
 using KontorFilters=FilterHooks<&RewardCatalog::kontorFilters>;
 extern "C" {
@@ -1011,6 +1029,9 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x2290520 || rva==0x22905f0 || rva==0x2290790 || rva==0x22b13d0)
+                entry=Guard::Entry::RelativeJump;
+            if (rva==0x22b0ab0 || rva==0xb895bb || rva==0xc4accc) before=0;
             if (rva==0x117ddb9) { before=0; entry=Guard::Entry::Five; }
             if (rva==0x117ebfc) { before=0; entry=Guard::Entry::Five; }
             if (rva==0x11732f6) { before=0; entry=Guard::Entry::Seven; }
@@ -1074,6 +1095,7 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && (rva==0xb895bb || rva==0xc4accc)) target=image_+rva+0x39a0;
             if (steam_ && rva==0x117ddb9) target=image_+0x1181759;
             if (steam_ && rva==0x117ebfc) target=image_+0x118259c;
             if (steam_ && rva==0x11732f6) target=image_+0x1176c96;
@@ -1249,6 +1271,94 @@ class Group final {
                     "ef50409ce22495ebd98a3b00597bc97386c72dfe5d5f0bfa266acc3c95ce01fb",
                     "008ea9da8259511b0e0d844bc1e3e0dec9469959107718225ed3f92bb5cdae19",
                     "enum.filter.subfilter",CheckSubfilter,SubfilterOriginal)) return false;
+            auto tableArticles=image_+(steam_?0x52ec460:0x52e4f28);
+            auto tableStates=image_+(steam_?0x52eae80:0x52e3998);
+            auto signalSlot=[&](Byte* table,unsigned index,unsigned rva) {
+                Byte* entry{};
+                return Guard::read(table+8*index,&entry,8) && entry==address(rva);
+            };
+            if (!dependency(tableArticles,0x48,nullptr) ||
+                !signalSlot(tableArticles,0,0x22904b0) ||
+                !add(0x22904b0,0x62,
+                    "8deee46178777c2aa1a9b6305476339de89d8475269ed6fe13d940bf8a0598e6",
+                    "6f4e7b5178f82af8cd0722169423fde4eec73b5cc261723cf4f7c8431258ffd9",
+                    "enum.signal.articles.drop",Articles::Drop,Articles::drop) ||
+                !signalSlot(tableArticles,3,0x2290520) ||
+                !add(0x2290520,0x9,
+                    "1a9cde6658022330f8fb422a3a6142f98ca933055440ec26d73f92567ea4ed7b",
+                    "11dfa49fe65eb80f0b5c2f21945e8d3132655613d0ed4923c39370023f6424e0",
+                    "enum.signal.articles.reset",Articles::Reset,Articles::reset) ||
+                !signalSlot(tableArticles,1,0x22905f0) ||
+                !add(0x22905f0,0x9,
+                    "74923cc6643440e4a5a9b5bf304063d35341c8d92919ed7d23b6c2113fe843ad",
+                    "fa95f2e5f634d9b343c266768298a20adefc37889f644374f2f7cc3771d7844a",
+                    "enum.signal.articles.read",Articles::Read,Articles::read) ||
+                !add(0x2290790,0x9,
+                    "6801cfc5ddfa1a2665d631ef2e590ac0b5d8e534963c189c71ac37f855fa3009",
+                    "7becdd80d4f9f62f0514df442dd4e038f965ae08884ec00777892a8065605a9d",
+                    "enum.signal.articles.parent",Articles::Parent,Articles::parent) ||
+                !signalSlot(tableArticles,8,0x2290810) ||
+                !add(0x2290810,0xd1,
+                    "aa339bedd1e2e05c80315867456cde9e4fbdcf0fd7db9da0b79c6499cb30bc41",
+                    "6c78c25a48630bb99bda1f80b29d96f52c31cebaae3b5fa505cb8543b1cd886c",
+                    "enum.signal.articles.clone",Articles::Clone,Articles::clone) ||
+                !dependency(tableStates,0x48,nullptr) ||
+                !signalSlot(tableStates,0,0x22b04c0) ||
+                !add(0x22b04c0,0x34,
+                    "404fcee95406713e67ea53fecda92da736dd889c07f0d13e75b5e107f0fc9cae",
+                    "f280f7f2772f83d1827426696f4ed819d05f10561c698428751b689d70e67e87",
+                    "enum.signal.states.drop",States::Drop,States::drop) ||
+                !signalSlot(tableStates,3,0x22b05c0) ||
+                !add(0x22b05c0,0x4ee,
+                    "61832199498b9dee678d2dd1aead29a9be8406e8d69a7016a5151f2178736c4e",
+                    "cd382aff61eaeca487eb17068071fe465fa0bb6ce194b6b572cf3e2e2d34d930",
+                    "enum.signal.states.reset",States::Reset,States::reset) ||
+                !signalSlot(tableStates,1,0x22b0ab0) ||
+                !add(0x22b0ab0,0x914,
+                    "43ebf4c96d6bde9dfdc669626177a65fee6564553f8bad7c5137e910cad2cabc",
+                    "0881dc91eb13cdb1bc31601fce8c260fceb4f8c7de46fc579c3d786c801b884d",
+                    "enum.signal.states.read",States::Read,States::read) ||
+                !add(0x22b13d0,0x9,
+                    "6350a9011a3ad1c45cd8a5d818667219d4552717b4dc2a37e91cb75407c5bf9e",
+                    "80a6d275f55725ca28db5ea29eff69446df6eff6d73f3f0f581701ef8b2e63bd",
+                    "enum.signal.states.parent",States::Parent,States::parent) ||
+                !signalSlot(tableStates,8,0x22b1450) ||
+                !add(0x22b1450,0x46,
+                    "a7d795f9e11821b8cfa1474b77144c4b607bf1d3564ccdc00702db6b8dc0ce87",
+                    "c279329b849e9a51af0d10326403162c684652aaafb695c4c8ecb6da2e5a4d60",
+                    "enum.signal.states.clone",States::Clone,States::clone) ||
+                !dependency(image_+(steam_?0x183d9fb0:0x76deaa0),steam_?0xcf:0xca,steam_?
+                    "2a5bef118b305c09f70dc28d2ba0678f92a6e2a94375c2f80f54d7bfa6a99154":
+                    "d328c67b1dcb0575ea7affd114b238637e22c2763c5f5474bff90d8edd1313fe") ||
+                !dependency(image_+(steam_?0x183da850:0x76dff20),steam_?0x1a5:0x19b,steam_?
+                    "329cbf3d3ecc5d17ed6c1edc2f78ac73f986d0865212d0f5ebde4ea84d6822fa":
+                    "0b5e9febe6801d0782bd92d45e3834ef9a8ff361f047813ed029b71ca0135067") ||
+                !dependency(image_+(steam_?0x183daf70:0x76e0980),steam_?0x84:0x85,steam_?
+                    "09a89208c1762e7327e2b007fa25250a0f61d4917672f0d06c9cc795592648f8":
+                    "d53a671e873a19d472f8a7150aa2aa2716198365f7c712028aef3058f9c3dbdc") ||
+                !dependency(image_+(steam_?0x184203d0:0x77464d0),steam_?0x8a:0x85,steam_?
+                    "cff8b32e2acad51d0a947b757b17a8ee3048b66ba7735316515d40a16a43720c":
+                    "18a5a0dedf2f1d3f90af4637d32c02a8a00164f975d28ac6410132bab1ce2516") ||
+                !dependency(image_+(steam_?0x22b3eb0:0x22b0500),0xb2,steam_?
+                    "741c42b1f89f259ba8ab8bec60c923c0f0c100a0f5a1e152d18aa2144f8b76a0":
+                    "dcd4a4f440ce64ccd3240c1f2025d0849c15b006b79e443340fdc401e09fb09f") ||
+                !dependency(image_+(steam_?0x22b4e50:0x22b14a0),0x2d7,steam_?
+                    "614b42e59714542d4e6c8780197ed9290bf9ed7bdea26b3058441b9bfb090098":
+                    "614b42e59714542d4e6c8780197ed9290bf9ed7bdea26b3058441b9bfb090098") ||
+                !dependency(image_+(steam_?0xb8cf51:0xb895b1),0xa,steam_?
+                    "413da9a42fd6700e719001da3d56d8564ba6ddf51967b12482514d6fa21b1355":
+                    "1bbadb115615bed5f03ceb2763d764c6e9644e45626621683bf594c9d28e39f8") ||
+                !add(0xb895bb,0x1f,
+                    "19ac995c5acffba95f544db4b536456dce0837f49a552c1bd2bc14dc17ec1444",
+                    "3e00e09b211814607ebf16808fef4a11c95d749b34fc85a4a2ee794cb8ab1804",
+                    "enum.signal.article",SelectArticle,ArticleOriginal) ||
+                !dependency(image_+(steam_?0xc4e654:0xc4acb4),0x18,steam_?
+                    "0e43451415ebbfb882e6c8e377559844eaa2028b0585ebfe14d66785df645d94":
+                    "0e43451415ebbfb882e6c8e377559844eaa2028b0585ebfe14d66785df645d94") ||
+                !add(0xc4accc,0x16,
+                    "7dd1a263078e852999796a43710384ac34648cf6866280d96b1a098e256159a1",
+                    "661c66374cde10bf65e4e87c0635a88d1f493103562d23863b3e9ccd90d8aa43",
+                    "enum.signal.state",SelectState,StateOriginal)) return false;
             if (!dependency(image_+(steam_?0x1181704:0x117dd64),0x55,steam_?
                     "d8947d4446d85c7f0d26b05980717f1bf181ff1ea5471a502480b1fc8ae9765e":
                     "0189cc6117a0a165d60b7cabb408d7181e419bab6f38eecb60cc395ba7386471") ||
@@ -2391,6 +2501,12 @@ public:
         work::afterFormat=image_+(steam_?0xa6bcac:0xa6835c);
         TradeFilters::afterResetParent=image_+(steam_?0x20c302c:0x20bf67c);
         TradeFilters::afterReadParent=image_+(steam_?0x20c3700:0x20bfd50);
+        Articles::afterResetParent=image_+(steam_?0x183d9fc7:0x76deab7);
+        Articles::afterReadParent=image_+(steam_?0x183da86d:0x76dff3d);
+        States::afterResetParent=image_+(steam_?0x22b3f92:0x22b05e2);
+        States::afterReadParent=image_+(steam_?0x22b4490:0x22b0ae0);
+        ArticleNext=image_+(steam_?0xb8cf60:0xb895c0);
+        StateNext=image_+(steam_?0xc4e671:0xc4acd1);
         ItemFilters::afterResetParent=image_+(steam_?0x229d287:0x22998d7);
         ItemFilters::afterReadParent=image_+(steam_?0x229d35d:0x22999ad);
         KontorFilters::afterResetParent=image_+(steam_?0x2306f07:0x2303557);

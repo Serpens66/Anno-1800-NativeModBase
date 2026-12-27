@@ -31,6 +31,11 @@ EXTERN NestedPoolReject:QWORD
 EXTERN IslandOverlapOriginal:QWORD
 EXTERN IslandOverlapTest:QWORD
 EXTERN IslandOverlapReject:QWORD
+EXTERN RegionSignal:PROC
+EXTERN ArticleOriginal:QWORD
+EXTERN StateOriginal:QWORD
+EXTERN ArticleNext:QWORD
+EXTERN StateNext:QWORD
 EXTERN RegisteredOverlap:PROC
 EXTERN RegisteredProductRegion:PROC
 EXTERN ProductMaskOriginal:QWORD
@@ -429,6 +434,41 @@ SelectItemFilter PROC
 stockItemFilter:
     jmp qword ptr [ItemFilterOriginal]
 SelectItemFilter ENDP
+
+; Only the first settlement uses this table. Repeats and other
+; participants still read their own fields immediately after it.
+SelectArticle PROC
+    cmp rax,8
+    jb stockArticle
+    mov rcx,r14
+    mov edx,eax
+    xor r8d,r8d
+    sub rsp,20h
+    call RegionSignal
+    add rsp,20h
+    mov edx,eax
+    jmp qword ptr [ArticleNext]
+stockArticle:
+    jmp qword ptr [ArticleOriginal]
+SelectArticle ENDP
+
+; Keep the group separate from the state and leave FFFF reset upstream.
+SelectState PROC
+    cmp rax,8
+    jb stockState
+    sub rsp,30h
+    mov [rsp+20h],edx
+    mov rcx,rbx
+    mov edx,eax
+    mov r8d,1
+    call RegionSignal
+    mov edx,[rsp+20h]
+    add rsp,30h
+    mov r8d,eax
+    jmp qword ptr [StateNext]
+stockState:
+    jmp qword ptr [StateOriginal]
+SelectState ENDP
 
 ; All five tests have an aligned caller frame. Preserve the active
 ; condition (R9), difficulty (R9W), zero (R10) and the original index.

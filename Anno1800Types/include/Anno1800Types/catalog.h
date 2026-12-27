@@ -3635,7 +3635,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionIncidentFesti
                                                  : Layout<Tag>{Hash, 0xCE0};
     inline static constexpr Field<Tag,std::array<std::byte,32>> festivalsPerRegion{layout, 0xCC0}; // b32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionIslandSettledNewsTracker {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3700,7 +3700,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionMapTemplate {
                                                  : Layout<Tag>{Hash, 0x44};
     inline static constexpr Field<Tag,std::uint16_t> templateRegion{layout, 0x42}; // u16
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionMetaSoundConfig {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
