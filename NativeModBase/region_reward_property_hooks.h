@@ -1,6 +1,9 @@
 #pragma once
 #include "region_reward_pass.h"
 #include "item_allocation_hook_check.h"
+#ifdef NMB_ENUM_REGION_TRIAL
+#include "enum_archive_live.h"
+#endif
 
 namespace nmb::region::property_hooks {
 using Byte=unsigned char;
@@ -326,6 +329,66 @@ using Wheel=MenuConfig<&RewardCatalog::wheel>;
 using Bar=MenuConfig<&RewardCatalog::bar>;
 using BarField=ConfigField<&RewardCatalog::bar>;
 
+namespace selection {
+extern "C" {
+    void LoadCategory();
+    void StoreCategory();
+    void ResetCategories();
+    inline void (*LoadCategoryOriginal)(){},(*StoreCategoryOriginal)(){},(*ResetCategoriesOriginal)(){};
+    inline Byte *LoadCategoryContinue{},*StoreCategoryContinue{};
+}
+
+// The UI remembers its last category per mode in the final 0x80 bytes
+// of the object. Additional rows expire on both widget and world reset.
+struct Choices {
+    std::weak_ptr<const enum_archive::Directory> world;
+    uint32_t values[24][4]{};
+};
+inline std::mutex guard;
+inline std::unordered_map<const Byte*,Choices> choices;
+inline Byte* (*remove)(Byte*,unsigned){};
+extern "C" void ForgetCategories(const Byte* widget) noexcept {
+    RewardPass::NativeError error;
+    std::lock_guard lock(guard);
+    choices.erase(widget);
+}
+inline Byte* Destroy(Byte* widget,unsigned flags) {
+    ForgetCategories(widget);
+    return remove(widget,flags);
+}
+inline enum_archive::Lease resolve(unsigned ordinal,unsigned mode) {
+    if (ordinal<8 || ordinal>=32 || mode>=4) return {};
+    auto view=enum_archive::live::currentArchive();
+    auto& dir=view.directory;
+    if (!dir || !dir->regions || !dir->regions->editable(static_cast<uint16_t>(ordinal)) ||
+        !enum_archive::live::stillActive(view.key,dir,dir->receipt)) return {};
+    return dir;
+}
+extern "C" unsigned LastCategory(const Byte* widget,unsigned ordinal,unsigned mode) noexcept {
+    RewardPass::NativeError error;
+    auto world=resolve(ordinal,mode);
+    if (!world) return 0;
+    std::lock_guard lock(guard);
+    auto it=choices.find(widget);
+    if (it==choices.end() || it->second.world.lock()!=world) return 0;
+    return it->second.values[ordinal-8][mode];
+}
+extern "C" void RememberCategory(const Byte* widget,unsigned ordinal,unsigned mode,unsigned guid) noexcept {
+    RewardPass::NativeError error;
+    auto world=resolve(ordinal,mode);
+    if (!world) return;
+    try {
+        std::lock_guard lock(guard);
+        auto& row=choices[widget];
+        if (row.world.lock()!=world) row=Choices{world};
+        row.values[ordinal-8][mode]=guid;
+    } catch (const std::bad_alloc&) {
+        // A missing entry selects the first visible category.
+    }
+}
+}
+
+
 using General=InheritedConfig<&RewardCatalog::general>;
 using GeneralField=ConfigField<&RewardCatalog::general>;
 namespace incident {
@@ -618,6 +681,10 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d) {
+                before=0;
+                entry=rva==0x24a864d?Guard::Entry::Eight:Guard::Entry::Seven;
+            }
             if (rva==0x2373df0 || rva==0x2373f50 || rva==0x23741d0 || rva==0x21927f0)
                 entry=Guard::Entry::RelativeJump;
             if (rva==0x2373f50 || rva==0x2191920 || rva==0x21927f0) before=0;
@@ -645,6 +712,8 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && (rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d))
+                target=image_+rva+0x3970;
             if (steam_ && (rva==0x89b9a0 || rva==0x89cba7)) target=image_+rva+0x3950;
             if (steam_ && rva==0x18caf50) target=image_+0x18ce910;
             if (steam_ && rva==0x6eb3400) target=image_+0xf7fd478;
@@ -665,10 +734,40 @@ class Group final {
             return false;
         };
 #ifdef NMB_ENUM_REGION_TRIAL
-        auto mapSlot=[&](Byte* table,unsigned index,unsigned rva) {
+        auto mapSlot=[&](Byte* table,unsigned index,unsigned rva,unsigned steamRva=0) {
             Byte* value{};
-            return Guard::read(table+index*8,&value,8) && value==address(rva);
+            return Guard::read(table+index*8,&value,8) && value==(steam_ && steamRva?image_+steamRva:address(rva));
         };
+        {
+            auto widget=image_+(steam_?0x530ec70:0x530b6a8);
+            if (!dependency(widget,0x40,nullptr) ||
+                !mapSlot(widget,0,0x24a3d30,0x24a76a0) || !mapSlot(widget,7,0x24a3da0,0x24a7710) ||
+                !dependency(image_+(steam_?0x24a7710:0x24a3da0),0x5d0,steam_?
+                    "90d8bbdea11bba1e36bbf51499df4968e30f5e3b3c14ddddc1ed25152884bcee":
+                    "9e416a067955baf86ca9d697693e51870fd20643d1b71d2f885fae5f15dd318d") ||
+                !dependency(image_+(steam_?0x24aa4a1:0x24a6b31),0x27,steam_?
+                    "f926a1fd34c72b6ffbfdf23b4699d3bf70cf79c0430ed0323946c226cb477fe5":
+                    "f926a1fd34c72b6ffbfdf23b4699d3bf70cf79c0430ed0323946c226cb477fe5") ||
+                !dependency(image_+(steam_?0x24abf50:0x24a85e0),0x6d,steam_?
+                    "bb96586706fc62c998d2ae09c884324b4949b5e28f83b2998f81d554cfbf2763":
+                    "00479ca1ecba5d73ea5e196a0524e472df12df1c2c033c247ac8157672dfdac9")) return false;
+            if (!add(0x24a3d30,0x6d,
+                    "242d7878c905a2627e61879c64cc34fba4bd288121ec47b860b9075d66f444db",
+                    "88b9c3417c45ce4afd34794cdbefb4d51b8ebd3acf989ff1aae5307e268ea986",
+                    "enum.category.destroy",selection::Destroy,selection::remove) ||
+                !add(0x24a4370,0x35,
+                    "c6b6e8de41f5876e53927c11a423211240aa05b349c0c97e0b9692e3ed6ec2e8",
+                    "c6b6e8de41f5876e53927c11a423211240aa05b349c0c97e0b9692e3ed6ec2e8",
+                    "enum.category.reset",selection::ResetCategories,selection::ResetCategoriesOriginal) ||
+                !add(0x24a6b58,0x46,
+                    "dcf43d69dfc8b066adb06ccd426d088079fc78296430046a5d863d58c73d0501",
+                    "ebc4dbd8304fb58b700754b1c4b8a672de922bd4ea1595d1367519bd18583024",
+                    "enum.category.load",selection::LoadCategory,selection::LoadCategoryOriginal) ||
+                !add(0x24a864d,0x5e,
+                    "c7453a4a2f1f1f2b5d429fd1edff500904a90e37b9cb5d2bfcfd13e27a3d9942",
+                    "188004e6fb31ff615f2a5ac95eaab866e5f2ac7b24829fa4d006f1a56031a765",
+                    "enum.category.store",selection::StoreCategory,selection::StoreCategoryOriginal)) return false;
+        }
         {
             auto wheel=image_+(steam_?0x52ef200:0x52eb990);
             auto bar=image_+(steam_?0x52dbc50:0x52d8480);
@@ -1529,6 +1628,8 @@ public:
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
         if (checked_) {
+            selection::LoadCategoryContinue=image_+(steam_?0x24aa4da:0x24a6b6a);
+            selection::StoreCategoryContinue=image_+(steam_?0x24abfcc:0x24a865c);
             incident::base=image_;
             incident::steam=steam_;
             incident::UnlockContinue=image_+(steam_?0x8a050d:0x89cbbd);

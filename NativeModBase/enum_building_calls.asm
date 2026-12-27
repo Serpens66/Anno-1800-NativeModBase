@@ -1,6 +1,14 @@
 option casemap:none
 EXTERN ProjectRow:PROC
 IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN LoadCategoryOriginal:QWORD
+EXTERN LoadCategoryContinue:QWORD
+EXTERN StoreCategoryOriginal:QWORD
+EXTERN StoreCategoryContinue:QWORD
+EXTERN ResetCategoriesOriginal:QWORD
+EXTERN LastCategory:PROC
+EXTERN RememberCategory:PROC
+EXTERN ForgetCategories:PROC
 EXTERN ExtraGenerator:PROC
 EXTERN ExtraObject:PROC
 EXTERN ExtraDecoration:PROC
@@ -264,6 +272,54 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; The three callers already provide aligned shadow space. Reject mode
+; and region independently before forming a native array index.
+LoadCategory PROC
+    mov eax,[rbx+13ch]
+    cmp eax,4
+    jae categoryNone
+    cmp r8,8
+    jb categoryReadStock
+    cmp r8,32
+    jae categoryNone
+    sub rsp,30h
+    mov [rsp+20h],rdx
+    mov edx,r8d
+    mov r8d,eax
+    mov rcx,rbx
+    call LastCategory
+    mov rdx,[rsp+20h]
+    add rsp,30h
+    jmp qword ptr [LoadCategoryContinue]
+categoryNone:
+    xor eax,eax
+    jmp qword ptr [LoadCategoryContinue]
+categoryReadStock:
+    jmp qword ptr [LoadCategoryOriginal]
+LoadCategory ENDP
+
+StoreCategory PROC
+    cmp eax,4
+    jae categorySkip
+    cmp cx,8
+    jb categoryWriteStock
+    movzx edx,cx
+    mov rcx,rbx
+    mov r8d,eax
+    mov r9d,edi
+    call RememberCategory
+categorySkip:
+    jmp qword ptr [StoreCategoryContinue]
+categoryWriteStock:
+    jmp qword ptr [StoreCategoryOriginal]
+StoreCategory ENDP
+
+ResetCategories PROC
+    mov rcx,rsi
+    call ForgetCategories
+    jmp qword ptr [ResetCategoriesOriginal]
+ResetCategories ENDP
 
 ; The caller already has an aligned shadow area. Its area scope uses
 ; +20h..+37h. Store one mask at +38h for both native weight passes.
