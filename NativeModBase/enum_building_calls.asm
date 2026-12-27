@@ -1,6 +1,12 @@
 option casemap:none
 EXTERN ProjectRow:PROC
 IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN VisibleOriginal:QWORD
+EXTERN VisibleSettings:QWORD
+EXTERN VisibleRelease:QWORD
+EXTERN VisibleUpdateReturn:QWORD
+EXTERN VisibleSceneReturn:QWORD
+EXTERN VisibleList:PROC
 EXTERN ChooseListOriginal:QWORD
 EXTERN BuildingListContinue:QWORD
 EXTERN OrnamentListContinue:QWORD
@@ -276,6 +282,41 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; Native selector has already pinned the profile at +28h. Return via
+; its reference release, with RDI pointing to the caller-owned range.
+SelectVisibleList PROC
+    cmp word ptr [rax+18h],8
+    jb visibleStock
+    cmp word ptr [rax+18h],32
+    jae visibleStock
+    cmp esi,1
+    ja visibleStock
+    mov rcx,[rsp+48h]
+    cmp rcx,[VisibleUpdateReturn]
+    je visibleExtra
+    cmp rcx,[VisibleSceneReturn]
+    jne visibleStock
+visibleExtra:
+    movzx ebx,word ptr [rax+18h]
+    mov rcx,[rsp+28h]
+    call qword ptr [VisibleSettings]
+    movzx edx,word ptr [rax+rsi*2+4d0h]
+    cmp edx,2
+    jae visibleEmpty
+    lea edx,[rdx+rsi*2]
+    mov ecx,ebx
+    call VisibleList
+    test rax,rax
+    jz visibleEmpty
+    mov rdi,rax
+    jmp qword ptr [VisibleRelease]
+visibleEmpty:
+    add rdi,0a8h
+    jmp qword ptr [VisibleRelease]
+visibleStock:
+    jmp qword ptr [VisibleOriginal]
+SelectVisibleList ENDP
 
 ; R8 holds the signed region, RCX its row index. Native loops retain
 ; the header on the stack and read only begin/end. The caller has

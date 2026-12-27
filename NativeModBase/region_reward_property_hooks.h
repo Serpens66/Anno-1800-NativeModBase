@@ -331,6 +331,9 @@ using BarField=ConfigField<&RewardCatalog::bar>;
 
 namespace selection {
 extern "C" {
+    void SelectVisibleList();
+    inline void (*VisibleOriginal)(){};
+    inline Byte *VisibleRelease{},*VisibleSettings{},*VisibleUpdateReturn{},*VisibleSceneReturn{};
     void ChooseCategoryList();
     inline void (*ChooseListOriginal)(){};
     inline Byte *BuildingListContinue{},*OrnamentListContinue{};
@@ -371,6 +374,34 @@ extern "C" const ListFrame::Range* ExtraCategoryList(const Byte* property,unsign
     frame->rows=std::move(rows);
     frame->range={list.data(),list.data()+list.size()};
     return &frame->range;
+}
+
+// Only the two audited callers borrow a header, and neither stores it.
+inline void (*update)(Byte*,unsigned,unsigned,unsigned,unsigned){};
+inline void (*secondScene)(Byte*){};
+inline Byte* image{};
+inline bool steam{};
+inline void Update(Byte* cache,unsigned mode,unsigned building,unsigned context,unsigned category) {
+    RewardPass::NativeError error;
+    ListFrame frame;
+    update(cache,mode,building,context,category);
+    error.value=GetLastError();
+}
+inline void SecondScene(Byte* widget) {
+    RewardPass::NativeError error;
+    ListFrame frame;
+    secondScene(widget);
+    error.value=GetLastError();
+}
+extern "C" const ListFrame::Range* VisibleList(unsigned ordinal,unsigned column) noexcept {
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket || !ListFrame::top) return nullptr;
+    sessions::Sessions assets(image,steam?sessions::steamLayout:sessions::ubisoftLayout);
+    auto property=assets.constructionMenu();
+    if (!property || pinGameplay(pass)!=ticket) return nullptr;
+    return ExtraCategoryList(property,ordinal,column);
 }
 
 // The UI remembers its last category per mode in the final 0x80 bytes
@@ -716,6 +747,7 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x23b9924) before=0;
             if (rva==0x24a67ab || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d) {
                 before=0;
                 entry=rva==0x24a864d?Guard::Entry::Eight:Guard::Entry::Seven;
@@ -747,7 +779,7 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
-            if (steam_ && (rva==0x24a6700 || rva==0x24a67ab || rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d))
+            if (steam_ && (rva==0x24bafe0 || rva==0x24a6700 || rva==0x24a67ab || rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d))
                 target=image_+rva+0x3970;
             if (steam_ && (rva==0x89b9a0 || rva==0x89cba7)) target=image_+rva+0x3950;
             if (steam_ && rva==0x18caf50) target=image_+0x18ce910;
@@ -774,6 +806,27 @@ class Group final {
             return Guard::read(table+index*8,&value,8) && value==(steam_ && steamRva?image_+steamRva:address(rva));
         };
         {
+            if (!dependency(address(0x23b9890),0x94,steam_?
+                    "425ac624d935b7f521c92b22f12097a14c4e8adccc03e13302a2cc979554ab1f":
+                    "758f41b6c3f950a78776ccf5a0830def1ff5502f53f09bf3ba3c151f035f81be") ||
+                !dependency(address(0x20191e0),0xfd,steam_?
+                    "e23c61b4abb68d3354d53291a75913385a2130fccfeb94167950e83ec6997357":
+                    "d7536e98c36dd6ef4d399793187dcc2bc2d76bc4bee60d6399da8ea4b4e52bbe") ||
+                !dependency(image_+(steam_?0x21c3e0:0x219040),0xb6,steam_?
+                    "e42e81ae737dc54104aec531a6e9d76e611e8d79870c9ecaa52bcb9c32df751e":
+                    "0db4ae512427c730e4e23dd87b9f5c127a7b7e834cca7339712f058c59d80c7a") ||
+                !add(0x23b96c0,0x1d0,
+                    "a449694814c3a21527f2697e0e7f989fda54b91a2360ceb25b18f45573e66f7e",
+                    "54e39d2e287ec6a5bf0556aae72fd0d3311dabce880c6dec22c8a68bc6d6560b",
+                    "enum.category.update",selection::Update,selection::update) ||
+                !add(0x24bafe0,0x2dc,
+                    "bcc9ddc01879957bf8d4ea3c4052c67fc42527ec8fe131821e4306ba563ee761",
+                    "7ebaede7b765f3a5948ed7c36d3b891a18efcfb8792eaf336bfbafe3595ac77a",
+                    "enum.category.second",selection::SecondScene,selection::secondScene) ||
+                !add(0x23b9924,0x20b,
+                    "3b4e075921e5c0fd23d8e4f04a562a9522affbbf07439d34c8c9797b653104db",
+                    "2d061b889cbbcb0aefc806574f5c9ccf13bddf8b253052310793a076e23faccc",
+                    "enum.category.visible",selection::SelectVisibleList,selection::VisibleOriginal)) return false;
             auto widget=image_+(steam_?0x530ec70:0x530b6a8);
             if (!dependency(widget,0x40,nullptr) ||
                 !mapSlot(widget,0,0x24a3d30,0x24a76a0) || !mapSlot(widget,7,0x24a3da0,0x24a7710) ||
@@ -1671,6 +1724,12 @@ public:
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
         if (checked_) {
+            selection::image=image_;
+            selection::steam=steam_;
+            selection::VisibleRelease=image_+(steam_?0x23bd2ef:0x23b993f);
+            selection::VisibleSettings=image_+(steam_?0x21c3e0:0x219040);
+            selection::VisibleUpdateReturn=image_+(steam_?0x23bd08b:0x23b96db);
+            selection::VisibleSceneReturn=image_+(steam_?0x24be9bc:0x24bb04c);
             selection::BuildingListContinue=image_+(steam_?0x24aa317:0x24a69a7);
             selection::OrnamentListContinue=image_+(steam_?0x24aa13f:0x24a67cf);
             selection::LoadCategoryContinue=image_+(steam_?0x24aa4da:0x24a6b6a);

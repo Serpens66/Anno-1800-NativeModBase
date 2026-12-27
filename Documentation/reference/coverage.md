@@ -362,4 +362,4 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 
 - [Session selection and manager identity inside the save worker](../reverse-engineering/enum-profile-comparison.md#session-selection-and-manager-identity-inside-the-save-worker) follows the session key through both manager lookups, TLS restoration, overlapping producers and retained output pairs. The test uses pre-existing result nodes.
 
-- [Construction category lists and visibility](../reverse-engineering/enum-profile-comparison.md#construction-category-lists-and-visibility) pairs the first scene's list and selection paths and identifies both direct callers of the separate visibility selector.
+- [Construction category lists and visibility](../reverse-engineering/enum-profile-comparison.md#construction-category-lists-and-visibility) pairs the first scene's list and selection paths and identifies both direct callers of the separate visibility selector. The [follow-up](../reverse-engineering/enum-profile-comparison.md#paired-visibility-selector-and-category-state) covers settings, profile release and propagation of a cached child state.

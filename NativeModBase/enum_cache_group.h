@@ -20,7 +20,7 @@ inline HookRegistry* owner{};
 inline std::array<void*,8> workers{};
 inline std::optional<region::property_hooks::Group> properties;
 #ifdef NMB_ENUM_REGION_TRIAL
-inline std::array<void*,94> rewardSites{};
+inline std::array<void*,97> rewardSites{};
 #else
 inline std::array<void*,6> rewardSites{};
 #endif

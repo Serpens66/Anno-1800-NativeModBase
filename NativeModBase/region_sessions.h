@@ -5,9 +5,9 @@
 #include <optional>
 
 namespace nmb::region::sessions {
-struct Layout { uint32_t registry,session,region,street,bridge,balancing,incident,communication; };
-inline constexpr Layout ubisoftLayout{0x62d5060,0x20228e0,0x20227e0,0x200d3e0,0x2007be0,0x202d7e0,0x20287e0,0x2028ae0};
-inline constexpr Layout steamLayout{0x62da330,0x2026290,0x2026190,0x2010d90,0x200b590,0x2031190,0x202c190,0x202c490};
+struct Layout { uint32_t registry,session,region,street,bridge,balancing,incident,communication,constructionMenu; };
+inline constexpr Layout ubisoftLayout{0x62d5060,0x20228e0,0x20227e0,0x200d3e0,0x2007be0,0x202d7e0,0x20287e0,0x2028ae0,0x20191e0};
+inline constexpr Layout steamLayout{0x62da330,0x2026290,0x2026190,0x2010d90,0x200b590,0x2031190,0x202c190,0x202c490,0x201cb90};
 
 // Used within an externally pinned registry generation only. Missing
 // assets must be recognized before the native resolver returns its 8.
@@ -32,6 +32,9 @@ class Sessions final {
     }
 public:
     Sessions(const unsigned char* image,Layout layout):image_(image),layout_(layout) {}
+    const unsigned char* constructionMenu() const {
+        return static_cast<const unsigned char*>(property(25000035,layout_.constructionMenu));
+    }
     const unsigned char* generalIncident() const {
         return static_cast<const unsigned char*>(property(0x1e887f,layout_.incident));
     }

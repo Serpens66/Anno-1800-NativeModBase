@@ -285,4 +285,4 @@ The object foundations chapter calls the TLS +15A8 object session-facing. It is 
 
 ### Construction menu region limit
 
-The first scene can read a list while the [visibility selector](../reverse-engineering/enum-profile-comparison.md#construction-category-lists-and-visibility) still rejects region 8. A successful GUID traversal alone does not demonstrate visible tabs or a selectable building.
+The first scene can read a list while the [visibility selector](../reverse-engineering/enum-profile-comparison.md#construction-category-lists-and-visibility) rejects region 8 in Vanilla. The [paired trial](../reverse-engineering/enum-profile-comparison.md#paired-visibility-selector-and-category-state) reaches both callers and computes a parent state from a prepared child. Live tabs and selectable buildings remain unverified.
