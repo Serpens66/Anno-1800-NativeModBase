@@ -5,6 +5,7 @@ EXTERN ExtraGenerator:PROC
 EXTERN ExtraObject:PROC
 EXTERN ExtraDecoration:PROC
 EXTERN SelectAiChild:PROC
+EXTERN FinishDefenseScan:PROC
 ENDIF
 
 .code
@@ -193,6 +194,21 @@ AiChild PROC FRAME
     add rsp,58h
     ret
 AiChild ENDP
+
+; The next property lookup follows both vanilla defense loops. Pass
+; nonvolatile registers as opaque values until the return PC is checked.
+DefenseScan PROC FRAME
+    sub rsp,28h
+    .allocstack 28h
+    .endprolog
+    mov rdx,[rsp+28h]
+    mov r8,rsi
+    mov r9,rbx
+    mov [rsp+20h],r14
+    call FinishDefenseScan
+    add rsp,28h
+    ret
+DefenseScan ENDP
 ENDIF
 
 END

@@ -502,6 +502,12 @@ int check(Byte* base,bool steam) {
             float actual{};
             memcpy(&actual,record+0x134,4);
             VERIFY(eight.adjust(mask,guid,1.25f)==actual && full.adjust(mask,guid,1.25f)==actual);
+            // Continue from the native result without applying air factors twice
+            // or resuming after a terminating ground hit.
+            for (auto extra:{0x100u,0x80000000u,0x80000100u}) {
+                VERIFY(!eight.continueScan(mask|extra,guid,actual));
+                VERIFY(full.continueScan(mask|extra,guid,actual)==full.adjust(mask|extra,guid,1.25f));
+            }
         }
         for (auto kind:{0u,3u,4u,5u,65535u}) for (float amount:{-10.5f,11.75f,
             std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN()}) {

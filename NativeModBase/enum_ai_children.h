@@ -497,8 +497,59 @@ struct DefenseDemand {
     }
 };
 
+using Property=const Byte*(*)(const Byte*);
+inline Property nextProperty{};
+extern "C" void DefenseScan();
+inline void extendScan(const Byte* asset,Byte* record,const Byte* config,const Byte* defense) {
+    using Building=anno1800::game::RegionConstructionBuilding;
+    using Detail=anno1800::game::RegionDefenseProperty;
+    if (!defense) return;
+    auto mask=c::read<uint32_t>(record,Building::regions.offset);
+    if (!(mask>>8)) return;
+    auto ticket=pin(manager());
+    if (!ticket) return;
+    auto view=ticket->defenses.get(config);
+    if (!view) return;
+    // Without property 30B the game jumps directly to the second scan.
+    // Recheck the presence under the same serialized asset lifetime.
+    auto costs=reinterpret_cast<Property>(scheduler::base+(scheduler::steam?0x202ad90:0x20273e0));
+    bool maintenance=costs(asset)!=nullptr;
+    if (pin(manager())!=ticket || ticket->defenses.get(config)!=view) return;
+    if (maintenance) {
+        auto adjusted=view->continueScan(mask,c::read<uint32_t>(record,Building::assetGuid.offset),
+                                         c::read<float>(record,Building::maintenance.offset));
+        if (adjusted) memcpy(record+Building::maintenance.offset,&*adjusted,sizeof(float));
+    }
+    // Any native bit already supplied the lowest set bit and its scale.
+    if (!(mask&0xff)) {
+        auto selected=view->select(mask,c::read<uint16_t>(defense,Detail::kind.offset),
+                                   c::read<float>(defense,Detail::base.offset));
+        if (selected) record[Building::radius.offset]=selected->amount;
+    }
+}
+extern "C" const Byte* FinishDefenseScan(const Byte* asset,const Byte* pc,Byte* record,
+                                         const Byte* config,const Byte* defense) {
+    if (pc==scheduler::base+(scheduler::steam?0x18cd3d7:0x18c9a17)) {
+        region::RewardPass::NativeError error;
+        extendScan(asset,record,config,defense);
+    }
+    return nextProperty(asset);
+}
+
 struct Site { unsigned u,s,nu,ns; const char *hu,*hs; };
 inline constexpr Site sites[]{
+    {0x18c9db8,0x18cd778,0x18,0x18,
+     "d5db39449730ed5781c6f86dcbe4247ef9daca58acc70436ae4005d2f69adeba",
+     "7f0403eb8f6ab1b5bbc09374bb06febfd6d7d609f58b8a186ee0bda1616750ca"},
+    {0x18c9110,0x18ccad0,0x907,0x907,
+     "f4667f418a7199cc9573f93631b5a7425ef49aa0bafec6526a5933e936504016",
+     "0ab949cac39be99f80a605556a4e5a93e3a8cd3e3812599147252d3378a8345a"},
+    {0x200a4e0,0x200de90,0xfd,0xfd,
+     "e296a6674c635d516ade6abdf66fb0121493986888e4077fcbff797c1cc97cdd",
+     "41bf9099b8a8c74943306289ed37292af0cff54d5f6b35f643e9a337bab8de5e"},
+    {0x20273e0,0x202ad90,0xfd,0xfd,
+     "3da192197e68438e9bb01a983de8e957ed616a83596334b53900b5114a288aba",
+     "035a32d97e7736d9ca619a675051df4ad9ade113b71fe9d97c570812bf5818dd"},
     {0x14892d0,0x148cc90,0x74,0x74,
      "6e34a5a5a08ce2ad36159d8e83f1f624d7d38784b4c8a7656d0bea4bc13f52d8",
      "6e34a5a5a08ce2ad36159d8e83f1f624d7d38784b4c8a7656d0bea4bc13f52d8"},
@@ -681,7 +732,7 @@ inline constexpr Site sites[]{
 class Plan {
     Byte* base_;
     bool steam_;
-    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_;
+    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_;
 public:
     Plan(Byte* base,bool steam):base_(base),steam_(steam),
         spec_{"enum.construction.reset",base+(steam?0x18c7470:0x18c3ab0),
@@ -703,11 +754,13 @@ public:
         demand_{"enum.construction.demand",base+(steam?0x146adc0:0x1467400),
                 reinterpret_cast<void*>(DefenseDemand::Run),reinterpret_cast<void**>(&DefenseDemand::original),0,0x2e8},
         runtime_{"enum.construction.owner",base+(steam?0x1453af0:0x1450130),
-                reinterpret_cast<void*>(DefenseDemand::Runtime),reinterpret_cast<void**>(&DefenseDemand::runtime),0,0x7e} {}
+                reinterpret_cast<void*>(DefenseDemand::Runtime),reinterpret_cast<void**>(&DefenseDemand::runtime),0,0x7e},
+        scan_{"enum.construction.defense.scan",base+(steam?0x202bf90:0x20285e0),
+                reinterpret_cast<void*>(DefenseScan),reinterpret_cast<void**>(&nextProperty),0,0xfd} {}
     bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target || p==sort_.target || p==select_.target ||
-        p==process_.target || p==merge_.target || p==eligibility_.target || p==demand_.target || p==runtime_.target;}
+        p==process_.target || p==merge_.target || p==eligibility_.target || p==demand_.target || p==runtime_.target || p==scan_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
-        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_},nullptr,false)) return false;
+        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_},nullptr,false)) return false;
         Byte code[0xa3c];
         auto dependency=[&](Byte* p,unsigned n) {
             auto start=reinterpret_cast<uintptr_t>(p);
@@ -758,7 +811,10 @@ public:
             !Guard::verify(runtime_,code,0x7e,steam_?
                 "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a":
                 "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",phase,Guard::Entry::Eleven)) return false;
-        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_}) {
+        if (!Guard::verify(scan_,code,0xfd,steam_?
+                "02d7f17e525415242aed10b85d12c8389e9a02d643e1fc4cd7260e20e4805351":
+                "1db1df86b73b4a356148344edc504dd0cadb7609dff600700940d068375411b6",phase,Guard::Entry::Seven)) return false;
+        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_}) {
             if (stage) {
                 if (!stage->require(hook)) return false;
             } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {

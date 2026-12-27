@@ -3288,11 +3288,14 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionB
                                                  : Layout<Tag>{Hash, 0x1A4};
     inline static constexpr Field<Tag,std::uintptr_t> next{layout, 0x0}; // ptr
     inline static constexpr Field<Tag,std::uint32_t> building{layout, 0x10}; // u32
+    inline static constexpr Field<Tag,std::uint32_t> assetGuid{layout, 0x18}; // u32
     inline static constexpr Field<Tag,std::uint8_t> kind{layout, 0x1C}; // u8
     inline static constexpr Field<Tag,std::uint32_t> inputs{layout, 0xD0}; // u32
     inline static constexpr Field<Tag,std::int32_t> inputCount{layout, 0x120}; // i32
     inline static constexpr Field<Tag,std::uint32_t> primary{layout, 0x128}; // u32
     inline static constexpr Field<Tag,float> outputAmount{layout, 0x12C}; // f32
+    inline static constexpr Field<Tag,float> maintenance{layout, 0x134}; // f32
+    inline static constexpr Field<Tag,std::uint8_t> radius{layout, 0x152}; // u8
     inline static constexpr Field<Tag,std::uint32_t> list{layout, 0x160}; // u32
     inline static constexpr Field<Tag,std::uint32_t> length{layout, 0x16C}; // u32
     inline static constexpr Field<Tag,std::uint32_t> regions{layout, 0x184}; // u32
@@ -3470,6 +3473,15 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionDefenseLayer 
     inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x8)
                                                  : Layout<Tag>{Hash, 0x8};
     inline static constexpr Field<Tag,std::uintptr_t> context{layout, 0x0}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionDefenseProperty {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
+    inline static constexpr Field<Tag,std::uint16_t> kind{layout, 0x10}; // u16
+    inline static constexpr Field<Tag,float> base{layout, 0x20}; // f32
 };
 // region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionGlobalConfig {
@@ -5497,6 +5509,8 @@ using RegionDefenseDemand = detail::RegionDefenseDemand<profiles::ubisoft34203, 
 static_assert(RegionDefenseDemand::layout.extent > 0);
 using RegionDefenseLayer = detail::RegionDefenseLayer<profiles::ubisoft34203, true>;
 static_assert(RegionDefenseLayer::layout.extent > 0);
+using RegionDefenseProperty = detail::RegionDefenseProperty<profiles::ubisoft34203, true>;
+static_assert(RegionDefenseProperty::layout.extent > 0);
 using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::ubisoft34203, true>;
 static_assert(RegionGlobalConfig::layout.extent > 0);
 using RegionGlobalConfigClone = detail::RegionGlobalConfigClone<profiles::ubisoft34203, true>;
@@ -6474,6 +6488,8 @@ using RegionDefenseDemand = detail::RegionDefenseDemand<profiles::ubisoft34203>;
 static_assert(RegionDefenseDemand::layout.extent > 0);
 using RegionDefenseLayer = detail::RegionDefenseLayer<profiles::ubisoft34203>;
 static_assert(RegionDefenseLayer::layout.extent > 0);
+using RegionDefenseProperty = detail::RegionDefenseProperty<profiles::ubisoft34203>;
+static_assert(RegionDefenseProperty::layout.extent > 0);
 using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::ubisoft34203>;
 static_assert(RegionGlobalConfig::layout.extent > 0);
 using RegionGlobalConfigClone = detail::RegionGlobalConfigClone<profiles::ubisoft34203>;
@@ -7452,6 +7468,8 @@ using RegionDefenseDemand = detail::RegionDefenseDemand<profiles::steam34201>;
 static_assert(RegionDefenseDemand::layout.extent > 0);
 using RegionDefenseLayer = detail::RegionDefenseLayer<profiles::steam34201>;
 static_assert(RegionDefenseLayer::layout.extent > 0);
+using RegionDefenseProperty = detail::RegionDefenseProperty<profiles::steam34201>;
+static_assert(RegionDefenseProperty::layout.extent > 0);
 using RegionGlobalConfig = detail::RegionGlobalConfig<profiles::steam34201>;
 static_assert(RegionGlobalConfig::layout.extent > 0);
 using RegionGlobalConfigClone = detail::RegionGlobalConfigClone<profiles::steam34201>;

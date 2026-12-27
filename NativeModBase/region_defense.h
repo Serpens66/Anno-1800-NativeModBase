@@ -142,6 +142,17 @@ public:
         }
         return initial;
     }
+    // The native loop has applied the first eight rows. A ground hit
+    // terminates that loop, whereas air hits still permit later matches.
+    std::optional<float> continueScan(uint32_t mask,uint32_t guid,float value) const noexcept {
+        if (!valid(mask)) return {};
+        for (size_t i=0;i<8;++i) {
+            if (!(mask&(1u<<i))) continue;
+            for (auto item:rows_[i].ground.items)
+                if (item.guid==guid) return value;
+        }
+        return adjust(mask&~0xffu,guid,value);
+    }
     std::optional<Selection> select(uint32_t mask,uint16_t type,float base) const noexcept {
         if (!valid(mask)) return {};
         const bool air=type==4;
