@@ -2346,6 +2346,14 @@ template<const char (&Hash)[65], bool Paired = false> struct MenuRegionNode {
     inline static constexpr Field<Tag,std::uint16_t> ordinal{layout, 0x10}; // u16
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x14}; // u32
 };
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct MenuSimulation {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x250)
+                                                 : Layout<Tag>{Hash, 0x250};
+    inline static constexpr Field<Tag,std::uintptr_t> displayed{layout, 0x248}; // ptr
+};
 // vanilla.def | Both | vanilla-hotel-restore-20261214.md
 template<const char (&Hash)[65], bool Paired = false> struct MeshPlacementAsset {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5341,6 +5349,8 @@ using MenuRegionIndex = detail::MenuRegionIndex<profiles::ubisoft34203, true>;
 static_assert(MenuRegionIndex::layout.extent > 0);
 using MenuRegionNode = detail::MenuRegionNode<profiles::ubisoft34203, true>;
 static_assert(MenuRegionNode::layout.extent > 0);
+using MenuSimulation = detail::MenuSimulation<profiles::ubisoft34203, true>;
+static_assert(MenuSimulation::layout.extent > 0);
 using MeshPlacementAsset = detail::MeshPlacementAsset<profiles::ubisoft34203, true>;
 static_assert(MeshPlacementAsset::layout.extent > 0);
 using MetaCollector = detail::MetaCollector<profiles::ubisoft34203, true>;
@@ -6332,6 +6342,8 @@ using MenuRegionIndex = detail::MenuRegionIndex<profiles::ubisoft34203>;
 static_assert(MenuRegionIndex::layout.extent > 0);
 using MenuRegionNode = detail::MenuRegionNode<profiles::ubisoft34203>;
 static_assert(MenuRegionNode::layout.extent > 0);
+using MenuSimulation = detail::MenuSimulation<profiles::ubisoft34203>;
+static_assert(MenuSimulation::layout.extent > 0);
 using MeshPlacementAsset = detail::MeshPlacementAsset<profiles::ubisoft34203>;
 static_assert(MeshPlacementAsset::layout.extent > 0);
 using MetaCollector = detail::MetaCollector<profiles::ubisoft34203>;
@@ -7324,6 +7336,8 @@ using MenuRegionIndex = detail::MenuRegionIndex<profiles::steam34201>;
 static_assert(MenuRegionIndex::layout.extent > 0);
 using MenuRegionNode = detail::MenuRegionNode<profiles::steam34201>;
 static_assert(MenuRegionNode::layout.extent > 0);
+using MenuSimulation = detail::MenuSimulation<profiles::steam34201>;
+static_assert(MenuSimulation::layout.extent > 0);
 using MeshPlacementAsset = detail::MeshPlacementAsset<profiles::steam34201>;
 static_assert(MeshPlacementAsset::layout.extent > 0);
 using MetaCollector = detail::MetaCollector<profiles::steam34201>;

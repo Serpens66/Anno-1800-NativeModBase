@@ -90,6 +90,11 @@ private:
         return PinResult::Updated;
     }
 public:
+    bool vanilla(const archive::ArchiveView& view,RegionAsset session) const noexcept {
+        NmbEnumPin unused{};
+        return view.directory==directory_ && session.ordinal<8 &&
+            identify(view,session,{},unused)==PinResult::Vanilla;
+    }
     PinResult open(const archive::ArchiveView& view,RegionAsset session,std::optional<uint16_t> peer,
                    const archive::MenuSeed& seed,archive::MenuValues& output,
                    enum_sources::Dispatch dispatch) const noexcept {

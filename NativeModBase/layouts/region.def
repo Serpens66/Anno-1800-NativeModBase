@@ -325,6 +325,10 @@ NMB_LAYOUT(ArchiveSessionGroup, Both, "enum-profile-comparison.md")
 NMB_FIELD(pending, 0x10, u32)
 NMB_END()
 
+NMB_LAYOUT(MenuSimulation, Both, "enum-profile-comparison.md")
+NMB_FIELD(displayed, 0x248, ptr)
+NMB_END()
+
 // Region index traversed by the construction menu pin writer.
 NMB_LAYOUT(MenuRegionIndex, Both, "enum-profile-comparison.md")
 NMB_FIELD(head, 0x208, ptr)

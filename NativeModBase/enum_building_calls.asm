@@ -1,6 +1,8 @@
 option casemap:none
 EXTERN ProjectRow:PROC
 IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN PinRowOriginal:QWORD
+EXTERN PinRowEnd:QWORD
 EXTERN OrnamentsOriginal:QWORD
 EXTERN OrnamentsContinue:QWORD
 EXTERN ToggleOriginal:QWORD
@@ -291,6 +293,20 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; The movie can report a larger count after resize. R12 still borrows
+; the input range. RBX is assigned by the displaced LEA or restored on exit.
+CheckPinRow PROC
+    mov rbx,[r12+8]
+    sub rbx,[r12]
+    jb endPinRows
+    shr rbx,3
+    cmp rsi,rbx
+    jae endPinRows
+    jmp qword ptr [PinRowOriginal]
+endPinRows:
+    jmp qword ptr [PinRowEnd]
+CheckPinRow ENDP
 
 ; Only zero/nonzero is live at TEST RCX,RCX. The game resets mode 1
 ; on an empty list and sends the availability bit to the movie.

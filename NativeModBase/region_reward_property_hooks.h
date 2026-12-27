@@ -397,6 +397,31 @@ inline void (*secondScene)(Byte*){};
 inline Byte* image{};
 inline bool steam{};
 
+inline std::optional<RegionAsset> displayedRegion() {
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket || !image) return {};
+    const auto world=archive::currentArchive();
+    if (!world.directory || !world.key.manager) return {};
+    auto displayed=[&]()->Byte* {
+        Byte *base{},*context{};
+        std::memcpy(&base,image+(steam?0x62bc260:0x62b6f80),sizeof base);
+        if (reinterpret_cast<uintptr_t>(base)>8 && base-8==world.key.manager)
+            std::memcpy(&context,base-8+anno1800::game::MenuSimulation::displayed.offset,sizeof context);
+        return context;
+    };
+    auto context=displayed();
+    if (!context) return {};
+    auto guid=reinterpret_cast<uint32_t(*)(Byte*)>(image+(steam?0x2a8240:0x2a4f50))(context);
+    if (!guid || pinGameplay(pass)!=ticket || displayed()!=context) return {};
+    sessions::Sessions assets(image,steam?sessions::steamLayout:sessions::ubisoftLayout);
+    auto ordinal=assets.regionOrdinal(guid);
+    if (!ordinal || *ordinal>=32 || pinGameplay(pass)!=ticket || displayed()!=context ||
+        archive::currentArchive().directory!=world.directory) return {};
+    return RegionAsset{guid,*ordinal};
+}
+
 // Only on the UI thread with a stable player context. Keep the key and
 // roster borrowed for this lookup. A raw zero can also mean no match.
 inline std::optional<uint16_t> menuPeer() {
@@ -498,6 +523,8 @@ inline std::optional<PinRoutes> menuRoutes(const enum_archive::Lease& world) try
     return result;
 } catch (const std::bad_alloc&) {
     return {};
+} catch (const std::length_error&) {
+    return {};
 }
 inline void Update(Byte* cache,unsigned mode,unsigned building,unsigned context,unsigned category) {
     RewardPass::NativeError error;
@@ -573,6 +600,9 @@ extern "C" void RememberCategory(const Byte* widget,unsigned ordinal,unsigned mo
 }
 
 
+}
+#include "region_menu_actions.h"
+namespace nmb::region::property_hooks {
 using General=InheritedConfig<&RewardCatalog::general>;
 using GeneralField=ConfigField<&RewardCatalog::general>;
 namespace incident {
@@ -870,6 +900,10 @@ class Group final {
                 entry=rva==0x24a6434?Guard::Entry::Eight:Guard::Entry::Seven;
             }
             if (rva==0x23b9924) before=0;
+            if (rva==0x24aa3aa || rva==0x24aafe0 || rva==0x24ac150) {
+                entry=rva==0x24ac150?Guard::Entry::Seven:Guard::Entry::Eight;
+                before=0;
+            }
             if (rva==0x24a67ab || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d) {
                 before=0;
                 entry=rva==0x24a864d?Guard::Entry::Eight:Guard::Entry::Seven;
@@ -901,7 +935,8 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
-            if (steam_ && (rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6434 || rva==0x24a6700 ||
+            if (steam_ && (rva==0x24ac150 || rva==0x24aafe0 || rva==0x24aa350 || rva==0x24aa3aa ||
+                           rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6434 || rva==0x24a6700 ||
                            rva==0x24a67ab || rva==0x24a6b58 || rva==0x24a864d || rva==0x24ac641 || rva==0x24bafe0))
                 target=image_+rva+0x3970;
             if (steam_ && (rva==0x89b9a0 || rva==0x89cba7)) target=image_+rva+0x3950;
@@ -929,7 +964,35 @@ class Group final {
             return Guard::read(table+index*8,&value,8) && value==(steam_ && steamRva?image_+steamRva:address(rva));
         };
         {
-            if (!dependency(image_+(steam_?0x3de320:0x3db030),9,steam_?
+            if (!add(0x24aafe0,0x23c,
+                    "94d61697bd46714f5a10196b853db5154b28c750e123fb3ef704e670cceb91d8",
+                    "351553d2e7e6bc2d80c41204a39695169de1f6d4a540e7912fe2e069782dc836",
+                    "enum.pin.drop",selection::DropPin,selection::dropPin) ||
+                !add(0x24ac150,0x191,
+                    "8f3dbff4db6dfd7f29bddba4bfd58f29b51afb4b0d851cc5795cf92da57a347a",
+                    "4b6f165ae173df7f2d9d8b7ba3a69c7a8fa33e293ec0298aa3c341fe2566bce4",
+                    "enum.pin.edit",selection::EditPin,selection::editPin) ||
+                !add(0x24aa3aa,0x65d,
+                    "07d0a7d247f2061d4850151e0ffab80ec1168b4e291482747d6264c4c99d6f94",
+                    "9a5fe17722be1b7cff96003ea157c46d2099dcb47a87dea80c8736e62a22fc9f",
+                    "enum.pin.row",selection::CheckPinRow,selection::PinRowOriginal) ||
+                !add(0x24aa350,0x5a,
+                    "ac2f2b55f27ea53a7c0677f110f2ea38150872dac6551040ad2023f6c81d010a",
+                    "ac2f2b55f27ea53a7c0677f110f2ea38150872dac6551040ad2023f6c81d010a",
+                    "enum.pin.paint",selection::PaintSide,selection::paintSide) ||
+                !dependency(address(0x2019ce0),0xfd,steam_?
+                    "3ebe7911c3231e5d56f036f560cb3226b5d30ac0c5a4447faef0146ad23265d5":
+                    "13d9d50b58502179c44366bdfe32b7d02b8a032ddec7b26acb6fa7d99be254a6") ||
+                !dependency(image_+(steam_?0x24adba0:0x24aa230),9,steam_?
+                    "a9a36989111e092edacef37b32b0ae92a6fb06e3ffc68f7832d23a3927f00a1b":
+                    "929dbff855950a910a4cd0ab5159f5bd4e6bcfaf7295e0f8000b7d62d653b6b3") ||
+                !dependency(image_+(steam_?0x185e9490:0x791bfc0),steam_?0x137:0x13a,steam_?
+                    "5924d0ad045e6a395a2d9d27a39fa2009e701d88d9ea4334be3095e4abd64d75":
+                    "3e4da15c9fd2121c8344d9bf7b09e1f1ff4ef99a7c4221dd8df81376aec1aa09") ||
+                !dependency(image_+(steam_?0x2a8240:0x2a4f50),0x209,steam_?
+                    "0be51d3160c8fd76dcb96ffd0cdc63b6c35bcf76510070ba23c6bc6f44afbc5d":
+                    "1bcc99437483e8093953fbfefe68a8dcf5ddcde884ac3091c8f072a7fd326493") ||
+                !dependency(image_+(steam_?0x3de320:0x3db030),9,steam_?
                     "ca6e406153f28a3e51b8012bdb8ddf882dfc53ae1ae156524493081c57a70cf4":
                     "115ae294c95de039a3a675ea27481b10a12768e596812dee2d4c0b361bf12a30") ||
                 !dependency(image_+(steam_?0xf3abcd0:0x68fcf90),0x66,steam_?
@@ -1876,6 +1939,7 @@ public:
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
         if (checked_) {
+            selection::PinRowEnd=image_+(steam_?0x24ae356:0x24aa9e6);
             selection::OrnamentsContinue=image_+(steam_?0x24a9dc6:0x24a6456);
             selection::ToggleOn=image_+(steam_?0x24affec:0x24ac67c);
             selection::ToggleOff=image_+(steam_?0x24b0073:0x24ac703);
