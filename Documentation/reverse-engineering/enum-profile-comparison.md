@@ -2167,3 +2167,26 @@ Both predicates receive a product with GUID at +8 and a Region WORD in DX. They 
 At 15D27EF/15D61AF (66 83 FF 07 0F 87 7E 00 00 00), the second predicate rejects DI above seven. For a registered extra ordinal the trial preserves RAX and resumes at +Ah. Rejection goes to +88h. The original code iterates [property+50,property+58) by 20h, checks an empty RequiredDLC range or an intersection with setup+E0/+E8 and compares the WORD at row+0. A nonempty DLC range requires a valid setup pointer in the environment. The trial verifies the inverted short branch and both absolute jump targets in the trampoline.
 
 Both offline images produced 258 for Moderate and Extra0 in either order and read 8 in a separate production row with a parent. The original production scan accepted a shared DLC in second position, rejected a disjoint list and accepted an empty requirement. A missing asset and ordinals 9, 31, 32, 8000h and FFFFh were rejected with only ordinal 8 added. The fixture supplies reset, registry data, vector storage and a valid setup. A complete inherited product list, the actual user interface and concurrent replacement of game data remain open.
+
+### Kontor and item filter selection
+
+The paired Ubisoft 34203 and Steam 34201 ItemFiltersScene properties (249h) have a 40h-byte allocation. ObjectmenuKontorScene (21Ch) has 80h bytes. The two fixed tables and their lifetime entries are:
+
+| Operation | ItemFiltersScene | ObjectmenuKontorScene |
+| --- | --- | --- |
+| Table and stride | +20, 4 | +10, 8 |
+| Vtable | 52E4A78/52EBA10 | 52EEC30/52F23B0 |
+| Delete, 48 89 5C 24 10 | 2299850/229D200 | 23034D0/2306E80 |
+| Reset, 48 89 5C 24 08 | 22998C0/229D270 | 2303540/2306EF0 |
+| Read | 2299990/229D340, 40 53 55 41 54 | 2303690/2307040, 48 89 5C 24 10 |
+| Resolve parent | 2299B60/229D510, 48 89 5C 24 08 | 2303DE0/2307790, E9 to 77EACE0/184CF6C0 |
+| Clone, 48 89 5C 24 10 | 2299BE0/229D590 | 2303E60/2307810 |
+| Default row | 6425ABC/642ACEC | 64272F0/642C520 |
+
+Slots 0, 1, 3 and 8 delete, read, reset and clone respectively. Reset and read resolve parents separately. The reset calls return at 22998D7/229D287 and 2303557/2306F07. The reader calls return at 22999AD/229D35D and 23036CA/230707A. The private companion retains reset values for an omitted group and reads Filter under RegionFilter or ProductFilter and ItemFilter under Regions. It uses 8C250 and 90840 on a private XML cursor. Unknown parents cannot seed extra rows. Clones own independent values. The Steam Kontor parent path writes a WORD at 68BC207, restored by the fixture. The original reservations overlapped at the item parent and clone. Both require regular five-byte entry jumps.
+
+The product filter resolver 24624D0/2465E80 uses the explicit Session GUID in EDX or the thread context at +1580. It follows Session+10 to Region+18. At 246257A/2465F2A (48 0F BF 40 18) the next load reads [RBX+8*ordinal+10h]. The item resolver 24625B0/2465F60 uses the session manager. At 2462623/2465FD3 (48 0F BF C0 8B 44 C3 14) it reads the adjacent DWORD. These have 17 and 15 direct calls respectively in decoded unwind ranges per image. The trial returns zero for unavailable extra rows, preserves the missing-Region fallbacks of zero and the Moderate item filter, and leaves the missing-manager result of one intact.
+
+The caller at 275C973/2760253 reaches 275E410/2761CF0. At 275E4DB/2761DBB the game passes the signed GUI choice from scene+B0 to 2460030/24639E0. The selector clamps that index to an existing 0Ch-byte Kontor row and returns its WORD at +8, or FFFF for no row. At 275E4E4/2761DC4 (42 8B 5C A3 20) the resulting R12 indexes the item scene's eight Filter GUIDs. Ordinal 8 is beyond the allocation. The trial retains R12 for the later production test. At 275E55F/2761E3F (48 8B 47 10 8B 54 D8 04) the separate signed manager index in RBX selects a subfilter from property 230h. Its vector at +10/+18 uses eight-byte entries. The trial bounds the index against the current length. Missing extra choices and invalid subfilter indices clear the product output via R13D zero and 275E752/2762032. This does not clear both selector widgets. A missing asset for a nonzero GUID retains the original early return.
+
+Offline, both builds inherited 410 and the pair 510/512, overrode the first field with 411 and 511 and retained the second GUID after freeing the parents. Moderate kept 401 and 501/502. The two Kontor resolvers exercised explicit and thread-local sessions, missing manager and missing Region. The item test joined after scene setup and used the original choice getter. It covered nine combinations including sublists 801/802, a negative index, index equal to size and empty lists. The first combined run held the new fixture across another fixture's allocation check. Acquiring it last and freeing it first restored the test balance. Registry, manager callbacks, movie and final product lookup were supplied by the harness. Concurrent changes, malformed native pointers, an invalid manager bank and actual panel interaction remain untested.

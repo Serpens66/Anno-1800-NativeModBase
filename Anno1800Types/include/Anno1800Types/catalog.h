@@ -3651,7 +3651,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionItemCrafter {
                                                  : Layout<Tag>{Hash, 0xD0};
     inline static constexpr Field<Tag,std::array<std::byte,192>> craftableItemsInRegion{layout, 0x10}; // b192
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionItemFiltersScene {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3667,7 +3667,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionItemSocketSet
                                                  : Layout<Tag>{Hash, 0x34};
     inline static constexpr Field<Tag,std::array<std::byte,32>> regionSetBuff{layout, 0x14}; // b32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionKontorScene {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;

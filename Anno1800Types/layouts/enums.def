@@ -63,10 +63,6 @@ NMB_LAYOUT(RegionCommuterHarbourScene, Both, "enum-region-specification-20261215
 NMB_FIELD(workforceToRegion, 0x20, b192)
 NMB_END()
 
-NMB_LAYOUT(RegionKontorScene, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(regions, 0x10, b64)
-NMB_END()
-
 NMB_LAYOUT(RegionConstructionMenu, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(regionMenu, 0x10, b768)
 NMB_FIELD(pinButtonRegions, 0x350, b384)
@@ -78,10 +74,6 @@ NMB_END()
 
 NMB_LAYOUT(RegionCraftingPopup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(itemFilterPerRegion, 0x24, b32)
-NMB_END()
-
-NMB_LAYOUT(RegionItemFiltersScene, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(regionFilter, 0x20, b32)
 NMB_END()
 
 NMB_LAYOUT(RegionTradeRoutesScene, Both, "enum-region-specification-20261215.md")

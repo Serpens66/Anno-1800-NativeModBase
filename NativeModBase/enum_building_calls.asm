@@ -1,6 +1,15 @@
 option casemap:none
 EXTERN ProjectRow:PROC
 IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN RegionalFilter:PROC
+EXTERN SelectedFilterOriginal:QWORD
+EXTERN SubfilterOriginal:QWORD
+EXTERN ProductFilterOriginal:QWORD
+EXTERN ItemFilterOriginal:QWORD
+EXTERN SelectedFilterNext:QWORD
+EXTERN FilterEmpty:QWORD
+EXTERN ProductFilterNext:QWORD
+EXTERN ItemFilterNext:QWORD
 EXTERN RegisteredProductRegion:PROC
 EXTERN ProductMaskOriginal:QWORD
 EXTERN ProductionRegionOriginal:QWORD
@@ -315,6 +324,69 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; R12 remains the selected production region for the later DLC check.
+SelectRegionalFilter PROC
+    cmp r12,8
+    jb stockFilter
+    mov rcx,rbx
+    mov edx,r12d
+    xor r8d,r8d
+    call RegionalFilter
+    test eax,eax
+    jz missingFilter
+    mov ebx,eax
+    jmp qword ptr [SelectedFilterNext]
+missingFilter:
+    xor r13d,r13d
+    jmp qword ptr [FilterEmpty]
+stockFilter:
+    jmp qword ptr [SelectedFilterOriginal]
+SelectRegionalFilter ENDP
+
+; The manager's previous selection may exceed the new list after a
+; region switch. The native vector stores two DWORDs per subfilter.
+CheckSubfilter PROC
+    mov rax,[rdi+10h]
+    test rax,rax
+    jz noSubfilter
+    mov rdx,[rdi+18h]
+    sub rdx,rax
+    jb noSubfilter
+    shr rdx,3
+    cmp rbx,rdx
+    jae noSubfilter
+    jmp qword ptr [SubfilterOriginal]
+noSubfilter:
+    xor r13d,r13d
+    jmp qword ptr [FilterEmpty]
+CheckSubfilter ENDP
+
+; The first selector receives the session GUID, the second asks the
+; session manager. Only replace their confirmed indexed loads.
+SelectProductFilter PROC
+    movzx edx,word ptr [rax+18h]
+    cmp edx,8
+    jb stockProductFilter
+    mov rcx,rbx
+    mov r8d,1
+    call RegionalFilter
+    jmp qword ptr [ProductFilterNext]
+stockProductFilter:
+    jmp qword ptr [ProductFilterOriginal]
+SelectProductFilter ENDP
+
+SelectItemFilter PROC
+    movzx edx,ax
+    cmp edx,8
+    jb stockItemFilter
+    mov rcx,rbx
+    mov r8d,2
+    call RegionalFilter
+    jmp qword ptr [ItemFilterNext]
+stockItemFilter:
+    jmp qword ptr [ItemFilterOriginal]
+SelectItemFilter ENDP
 
 ; The native mask predicate sign-extends the WORD to RBX. Reject
 ; unsupported values before its bounds error and retain the property in R8.

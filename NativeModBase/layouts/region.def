@@ -27,6 +27,14 @@ NMB_LAYOUT(RegionMapGeneratorInput, Both, "enum-region-specification-20261215.md
 NMB_FIELD(setRegion, 0x1A, u16)
 NMB_END()
 
+NMB_LAYOUT(RegionKontorScene, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(regions, 0x10, b64)
+NMB_END()
+
+NMB_LAYOUT(RegionItemFiltersScene, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(regionFilter, 0x20, b32)
+NMB_END()
+
 NMB_LAYOUT(RegionGoodFilterRow, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(region, 0x8, u16)
 NMB_END()
