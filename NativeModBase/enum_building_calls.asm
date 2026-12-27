@@ -1,6 +1,13 @@
 option casemap:none
 EXTERN ProjectRow:PROC
 IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN RegisteredProductRegion:PROC
+EXTERN ProductMaskOriginal:QWORD
+EXTERN ProductionRegionOriginal:QWORD
+EXTERN ProductMaskTest:QWORD
+EXTERN ProductMaskReject:QWORD
+EXTERN ProductionDlc:QWORD
+EXTERN ProductionReject:QWORD
 EXTERN WheelButtons:PROC
 EXTERN WheelLocation:PROC
 EXTERN WriteWheelLocation:PROC
@@ -308,6 +315,47 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; The native mask predicate sign-extends the WORD to RBX. Reject
+; unsupported values before its bounds error and retain the property in R8.
+CheckProductMask PROC
+    cmp rbx,8
+    jb stockProduct
+    sub rsp,30h
+    mov [rsp+20h],r8
+    mov ecx,ebx
+    call RegisteredProductRegion
+    mov r8,[rsp+20h]
+    add rsp,30h
+    test al,al
+    jz noProduct
+    mov rdx,rbx
+    jmp qword ptr [ProductMaskTest]
+noProduct:
+    jmp qword ptr [ProductMaskReject]
+stockProduct:
+    jmp qword ptr [ProductMaskOriginal]
+CheckProductMask ENDP
+
+; The production predicate has its own independent gate. Continue into
+; the original DLC intersection and RegionType scan with RAX unchanged.
+CheckProductionRegion PROC
+    cmp di,8
+    jb stockProduction
+    sub rsp,30h
+    mov [rsp+20h],rax
+    movzx ecx,di
+    call RegisteredProductRegion
+    test al,al
+    mov rax,[rsp+20h]
+    lea rsp,[rsp+30h]
+    jz noProduction
+    jmp qword ptr [ProductionDlc]
+noProduction:
+    jmp qword ptr [ProductionReject]
+stockProduction:
+    jmp qword ptr [ProductionRegionOriginal]
+CheckProductionRegion ENDP
 
 ; RAX holds the selected profile, BX the stock fallback. An extra
 ; wheel borrows its nine copied buttons for the whole painter call.

@@ -144,12 +144,6 @@ NMB_LAYOUT(RegionShortageNotificationRow, Both, "enum-region-specification-20261
 NMB_FIELD(excludedRegions, 0x8, u32)
 NMB_END()
 
-NMB_LAYOUT(RegionProduct, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(associatedRegion, 0x30, u32)
-NMB_FIELD(productionBegin, 0x50, ptr)
-NMB_FIELD(productionEnd, 0x58, ptr)
-NMB_END()
-
 NMB_LAYOUT(RegionHappinessFeature, Both, "enum-region-expansion-20261215.md")
 NMB_FIELD(attractivenessRegions, 0x40, b320)
 NMB_END()

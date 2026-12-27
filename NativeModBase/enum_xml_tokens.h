@@ -40,6 +40,7 @@ public:
         static_assert(ubisoft.text==0x77b40 && steam.text==ubisoft.text &&
             ubisoft.compare==0x50c20 && steam.compare==ubisoft.compare &&
             limitUbisoft.split==0x506f0 && limitSteam.split==limitUbisoft.split &&
+            productUbisoft.split==limitUbisoft.split && productSteam.split==limitUbisoft.split &&
             thirdPartyUbisoft.split==limitUbisoft.split && thirdPartySteam.split==limitUbisoft.split);
         if (!image || text_ || split_) return false;
         auto compare=reinterpret_cast<decltype(game_.compare)>(image+ubisoft.compare);

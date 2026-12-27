@@ -7,7 +7,7 @@ namespace nmb::enum_sources::regional_fields {
 using Guard=item_allocation::HookCheck;
 using Phase=Guard::Phase;
 using namespace region::xml;
-inline Reader original[7]{};
+inline Reader original[8]{};
 using Row=void(*)(void*,void*);
 using Product=void(*)(void*,void*,const void*);
 inline Row rows[3]{},limitRow{};
@@ -34,8 +34,11 @@ Byte read(void* property,void* reader) {
     const auto& layout=scheduler::steam?steam:ubisoft;
     const auto& table=tableForReader();
     if constexpr (I==6)
-        return Capture::thirdParty(table,scheduler::base,scheduler::steam?thirdPartySteam:thirdPartyUbisoft,
-                                   original[I],property,reader,valid);
+        return Capture::tokenMask(table,scheduler::base,scheduler::steam?thirdPartySteam:thirdPartyUbisoft,
+                                  anno1800::game::RegionThirdParty::allowedRegions.offset,original[I],property,reader,valid);
+    else if constexpr (I==7)
+        return Capture::tokenMask(table,scheduler::base,scheduler::steam?productSteam:productUbisoft,
+                                  anno1800::game::RegionProduct::associatedRegion.offset,original[I],property,reader,valid);
     else if constexpr (I>=3)
         return Capture::choice(table,scheduler::base,layout.choices[I-2],property,
                                [&]{return original[I](property,reader);},valid);
@@ -68,8 +71,13 @@ inline Byte regionId(Byte* property,Byte* reader,free_area::TreeLoader::Reader n
 }
 
 struct Group {
-    std::array<HookSpec,14> specs{};
-    const char* hashes[14]{};
+#ifdef NMB_ENUM_REGION_TRIAL
+    static constexpr size_t count=15;
+#else
+    static constexpr size_t count=14;
+#endif
+    std::array<HookSpec,count> specs{};
+    const char* hashes[count]{};
     Group(Byte* imageBase,bool isSteam) {
         const auto& layout=isSteam?steam:ubisoft;
         game.compare=reinterpret_cast<decltype(game.compare)>(imageBase+layout.compare);
@@ -117,8 +125,13 @@ struct Group {
         add(12,"enum.region.limits",(isSteam?limitSteam:limitUbisoft).reader,0x3d8,
             "0032efa00f8ab06e9166f1b429c9a1bb5cfb350d61da0dfabf21942fc6293199",
             "a2ff957c24cb2061fbc6b19d89bfbed70e752d92c25e3e56535563fe976944d2",limits,limitRow);
-        specs[13]=free_area::TreeLoader::readerSpec<regionId>(imageBase,isSteam);
-        hashes[13]=isSteam?"37dfcb51591d800fe9e9c3ff2c20f3a34f0d799b3ae3c6a3a5d42b055f3b9cb4":
+#ifdef NMB_ENUM_REGION_TRIAL
+        add(13,"enum.region.product",(isSteam?productSteam:productUbisoft).reader,0xf22,
+            "5d803137641e35fd940e3a78833b84d3fff620606bac776abd6f09c62e5a37f1",
+            "cc22998ad9edf81cfb582a777bd473a50c51d5a50b8e514ca127fce029fcca23",read<7>,original[7]);
+#endif
+        specs.back()=free_area::TreeLoader::readerSpec<regionId>(imageBase,isSteam);
+        hashes[count-1]=isSteam?"37dfcb51591d800fe9e9c3ff2c20f3a34f0d799b3ae3c6a3a5d42b055f3b9cb4":
                            "31718819f9056c801b176a7560a60ea7a51003c6a5364f27f717c2a6acec7101";
     }
     bool owns(const void* target) const noexcept {

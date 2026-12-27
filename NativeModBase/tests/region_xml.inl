@@ -34,10 +34,13 @@ Byte* image{};
 using Limit=nmb::region::children::Limit;
 using LimitRead=void(*)(Limit*,Byte*,const Limit*);
 LimitRead limitOriginal{};
-TokenMask limitSites{},thirdSites{};
-Reader thirdOriginal{};
+TokenMask limitSites{},thirdSites{},productSites{};
+Reader thirdOriginal{},productOriginal{};
+Byte productMask(void* property,void* reader) {
+    return Capture::tokenMask(names,image,productSites,0x30,productOriginal,property,reader);
+}
 Byte thirdParty(void* property,void* reader) {
-    return Capture::thirdParty(names,image,thirdSites,thirdOriginal,property,reader);
+    return Capture::tokenMask(names,image,thirdSites,0x10,thirdOriginal,property,reader);
 }
 int prepareTokens(Byte* base) {
     using nmb::enum_xml::Tokens;
@@ -217,7 +220,9 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     VERIFY(hook(isSteam?0x2363800:0x235fe50,getTreeDefault));
     limitSites=isSteam?limitSteam:limitUbisoft;
     thirdSites=isSteam?thirdPartySteam:thirdPartyUbisoft;
-    VERIFY(thirdSites.split==limitSites.split);
+    productSites=isSteam?productSteam:productUbisoft;
+    VERIFY(thirdSites.split==limitSites.split && productSites.split==limitSites.split);
+    VERIFY(hook(productSites.reader,productMask,reinterpret_cast<void**>(&productOriginal)));
     VERIFY(hook(thirdSites.reader,thirdParty,reinterpret_cast<void**>(&thirdOriginal)));
     VERIFY(hook(isSteam?0x43d8d00:0x43d5420,pool_test::child_test::compareBytes));
     VERIFY(prepareTokens(image)==0);
@@ -241,9 +246,9 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         if (i==23) memset(row.name,'Z',63);
         VERIFY(names.append(&row,1));
     }
-    const char* keys[]{"AutoSpawn_Regions","AssociatedRegions","ActiveInRegion","AllowedRegions","RegionID","TemplateRegion",
+    const char* keys[]{"AutoSpawn_Regions","AssociatedRegions","ActiveInRegion","AllowedRegions","AssociatedRegion","RegionID","TemplateRegion",
         "SetRegion","Regional","Region","Region","Region","RegionType"};
-    const size_t offsets[]{0x30,0x70,0x178,0x10,0x18,0x42,0x1a,0x28,8,4,4,0};
+    const size_t offsets[]{0x30,0x70,0x178,0x10,0x30,0x18,0x42,0x1a,0x28,8,4,4,0};
     struct Node {
         uintptr_t unused{};
         const char* name;
@@ -424,11 +429,12 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         VERIFY(!pass.find(parent));
         VERIFY(!base->row(20) && !decode(child,parent,base.get()) && !nested->row(20) && cursor.restored());
     }
-    const Reader raw[]{original[0],original[1],original[2],thirdOriginal,properties[0],properties[1],properties[2],properties[3]};
-    for(unsigned i=0;i<12;++i) {
+    const Reader raw[]{original[0],original[1],original[2],thirdOriginal,productOriginal,properties[0],properties[1],properties[2],properties[3]};
+    for(unsigned i=0;i<13;++i) {
         Node root{0,"Extra"},item{0,keys[i]};
         root.child=&item;
-        const auto site=i<3?layout->fields[i].reader:i==3?thirdSites.reader:layout->choices[i-4].reader;
+        const auto site=i<3?layout->fields[i].reader:i==3?thirdSites.reader:
+                        i==4?productSites.reader:layout->choices[i-5].reader;
         auto reader=reinterpret_cast<Reader>(image+site);
         std::array<Byte,0x2000> control{};
         auto test=[&](const char* text,uint32_t expected,bool extended=true) {
@@ -436,8 +442,8 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
             void* stack[8]{};
             using pool_test::put;
             static void* vtable[]{nullptr,nullptr,nullptr,reinterpret_cast<void*>(reset)};
-            if(i<8) put(property,0,vtable);
-            if (i<4) put(property,offsets[i],uint32_t{0x80000042});
+            if(i<9) put(property,0,vtable);
+            if (i<5) put(property,offsets[i],uint32_t{0x80000042});
             else put(property,offsets[i],uint16_t{5});
             put(input,8,stack);
             put(input,0x10,stack);
@@ -448,11 +454,11 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
             item.name=text?keys[i]:"Absent";
             item.value=text?text:"";
             Byte ok=1;
-            if (i<8) ok=(extended?reader:raw[i])(property,input);
-            else if (i<11) (extended?reinterpret_cast<Row>(image+site):rows[i-8])(property,input);
+            if (i<9) ok=(extended?reader:raw[i])(property,input);
+            else if (i<12) (extended?reinterpret_cast<Row>(image+site):rows[i-9])(property,input);
             else (extended?reinterpret_cast<Product>(image+site):production)(property,input,nullptr);
             uint32_t actual{};
-            memcpy(&actual,property+offsets[i],i<4?sizeof actual:sizeof(uint16_t));
+            memcpy(&actual,property+offsets[i],i<5?sizeof actual:sizeof(uint16_t));
             if (i==3 && extended && actual && !(actual&(actual-1))) {
                 for (unsigned bit=0;bit<32;++bit) if (actual==(1u<<bit)) masks[bit]=actual;
             }
@@ -462,12 +468,12 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
             if (actual!=expected) printf("field %u value %s got %x expected %x\n",i,item.value,actual,expected);
             // Compare all other bytes against the original reader on
             // the same input. No nested vectors are supplied in this case.
-            memset(property+offsets[i],0,i<4?4:2);
+            memset(property+offsets[i],0,i<5?4:2);
             if (!extended) memcpy(control.data(),property,sizeof property);
             else if (text && !strcmp(text,"Extra00") && memcmp(control.data(),property,sizeof property)) return false;
             return ok && actual==expected && cursor==&root && top==stack && allocated==released;
         };
-        if (i>=4) {
+        if (i>=5) {
             VERIFY(test(nullptr,5));
             VERIFY(test("",5));
             VERIFY(test("Unknown",5));

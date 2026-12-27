@@ -3753,7 +3753,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionPopulationGro
                                                  : Layout<Tag>{Hash, 0x2A};
     inline static constexpr Field<Tag,std::uint16_t> regional{layout, 0x28}; // u16
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionProduct {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;

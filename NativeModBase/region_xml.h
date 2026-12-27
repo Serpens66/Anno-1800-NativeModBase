@@ -51,6 +51,8 @@ inline constexpr Layout steam{0x213e300,0x50c20,{
 struct TokenMask { uint32_t reader,split,first,next; };
 inline constexpr TokenMask thirdPartyUbisoft{0x20fc9a0,0x506f0,0x20fca4a,0x20fcb8c};
 inline constexpr TokenMask thirdPartySteam{0x2100350,0x506f0,0x21003fa,0x210053c};
+inline constexpr TokenMask productUbisoft{0x2334b10,0x506f0,0x2334f0f,0x233506f};
+inline constexpr TokenMask productSteam{0x23384c0,0x506f0,0x23388bf,0x2338a1f};
 inline constexpr TokenMask limitUbisoft{0x217f4f0,0x506f0,0x217f579,0x217f6ae};
 inline constexpr TokenMask limitSteam{0x2182ea0,0x506f0,0x2182f29,0x218305e};
 
@@ -96,7 +98,7 @@ public:
         return result;
     }
 
-    // Both token readers inline the eight-name comparison. Borrow each
+    // These token readers inline the eight-name comparison. Borrow each
     // splitter result before the reader moves or destroys the string.
     static void token(const RegionTable::Conversion& game,const void* caller,const void* value) {
         auto frame=current_;
@@ -112,11 +114,11 @@ public:
         if (scope.bits_ && (!valid || valid(names))) mask|=scope.bits_;
     }
 
-    static unsigned char thirdParty(const RegionTable& names,const unsigned char* image,
-              const TokenMask& field,Reader original,void* property,void* reader,Valid valid=nullptr) {
+    static unsigned char tokenMask(const RegionTable& names,const unsigned char* image,
+              const TokenMask& field,size_t offset,Reader original,void* property,void* reader,Valid valid=nullptr) {
         Capture scope(names,image+field.first);
         scope.next_=image+field.next;
-        return scope.readMask(original,property,reader,anno1800::game::RegionThirdParty::allowedRegions.offset,valid);
+        return scope.readMask(original,property,reader,offset,valid);
     }
 
     // RegionID uses an inlined search, unlike TemplateRegion. Observe

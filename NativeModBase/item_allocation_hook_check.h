@@ -5,7 +5,7 @@
 namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
-    enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,RelativeJump };
+    enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,RelativeJump };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -44,6 +44,13 @@ struct HookCheck {
             if (static_cast<uintptr_t>(offset)!=delta) return false;
             saved[0]=0xe9;
             memcpy(saved+1,&offset,4);
+        } else if (entry==Entry::ProductRegion) {
+            // CMP DI,7 / JA +7Eh becomes JBE over an absolute jump.
+            const Byte prefix[]{0x66,0x83,0xff,0x07,0x76,0x0e};
+            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+6,target+0x88) ||
+                !jump(trampoline+20,target+10)) return false;
+            memcpy(saved,prefix,4);
+            saved[4]=0x0f;
         } else if (entry==Entry::RewardExpand) {
             // TEST ECX,ECX / JE +69h / MOV [RSP+20h],R9D.
             // MinHook inverts the short branch around its absolute jump.

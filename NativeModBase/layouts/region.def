@@ -49,6 +49,12 @@ NMB_LAYOUT(RegionPopulationGroup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(regional, 0x28, u16)
 NMB_END()
 
+NMB_LAYOUT(RegionProduct, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(associatedRegion, 0x30, u32)
+NMB_FIELD(productionBegin, 0x50, ptr)
+NMB_FIELD(productionEnd, 0x58, ptr)
+NMB_END()
+
 NMB_LAYOUT(RegionProductionRow, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(regionType, 0x0, u16)
 NMB_END()

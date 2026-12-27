@@ -333,6 +333,20 @@ using BarField=ConfigField<&RewardCatalog::bar>;
 
 namespace selection {
 extern "C" {
+    void CheckProductMask();
+    void CheckProductionRegion();
+    inline void (*ProductMaskOriginal)(){},(*ProductionRegionOriginal)(){};
+    inline Byte *ProductMaskTest{},*ProductMaskReject{},*ProductionDlc{},*ProductionReject{};
+}
+extern "C" Byte RegisteredProductRegion(unsigned ordinal) {
+    RewardPass::NativeError error;
+    if (ordinal<8 || ordinal>=32) return 0;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    return ticket && ordinal-8<ticket->regions().count && ticket->regions().rows[ordinal-8].ordinal==ordinal;
+}
+
+extern "C" {
     void CheckOrnaments();
     void ToggleCategories();
     inline void (*OrnamentsOriginal)(){},(*ToggleOriginal)(){};
@@ -906,6 +920,10 @@ class Group final {
                 before=0;
             }
             if (rva==0x263decf) before=0;
+            if (rva==0x15d27ef || rva==0x6dcaef2) {
+                entry=rva==0x15d27ef?Guard::Entry::ProductRegion:Guard::Entry::Seven;
+                before=0;
+            }
             if (rva==0x24aa3aa || rva==0x24aafe0 || rva==0x24ac150) {
                 entry=rva==0x24ac150?Guard::Entry::Seven:Guard::Entry::Eight;
                 before=0;
@@ -941,6 +959,8 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva==0x15d27ef) target=image_+0x15d61af;
+            if (steam_ && rva==0x6dcaef2) target=image_+0xf778e22;
             if (steam_ && rva>=0x263decf && rva<=0x263f24e) target=image_+rva+0x38e0;
             if (steam_ && (rva==0x24ac150 || rva==0x24aafe0 || rva==0x24aa350 || rva==0x24aa3aa ||
                            rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6434 || rva==0x24a6700 ||
@@ -971,6 +991,23 @@ class Group final {
             return Guard::read(table+index*8,&value,8) && value==(steam_ && steamRva?image_+steamRva:address(rva));
         };
         {
+            if (!dependency(image_+(steam_?0x15d6100:0x15d2740),9,steam_?
+                    "3979d7dcab7a861bb832d91c7eb3a1621db7c6e7da1f1626b8c561c7808cb058":
+                    "423bcfc198148ced6557814bf9dc7310d338998c1c93fb8ff478f2a59aca227b") ||
+                !dependency(image_+(steam_?0xf778df0:0x6dcaec0),0x32,steam_?
+                    "34ddfa686a0819731065325165fc0fef0bf6e896298a13ff7f5a6dfec2250782":
+                    "31e4250870ed89df2992f3a37982ded5d41600c3baf5feba65558f23e47d9ca4") ||
+                !add(0x6dcaef2,0x34,
+                    "e3f929d6be07fbcab5a4de5ef56c6d68b7e7c1a6e00a10f93eaa4cd94dab97ff",
+                    "ce1cd1da984fcd1c0b2a611dfd5a12231dca579e654c444ff58bba7d9dc6bca0",
+                    "enum.product.mask",selection::CheckProductMask,selection::ProductMaskOriginal) ||
+                !dependency(image_+(steam_?0x15d6170:0x15d27b0),0x3f,steam_?
+                    "116facd2f5ec9f0f41b284dc89cd2c477f86fa118f51c634cbbbf3d897611c3d":
+                    "8608c40d43a5291465ba1846404a64bafa57dc7fc47bcf97970386ca5913fa80") ||
+                !add(0x15d27ef,0xac,
+                    "df7073ebeb5b043e0a299f1027369467a0831f603f658e3e9f20c9ab8eb3485b",
+                    "3a78e48922d3fa40e97d1e573d6b1cd3c1a71090bb65cd00a9ebac9efca98daa",
+                    "enum.product.production",selection::CheckProductionRegion,selection::ProductionRegionOriginal)) return false;
             auto wheel=image_+(steam_?0x38e0:0);
             if (!dependency(wheel+0x263ddd0,0xff,steam_?
                     "8d5ee5cd540e0f80040dc2961cf2a54b7ec1b3a0bba07e67dbbc92e7df17009a":
@@ -1981,6 +2018,10 @@ public:
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
         if (checked_) {
+            selection::ProductMaskTest=image_+(steam_?0xf778e2b:0x6dcaefb);
+            selection::ProductMaskReject=image_+(steam_?0xf778e48:0x6dcaf18);
+            selection::ProductionDlc=image_+(steam_?0x15d61b9:0x15d27f9);
+            selection::ProductionReject=image_+(steam_?0x15d6237:0x15d2877);
             auto wheelBase=image_+(steam_?0x38e0:0);
             selection::WheelButtonsContinue=wheelBase+0x263e5f9;
             selection::WheelCenter=wheelBase+0x263e68c;
