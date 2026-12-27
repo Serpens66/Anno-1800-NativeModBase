@@ -58,8 +58,10 @@ public:
     }
 };
 
-class Catalog {
-    using Lease=std::shared_ptr<const Rows>;
+template<class Snapshot>
+class CatalogBase {
+protected:
+    using Lease=std::shared_ptr<const Snapshot>;
     struct Entry { Lease value; uint64_t id; };
     mutable std::mutex mutex_;
     std::unordered_map<const Byte*,Entry> entries_;
@@ -67,6 +69,36 @@ class Catalog {
     Byte* const code_;
     const RegionTable& names_;
     decltype(replacements::XmlColumns::enter) enter_;
+public:
+    CatalogBase(Byte* image,bool steam,const RegionTable& names)
+        :code_(image+(steam?0x39b0:0)),names_(names),
+         enter_(reinterpret_cast<decltype(enter_)>(image+0x8c250)) {}
+    Lease pin(const Byte* target) const {
+        std::lock_guard lock(mutex_);
+        auto it=entries_.find(target);
+        return it==entries_.end()?nullptr:it->second.value;
+    }
+    void retire(const Byte* target) {
+        std::lock_guard lock(mutex_);
+        entries_.erase(target);
+    }
+    template<class Invoke>
+    Byte* clone(Byte* source,void* owner,Invoke invoke) {
+        auto original=pin(source);
+        auto target=invoke(source,owner);
+        if (!target || target==source) return target;
+        std::lock_guard lock(mutex_);
+        entries_.erase(target);
+        auto it=entries_.find(source);
+        if (original && it!=entries_.end() && it->second.value==original) {
+            try { entries_.emplace(target,Entry{std::move(original),++serial_}); }
+            catch (const std::bad_alloc&) {}
+        }
+        return target;
+    }
+};
+
+class Catalog : public CatalogBase<Rows> {
     struct Temporary {
         Row row{};
         void (*destroy)(Row*);
@@ -129,36 +161,11 @@ class Catalog {
         if (it!=entries_.end() && it->second.id==id) it->second.value=std::move(rows);
     }
 public:
-    Catalog(Byte* image,bool steam,const RegionTable& names)
-        :code_(image+(steam?0x39b0:0)),names_(names),
-         enter_(reinterpret_cast<decltype(enter_)>(image+0x8c250)) {}
+    using CatalogBase::CatalogBase;
     void reset(const Byte* target,const Byte* source) {capture(target,source,nullptr,nullptr);}
     void decode(const Byte* target,const Byte* source,Byte* xml) {
         PoolCursor cursor(xml);
         capture(target,source,xml,&cursor);
-    }
-    Lease pin(const Byte* target) const {
-        std::lock_guard lock(mutex_);
-        auto it=entries_.find(target);
-        return it==entries_.end()?nullptr:it->second.value;
-    }
-    void retire(const Byte* target) {
-        std::lock_guard lock(mutex_);
-        entries_.erase(target);
-    }
-    template<class Invoke>
-    Byte* clone(Byte* source,void* owner,Invoke invoke) {
-        auto original=pin(source);
-        auto target=invoke(source,owner);
-        if (!target || target==source) return target;
-        std::lock_guard lock(mutex_);
-        entries_.erase(target);
-        auto it=entries_.find(source);
-        if (original && it!=entries_.end() && it->second.value==original) {
-            try { entries_.emplace(target,Entry{std::move(original),++serial_}); }
-            catch (const std::bad_alloc&) {}
-        }
-        return target;
     }
 };
 }

@@ -62,7 +62,8 @@ struct ConfigField {
     static RewardPass::Ticket invalidation(RewardPass* pass) {
         using Field=std::remove_reference_t<decltype(std::declval<RewardCatalog&>().*Member)>;
         if constexpr (std::is_same_v<Field,SpecialistCatalog> || std::is_same_v<Field,workforce::Catalog> ||
-                      std::is_same_v<Field,festivals::Catalog> || std::is_same_v<Field,incidents::Catalog>)
+                      std::is_same_v<Field,festivals::Catalog> || std::is_same_v<Field,incidents::Catalog> ||
+                      std::is_same_v<Field,general::Catalog>)
             return pass->capture();
         else return pass->lookupTicket();
     }
@@ -296,6 +297,69 @@ extern "C" unsigned ExtraMurmur(const Byte* property,unsigned ordinal) noexcept 
 }
 }
 
+using General=InheritedConfig<&RewardCatalog::general>;
+using GeneralField=ConfigField<&RewardCatalog::general>;
+namespace incident {
+extern "C" {
+    void UnlockRow();
+    void PopulationRow();
+    inline void (*UnlockOriginal)(){},(*PopulationOriginal)(){};
+    inline Byte *UnlockContinue{},*PopulationContinue{},*PopulationEmpty{};
+}
+inline const Byte* (*message)(uint16_t,uint16_t){};
+inline void (*populate)(Byte*,uint32_t){};
+inline bool (*matches)(const RewardPass::Ticket&,Byte*,unsigned){};
+inline Byte* base{};
+inline bool steam{};
+inline const Byte* Message(uint16_t ordinal,uint16_t type) {
+    if (ordinal<8) return message(ordinal,type);
+    RewardPass::NativeError error;
+    if (ordinal>=32 || type>=24) return nullptr;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return nullptr;
+    sessions::Sessions assets(base,steam?sessions::steamLayout:sessions::ubisoftLayout);
+    auto property=assets.generalIncident();
+    auto rows=property?ticket->general.pin(property):nullptr;
+    auto guid=rows?rows->communication(ordinal,type):0;
+    if (!guid || pinGameplay(pass)!=ticket) return nullptr;
+    auto result=assets.communication(guid);
+    return pinGameplay(pass)==ticket && ticket->general.pin(property)==rows?result:nullptr;
+}
+extern "C" unsigned ExtraUnlock(const Byte* property,unsigned ordinal,unsigned type) noexcept {
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    auto rows=ticket?ticket->general.pin(property):nullptr;
+    return rows && pinGameplay(pass)==ticket?rows->unlock(ordinal,type):0;
+}
+
+struct PopulationFrame {
+    inline static thread_local PopulationFrame* top{};
+    std::shared_ptr<const general::Rows> held;
+    PopulationFrame* previous=std::exchange(top,this);
+    Byte* child;
+    ~PopulationFrame(){top=previous;}
+};
+inline void Populate(Byte* child,uint32_t guid) {
+    RewardPass::NativeError error;
+    PopulationFrame frame;
+    frame.child=child;
+    populate(child,guid);
+    error.value=GetLastError();
+}
+extern "C" const Byte* ExtraPopulation(Byte* child,const Byte* property,unsigned ordinal) noexcept {
+    RewardPass::NativeError error;
+    auto frame=PopulationFrame::top;
+    if (!frame || frame->held || frame->child!=child || ordinal>=32 || !matches) return nullptr;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket || !matches(ticket,child,ordinal)) return nullptr;
+    frame->held=ticket->general.pin(property);
+    return frame->held && pinGameplay(pass)==ticket?frame->held->data(ordinal):nullptr;
+}
+}
+
 using Festival=InheritedConfig<&RewardCatalog::festivals>;
 using FestivalField=ConfigField<&RewardCatalog::festivals>;
 extern "C" {
@@ -525,6 +589,9 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x2251650 || rva==0x18caf50) entry=Guard::Entry::RelativeJump;
+            if (rva==0x2250060 || rva==0x6eb3400 || rva==0x89cba7) before=0;
+            if (rva==0x89cba7) entry=Guard::Entry::Eight;
             if (rva==0xabac59 || rva==0xabde8a) {
                 entry=Guard::Entry::Eight;
                 before=0;
@@ -546,6 +613,9 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && (rva==0x89b9a0 || rva==0x89cba7)) target=image_+rva+0x3950;
+            if (steam_ && rva==0x18caf50) target=image_+0x18ce910;
+            if (steam_ && rva==0x6eb3400) target=image_+0xf7fd478;
             if (steam_ && (rva==0x1872380 || rva==0x18724ba)) target=image_+rva+0x39c0;
             if (steam_ && (rva==0xabac59 || rva==0xabde8a)) target=image_+rva+0x39a0;
             if (steam_ && rva==0x794984) target=image_+0x7982f4;
@@ -567,6 +637,99 @@ class Group final {
             Byte* value{};
             return Guard::read(table+index*8,&value,8) && value==address(rva);
         };
+        {
+            auto table=image_+(steam_?0x52ed860:0x52e64b8);
+            if (!dependency(table,0x48,nullptr) ||
+                !mapSlot(table,0,0x224ff20) || !mapSlot(table,1,0x22505b0) ||
+                !mapSlot(table,3,0x2250060) || !mapSlot(table,8,0x22516d0) ||
+                !dependency(address(0x224fdb0),0x162,steam_?
+                    "7f425e638cc7aa7f981a33bb26114cf0bf5abce3e27a21c0845d947484301475":
+                    "c32f9235b79604437cdc70ea8f0f169c060f4e9b1aa0bfa9db3c5d0df87ff69e") ||
+                !dependency(address(0x224ff20),0x34,steam_?
+                    "f78a1dea7d8ee3cc23128866ab0afff6c3cfba4b702a412cc5f19654be70d65b":
+                    "1153733cf9015c2ce4bd701c7520c1bd7552ba9339e48852d9789ccd412b82c6") ||
+                !dependency(address(0x2251720),0x24c,steam_?
+                    "000d9bbef9c2e15b5aec5420aa296e9b1a6c3679754e002067bb3f6f6ac15088":
+                    "000d9bbef9c2e15b5aec5420aa296e9b1a6c3679754e002067bb3f6f6ac15088") ||
+                !dependency(address(0x224f760),0x9b,steam_?
+                    "8385c4093bd5720ffcc9fb797c55e2ead0e9d0e35dd90820f93aaf2c82f702a3":
+                    "c55f21548aceb8d88272da704d3533e589894bc4d11a2bcc38d448e41feecfcd") ||
+                !dependency(address(0x224f230),0x75,steam_?
+                    "95379e0720c44449fe551aa22acee3815c3f5bdf78225ea72478356f49081e49":
+                    "64d2d4f73106f20023e7bd4c89f4144474ade5b606b6c116651e01f2d091d817") ||
+                !dependency(address(0x224ede0),0x80,steam_?
+                    "79b0de6518f6c889261bbd52a78165e4b45a7cf4893236078d525500aa4e7f12":
+                    "f936280adcf41c216a095be85f383f92336ea22f2d4ebe7477639489cf294aba") ||
+                !dependency(address(0x224ee60),0x24,steam_?
+                    "d9c950c8ab565fb7a785d78db3ce9dbe511b362741f4f63c1da6372438334516":
+                    "3bae3c346d57a4ce0b256f7719ee5c510a3b3fd65fc2a18e43f06620ac0fb57d") ||
+                !dependency(address(0x20a8350),0x1bb,steam_?
+                    "a10e6858ac5037974694446aa59372cf4770ca97283dd9aef8953d0d134baf0a":
+                    "3e88020d29b1981642e94b869daa669a2f96e993c93e435f9ad7d5dd91f65402") ||
+                !dependency(address(0x224e820),0x528,steam_?
+                    "639796db96eb24e1289050fb69d34bb61c5f6bf7ec27a25ab7655480414e17e7":
+                    "e1c8f8c8694df11b89765b67bbe14557c815b5b502c6fe9580f42d1eb98aaa78") ||
+                !dependency(address(0x224ee90),0x9,steam_?
+                    "3365c8ab8f9f548617bc7a7ee93d583d969f48814719b631de808b7e26b0b418":
+                    "168dfcfd35ce2d62742f98001cfd225c01896b6c37299c258eabb4a298ef1e37") ||
+                !dependency(address(0x224f480),0x9,steam_?
+                    "6899b05acc11b61cbcc3a989c44426140ba656e9c74fc5f2da57bd28a6d1cf92":
+                    "8c7485a431a193a0bf87ac1f7088a051d29240e0a0fd8cf9c96d577885f00fef") ||
+                !dependency(address(0x2028ae0),0xfd,steam_?
+                    "799e0c03cb2fbe1ebfe28eaed8914917e9489b2043e5fbe2e34ef7d5d82a41ea":
+                    "138dc4c138abaf53b612598866f164f15dff02fd64106433c4f1ef58b33a4999") ||
+                !dependency(image_+(steam_?0x182ffd10:0x763fa60),steam_?0x84:0x7e,steam_?
+                    "babc745d720b673e05a1cf29e775540bba32cfcedc0703d3e74c91e1b3821ae2":
+                    "39b696f1e2b98b46c9f65056f7ff7f7d987b7ad9e21bda6ec5ea5294826cd7d8") ||
+                !dependency(image_+(steam_?0x182fee80:0x763dac0),steam_?0x196:0x190,steam_?
+                    "386ded7261676d0f0a7de465d5f85d1cf43dd0458357eb40510b8e8f10ce8ac6":
+                    "6dbea5100793e23900bfe87787c2626604e9cc4419b06d708e7f585722c0d9ad") ||
+                !dependency(image_+(steam_?0x182ff980:0x763e1b0),steam_?0x16a:0x16d,steam_?
+                    "f4ec347ca8dbcc3f5c7a05f328f0337695d5f4008d7f6c859df621c161a461f8":
+                    "5b255ad40999ed443509c313bc6a428d7114af34c8528f0c3487a5cb48135653") ||
+                !dependency(image_+(steam_?0x8a0480:0x89cb30),0x77,steam_?
+                    "9a0b2365b37c9e12da80fcba49f56896601667834822d39f18c176b92526ca03":
+                    "0fc5d3f59c2cdf87b5550bbfa976dcea3969f3466f261c6cca04dd925cbf2160") ||
+                !dependency(image_+(steam_?0xf7fd420:0x6eb33b0),steam_?0x58:0x50,steam_?
+                    "19e5bf4ffa291cbcd24858caab0d10f9db0ed9259a655fe655dc46482ca3863c":
+                    "6afefeb7c63fef9a588b1877a32560298c572586f950ea127ea3b6b80bb3acf4")) return false;
+            if (!add(0x224ff60,0xfd,
+                    "f4db54913143fd965bd6ab1ae1dc8b15b8077fb30591a4f2030b7a66811a1504",
+                    "bafa1450556613b9225474213a5d2d6a5615ccf092b0ef1c09e6dcbfbda02272",
+                    "enum.general.destroy",GeneralField::Destroy,GeneralField::destroy) ||
+                !add(0x2250060,0x54b,
+                    "4c2619577944a39ff070b02405a76f97ca8981b4ef49841b385c757aea82a217",
+                    "36562f8ee7b346aa13d1b1c2093c840836067e1264dbeb6439ac41afaf7c5459",
+                    "enum.general.reset",General::Reset,General::reset) ||
+                !add(0x22505b0,0x1093,
+                    "95994a54e5efcf2a9456bd0d90fe9957e62773366a40ae9dd0681b89d1cdaf52",
+                    "469710a2afae6433572a2bfc976420302b8469e60584a9db2cc6e70bea6e3ad3",
+                    "enum.general.read",General::Read,General::read) ||
+                !add(0x2251650,0x9,
+                    "e451e61ea8b66f4d756dcfa50255ca1f25fe38401d436870ea8294d63a64eb07",
+                    "23c7b315ae5f9470e28279ba6ed3255d442ba11300a7813c5347760a982d1db9",
+                    "enum.general.parent",General::Parent,General::parent) ||
+                !add(0x22516d0,0x46,
+                    "04cbfca4eea8fd0114b7f1dd90670f0d08210d03762ee9265386d8bf6e182e16",
+                    "e4dcd62d70835825898ebb670a18626d632be25cc5c90d5501ef8ffd5274778a",
+                    "enum.general.clone",General::Clone,General::clone) ||
+                !add(0x89b9a0,0x86,
+                    "75b9ca6d90eaf6bbf1c2019c2408e3aabce8c537867bb6f73efe0e7f076cfdf7",
+                    "19fd6c6fe6bff5319913c282654a1655db276dce591963cfc0f9109f3818e7df",
+                    "enum.general.communication",incident::Message,incident::message) ||
+                !add(0x89cba7,0x2e,
+                    "082c98bbc3ee7a177a7ae3f41cd493178a1ec5f5b959969db77b58bb498ba105",
+                    "082c98bbc3ee7a177a7ae3f41cd493178a1ec5f5b959969db77b58bb498ba105",
+                    "enum.general.unlock",incident::UnlockRow,incident::UnlockOriginal) ||
+                !add(0x18caf50,0x9,
+                    "66dc985fa9245ffcc248e96910274a357a6379b756525a0542156cf7a028b190",
+                    "c5e7a68a8798dbf6d9b572fb80247404e632759a17e2e290148279c679a60da2",
+                    "enum.general.populate",incident::Populate,incident::populate) ||
+                !add(0x6eb3400,steam_?0x205:0x21d,
+                    "caf90c5f31143b24ead24bee8098e62bfe925fee287266068454893ea5115794",
+                    "0ddb458227ee47596f5eb918281e1579704d42e9bc9f548a53d66552bffbfa82",
+                    "enum.general.population",incident::PopulationRow,incident::PopulationOriginal)) return false;
+        }
         {
             auto table=image_+(steam_?0x52ed1d0:0x52e5b58);
             if (!dependency(table,0x48,nullptr) ||
@@ -1154,6 +1317,11 @@ public:
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
         if (checked_) {
+            incident::base=image_;
+            incident::steam=steam_;
+            incident::UnlockContinue=image_+(steam_?0x8a050d:0x89cbbd);
+            incident::PopulationContinue=image_+(steam_?0xf7fd483:0x6eb340b);
+            incident::PopulationEmpty=image_+(steam_?0xf7fd663:0x6eb3603);
             incident::ResolverContinue=image_+(steam_?0x1875e84:0x18724c4);
             incident::ResolverEmpty=image_+(steam_?0x1876a9d:0x18730dd);
             incident::FirstContinue=image_+(steam_?0xabe601:0xabac61);
@@ -1173,6 +1341,8 @@ public:
         MapCallbacks<children::StreetSource::Balancing>::afterParent=image_+(steam_?0x225fb8c:0x225c1dc);
         work::text.construct=reinterpret_cast<decltype(work::text.construct)>(image_+0x4f950);
         work::afterFormat=image_+(steam_?0xa6bcac:0xa6835c);
+        General::afterResetParent=image_+(steam_?0x2253a31:0x2250081);
+        General::afterReadParent=image_+(steam_?0x2253f9c:0x22505ec);
         Incident::afterResetParent=image_+(steam_?0x2275d26:0x2272376);
         Incident::afterReadParent=image_+(steam_?0x227646d:0x2272abd);
         Festival::afterResetParent=image_+(steam_?0x227c9d2:0x2279022);

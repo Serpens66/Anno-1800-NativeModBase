@@ -20,7 +20,7 @@ inline HookRegistry* owner{};
 inline std::array<void*,8> workers{};
 inline std::optional<region::property_hooks::Group> properties;
 #ifdef NMB_ENUM_REGION_TRIAL
-inline std::array<void*,67> rewardSites{};
+inline std::array<void*,76> rewardSites{};
 #else
 inline std::array<void*,6> rewardSites{};
 #endif
@@ -179,6 +179,17 @@ inline bool publish(const HookRegistry& registry) {
     if (replacements && !replacements->verify(registry,replacement_hooks::Phase::Enabled)) return false;
     if (children && !children->verify(registry,ai::Phase::Enabled)) return false;
     if (buildings && !buildings->enabled()) return false;
+    if (children) region::property_hooks::incident::matches=[](const ai::Ticket& ticket,Byte* child,unsigned ordinal) {
+        using Child=anno1800::game::RegionConstructionChild;
+        auto parent=ai::c::read<Byte*>(child,Child::parent.offset);
+        auto record=ai::findOwner(parent);
+        if (!record || record->ticket!=ticket || ai::pin(ai::manager())!=ticket) return false;
+        for (auto id:record->bindings.identities())
+            if (id.ordinal==ordinal)
+                return ai::confirmed(ticket,record->source.manager,id.guid,id.ordinal) &&
+                       ai::findOwner(parent)==record && record->group.get(record->source,id)==child;
+        return false;
+    };
 #endif
     if (allocations && !allocations->enabled(registry)) return false;
     auto activate=[&]{return scheduler::publish(registry,*cache,true,properties?&*properties:nullptr,allocations.has_value());};

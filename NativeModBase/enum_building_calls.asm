@@ -8,6 +8,13 @@ EXTERN SelectAiChild:PROC
 EXTERN FinishDefenseScan:PROC
 EXTERN ResolveWorkforce:PROC
 EXTERN WorkforceOriginal:QWORD
+EXTERN UnlockOriginal:QWORD
+EXTERN UnlockContinue:QWORD
+EXTERN PopulationOriginal:QWORD
+EXTERN PopulationContinue:QWORD
+EXTERN PopulationEmpty:QWORD
+EXTERN ExtraUnlock:PROC
+EXTERN ExtraPopulation:PROC
 EXTERN ResolverOriginal:QWORD
 EXTERN ResolverContinue:QWORD
 EXTERN ResolverEmpty:QWORD
@@ -272,6 +279,42 @@ FestivalMask PROC
 stockMask:
     jmp qword ptr [FestivalOriginal]
 FestivalMask ENDP
+
+UnlockRow PROC
+    cmp rdi,5
+    jae unlockMissing
+    cmp ax,8
+    jb unlockStock
+    mov rcx,rbx
+    movzx edx,ax
+    mov r8d,edi
+    call ExtraUnlock
+    jmp qword ptr [UnlockContinue]
+unlockMissing:
+    xor eax,eax
+    jmp qword ptr [UnlockContinue]
+unlockStock:
+    jmp qword ptr [UnlockOriginal]
+UnlockRow ENDP
+
+PopulationRow PROC
+    cmp r15w,7
+    jbe populationStock
+    mov rcx,rbp
+    mov rdx,r12
+    movzx r8d,r15w
+    call ExtraPopulation
+    test rax,rax
+    jz populationMissing
+    ; Only the two vector loads use r12, both relative to 270h.
+    lea r12,[rax-270h]
+    xor r15d,r15d
+    jmp qword ptr [PopulationContinue]
+populationMissing:
+    jmp qword ptr [PopulationEmpty]
+populationStock:
+    jmp qword ptr [PopulationOriginal]
+PopulationRow ENDP
 
 ; The original callers have aligned shadow space at these three sites.
 ; Signed, invalid region values land outside the unsigned stock range.
