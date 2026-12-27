@@ -632,3 +632,5 @@ The private [island and pool tests](../Documentation/reverse-engineering/enum-pr
 The private [settlement and sound tests](../Documentation/reverse-engineering/enum-profile-comparison.md#settlement-articles-and-regional-sound-states) select the article and sound state of the extra region without using the repeat article or sound group as a regional value. Actual notifications and audio remain unverified.
 
 The private [crafting and commuter tests](../Documentation/reverse-engineering/enum-profile-comparison.md#crafting-and-commuter-harbour-region-lists) cover the crafter list and search, four filter selections and both harbour lists. An active harbour loop retains its second GUID after the catalog drops the row. The next call sees an empty list. Real item indexing and graphical interaction remain open.
+
+The private [colour tests](../Documentation/reverse-engineering/enum-profile-comparison.md#regional-colour-selection) distinguish missing rows from explicit zero and exercise the ghost, quest and both blueprint branches. ConsoleDecalColor is captured and cloned. Its use by the game remains unverified.

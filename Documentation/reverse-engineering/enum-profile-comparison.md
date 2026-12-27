@@ -2258,3 +2258,19 @@ The first and last properties copy the selected source range with 20A63A0 before
 * Both harbour methods (2691EB0 and 2692960, Steam +38E0) take scene in RCX and a byte in DL. Both sign-extend AX at 2692164 and 2692BE8 (48 0F BF C0 48 8D 0C 40). At 269217B the first needs RAX and stack+48 for begin and RCX for end. At 2692BFF the second needs R13 and RAX. The enclosing frame retains one row across the entire loop. Equal pointers preserve the empty path.
 
 Private tests use synthetic assets, direct loop entry and substituted UI queries. The expansion test observes pool and item lookups for missing assets. It does not insert a real item into the game index. Complete UI actions, simultaneous native mutation and exception propagation through assembly remain untested.
+
+## Regional colour selection
+
+Paired static evidence on Ubisoft 34203 and Steam 34201. ColorConfig (1F9, 408h bytes) uses 52B0F48/52A9068. Constructor 208C580, deleting destructor 208C770 through 208C7B0, reset 208C8C0, XML 208CFF0, parent 208DD50 and clone 208DDD0 through 208DE20 are shifted by 39B0h on Steam. The parent jump targets 73512F0/FBD6530. Reset and XML return at 208C8E0/2090290 and 208D01D/20909CD. The reader calls 90840 with the current region node and a DWORD destination.
+
+| Group | Member | Offset | Effective common row |
+| --- | --- | --- | --- |
+| SlotGhostColor | Color | B4 | 641D968/6422B98 |
+| QuestOutlineColor | Color | D4 | 641D970/6422BA0 |
+| BlueprintColorPerRegion | BlueprintColor, ConsoleBlueprintColor, ConsoleDecalColor | 2E4, 2E8, 2EC | 641DB98/6422DC8 |
+
+The three groups can independently inherit from different reset and XML parents. At ordinal eight the first two would read the next table and the third would read UnderwaterOutlineColor. A zero value is valid, including zero alpha. Hashes of the entries and the split consumer intervals are checked in region_reward_property_hooks.h.
+
+* In 1062B00/10664A0 the platform test selects 1062DC1/1066761 (41 8B 84 9D E8 02 00 00) or 1062DCB/106676B (41 8B 84 9D E4 02 00 00) with R13 property and RBX three times the signed ordinal. EAX reaches the shared output and alpha at 1062DD3/1066773, missing rows skip to 1062DE2/1066782. Quest at 1062E6C/106680C (41 8B 8C 85 D4 00 00 00) uses RAX ordinal and ECX colour with output at 1062E74/1066814 or skip at 1062E77/1066817.
+* In 689A4A0/68BCF20 the indexed load 689A526/68BCFAD (8B BC 98 B4 00 00 00) uses RAX property and RBX ordinal. Preserve the existing EDI fallback on a miss and RCX across the lookup. Ubisoft consumes ECX at 689A547. The paired function tails differ in size.
+* The direct getter census (32 edges on each image) found these dynamic selections. No independent consumer of ConsoleDecalColor was established. The private fixture uses a synthetic owner link switch between the two native parent lookups. Selection ends before rendering. Indirect consumers and actual displayed colours remain unverified.

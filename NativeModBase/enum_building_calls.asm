@@ -52,6 +52,16 @@ EXTERN CommuterFirstOriginal:QWORD
 EXTERN CommuterFirstNext:QWORD
 EXTERN CommuterSecondOriginal:QWORD
 EXTERN CommuterSecondNext:QWORD
+EXTERN RegionalColor:PROC
+EXTERN ConsoleOriginal:QWORD
+EXTERN BlueprintOriginal:QWORD
+EXTERN QuestOriginal:QWORD
+EXTERN GhostOriginal:QWORD
+EXTERN BlueprintNext:QWORD
+EXTERN BlueprintMissing:QWORD
+EXTERN QuestNext:QWORD
+EXTERN QuestMissing:QWORD
+EXTERN GhostNext:QWORD
 EXTERN RegionSignal:PROC
 EXTERN ArticleOriginal:QWORD
 EXTERN StateOriginal:QWORD
@@ -455,6 +465,69 @@ SelectItemFilter PROC
 stockItemFilter:
     jmp qword ptr [ItemFilterOriginal]
 SelectItemFilter ENDP
+
+BlueprintRow MACRO site, fieldId
+    LOCAL stock, missing
+Select&site PROC
+    cmp rbx,24
+    jb stock
+    mov rcx,r13
+    mov rdx,rbx
+    mov r8d,fieldId
+    sub rsp,20h
+    call RegionalColor
+    add rsp,20h
+    bt rax,32
+    jnc missing
+    mov eax,eax
+    jmp qword ptr [BlueprintNext]
+missing:
+    jmp qword ptr [BlueprintMissing]
+stock:
+    jmp qword ptr [site&Original]
+Select&site ENDP
+ENDM
+BlueprintRow Console,3
+BlueprintRow Blueprint,2
+
+SelectQuest PROC
+    cmp rax,8
+    jb stockQuest
+    mov rcx,r13
+    mov rdx,rax
+    mov r8d,1
+    sub rsp,20h
+    call RegionalColor
+    add rsp,20h
+    bt rax,32
+    jnc skipQuest
+    mov ecx,eax
+    jmp qword ptr [QuestNext]
+skipQuest:
+    jmp qword ptr [QuestMissing]
+stockQuest:
+    jmp qword ptr [QuestOriginal]
+SelectQuest ENDP
+
+; The Ubisoft tail consumes ECX before overwriting it. Missing colours
+; leave the incoming fallback in EDI untouched.
+SelectGhost PROC
+    cmp rbx,8
+    jb stockGhost
+    sub rsp,30h
+    mov [rsp+20h],rcx
+    mov rcx,rax
+    mov rdx,rbx
+    xor r8d,r8d
+    call RegionalColor
+    mov rcx,[rsp+20h]
+    add rsp,30h
+    bt rax,32
+    cmovc edi,eax
+    jmp qword ptr [GhostNext]
+stockGhost:
+    jmp qword ptr [GhostOriginal]
+SelectGhost ENDP
 
 SelectPopup MACRO site, indexReg, outputReg
     LOCAL stock

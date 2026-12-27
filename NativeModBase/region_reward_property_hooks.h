@@ -67,7 +67,7 @@ struct ConfigField {
     static RewardPass::Ticket invalidation(RewardPass* pass) {
         using Field=std::remove_reference_t<decltype(std::declval<RewardCatalog&>().*Member)>;
         if constexpr (std::is_same_v<Field,SpecialistCatalog> || std::is_same_v<Field,workforce::Catalog> ||
-                      std::is_same_v<Field,lists::Catalog> || std::is_same_v<Field,filters::Catalog<false,4>> ||
+                      std::is_same_v<Field,filters::Colors> || std::is_same_v<Field,lists::Catalog> || std::is_same_v<Field,filters::Catalog<false,4>> ||
                       std::is_same_v<Field,filters::Catalog<false>> || std::is_same_v<Field,filters::Catalog<true>> ||
                       std::is_same_v<Field,festivals::Catalog> || std::is_same_v<Field,incidents::Catalog> ||
                       std::is_same_v<Field,general::Catalog> || std::is_same_v<Field,menu::Catalog<true>> ||
@@ -460,6 +460,27 @@ extern "C" {
 using CraftFilters=FilterHooks<&RewardCatalog::craftFilters>;
 using CraftItems=FilterHooks<&RewardCatalog::craftItems>;
 using Commuters=FilterHooks<&RewardCatalog::commuters>;
+using Colors=FilterHooks<&RewardCatalog::colors>;
+extern "C" {
+    void SelectConsole();
+    void SelectBlueprint();
+    void SelectQuest();
+    void SelectGhost();
+    inline void (*ConsoleOriginal)(){},(*BlueprintOriginal)(){},(*QuestOriginal)(){},(*GhostOriginal)(){};
+    inline Byte *BlueprintNext{},*BlueprintMissing{},*QuestNext{},*QuestMissing{},*GhostNext{};
+}
+// Keep a valid transparent colour distinct from a missing lookup.
+// Blueprint indices have already been multiplied by three in the caller.
+extern "C" uint64_t RegionalColor(const Byte* property,uint64_t index,unsigned field) {
+    RewardPass::NativeError error;
+    if (field>=2) index/=3;
+    if (index>=32) return 0;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return 0;
+    auto value=ticket->colors.get(property,static_cast<unsigned>(index),field);
+    return value && pinGameplay(pass)==ticket?(uint64_t{1}<<32)|*value:0;
+}
 using Articles=FilterHooks<&RewardCatalog::articles>;
 using States=FilterHooks<&RewardCatalog::states>;
 extern "C" {
@@ -1144,6 +1165,12 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x208cff0) before=0;
+            if (rva==0x208dd50) entry=Guard::Entry::RelativeJump;
+            if (rva==0x689a526 || rva==0x1062dc1 || rva==0x1062dcb || rva==0x1062e6c) {
+                entry=rva==0x689a526?Guard::Entry::Seven:Guard::Entry::Eight;
+                before=0;
+            }
             if (rva==0x2462679) { before=0; entry=Guard::Entry::PopupLong; }
             if (rva==0x245b603) { before=0; entry=Guard::Entry::PopupShort; }
             if (rva==0x245bd83) { before=0; entry=Guard::Entry::PopupShort; }
@@ -1226,6 +1253,8 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva==0x689a526) target=image_+0x68bcfad;
+            if (steam_ && (rva==0x1062dc1 || rva==0x1062dcb || rva==0x1062e6c)) target=image_+rva+0x39a0;
             if (steam_ && rva==0x2ef51c5) target=image_+0x2ef8aa5;
             if (steam_ && rva==0x1059a00) target=image_+0x105d3a0;
             if (steam_ && rva==0x1059a54) target=image_+0x105d3f4;
@@ -1591,6 +1620,63 @@ class Group final {
                 !dependency(image_+(steam_?0x23038d0:0x22fff20),0x4f6,steam_?
                     "3759fd55aff86bf7e81b30d9aae46edd9af9763159bae6c9fea3a7b08023d479":
                     "9939eb4ba4d8bae98e6242c0e99d811e1bb5a8bdaed5ae65f63484a882730fca")) return false;
+            auto tableColors=image_+(steam_?0x52a9068:0x52b0f48);
+            if (!dependency(tableColors,0x48,nullptr) ||
+                !signalSlot(tableColors,0,0x208c770) ||
+                !add(0x208c770,0x34,
+                    "f750eaf735c90f6e9daf4d2202971df2c3c1f6f8e28c6fdcb02af77eb28d2eed",
+                    "3f75155efccac2abcf60bb125bda078da495cf5c33b612831a8ecedd0ab58d35",
+                    "enum.signal.color.drop",Colors::Drop,Colors::drop) ||
+                !signalSlot(tableColors,3,0x208c8c0) ||
+                !add(0x208c8c0,0x72d,
+                    "3db7f6cfcc51282b059ffc7292a91cc0a4104fe0042593653f69724d7d27901d",
+                    "701fd12007604b93e533448278962aecabd78a3088cf696fe170b74f49575d67",
+                    "enum.signal.color.reset",Colors::Reset,Colors::reset) ||
+                !signalSlot(tableColors,1,0x208cff0) ||
+                !add(0x208cff0,0xd54,
+                    "70724df411212dc3cf16e24a5c2a0c4d97e15b23a45135081024f6ea4c893e92",
+                    "44f86f9fd3ece9d29423178149a2d6fc709a49c8ceafb72766c6ee1f64ee6544",
+                    "enum.signal.color.read",Colors::Read,Colors::read) ||
+                !add(0x208dd50,0x9,
+                    "d7b32edefc4f45f16a011361e64786d936029c092b50533340510ec748b243e6",
+                    "f4a2883690bfd89adacf0e6c76dbbd22631a5a67627e236efa17a29bb66fd716",
+                    "enum.signal.color.parent",Colors::Parent,Colors::parent) ||
+                !signalSlot(tableColors,8,0x208ddd0) ||
+                !add(0x208ddd0,0x46,
+                    "8c934d7b0385c546e9b63aec1b17beb181346f4a6e0449ad66293905ce9969ca",
+                    "f076fb188cd8df03c8949aa39d1cc562be600cd9a587c2a131a421282d0e14b5",
+                    "enum.signal.color.clone",Colors::Clone,Colors::clone) ||
+                !dependency(image_+(steam_?0x2090160:0x208c7b0),0x102,steam_?
+                    "f33e5f49f1bce53ce387dbc66895c8d682adfeb992c31b5e67885d55ebe7b88b":
+                    "9af293d5d8e810c6930fab8e49226e6797a30745bff75ee096f06ff5eebd7bce") ||
+                !dependency(image_+(steam_?0x20917d0:0x208de20),0x4a2,steam_?
+                    "24782eb34ed2bc161083cb1e4e296c4cd4853ed224f05e4a9e8d1f17e7081c02":
+                    "24782eb34ed2bc161083cb1e4e296c4cd4853ed224f05e4a9e8d1f17e7081c02") ||
+                !dependency(image_+(steam_?0xfbd6530:0x73512f0),steam_?0x8b:0x7e,steam_?
+                    "968d806ae36611436f8e4215adf89c6e6712fd44a62fde251a72505f9db769bd":
+                    "b35dab2956a1fe3c822e4294b4e7174e277ed5cf0014869a2acec8786be76090") ||
+                !dependency(image_+(steam_?0x10664a0:0x1062b00),0x2c1,steam_?
+                    "89f2a1e7af7bb5aecda20ea5277136590f914530e15baf1e85b0e076dfa7039e":
+                    "7d01742b8dc674b0cb63780bdb74beb3a893ac8e48743d2788e70f1d2be5c5d9") ||
+                !add(0x1062dc1,0xa,
+                    "7856531ee3147e48a93a3d1da5c3ef6532cb4218dde3445ade3cc1c8bebcdbb7",
+                    "7856531ee3147e48a93a3d1da5c3ef6532cb4218dde3445ade3cc1c8bebcdbb7",
+                    "enum.signal.color.console",SelectConsole,ConsoleOriginal) ||
+                !add(0x1062dcb,0xa1,
+                    "a170686c4fcc8764cd2c38218181366908bf14bcfb87f5bb9f7dd292b8f1a284",
+                    "18b54579ac7f72c978c6eeac89e3abbf91d902515ce3acc5fd73ddb0c442b933",
+                    "enum.signal.color.blueprint",SelectBlueprint,BlueprintOriginal) ||
+                !add(0x1062e6c,0x401,
+                    "2817141fa0c130978209ba60c4e43a87062be86fb119d7dce1bb1ab2a3db04e2",
+                    "c86cbecc7d8487f82d29eafc918d82ff5fdd97d80e73767dd0b39b268c06356b",
+                    "enum.signal.color.quest",SelectQuest,QuestOriginal) ||
+                !dependency(image_+(steam_?0x68bcf20:0x689a4a0),steam_?0x8d:0x86,steam_?
+                    "391b3bac26544d58a8b96ab57a6de2c622cb7622804e614bb42f0baba3b0e7f6":
+                    "7455ae4acb202f74b18b5a3e07e29d15c7c4c9de9daeea4717c5a941e7e1aa5f") ||
+                !add(0x689a526,steam_?0xa6:0xc1,
+                    "e279ac7d83b44236945aa3a85bb2382c76a0e42994192eec53693105e52ebd83",
+                    "5102f4868a67d3e8576fcf05840ee6febfcffa7fcc1653f979f56726f6323fe8",
+                    "enum.signal.color.ghost",SelectGhost,GhostOriginal)) return false;
             if (!dependency(tableArticles,0x48,nullptr) ||
                 !signalSlot(tableArticles,0,0x22904b0) ||
                 !add(0x22904b0,0x62,
@@ -2830,6 +2916,13 @@ public:
         CraftItems::afterReadParent=image_+(steam_?0x183ef1de:0x76fd38e);
         Commuters::afterResetParent=image_+(steam_?0x184bc59c:0x77b8d7c);
         Commuters::afterReadParent=image_+(steam_?0x230453c:0x2300b8c);
+        Colors::afterResetParent=image_+(steam_?0x2090290:0x208c8e0);
+        Colors::afterReadParent=image_+(steam_?0x20909cd:0x208d01d);
+        BlueprintNext=image_+(steam_?0x1066773:0x1062dd3);
+        BlueprintMissing=image_+(steam_?0x1066782:0x1062de2);
+        QuestNext=image_+(steam_?0x1066814:0x1062e74);
+        QuestMissing=image_+(steam_?0x1066817:0x1062e77);
+        GhostNext=image_+(steam_?0x68bcfb4:0x689a52d);
         Articles::afterResetParent=image_+(steam_?0x183d9fc7:0x76deab7);
         Articles::afterReadParent=image_+(steam_?0x183da86d:0x76dff3d);
         States::afterResetParent=image_+(steam_?0x22b3f92:0x22b05e2);

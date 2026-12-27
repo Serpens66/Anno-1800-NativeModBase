@@ -7,10 +7,12 @@
 namespace nmb::region::filters {
 // The item scene uses the selected RegionGoodFilter. The two Kontor
 // fields use the region of a session and can differ from that selection.
-template<bool Kontor,unsigned Modes=1>
+template<bool Kontor,unsigned Modes=1,bool Blueprint=false>
 class Catalog final {
     using Byte=unsigned char;
-    using Row=std::conditional_t<Kontor,std::array<uint32_t,2>,uint32_t>;
+    using Row=std::conditional_t<Blueprint,std::array<uint32_t,3>,
+                                 std::conditional_t<Kontor,std::array<uint32_t,2>,uint32_t>>;
+    static_assert(!Blueprint || (!Kontor && Modes==1));
     static_assert(Modes==1 || (!Kontor && Modes==4));
     using Rows=std::array<Row,32*Modes>;
     // Keep the entire inline matrix contiguous for the native comparison.
@@ -18,7 +20,7 @@ class Catalog final {
     static constexpr unsigned index(unsigned ordinal,unsigned mode) {
         return ordinal<8?8*mode+ordinal:8*Modes+24*mode+ordinal-8;
     }
-    // A single GUID per region is also used for settlement articles
+    // A single DWORD per region is also used for settlement articles
     // and sound states. Their group, member and common value differ.
     const char* group_=Modes==4?"GoodFilter":Kontor?"Regions":"RegionFilter";
     const char* member_="Filter";
@@ -36,7 +38,11 @@ class Catalog final {
     bool readColumns(Byte* input,Row* extra) {
         for (unsigned j=0;j<names_.count;++j) {
             if (!xml_.enter(input,names_.rows[j].name,0)) continue;
-            if constexpr (Kontor) {
+            if constexpr (Blueprint) {
+                xml_.number(input,"BlueprintColor",&extra[j][0]);
+                xml_.number(input,"ConsoleBlueprintColor",&extra[j][1]);
+                xml_.number(input,"ConsoleDecalColor",&extra[j][2]);
+            } else if constexpr (Kontor) {
                 xml_.number(input,"ProductFilter",&extra[j][0]);
                 xml_.number(input,"ItemFilter",&extra[j][1]);
             } else xml_.number(input,member_,extra+j);
@@ -92,18 +98,15 @@ class Catalog final {
         if (it!=records_.end() && it->second.id==id) it->second.values=rows;
     }
 public:
-    Catalog(Byte* image,bool steam,const RegionTable& names)
+    Catalog(Byte* image,bool steam,const RegionTable& names) requires (!Blueprint)
         :names_(names),common_(image+(Modes==4?(steam?0x6423294:0x641e064):Kontor?(steam?0x642c520:0x64272f0):(steam?0x642acec:0x6425abc))),
          xml_{reinterpret_cast<decltype(xml_.enter)>(image+0x8c250),
               reinterpret_cast<decltype(xml_.number)>(image+0x90840)} {}
-    Catalog(Byte* image,bool steam,const RegionTable& names,size_t field,const char* group,
+    Catalog(Byte* image,bool,const RegionTable& names,size_t field,const char* group,
             const char* member,unsigned common) requires (!Kontor && Modes==1)
-        :Catalog(image,steam,names) {
-        group_=group;
-        member_=member;
-        offset=field;
-        common_=image+common;
-    }
+        :group_(group),member_(member),offset(field),names_(names),common_(image+common),
+         xml_{reinterpret_cast<decltype(xml_.enter)>(image+0x8c250),
+              reinterpret_cast<decltype(xml_.number)>(image+0x90840)} {}
     // GoodFilter has a common row shared by all four modes. The game
     // resets it from the scalar before applying FilterPerRegion overrides.
     void resetDefaults() requires (Modes==4) {
@@ -159,6 +162,50 @@ public:
             }
         }
         return copy;
+    }
+};
+
+// All three tables belong to a single native property. Resolve and clone
+// the property once, but handle omitted XML containers independently.
+class Colors {
+    using Byte=unsigned char;
+    using Layout=anno1800::game::RegionColorConfig;
+    Catalog<false> ghost_,quest_;
+    Catalog<false,1,true> blueprint_;
+public:
+    Colors(Byte* image,bool steam,const RegionTable& names)
+        :ghost_(image,steam,names,Layout::slotGhostColor.offset,"SlotGhostColor","Color",steam?0x6422b98:0x641d968),
+         quest_(image,steam,names,Layout::questOutlineColor.offset,"QuestOutlineColor","Color",steam?0x6422ba0:0x641d970),
+         blueprint_(image,steam,names,Layout::blueprintColorPerRegion.offset,"BlueprintColorPerRegion",nullptr,
+                    steam?0x6422dc8:0x641db98) {}
+    void reset(const Byte* p,const Byte* parent) {
+        ghost_.reset(p,parent);
+        quest_.reset(p,parent);
+        blueprint_.reset(p,parent);
+    }
+    void decode(const Byte* p,const Byte* parent,Byte* input) {
+        ghost_.decode(p,parent,input);
+        quest_.decode(p,parent,input);
+        blueprint_.decode(p,parent,input);
+    }
+    void retire(const Byte* p) {
+        ghost_.retire(p);
+        quest_.retire(p);
+        blueprint_.retire(p);
+    }
+    std::optional<uint32_t> get(const Byte* p,unsigned ordinal,unsigned field) const {
+        if (field==0) return ghost_.get(p,ordinal);
+        if (field==1) return quest_.get(p,ordinal);
+        if (field<5) if (auto row=blueprint_.get(p,ordinal)) return (*row)[field-2];
+        return {};
+    }
+    template<class Invoke>
+    Byte* clone(Byte* p,void* owner,Invoke invoke) {
+        return ghost_.clone(p,owner,[&](Byte* source,void* asset) {
+            return quest_.clone(source,asset,[&](Byte* original,void* target) {
+                return blueprint_.clone(original,target,invoke);
+            });
+        });
     }
 };
 }

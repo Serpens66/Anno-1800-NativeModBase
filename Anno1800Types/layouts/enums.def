@@ -24,12 +24,6 @@ NMB_LAYOUT(RegionWorkforceTransferFeature, Both, "enum-region-specification-2026
 NMB_FIELD(transferShipForRegion, 0x10, b32)
 NMB_END()
 
-NMB_LAYOUT(RegionColorConfig, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(slotGhostColor, 0xB4, b32)
-NMB_FIELD(questOutlineColor, 0xD4, b32)
-NMB_FIELD(blueprintColorPerRegion, 0x2E4, b96)
-NMB_END()
-
 NMB_LAYOUT(RegionGuidGroup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(replacements, 0x0, b32)
 NMB_END()

@@ -72,6 +72,7 @@ public:
     festivals::Catalog festivals;
     filters::Catalog<false> itemFilters,articles,states,craftFilters;
     lists::Catalog craftItems,commuters;
+    filters::Colors colors;
     filters::Catalog<true> kontorFilters;
     filters::Catalog<false,4> tradeFilters;
     incidents::Catalog incidents;
@@ -95,6 +96,7 @@ public:
                     "CraftableItemsInRegion",steam?0x642aca0:0x6425a70,0x2296d30),
          commuters(image,steam,names_,anno1800::game::RegionCommuterHarbourScene::workforceToRegion.offset,
                    "WorkforceToRegion",steam?0x642c478:0x6427248,0x22fff20),
+         colors(image,steam,names_),
          kontorFilters(image,steam,names_),tradeFilters(image,steam,names_),
          incidents(image,steam,names_),general(image,steam,names_),
          wheel(image,steam,names_),bar(image,steam,names_)
