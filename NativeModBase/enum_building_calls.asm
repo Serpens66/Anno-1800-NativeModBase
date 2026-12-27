@@ -6,6 +6,8 @@ EXTERN ExtraObject:PROC
 EXTERN ExtraDecoration:PROC
 EXTERN SelectAiChild:PROC
 EXTERN FinishDefenseScan:PROC
+EXTERN ResolveWorkforce:PROC
+EXTERN WorkforceOriginal:QWORD
 ENDIF
 
 .code
@@ -209,6 +211,40 @@ DefenseScan PROC FRAME
     add rsp,28h
     ret
 DefenseScan ENDP
+
+; Interior entry with RSP already 16-byte aligned, SI is the first
+; low bit or FFFF. Keep the original owner in [rbp-68h] throughout.
+WorkforceScan PROC
+    cmp si,8
+    jb stockWorkforce
+    ; A genuinely empty mask without a tier reads the scalar at +18h.
+    ; Never take that route if the next instruction would read a vector.
+    test r10b,r10b
+    jnz checkWorkforce
+    cmp dword ptr [rbx+70h],0
+    je stockWorkforce
+checkWorkforce:
+    sub rsp,30h
+    mov rcx,rbx
+    mov rdx,r11
+    lea r8,[rsp+20h]
+    mov dword ptr [r8+8],0FFFFh
+    movzx r10d,r10b
+    mov [r8+0Ch],r10d
+    call ResolveWorkforce
+    mov esi,[rsp+28h]
+    cmp esi,0FFFFh
+    je workforceDone
+    mov [rsp+30h+7Ch],si
+    movss xmm13,dword ptr [rsp+20h]
+    movss xmm6,dword ptr [rsp+24h]
+    movss dword ptr [rsp+30h+78h],xmm6
+workforceDone:
+    add rsp,30h
+    jmp rax
+stockWorkforce:
+    jmp qword ptr [WorkforceOriginal]
+WorkforceScan ENDP
 ENDIF
 
 END

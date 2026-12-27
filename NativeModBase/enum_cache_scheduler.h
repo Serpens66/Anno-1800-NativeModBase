@@ -350,7 +350,7 @@ inline bool publish(const HookRegistry& registry,SelectedCache& cache,bool publi
     if (properties ? !properties->publish(registry,propertyOwner,activate) : !activate()) return false;
     checked=nullptr;
 #ifdef NMB_ENUM_REGION_TRIAL
-    region::property_hooks::visitors::pin=[](P* owner) {
+    region::property_hooks::pinGameplay=[](P* owner) {
         auto ticket=owner->lookupTicket();
         auto manager=field<Byte*>(base,steam?0x62da320:0x62d5050);
         return ticket && manager && owner->pin(ticket,sample(manager))?ticket:Ticket{};
