@@ -3704,6 +3704,17 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionRandomMapObje
                                                  : Layout<Tag>{Hash, 0x270};
     inline static constexpr Field<Tag,std::array<std::byte,576>> mapGeneratorSlotCountOverride{layout, 0x30}; // b576
 };
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionRequirementJob {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
+    inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x0}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> first{layout, 0x8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> last{layout, 0x10}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> limit{layout, 0x18}; // ptr
+};
 // enums.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionResolverEntry {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5514,6 +5525,8 @@ using RegionRandomIsland = detail::RegionRandomIsland<profiles::ubisoft34203, tr
 static_assert(RegionRandomIsland::layout.extent > 0);
 using RegionRandomMapObject = detail::RegionRandomMapObject<profiles::ubisoft34203, true>;
 static_assert(RegionRandomMapObject::layout.extent > 0);
+using RegionRequirementJob = detail::RegionRequirementJob<profiles::ubisoft34203, true>;
+static_assert(RegionRequirementJob::layout.extent > 0);
 using RegionResolverEntry = detail::RegionResolverEntry<profiles::ubisoft34203, true>;
 static_assert(RegionResolverEntry::layout.extent > 0);
 using RegionResourceSetCondition = detail::RegionResourceSetCondition<profiles::ubisoft34203, true>;
@@ -6483,6 +6496,8 @@ using RegionRandomIsland = detail::RegionRandomIsland<profiles::ubisoft34203>;
 static_assert(RegionRandomIsland::layout.extent > 0);
 using RegionRandomMapObject = detail::RegionRandomMapObject<profiles::ubisoft34203>;
 static_assert(RegionRandomMapObject::layout.extent > 0);
+using RegionRequirementJob = detail::RegionRequirementJob<profiles::ubisoft34203>;
+static_assert(RegionRequirementJob::layout.extent > 0);
 using RegionResolverEntry = detail::RegionResolverEntry<profiles::ubisoft34203>;
 static_assert(RegionResolverEntry::layout.extent > 0);
 using RegionResourceSetCondition = detail::RegionResourceSetCondition<profiles::ubisoft34203>;
@@ -7453,6 +7468,8 @@ using RegionRandomIsland = detail::RegionRandomIsland<profiles::steam34201>;
 static_assert(RegionRandomIsland::layout.extent > 0);
 using RegionRandomMapObject = detail::RegionRandomMapObject<profiles::steam34201>;
 static_assert(RegionRandomMapObject::layout.extent > 0);
+using RegionRequirementJob = detail::RegionRequirementJob<profiles::steam34201>;
+static_assert(RegionRequirementJob::layout.extent > 0);
 using RegionResolverEntry = detail::RegionResolverEntry<profiles::steam34201>;
 static_assert(RegionResolverEntry::layout.extent > 0);
 using RegionResourceSetCondition = detail::RegionResourceSetCondition<profiles::steam34201>;

@@ -4,7 +4,7 @@
 #include "region_ai_callers.h"
 #include "region_child_graph.h"
 #include "region_child_selection.h"
-#include "region_session_selection.h"
+#include "region_requests.h"
 
 namespace nmb::enum_sources::ai {
 namespace c=region::children;
@@ -197,6 +197,11 @@ __declspec(noinline) inline void Sort(pr::Record* first,pr::Record* last,ptrdiff
     sortOriginal(first,last,count,config);
 }
 
+inline pr::Table stockPriorities(const Byte* config) {
+    int32_t values[8];
+    memcpy(values,config+anno1800::game::RegionConstructionAI::regionPriorities.offset,sizeof values);
+    return pr::Table(values);
+}
 using Selector=uint32_t*(*)(Byte*,uint32_t*,const uint32_t*);
 inline Selector selectOriginal{};
 inline uint32_t* Select(Byte* list,uint32_t* output,const uint32_t* mask) {
@@ -220,11 +225,7 @@ inline uint32_t* Select(Byte* list,uint32_t* output,const uint32_t* mask) {
     auto table=owner && ticket && owner->ticket==ticket?
         ticket->priorities.get(config+pr::Catalog::offset):std::nullopt;
     bool extended=table.has_value();
-    if (!extended) {
-        int32_t stockValues[8];
-        memcpy(stockValues,config+RegionConstructionAI::regionPriorities.offset,sizeof stockValues);
-        table.emplace(std::span<const int32_t>(stockValues));
-    }
+    if (!extended) table=stockPriorities(config);
     auto confirm=[&](uint32_t guid,uint16_t ordinal) {
         return extended && owner->group.get(owner->source,{guid,ordinal}) &&
                confirmed(ticket,owner->source.manager,guid,ordinal);
@@ -239,8 +240,92 @@ inline uint32_t* Select(Byte* list,uint32_t* output,const uint32_t* mask) {
     return output;
 }
 
+// Let the native processor enter and restore its participant scope.
+// The merge can reallocate the vector, so inspect it only on return.
+struct RequirementPass {
+    using Job=anno1800::game::RegionRequirementJob;
+    using Row=c::UnlockRequirement;
+    using Invoke=void(*)(Byte*);
+    inline static Invoke process{},merge{};
+    inline static thread_local RequirementPass* current{};
+    RequirementPass* previous=current;
+    Byte* job;
+    Row* restore{};
+    explicit RequirementPass(Byte* p):job(p) { current=this; }
+    ~RequirementPass() {
+        if (restore) memcpy(job+Job::last.offset,&restore,sizeof restore);
+        current=previous;
+    }
+    static void Process(Byte* p) {
+        RequirementPass frame(p);
+        process(p);
+    }
+    void run() {
+        auto first=c::read<Row*>(job,Job::first.offset);
+        auto last=c::read<Row*>(job,Job::last.offset);
+        if (first==last) return;
+        auto limit=c::read<Row*>(job,Job::limit.offset);
+        auto start=reinterpret_cast<uintptr_t>(first),end=reinterpret_cast<uintptr_t>(last);
+        if (!first || end<start || end>reinterpret_cast<uintptr_t>(limit) ||
+            start%alignof(Row) || (end-start)%sizeof(Row)) return;
+        std::span<Row> rows(first,(end-start)/sizeof(Row));
+        if (std::none_of(rows.begin(),rows.end(),[](auto& row){return row.ordinal>=8;})) return;
+
+        auto root=c::read<Byte*>(job,Job::owner.offset);
+        auto parent=c::read<Byte*>(root,anno1800::game::RegionSessionOwner::runtime.offset);
+        auto owner=findOwner(parent);
+        auto valid=[&]{return owner && pin(manager())==owner->ticket && findOwner(parent)==owner;};
+        if (valid()) {
+            auto config=c::read<Byte*>(parent,anno1800::game::RegionConstructionRuntime::config.offset);
+            auto table=config?owner->ticket->priorities.get(config+pr::Catalog::offset):std::nullopt;
+            if (!table && config) table=stockPriorities(config);
+            if (table) try {
+                auto pending=owner->bindings.retain(owner->group,owner->source,rows,last,c::Bindings::Unbound::Keep);
+                if (pending) {
+                    memcpy(job+Job::last.offset,&last,sizeof last);
+                    c::Requests requests(scheduler::base,scheduler::steam);
+                    for (auto& item:*pending) {
+                        if (!valid()) break;
+                        if (!table->contains(item.row.ordinal) || (item.row.ordinal>=8 && !item.regionGuid)) continue;
+                        requests.offer(owner->bindings,owner->group,owner->source,root,item,*table);
+                    }
+                }
+            } catch (const std::bad_alloc&) {
+                // Keep unresolved rows for a later pass.
+            }
+        }
+        // The remaining original loop would index the eight stock slots.
+        // Equal iterators take the two empty branches directly to TLS
+        // restoration, with no callbacks. Restore the survivors on return.
+        restore=last;
+        memcpy(job+Job::last.offset,&first,sizeof first);
+    }
+    __declspec(noinline) static void Merge(Byte* p) {
+        auto pc=_ReturnAddress();
+        merge(p);
+        region::RewardPass::NativeError error;
+        if (current && current->job==p && scheduler::propertyOwner() &&
+            pc==scheduler::base+(scheduler::steam?0x18bf205:0x18bb845)) current->run();
+    }
+};
+
 struct Site { unsigned u,s,nu,ns; const char *hu,*hs; };
 inline constexpr Site sites[]{
+    {0x203bf60,0x203f910,0xa5,0xa5,
+     "905b6ea284de5cdd115f441ac37e8b161be80c658b0998c90fa1883165763007",
+     "905b6ea284de5cdd115f441ac37e8b161be80c658b0998c90fa1883165763007"},
+    {0x203bc70,0x203f620,0xa5,0xa5,
+     "55bfeabdfbe97d364ef676594797c5618013b635f84bff79499ac1735988185a",
+     "55bfeabdfbe97d364ef676594797c5618013b635f84bff79499ac1735988185a"},
+    {0x18bfb00,0x18c34c0,0x64,0x64,
+     "462996ce4051a11d7188bc1a72785d1a3d95d6799cb1e2579b2b1048d278a2d1",
+     "462996ce4051a11d7188bc1a72785d1a3d95d6799cb1e2579b2b1048d278a2d1"},
+    {0x18bfb70,0x18c3530,0x172,0x172,
+     "6aba0ae1ea00da31b01e59ef7ab33e8fec12bc10aa3f457f41ce2c88f736d443",
+     "413af0ba3b7f9afc004a1beed7aa2859e95565b67ecf149f383f80025729c4e8"},
+    {0x99af30,0x99e880,0xa7,0xa7,
+     "54a25e2d91c08b056b0f6f56c08fd12d04d75cb72a4ae0068d2c49b8ce650f93",
+     "54a25e2d91c08b056b0f6f56c08fd12d04d75cb72a4ae0068d2c49b8ce650f93"},
     {0x18bf320,0x18c2ce0,0x406,0x406,
      "d98ab332a07ba09f9402bc2ecc051fbdddd3d39e8e2ed02b702e05d275b652f4",
      "df99c32052ee3a9edd80a8eade9f89dbbef3c7b0e8cebdae89616de15e79f103"},
@@ -363,7 +448,7 @@ inline constexpr Site sites[]{
 class Plan {
     Byte* base_;
     bool steam_;
-    HookSpec spec_,getter_,configure_,sort_,select_;
+    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_;
 public:
     Plan(Byte* base,bool steam):base_(base),steam_(steam),
         spec_{"enum.construction.reset",base+(steam?0x18c7470:0x18c3ab0),
@@ -375,10 +460,15 @@ public:
         sort_{"enum.construction.sort",base+(steam?0x18f8a30:0x18f5070),
               reinterpret_cast<void*>(Sort),reinterpret_cast<void**>(&sortOriginal),0,0x154},
         select_{"enum.construction.select",base+(steam?0x18c4d70:0x18c13b0),
-                reinterpret_cast<void*>(Select),reinterpret_cast<void**>(&selectOriginal),0,0x93d} {}
-    bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target || p==sort_.target || p==select_.target;}
+                reinterpret_cast<void*>(Select),reinterpret_cast<void**>(&selectOriginal),0,0x93d},
+        process_{"enum.construction.requests",base+(steam?0x18bf180:0x18bb7c0),
+                reinterpret_cast<void*>(RequirementPass::Process),reinterpret_cast<void**>(&RequirementPass::process),0,0x48c},
+        merge_{"enum.construction.merge",base+(steam?0x18bf610:0x18bbc50),
+                reinterpret_cast<void*>(RequirementPass::Merge),reinterpret_cast<void**>(&RequirementPass::merge),0,0x199} {}
+    bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target || p==sort_.target || p==select_.target ||
+        p==process_.target || p==merge_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
-        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_},nullptr,false)) return false;
+        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_},nullptr,false)) return false;
         Byte code[0xa3c];
         auto dependency=[&](Byte* p,unsigned n) {
             auto start=reinterpret_cast<uintptr_t>(p);
@@ -414,7 +504,13 @@ public:
         if (!Guard::verify(select_,code,0x93d,steam_?
                 "f26858b77d6fc47c0109c026452f4250043c404cc8bd2176290ebeca655e1189":
                 "2272c8788e06c1033210da4b593eda46c54f01610cf7efdb05d8382f9eafbcf3",phase)) return false;
-        for (auto& hook:{getter_,configure_,sort_,select_}) {
+        if (!Guard::verify(process_,code,0x48c,steam_?
+                "adb8d91719b9560f852a8a18276860c759c0fc0881d5669c651e26335b93d41c":
+                "746f0540db86c1e8d0fdf364481ca7f18cdab37e0966c8e2cc447648a19887fb",phase)) return false;
+        if (!Guard::verify(merge_,code,0x199,steam_?
+                "37705255e6d337504b17e1c7b163a0cb57079042b29f374b311ac29610efcbf8":
+                "3ede3bde310bd356ac793205c14e6fe258d6972b921ef595c89d9b084378f7d6",phase)) return false;
+        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_}) {
             if (stage) {
                 if (!stage->require(hook)) return false;
             } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {

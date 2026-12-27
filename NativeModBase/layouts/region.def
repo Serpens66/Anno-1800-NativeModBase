@@ -120,6 +120,13 @@ NMB_LAYOUT(RegionSessionQueue, Both, "enum-profile-comparison.md")
 NMB_FIELD(list, 0x0, ptr)
 NMB_END()
 
+NMB_LAYOUT(RegionRequirementJob, Both, "enum-profile-comparison.md")
+NMB_FIELD(owner, 0x0, ptr)
+NMB_FIELD(first, 0x8, ptr)
+NMB_FIELD(last, 0x10, ptr)
+NMB_FIELD(limit, 0x18, ptr)
+NMB_END()
+
 NMB_LAYOUT(RegionSessionList, Both, "enum-profile-comparison.md")
 NMB_FIELD(external, 0x0, ptr)
 NMB_FIELD(count, 0xA0, i32)

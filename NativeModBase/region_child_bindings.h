@@ -187,19 +187,26 @@ public:
         return request(group,source,checked->target,list);
     }
 
+    enum class Unbound { Reject, Keep };
     struct PendingRow { UnlockRequirement row; uint32_t regionGuid; };
     // Input is the original merged list. Filter a copy before dispatch so
     // a failed binding cannot leave a partial edit in the game's vector.
     // A covered Session skips dispatch but does not remove a survivor.
     std::optional<std::vector<PendingRow>> filter(const Group& group,Source source,
-            std::span<const UnlockRequirement> merged) const {
+            std::span<const UnlockRequirement> merged,Unbound unbound=Unbound::Reject) const {
         if (!current(source)) return {};
         std::vector<PendingRow> out;
         out.reserve(merged.size());
         for (auto row:merged) out.push_back({row,0});
         for (size_t j=0;j<out.size();) {
             auto checked=check(group,source,out[j].row);
-            if (!checked) return {};
+            if (!checked) {
+                if (unbound==Unbound::Reject || out[j].row.ordinal<8) return {};
+                // Retain unavailable extra rows without a target GUID.
+                // Other rows still participate in the normal swap filter.
+                ++j;
+                continue;
+            }
             if (checked->satisfied) {
                 out[j]=out.back();
                 out.pop_back();
@@ -214,11 +221,11 @@ public:
     // under exclusive ownership of the merged range in participant scope.
     // Keep storage and capacity intact, including for an empty result.
     std::optional<std::vector<PendingRow>> retain(const Group& group,Source source,
-            std::span<UnlockRequirement> merged,UnlockRequirement*& last) const {
+            std::span<UnlockRequirement> merged,UnlockRequirement*& last,Unbound unbound=Unbound::Reject) const {
         auto first=merged.data();
         auto end=merged.empty()?first:first+merged.size();
         if (last!=end) return {};
-        auto rows=filter(group,source,merged);
+        auto rows=filter(group,source,merged,unbound);
         if (!rows || last!=end || !current(source)) return {};
         auto next=first;
         for (const auto& pending:*rows) *next++=pending.row;

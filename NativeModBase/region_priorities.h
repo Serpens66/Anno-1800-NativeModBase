@@ -32,6 +32,7 @@ public:
         if (values.size()<8 || values.size()>priorities_.size()) return;
         for (auto v:values) priorities_[count_++]=v;
     }
+    bool contains(uint16_t ordinal) const noexcept {return ordinal<count_;}
     // Sort comparisons map every invalid WORD to row one.
     std::optional<int32_t> rank(uint16_t ordinal) const noexcept {
         if (!count_) return {};

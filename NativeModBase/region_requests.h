@@ -59,8 +59,8 @@ public:
         auto world=read<uintptr_t>(simulation_,0);
         if (!active || world<=8) return {};
         auto selected=selection_.select(list,priorities,*mask,[&](uint32_t guid,uint16_t ordinal){
-            return bindings.request(group,source,{guid,ordinal},{}).has_value();
-        });
+            return priorities.contains(ordinal) && bindings.request(group,source,{guid,ordinal},{}).has_value();
+        },priorities::Selection::Invalid::Skip);
         if (!selected || !current() || read<uintptr_t>(scheduler_,0)!=manager ||
             state()!=active) return {};
         // Require the global clock as well, even if a particular TLS
