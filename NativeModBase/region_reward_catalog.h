@@ -9,6 +9,7 @@
 #include "region_supplement.h"
 #include "region_pool_selection.h"
 #include "region_workforce_xml.h"
+#include "region_festival_xml.h"
 #endif
 #include <mutex>
 #include <unordered_map>
@@ -63,12 +64,13 @@ public:
     supplement::Catalog supplements;
     SpecialistCatalog specialists;
     workforce::Catalog workforce;
+    festivals::Catalog festivals;
 #endif
     RewardCatalog(Byte* image,bool steam,const RegionTable& names)
         :image_(image),steam_(steam),names_(names)
 #ifdef NMB_ENUM_REGION_TRIAL
         ,ornaments(image,steam,names),priorities(image,steam,names_),defenses(image,steam,names_),supplements(image,steam,names_),
-         specialists(image,steam,names_),workforce(image,steam,names_)
+         specialists(image,steam,names_),workforce(image,steam,names_),festivals(image,steam,names_)
 #endif
     {}
 

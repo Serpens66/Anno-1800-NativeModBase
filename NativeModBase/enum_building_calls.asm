@@ -8,6 +8,9 @@ EXTERN SelectAiChild:PROC
 EXTERN FinishDefenseScan:PROC
 EXTERN ResolveWorkforce:PROC
 EXTERN WorkforceOriginal:QWORD
+EXTERN FestivalOriginal:QWORD
+EXTERN FestivalContinue:QWORD
+EXTERN AllowedFestivals:PROC
 ENDIF
 
 .code
@@ -245,6 +248,21 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; The caller already has an aligned shadow area. Its area scope uses
+; +20h..+37h. Store one mask at +38h for both native weight passes.
+FestivalMask PROC
+    cmp r14,8
+    jb stockMask
+    mov rcx,r12
+    mov edx,r14d
+    call AllowedFestivals
+    mov [rsp+38h],eax
+    lea r14,[rsp+38h]
+    jmp qword ptr [FestivalContinue]
+stockMask:
+    jmp qword ptr [FestivalOriginal]
+FestivalMask ENDP
 ENDIF
 
 END

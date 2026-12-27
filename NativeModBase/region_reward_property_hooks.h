@@ -61,7 +61,8 @@ struct ConfigField {
     }
     static RewardPass::Ticket invalidation(RewardPass* pass) {
         using Field=std::remove_reference_t<decltype(std::declval<RewardCatalog&>().*Member)>;
-        if constexpr (std::is_same_v<Field,SpecialistCatalog> || std::is_same_v<Field,workforce::Catalog>)
+        if constexpr (std::is_same_v<Field,SpecialistCatalog> || std::is_same_v<Field,workforce::Catalog> ||
+                      std::is_same_v<Field,festivals::Catalog>)
             return pass->capture();
         else return pass->lookupTicket();
     }
@@ -248,6 +249,23 @@ using TourismField=ConfigField<&RewardCatalog::specialists>;
 
 using GoodValue=InheritedConfig<&RewardCatalog::workforce>;
 inline RewardPass::Ticket (*pinGameplay)(RewardPass*){};
+
+using Festival=InheritedConfig<&RewardCatalog::festivals>;
+using FestivalField=ConfigField<&RewardCatalog::festivals>;
+extern "C" {
+    void FestivalMask();
+    inline void (*FestivalOriginal)(){};
+    inline Byte* FestivalContinue{};
+}
+extern "C" uint32_t AllowedFestivals(const Byte* property,unsigned ordinal) noexcept {
+    RewardPass::NativeError error;
+    if (ordinal>=32) return 0;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return 0;
+    auto mask=ticket->festivals.get(property,ordinal);
+    return mask && pinGameplay(pass)==ticket?*mask:0;
+}
 
 namespace work {
 inline void* (*destroy)(Byte*,unsigned){};
@@ -461,16 +479,19 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
-            if (rva==0xa66e92) before=0;
-            if (rva==0xa66e92 || rva==0x20120e0) entry=Guard::Entry::Seven;
-            if (rva==0x225e530 || rva==0x225e600 || rva==0x225e7f0 || rva==0x21025c0) entry=Guard::Entry::RelativeJump;
-            if (rva==0x2183200 || rva==0x2186de0) entry=Guard::Entry::Six;
+            // The festival reader touches reset and ends one byte before
+            // the resolver. Neither can use MinHook's patch-above form.
+            if (rva==0x794984 || rva==0x22791c0 || rva==0x2279530 || rva==0xa66e92) before=0;
+            if (rva==0x794984 || rva==0xa66e92 || rva==0x20120e0) entry=Guard::Entry::Seven;
+            if (rva==0x2279530 || rva==0x225e530 || rva==0x225e600 || rva==0x225e7f0 || rva==0x21025c0) entry=Guard::Entry::RelativeJump;
+            if (rva==0x22791c0 || rva==0x2183200 || rva==0x2186de0) entry=Guard::Entry::Six;
             // The generator reset ends immediately at the reader.
             if (rva==0x22a81d0 || rva==0x23581d0) before=0;
             if (rva==0x217d5e0 || rva==0x2186bc0 || rva==0x22a8600 || rva==0x225c9c0) entry=Guard::Entry::RelativeJump;
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva==0x794984) target=image_+0x7982f4;
             if (steam_ && rva==0xa66e92) target=image_+0xa6a7e2;
             if (steam_ && rva==SpecialistSelection::ubisoft.selector) target=image_+SpecialistSelection::steam.selector;
 #endif
@@ -489,6 +510,60 @@ class Group final {
             Byte* value{};
             return Guard::read(table+index*8,&value,8) && value==address(rva);
         };
+        {
+            auto table=image_+(steam_?0x52ecf00:0x52e5838);
+            if (!dependency(table,0x48,nullptr) ||
+                !mapSlot(table,0,0x2278f40) || !mapSlot(table,1,0x22791c0) ||
+                !mapSlot(table,3,0x2279000) || !mapSlot(table,8,0x22795b0) ||
+                !dependency(address(0x2278e90),0xa9,steam_?
+                    "5c8a40ab1ded09bf8dab7fc95dc03963806baa40bfbb047c3b8e9737136715fb":
+                    "41deabbc5c724831fa7ea5fecee54f38dcdaa4384c3900df46c7aca3880b29af") ||
+                !dependency(address(0x2278f40),0x34,steam_?
+                    "ff9a94cf032bf6107d4c32f7a0f27539ea33972f8ed3f0da2250a947c8d08849":
+                    "5358f3ca53ee098752ed5f99bea2e89a9ce0742b1249fe640d2d58ca0890f21d") ||
+                !dependency(address(0x2278960),0x36c,steam_?
+                    "0023f5511359474e30e847b0763831876cff0fca9f81ad8a64e3bbed85e552ce":
+                    "2df64e18a4ad7cc4a52815a23680dbbea2ef107fdc29edd547eceae9b6084911") ||
+                !dependency(address(0x2278cd0),0x70,steam_?
+                    "05e6922c31a4a976f7e83e3183f01fbe5a507da4a3fe8b16835fbe0e1d7b73db":
+                    "9e2cd049912de0c2a57b07c9f191fafa13dd569743835b0320678740f899db51") ||
+                !dependency(address(0x2028de0),0xfd,steam_?
+                    "62fd9612eedce64bdaa92b5889ffecb331e5ec0b638e28ec87f79e7b035b00ef":
+                    "bb75503a264ed263f1f310b15df9e76f058eba1cf7af8a3b3b32858d787f61c5") ||
+                !dependency(image_+(steam_?0x1838b2e0:0x76881c0),steam_?0x84:0x8b,steam_?
+                    "d04bceb6ce42fb7cf30364c5921aa79c159cf18c69eb3c9444549831d61dc389":
+                    "f1530def364478d14c52ee1c8653a7455a67f63c9b02e0f7904071a4d853a20d") ||
+                !dependency(image_+(steam_?0x798000:0x794690),0x1ee,steam_?
+                    "809b5136e7d28fa158484cd3b32060ad2945d31e18c480423ddadbf746284e83":
+                    "13c619e4d680fad61822189505a76959642a2b899480803da027d769b300ef03") ||
+                !dependency(image_+(steam_?0x7981f0:0x794880),0x104,steam_?
+                    "b20232f8fa690291aa5c3c2de86ea0111cc7ceb4352358709b1a1bcee9cbe483":
+                    "34551b7b0cc3a1cd51a3c4c53eb0149d4559064d0ec28980cb67021225743aeb") ||
+                !add(0x2278f80,0x78,
+                    "0c4fe4f88dacbf948978ba0c26e940760dcb2df127a8566babbdced95050f60b",
+                    "1bcb8404a2b9eb020fe8146b60300e16b6835783f9babea54481a19a8f6d39c1",
+                    "enum.festival.destroy",FestivalField::Destroy,FestivalField::destroy) ||
+                !add(0x2279000,0x1c0,
+                    "1e7bc3e6fa7c2e83f1bb6853c3582473b16352e23106daf3f09f357b3d12cc84",
+                    "cb6b1747175e9229ad5f35b1f77bb6a83f1fc17362a5a6438be0f64ab3b3ee65",
+                    "enum.festival.reset",Festival::Reset,Festival::reset) ||
+                !add(0x22791c0,0x36f,
+                    "2029c6571e3d2e9e8c1ead49e94b4c5731f016d865cd7bbc7872363fff81a36a",
+                    "f51ecd4c352f279b010a3fa3df7ed2accebfe5ea73a56f2ec427b49eb140fa84",
+                    "enum.festival.read",Festival::Read,Festival::read) ||
+                !add(0x2279530,0x9,
+                    "6b726ce4f455c75ad62bbeb51bf611648dde73d2e05e61d5fffc24f4aa569799",
+                    "9ef51f2bd7923c0e2bc89ee789a76444b8927e9b634d8c8c2fd70002f5a41a8f",
+                    "enum.festival.parent",Festival::Parent,Festival::parent) ||
+                !add(0x22795b0,0x10a,
+                    "596ad53e51ea150f29c5e997adb5f4433acf85479d66e88bb32baaf55d22ba6b",
+                    "5babcc08510af1ada5c2a5ada83d6b783ef798de91ed7f5ac21f04a5f4452de8",
+                    "enum.festival.clone",Festival::Clone,Festival::clone) ||
+                !add(0x794984,0x1fc,
+                    "8d8ccd8a517c90f2c207320bc00a3aa362104a58a46d97846c6d7984a385d5ec",
+                    "52119ff2c0f4ded53de38c8639362af477c96e61d264883b47278b340d8fd44e",
+                    "enum.festival.select",FestivalMask,FestivalOriginal)) return false;
+        }
         {
             auto table=image_+(steam_?0x52ed540:0x52e6378);
             if (!dependency(table,0x48,nullptr) ||
@@ -909,6 +984,7 @@ public:
     bool prepared(const HookRegistry& registry) {
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
+        if (checked_) FestivalContinue=image_+(steam_?0x7982ff:0x79498f);
         if (checked_) work::entry=image_+(steam_?0xa6a7e2:0xa66e92);
 #endif
         return checked_;
@@ -922,6 +998,8 @@ public:
         MapCallbacks<children::StreetSource::Balancing>::afterParent=image_+(steam_?0x225fb8c:0x225c1dc);
         work::text.construct=reinterpret_cast<decltype(work::text.construct)>(image_+0x4f950);
         work::afterFormat=image_+(steam_?0xa6bcac:0xa6835c);
+        Festival::afterResetParent=image_+(steam_?0x227c9d2:0x2279022);
+        Festival::afterReadParent=image_+(steam_?0x227cb90:0x22791e0);
         GoodValue::afterResetParent=image_+(steam_?0x18341de7:0x7651397);
         GoodValue::afterReadParent=image_+(steam_?0x183428ce:0x765e23e);
         Tourism::afterResetParent=image_+(steam_?0x21038a6:0x20ffef6);
