@@ -511,9 +511,51 @@ inline unsigned Session(unsigned id) {
     return *ordinal<8?directNative(id,*ordinal):0;
 }
 
+using Insert=Byte*(*)(Byte*,Byte*,const unsigned*);
+inline void (*buildNative)(Byte*){};
+inline void (*clearNative)(Byte*){};
+
+// Missing dependencies return before the clear. Only accept the call
+// made by this builder for its own table, including on nested builds.
+struct BuildScope {
+    inline static thread_local BuildScope* current{};
+    BuildScope* previous;
+    Byte* table;
+    bool cleared{};
+    explicit BuildScope(Byte* map):previous(current),table(map) {current=this;}
+    ~BuildScope(){current=previous;}
+};
+__declspec(noinline) inline void Clear(Byte* table) {
+    auto scope=BuildScope::current;
+    if (scope && scope->table==table &&
+        _ReturnAddress()==scheduler::base+(scheduler::steam?0xf722ecd:0x6d47cd4))
+        scope->cleared=true;
+    clearNative(table);
+}
+inline void Build(Byte* owner) {
+    auto error=GetLastError();
+    auto table=owner+0x38;
+    auto index=reinterpret_cast<Insert>(scheduler::base+(scheduler::steam?0x9ebd60:0x9e8410));
+    auto insert=reinterpret_cast<Insert>(scheduler::base+(scheduler::steam?0x148770:0x1477f0));
+    owners.derive(currentSelection,[&]{
+        BuildScope scope(table);
+        SetLastError(error);
+        buildNative(owner);
+        error=GetLastError();
+        return scope.cleared;
+    },[](const auto& groups,auto emit){groups.memberships(true,emit);},
+    [&](unsigned key,unsigned id){
+        alignas(16) Byte result[16]{},member[16]{};
+        if (index(table,result,&key)!=result) return false;
+        auto node=scheduler::field<Byte*>(result,0);
+        return node && insert(node+24,member,&id)==member;
+    });
+    SetLastError(error);
+}
+
 class Group {
-    std::array<HookSpec,10> hooks_{};
-    std::array<HookSpec,5> rowDependencies_{};
+    std::array<HookSpec,12> hooks_{};
+    std::array<HookSpec,8> rowDependencies_{};
     const char* ancestorHash_{};
     const char* resetHash_{};
     const char* rowBodyHash_{};
@@ -552,6 +594,8 @@ class Group {
         // Both row calls and both ancestor calls are covered by the
         // hashes of the complete readers and reset routine.
         if (!branch(static_cast<Byte*>(rowDependencies_[1].target),0xe8,hooks_[5].target)) return false;
+        if (index==4 && (!branch(static_cast<Byte*>(rowDependencies_[5].target),0xe9,hooks_[10].target) ||
+            !original(6,indexHash_) || !original(7,insertHash_))) return false;
         if (phase!=Phase::Enabled && !branch(entry,0xe9,body)) return false;
         if (phase==Phase::Original) return true;
         HookPatch patch{spec};
@@ -565,7 +609,9 @@ class Group {
                (phase!=Phase::Enabled || (Guard::read(entry,code,5) && !memcmp(code,patch.expected.data(),5)));
     }
     HookSpec completion_{};
-    const char* hashes_[10]{};
+    const char* hashes_[12]{};
+    const char* indexHash_{};
+    const char* insertHash_{};
 public:
     Group(Byte* imageBase,bool steam) {
         auto add=[&](size_t i,const char* id,unsigned rva,size_t length,auto fn,auto& slot,
@@ -613,6 +659,19 @@ public:
                          "7a4bfc58c8344d90db43e5f36764e38a7e2e42d8cb20a4b3239747aea7cd2797";
         rowBodyHash_=steam?"3ceed1492a6e20fd13afccb7f47898fa64e858ada0fa4ce9917b107a2bb18354":
                            "a51ced065615fd4d91d01d7addf212cae3d4ca284c24a4bc47d8c47c3b4a5909";
+        add(10,"enum.replacements.groups",steam?0xf722e70:0x6d47c70,steam?0x1a5:0x1b5,Build,buildNative,
+            "59f797b03b9a344084bb8fb59828143f695b21f73f179fe6dc64f12c10b7543e",
+            "2f2deff5655246000dd0f1fb479e67cad91770577541a2edd82ea155d207e4a4");
+        add(11,"enum.replacements.clear",steam?0x2417c0:0x23e4d0,0x73,Clear,clearNative,
+            "46f12d631b6db73d4ba62f3afbe89ffec6c58ecbde2ef8d138b2437bc929a668",
+            "c6af9bfb17ba0086d9426f0b1a2020f617def1cc9d14040756d1cfccfd089e49");
+        rowDependencies_[5]={"enum.replacements.groups.entry",imageBase+(steam?0x1169010:0x1165670),nullptr,nullptr,0,5};
+        rowDependencies_[6]={"enum.replacements.index",imageBase+(steam?0x9ebd60:0x9e8410),nullptr,nullptr,0,0x2f0};
+        rowDependencies_[7]={"enum.replacements.insert",imageBase+(steam?0x148770:0x1477f0),nullptr,nullptr,0,0x256};
+        indexHash_=steam?"1e4aa0d3886d5ee5b1b211d6b4527aaa03ab476d237fe21a073c3018bffc307b":
+                         "1291796369c1f2ab5096a8a584f61c2197bb5b59db3dfb44849dd9f6768d5fa8";
+        insertHash_=steam?"632c119f92a16f2722d1e2f0a3287d74a1be7d87b23877c992576b7ccfacd196":
+                          "b0528c9b333104a58dd3b8155696a49ae9dd49aab5b9e3bcf0d79f7fe0f8ea02";
         completion_={"enum.replacements.completion",imageBase+(steam?0x2047430:0x2043a80),nullptr,nullptr,0,0x30d};
         hashes_[4]=steam?"075862aa4ccf7db9d87ca9727d0488d5133df62c8d8868564e12ac517eed6a49":
                           "df90ac63bedd818f02293fecf7b59d4056443b3635d573c98b315a0c1f9c7219";
@@ -642,7 +701,7 @@ public:
         for (size_t i=0;i<hooks_.size();++i) {
             auto& spec=hooks_[i];
             if ((i==4 || i==7)?!verifyJump(registry,phase,i):!Guard::verify(spec,code,spec.guarded_after,hashes_[i],phase,
-                               i==8?Guard::Entry::Seven:(i==0 || i==9)?Guard::Entry::Six:Guard::Entry::Five)) return false;
+                               i==8?Guard::Entry::Seven:(i==0 || i>=9)?Guard::Entry::Six:Guard::Entry::Five)) return false;
             if (phase==Phase::Original) continue;
             if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const HookSpec& h){
                 return h.target==spec.target && h.detour==spec.detour && h.original==spec.original &&

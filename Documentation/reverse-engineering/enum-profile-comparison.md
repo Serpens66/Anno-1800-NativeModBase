@@ -1856,3 +1856,9 @@ Paired disassembly of the eight limits in the five audited functions. At each pa
 | E19DDA | E1D77A | 66 83 F8 25 | ax | JA rel8 |
 
 Opcode 83 sign-extends the immediate to the operand width. Four sites need the count itself. For 128 entries, 80 would compare against FFFFFF80 in both unsigned XML loops and in the signed ID loop, and FF80 in the count sentinel test. The four last-index checks still fit 127 at that boundary. Each comparison is followed immediately by live branch bytes. Widening the immediate in place would consume those bytes. The inverse name lookup also sign-extends DX into RDX before indexing. The eight comparisons alone do not prove any safe larger limit. The current 127-entry bound concerns these instructions, independently of the WORD stored for a type ID.
+
+### Regional group builder entry and nested insertion
+
+On Ubisoft 34203 and Steam 34201 the calls at 8D984E / 8DD19E enter 1165670 / 1169010. The E9 targets span [6D47C70,6D47E25) / [F722E70,F723015), with prologue 40 55 48 83 EC 60. The Ubisoft dependency number is a DWORD at 1516B3AC XOR 52219998, while Steam loads 22920 directly. The second pass reads the global configuration at 62D5058 / 62DA328 again before walking +10C8 to +10D0. Both builds call the same two insertion helpers as the first pass. Their lengths are 2F0 and 256 bytes in hex. The 73-hex-byte clear function starts with 40 53 48 83 EC 20 and has other callers.
+
+Paired offline runs through the original entry and a detour on the body rebuilt six groups twice. The native property reader consumed a synthetic XML tree. The first dependency list was empty. Five extra memberships survived, including one GUID in two sets. With no valid selection only stock members appeared. A missing dependency or mismatched property retained those stock members. These tests do not establish coverage of arbitrary jumps into the body or changes to the configuration during a live rebuild.
