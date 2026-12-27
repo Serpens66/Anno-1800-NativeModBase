@@ -71,6 +71,7 @@ public:
     festivals::Catalog festivals;
     filters::Catalog<false> itemFilters;
     filters::Catalog<true> kontorFilters;
+    filters::Catalog<false,4> tradeFilters;
     incidents::Catalog incidents;
     general::Catalog general;
     menu::Catalog<false> wheel;
@@ -81,7 +82,7 @@ public:
 #ifdef NMB_ENUM_REGION_TRIAL
         ,ornaments(image,steam,names),priorities(image,steam,names_),defenses(image,steam,names_),supplements(image,steam,names_),
          specialists(image,steam,names_),workforce(image,steam,names_),festivals(image,steam,names_),
-         itemFilters(image,steam,names_),kontorFilters(image,steam,names_),
+         itemFilters(image,steam,names_),kontorFilters(image,steam,names_),tradeFilters(image,steam,names_),
          incidents(image,steam,names_),general(image,steam,names_),
          wheel(image,steam,names_),bar(image,steam,names_)
 #endif

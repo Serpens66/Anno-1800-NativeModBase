@@ -67,6 +67,7 @@ struct ConfigField {
     static RewardPass::Ticket invalidation(RewardPass* pass) {
         using Field=std::remove_reference_t<decltype(std::declval<RewardCatalog&>().*Member)>;
         if constexpr (std::is_same_v<Field,SpecialistCatalog> || std::is_same_v<Field,workforce::Catalog> ||
+                      std::is_same_v<Field,filters::Catalog<false,4>> ||
                       std::is_same_v<Field,filters::Catalog<false>> || std::is_same_v<Field,filters::Catalog<true>> ||
                       std::is_same_v<Field,festivals::Catalog> || std::is_same_v<Field,incidents::Catalog> ||
                       std::is_same_v<Field,general::Catalog> || std::is_same_v<Field,menu::Catalog<true>> ||
@@ -365,6 +366,40 @@ extern "C" uint32_t RegionalFilter(const Byte* property,unsigned ordinal,unsigne
     if (!field) result=ticket->itemFilters.get(property,ordinal).value_or(0);
     else if (auto pair=ticket->kontorFilters.get(property,ordinal)) result=(*pair)[field-1];
     return pinGameplay(pass)==ticket?result:0;
+}
+
+using TradeFilters=InheritedConfig<&RewardCatalog::tradeFilters>;
+using TradeField=ConfigField<&RewardCatalog::tradeFilters>;
+extern "C" {
+    void SelectTradeFilter();
+    inline void (*TradeFilterOriginal)(){};
+    inline Byte* TradeFilterNext{};
+}
+extern "C" uint32_t RegionalTradeFilter(const Byte* property,unsigned ordinal,unsigned mode) {
+    RewardPass::NativeError error;
+    if (ordinal>=32 || mode>=4) return 0;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return 0;
+    auto result=ticket->tradeFilters.get(property,ordinal,mode);
+    return result && pinGameplay(pass)==ticket?*result:0;
+}
+inline void (*tradeRow)(Byte*,Byte*,Byte*){};
+inline Byte *tradeDefault{},*tradeDefaultReturn{};
+__declspec(noinline) inline void TradeRow(Byte* p,Byte* xml,Byte* source) {
+    if (p!=tradeDefault || source || _ReturnAddress()!=tradeDefaultReturn)
+        return tradeRow(p,xml,source);
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=TradeField::active(pass);
+    if (ticket) ticket->tradeFilters.resetDefaults();
+    SetLastError(error.value);
+    tradeRow(p,xml,source);
+    error.value=GetLastError();
+    if (ticket && TradeField::active(pass)==ticket && xml && xml[0x91]) {
+        PrivateCursor cursor(xml);
+        ticket->tradeFilters.defaults(cursor.local);
+    }
 }
 
 namespace selection {
@@ -955,6 +990,8 @@ class Group final {
                 entry=(rva==0x263e640 || rva==0x263f24e)?Guard::Entry::Seven:Guard::Entry::Eight;
                 before=0;
             }
+            if (rva==0x20bf660 || rva==0x258dd4c) before=0;
+            if (rva==0x20bb0d0 || rva==0x20c0a40) entry=Guard::Entry::RelativeJump;
             if (rva==0x2303de0) entry=Guard::Entry::RelativeJump;
             if (rva==0x2299b60 || rva==0x2299be0) before=0;
             if (rva==0x246257a || rva==0x2462623 || rva==0x275e4e4 || rva==0x275e55f) {
@@ -1001,6 +1038,7 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva==0x258dd4c) target=image_+0x25916bc;
             if (steam_ && (rva==0x275e4e4 || rva==0x275e55f)) target=image_+rva+0x38e0;
             if (steam_ && rva==0x15d27ef) target=image_+0x15d61af;
             if (steam_ && rva==0x6dcaef2) target=image_+0xf778e22;
@@ -1034,6 +1072,60 @@ class Group final {
             return Guard::read(table+index*8,&value,8) && value==(steam_ && steamRva?image_+steamRva:address(rva));
         };
         {
+            if (!dependency(image_+(steam_?0x52c2000:0x52bebe0),0x48,nullptr) ||
+                !mapSlot(image_+(steam_?0x52c2000:0x52bebe0),0,0x20bf570) ||
+                !mapSlot(image_+(steam_?0x52c2000:0x52bebe0),1,0x20bfd20) ||
+                !mapSlot(image_+(steam_?0x52c2000:0x52bebe0),3,0x20bf660) ||
+                !mapSlot(image_+(steam_?0x52c2000:0x52bebe0),8,0x20c0ac0) ||
+                !dependency(image_+(steam_?0x20c2470:0x20beac0),0x82e,steam_?
+                    "83968a599441ca20fcceca01af110ec4be2f9f59e571ffa30510db312497219a":
+                    "8f8c8c9b7bc237d1ec6f770f4be45fa7331dadfed666d0dab68183f4edc30fee") ||
+                !dependency(image_+(steam_?0x20c2f20:0x20bf570),0x34,steam_?
+                    "f41ac248dfebe09350c6e6ee6a05121171c6bf1af61b7caffe6ae155f9c6bbd6":
+                    "37bd5c489e10fb1551447dc06a39e47866c9aeb194e213e773e97d2ba27470bf") ||
+                !dependency(image_+(steam_?0x20c44c0:0x20c0b10),0x50f,steam_?
+                    "5aa45e0785961bb6bd9108ec3a94205ad8041cd6d9cffd77b12066665f63bf44":
+                    "5aa45e0785961bb6bd9108ec3a94205ad8041cd6d9cffd77b12066665f63bf44") ||
+                !dependency(image_+(steam_?0x20c49d0:0x20c1020),0x2c,steam_?
+                    "c1db4b1e20659bd87122f31463e0341469dfa090873ecfd7e58d997910652822":
+                    "dcac97ef2beb98437121e68d7d38ccf5256015e8d046782101f5f2b77a387ff1") ||
+                !dependency(image_+(steam_?0xfc60ec0:0x73ab0b0),steam_?0x85:0x8b,steam_?
+                    "daabda7a212a744369a0a383ead81a5ec131d147a1fdfbd58c70653f06c82ab0":
+                    "3f94c8986ebbeaa482a5ed4d027731f68b67b6ab5a1d16d50b62f51175113f2d") ||
+                !dependency(image_+(steam_?0xfc60d30:0x73a8ac0),steam_?0x163:0x16a,steam_?
+                    "1387878f14105a08dafd08b9f2f85040719cab3ecd3685a5527699a633314108":
+                    "e380c10da43b1729a2cd043dc7d5ea7c936905241925b71b57da5d8d026723ac") ||
+                !add(0x20bb0d0,0x9,
+                    "8fca0ae012cfc8de284eaefdca896869e89419fe6bb31b6eebe22972760f0be7",
+                    "63fcffd1f3f0556697d1003767f3c14da2039fd3c064ad795975a601513075b0",
+                    "enum.filter.trade.row",TradeRow,tradeRow) ||
+                !add(0x20bf5b0,0xad,
+                    "b83c2e20aaf09c2257d8b3ccc701718bbe79bf488d060593360639b88ee963ff",
+                    "2523e4abfa8f1f392850b13835b0a96b540bc965244bd8a0ee9bc2b570d9bba8",
+                    "enum.filter.trade.destroy",TradeField::Destroy,TradeField::destroy) ||
+                !add(0x20bf660,0x6b6,
+                    "3b933763804b8ad7fbd96555e102c638e393b1db434775d2069d940a64f9b26a",
+                    "b7c482ab8c5efb17f4231821a147722bd35b715727613edaa381625c20748c65",
+                    "enum.filter.trade.reset",TradeFilters::Reset,TradeFilters::reset) ||
+                !add(0x20bfd20,0xd15,
+                    "991a9c9b10a3780a78ed99848008c403372c153bb9bedaed2288dcfdffcd8ed4",
+                    "7366b4cde2d270fbaa497d4485f2350b6ee522c99356d010d47ed51697fcbdd6",
+                    "enum.filter.trade.read",TradeFilters::Read,TradeFilters::read) ||
+                !add(0x20c0a40,0x9,
+                    "899ec1a6f9528df425ea82c73d8b696024d94f74b53f48959605d6e647bd5cd9",
+                    "e353e53317a3b9a35670934669794ea867ddea601773d6adb67fc235a3c91918",
+                    "enum.filter.trade.parent",TradeFilters::Parent,TradeFilters::parent) ||
+                !add(0x20c0ac0,0x46,
+                    "6f1464c7f88068106c970e4a1974a4c4d29239298cf8299d872f8eee87b0bd8d",
+                    "0f7b0268bc6ba6c951f6da07e96be4c6652eda4c49ca09700c30fbbaa9e3ff7b",
+                    "enum.filter.trade.clone",TradeFilters::Clone,TradeFilters::clone) ||
+                !dependency(image_+(steam_?0x25914d0:0x258db60),0x1ec,steam_?
+                    "21c3cf009ef0e24dca2af3c4e1f4225ade6650450189abd1b8d6a723e9501b7b":
+                    "ba2035a9fc7c48cb31c72d12b9bf0f2051d1e94a9ad1f5fbc740b234662ee2a2") ||
+                !add(0x258dd4c,0xda9,
+                    "e3a25aaa22ec4ef812a0060c5acf90edac5fb1e21672b1bea814a29ace0db8a1",
+                    "ae60221562b483dc25926b5e30d9202a8b42f8722abd7dabcbda8efb7a7b3149",
+                    "enum.filter.trade.select",SelectTradeFilter,TradeFilterOriginal)) return false;
             if (!dependency(image_+(steam_?0x52eba10:0x52e4a78),0x48,nullptr) ||
                 !mapSlot(image_+(steam_?0x52eba10:0x52e4a78),0,0x2299850) ||
                 !add(0x2299850,0x62,
@@ -2142,6 +2234,9 @@ public:
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
         if (checked_) {
+            TradeFilterNext=image_+(steam_?0x25916ce:0x258dd5e);
+            tradeDefault=image_+(steam_?0x64232a0:0x641e070);
+            tradeDefaultReturn=image_+(steam_?0x20c2573:0x20bebc3);
             SelectedFilterNext=image_+(steam_?0x2761dc9:0x275e4e9);
             FilterEmpty=image_+(steam_?0x2762032:0x275e752);
             ProductFilterNext=image_+(steam_?0x2465f33:0x2462583);
@@ -2198,6 +2293,8 @@ public:
         MapCallbacks<children::StreetSource::Balancing>::afterParent=image_+(steam_?0x225fb8c:0x225c1dc);
         work::text.construct=reinterpret_cast<decltype(work::text.construct)>(image_+0x4f950);
         work::afterFormat=image_+(steam_?0xa6bcac:0xa6835c);
+        TradeFilters::afterResetParent=image_+(steam_?0x20c302c:0x20bf67c);
+        TradeFilters::afterReadParent=image_+(steam_?0x20c3700:0x20bfd50);
         ItemFilters::afterResetParent=image_+(steam_?0x229d287:0x22998d7);
         ItemFilters::afterReadParent=image_+(steam_?0x229d35d:0x22999ad);
         KontorFilters::afterResetParent=image_+(steam_?0x2306f07:0x2303557);

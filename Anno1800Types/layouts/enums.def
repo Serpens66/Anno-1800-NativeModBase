@@ -76,10 +76,6 @@ NMB_LAYOUT(RegionCraftingPopup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(itemFilterPerRegion, 0x24, b32)
 NMB_END()
 
-NMB_LAYOUT(RegionTradeRoutesScene, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(filterPerRegion, 0x3C, b128)
-NMB_END()
-
 NMB_LAYOUT(RegionMetaSoundConfig, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(stRegionConfig, 0x74, b32)
 NMB_END()

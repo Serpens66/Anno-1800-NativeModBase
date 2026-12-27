@@ -1,6 +1,9 @@
 option casemap:none
 EXTERN ProjectRow:PROC
 IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN RegionalTradeFilter:PROC
+EXTERN TradeFilterOriginal:QWORD
+EXTERN TradeFilterNext:QWORD
 EXTERN RegionalFilter:PROC
 EXTERN SelectedFilterOriginal:QWORD
 EXTERN SubfilterOriginal:QWORD
@@ -324,6 +327,26 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; R14 holds the scene property, AX the selected region. Never let
+; the ninth column spill into the next mode or the first headline.
+SelectTradeFilter PROC
+    movzx r8d,word ptr [r15+8]
+    cmp r8d,4
+    jae missingTradeFilter
+    cmp ax,8
+    jb stockTradeFilter
+    movzx edx,ax
+    mov rcx,r14
+    call RegionalTradeFilter
+    mov edi,eax
+    jmp qword ptr [TradeFilterNext]
+missingTradeFilter:
+    xor edi,edi
+    jmp qword ptr [TradeFilterNext]
+stockTradeFilter:
+    jmp qword ptr [TradeFilterOriginal]
+SelectTradeFilter ENDP
 
 ; R12 remains the selected production region for the later DLC check.
 SelectRegionalFilter PROC
