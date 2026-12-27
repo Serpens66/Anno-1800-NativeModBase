@@ -1637,18 +1637,107 @@ int cacheGroupTest(nmb::HookRegistry& registry,const nmb_test::OfflineImage& fil
     std::puts("XML cache group: 60 enabled, 45 jointly published, partial queues and late reservation rejected");
     return 0;
 }
+// No source callback, archive callback or ModID. Only the loader sorts
+// delimit generations. The registry pointer is an opaque fixture identity.
+static int fixedCatalog(nmb_test::OfflineImage& file,bool steam) {
+    auto base=file.base;
+    VERIFY(es::prepare(nullptr,steam,base) && ea::live::prepare(nullptr,steam,base));
+    VERIFY(!es::Catalog::makeFixed(base,!steam,NMB_SOURCE_SOCKETS) &&
+           !es::Catalog::makeFixed(base,steam,NMB_SOURCE_ALL));
+    for (uint32_t modeId=1;modeId<=4;++modeId) {
+        auto check=es::Catalog::makeFixed(base,steam,modeId);
+        VERIFY(check && check->fixed && check->items && !check->regions.count &&
+               check->items->groupCount(true)==65450 && check->items->groupCount(false)==65509 &&
+               check->items->rows().size()==(NmbSourceHasItems(modeId)?21u:0u) &&
+               bool(check->trees)==bool(NmbSourceHasTrees(modeId)));
+    }
+    auto selected=es::Catalog::makeFixed(base,steam,NMB_SOURCE_SOCKETS_TREES_ITEMS);
+    auto& plan=es::installed.emplace(base,nmb::unique_types::layout(steam));
+    VERIFY(MH_Initialize()==MH_OK && plan.buildFixed(89) &&
+           NmbStartupEdit(plan.apply,&plan)==MH_OK && plan.matches());
+    nmb::module_parent::typeCount.store(plan.count,std::memory_order_release);
+    VERIFY(!ea::live::owner);
+    es::catalog.store(selected);
+    es::logLine=report;
+    namespace live=ea::live;
+    int a{},b{},control{};
+    uintptr_t manager[100]{},loader[48]{},job[20]{};
+    manager[0x2d0/8]=reinterpret_cast<uintptr_t>(job);
+    job[9]=1ull|(15ull<<32);
+    auto putRegistry=[&](void* ptr) {
+        DWORD old{},ignored{};
+        auto cell=base+plan.l.registry;
+        if(!VirtualProtect(cell,sizeof ptr,PAGE_READWRITE,&old)) return false;
+        memcpy(cell,&ptr,sizeof ptr);
+        return VirtualProtect(cell,sizeof ptr,old,&ignored)!=0;
+    };
+    sd::MetaField missing{sd::FieldStatus::Missing};
+    VERIFY(es::publishFixed(es::pass.claimRestore(),selected,0));
+    VERIFY(!es::publishedCatalog() && !es::pass.claimRestore() && putRegistry(&a));
+    es::enabled=true;
+    VERIFY(es::publishedCatalog()==selected);
+    ea::WorldKey cold{1,loader,manager,{&a,&control}};
+    VERIFY(live::stageSelected(cold,missing));
+    auto previous=es::pass.treeRows();
+    live::ArchiveView before;
+    uint64_t generation=1;
+    for(auto world:{&a,&b,&a}) {
+        ea::WorldKey key{++generation,loader,manager,{world,&control}};
+        VERIFY(previous);
+        es::pass.begin();
+        VERIFY(!es::publishedCatalog() && !es::pass.treeRows() && !ea::live::stageSelected(key,missing));
+        VERIFY(!before.permitsTree(*previous,255) && !es::pass.claimRestore());
+        VERIFY(putRegistry(world));
+        es::finishSelection();
+        auto rows=es::pass.treeRows();
+        VERIFY(es::publishedCatalog()==selected && rows && rows!=previous && rows->definitions()==selected->trees);
+        auto dir=ea::live::stageSelected(key,missing);
+        VERIFY(dir && dir->receipt==es::pass.published() && dir->generation==generation && dir->freeAreas &&
+               dir->envelope.empty() && dir->recordOwner.empty() && !dir->count && !dir->regions);
+        std::array<uint8_t,256> input{},output{};
+        for(size_t i=0;i<input.size();++i) input[i]=static_cast<uint8_t>(i);
+        VERIFY(dir->freeAreas->translate(input,output,true) && output==input);
+        output.fill(0);
+        VERIFY(dir->freeAreas->translate(input,output,false) && output==input);
+        VERIFY(dir->freeAreas->permitsTree(*rows,255) && !dir->freeAreas->permitsTree(*rows,256));
+        auto pending=std::make_shared<ea::World>();
+        pending->key=key;
+        pending->directory=dir;
+        pending->job=job;
+        pending->state=ea::World::State::Consumed;
+        VERIFY(live::beginWorld(generation) && live::stageWorld(pending) &&
+               live::beginLoaded(key)==pending && live::finishLoaded(pending,key));
+        before=live::currentArchive();
+        VERIFY(!before.snapshot && before.permitsTree(*rows,255) && !before.permitsTree(*previous,255));
+        std::vector<uint8_t> foreign{7,0,9};
+        auto retained=ea::live::stageSelected(key,{sd::FieldStatus::Present,0,0,foreign});
+        VERIFY(retained && retained->envelope==foreign && !ea::live::stageSelected(key,{}));
+        VERIFY(putRegistry(nullptr) && !ea::live::stageSelected(key,missing));
+        previous=rows;
+    }
+    VERIFY(!es::dispatch && plan.matches() && !strcmp(plan.table->text[126],"Mod109"));
+    es::enabled=false;
+    es::pass.begin();
+    es::catalog.store(nullptr);
+    VERIFY(live::beginWorld(generation+1));
+    VERIFY(MH_Uninitialize()==MH_OK);
+    std::puts("Fixed catalog: four modes, A/B/A loader generations, 256 tree values and foreign bytes");
+    return 0;
+}
 int wmain(int argc,wchar_t** argv) {
-    VERIFY(queueTest()==0);
     const bool withCalls=argc==4 && !wcscmp(argv[3],L"index_calls");
     const bool guarded=withCalls || (argc==4 && !wcscmp(argv[3],L"index_guarded"));
     const bool index=argc==4 && (guarded || !wcscmp(argv[3],L"index") || !wcscmp(argv[3],L"index_original"));
     const bool joint=argc==4 && !wcscmp(argv[3],L"allocation_joint");
     const bool allocation=joint || (argc==4 && !wcscmp(argv[3],L"allocation"));
-    if(!allocation && !index && argc!=3 && (argc!=4 || (wcscmp(argv[3],L"pools") && wcscmp(argv[3],L"bounds") && wcscmp(argv[3],L"xml")))) return 1;
+    const bool fixed=argc==4 && !wcscmp(argv[3],L"fixed");
+    if(!fixed && !allocation && !index && argc!=3 && (argc!=4 || (wcscmp(argv[3],L"pools") && wcscmp(argv[3],L"bounds") && wcscmp(argv[3],L"xml")))) return 1;
     const bool steam=!wcscmp(argv[2],L"steam");
     if(!steam && wcscmp(argv[2],L"ubisoft")) return 1;
     nmb_test::OfflineImage file;
     VERIFY(file.Load(argv[1],nmb::Profiles[steam].hash,true));
+    if(fixed) return fixedCatalog(file,steam);
+    VERIFY(queueTest()==0);
     if(allocation) return allocation_test::run(file,steam,joint);
     if(index) return region_xml_test::index(file,steam,guarded || !wcscmp(argv[3],L"index"),guarded,withCalls);
     if(argc==4 && !wcscmp(argv[3],L"xml")) return region_xml_test::run(file,steam);

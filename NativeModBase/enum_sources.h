@@ -235,6 +235,28 @@ struct Catalog {
     AllocationTable items;
     FreeAreaTable trees;
     uint32_t sourceMode{};
+    bool fixed{};
+
+    // The catalog lives for the process. Each asset reload gets a fresh
+    // tree pass so property addresses can never cross registry generations.
+    static std::shared_ptr<Catalog> makeFixed(Byte* base,bool steam,uint32_t mode) {
+        if (!base || mode<NMB_SOURCE_SOCKETS || mode>NMB_SOURCE_SOCKETS_TREES_ITEMS) return {};
+        auto result=std::make_shared<Catalog>();
+        using Table=item_allocation::Names;
+        if (NmbSourceHasItems(mode)) {
+            result->items=Table::fixedAllocations(base,steam);
+            if (!result->items) return {};
+        }
+        result->items=Table::fixedGroups(base,steam,Table::fixedExclusiveLimit,Table::overlapLimit,result->items);
+        if (!result->items) return {};
+        if (NmbSourceHasTrees(mode)) {
+            result->trees=free_area::Names::fixed(base,steam);
+            if (!result->trees) return {};
+        }
+        result->sourceMode=mode;
+        result->fixed=true;
+        return result;
+    }
 };
 inline std::atomic<std::shared_ptr<const Catalog>> catalog{};
 inline Pass pass;
@@ -634,6 +656,18 @@ inline Byte* image{};
 enum class Stage { begin, accepted, finish };
 inline std::atomic<void(*)(Stage,const Byte*) noexcept> observer{};
 
+// Publish before the first ToolOne pass, including launches with no
+// modded reload. A later sort invalidates all property addresses.
+inline bool publishFixed(uint64_t token,const std::shared_ptr<const Catalog>& table,uintptr_t registry) {
+    if (!token || !table || !table->fixed || !installed || !installed->written ||
+        installed->base!=image || installed->count!=unique_types::maxCount || !installed->matches()) return false;
+    TreeRows rows;
+    if (table->trees) rows=std::make_shared<free_area::Trees::Pass>(table->trees);
+    if (!unique_types::registryMatches(image,installed->l,registry) || catalog.load()!=table) return false;
+    pass.complete(token,token,&table->regions,&table->items,&table->trees,std::move(rows));
+    return pass.published()==token;
+}
+
 inline void finishSelection() {
     pass.finish();
     Sources selected;
@@ -645,6 +679,11 @@ inline void finishSelection() {
     if (installed && installed->written && installed->restored &&
         read(image+installed->l.registry,&registry,sizeof registry) && registry) {
         if (auto prior=catalog.load()) {
+            if (prior->fixed) {
+                if (!selected.empty() || !enabled.load() || !publishFixed(token,prior,registry))
+                    pass.complete(token,0);
+                return;
+            }
             auto next=std::make_shared<Catalog>(*prior);
             TreeRows pending;
             sequence=publish(selected,*installed,registry,&next->regions,false,
@@ -686,6 +725,11 @@ inline unsigned char filterHook(Byte* mod,void* a,void* b) {
     auto error=GetLastError();
     if (const auto notify=observer.load(); notify && final && result) notify(Stage::accepted,mod);
     if (final && result && enabled.load()) {
+        auto currentCatalog=catalog.load();
+        if (currentCatalog && currentCatalog->fixed) {
+            SetLastError(error);
+            return result;
+        }
         try { pass.add(mod,logLine); }
         catch (...) { enabled=false; logLine("enum source collection failed"); }
     }

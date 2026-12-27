@@ -279,7 +279,11 @@ inline bool editWheel(const ArchiveView& view,NmbEnumWheel wheel,src::Dispatch d
     return NmbValidWheelEdit(&wheel) && sendMenuEdit(view,wheel,dispatch);
 }
 
-inline bool enabled() { return src::enabled.load(std::memory_order_acquire) && owner && delivery_active(); }
+inline bool enabled() {
+    if (!src::enabled.load(std::memory_order_acquire) || !delivery_active()) return false;
+    auto selected=src::catalog.load();
+    return owner || (selected && selected->fixed && selected->trees);
+}
 inline bool site(const void* pc,size_t u,size_t s) { return pc==image+(steam?s:u); }
 inline void log(const char* line) noexcept { try { src::logLine(line); } catch (...) {} }
 
@@ -362,7 +366,7 @@ inline Lease stage(WorldKey key,sd::MetaField input,region::RegionTable* trial=n
                    const src::Catalog* expected=nullptr) {
     if ((trees && !allocations) || (allocations && !trial)) return {};
     uintptr_t registry{};
-    if (!src::installed || !key.selected || !key.generation ||
+    if (!owner || !src::installed || !key.selected || !key.generation ||
         !unique_types::read(image+src::installed->l.registry,&registry,sizeof registry) || !registry) return {};
     auto receipt=src::pass.published();
     if (!receipt && input.status==sd::FieldStatus::Present && !input.bytes.empty() &&
@@ -385,7 +389,37 @@ inline Lease stage(WorldKey key,sd::MetaField input,region::RegionTable* trial=n
 inline Lease stageSelected(WorldKey key,const sd::MetaField& input) {
     auto selected=src::catalog.load();
     if (!selected) return stage(key,input);
-    if (!src::enabled.load() || !src::installed || !key.selected || !key.generation || !owner) return {};
+    if (!src::enabled.load() || !src::installed || !key.selected || !key.generation) return {};
+    if (selected->fixed) {
+        // No per-save enum directory or ID allocation. Retain the native
+        // world/manager checks needed during the regrowth replay.
+        uintptr_t registry{};
+        if (!unique_types::read(image+src::installed->l.registry,&registry,sizeof registry) || !registry ||
+            (selected->trees && (selected->trees->image()!=image || selected->trees->steam()!=steam ||
+             selected->trees->tail().size()!=free_area::Names::limit))) return {};
+        const auto receipt=src::pass.published();
+        if (!receipt || src::publishedCatalog()!=selected || !src::installed->matches() ||
+            src::installed->base!=image || !selected->items || selected->items->image()!=image ||
+            selected->items->steam()!=steam) return {};
+        auto result=std::make_shared<Directory>();
+        // Preserve unrelated host records, including unrecognized versions.
+        if (input.status==sd::FieldStatus::Present) {
+            if (input.bytes.empty() || input.bytes.size()>sd::MaxEnvelopeBytes) return {};
+            result->envelope.assign(input.bytes.begin(),input.bytes.end());
+        } else if (input.status!=sd::FieldStatus::Missing || !input.bytes.empty()) return {};
+        result->generation=key.generation;
+        result->receipt=receipt;
+        if (selected->trees) {
+            auto trees=std::make_shared<FreeAreaProjection>();
+            trees->registered=trees->names=selected->trees;
+            trees->managerTable=image+(steam?0x50e98a8:0x50e6218);
+            trees->count=static_cast<uint32_t>(selected->trees->tail().size());
+            for (size_t i=free_area::Names::first;i<trees->read.size();++i)
+                trees->read[i]=trees->write[i]=static_cast<uint16_t>(i);
+            result->freeAreas=std::move(trees);
+        }
+        return unique_types::registryMatches(image,src::installed->l,registry) && src::selectionActive(receipt) && src::publishedCatalog()==selected ? result : Lease{};
+    }
     // stage() can claim an empty catalog only before the first loader sort.
     auto copy=std::make_unique<src::Catalog>(*selected);
     auto result=stage(key,input,&copy->regions,&copy->items,&copy->trees,selected.get());
@@ -628,6 +662,8 @@ __declspec(noinline) inline void Type(void* self,void* db,uint16_t* ordinal) {
     auto pc=_ReturnAddress();
     auto frame=Scope::top;
     if (!enabled() || !ordinal || !db) return type(self,db,ordinal);
+    // Fixed IDs already use the native table, even outside a world scope.
+    if (auto table=src::catalog.load(); table && table->fixed) return type(self,db,ordinal);
     const bool reading=read<uint8_t>(db,off::FileDb::reading.offset)!=0;
     if (!(reading ? site(pc,0xe1a197,0xe1db37) : site(pc,0xe1a1ce,0xe1db6e)))
         return type(self,db,ordinal);
