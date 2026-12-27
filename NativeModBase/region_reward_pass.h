@@ -66,11 +66,14 @@ private:
     bool same(const Sample& s) const noexcept {
         return s.cache==cache_ && s.owner==cache_ && s.worker==worker_;
     }
-    void clear() noexcept {
+    // Most callers already hold the same ticket. Callers without one
+    // retain the return value until the lock is released, as embedded
+    // menu assets can reenter a property hook during destruction.
+    Ticket clear() noexcept {
         if (access_) access_->state_.store(Access::State::Retired);
         access_.reset();
         image_=nullptr;
-        current_.reset();
+        auto retired=std::move(current_);
         selection_={};
         ready_.reset();
         cache_=worker_=registry_=nullptr;
@@ -80,6 +83,7 @@ private:
         queued_.clear();
         first_=second_=joined_=false;
         observed_=nullptr;
+        return retired;
     }
 public:
     explicit RewardPass(bool steam):steam_(steam) {}
@@ -96,8 +100,9 @@ public:
     // Before calling the starter, stop lending previous rows even if the
     // same worker, registry and property addresses will be reused.
     Ticket start(Byte* image,const RegionTable& names,unsigned caller,const Sample& s,Selection selection={}) {
+        Ticket retired;
         std::lock_guard lock(mutex_);
-        clear();
+        retired=clear();
 #ifdef NMB_ENUM_REGION_TRIAL
         regionalStarted_|=names.count!=0;
 #endif
@@ -210,11 +215,12 @@ public:
         inline static thread_local Dispatch* top_{};
     public:
         Dispatch(RewardPass& pass,const Job& job):pass_(pass),previous_(top_),kind_(job.kind) {
+            Ticket retired;
             std::lock_guard lock(pass_.mutex_);
             top_=this;
             auto node=pass_.queued_.extract(job.address);
             if (!pass_.selection_.valid() || !node || node.mapped()!=job || pass_.joined_ || pass_.dispatched_==INT32_MAX) {
-                pass_.clear();
+                retired=pass_.clear();
                 return;
             }
             ticket_=pass_.current_;
@@ -259,6 +265,7 @@ public:
             :pass_(pass),previous_(top_),registry_(nullptr) { top_=this; }
         Load(RewardPass& pass,unsigned caller,const void* registry)
             :pass_(pass),previous_(top_),registry_(registry) {
+            Ticket retired;
             std::lock_guard lock(pass_.mutex_);
             auto* dispatch=Dispatch::top_;
             if (dispatch && &dispatch->pass_==&pass_) ticket_=dispatch->ticket_;
@@ -269,7 +276,7 @@ public:
                 (!pass_.registry_ || registry==pass_.registry_) &&
                 (!pass_.observed_ || registry==pass_.observed_) &&
                 dispatch->kind_<3 && site_==sites[dispatch->kind_] && !std::exchange(dispatch->consumed_,true);
-            if (!accepted_ && (!ticket_ || ticket_==pass_.current_)) pass_.clear();
+            if (!accepted_ && (!ticket_ || ticket_==pass_.current_)) retired=pass_.clear();
             if (accepted_) {
                 access_=pass_.access_;
                 dispatch_=dispatch;
@@ -334,13 +341,14 @@ public:
         // have a known source and inherits its pass, never the latest one.
         Operation(RewardPass& pass,const void* registry,const Byte* property,bool copy=false)
             :pass_(pass),property_(property),copy_(copy) {
+            Ticket retired;
             std::lock_guard lock(pass_.mutex_);
             if (!property || !pass_.current_ || !pass_.selection_.valid()) return;
             auto* frame=Load::top_;
             if (frame && &frame->pass_==&pass_ && frame->ticket_!=pass_.current_) return;
             if (!frame || &frame->pass_!=&pass_ || !frame->accepted_ || frame->registry_!=registry ||
                 frame->returned_ || frame->dispatch_!=Dispatch::top_) {
-                pass_.clear();
+                retired=pass_.clear();
                 return;
             }
             auto& map=pass_.owners_;
@@ -348,14 +356,14 @@ public:
             if (it!=map.end() && it->second.ticket!=pass_.current_) return;
             if (pass_.ready_ || !registry || (pass_.registry_ && registry!=pass_.registry_) ||
                 (pass_.observed_ && registry!=pass_.observed_) || (copy && it==map.end())) {
-                pass_.clear();
+                retired=pass_.clear();
                 return;
             }
             try {
                 if (it==map.end()) map.emplace(property,Owner{pass_.current_,1});
                 else ++it->second.busy;
             } catch (const std::bad_alloc&) {
-                pass_.clear();
+                retired=pass_.clear();
                 return;
             }
             pass_.observed_=registry;

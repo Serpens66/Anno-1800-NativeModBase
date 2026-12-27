@@ -63,7 +63,8 @@ struct ConfigField {
         using Field=std::remove_reference_t<decltype(std::declval<RewardCatalog&>().*Member)>;
         if constexpr (std::is_same_v<Field,SpecialistCatalog> || std::is_same_v<Field,workforce::Catalog> ||
                       std::is_same_v<Field,festivals::Catalog> || std::is_same_v<Field,incidents::Catalog> ||
-                      std::is_same_v<Field,general::Catalog>)
+                      std::is_same_v<Field,general::Catalog> || std::is_same_v<Field,menu::Catalog<true>> ||
+                      std::is_same_v<Field,menu::Catalog<false>>)
             return pass->capture();
         else return pass->lookupTicket();
     }
@@ -296,6 +297,34 @@ extern "C" unsigned ExtraMurmur(const Byte* property,unsigned ordinal) noexcept 
     return lease?lease->murmur(ordinal):0;
 }
 }
+
+template<auto Member>
+struct MenuConfig : InheritedConfig<Member> {
+    inline static Byte (*process)(Byte*){};
+    inline static Byte* (*remove)(Byte*,unsigned){};
+    static Byte Process(Byte* property) {
+        RewardPass::NativeError error;
+        auto pass=current();
+        auto ticket=pass?pass->capture():RewardPass::Ticket{};
+        SetLastError(error.value);
+        auto result=process(property);
+        error.value=GetLastError();
+        if (ticket && pass->capture()==ticket) result|=(ticket.get()->*Member).process(property);
+        return result;
+    }
+    static Byte* Delete(Byte* property,unsigned flags) {
+        {
+            RewardPass::NativeError error;
+            auto pass=current();
+            auto ticket=pass?pass->capture():RewardPass::Ticket{};
+            if (ticket) (ticket.get()->*Member).retire(property);
+        }
+        return remove(property,flags);
+    }
+};
+using Wheel=MenuConfig<&RewardCatalog::wheel>;
+using Bar=MenuConfig<&RewardCatalog::bar>;
+using BarField=ConfigField<&RewardCatalog::bar>;
 
 using General=InheritedConfig<&RewardCatalog::general>;
 using GeneralField=ConfigField<&RewardCatalog::general>;
@@ -589,6 +618,9 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x2373df0 || rva==0x2373f50 || rva==0x23741d0 || rva==0x21927f0)
+                entry=Guard::Entry::RelativeJump;
+            if (rva==0x2373f50 || rva==0x2191920 || rva==0x21927f0) before=0;
             if (rva==0x2251650 || rva==0x18caf50) entry=Guard::Entry::RelativeJump;
             if (rva==0x2250060 || rva==0x6eb3400 || rva==0x89cba7) before=0;
             if (rva==0x89cba7) entry=Guard::Entry::Eight;
@@ -637,6 +669,135 @@ class Group final {
             Byte* value{};
             return Guard::read(table+index*8,&value,8) && value==address(rva);
         };
+        {
+            auto wheel=image_+(steam_?0x52ef200:0x52eb990);
+            auto bar=image_+(steam_?0x52dbc50:0x52d8480);
+            if (!dependency(wheel,0x48,nullptr) || !dependency(bar,0x48,nullptr) ||
+                !mapSlot(wheel,0,0x2373d80) || !mapSlot(wheel,1,0x2373f50) || !mapSlot(wheel,3,0x2373df0) ||
+                !mapSlot(wheel,7,0x2373ee0) || !mapSlot(wheel,8,0x2374250) ||
+                !mapSlot(bar,0,0x2191860) || !mapSlot(bar,1,0x2191d20) || !mapSlot(bar,3,0x2191920) ||
+                !mapSlot(bar,7,0x2191c70) || !mapSlot(bar,8,0x2192870) ||
+                !dependency(address(0x2373d10),0x64,steam_?
+                    "dc90c8e7a547db181cf3a0f198951330b90896abad4c85c2df867b1849916bef":
+                    "0a04c83368246acee8d5236bc3812a935ccb28319a218782e5f51d76164764e2") ||
+                !dependency(address(0x23733f0),0x65,steam_?
+                    "527e31a9b2c84d7360b6bd2fdfc4ddd47ad7d2025ff4e771a6d5462972fe3814":
+                    "527e31a9b2c84d7360b6bd2fdfc4ddd47ad7d2025ff4e771a6d5462972fe3814") ||
+                !dependency(address(0x2373460),0x12,steam_?
+                    "e397b9aea9e19f64d6a7a9ef2d698a9f97a2827a5de05b7d30f56ca47434d085":
+                    "4fd083bf3f895a2e117df6c1e3d7f5e3702b1314ce1e4b0f06e54a5fc60784e4") ||
+                !dependency(address(0x2373480),0x532,steam_?
+                    "65f123d5a93df0b91f4dee4f027e7c0f4c86e479612aaf4416f62cc693fc7e43":
+                    "84c601835747aa1bf57532e4ec745ca725affbc8aeb1729fdd797d799c5ab635") ||
+                !dependency(address(0x23739c0),0x8a,steam_?
+                    "7d82fd8c4ced85b93cac51f21341d9a44de0c140de8fff4691611ee64f47bfa4":
+                    "4296173dbbe0cf23982bd40b4ebcd27ff2e452e091078297a84368ca0fe8a872") ||
+                !dependency(address(0x2191790),0xc1,steam_?
+                    "9929f05125a78b6f97501cc93a338f96506fbba2e3843e25e1b485fa572334b5":
+                    "32b021a33626b44f81f3a2e0e0dbcab4bf2a2058c03de8a272f725dc8eac6113") ||
+                !dependency(address(0x2191860),0x34,steam_?
+                    "0054f2642b898e9f1d188cdc3c595f23d53180f6125811c7f6e671c96c81bc8b":
+                    "9052ef0fd9678a111f5535f265e828918b094b5b7fb34bcd5f10586f2243a527") ||
+                !dependency(address(0x21906d0),0xa6,steam_?
+                    "dfb1378657612a32ef1cc392925f864d6138c7869aa7abb58935442bfe0d45de":
+                    "dfb1378657612a32ef1cc392925f864d6138c7869aa7abb58935442bfe0d45de") ||
+                !dependency(address(0x2190780),0x24,steam_?
+                    "ffeeab98ef5b1be020ee0e23cfdb2dfa73e8387335455d5c2e5b45ca102a2d46":
+                    "f171d23318715642a829b2b4c78160fd00a8c8ac489913646ffddb97beb3a4cc") ||
+                !dependency(address(0x21907b0),0xa04,steam_?
+                    "087a524be6aba75ef11f3a1843410949b56d80f78b07b3c0759627b8d29b9a9a":
+                    "9ebcc13f768d1c26e756e0ecff6f572e829126df3bc34dbf0bb3cd00464caf2d") ||
+                !dependency(address(0x2191390),0x75,steam_?
+                    "a979383dac14cfe6e3822fcd9098887098078f9956227a7f59fcbab37feac40f":
+                    "53b3452e116a962158755ec05d2f43a92cf952753725b89f2d1ba151f9937dfc") ||
+                !dependency(address(0x2190180),0x40b,steam_?
+                    "6a811031decf7a984f048c2cf30fa166ae43a857b8fbf7cf2fc07b36396579de":
+                    "ff7f9547e6175984b72a53d28c1dfbf217cf39ac6b124a6f7107a545ba4fd3ae") ||
+                !dependency(address(0x1fe6f30),0xa44,steam_?
+                    "146f30a9bfd1e8019c417b38561a55dafca02c10c2d201dd7f9ddd249a4b1aaa":
+                    "a44d261ebb90040ff7125b645c566bb8b7c05498a4022e4f6bb0b6412e79acdf") ||
+                !dependency(address(0x20a95f0),0x86,steam_?
+                    "967df86b3096dc34072ae79f2f588ec035fdf6e0bc63225c2593863952d53b13":
+                    "1d7acc85a55055b838893c1adc1a530cffed2c8865a970c912cae4726df43ccd") ||
+                !dependency(address(0x20aa8f0),0x73,steam_?
+                    "fb3b516ef9d0497d8fdf81fd9eb152cfa0e185fa1f100a93bed66ea196564d49":
+                    "36e948aa267757c294eea9b5abfb18827c21500cd3749e04f022cfa2978a53f2") ||
+                !dependency(address(0x20078e0),0xfd,steam_?
+                    "6f685f76c1d8ef74e21c13272fdeda57529317b307e1364c918abea3fe44e92e":
+                    "98306b25f7b70c68981b4a2e5cd2f2a22e6c04c5d2169b6c51518e321d1b03ba") ||
+                !dependency(address(0x20a8b50),0x1d2,steam_?
+                    "12f7564136d855bbba5ca117f5304ad5c2dc57d4f2dcef3e87b7db051bc3499f":
+                    "1b502eb24683c169688c94a3e92214b8b9ffa8e83cc5b03712f223fa5e17763e") ||
+                !dependency(address(0x1ff6570),0x1f0,steam_?
+                    "7d4f8ad0dd5c08f25029ba8e202643cb3b262949ea1d13eb87f9fcd11688ea53":
+                    "27c1b797647b9da1433934aba1ce92615dbc49f02c22e574ff991dd6596ab6dd") ||
+                !dependency(address(0x1fe6b00),0x261,steam_?
+                    "498bc5c2921309182d765a2f07e036a2197750b0c398d0865b66991d6dd0cf52":
+                    "4e581540f3b938efe6dc1f40cda3f51746dad3e9feff846ef5af881156384beb") ||
+                !dependency(image_+0xab950,0x98,steam_?
+                    "3c09022f329d914b0fbf62ed19c7187038ddaf845a488472dae0b0d81292e22a":
+                    "3c1101b4739d23d6dfd81e1b94297de4d524cc8bb054ff780378f8a436156890") ||
+                !dependency(image_+(steam_?0x185b0930:0x78ab4b0),steam_?0xf4:0xfb,steam_?
+                    "15569fce40d25420807e8f02b83ae241e97e5b8eb20b196231c100e7e01e8b6b":
+                    "c26d92af020b5b91a5194852102967e379a9d9ae724c4ccb5c817fe40a9e9935") ||
+                !dependency(image_+(steam_?0x185b0cc0:0x78ac080),steam_?0x289:0x280,steam_?
+                    "4824a50e62577dd15d9848b61222b085967bf4a423f6a79e47a8512409b7054b":
+                    "d833f8ae871f693804fde3eff9569ebe80c1fea9dd8a0b62d058abcda813cd4f") ||
+                !dependency(image_+(steam_?0x185b1ec0:0x78ad960),steam_?0x7e:0x84,steam_?
+                    "a577d0435090849458e2667b4e7791fdc6e9f5f945e4f51ac8056f1f23fc0974":
+                    "f5653f391eb0c35e4fc02252f42fe5de1649ce9f7ae41166ab244cabebc553a3") ||
+                !dependency(image_+(steam_?0xfd61cd0:0x74d3e60),steam_?0x84:0x85,steam_?
+                    "e4a870a9200a4ea227d1c947e9d900d5db6e75eeadfc862b77f50e6cb8616d29":
+                    "7bc11a7d0f50f4885f785f8d229a1fd70e2d4d4c62f6f5c7809b44ef0674a00f")) return false;
+            if (!add(0x2373d80,0x62,
+                    "57acaf8a176cc3e1c86c312fe2c73dd1d9f15dd696bc4b5c25545251775ea62e",
+                    "232db30219cfbc29d4a9a36d9d8606765ea8e5cc8b53185aa05f264f3de3c186",
+                    "enum.wheel.destroy",Wheel::Delete,Wheel::remove) ||
+                !add(0x2373df0,0x9,
+                    "f98ff95ae1c64cd212e275f912e71eda479633cbc9298f70e55160da49ad5557",
+                    "c5b4fb6757c4f41a6cfe2063827040218ae1494af8d5e5ded7055eb579aa2f99",
+                    "enum.wheel.reset",Wheel::Reset,Wheel::reset) ||
+                !add(0x2373ee0,0x6f,
+                    "92bf31aa24144d583761d54accd9d265be46b453386fd608bf336d8dc4646278",
+                    "92bf31aa24144d583761d54accd9d265be46b453386fd608bf336d8dc4646278",
+                    "enum.wheel.process",Wheel::Process,Wheel::process) ||
+                !add(0x2373f50,0x9,
+                    "9849e902b99e27d885836c0525358baebe41f23d020d00756f1b20f1f92eed39",
+                    "1eaff8b5467e9d34ceba023eac7899507d341d1946b26a20f231d05fd66c6971",
+                    "enum.wheel.read",Wheel::Read,Wheel::read) ||
+                !add(0x23741d0,0x9,
+                    "ef886fda96e684af5e15958401b50c0f8c1c2f6e7f684fbd06b21042b99efeea",
+                    "6389f633afe25ebd6a00285a6f588ade7c2a157e8dee8094af8413acb8aba6bc",
+                    "enum.wheel.parent",Wheel::Parent,Wheel::parent) ||
+                !add(0x2374250,0xc4,
+                    "3532c392f642f3575039bee7111115d895babef82eb49a858aa20520cb81c4be",
+                    "dae3b2022df4bbb7879167d2273931012c41a0e8fe38b8471ab3d58bd389cb5b",
+                    "enum.wheel.clone",Wheel::Clone,Wheel::clone) ||
+                !add(0x21918a0,0x7d,
+                    "68ae9d5905c15f8e77a7de77358e45e53a9431ec6991499b0b81c5fa3f7303cd",
+                    "c2fa45af0e171783bb301e2f70f75c9b24f0fd3de3398bc0dbc7c57d58146459",
+                    "enum.bar.destroy",BarField::Destroy,BarField::destroy) ||
+                !add(0x2191920,0x348,
+                    "86e2d9d723eb05b710513a28ce17671fb432d6ffa5ccbfe44afb33fccf1b76d8",
+                    "e567fabb318e5fc42cbfb9bffa7dd436a46c1ed880f95188c9e3a184616384ed",
+                    "enum.bar.reset",Bar::Reset,Bar::reset) ||
+                !add(0x2191c70,0xa1,
+                    "f224d37a014f62014a0dd8a6ba7a7be9c4684e5d84cfd2589cdf6e1bc193a374",
+                    "f224d37a014f62014a0dd8a6ba7a7be9c4684e5d84cfd2589cdf6e1bc193a374",
+                    "enum.bar.process",Bar::Process,Bar::process) ||
+                !add(0x2191d20,0xace,
+                    "088d28cb1330b28afbcf0dc81ee33ba46e997a8838e98782f235f8f2d6ebd6e3",
+                    "f9569639c247600f1b7b7d9856e938bf4a2ba0b32fcc5eb241621cdb77afd8e0",
+                    "enum.bar.read",Bar::Read,Bar::read) ||
+                !add(0x21927f0,0x9,
+                    "f0cdec705fe86321fe788d4fab727f589fad6820ffa4a4974bc93de45147a4ea",
+                    "8156b4a650311c02b1ac1617796ecb391b99bbf60502250248f45b44221d34c8",
+                    "enum.bar.parent",Bar::Parent,Bar::parent) ||
+                !add(0x2192870,0x1b7,
+                    "0c3af832b356c306d406a4af543fa235da8b87fb49482e0edc92ac7c256481c0",
+                    "4b08aae73073e7791158ca80d7b3d056a23956a32ef5c9185be44ac0e813ad67",
+                    "enum.bar.clone",Bar::Clone,Bar::clone)) return false;
+        }
         {
             auto table=image_+(steam_?0x52ed860:0x52e64b8);
             if (!dependency(table,0x48,nullptr) ||
@@ -1341,6 +1502,10 @@ public:
         MapCallbacks<children::StreetSource::Balancing>::afterParent=image_+(steam_?0x225fb8c:0x225c1dc);
         work::text.construct=reinterpret_cast<decltype(work::text.construct)>(image_+0x4f950);
         work::afterFormat=image_+(steam_?0xa6bcac:0xa6835c);
+        Wheel::afterResetParent=image_+(steam_?0x185b0947:0x78ab4c7);
+        Wheel::afterReadParent=image_+(steam_?0x185b0ce5:0x78ac0a5);
+        Bar::afterResetParent=image_+(steam_?0x21952f4:0x2191944);
+        Bar::afterReadParent=image_+(steam_?0x2195707:0x2191d57);
         General::afterResetParent=image_+(steam_?0x2253a31:0x2250081);
         General::afterReadParent=image_+(steam_?0x2253f9c:0x22505ec);
         Incident::afterResetParent=image_+(steam_?0x2275d26:0x2272376);
