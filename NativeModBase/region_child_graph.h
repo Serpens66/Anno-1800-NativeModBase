@@ -88,8 +88,18 @@ public:
     // Only during serialized setup, after list selection and streets.
     // Keep the original accumulation order and its nonregional link scan.
     bool build(Group& group,Source source,Identity id) const {
+        return build(group,source,id,[](Byte*){return true;});
+    }
+    template<class Prepare>
+    bool build(Group& group,Source source,Identity id,Prepare prepare) const {
         auto child=group.get(source,id);
-        if (!maps_.validatePrimary(child) || !bounded(child) || !maps_.primary(child)) return false;
+        if (!maps_.validatePrimary(child)) return false;
+        // Bound host traversal before the first list or street write.
+        // Leave native allocation failures to the original caller.
+        try {
+            if (!bounded(child)) return false;
+        } catch (const std::bad_alloc&) {return false;}
+        if (!prepare(child) || group.get(source,id)!=child || !maps_.primary(child)) return false;
         requirements_(child);
         links_(child);
         return group.get(source,id)==child;

@@ -2,7 +2,7 @@
 #include "enum_cache_scheduler.h"
 #include "region_child_bindings.h"
 #include "region_ai_callers.h"
-#include "region_child_maps.h"
+#include "region_child_graph.h"
 
 namespace nmb::enum_sources::ai {
 namespace c=region::children;
@@ -52,6 +52,7 @@ inline void configureChildren(Byte* parent) {
     if ((!first && end) || first%alignof(c::Limit) || end<first || (end-first)%sizeof(c::Limit)) return;
     std::span<const c::Limit> limits{reinterpret_cast<const c::Limit*>(first),(end-first)/sizeof(c::Limit)};
     c::BuildingMaps maps(scheduler::base,scheduler::steam);
+    c::ProductionGraph graph(scheduler::base,scheduler::steam);
     auto insert=c::insertion(scheduler::base,scheduler::steam);
     namespace sessions=region::sessions;
     sessions::Sessions registry(scheduler::base,scheduler::steam?sessions::steamLayout:sessions::ubisoftLayout);
@@ -64,10 +65,14 @@ inline void configureChildren(Byte* parent) {
     for (auto id:owner->bindings.identities()) {
         if (!registry.matchesRegion(id.guid,id.ordinal) || findOwner(parent)!=owner ||
             pin(manager())!=owner->ticket) return;
+        auto prepare=[&](Byte* child) {
+            if (!maps.list(child)) return false;
+            c::streets(child,rows?rows->get(id.ordinal):nullptr,registry);
+            return findOwner(parent)==owner && pin(manager())==owner->ticket;
+        };
+        if (!graph.build(owner->group,owner->source,id,prepare)) return;
         auto child=owner->group.get(owner->source,id);
-        if (!child || !maps.list(child)) return;
-        c::streets(child,rows?rows->get(id.ordinal):nullptr,registry);
-        if (!maps.primary(child) || !c::limits(child,limits,insert)) return;
+        if (!c::limits(child,limits,insert)) return;
     }
 }
 inline void (*afterChildren)(Byte*){};
@@ -183,6 +188,21 @@ inline constexpr Site sites[]{
     {0x1450130,0x1453af0,0x7e,0x7e,
      "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",
      "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a"},
+    {0x18cd620,0x18d0fe0,0x122,0x122,
+     "adb4f16052b0ff5fcfeae0bd9e852c6ca5f33aa7f13d4402d92f23c7f7a95145",
+     "600a370c80a3c4e957736c3e71c4e9558c44a549d3058ec584e05b4f45c3ad36"},
+    {0x18ce860,0x18d2220,0x248,0x248,
+     "ecbd0f1c9b43efeb60f1fa7bb81a5c04569e3526e3412c15325b5c387aae8d03",
+     "6ea18f49c28219e9b563f235f6fd4ccba645dfb67d674099e0fae35e92094a96"},
+    {0x18ceab0,0x18d2470,0x219,0x219,
+     "7b989de491823ca2505d46f512f134ba3963fc5248085229ae4400949bc5e4bc",
+     "7b989de491823ca2505d46f512f134ba3963fc5248085229ae4400949bc5e4bc"},
+    {0x18cff60,0x18d3920,0x9,0x9,
+     "a26be66f7244d63f8225a8d479e77815d9f049a469f63b5b21d0ec3a6cf6c6dd",
+     "527f698792919710ce2316ca7140c87c88d86162df8fffd90790a57d86cfd860"},
+    {0x6eb8300,0xf7fe830,0x236,0x246,
+     "98a116087864a59d550c1de2ec297dc329b4cb5ae17260f50b534d4f9df30a6b",
+     "31e3d8c2358dafef929cf40470bfad8f4f26b882f2e96191b43098ce0cd2dc96"},
     {0x80bba0,0x80f4f0,0x211,0x211,
      "56e45eb3842b64beecaaca1f3b5ec3561291cdf46e7f563f6dd86a332dca9ce4",
      "5b5b7c5f36063a8f7f7ed8087d52811585da9f011ca49a77889b616af0d385a6"},
