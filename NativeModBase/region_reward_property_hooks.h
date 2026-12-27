@@ -47,7 +47,7 @@ struct PrivateCursor {
     }
 };
 
-template<auto Member,size_t DestroyOffset=0>
+template<auto Member,size_t DestroyOffset=0,size_t CopyOffset=0>
 struct ConfigField {
     inline static void (*decode)(Byte*,Byte*,Byte*){};
     inline static Byte* (*assign)(Byte*,Byte*){};
@@ -59,10 +59,30 @@ struct ConfigField {
             pass->capture()!=ticket) return {};
         return ticket;
     }
+    static RewardPass::Ticket writing(RewardPass* pass,Byte* target) {
+        auto ticket=active(pass);
+        if (!ticket && pass)
+            if (auto published=pass->lookupTicket()) (published.get()->*Member).retire(target);
+        return ticket;
+    }
+    inline static Byte* (*initialize)(Byte*){};
+    static Byte* Initialize(Byte* p) {
+        RewardPass::NativeError error;
+        auto pass=current();
+        auto ticket=writing(pass,p);
+        SetLastError(error.value);
+        auto result=initialize(p);
+        error.value=GetLastError();
+        if (ticket && active(pass)==ticket) {
+            try { (ticket.get()->*Member).initialize(p); }
+            catch (const std::bad_alloc&) { (ticket.get()->*Member).retire(p); }
+        }
+        return result;
+    }
     static void Decode(Byte* p,Byte* xml,Byte* source) {
         RewardPass::NativeError error;
         auto pass=current();
-        auto ticket=active(pass);
+        auto ticket=writing(pass,p);
         SetLastError(error.value);
         decode(p,xml,source);
         error.value=GetLastError();
@@ -78,15 +98,21 @@ struct ConfigField {
     static Byte* Assign(Byte* p,Byte* source) {
         RewardPass::NativeError error;
         auto pass=current();
-        auto ticket=active(pass);
+        if (p==source) {
+            SetLastError(error.value);
+            auto result=assign(p,source);
+            error.value=GetLastError();
+            return result;
+        }
+        auto ticket=writing(pass,p+CopyOffset);
         SetLastError(error.value);
         auto result=assign(p,source);
         error.value=GetLastError();
         if (ticket && active(pass)==ticket) {
             try {
-                if (result==p) (ticket.get()->*Member).assign(p,source);
-                else (ticket.get()->*Member).retire(p);
-            } catch (const std::bad_alloc&) { (ticket.get()->*Member).retire(p); }
+                if (result==p) (ticket.get()->*Member).assign(p+CopyOffset,source?source+CopyOffset:nullptr);
+                else (ticket.get()->*Member).retire(p+CopyOffset);
+            } catch (const std::bad_alloc&) { (ticket.get()->*Member).retire(p+CopyOffset); }
         }
         return result;
     }
@@ -109,6 +135,26 @@ struct ConfigField {
 using LookAndFeel=ConfigField<&RewardCatalog::ornaments>;
 // MultiSession has no field destructor. Retire it at ConstructionAI teardown.
 using MultiSession=ConfigField<&RewardCatalog::priorities,priorities::Catalog::offset>;
+
+// The reader sees the table, assignment the materials, and destruction
+// the enclosing EconomyRules. All three address the same eight headers.
+using Materials=ConfigField<&RewardCatalog::supplements,0x30,0x18>;
+
+inline void (*materialsRead)(Byte*,Byte*,Byte*){};
+inline void ReadMaterials(Byte* target,Byte* xml,Byte* source) {
+    {
+        RewardPass::NativeError error;
+        // The native reader copies all eight rows inline before it
+        // tests for SupplementSessionAdditions. A missing node still
+        // inherits the container default on the null-source tail call.
+        auto field=target+0x18;
+        if (auto ticket=Materials::writing(current(),field)) {
+            try { ticket->supplements.assign(field,source?source+0x18:nullptr); }
+            catch (const std::bad_alloc&) { ticket->supplements.retire(field); }
+        }
+    }
+    materialsRead(target,xml,source);
+}
 
 // The full reader resets first, then resolves the XML parent again.
 // A missing container keeps its reset values even if the second source differs.
@@ -292,7 +338,7 @@ class Group final {
             if (rva==0x2183200 || rva==0x2186de0) entry=Guard::Entry::Six;
             // The generator reset ends immediately at the reader.
             if (rva==0x22a81d0 || rva==0x23581d0) before=0;
-            if (rva==0x2186bc0 || rva==0x22a8600 || rva==0x225c9c0) entry=Guard::Entry::RelativeJump;
+            if (rva==0x217d5e0 || rva==0x2186bc0 || rva==0x22a8600 || rva==0x225c9c0) entry=Guard::Entry::RelativeJump;
 #endif
             HookSpec spec{name,address(rva),reinterpret_cast<void*>(detour),reinterpret_cast<void**>(&original),
                           before,length};
@@ -464,6 +510,50 @@ class Group final {
             !dependency(address(0x2183130),0xc6,steam_?
                 "5831261f8b5a58446e267802e26f8fce60c790a1efcf7525a6c10b0ac66fdedb":
                 "e4a72ffb9255b80b8dfa588fe4aee48e04642a8d902a62961021e1b073902007")) return false;
+        if (!add(0x217d540,0x6c,
+                "57b3f34035ce9b89acaa59c0bf124163df296d2cb2f41a5b60e00bcde58d5b47",
+                "d3ef2ef4cd94412d9ddcc66d310b395d873f6fafc079cc308df5a35a9b522b9a",
+                "enum.supplement.initialize",Materials::Initialize,Materials::initialize) ||
+            !add(0x217d5e0,0x9,
+                "7da31b295d995239b3e0d4fe3b87262042f22f4b511b8e89775a7539bde34d9f",
+                "564d18fb32ab146ce43f5523ae6d3955efadc3671ac1de970d06e8b4c6cca2e3",
+                "enum.supplement.decode",Materials::Decode,Materials::decode) ||
+            !add(0x217df10,0x6d,
+                "279d0d527753ff889bd223682ca60a8df4098799c11457cb178fef19b1eb56e0",
+                "279d0d527753ff889bd223682ca60a8df4098799c11457cb178fef19b1eb56e0",
+                "enum.supplement.assign",Materials::Assign,Materials::assign) ||
+            !add(0x217fac0,0xa7,
+                "c347a552aa682126acc370ac8a07521b7a7ce40d639e2c8f36f61de8432f4797",
+                "249fc439fb977b8d17b119f686785e1b1677fc532306b1e549812f778f9bc703",
+                "enum.supplement.destroy",Materials::Destroy,Materials::destroy) ||
+            !dependency(address(0x217cde0),0x519,steam_?
+                "102f6fc78dc6cc159c2f099233fdab10e11a32966ac69e24140e7d0bebb265ed":
+                "c57f69ee232269a2a1e8e80d92b5ecd55cb8b1483882f2896a3a22be969d88d0") ||
+            !dependency(address(0x217cdc0),0x12,steam_?
+                "b2ef90b259ca2fbf35d91e37923bb16431d229c5eac0123c41206a4fbc6d4b9a":
+                "b2ef90b259ca2fbf35d91e37923bb16431d229c5eac0123c41206a4fbc6d4b9a") ||
+            !dependency(address(0x217d4c0),0x75,steam_?
+                "fd08aa57bf10f5dab10a108113c93ef185d12efa683cca7ab92000fd23625c01":
+                "e641e767341f35871ea92df6e651e98ef92cc5fd65c35d150f8df3b4cbfaae5b") ||
+            !dependency(address(0x221c3f0),0x237,steam_?
+                "637085ed1069e7cde5a2dc620b6ece03b6a061c5751c912281a88c988e64d43a":
+                "73b8364db23d484a3b93d180a7761d5dcc2e22d79c26ab55f6ad011f9f7feab8") ||
+            !add(0x217d910,0x5fb,
+                "1178baac4f6b23ff0af40305602ad8f158d0c609ae73dfead561cd75cfd226b5",
+                "221ae513fbe5e2db20c0856b0a954a8874b4b50c30c4bdf1735cb9a019a4e417",
+                "enum.supplement.materials",ReadMaterials,materialsRead) ||
+            !dependency(address(0x2210b90),0xcc,steam_?
+                "c951ec3ac0d308bc6d6b54a50a4e6dce8a212080577de0ee558a3fd5a11a6843":
+                "58e92c08470ae6c9f1464d97a5ef9df506969d6666697e7142ecf17d730e017f") ||
+            !dependency(address(0x217df80),0x2fe,steam_?
+                "e3a52d7f1cb452d19b7e41347e22356a0a956e21282665caec3d86222791b593":
+                "831a9c317c470c53e16061dabf4d458b6b9ad57700f364aa8d56e9c2c72288e9") ||
+            !dependency(address(0x217d760),0xdc,steam_?
+                "a975bae171816a64e71e1310564b89372240c4ead736d0054b095563044ccf80":
+                "325ec3ef3e547a0ff5c98e20c274a79c6ae9220a5e17e58fda0e20ae50de3379") ||
+            !dependency(image_+(steam_?0xfd50700:0x74c6710),steam_?0x17c:0x192,steam_?
+                "5c3450dd3f9c69e098d878cac4197e43937eda3d2c78a2f94e17066e50b4f226":
+                "d27dd43cb4a1f6c36d11aae2b7268c8a05aa8ae3386c72d13e981039ad590d32")) return false;
         if (!add(0x218af40,0x5d2,
                 "967a789e5f74ee377629ab7e12981af356bb3358c264bfdde6e11716f863cc63",
                 "c10973b640bef6fb8da6e8f42ef4d36a4a609eac774312bfd4647d1008800316",

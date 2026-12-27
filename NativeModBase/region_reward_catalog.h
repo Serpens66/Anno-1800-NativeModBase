@@ -6,6 +6,7 @@
 #include "region_ornament_catalog.h"
 #include "region_priority_xml.h"
 #include "region_defense_xml.h"
+#include "region_supplement.h"
 #endif
 #include <mutex>
 #include <unordered_map>
@@ -57,11 +58,12 @@ public:
     children::OrnamentCatalog ornaments;
     priorities::Catalog priorities;
     defense::Catalog defenses;
+    supplement::Catalog supplements;
 #endif
     RewardCatalog(Byte* image,bool steam,const RegionTable& names)
         :image_(image),steam_(steam),names_(names)
 #ifdef NMB_ENUM_REGION_TRIAL
-        ,ornaments(image,steam,names),priorities(image,steam,names_),defenses(image,steam,names_)
+        ,ornaments(image,steam,names),priorities(image,steam,names_),defenses(image,steam,names_),supplements(image,steam,names_)
 #endif
     {}
 

@@ -536,8 +536,47 @@ extern "C" const Byte* FinishDefenseScan(const Byte* asset,const Byte* pc,Byte* 
     return nextProperty(asset);
 }
 
+inline void (*materialsOriginal)(Byte*){};
+inline void Materials(Byte* self) {
+    using Producer=anno1800::game::RegionSupplementProducer;
+    using Context=anno1800::game::RegionConstructionContext;
+    auto context=c::read<Byte*>(self,Producer::context.offset);
+    auto ordinal=c::read<uint16_t>(context,Context::cachedRegion.offset);
+    if (ordinal<8) return materialsOriginal(self);
+    // Mirror the original reset on a rejected link. No foreign session
+    // should borrow Moderate's product list.
+    auto first=c::read<Byte*>(self,Producer::first.offset);
+    memcpy(self+Producer::last.offset,&first,sizeof first);
+    if (ordinal>=32) return;
+    region::RewardPass::NativeError error;
+    auto parent=c::read<Byte*>(context,Context::runtime.offset);
+    auto owner=findOwner(parent);
+    if (!owner || pin(manager())!=owner->ticket || !lookup(context) ||
+        findOwner(parent)!=owner || c::read<Byte*>(context,Context::runtime.offset)!=parent ||
+        c::read<uint16_t>(context,Context::cachedRegion.offset)!=ordinal) return;
+    auto config=c::read<Byte*>(parent,anno1800::game::RegionConstructionRuntime::config.offset);
+    auto rows=owner->ticket->supplements.get(config);
+    if (!rows) return;
+    auto pc=scheduler::base+(scheduler::steam?0x147375e:0x146fd9e);
+    rows->run(pc,context,config,ordinal,[&] {
+        SetLastError(error.value);
+        materialsOriginal(self);
+        error.value=GetLastError();
+    });
+}
+
 struct Site { unsigned u,s,nu,ns; const char *hu,*hs; };
 inline constexpr Site sites[]{
+    // The existing RDI pair covers the intervening 20 bytes.
+    {0x146ff20,0x14738e0,0x31,0x31,
+     "2bb202a6412648d6a5ccb073cb7c9abe78af8b0cad3d174d98c7b5436babcd66",
+     "2bb202a6412648d6a5ccb073cb7c9abe78af8b0cad3d174d98c7b5436babcd66"},
+    {0x146ff65,0x1473925,0x244,0x244,
+     "a3833e4f1c47c0d52730374339a45365bba4536f6d1fc22e4e6190530321188b",
+     "be075f4530d9416362839ccb82332491357a9c7bb50b31d96b371404b1e21985"},
+    {0x18c3330,0x18c6cf0,0x107,0x107,
+     "9ce34c45f36b302da88e1b227c4fd216ca244436e0fa7c180ec7ce230bd8e8d5",
+     "5181433649fdfacb33b19ffddbf9fe25fc14ed35763887eadae7241acd133627"},
     {0x18c9db8,0x18cd778,0x18,0x18,
      "d5db39449730ed5781c6f86dcbe4247ef9daca58acc70436ae4005d2f69adeba",
      "7f0403eb8f6ab1b5bbc09374bb06febfd6d7d609f58b8a186ee0bda1616750ca"},
@@ -732,7 +771,7 @@ inline constexpr Site sites[]{
 class Plan {
     Byte* base_;
     bool steam_;
-    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_;
+    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_,materials_;
 public:
     Plan(Byte* base,bool steam):base_(base),steam_(steam),
         spec_{"enum.construction.reset",base+(steam?0x18c7470:0x18c3ab0),
@@ -756,11 +795,13 @@ public:
         runtime_{"enum.construction.owner",base+(steam?0x1453af0:0x1450130),
                 reinterpret_cast<void*>(DefenseDemand::Runtime),reinterpret_cast<void**>(&DefenseDemand::runtime),0,0x7e},
         scan_{"enum.construction.defense.scan",base+(steam?0x202bf90:0x20285e0),
-                reinterpret_cast<void*>(DefenseScan),reinterpret_cast<void**>(&nextProperty),0,0xfd} {}
+                reinterpret_cast<void*>(DefenseScan),reinterpret_cast<void**>(&nextProperty),0,0xfd},
+        materials_{"enum.construction.materials",base+(steam?0x1473730:0x146fd70),
+                reinterpret_cast<void*>(Materials),reinterpret_cast<void**>(&materialsOriginal),0,0x1a4} {}
     bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target || p==sort_.target || p==select_.target ||
-        p==process_.target || p==merge_.target || p==eligibility_.target || p==demand_.target || p==runtime_.target || p==scan_.target;}
+        p==process_.target || p==merge_.target || p==eligibility_.target || p==demand_.target || p==runtime_.target || p==scan_.target || p==materials_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
-        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_},nullptr,false)) return false;
+        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_,materials_},nullptr,false)) return false;
         Byte code[0xa3c];
         auto dependency=[&](Byte* p,unsigned n) {
             auto start=reinterpret_cast<uintptr_t>(p);
@@ -814,7 +855,10 @@ public:
         if (!Guard::verify(scan_,code,0xfd,steam_?
                 "02d7f17e525415242aed10b85d12c8389e9a02d643e1fc4cd7260e20e4805351":
                 "1db1df86b73b4a356148344edc504dd0cadb7609dff600700940d068375411b6",phase,Guard::Entry::Seven)) return false;
-        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_}) {
+        if (!Guard::verify(materials_,code,0x1a4,steam_?
+                "2b9988e0f76174348253e28dc6c9be79678aa2d75d3005608c035ede32dff1d3":
+                "2094a29b3bf8667a6f9a9e57e09471b9681f3fe24ac99fc11d466c4b8551289d",phase)) return false;
+        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_,materials_}) {
             if (stage) {
                 if (!stage->require(hook)) return false;
             } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {

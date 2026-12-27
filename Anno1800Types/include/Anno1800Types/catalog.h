@@ -3260,6 +3260,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionConstructionA
     inline static constexpr Field<Tag,std::uintptr_t> crafterBegin{layout, 0x58}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> crafterEnd{layout, 0x60}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> crafterCapacity{layout, 0x68}; // ptr
+    inline static constexpr Field<Tag,std::array<std::byte,24>> mainMaterials{layout, 0xA0}; // b24
     inline static constexpr Field<Tag,std::array<std::byte,192>> supplementSessionAdditions{layout, 0xB8}; // b192
     inline static constexpr Field<Tag,std::uintptr_t> limitsBegin{layout, 0x1D8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> limitsEnd{layout, 0x1E0}; // ptr
@@ -3858,6 +3859,16 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionStreetOverlay
                                                  : Layout<Tag>{Hash, 0xE0};
     inline static constexpr Field<Tag,std::array<std::byte,32>> regionPathColors{layout, 0xB8}; // b32
     inline static constexpr Field<Tag,std::uintptr_t> pathTexture{layout, 0xD8}; // ptr
+};
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionSupplementProducer {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x4D0)
+                                                 : Layout<Tag>{Hash, 0x4D0};
+    inline static constexpr Field<Tag,std::uintptr_t> context{layout, 0x8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> first{layout, 0x4C0}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> last{layout, 0x4C8}; // ptr
 };
 // region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionThirdParty {
@@ -5599,6 +5610,8 @@ using RegionShortageNotificationRow = detail::RegionShortageNotificationRow<prof
 static_assert(RegionShortageNotificationRow::layout.extent > 0);
 using RegionStreetOverlayFeature = detail::RegionStreetOverlayFeature<profiles::ubisoft34203, true>;
 static_assert(RegionStreetOverlayFeature::layout.extent > 0);
+using RegionSupplementProducer = detail::RegionSupplementProducer<profiles::ubisoft34203, true>;
+static_assert(RegionSupplementProducer::layout.extent > 0);
 using RegionThirdParty = detail::RegionThirdParty<profiles::ubisoft34203, true>;
 static_assert(RegionThirdParty::layout.extent > 0);
 using RegionTourismFeature = detail::RegionTourismFeature<profiles::ubisoft34203, true>;
@@ -6578,6 +6591,8 @@ using RegionShortageNotificationRow = detail::RegionShortageNotificationRow<prof
 static_assert(RegionShortageNotificationRow::layout.extent > 0);
 using RegionStreetOverlayFeature = detail::RegionStreetOverlayFeature<profiles::ubisoft34203>;
 static_assert(RegionStreetOverlayFeature::layout.extent > 0);
+using RegionSupplementProducer = detail::RegionSupplementProducer<profiles::ubisoft34203>;
+static_assert(RegionSupplementProducer::layout.extent > 0);
 using RegionThirdParty = detail::RegionThirdParty<profiles::ubisoft34203>;
 static_assert(RegionThirdParty::layout.extent > 0);
 using RegionTourismFeature = detail::RegionTourismFeature<profiles::ubisoft34203>;
@@ -7558,6 +7573,8 @@ using RegionShortageNotificationRow = detail::RegionShortageNotificationRow<prof
 static_assert(RegionShortageNotificationRow::layout.extent > 0);
 using RegionStreetOverlayFeature = detail::RegionStreetOverlayFeature<profiles::steam34201>;
 static_assert(RegionStreetOverlayFeature::layout.extent > 0);
+using RegionSupplementProducer = detail::RegionSupplementProducer<profiles::steam34201>;
+static_assert(RegionSupplementProducer::layout.extent > 0);
 using RegionThirdParty = detail::RegionThirdParty<profiles::steam34201>;
 static_assert(RegionThirdParty::layout.extent > 0);
 using RegionTourismFeature = detail::RegionTourismFeature<profiles::steam34201>;

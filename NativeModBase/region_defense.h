@@ -7,6 +7,8 @@
 #include <vector>
 #include <xmmintrin.h>
 
+namespace nmb::region::supplement { struct Rows; }
+
 namespace nmb::region::defense {
 // Private demand reader only. The first owner lookup supplies config and
 // three hash-table fields to the two passes. All nested asset lookups
@@ -15,6 +17,7 @@ namespace nmb::region::defense {
 enum class DemandResult { Declined, Substituted, Missed };
 class DemandScope final {
     friend class Projection;
+    friend struct nmb::region::supplement::Rows;
     using Runtime=anno1800::game::RegionConstructionRuntime;
     using Context=anno1800::game::RegionConstructionContext;
     inline static thread_local DemandScope* current_{};
