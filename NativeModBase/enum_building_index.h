@@ -32,10 +32,16 @@ class Group {
     std::unique_ptr<Calls::Targets,Release> cells_;
     std::optional<region::bounds::ReaderPlan> readers_;
     bool installed_{};
+    // The original helper also serves non-Region domains. Replace only
+    // this cached Building call, with the original DWORD mask argument.
+    static Byte allowsRegion(const void* mask,unsigned ordinal) noexcept {
+        return ordinal<32 && (scheduler::field<uint32_t>(mask,0)&(1u<<ordinal))!=0;
+    }
     bool reserveReaders(HookRegistry& registry,bool steam) {
         cells_.reset(static_cast<Calls::Targets*>(enum_storage::allocate(base_,sizeof(Calls::Targets))));
         if (!cells_) return false;
-        *cells_={List0,List1,List2,List3,List4,List5,List6,List7,List8,List9};
+        *cells_={List0,List1,List2,List3,List4,List5,List6,List7,List8,List9,
+                 reinterpret_cast<void(*)()>(allowsRegion)};
         DWORD old{};
         if (!VirtualProtect(cells_.get(),sizeof *cells_,PAGE_READONLY,&old)) return false;
         Calls table{cells_.get(),*cells_};

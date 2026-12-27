@@ -175,10 +175,10 @@ class Group final {
                 std::copy(masks.begin(),masks.end(),next);
                 if (edit.readers) {
                     struct Page {unsigned operand;};
-                    std::array<Page,ubisoft.size()+bounds::sessionUbisoft.size()+std::tuple_size_v<bounds::ReaderPlan::Pairs>> pages{};
+                    std::array<Page,ubisoft.size()+bounds::sessionUbisoft.size()+std::tuple_size_v<bounds::ListCalls::Targets>> pages{};
                     size_t i=0;
                     for (auto& site:all) pages[i++].operand=site.operand;
-                    for (auto& site:edit.readers->sites_) pages[i++].operand=site.operand;
+                    for (auto& site:edit.readers->pages()) pages[i++].operand=site.operand;
                     return bounds::applyPages(edit,edit.group.base_,pages);
                 }
                 return bounds::applyPages(edit,edit.group.base_,all);

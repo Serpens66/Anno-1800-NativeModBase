@@ -108,7 +108,27 @@ public:
 // Each call replaces only a complete pair of list loads, on the same
 // protected page as the bound. The targets live in a sealed data page.
 struct ListCalls {
+#ifdef NMB_ENUM_REGION_TRIAL
+    using Targets=std::array<void(*)(),11>;
+    // Keep the stock mask address and original return PC. MOVSX EDX
+    // consumes one byte less than MOVSX RDX, making room for CALL [RIP].
+    using AiCode=std::array<Byte,20>;
+    static constexpr unsigned aiSite(bool steamProfile) {return steamProfile?0x147f2cc:0x147b90c;}
+    static constexpr AiCode originalAi(bool steamProfile) {
+        return {0x48,0x0f,0xbf,0x91,0xc0,0,0,0,0x48,0x8d,0x8b,0x6c,1,0,0,
+                0xe8,static_cast<Byte>(steamProfile?0x70:0xe0),0xdf,0x55,0xff};
+    }
+    bool encodeAi(const Byte* at,AiCode& out) const noexcept {
+        const auto delta=reinterpret_cast<intptr_t>(&cells->back())-reinterpret_cast<intptr_t>(at+20);
+        if (delta<INT32_MIN || delta>INT32_MAX) return false;
+        out={0x0f,0xbf,0x91,0xc0,0,0,0,0x48,0x8d,0x8b,0x6c,1,0,0,0xff,0x15};
+        const auto rel=static_cast<int32_t>(delta);
+        memcpy(out.data()+16,&rel,4);
+        return true;
+    }
+#else
     using Targets=std::array<void(*)(),10>;
+#endif
     const Targets* cells;
     Targets expected;
     bool valid() const noexcept {
@@ -150,7 +170,11 @@ class ReaderPlan {
     friend class nmb::region::walks::Group;
     struct Range {unsigned start,end; uint64_t stamp;};
     struct Pair {unsigned load,operand;};
+#ifdef NMB_ENUM_REGION_TRIAL
+    using Ranges=std::array<Range,7>;
+#else
     using Ranges=std::array<Range,6>;
+#endif
     using Pairs=std::array<Pair,10>;
     inline static constexpr Ranges u{{
         {0x7c0ec0,0x7c0fc9,0xee1e4c81624ae7bcULL},
@@ -159,6 +183,9 @@ class ReaderPlan {
         {0xb40e50,0xb4120f,0x084abe004a3978a8ULL},
         {0xb44310,0xb45498,0xcae78c1bceb980f6ULL},
         {0xc642c0,0xc646bb,0x58d39cbfd37b1a62ULL},
+#ifdef NMB_ENUM_REGION_TRIAL
+        {0x147b750,0x147b9b4,0xdc0f528ef0ee8c71ULL},
+#endif
     }};
     inline static constexpr Ranges s{{
         {0x7c4830,0x7c4939,0x15b960f0c0ded382ULL},
@@ -167,6 +194,9 @@ class ReaderPlan {
         {0xb447f0,0xb44baf,0x9bdcac69d9fda670ULL},
         {0xb47cb0,0xb48e38,0xd3b008befc31d2deULL},
         {0xc67c60,0xc6805b,0xc48dafca54252d4dULL},
+#ifdef NMB_ENUM_REGION_TRIAL
+        {0x147f110,0x147f374,0xf62189e3e90c1fe3ULL},
+#endif
     }};
     Pairs sites_{{
         {0x7c0ef4,0x7c0f2e},{0xa9528e,0xa952d7},{0xb35e25,0xb35e72},
@@ -189,7 +219,23 @@ class ReaderPlan {
             base_+(steam_?buildings::steam:buildings::ubisoft).cache : window_.cell();
         return reinterpret_cast<intptr_t>(target)-reinterpret_cast<intptr_t>(base_+p.load+7);
     }
+    auto pages() const noexcept {
+        std::array<Pair,std::tuple_size_v<ListCalls::Targets>> result{};
+        std::copy(sites_.begin(),sites_.end(),result.begin());
+#ifdef NMB_ENUM_REGION_TRIAL
+        result.back().operand=ListCalls::aiSite(steam_);
+#endif
+        return result;
+    }
     void write(Byte maximum) noexcept {
+#ifdef NMB_ENUM_REGION_TRIAL
+        if (calls_) {
+            auto* at=base_+ListCalls::aiSite(steam_);
+            auto code=ListCalls::originalAi(steam_);
+            if (maximum!=original && !calls_->encodeAi(at,code)) return;
+            memcpy(at,code.data(),code.size());
+        }
+#endif
         for (size_t i=0;i<sites_.size();++i) {
             const auto p=sites_[i];
             if (calls_) {
@@ -211,7 +257,7 @@ class ReaderPlan {
     friend BOOL applyPages(Owner&,Byte*,const std::array<Site,N>&) noexcept;
     static BOOL WINAPI apply(void* context) noexcept {
         auto& self=*static_cast<ReaderPlan*>(context);
-        return applyPages(self,self.base_,self.sites_);
+        return applyPages(self,self.base_,self.pages());
     }
     bool available(const HookRegistry& registry,bool reserved) const {
         if (registry.rejection()) return false;
@@ -250,6 +296,18 @@ public:
         for (auto r:ranges()) {
             const auto n=r.end-r.start;
             if (n>sizeof code || !unique_types::read(base_+r.start,code,n)) return false;
+#ifdef NMB_ENUM_REGION_TRIAL
+            if (calls_ && r.start==ranges().back().start) {
+                const auto site=ListCalls::aiSite(steam_);
+                auto stock=ListCalls::originalAi(steam_);
+                ListCalls::AiCode edited{};
+                if (site<r.start || site+stock.size()>r.end || (site>>12)!=((site+19)>>12) ||
+                    !calls_->encodeAi(base_+site,edited)) return false;
+                auto bytes=code+(site-r.start);
+                if (memcmp(bytes,(maximum==original?stock:edited).data(),stock.size())) return false;
+                memcpy(bytes,stock.data(),stock.size());
+            }
+#endif
             for (auto p:sites_) {
                 if (p.load<r.start || p.load>=r.end) continue;
                 if (p.operand>=r.end || p.operand<p.load+7 ||
