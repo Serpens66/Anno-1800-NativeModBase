@@ -1,6 +1,10 @@
 option casemap:none
 EXTERN ProjectRow:PROC
 IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN ChooseListOriginal:QWORD
+EXTERN BuildingListContinue:QWORD
+EXTERN OrnamentListContinue:QWORD
+EXTERN ExtraCategoryList:PROC
 EXTERN LoadCategoryOriginal:QWORD
 EXTERN LoadCategoryContinue:QWORD
 EXTERN StoreCategoryOriginal:QWORD
@@ -272,6 +276,33 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; R8 holds the signed region, RCX its row index. Native loops retain
+; the header on the stack and read only begin/end. The caller has
+; shadow space and reloads the ordinal before consulting the cache.
+ChooseCategoryList PROC
+    cmp r8,8
+    jb stockCategoryList
+    mov edx,r8d
+    mov rcx,rsi
+    cmp dword ptr [rbx+13ch],1
+    je ornamentList
+    movzx r8d,word ptr [rdi+4d0h]
+    cmp r8d,2
+    jb buildingColumn
+    mov r8d,4
+buildingColumn:
+    call ExtraCategoryList
+    jmp qword ptr [BuildingListContinue]
+ornamentList:
+    movzx r8d,word ptr [rdi+4d2h]
+    add r8d,2
+    call ExtraCategoryList
+    mov rcx,rax
+    jmp qword ptr [OrnamentListContinue]
+stockCategoryList:
+    jmp qword ptr [ChooseListOriginal]
+ChooseCategoryList ENDP
 
 ; The three callers already provide aligned shadow space. Reject mode
 ; and region independently before forming a native array index.

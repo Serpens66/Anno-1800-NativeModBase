@@ -331,11 +331,46 @@ using BarField=ConfigField<&RewardCatalog::bar>;
 
 namespace selection {
 extern "C" {
+    void ChooseCategoryList();
+    inline void (*ChooseListOriginal)(){};
+    inline Byte *BuildingListContinue{},*OrnamentListContinue{};
     void LoadCategory();
     void StoreCategory();
     void ResetCategories();
     inline void (*LoadCategoryOriginal)(){},(*StoreCategoryOriginal)(){},(*ResetCategoriesOriginal)(){};
     inline Byte *LoadCategoryContinue{},*StoreCategoryContinue{};
+}
+
+// The selector retains the vector header across visibility and UI callbacks.
+// Pin its backing XML rows for the entire call, including nested refreshes.
+struct ListFrame {
+    inline static thread_local ListFrame* top{};
+    std::shared_ptr<const menu::Rows> rows;
+    struct Range { const uint32_t *first,*last; } range{};
+    ListFrame* previous=std::exchange(top,this);
+    ~ListFrame(){top=previous;}
+};
+inline void (*refresh)(Byte*){};
+inline void Refresh(Byte* widget) {
+    RewardPass::NativeError error;
+    ListFrame frame;
+    refresh(widget);
+    error.value=GetLastError();
+}
+extern "C" const ListFrame::Range* ExtraCategoryList(const Byte* property,unsigned ordinal,unsigned column) noexcept {
+    RewardPass::NativeError error;
+    static constexpr ListFrame::Range empty{};
+    auto frame=ListFrame::top;
+    if (!frame || frame->rows || ordinal<8 || ordinal>=32 || column>=4) return &empty;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    auto rows=ticket?ticket->bar.pin(property):nullptr;
+    if (!rows || pinGameplay(pass)!=ticket) return &empty;
+    auto list=rows->categories(ordinal,column);
+    if (list.empty()) return &empty;
+    frame->rows=std::move(rows);
+    frame->range={list.data(),list.data()+list.size()};
+    return &frame->range;
 }
 
 // The UI remembers its last category per mode in the final 0x80 bytes
@@ -681,7 +716,7 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
-            if (rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d) {
+            if (rva==0x24a67ab || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d) {
                 before=0;
                 entry=rva==0x24a864d?Guard::Entry::Eight:Guard::Entry::Seven;
             }
@@ -712,7 +747,7 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
-            if (steam_ && (rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d))
+            if (steam_ && (rva==0x24a6700 || rva==0x24a67ab || rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d))
                 target=image_+rva+0x3970;
             if (steam_ && (rva==0x89b9a0 || rva==0x89cba7)) target=image_+rva+0x3950;
             if (steam_ && rva==0x18caf50) target=image_+0x18ce910;
@@ -751,7 +786,15 @@ class Group final {
                 !dependency(image_+(steam_?0x24abf50:0x24a85e0),0x6d,steam_?
                     "bb96586706fc62c998d2ae09c884324b4949b5e28f83b2998f81d554cfbf2763":
                     "00479ca1ecba5d73ea5e196a0524e472df12df1c2c033c247ac8157672dfdac9")) return false;
-            if (!add(0x24a3d30,0x6d,
+            if (!add(0x24a6700,0xab,
+                    "8eb50d7376e790cd61c2145500c8e644ffd5b4198a6e8f372823a1976b98780e",
+                    "5b4b66a0e96aae434e9949e8625a6a2c9a4c301959ba538d18484eb44db6ca06",
+                    "enum.category.refresh",selection::Refresh,selection::refresh) ||
+                !add(0x24a67ab,0x386,
+                    "e3c3765c9a5debadbe11ce646419da03e10230c182c74237c7628cc7e80013e1",
+                    "1ce259f2f75a582099ed4bbc1131d7478d170ea8e6f40fd3b69dc4101da6e5e4",
+                    "enum.category.list",selection::ChooseCategoryList,selection::ChooseListOriginal) ||
+                !add(0x24a3d30,0x6d,
                     "242d7878c905a2627e61879c64cc34fba4bd288121ec47b860b9075d66f444db",
                     "88b9c3417c45ce4afd34794cdbefb4d51b8ebd3acf989ff1aae5307e268ea986",
                     "enum.category.destroy",selection::Destroy,selection::remove) ||
@@ -1628,6 +1671,8 @@ public:
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
         if (checked_) {
+            selection::BuildingListContinue=image_+(steam_?0x24aa317:0x24a69a7);
+            selection::OrnamentListContinue=image_+(steam_?0x24aa13f:0x24a67cf);
             selection::LoadCategoryContinue=image_+(steam_?0x24aa4da:0x24a6b6a);
             selection::StoreCategoryContinue=image_+(steam_?0x24abfcc:0x24a865c);
             incident::base=image_;

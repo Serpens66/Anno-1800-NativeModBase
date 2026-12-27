@@ -282,3 +282,7 @@ The object foundations chapter calls the TLS +15A8 object session-facing. It is 
 ### Participant filter of ActionChangeParticipant
 
 `ObjectFilter/ObjectParticipantID` reads like a restriction to one owner. In one [live run](../reverse-engineering/lookup-foundations.md#actionchangeparticipant-observed) the action changed matching objects of every owner. Filter by a label or a unique GUID instead.
+
+### Construction menu region limit
+
+The first scene can read a list while the [visibility selector](../reverse-engineering/enum-profile-comparison.md#construction-category-lists-and-visibility) still rejects region 8. A successful GUID traversal alone does not demonstrate visible tabs or a selectable building.
