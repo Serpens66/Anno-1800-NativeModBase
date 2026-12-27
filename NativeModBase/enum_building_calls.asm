@@ -1,6 +1,15 @@
 option casemap:none
 EXTERN ProjectRow:PROC
 IFDEF NMB_ENUM_REGION_TRIAL
+EXTERN OrnamentsOriginal:QWORD
+EXTERN OrnamentsContinue:QWORD
+EXTERN ToggleOriginal:QWORD
+EXTERN ToggleOn:QWORD
+EXTERN ToggleOff:QWORD
+EXTERN ToggleEmptyOn:QWORD
+EXTERN ToggleEmptyOff:QWORD
+EXTERN ToggleInvalid:QWORD
+EXTERN FirstCategory:PROC
 EXTERN VisibleOriginal:QWORD
 EXTERN VisibleSettings:QWORD
 EXTERN VisibleRelease:QWORD
@@ -282,6 +291,63 @@ workforceDone:
 stockWorkforce:
     jmp qword ptr [WorkforceOriginal]
 WorkforceScan ENDP
+
+; Only zero/nonzero is live at TEST RCX,RCX. The game resets mode 1
+; on an empty list and sends the availability bit to the movie.
+CheckOrnaments PROC
+    cmp ax,8
+    jb stockOrnaments
+    movzx edx,ax
+    movzx r8d,word ptr [rbx+4d2h]
+    add r8d,2
+    mov rcx,rbp
+    call FirstCategory
+    mov rcx,rax
+    jmp qword ptr [OrnamentsContinue]
+stockOrnaments:
+    jmp qword ptr [OrnamentsOriginal]
+CheckOrnaments ENDP
+
+; The toggle uses the ornament setting for every nonzero widget mode.
+; Retain the native property update, selection calls and movie notification.
+ToggleCategories PROC
+    cmp ax,8
+    jb stockToggle
+    movzx edx,ax
+    xor r8d,r8d
+    cmp dword ptr [rbx+13ch],0
+    setne r8b
+    add r8d,r8d
+    movzx ecx,word ptr [rdi+r8+4d0h]
+    test ecx,ecx
+    jnz toggleBack
+    mov word ptr [rdi+r8+4d0h],1
+    inc r8d
+    mov rcx,rsi
+    call FirstCategory
+    test rax,rax
+    jz emptyOn
+    mov edx,eax
+    jmp qword ptr [ToggleOn]
+toggleBack:
+    mov word ptr [rdi+r8+4d0h],0
+    cmp ecx,1
+    jne invalidToggle
+    mov rcx,rsi
+    call FirstCategory
+    test rax,rax
+    jz emptyOff
+    mov edx,eax
+    jmp qword ptr [ToggleOff]
+emptyOn:
+    jmp qword ptr [ToggleEmptyOn]
+emptyOff:
+    jmp qword ptr [ToggleEmptyOff]
+invalidToggle:
+    jmp qword ptr [ToggleInvalid]
+stockToggle:
+    jmp qword ptr [ToggleOriginal]
+ToggleCategories ENDP
 
 ; Native selector has already pinned the profile at +28h. Return via
 ; its reference release, with RDI pointing to the caller-owned range.

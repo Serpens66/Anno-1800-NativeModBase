@@ -331,6 +331,10 @@ using BarField=ConfigField<&RewardCatalog::bar>;
 
 namespace selection {
 extern "C" {
+    void CheckOrnaments();
+    void ToggleCategories();
+    inline void (*OrnamentsOriginal)(){},(*ToggleOriginal)(){};
+    inline Byte *OrnamentsContinue{},*ToggleOn{},*ToggleOff{},*ToggleEmptyOn{},*ToggleEmptyOff{},*ToggleInvalid{};
     void SelectVisibleList();
     inline void (*VisibleOriginal)(){};
     inline Byte *VisibleRelease{},*VisibleSettings{},*VisibleUpdateReturn{},*VisibleSceneReturn{};
@@ -374,6 +378,15 @@ extern "C" const ListFrame::Range* ExtraCategoryList(const Byte* property,unsign
     frame->rows=std::move(rows);
     frame->range={list.data(),list.data()+list.size()};
     return &frame->range;
+}
+
+// Only a scalar escapes the probe. An explicitly listed zero GUID still
+// takes the game's nonempty path, unlike an absent list.
+extern "C" uint64_t FirstCategory(const Byte* property,unsigned ordinal,unsigned column) noexcept {
+    RewardPass::NativeError error;
+    ListFrame frame;
+    auto list=ExtraCategoryList(property,ordinal,column);
+    return list->first==list->last?0:(uint64_t{1}<<32)|*list->first;
 }
 
 // Only the two audited callers borrow a header, and neither stores it.
@@ -747,6 +760,10 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x24a6434 || rva==0x24ac641) {
+                before=0;
+                entry=rva==0x24a6434?Guard::Entry::Eight:Guard::Entry::Seven;
+            }
             if (rva==0x23b9924) before=0;
             if (rva==0x24a67ab || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d) {
                 before=0;
@@ -779,7 +796,8 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
-            if (steam_ && (rva==0x24bafe0 || rva==0x24a6700 || rva==0x24a67ab || rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6b58 || rva==0x24a864d))
+            if (steam_ && (rva==0x24a3d30 || rva==0x24a4370 || rva==0x24a6434 || rva==0x24a6700 ||
+                           rva==0x24a67ab || rva==0x24a6b58 || rva==0x24a864d || rva==0x24ac641 || rva==0x24bafe0))
                 target=image_+rva+0x3970;
             if (steam_ && (rva==0x89b9a0 || rva==0x89cba7)) target=image_+rva+0x3950;
             if (steam_ && rva==0x18caf50) target=image_+0x18ce910;
@@ -827,6 +845,20 @@ class Group final {
                     "3b4e075921e5c0fd23d8e4f04a562a9522affbbf07439d34c8c9797b653104db",
                     "2d061b889cbbcb0aefc806574f5c9ccf13bddf8b253052310793a076e23faccc",
                     "enum.category.visible",selection::SelectVisibleList,selection::VisibleOriginal)) return false;
+            if (!dependency(image_+(steam_?0x24a9c50:0x24a62e0),0x154,steam_?
+                    "f1c64d5834030afb554cf6c9a49774d9a163253d2c6a0eef8d1b9e06181af42f":
+                    "5c36c7b88a866abcc4ab1d59287a03cf2d7ba0ffd2382a4dc0f23b217dfd7796") ||
+                !dependency(image_+(steam_?0x24aff40:0x24ac5d0),0x71,steam_?
+                    "0340dffcbcec53d9c5fb2ea119f2c5863edbf76359c6fb73f88a3f6c5e4018a7":
+                    "a4a41653079b725448927b457419784df96a2d121bc66419c66dfbf8118e6627") ||
+                !add(0x24a6434,0xf5,
+                    "d765b652a218cd3ed1a08ac6494a977cdf854c9464267b011d69339f16a42c39",
+                    "bd6e159d889ae42c56e480fe268eecac47c39de57258ce248dee1f2f3535264e",
+                    "enum.category.ornaments",selection::CheckOrnaments,selection::OrnamentsOriginal) ||
+                !add(0x24ac641,0xef,
+                    "04edd350d70a30500bcda98f36db235c8cffe673072746738c9e8ac7203ffd3d",
+                    "6345c45d398e0e5c5c5c9c822c5de58d3e488f847b3eb78cae06447a2eef9896",
+                    "enum.category.toggle",selection::ToggleCategories,selection::ToggleOriginal)) return false;
             auto widget=image_+(steam_?0x530ec70:0x530b6a8);
             if (!dependency(widget,0x40,nullptr) ||
                 !mapSlot(widget,0,0x24a3d30,0x24a76a0) || !mapSlot(widget,7,0x24a3da0,0x24a7710) ||
@@ -1724,6 +1756,12 @@ public:
         checked_=validate(registry,Phase::Created);
 #ifdef NMB_ENUM_REGION_TRIAL
         if (checked_) {
+            selection::OrnamentsContinue=image_+(steam_?0x24a9dc6:0x24a6456);
+            selection::ToggleOn=image_+(steam_?0x24affec:0x24ac67c);
+            selection::ToggleOff=image_+(steam_?0x24b0073:0x24ac703);
+            selection::ToggleEmptyOn=image_+(steam_?0x24afff4:0x24ac684);
+            selection::ToggleEmptyOff=image_+(steam_?0x24b007b:0x24ac70b);
+            selection::ToggleInvalid=image_+(steam_?0x24b0090:0x24ac720);
             selection::image=image_;
             selection::steam=steam_;
             selection::VisibleRelease=image_+(steam_?0x23bd2ef:0x23b993f);
