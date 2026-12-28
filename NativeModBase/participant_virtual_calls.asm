@@ -1,4 +1,9 @@
 option casemap:none
+EXTERN PartyTagOriginal:QWORD
+EXTERN PartyTagBranch:QWORD
+EXTERN PartyTagLookupOriginal:QWORD
+EXTERN PartyTagLookupNext:QWORD
+EXTERN PartyTagReturn:QWORD
 EXTERN PartyRefreshOriginal:QWORD
 EXTERN PartyRefreshLookup:QWORD
 EXTERN PartyEventOriginal:QWORD
@@ -37,6 +42,38 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+; C47420 +42B. Player IDs bypass this test. Only BX remains
+; live across the predicate in addition to the nonvolatile frame.
+PartyTagFilter PROC
+    cmp bx,170
+    jb stock
+    cmp bx,191
+    ja stock
+    mov rcx,r13
+    movzx edx,bx
+    call IsSecondParty
+    test al,al
+    jmp qword ptr [PartyTagBranch]
+stock:
+    jmp qword ptr [PartyTagOriginal]
+PartyTagFilter ENDP
+
+; E2E580 +23 after the game check. Limit the change to the tag
+; builder. The original key save and registry checks follow.
+PartyTagLookup PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    mov rax,[rsp+28h]
+    cmp rax,[PartyTagReturn]
+    jne stock
+    mov eax,191
+    jmp qword ptr [PartyTagLookupNext]
+stock:
+    jmp qword ptr [PartyTagLookupOriginal]
+PartyTagLookup ENDP
+
 ; 10809D0 +78 and E29490 +6A. Both keys were saved on the stack.
 ; Admit only the fixed range with a live game. Keep 168 in the
 ; original limit register for subsequent iterations and filters.

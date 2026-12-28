@@ -1656,6 +1656,14 @@ The shared evaluator walks relationship nodes, requiring active state 0 and no a
 
 Local participant/party_refresh.inl and build-refresh4-tests.log use prepared registry data and an identity stand-in for the property getter. Each image passed 30,000 checks across staggered activation and withdrawal, with 1,650 positive writes, unchanged adjacent bytes, five two-link controls and missing game with live registry for extra IDs. The second caller, missing property branch, actual event dispatch and live effect are outside this test.
 
+### ParticipantID party tag filter
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and original byte checks identify C46993 / C4A333 calling C47420 / C4ADC0. This function queries GUID 9899004 (local dataAlle/data/config/export/main/asset/assets.xml:2340734–2340742, SessionSoundConfig). The tested area has byte +230 clear. Its WORD +4E supplies BX. Human IDs bypass the comparison at +42B (`42 80 BC 28 C0 0F 00 00 00 0F 84 D8 00 00 00`). Use the SecondParty flag from the R13 cache binding for 170–191 and resume at +434.
+
+E2E580 / E31F20 has 20 references per image. After its game checks, +23 (`B8 A8 00 00 00`) supplies the limit before saving CX. Only return C47862 / C4B202 at RSP+28 receives the extra range. The original sorted lookup, registry and blocked flag lead to component +10. AX == 1 from E29490 / E2CE30 appends WORD 39h at +475 in the inline case.
+
+Local participant/party_tag.inl, context.asm and build-tag2-tests.log cover 4,830 calls per image with 190 entries. Players 0–7, IDs 168–192, absent or mismatched profiles, direct lookup, blocked participants, missing UID, property types 1 and 2, withdrawal. Session, area, configuration lookup and property access simulated. The lab captures zero or one entry at +512 and returns through the original epilogue at +1753. No allocation, subsequent processing, audible output or semantic identification of 39h verified.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
