@@ -187,6 +187,10 @@ EXTERN ExtraResolver:PROC
 EXTERN FestivalOriginal:QWORD
 EXTERN FestivalContinue:QWORD
 EXTERN AllowedFestivals:PROC
+IFDEF NMB_ENUM_FESTIVAL_TRIAL
+EXTERN ChooseFestival:PROC
+EXTERN FestivalResult:QWORD
+ENDIF
 ENDIF
 
 .code
@@ -1286,6 +1290,21 @@ ResetCategories ENDP
 ; The caller already has an aligned shadow area. Its area scope uses
 ; +20h..+37h. Store one mask at +38h for both native weight passes.
 FestivalMask PROC
+IFDEF NMB_ENUM_FESTIVAL_TRIAL
+    mov rcx,r12
+    mov edx,r14d
+    mov r8,r13
+    mov r9,[rsp+80h]
+    call ChooseFestival
+    cmp eax,-2
+    je originalChoice
+    ; Resume at the original DI validity test and area-scope cleanup.
+    mov edi,eax
+    xor esi,esi
+    mov r14,[rsp+88h]
+    jmp qword ptr [FestivalResult]
+originalChoice:
+ENDIF
     cmp r14,8
     jb stockMask
     mov rcx,r12

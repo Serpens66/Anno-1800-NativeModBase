@@ -1209,7 +1209,18 @@ extern "C" {
     void FestivalMask();
     inline void (*FestivalOriginal)(){};
     inline Byte* FestivalContinue{};
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+    inline Byte* FestivalResult{};
+#endif
 }
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+extern "C" int ChooseFestival(const Byte* property,unsigned ordinal,Byte* manager,const Byte* generator) {
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    return ticket?ticket->festivals.choose(property,ordinal,manager,generator):-2;
+}
+#endif
 extern "C" uint32_t AllowedFestivals(const Byte* property,unsigned ordinal) noexcept {
     RewardPass::NativeError error;
     if (ordinal>=32) return 0;
@@ -2940,6 +2951,10 @@ class Group final {
                 !dependency(image_+(steam_?0x1838b2e0:0x76881c0),steam_?0x84:0x8b,steam_?
                     "d04bceb6ce42fb7cf30364c5921aa79c159cf18c69eb3c9444549831d61dc389":
                     "f1530def364478d14c52ee1c8653a7455a67f63c9b02e0f7904071a4d853a20d") ||
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+                !dependency(image_+(steam_?0x1fa95d0:0x1fa5c20),0x5d,
+                    "1601115bb8685990422a88d124fcfebdff6d81ef7d1b574eb6db8ce008ad8747") ||
+#endif
                 !dependency(image_+(steam_?0x798000:0x794690),0x1ee,steam_?
                     "809b5136e7d28fa158484cd3b32060ad2945d31e18c480423ddadbf746284e83":
                     "13c619e4d680fad61822189505a76959642a2b899480803da027d769b300ef03") ||
@@ -3453,6 +3468,9 @@ public:
             incident::FirstContinue=image_+(steam_?0xabe601:0xabac61);
             incident::SecondContinue=image_+(steam_?0xac1832:0xabde92);
         }
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+        if (checked_) FestivalResult=image_+(steam_?0x7983e7:0x794a77);
+#endif
         if (checked_) FestivalContinue=image_+(steam_?0x7982ff:0x79498f);
         if (checked_) work::entry=image_+(steam_?0xa6a7e2:0xa66e92);
 #endif

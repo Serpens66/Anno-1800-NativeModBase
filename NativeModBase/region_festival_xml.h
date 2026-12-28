@@ -139,6 +139,21 @@ public:
         return (*masks)[ordinal];
     }
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+    // Return -2 to resume the unmodified stock loops. No lock spans a game call.
+    int choose(const Byte* property,unsigned ordinal,Byte* manager,const Byte* generator) const {
+        if (ordinal>=32) return -2;
+        uint32_t mask{};
+        std::shared_ptr<const nmb::festivals::Rows> pinned;
+        {
+            std::lock_guard lock(mutex_);
+            auto masks=find(property);
+            if (!masks) return -2;
+            mask=(*masks)[ordinal];
+            if (!(mask>>nmb::festivals::candidates.firstOrdinal)) return -2;
+            pinned=entries_.at(property).rows;
+        }
+        return pinned?pinned->choose(image_,steam_,manager,property,mask,generator):-2;
+    }
     std::shared_ptr<const nmb::festivals::Rows> rows(const Byte* target) const {
         std::lock_guard lock(mutex_);
         if (!find(target)) return {};
