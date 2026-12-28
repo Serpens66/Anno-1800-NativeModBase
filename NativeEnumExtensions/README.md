@@ -60,7 +60,9 @@ The private commuter vehicle test reads additional rows in 141647. For a region 
       <Mod4><WorkforceTransferShip>101743</WorkforceTransferShip></Mod4>
     </ModOp>
 
-The private XML reader also accepts separate attractiveness rules in 141576. The following example illustrates one threshold. Omitting the group inherits the parent or uses the disabled default. A parentless reset on its own leaves the previous rules intact. The gameplay calculation for additional regions is still pending.
+The private XML reader also accepts separate attractiveness rules in 141576. The following example illustrates one threshold. Omitting the group inherits the parent or uses the disabled default. A parentless reset on its own leaves the previous rules intact. For enabled rules in additional regions, the private host retains valid milestones even when population falls. If an updated list no longer contains the saved index, it evaluates the current population from the first row. No match leaves the index at -1 and contributes zero. The eight original regions continue through the game calculation.
+
+On Ubisoft 34203 the Mod4 settlement in area 10883 reached index 2 with three rows. Reloading with a single Fair row changed the required level from 7 to 6, the index to 0 and the contribution from -6 to -3. All eight populated Old World happiness records retained their indices, required levels and contributions. The local fixtures and independent save reader are in ModDrafts/EnumLab/out/fixed-b2-happiness. This checks the archived contribution, not the total shown by the UI. Steam 34201 was tested offline.
 
     <ModOp Type="add" GUID="141576" Path="/Values/HappinessFeature/AttractivenessConfig/Region">
       <Mod4>

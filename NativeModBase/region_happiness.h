@@ -34,11 +34,10 @@ struct HappinessRules {
             state.contribution=0.f;
             return state;
         }
-        // The original reads the cached rule before comparing the count.
-        // Leave stale-index recovery to the save policy.
-        if (sizes.size()>static_cast<size_t>(std::numeric_limits<int32_t>::max()) ||
-            (state.index!=-1 && static_cast<size_t>(state.index)>=sizes.size()))
-            return std::nullopt;
+        if (sizes.size()>static_cast<size_t>(std::numeric_limits<int32_t>::max())) return std::nullopt;
+        // A shorter list can invalidate a saved milestone. Only then
+        // restart the forward scan as for a newly initialized island.
+        if (static_cast<size_t>(state.index)>=sizes.size()) state.index=-1;
         const size_t start=state.index==-1 ? 0 : static_cast<size_t>(state.index);
         state.required=state.index==-1 ? current : sizes[start].required;
         for (size_t i=start;i<sizes.size();++i) {

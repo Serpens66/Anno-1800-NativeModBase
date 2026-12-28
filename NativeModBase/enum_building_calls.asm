@@ -34,6 +34,9 @@ EXTERN NestedPoolReject:QWORD
 EXTERN IslandOverlapOriginal:QWORD
 EXTERN IslandOverlapTest:QWORD
 EXTERN IslandOverlapReject:QWORD
+EXTERN RegionalHappiness:PROC
+EXTERN HappinessOriginal:QWORD
+EXTERN HappinessDone:QWORD
 EXTERN RegionalTransferShip:PROC
 EXTERN TransferStartOriginal:QWORD
 EXTERN TransferStartNext:QWORD
@@ -553,6 +556,24 @@ SelectGhost PROC
 stockGhost:
     jmp qword ptr [GhostOriginal]
 SelectGhost ENDP
+
+; AX would replace the Region pointer in RAX. Keep it intact for
+; the stock path. The original epilogue restores RBP and R14.
+SelectHappiness PROC
+    movzx r8d,word ptr [rax+18h]
+    cmp r8d,8
+    jb stockHappiness
+    cmp r8d,32
+    jae stockHappiness
+    mov rcx,r14
+    mov rdx,rbp
+    sub rsp,20h
+    call RegionalHappiness
+    add rsp,20h
+    jmp qword ptr [HappinessDone]
+stockHappiness:
+    jmp qword ptr [HappinessOriginal]
+SelectHappiness ENDP
 
 ; Resolve once before the feedback ship vector can shrink. Its native
 ; GUID slot at RSP+4Ch is unused until the two branches rejoin.

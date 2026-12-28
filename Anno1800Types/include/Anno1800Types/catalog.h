@@ -641,7 +641,7 @@ template<const char (&Hash)[65], bool Paired = false> struct ArchiveSessionOwner
     inline static constexpr Field<Tag,std::uintptr_t> limit{layout, 0x70}; // ptr
     inline static constexpr Field<Tag,std::uint8_t> success{layout, 0x78}; // u8
 };
-// vanilla.def | Both | vanilla-hotel-restore-20261214.md
+// region.def | Both | vanilla-hotel-restore-20261214.md
 template<const char (&Hash)[65], bool Paired = false> struct AreaAttractivity {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -680,7 +680,7 @@ template<const char (&Hash)[65], bool Paired = false> struct AreaEnumerator {
     inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x28}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x30}; // ptr
 };
-// vanilla.def | Both | vanilla-hotel-restore-20261214.md
+// region.def | Both | vanilla-hotel-restore-20261214.md
 template<const char (&Hash)[65], bool Paired = false> struct AreaHappiness {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -991,7 +991,7 @@ template<const char (&Hash)[65], bool Paired = false> struct ChangeMineScene {
                                                  : Layout<Tag>{Hash, 0xAC};
     inline static constexpr Field<Tag,std::uint32_t> selection{layout, 0xA8}; // u32
 };
-// vanilla.def | Both | vanilla-tourism-spawn-20261214.md
+// region.def | Both | vanilla-tourism-spawn-20261214.md
 template<const char (&Hash)[65], bool Paired = false> struct CityPopulationVtable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3603,6 +3603,15 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionGuidGroup {
                                                  : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::array<std::byte,32>> replacements{layout, 0x0}; // b32
 };
+// region.def | Both | enum-profile-comparison.md
+template<const char (&Hash)[65], bool Paired = false> struct RegionHappinessArea {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x100)
+                                                 : Layout<Tag>{Hash, 0x100};
+    inline static constexpr Field<Tag,std::uintptr_t> attractivity{layout, 0x58}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> population{layout, 0xF8}; // ptr
+};
 // region.def | Both | enum-region-expansion-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionHappinessFeature {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5611,6 +5620,8 @@ using RegionGuidCacheNode = detail::RegionGuidCacheNode<profiles::ubisoft34203, 
 static_assert(RegionGuidCacheNode::layout.extent > 0);
 using RegionGuidGroup = detail::RegionGuidGroup<profiles::ubisoft34203, true>;
 static_assert(RegionGuidGroup::layout.extent > 0);
+using RegionHappinessArea = detail::RegionHappinessArea<profiles::ubisoft34203, true>;
+static_assert(RegionHappinessArea::layout.extent > 0);
 using RegionHappinessFeature = detail::RegionHappinessFeature<profiles::ubisoft34203, true>;
 static_assert(RegionHappinessFeature::layout.extent > 0);
 using RegionHarborPropFeature = detail::RegionHarborPropFeature<profiles::ubisoft34203, true>;
@@ -6606,6 +6617,8 @@ using RegionGuidCacheNode = detail::RegionGuidCacheNode<profiles::ubisoft34203>;
 static_assert(RegionGuidCacheNode::layout.extent > 0);
 using RegionGuidGroup = detail::RegionGuidGroup<profiles::ubisoft34203>;
 static_assert(RegionGuidGroup::layout.extent > 0);
+using RegionHappinessArea = detail::RegionHappinessArea<profiles::ubisoft34203>;
+static_assert(RegionHappinessArea::layout.extent > 0);
 using RegionHappinessFeature = detail::RegionHappinessFeature<profiles::ubisoft34203>;
 static_assert(RegionHappinessFeature::layout.extent > 0);
 using RegionHarborPropFeature = detail::RegionHarborPropFeature<profiles::ubisoft34203>;
@@ -7602,6 +7615,8 @@ using RegionGuidCacheNode = detail::RegionGuidCacheNode<profiles::steam34201>;
 static_assert(RegionGuidCacheNode::layout.extent > 0);
 using RegionGuidGroup = detail::RegionGuidGroup<profiles::steam34201>;
 static_assert(RegionGuidGroup::layout.extent > 0);
+using RegionHappinessArea = detail::RegionHappinessArea<profiles::steam34201>;
+static_assert(RegionHappinessArea::layout.extent > 0);
 using RegionHappinessFeature = detail::RegionHappinessFeature<profiles::steam34201>;
 static_assert(RegionHappinessFeature::layout.extent > 0);
 using RegionHarborPropFeature = detail::RegionHarborPropFeature<profiles::steam34201>;

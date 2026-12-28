@@ -586,6 +586,34 @@ AreaHappiness serialization AB1CC0/AB5660 passes +A4 as citySizeIndex, default m
 
 In enum_pools both original writers ran with synthetic session and population callbacks. With current level ten the two rows required levels six and twelve at populations one and five. Cached index one retained level twelve after population dropped. A physically allocated third control row with level seventeen beyond the two-row logical end produced minus seven times the region factor for cached index two across all eight regions. This control never accessed unallocated memory. Missing Region yielded contribution eight via ordinal one. Ordinals 8, 31, 8000 hex and FFFF preserved all receiver bytes. This establishes behavior under supplied states, not that any particular save has a stale index or that every load reaches this writer before validation.
 
+## Regional happiness calculation on Ubisoft 34203 and Steam 34201
+
+The resolved Region path at AB3FC8/AB7968 begins with
+`0F B7 40 18 66 83 F8 07`. RAX is the Region property, RBP is
+HappinessFeature and R14 is the AreaHappiness receiver. The 1AEh-byte
+suffix through the epilogue matches on both profiles. The branch above
+seven restores RBP and R14 at AB416A/AB7B0A. A missing Region takes
+a separate path to ordinary index one before this comparison.
+
+On the enabled path the first game TLS block at GS:[58h] supplies the
+area scope at +15A8. AB4027/AB79C7 reads its attractivity object at +58
+before the population object at +F8. Both must exist. The current level
+is a WORD at attractivity+1EC. An empty rule list with initial index -1
+needs no virtual call. Otherwise AB40DA/AB7A7A passes the manager in RCX
+and the population GUID in EDX to slot +198. The signed DWORD result is
+compared with the signed threshold. A match updates the index. The last
+match determines the required level. Both levels are sign-extended from
+16 bits before subtraction and multiplication by the float factor.
+
+The private host selects only positions 8–31 and retains the XML row
+through the population calls. A stale saved index restarts at -1 before
+the first access. This recovery applies only to additional regions.
+For a valid index the same forward-only scan applies even after a drop
+in population. The original handler still owns the other positions.
+The local `trial-host/happiness_check.inl` probe calls the original
+writer with supplied session, registry, area and population services.
+It compares the entire B0h-byte fixture, including unaffected bytes.
+
 ## Stored city size and regional property lifetime on Ubisoft 34203 and Steam 34201
 
 The archive at 796640/799FB0 skips region 3 at 79667F/799FEF. A present
@@ -628,7 +656,7 @@ The [regional owner audit](enum-region-expansion-20261215.md) is supplemented by
 
 The AttractivenessConfig reader calls 2266470/2269E20. Its destinations 76614C0/183458D0 open Region, iterate eight names at 5199830/519CED0 and invoke 2265E50/2269800 with a destination, reader and inherited row. The local paired check matched 109 instructions by control flow with a seven-byte XOR at 76615C5 only on Ubisoft's other branch after 8B280. The fixture uses read mode (+91 set) and does not execute this difference. The 12-byte CitySizes reader 2265B90/2269540 reads Population, Amount and RequiredAttractivenessLevel. The separate scalar HappinessPerAttractivenessLevelDif uses 90960.
 
-The isolated enum_pools fixture copies eight regional rows into preallocated storage and supplies Mod3 plus an extra named group. The original loop only updates Mod3 from XML. After a missing-name control, 8C250 opens the extra group by name in both images. The single-row reader can separately process that group, inheriting population 321 and overriding amount, level and factor. This is a node-level experiment. Test substitutes supply the default row and city element, ASCII folding and decimal integer and floating conversions. All eight original regions also ran through a differential comparison with the host's value calculation across 1,440 combinations per image of list length, valid cache, level and population, including signed levels and negative factors. Additional checks covered an unallocated empty list, signed negative thresholds and required levels FFFF and 8000 hex. Invalid cached positions are rejected by the value calculation before any population lookup. No recovery policy, live registration or allocation across native and host heaps is implied.
+The isolated enum_pools fixture copies eight regional rows into preallocated storage and supplies Mod3 plus an extra named group. The original loop only updates Mod3 from XML. After a missing-name control, 8C250 opens the extra group by name in both images. The single-row reader can separately process that group, inheriting population 321 and overriding amount, level and factor. This is a node-level experiment. Test substitutes supply the default row and city element, ASCII folding and decimal integer and floating conversions. All eight original regions also ran through a differential comparison with the host's value calculation across 1,440 combinations per image of list length, valid cache, level and population, including signed levels and negative factors. Additional checks covered an unallocated empty list, signed negative thresholds and required levels FFFF and 8000 hex. In the initial experiment the value calculation rejected invalid cached positions before any population lookup. The later private host recovery is described above.
 
 ## Menu rows in the profile archive, 2026-12-25
 

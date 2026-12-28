@@ -759,9 +759,17 @@ int happiness(const nmb_test::OfflineImage& file,bool steam,Byte* area,
             put(feature.data(),offset+16,rules+size);
             const HappinessRules config{true,{rules,size},factor};
             for (int bad:{-2,static_cast<int>(size),INT32_MIN,INT32_MAX}) {
-                bool queried=false;
-                VERIFY(!config.evaluate({999.f,77,bad},10,[&](uint32_t){queried=true;return 0;}));
-                VERIFY(!queried);
+                for (int n:{0,1,5}) {
+                    int queries=0;
+                    auto restored=config.evaluate({999.f,77,bad},10,[&](uint32_t id){
+                        ++queries;
+                        return id==123?n:0;
+                    });
+                    int expected=n<1 || !size?-1:n>=5 && size==2?1:0;
+                    uint16_t level=expected<0?10:expected==0?6:12;
+                    VERIFY(restored && queries==static_cast<int>(size) && restored->index==expected &&
+                           restored->required==level && restored->contribution==(10-level)*factor);
+                }
             }
             for (int cached=-1;cached<static_cast<int>(size);++cached) {
                 for (uint16_t current:std::array<uint16_t,5>{0,6,21,0xffff,0x8000}) {

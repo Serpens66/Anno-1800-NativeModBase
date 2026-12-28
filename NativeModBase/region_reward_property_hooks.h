@@ -467,6 +467,63 @@ extern "C" {
     inline void (*CommuterSecondOriginal)(){};
     inline Byte *CommuterSecondNext{};
 }
+extern "C" {
+    void SelectHappiness();
+    inline void (*HappinessOriginal)(){};
+    inline Byte* HappinessDone{};
+}
+
+// The caller already resolved this exact property and region. Pin the
+// immutable rule list across the native population callbacks.
+extern "C" void RegionalHappiness(Byte* receiver,const Byte* feature,unsigned ordinal) {
+    using State=anno1800::game::AreaHappiness;
+    using Area=anno1800::game::RegionHappinessArea;
+    using Rating=anno1800::game::AreaAttractivity;
+    using Population=anno1800::game::CityPopulationVtable;
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return;
+    auto row=ticket->happiness.get(feature,ordinal);
+    if (!row) return;
+    if (!row->enabled) {
+        const float zero=0.f;
+        if (pinGameplay(pass)==ticket)
+            std::memcpy(receiver+State::attractiveness.offset,&zero,sizeof zero);
+        return;
+    }
+    auto pointer=[](const Byte* p,size_t offset) {
+        Byte* result{};
+        if (p) std::memcpy(&result,p+offset,sizeof result);
+        return result;
+    };
+    auto block=pointer(reinterpret_cast<const Byte*>(__readgsqword(0x58)),0);
+    auto area=pointer(block,anno1800::game::GameThreadBlock::areaScope.offset);
+    auto rating=pointer(area,Area::attractivity.offset);
+    if (!rating) return;
+    auto residents=pointer(area,Area::population.offset);
+    if (!residents) return;
+    int32_t (*count)(Byte*,uint32_t){};
+    // An enabled empty list still clears a stale milestone. Vanilla
+    // needs the manager, but never touches its vtable in this case.
+    if (!row->sizes.empty()) {
+        auto table=pointer(residents,0);
+        if (!table) return;
+        std::memcpy(&count,table+Population::count.offset,sizeof count);
+        if (!count) return;
+    }
+    uint16_t level{};
+    HappinessState state{};
+    std::memcpy(&level,rating+Rating::level.offset,sizeof level);
+    std::memcpy(&state.index,receiver+State::citySizeIndex.offset,sizeof state.index);
+    const HappinessRules rules{true,row->sizes,row->factor};
+    auto next=rules.evaluate(state,level,[&](uint32_t guid) { return count(residents,guid); });
+    if (!next || pinGameplay(pass)!=ticket || ticket->happiness.get(feature,ordinal)!=row) return;
+    if (next->index!=state.index)
+        std::memcpy(receiver+State::citySizeIndex.offset,&next->index,sizeof next->index);
+    std::memcpy(receiver+State::requiredLevel.offset,&next->required,sizeof next->required);
+    std::memcpy(receiver+State::attractiveness.offset,&next->contribution,sizeof next->contribution);
+}
 using Happiness=FilterHooks<&RewardCatalog::happiness>;
 using Ships=FilterHooks<&RewardCatalog::transferShips>;
 extern "C" {
@@ -1278,6 +1335,7 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0xab3fc8) { before=0; entry=Guard::Entry::Eight; }
             if (rva==0x2266e10) entry=Guard::Entry::Eight;
             if (rva==0x2267170) entry=Guard::Entry::RelativeJump;
             if (rva==0x212a630) before=0;
@@ -1378,6 +1436,7 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva==0xab3fc8) target=image_+0xab7968;
             if (steam_ && (rva==0x10142bd || rva==0x10144e4 || rva==0x1014dae)) target=image_+rva+0x39a0;
             if (steam_ && (rva==0x8a9800 || rva==0x8aa749 || rva==0x8ab286 || rva==0x8ab65c)) target=image_+rva+0x3950;
             if (steam_ && rva==0x284f8b9) target=image_+0x2853199;
@@ -1645,6 +1704,10 @@ class Group final {
             };
             auto tableHappiness=image_+(steam_?0x52ed220:0x52e6238);
             if (!dependency(tableHappiness,0x48,nullptr) ||
+                !add(0xab3fc8,0x1ae,
+                    "35dcecf4f671350045af090ad32cab9366c3911bf0d685e574852d4c50cba599",
+                    "35dcecf4f671350045af090ad32cab9366c3911bf0d685e574852d4c50cba599",
+                    "enum.happiness.update",SelectHappiness,HappinessOriginal) ||
                 !signalSlot(tableHappiness,0,0x2266ca0) ||
                 !add(0x2266ca0,0x34,
                     "2fd245fd9ac34dbca467aac7b3f0b099324c4202e4c4ae76e2ca05f675ad0b9a",
@@ -3194,6 +3257,7 @@ public:
         CommuterFirstNext=image_+(steam_?0x2695a5b:0x269217b);
         CommuterSecondNext=image_+(steam_?0x26964df:0x2692bff);
         expandCraft=reinterpret_cast<decltype(expandCraft)>(image_+(steam_?0xadde40:0xada4a0));
+        HappinessDone=image_+(steam_?0xab7b0a:0xab416a);
         Happiness::afterResetParent=image_+(steam_?0x226a707:0x2266d57);
         Happiness::afterReadParent=image_+(steam_?0x226a7eb:0x2266e3b);
         Ships::afterResetParent=image_+(steam_?0xfd04537:0x746d4a7);

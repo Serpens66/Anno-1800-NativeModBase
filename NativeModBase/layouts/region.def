@@ -424,6 +424,38 @@ NMB_LAYOUT(RegionCraftingPopup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(itemFilterPerRegion, 0x24, b32)
 NMB_END()
 
+// See also vanilla-hotel-index-lifecycle-20261215.md. Initial city size index is -1.
+NMB_LAYOUT(AreaHappiness, Both, "vanilla-hotel-restore-20261214.md")
+NMB_FIELD(vtable, 0x0, ptr)
+NMB_FIELD(participant, 0x8, u16)
+NMB_FIELD(area, 0xA, u16)
+NMB_FIELD(pollution, 0x50, f32)
+NMB_FIELD(attractiveness, 0x54, f32)
+NMB_FIELD(requiredLevel, 0x58, u16)
+NMB_FIELD(citySizeIndex, 0xA4, i32)
+NMB_END()
+
+// Status fields from vanilla-tourism-spawn-20261214.md.
+NMB_LAYOUT(AreaAttractivity, Both, "vanilla-hotel-restore-20261214.md")
+NMB_FIELD(vtable, 0x0, ptr)
+NMB_FIELD(enabled, 0x40, u8)
+NMB_FIELD(total, 0x44, u32)
+NMB_FIELD(category, 0x64, u32)
+NMB_FIELD(maxCityStatus, 0x1E4, u32)
+NMB_FIELD(currentCityStatus, 0x1E8, u32)
+NMB_FIELD(level, 0x1EC, u16)
+NMB_FIELD(dirty, 0x1EE, u8)
+NMB_END()
+
+NMB_LAYOUT(CityPopulationVtable, Both, "vanilla-tourism-spawn-20261214.md")
+NMB_FIELD(count, 0x198, ptr)
+NMB_END()
+
+NMB_LAYOUT(RegionHappinessArea, Both, "enum-profile-comparison.md")
+NMB_FIELD(attractivity, 0x58, ptr)
+NMB_FIELD(population, 0xF8, ptr)
+NMB_END()
+
 NMB_LAYOUT(RegionHappinessFeature, Both, "enum-region-expansion-20261215.md")
 NMB_FIELD(attractivenessRegions, 0x40, b320)
 NMB_END()
