@@ -1455,6 +1455,8 @@ Two original routines ran against synthetic data before helper substitution in p
 
 In contrast, 73C5C0 / 73FE80 tests the SecondParty byte at FC0 after an unsigned bound of 168. With two alternating byte patterns and a third marking only Neutral, three sweeps of all 65,536 WORDs per image confirmed that values above 168 use byte 8. When selected, the callback appended the original object's GUID to a preallocated list. This does not register a new participant or exercise a live session.
 
+The original builder 203EA90 / 2042440 ran with ten synthetic profile assets in forward and reverse order followed by an empty enumeration. The test supplied registry slot +28 and the Standard, Profile and Pirate getters. It prepared the same 169 existing rows with empty GUID lists before each pass. The native builder cleared all four classification arrays and ORed the profile flags. The check covered every byte in each array and sampled adjacent bytes on both images. Position 168 accumulated four GUIDs and all four flags in both orders. Its default changed from 104 to 107. Only the Human profile at position zero supplied GUID 101. FFFF was skipped. The empty pass cleared the flags. This fixture does not test native map cleanup, allocation or list growth. The indexed stores at 203EDBD / 204276D and the following three operations have no local upper bound. See the [cache lifecycle](enum-participant-statechains-20261215.md).
+
 ### Area keys across two saved worlds
 
 The two pinned images above ran the original FileDB parser at 99120 and group reader at 99350 over two complete, unmodified Ubisoft single-player data members. Local disposable inputs in ModDrafts/EnumLab/out, SHA-256 of the extracted members
