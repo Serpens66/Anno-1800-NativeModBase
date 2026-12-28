@@ -2239,6 +2239,7 @@ Both virtual readers take property and XML in RCX/RDX and return AL. The row ret
 
 | Consumer | Entry bytes | Continue with test | No match |
 | --- | --- | --- | --- |
+| Island candidate 117C181/117FB21 | 49 0F BF D0 48 83 FA 08 | 117C18F/117FB2F | 117C49F/117FE3F |
 | Resource amounts +12, 117DDB9/1181759 | 49 0F BF 52 0C | 117DDC8/1181768 | 117DE13/11817B3 |
 | Resource amounts +14, 117EBFC/118259C | 49 0F BF 52 0C | 117EC0B/11825AB | 117EC56/11825F6 |
 | Empty request fallback 11732F6/1176C96 | 49 8B CB 49 83 FB 08 | 1173303/1176CA3 | 1173323/1176CC3 |
@@ -2246,9 +2247,13 @@ Both virtual readers take property and XML in RCX/RDX and return AL. The row ret
 | Recursive pool CB5352/CB8CF2 | 48 8B D5 48 83 FD 08 | CB535F/CB8CFF | CB53C6/CB8D66 |
 | Intersection after bit 7, 6D5A534/F72D774 | 48 FF C2 48 83 FA 08 | 6D5A550/F72D790 | 6D5A53D/F72D77D |
 
+After the seed message at 1177156/117AAF6, the map creation path reaches 117BBF0/117F590 via the call at 117AF3F/117E8DF. The settings pointer comes from +13B0. At 117C0C9/117FA69 the WORDs at +C and +E enter R8W and R9W. Only a matching type bit at metadata +6C reaches the signed Region index and unsigned bound of eight. Failure branches to 117CAE3/1180483 and calls 22FDB0/2331A0 before testing +60. A normal bit miss restores the type index from RSP+50, advances R12 by eight and compares it with RSP+78. Jumping straight to the increment would leave the wrong type for the next island. The subsequent +64 and +70 tests have independent bounds two and three. The first private Ubisoft trial ended just after the seed message. That log alone does not establish a faulting instruction.
+
+On both private images a two-candidate run entered at 117C152/117FAF2 with type index three and stopped before the game type test or just after cursor exhaustion. All WORD inputs were exercised with both subregions and one extra ordinal. A separate fixed catalog test returned neither island before building publication, then selected exactly the active one in the sequence empty, 8, 31, empty. Manager entries and metadata were supplied by the fixture. The remaining selection logic and the full generator were not exercised in this test.
+
 1177010/117A9B0 calls 117DBB0/1181550 and 117E9F0/1182390. Both first test the independent resource amount then sign-extend the region from R10+C and test R9+14. Both call 1173210/1176BB0 (actor, request, region, subregion, game type). Only actor+F4 with empty metadata and a non-FFFF region constructs a bit in R14D. The stack scratch is reused for other fields. Preserve R9W, R10 and R11. Both paths use 1176030/11799D0 to reach 6D5A480/F72D6B0 (RCX request, RDX condition, AL result). The high intersection uses request+4 and condition+14 and resumes at GameTypes with R9/R11 intact. Steam has 10h additional bytes before the region loop. The entry delta alone places the instruction inside a shift.
 
-A4C530/A4FE80 takes destination and source, obtains the region in SI, copies each mask to RBP+6B and can call CB5310/CB8CB0 with output vector, property and R8W. The recursive copy is at RSP+4C. Both skip negative WORDs before membership. The five individual bounds failures reach 22FDB0/2331A0. A missing published ordinal must skip the candidate or leave the empty fallback unchanged. Only the original intersection handles bits 0 through 7.
+A4C530/A4FE80 takes destination and source, obtains the region in SI, copies each mask to RBP+6B and can call CB5310/CB8CB0 with output vector, property and R8W. The recursive copy is at RSP+4C. Both skip negative WORDs before membership. The six individual bounds failures reach 22FDB0/2331A0. A missing published ordinal must skip the candidate or leave the empty fallback unchanged. Only the original intersection handles bits 0 through 7.
 
 Offline evidence uses synthetic metadata, empty labels, simulated XML resets and an asset lookup with a nested pool. The resource and outer scanner windows end at the native membership result. Complete map creation, scanner output processing, exceptions across assembly frames and live world changes remain unverified.
 

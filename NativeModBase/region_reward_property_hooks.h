@@ -567,6 +567,9 @@ __declspec(noinline) inline void TradeRow(Byte* p,Byte* xml,Byte* source) {
 
 namespace selection {
 extern "C" {
+    void CheckIslandCandidate();
+    inline void (*IslandCandidateOriginal)(){};
+    inline Byte *IslandCandidateTest{},*IslandCandidateReject{};
     void CheckResourceFirst();
     inline void (*ResourceFirstOriginal)(){};
     inline Byte *ResourceFirstTest{},*ResourceFirstReject{};
@@ -1203,6 +1206,7 @@ class Group final {
             if (rva==0x2290520 || rva==0x22905f0 || rva==0x2290790 || rva==0x22b13d0)
                 entry=Guard::Entry::RelativeJump;
             if (rva==0x22b0ab0 || rva==0xb895bb || rva==0xc4accc) before=0;
+            if (rva==0x117c181) { before=0; entry=Guard::Entry::Eight; }
             if (rva==0x117ddb9) { before=0; entry=Guard::Entry::Five; }
             if (rva==0x117ebfc) { before=0; entry=Guard::Entry::Five; }
             if (rva==0x11732f6) { before=0; entry=Guard::Entry::Seven; }
@@ -1278,6 +1282,7 @@ class Group final {
             if (steam_ && rva==0x2692960) target=image_+0x2696240;
             if (steam_ && rva==0x2692be8) target=image_+0x26964c8;
             if (steam_ && (rva==0xb895bb || rva==0xc4accc)) target=image_+rva+0x39a0;
+            if (steam_ && rva==0x117c181) target=image_+0x117fb21;
             if (steam_ && rva==0x117ddb9) target=image_+0x1181759;
             if (steam_ && rva==0x117ebfc) target=image_+0x118259c;
             if (steam_ && rva==0x11732f6) target=image_+0x1176c96;
@@ -1772,7 +1777,13 @@ class Group final {
                     "7dd1a263078e852999796a43710384ac34648cf6866280d96b1a098e256159a1",
                     "661c66374cde10bf65e4e87c0635a88d1f493103562d23863b3e9ccd90d8aa43",
                     "enum.signal.state",SelectState,StateOriginal)) return false;
-            if (!dependency(image_+(steam_?0x1181704:0x117dd64),0x55,steam_?
+            if (!dependency(image_+(steam_?0x117fa69:0x117c0c9),0xb8,
+                    "63b5b3b3926d2590c97d16c0a89ab6e4e73f4b5b610b684a2cee014e1ab97158") ||
+                !add(0x117c181,0x332,
+                    "032f77b7eea11b57e636180d953c2daba3e06ccdaf9aeda496e59a7391d770da",
+                    "0a23f04680514503dfc0a3a95ae4ab95f56cf4bd5eb842c4fb073b3ed5a1fc69",
+                    "enum.world.IslandCandidate",selection::CheckIslandCandidate,selection::IslandCandidateOriginal) ||
+                !dependency(image_+(steam_?0x1181704:0x117dd64),0x55,steam_?
                     "d8947d4446d85c7f0d26b05980717f1bf181ff1ea5471a502480b1fc8ae9765e":
                     "0189cc6117a0a165d60b7cabb408d7181e419bab6f38eecb60cc395ba7386471") ||
                 !add(0x117ddb9,0x63,
@@ -2848,6 +2859,9 @@ public:
             FilterEmpty=image_+(steam_?0x2762032:0x275e752);
             ProductFilterNext=image_+(steam_?0x2465f33:0x2462583);
             ItemFilterNext=image_+(steam_?0x2465fdb:0x246262b);
+            selection::IslandCandidateTest=image_+(steam_?0x117fb2f:0x117c18f);
+            // Restore the type index from the stack before advancing the cursor.
+            selection::IslandCandidateReject=image_+(steam_?0x117fe3f:0x117c49f);
             selection::ResourceFirstTest=image_+(steam_?0x1181768:0x117ddc8);
             selection::ResourceFirstReject=image_+(steam_?0x11817b3:0x117de13);
             selection::ResourceSecondTest=image_+(steam_?0x11825ab:0x117ec0b);

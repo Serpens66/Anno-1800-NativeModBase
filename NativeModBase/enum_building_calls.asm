@@ -13,6 +13,9 @@ EXTERN SelectedFilterNext:QWORD
 EXTERN FilterEmpty:QWORD
 EXTERN ProductFilterNext:QWORD
 EXTERN ItemFilterNext:QWORD
+EXTERN IslandCandidateOriginal:QWORD
+EXTERN IslandCandidateTest:QWORD
+EXTERN IslandCandidateReject:QWORD
 EXTERN ResourceFirstOriginal:QWORD
 EXTERN ResourceFirstTest:QWORD
 EXTERN ResourceFirstReject:QWORD
@@ -659,12 +662,14 @@ stockState:
     jmp qword ptr [StateOriginal]
 SelectState ENDP
 
-; All five tests have an aligned caller frame. Preserve the active
+; All six tests have an aligned caller frame. Preserve the active
 ; condition (R9), difficulty (R9W), zero (R10) and the original index.
 WorldMask MACRO site, source
     LOCAL stock, rejected
 Check&site PROC
-    IFIDNI <source>,<resource>
+    IFIDNI <source>,<island>
+        movsx rdx,r8w
+    ELSEIFIDNI <source>,<resource>
         movsx rdx,word ptr [r10+0Ch]
     ELSEIFIDNI <source>,<fallback>
         mov rdx,r11
@@ -675,6 +680,11 @@ Check&site PROC
     ENDIF
     cmp rdx,8
     jb stock
+    IFIDNI <source>,<island>
+        ; The next candidate reuses the region even on a failed bit test.
+        sub rsp,10h
+        mov [rsp],r8
+    ENDIF
     sub rsp,40h
     mov [rsp+20h],rdx
     mov [rsp+28h],r9
@@ -687,6 +697,10 @@ Check&site PROC
     mov r10,[rsp+30h]
     mov r11,[rsp+38h]
     add rsp,40h
+    IFIDNI <source>,<island>
+        mov r8,[rsp]
+        add rsp,10h
+    ENDIF
     test al,al
     jz rejected
     IFIDNI <source>,<fallback>
@@ -699,6 +713,7 @@ stock:
     jmp qword ptr [site&Original]
 Check&site ENDP
 ENDM
+WorldMask IslandCandidate,island
 WorldMask ResourceFirst,resource
 WorldMask ResourceSecond,resource
 WorldMask IslandFallback,fallback
