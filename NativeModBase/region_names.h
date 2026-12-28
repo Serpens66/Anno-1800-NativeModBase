@@ -2,12 +2,46 @@
 #include "enum_sources_api.h"
 #include "unique_types.h"
 #include <array>
+#include <charconv>
 
 namespace nmb::region {
 struct RegionTable {
     static constexpr const char* fixed[]{"Meta","Moderate","Colony01","Arctic","Africa","Mod1","Mod2","Mod3"};
     std::array<NmbRegionAddition,24> rows{};
     uint32_t count{};
+
+    // Private fixed catalog. Only a verified stock prefix may precede the
+    // extra 24 mask bits. FileDB IDs skip 5 through 8, XML ordinals do not.
+    static bool makeFixed(const unsigned char* image,bool steam,RegionTable& output) noexcept {
+        if (!image || output.count) return false;
+        constexpr uint16_t stockIds[]{0,1,2,3,4,9,10,11};
+        static_assert(std::size(fixed)==std::size(stockIds) && std::size(fixed)+std::tuple_size_v<decltype(rows)> == 32);
+        uint16_t ids[std::size(stockIds)]{};
+        if (!unique_types::read(image+(steam?0x5109160:0x5105ad0),ids,sizeof ids) ||
+            memcmp(ids,stockIds,sizeof ids)) return false;
+        auto table=image+(steam?0x519ced0:0x5199830);
+        for (size_t i=0;i<std::size(fixed);++i) {
+            const char* text{};
+            char actual[16]{};
+            const auto length=strlen(fixed[i])+1;
+            if (length>sizeof actual || !unique_types::read(table+i*sizeof text,&text,sizeof text) ||
+                !unique_types::read(text,actual,length) || memcmp(actual,fixed[i],length)) return false;
+        }
+        // Only these generated entries are ownerless. Keep append strict
+        // for data supplied by a historical registration callback.
+        RegionTable next{};
+        for (auto& row:next.rows) {
+            memcpy(row.name,"Mod",3);
+            auto end=std::to_chars(row.name+3,row.name+sizeof row.name-1,4u+next.count);
+            if (end.ec!=std::errc{}) return false;
+            *end.ptr=0;
+            row.ordinal=static_cast<uint16_t>(8+next.count);
+            row.id=static_cast<uint16_t>(12+next.count);
+            ++next.count;
+        }
+        output=next;
+        return true;
+    }
 
     bool matchesPrefix(const RegionTable& prefix) const noexcept {
         if (count>rows.size() || prefix.count>count) return false;

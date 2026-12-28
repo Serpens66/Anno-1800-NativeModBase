@@ -477,6 +477,19 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         VERIFY(checkType("Mod10",19) && checkType("Mod11",20) && checkType("Mod246",255) &&
                checkType("Mod247",7) && checkType("[NONE]",UINT16_MAX) && allocated==released);
     }
+    const auto dynamicNames=names;
+    RegionTable numbered{};
+    VERIFY(!RegionTable::makeFixed(nullptr,isSteam,numbered) &&
+           !RegionTable::makeFixed(image,!isSteam,numbered) && !numbered.count);
+    VERIFY(RegionTable::makeFixed(image,isSteam,numbered) && numbered.count==24);
+    VERIFY(!RegionTable::makeFixed(image,isSteam,names) && names.matchesPrefix(dynamicNames));
+    for (unsigned j=0;j<24;++j) {
+        const auto& entry=numbered.rows[j];
+        VERIFY(!entry.owner[0] && entry.name==("Mod"+std::to_string(j+4)) &&
+               entry.ordinal==8+j && entry.id==12+j);
+    }
+    RegionTable legacy{};
+    VERIFY(!legacy.append(numbered.rows.data(),1) && !legacy.count);
     const Reader raw[]{original[0],original[1],original[2],thirdOriginal,productOriginal,properties[0],properties[1],properties[2],properties[3]};
     for(unsigned i=0;i<13;++i) {
         Node root{0,"Extra"},item{0,keys[i]};
@@ -485,7 +498,7 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
                         i==4?productSites.reader:layout->choices[i-5].reader;
         auto reader=reinterpret_cast<Reader>(image+site);
         std::array<Byte,0x2000> control{};
-        auto test=[&](const char* text,uint32_t expected,bool extended=true) {
+        auto test=[&](const char* text,uint32_t expected,bool extended=true,bool compareControl=false) {
             alignas(16) Byte property[0x2000]{},input[0x140]{};
             void* stack[8]{};
             using pool_test::put;
@@ -518,9 +531,24 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
             // the same input. No nested vectors are supplied in this case.
             memset(property+offsets[i],0,i<5?4:2);
             if (!extended) memcpy(control.data(),property,sizeof property);
-            else if (text && !strcmp(text,"Extra00") && memcmp(control.data(),property,sizeof property)) return false;
+            else if ((compareControl || (text && !strcmp(text,"Extra00"))) &&
+                     memcmp(control.data(),property,sizeof property)) return false;
             return ok && actual==expected && cursor==&root && top==stack && allocated==released;
         };
+        // Replay each key through the unadapted reader first. Compare all
+        // other property bytes, including the bytes after the high bit.
+        names=numbered;
+        auto paired=[&](const char* key,uint32_t originalValue,uint32_t fixedValue) {
+            return test(key,originalValue,false) && test(key,fixedValue,true,true);
+        };
+        if (i>=5) {
+            VERIFY(paired("Mod3",7,7) && paired("Mod4",5,8) && paired("Mod27",5,31));
+            VERIFY(paired("Mod28",5,5) && paired("[NONE]",65535,65535));
+        } else {
+            VERIFY(paired("Mod3",128,128) && paired("Mod4",0,256) && paired("Mod27",0,0x80000000u));
+            VERIFY(paired("Mod28",0,0) && paired("Mod3;Mod4;Mod27;Mod28",128,0x80000180u));
+        }
+        names=dynamicNames;
         if (i>=5) {
             VERIFY(test(nullptr,5));
             VERIFY(test("",5));
@@ -566,7 +594,7 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         Limit reference=row;
         reference.mask=expected;
         (expanded?readLimit:limitOriginal)(&row,input,nullptr);
-        // Feed the high bit from the real 63-byte token into the append path.
+        // Feed the high bit from Mod27 or the 63-byte test token into the append path.
         if (expected==0x80000000u) {
             using namespace nmb::region::children;
             Value cell{};
@@ -586,6 +614,10 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
             nmb::region::children::read<void*>(input,0x20)==&root &&
             nmb::region::children::read<void*>(input,0x10)==stack;
     };
+    names=numbered;
+    VERIFY(checkLimit("Mod3",128) && checkLimit("Mod4",256) && checkLimit("Mod27",0x80000000u));
+    VERIFY(checkLimit("Mod28",0) && checkLimit("Mod3;Mod4;Mod27;Mod28",0x80000180u));
+    names=dynamicNames;
     VERIFY(checkLimit(nullptr,0x81000011));
     VERIFY(checkLimit("",0));
     VERIFY(checkLimit("Extra00;Meta;Extra01",1,false));
