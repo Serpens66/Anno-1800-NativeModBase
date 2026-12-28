@@ -1,4 +1,6 @@
 option casemap:none
+EXTERN PartyRefreshOriginal:QWORD
+EXTERN PartyRefreshLookup:QWORD
 EXTERN PartyEventOriginal:QWORD
 EXTERN PartyEventAllow:QWORD
 EXTERN PartyEventSkip:QWORD
@@ -35,6 +37,26 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+; 10809D0 +78 and E29490 +6A. Both keys were saved on the stack.
+; Admit only the fixed range with a live game. Keep 168 in the
+; original limit register for subsequent iterations and filters.
+PARTY_REFRESH MACRO name, idx, key, game
+LOCAL stock
+name PROC
+    cmp key,170
+    jb stock
+    cmp key,191
+    ja stock
+    test game,game
+    jz stock
+    jmp qword ptr [PartyRefreshLookup + 8*idx]
+stock:
+    jmp qword ptr [PartyRefreshOriginal + 8*idx]
+name ENDP
+ENDM
+PARTY_REFRESH PartyRefreshOwner,0,bp,rbx
+PARTY_REFRESH PartyRefreshLink,1,cx,rbp
+
 ; B82D30 +E5 and 10809D0 +14B. Both paths test SecondParty,
 ; player and Pirate in order. Only the first needs the matching node
 ; and callback frame in R8 and R11 after the original player helper.
