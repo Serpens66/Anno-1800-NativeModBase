@@ -1,5 +1,7 @@
 # Native discrepancies and unclosed contracts
 
+[Sellable permissions](../reverse-engineering/enum-profile-comparison.md#participantid-season-and-sale-masks) shift by 23 positions if a 192-digit high-first mask reaches the original 169-digit reader. Disabled sales reset the owner after serialization. No larger participant domain was activated.
+
 [Cached Region eight](../reverse-engineering/enum-profile-comparison.md#fixed-region-membership-and-the-missing-session-value) can also mean a failed Session link. A published name and a set mask bit cannot distinguish the two. Live AI action and concurrent retirement remain open.
 
 [Fixed Region archive tests](../reverse-engineering/enum-profile-comparison.md#fixed-region-ids-through-filedb) leave malformed numeric map fields and live world binding open. The numeric map field and nested ActiveRegions rows require separate handling.

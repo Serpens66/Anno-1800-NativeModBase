@@ -1407,6 +1407,18 @@ The isolated test ran 346 original FileDB cases per profile with local heap and 
 - With default 8, ordinal 169 wrote no readable WORD. The participant reader returned 8. A DWORD of 190 was confirmed by the integer reader and also yielded participant 8.
 - Raw WORDs 191, FFFF and 8000 hex yielded default 8. Decimal 190, 69 and 12 yielded ordinals 168, 12 and 13. This covers one scalar codec, leaving mask, saved-scope and other embedded participant formats separate.
 
+#### ParticipantID season and sale masks
+
+The [mask owner inventory](enum-participant-mask-width-20261215.md) describes the Ubisoft layouts. The paired check in local EnumLab participant/season.py covers 29 runtime-function ranges including split bodies. It compares normalized instructions, selected targets and twelve exact byte windows. It checks three short ranges by adjacency to their paired neighbours. RVAs below use Ubisoft / Steam order.
+
+- Defaults and asset XML both call 2384740 / 23880F0. The name loop at 2384DB2 / 2388762 (`41 81 FC A9 00 00 00`) and bit insertion guard at 2384DD1 / 2388781 (`48 3D A9 00 00 00`) are separate.
+- Season application at 8D5AF0 / 8D9440 uses two `B8 A9 00 00 00` bounds at +6F and +19B. The mask load at 8D5B99 / 8D94E9 indexes Effects+18 by QWORD. The call at 8D5C4B / 8D959B resolves the participant via 261BD0 / 264EC0. Both key comparisons use the WORD at node+10. A hit forwards the QWORD at +14 and mode 1 to 886C20 / 88A570. A null result skips the effect. The add and remove destinations are 2F07F0 / 2F3AE0 and 2F0930 / 2F3C20.
+- The UI separately sign-extends the TLS WORD at 1574 and compares it with 169 at 263BC14 / 263F4F4 (`48 81 FA A9 00 00 00`) before reading property+1E8. The parser, loop and UI range failures all target 22FDB0 / 2331A0. These are static checks. No extra participant, profile lookup or season effect ran in a game.
+
+On both hash-checked images the original Sellable archive method DAAC30 / DAE5D0 calls DF3660 / DF7000 for `allowedBuyers`. Its writer DF38B0 / DF7250 emits exactly 169 ASCII digits, highest bit first. The isolated FileDB fixture in participant/test.cpp ran 776 cases per image with the heap and memory substitutions described above. For each sale state it used empty, full and 192 single-bit inputs, once through the native writer and once through an independently supplied 192-character string. A fresh string-field read checked the exact text before a separate owner read.
+
+With `onSale` set, the native round trip retains only bits 0 through 168. Given 192 digits the reader consumes the first 169 in reverse order. Source bits 23 and 191 become 0 and 168. Source bits 0 through 22 disappear. With sale disabled the owner restores bits 0 through 168 and clears the high 23 after the read. The native write also resets the disabled owner's in-memory mask after emitting its pre-reset value. This is a compatibility test of the original reader, not evidence of live save damage or support for a larger domain. The callback sentinel 169 remains reserved.
+
 ### Area keys across two saved worlds
 
 The two pinned images above ran the original FileDB parser at 99120 and group reader at 99350 over two complete, unmodified Ubisoft single-player data members. Local disposable inputs in ModDrafts/EnumLab/out, SHA-256 of the extracted members
