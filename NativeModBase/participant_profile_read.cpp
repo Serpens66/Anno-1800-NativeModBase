@@ -33,6 +33,13 @@ bool HostileProfile(void* owner,uint16_t id,bool excludePirates) noexcept {
     return nmb::participant::readers.read(owner,id,flags) && (!excludePirates || !flags.pirate);
 }
 
+void *PirateGateOriginal[2]{},*PirateGateApply[2]{},*PirateGateSkip[2]{};
+bool MatchesPirateProfile(void* owner,uint16_t id,bool pirate) noexcept {
+    nmb::participant::ProfileFlags flags;
+    // Absent profiles must skip both actions, including the non-pirate one.
+    return nmb::participant::readers.read(owner,id,flags) && flags.pirate==pirate;
+}
+
 void *VirtualOriginal[6]{},*VirtualNext[6]{};
 void *SecondPartyOriginal{},*SecondPartyNext{};
 

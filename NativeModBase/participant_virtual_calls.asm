@@ -1,4 +1,8 @@
 option casemap:none
+EXTERN PirateGateOriginal:QWORD
+EXTERN PirateGateApply:QWORD
+EXTERN PirateGateSkip:QWORD
+EXTERN MatchesPirateProfile:PROC
 EXTERN VirtualOriginal:QWORD
 EXTERN VirtualNext:QWORD
 EXTERN IsVirtualParticipant:PROC
@@ -19,6 +23,32 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+; CEE210 +1F0 and CF4AF0 +CF. Immediately after the owner getter,
+; AX still holds the real ID and RBX the profile cache. Both callers
+; already reserve call space and keep their live values in nonvolatiles.
+PIRATE_GATE MACRO name, idx
+LOCAL stock, skip
+name PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    mov rcx,rbx
+    movzx edx,ax
+    mov r8d,idx
+    call MatchesPirateProfile
+    test al,al
+    jz skip
+    jmp qword ptr [PirateGateApply + 8*idx]
+skip:
+    jmp qword ptr [PirateGateSkip + 8*idx]
+stock:
+    jmp qword ptr [PirateGateOriginal + 8*idx]
+name ENDP
+ENDM
+PIRATE_GATE WarFlagOrientation,0
+PIRATE_GATE PirateOwnerAction,1
+
 ; The original WORD is in BX for listeners, DX for the four-step loop.
 ; RAX has already fallen back to 8. No volatile result survives the JNE.
 VIRTUAL_CHECK MACRO name, idx, sourceWord
