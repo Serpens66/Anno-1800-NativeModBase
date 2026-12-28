@@ -374,5 +374,6 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 
 - [Festival action and condition fields](../reverse-engineering/enum-profile-comparison.md#festival-action-and-condition-fields) distinguishes XML and runtime layouts, maps vtable slots and records the inner FileDB test for valid, omitted and unknown IDs.
 
+- [Festival row copies and outer archive](../reverse-engineering/enum-profile-comparison.md#festival-row-copies-and-outer-archive) checks the two owned vectors and numeric archive forms on both builds.
 - [AreaFestivalManager active type](../reverse-engineering/enum-profile-comparison.md#areafestivalmanager-active-type) traces the numeric field and checks 12 values through the original FileDB helper on both builds.
 - [Festival condition and display paths](../reverse-engineering/enum-profile-comparison.md#festival-condition-and-display-paths) covers the area predicate, name and icon reads, switch targets and five scaled accesses on both builds.
