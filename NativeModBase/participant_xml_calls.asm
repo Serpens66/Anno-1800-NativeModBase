@@ -15,4 +15,19 @@ ProfileFallback PROC
 stock:
     jmp qword ptr [ProfileFallbackOriginal]
 ProfileFallback ENDP
+
+EXTERN ComputerFallbackOriginal:QWORD
+EXTERN ComputerWrite:QWORD
+; Computer has its own inline loop and a different inherited default.
+; On success rejoin at XOR EBX,EBX before the ID and logo writes.
+ComputerFallback PROC
+    lea rcx,[rsp+20h]
+    call ExtraProfileToken
+    test ax,ax
+    jz stock
+    movzx r12d,ax
+    jmp qword ptr [ComputerWrite]
+stock:
+    jmp qword ptr [ComputerFallbackOriginal]
+ComputerFallback ENDP
 END
