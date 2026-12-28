@@ -3,7 +3,7 @@
 #include "item_allocation_text_hooks.h"
 
 namespace nmb::enum_sources {
-// Private bridge for the modded cache reload. The native starter must not
+// Bridge for XML cache passes. The native starter must not
 // enqueue a worker until both catalogs have acquired the same ticket.
 // Own one instance per cache, inside the lifetime of the staged text hooks.
 class SelectedCache final {
@@ -36,11 +36,12 @@ public:
     Owner::Ticket start(unsigned caller,const Owner::Sample& sample) {
         std::lock_guard lock(mutex_);
         reset();
-        // The initial stock pass precedes the loader selection. A catalog
-        // from the previous reload must never be attached to that caller.
-        if (caller!=(hooks_.isSteam()?0xa67f04u:0xa645b4u)) return {};
         const auto receipt=pass.published();
         auto selected=publishedCatalog();
+        // Only a fixed Region catalog can serve the pre-selection pass.
+        if (caller!=(hooks_.isSteam()?0xa67f04u:0xa645b4u) &&
+            (caller!=(hooks_.isSteam()?0xe139cu:0xe0424u) || !selected ||
+             !selected->fixed || !selected->regions.isFixed())) return {};
         if (!selected || !selectionActive(receipt) || !hooks_.ready() ||
             !installed || installed->base!=hooks_.image() ||
             (installed->l.registry==unique_types::steamLayout.registry)!=hooks_.isSteam()) return {};

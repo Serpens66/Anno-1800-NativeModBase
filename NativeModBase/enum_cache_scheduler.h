@@ -26,6 +26,7 @@ inline const HookRegistry* checked{};
 inline Byte* base{};
 inline bool steam{};
 inline thread_local Ticket startup;
+inline thread_local unsigned expectedBuild{};
 inline thread_local Ticket root;
 struct RootScope {
     Ticket previous;
@@ -57,12 +58,25 @@ inline P::Job describe(Byte* job) noexcept {
         !read(job+0x50,&result.kind,4) || !read(job+0x58,&result.argument,8)) return {};
     return result;
 }
+// The wrapper tail-jumps to the starter. Its caller and the later
+// wait must still be intact even in a host with no regional hooks.
+inline bool coldRoute(Byte* imageBase,bool isSteam) noexcept {
+    const auto delta=isSteam?0x39b0u:0;
+    const auto jump=isSteam?0xdf689u:0xdf3e9u;
+    return direct(imageBase,isSteam?0xe1397u:0xe041fu,isSteam?0xdf2d0u:0xdf030u) &&
+           field<Byte>(imageBase,jump)==0xe9 &&
+           jump+5+field<int32_t>(imageBase,jump+1)==0x2037db0u+delta &&
+           direct(imageBase,isSteam?0xe14c8u:0xe0550u,0x2037e40u+delta);
+}
 inline uintptr_t startAt(const void* pc,Byte* cache) {
     auto error=GetLastError();
-    const auto caller=steam?0xa67f04u:0xa645b4u;
+    const auto cold=steam?0xe139cu:0xe0424u;
+    const auto caller=pc==base+cold?cold:(steam?0xa67f04u:0xa645b4u);
     auto active=binding.load(std::memory_order_acquire);
     if (!active) return starter(cache);
-    if (pc!=base+caller) {
+    auto selected=caller==cold?publishedCatalog():nullptr;
+    if (pc!=base+caller || (caller==cold && (!selected || !selected->fixed ||
+        !selected->regions.isFixed() || !coldRoute(base,steam)))) {
         RootScope noRoot(nullptr);
         P::Dispatch::Suspend suspend;
         P::Load foreign(active->worker());
@@ -73,6 +87,7 @@ inline uintptr_t startAt(const void* pc,Byte* cache) {
     try { ticket=active->start(caller,sample(cache)); }
     catch (const std::bad_alloc&) {}
     startup=ticket;
+    expectedBuild=caller==cold?(steam?0xe14cdu:0xe0555u):caller+8;
     RootScope scope(ticket);
     SetLastError(error);
     const auto value=starter(cache);
@@ -166,7 +181,7 @@ inline void joinAt(const void* pc,Byte* worker) {
 __declspec(noinline) inline void Join(Byte* worker) {joinAt(_ReturnAddress(),worker);}
 inline uintptr_t buildAt(const void* pc,Byte* cache,uintptr_t aux) {
     auto error=GetLastError();
-    const auto caller=steam?0xa67f0cu:0xa645bcu;
+    const auto caller=expectedBuild;
     if (auto active=binding.load(std::memory_order_acquire); active && startup && pc==base+caller) {
         auto ticket=std::exchange(startup,{});
         try {
@@ -228,6 +243,10 @@ inline bool dependencies(const HookRegistry& registry,HookRegistry* stage,Byte* 
     };
     auto delta=steamProfile?0x39b0u:0;
     auto table=steamProfile?0x52abf78u:0x52a7300u;
+#if defined(NMB_ENUM_REGION_TRIAL) || defined(NMB_FIXED_REGION_TRIAL)
+    if (!claim(steamProfile?0xe1397u:0xe041fu,5) || !claim(steamProfile?0xdf689u:0xdf3e9u,5) ||
+        !claim(steamProfile?0xe14c8u:0xe0550u,5) || !coldRoute(imageBase,steamProfile)) return false;
+#endif
     for (unsigned slot:{0x18,0x28,0x68,0x70}) if (!claim(table+slot,8)) return false;
     for (unsigned site:{0x1fbb8cd,0x1fbb919,0x1fbb923,0x1f7513b,0x1f755e2})
         if (!claim(site+delta,3)) return false;

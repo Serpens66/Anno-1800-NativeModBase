@@ -1497,7 +1497,9 @@ int cacheGroupTest(nmb::HookRegistry& registry,const nmb_test::OfflineImage& fil
     VERIFY(count==14 && !group::prepare(registry,image,!steam,true) && !group::walks);
     // Reject a conflict on the very last XML field without retaining
     // earlier scheduler, text, weight or shared token registrations.
-    for (auto target:{steam?0xade02fu:0xada68fu,steam?0xadded3u:0xada533u,0x2044830u+delta,0x2365060u+delta,0x2365070u+delta,0x2298a30u+delta,0x50c20u}) {
+    VERIFY(sch::coldRoute(image,steam));
+    for (auto target:{steam?0xe1397u:0xe041fu,steam?0xdf689u:0xdf3e9u,steam?0xe14c8u:0xe0550u,
+                      steam?0xade02fu:0xada68fu,steam?0xadded3u:0xada533u,0x2044830u+delta,0x2365060u+delta,0x2365070u+delta,0x2298a30u+delta,0x50c20u}) {
         auto collision=registry;
         collision.reserve(image+target,0,1);
         VERIFY(!group::prepare(collision,image,steam,true) && !group::walks && !group::properties && !group::text.routes && !group::cache &&
