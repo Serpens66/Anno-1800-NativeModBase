@@ -617,6 +617,18 @@ extern "C" Byte RegisteredProductRegion(unsigned ordinal) {
     return indexedRegions && (indexedRegions(ticket)&(1u<<ordinal))!=0;
 }
 
+// Later generator passes walk the same metadata through a shared predicate.
+// Both masks are single DWORDs. Leave the stock subregion checks intact.
+using IslandMatch=Byte(*)(const Byte*,uint16_t,uint16_t);
+inline IslandMatch islandMatch{};
+inline Byte MatchIsland(const Byte* masks,uint16_t regionId,uint16_t subregion) {
+    if (regionId<8) return islandMatch(masks,regionId,subregion);
+    if (!masks || subregion>=2 || !RegisteredProductRegion(regionId)) return 0;
+    uint32_t bits[2];
+    memcpy(bits,masks,sizeof bits);
+    return (bits[0]&(1u<<regionId)) && (bits[1]&(1u<<subregion));
+}
+
 extern "C" {
     void CheckOrnaments();
     void ToggleCategories();
@@ -1206,6 +1218,7 @@ class Group final {
             if (rva==0x2290520 || rva==0x22905f0 || rva==0x2290790 || rva==0x22b13d0)
                 entry=Guard::Entry::RelativeJump;
             if (rva==0x22b0ab0 || rva==0xb895bb || rva==0xc4accc) before=0;
+            if (rva==0x116c3e0) { before=0; entry=Guard::Entry::RelativeJump; }
             if (rva==0x117c181) { before=0; entry=Guard::Entry::Eight; }
             if (rva==0x117ddb9) { before=0; entry=Guard::Entry::Five; }
             if (rva==0x117ebfc) { before=0; entry=Guard::Entry::Five; }
@@ -1282,6 +1295,7 @@ class Group final {
             if (steam_ && rva==0x2692960) target=image_+0x2696240;
             if (steam_ && rva==0x2692be8) target=image_+0x26964c8;
             if (steam_ && (rva==0xb895bb || rva==0xc4accc)) target=image_+rva+0x39a0;
+            if (steam_ && rva==0x116c3e0) target=image_+0x116fd80;
             if (steam_ && rva==0x117c181) target=image_+0x117fb21;
             if (steam_ && rva==0x117ddb9) target=image_+0x1181759;
             if (steam_ && rva==0x117ebfc) target=image_+0x118259c;
@@ -1777,7 +1791,14 @@ class Group final {
                     "7dd1a263078e852999796a43710384ac34648cf6866280d96b1a098e256159a1",
                     "661c66374cde10bf65e4e87c0635a88d1f493103562d23863b3e9ccd90d8aa43",
                     "enum.signal.state",SelectState,StateOriginal)) return false;
-            if (!dependency(image_+(steam_?0x117fa69:0x117c0c9),0xb8,
+            if (!dependency(image_+(steam_?0xf723e90:0x6d4b0a0),0x61,steam_?
+                    "eb87f0fb337fad181a476e5331ebbf7d42141d1eacd947509984de9ca556244b":
+                    "c0b6f536210fa7cdf99050deb015853a91bd9fdfc22d5ce5d7fe8a56e817fa24") ||
+                !add(0x116c3e0,9,
+                    "f100bdb4e4d04de7b5f071d759b93dd95e6799ab6f40e51f84ac0ea611173ee6",
+                    "501d9eb84f743e979268ccdb17d55390cb4a49c745abd751778d95e6df3e2e39",
+                    "enum.world.IslandMatch",selection::MatchIsland,selection::islandMatch) ||
+                !dependency(image_+(steam_?0x117fa69:0x117c0c9),0xb8,
                     "63b5b3b3926d2590c97d16c0a89ab6e4e73f4b5b610b684a2cee014e1ab97158") ||
                 !add(0x117c181,0x332,
                     "032f77b7eea11b57e636180d953c2daba3e06ccdaf9aeda496e59a7391d770da",
