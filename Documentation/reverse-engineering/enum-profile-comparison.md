@@ -1883,6 +1883,12 @@ Follow-up to the preceding test on Ubisoft 34203 and Steam 34201. The same 27ED3
 
 Local participant/selection_active.inl and build-sact4-tests.log check 7,640 calls per image with viewers 0, 168, 170 and 191, both feature settings, every admitted ID and five prepared relation cases including both types together. Checks include the two DWORDs, object key, style argument, caption call count, original viewer and input ID. The searches and row writes are original. One existing row, empty area list, no secondary item, simulated property, services, geometry, text, controls and output handlers. No resize, timed relations, rendered UI or action delivery tested.
 
+### ParticipantID third party set
+
+Local anno_research b7f674c refs and original byte checks on Ubisoft 34203 and Steam 34201 identify jump entries 1171830 / 11751D0 into 6D55650 / F72A210. Each appends the input pointer to the vector at +30h. When input+40h points to a record, the original WORD at record+74h survives at RSP+40h. At 6D556B4 / F72A27B (80 BC 08 BB 11 00 00 00 74 16) the stock predicate consults index zero above 168. The private probe admits only bound ThirdParty extras to the set at +80h. The original 23A830 / 23DB20 hashes and compares both bytes of the key and suppresses duplicates.
+
+Local participant/selection_set.inl and build-tset2-tests.log check 3,900 appends and 926 insertions per image across ten fresh sets. Includes reverse repeats, null record, two profile patterns, missing profiles, unbound cache, 169, 192, FFFF and deactivation. The additional Steam store before the predicate ran in the isolated copy. The test restored the original byte and memory protection. Original insertion with 256 prepared buckets and test allocator, checked both link directions and released test nodes. No vector growth, rehash, allocation failure, other consumers or live execution tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

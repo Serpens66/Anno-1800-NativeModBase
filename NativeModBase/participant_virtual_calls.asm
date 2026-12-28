@@ -855,6 +855,27 @@ stock:
     jmp qword ptr [SelectionDirectoryOriginal]
 SelectionDirectoryProfile ENDP
 
+; 6D556B4 / F72A27B. The pointer has already been appended.
+; Recover the original WORD that the stock comparison clamps to zero.
+EXTERN ThirdSetOriginal:QWORD
+EXTERN ThirdSetInsert:QWORD
+EXTERN ThirdSetDone:QWORD
+ThirdSetProfile PROC
+    cmp word ptr [rsp+40h],170
+    jb stock
+    cmp word ptr [rsp+40h],191
+    ja stock
+    movzx edx,word ptr [rsp+40h]
+    call ThirdPartyRoute
+    cmp eax,2
+    je insertKey
+    jmp qword ptr [ThirdSetDone]
+insertKey:
+    jmp qword ptr [ThirdSetInsert]
+stock:
+    jmp qword ptr [ThirdSetOriginal]
+ThirdSetProfile ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC

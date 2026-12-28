@@ -78,6 +78,8 @@ void VirtualListener4();
 void VirtualLoop();
 void SecondPartyAppend();
 void SelectionProfile();
+void ThirdSetProfile();
+extern void *ThirdSetOriginal,*ThirdSetInsert,*ThirdSetDone;
 void SelectionDirectoryProfile();
 extern void *SelectionDirectoryOriginal,*SelectionDirectoryLookup,*SelectionDirectorySkip,*SelectionDirectoryGame;
 void SelectionKeyProfile();
