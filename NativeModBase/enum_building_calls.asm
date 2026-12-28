@@ -34,6 +34,17 @@ EXTERN NestedPoolReject:QWORD
 EXTERN IslandOverlapOriginal:QWORD
 EXTERN IslandOverlapTest:QWORD
 EXTERN IslandOverlapReject:QWORD
+EXTERN RegionalSetBuff:PROC
+EXTERN SetListOriginal:QWORD
+EXTERN SetListNext:QWORD
+EXTERN SetScopeOriginal:QWORD
+EXTERN SetScopeNext:QWORD
+EXTERN SetLookupOriginal:QWORD
+EXTERN SetLookupNext:QWORD
+EXTERN SetChangeOriginal:QWORD
+EXTERN SetChangeNext:QWORD
+EXTERN SetPanelOriginal:QWORD
+EXTERN SetPanelNext:QWORD
 EXTERN CraftingFilter:PROC
 EXTERN RegionalList:PROC
 EXTERN IndexCraftItems:PROC
@@ -534,6 +545,39 @@ SelectGhost PROC
 stockGhost:
     jmp qword ptr [GhostOriginal]
 SelectGhost ENDP
+
+; The first four paths have already bypassed regional selection for
+; a common SetBuff. The panel still has the region in AX before its test.
+SetRow MACRO site, prop, ordinal, dest
+    LOCAL stock
+Select&site PROC
+    IFIDNI <site>,<SetPanel>
+        cmp dword ptr [r13+10h],0
+        jne stock
+    ENDIF
+    cmp ordinal,8
+    jb stock
+    cmp ordinal,32
+    jae stock
+    sub rsp,30h
+    ; The change path consumes the previous RCX at the continuation.
+    mov [rsp+20h],rcx
+    movzx edx,ordinal
+    mov rcx,prop
+    call RegionalSetBuff
+    mov rcx,[rsp+20h]
+    add rsp,30h
+    mov dest,eax
+    jmp qword ptr [site&Next]
+stock:
+    jmp qword ptr [site&Original]
+Select&site ENDP
+ENDM
+SetRow SetList,rcx,r12w,edx
+SetRow SetScope,r13,<word ptr [rbp-35h]>,esi
+SetRow SetLookup,r14,r12w,edx
+SetRow SetChange,r14,r13w,edx
+SetRow SetPanel,r13,ax,edx
 
 SelectPopup MACRO site, indexReg, outputReg
     LOCAL stock

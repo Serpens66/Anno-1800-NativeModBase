@@ -58,10 +58,6 @@ NMB_LAYOUT(RegionRightClickMenu, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(regions, 0x18, b192)
 NMB_END()
 
-NMB_LAYOUT(RegionItemSocketSet, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(regionSetBuff, 0x14, b32)
-NMB_END()
-
 NMB_LAYOUT(RegionMapGenerator, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(mineSlotCountPerResourceAmount, 0x28, b576)
 NMB_FIELD(maxDecorationIslands, 0x268, b32)

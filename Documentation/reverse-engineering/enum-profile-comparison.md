@@ -2310,6 +2310,24 @@ The three groups can independently inherit from different reset and XML parents.
 * In 689A4A0/68BCF20 the indexed load 689A526/68BCFAD (8B BC 98 B4 00 00 00) uses RAX property and RBX ordinal. Preserve the existing EDI fallback on a miss and RCX across the lookup. Ubisoft consumes ECX at 689A547. The paired function tails differ in size.
 * The direct getter census (32 edges on each image) found these dynamic selections. No independent consumer of ConsoleDecalColor was established. The private fixture uses a synthetic owner link switch between the two native parent lookups. Selection ends before rendering. Indirect consumers and actual displayed colours remain unverified.
 
+### ItemSocketSet regional bonuses on Ubisoft 34203 and Steam 34201
+
+Getter 20250E0/2028A90 selects 2E8. The 48h property has table 52E4668/52EBBF0. Constructor 229E9B0/22A2360 initializes eight four-byte rows at +14h. The next WORD at +34h is BuffScope. The deleting destructor at 229EA20/22A23D0 calls 229EA60/22A2410 and releases the property if flag bit 0 is set. Clone 229F2C0/22A2C70 constructs a separate object, copies eight rows and copies the neighbouring fields separately.
+
+Reset 229EAC0/22A2470 and reader 229EBB0/22A2560 each call the parent resolver 229F240/22A2BF0 (returns at 229EADC/22A248C and 229EBE5/22A2595). The resolver probes owner +40h then its parent at +40h. With no source the default DWORD is at 6425B84/642ADB4. A missing RegionSetBuff keeps the reset result. Inside the group, the original uses the second parent or default and reads SetBuff via 90840. The common SetBuff at +10h takes priority. Example in assets.xml: 193764 for Moderate and 193652 for Colony01.
+
+Among 14 direct getter edges per build, five paths select a regional DWORD. Out-of-range WORDs select row 1 in the original. The first four comparisons start with 66 41 83 FC 07, 66 83 7D CB 07, 66 41 83 FC 07 and 66 41 83 FD 07 respectively. The last path starts before the common test (41 8B 55 10 85 D2). All five enclosing functions match after normalizing external references.
+
+| Site | Property | Region WORD | Result and continuation |
+| --- | --- | --- | --- |
+| 8A9800/8AD150 | RCX | R12W | EDX at 8A9812/8AD162, then vector append |
+| 8AA749/8AE099 | R13 | RBP−35h | ESI at 8AA75C/8AE0AC |
+| 8AB286/8AEBD6 | R14 | R12W | EDX at 8AB299/8AEBE9 |
+| 8AB65C/8AEFAC | R14 | R13W | EDX at 8AB66F/8AEFBF, retain RCX |
+| 284F8B9/2853199 | R13 | AX | EDX at 284F8D5/28531B5 |
+
+The first path uses the low six session bits for lookup and compares the full input WORD to +2Ch. The third uses a cached region or resolves it from the session. The others use 8AB7C0/8AF110. An absent region falls back to 1 before selection. No assertion about indirect consumers, concurrent asset mutation, display or actual buff application follows from these sites. The separate index at 203E817/20421C7 uses only the common +10h value. Its effect on regional bonuses remains unverified.
+
 ### Group token lifetime in the fixed socket tests
 
 On Ubisoft 34203 and Steam 34201, 77B40 receives the output in R8. The Item ExclusiveGroup token returns at 2291399 / 2294D49 with the object at RSP+60. The ItemContainer overlap token returns at 2295BA6 / 2299556 with the object at RSP+68. The caller initializes length 0 and capacity 15. Only inspect the 32-byte string after success and while the same reader and return site are active. Never retain the object or its storage. The free paths at 2291AB9 / 2295469 and 229672B / 229A0DB call 43D2080 / 43D5960 for allocated storage.

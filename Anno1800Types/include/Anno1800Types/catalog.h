@@ -3669,7 +3669,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionItemFiltersSc
                                                  : Layout<Tag>{Hash, 0x40};
     inline static constexpr Field<Tag,std::array<std::byte,32>> regionFilter{layout, 0x20}; // b32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionItemSocketSet {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;

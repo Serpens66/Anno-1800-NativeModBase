@@ -466,6 +466,32 @@ extern "C" {
     inline void (*CommuterSecondOriginal)(){};
     inline Byte *CommuterSecondNext{};
 }
+using Sets=FilterHooks<&RewardCatalog::setBuffs>;
+extern "C" {
+    void SelectSetList();
+    inline void (*SetListOriginal)(){};
+    inline Byte* SetListNext{};
+    void SelectSetScope();
+    inline void (*SetScopeOriginal)(){};
+    inline Byte* SetScopeNext{};
+    void SelectSetLookup();
+    inline void (*SetLookupOriginal)(){};
+    inline Byte* SetLookupNext{};
+    void SelectSetChange();
+    inline void (*SetChangeOriginal)(){};
+    inline Byte* SetChangeNext{};
+    void SelectSetPanel();
+    inline void (*SetPanelOriginal)(){};
+    inline Byte* SetPanelNext{};
+}
+extern "C" uint32_t RegionalSetBuff(const Byte* property,unsigned ordinal) {
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket || !property || ordinal<8 || ordinal>=32) return 0;
+    auto result=ticket->setBuffs.get(property,ordinal).value_or(0);
+    return pinGameplay(pass)==ticket?result:0;
+}
 using CraftFilters=FilterHooks<&RewardCatalog::craftFilters>;
 using CraftItems=FilterHooks<&RewardCatalog::craftItems>;
 using Commuters=FilterHooks<&RewardCatalog::commuters>;
@@ -1230,6 +1256,8 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x229f2c0 || rva==0x8a9800 || rva==0x8aa749 || rva==0x8ab286 || rva==0x8ab65c) before=0;
+            if (rva==0x284f8b9) { before=0; entry=Guard::Entry::Six; }
             if (rva==0x208cff0) before=0;
             if (rva==0x208dd50) entry=Guard::Entry::RelativeJump;
             if (rva==0x689a526 || rva==0x1062dc1 || rva==0x1062dcb || rva==0x1062e6c) {
@@ -1322,6 +1350,8 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && (rva==0x8a9800 || rva==0x8aa749 || rva==0x8ab286 || rva==0x8ab65c)) target=image_+rva+0x3950;
+            if (steam_ && rva==0x284f8b9) target=image_+0x2853199;
             if (steam_ && rva==0x689a526) target=image_+0x68bcfad;
             if (steam_ && (rva==0x1062dc1 || rva==0x1062dcb || rva==0x1062e6c)) target=image_+rva+0x39a0;
             if (steam_ && rva==0x2ef51c5) target=image_+0x2ef8aa5;
@@ -1584,6 +1614,52 @@ class Group final {
                 Byte* entry{};
                 return Guard::read(table+8*index,&entry,8) && entry==address(rva);
             };
+            auto tableSets=image_+(steam_?0x52ebbf0:0x52e4668);
+            if (!dependency(tableSets,0x48,nullptr) ||
+                !signalSlot(tableSets,0,0x229ea20) ||
+                !add(0x229ea20,0x34,
+                    "c3d2461c5307584288a15630a3ac2d1ffb0895ec7161603d0204f73ef82aaf37",
+                    "592cf396b5cfab820b11f6fcdb6bba83efc2b4c3d4eddb116d00a18880b00e3e",
+                    "enum.set.drop",Sets::Drop,Sets::drop) ||
+                !signalSlot(tableSets,3,0x229eac0) ||
+                !add(0x229eac0,0xe7,
+                    "46f67e6221eda17a658537709f76ec0872e03aac53ebdee50f64d0dbf85ddf92",
+                    "6f0f7bc872da1a09c9a7e7b93e2598624bdae6b4630eba9fc0ec6c8af5e5f621",
+                    "enum.set.reset",Sets::Reset,Sets::reset) ||
+                !signalSlot(tableSets,1,0x229ebb0) ||
+                !add(0x229ebb0,0x686,
+                    "934921f0bb975493c0f8326bccf2a0b5252b3a23a9add84c0eba9d89304562ab",
+                    "6781329944c201d8454184851def4a765b721e7aa582335dc1a3597c5de80bb3",
+                    "enum.set.read",Sets::Read,Sets::read) ||
+                !add(0x229f240,0x7e,
+                    "333d43c4ecec6373150526b5b6992643c595ca6a8fe05427c0d0785ed6efa1f9",
+                    "333d43c4ecec6373150526b5b6992643c595ca6a8fe05427c0d0785ed6efa1f9",
+                    "enum.set.parent",Sets::Parent,Sets::parent) ||
+                !signalSlot(tableSets,8,0x229f2c0) ||
+                !add(0x229f2c0,0xb3,
+                    "e0ca034692fbd7b5b424714ff4e9617c8a5ebbe16a52acbd4f1edeaf89fb36e7",
+                    "9bbe8a705808c38054c5418dce6531f213b94cff3a68cfd620be34d69426936b",
+                    "enum.set.clone",Sets::Clone,Sets::clone) ||
+                !add(0x8a9800,0x19,
+                    "3dbea35cf2679717379bbf4c10469a505e2389934fb64374438db34b633feb46",
+                    "3dbea35cf2679717379bbf4c10469a505e2389934fb64374438db34b633feb46",
+                    "enum.set.setlist",SelectSetList,SetListOriginal) ||
+                !add(0x8aa749,0x16,
+                    "46838967d806944ef2c0c99301a0944df49731f7cb799abbc4361c6f12234f85",
+                    "46838967d806944ef2c0c99301a0944df49731f7cb799abbc4361c6f12234f85",
+                    "enum.set.setscope",SelectSetScope,SetScopeOriginal) ||
+                !add(0x8ab286,0x1a,
+                    "25ac9415505108cc5aef4f1b81361dc1e535a89a02b464b0b3c2d5249d32fe73",
+                    "7c220a444fc318d93612f2f6344dc4ad34dbdb674c5fbc927c3ae402a12a01a1",
+                    "enum.set.setlookup",SelectSetLookup,SetLookupOriginal) ||
+                !add(0x8ab65c,0x16,
+                    "bec2237a5a40495ad39471d5e2d9db28bd0d0aacd77dd07c912cbd53cf75a895",
+                    "bec2237a5a40495ad39471d5e2d9db28bd0d0aacd77dd07c912cbd53cf75a895",
+                    "enum.set.setchange",SelectSetChange,SetChangeOriginal) ||
+                !add(0x284f8b9,0x1f,
+                    "f08011ded412d3c229bac1da7a3e4fcc9afc6336f5112a3c44338c660f9d50d9",
+                    "f08011ded412d3c229bac1da7a3e4fcc9afc6336f5112a3c44338c660f9d50d9",
+                    "enum.set.setpanel",SelectSetPanel,SetPanelOriginal)) return false;
             auto tableCraftFilters=image_+(steam_?0x52db750:0x52d8660);
             auto tableCraftItems=image_+(steam_?0x52ec0a0:0x52e4bb8);
             auto tableCommuters=image_+(steam_?0x52f2220:0x52eef50);
@@ -3007,6 +3083,13 @@ public:
         CommuterFirstNext=image_+(steam_?0x2695a5b:0x269217b);
         CommuterSecondNext=image_+(steam_?0x26964df:0x2692bff);
         expandCraft=reinterpret_cast<decltype(expandCraft)>(image_+(steam_?0xadde40:0xada4a0));
+        Sets::afterResetParent=image_+(steam_?0x22a248c:0x229eadc);
+        Sets::afterReadParent=image_+(steam_?0x22a2595:0x229ebe5);
+        SetListNext=image_+(steam_?0x8ad162:0x8a9812);
+        SetScopeNext=image_+(steam_?0x8ae0ac:0x8aa75c);
+        SetLookupNext=image_+(steam_?0x8aebe9:0x8ab299);
+        SetChangeNext=image_+(steam_?0x8aefbf:0x8ab66f);
+        SetPanelNext=image_+(steam_?0x28531b5:0x284f8d5);
         CraftFilters::afterResetParent=image_+(steam_?0x1825e3a2:0x74d8772);
         CraftFilters::afterReadParent=image_+(steam_?0x1825f0bd:0x74d9fed);
         CraftItems::afterResetParent=image_+(steam_?0x183edd12:0x76fd182);
