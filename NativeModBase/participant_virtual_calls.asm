@@ -1283,6 +1283,48 @@ TAKEOVER_GATE MilitaryShareRole,5,r14w,rcx
 TAKEOVER_GATE AttractivenessOwnerRole,6,bx,rcx
 TAKEOVER_GATE PreviousOwnerRole,7,r15w,r14
 
+; 853210 / 856B60 +5B. The callback still needs the participant
+; object and the high key byte for the two-byte hash lookup.
+EXTERN CallbackRoleOriginal:QWORD
+EXTERN CallbackRoleNext:QWORD
+ParticipantCallbackRole PROC
+    cmp bx,170
+    jb stock
+    cmp bx,191
+    ja stock
+    sub rsp,30h
+    mov [rsp+20h],r8
+    movzx edx,bx
+    call IsSecondParty
+    mov r8,[rsp+20h]
+    add rsp,30h
+    movzx r9d,bx
+    shr r9w,8
+    test al,al
+    jmp qword ptr [CallbackRoleNext]
+stock:
+    jmp qword ptr [CallbackRoleOriginal]
+ParticipantCallbackRole ENDP
+
+; 8563B0 / 859D00 +F9. Only a present non-SecondParty row
+; may reach the state-3 test. The tree search reuses the key address.
+EXTERN StateRowOriginal:QWORD
+EXTERN StateRowNext:QWORD
+StateRowRole PROC
+    cmp word ptr [rdx],170
+    jb stock
+    cmp word ptr [rdx],191
+    ja stock
+    mov rcx,r14
+    movzx edx,word ptr [rdx]
+    call IsNonSecondOwner
+    lea rdx,[rbx+10h]
+    cmp al,1
+    jmp qword ptr [StateRowNext]
+stock:
+    jmp qword ptr [StateRowOriginal]
+StateRowRole ENDP
+
 ; The pirate owner takes a separate exit before the share checks.
 EXTERN MilitaryPirateOriginal:QWORD
 EXTERN MilitaryPirateNext:QWORD

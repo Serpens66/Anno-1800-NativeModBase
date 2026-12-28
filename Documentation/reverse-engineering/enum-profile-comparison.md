@@ -1987,6 +1987,17 @@ Ubisoft 34203 / Steam 34201. Local anno_research b7f674c twin and refs guided co
 
 Private windows from +6E and +173 substitute the bound role only for 170..191. Per image, 1,318,440 checks each with 659,186 and 655,272 positive branches respectively. Includes both values of row 8 crossed with both extra roles, absent profiles, detached table and disabling the gates. Stops before context changes or subsequent owner effects.
 
+### ParticipantID participant callbacks and state rows
+
+Ubisoft 34203 / Steam 34201, RVAs. Local anno_research b7f674c refs and slots led to two stack callback installations missing from the historical [field inventory](enum-participant-specification-20261215.md). Both originals use 9B68D0 / 9BA220. It walks 16-byte entries at +30..+38, looks up the QWORD at entry+8 via 901C70 / 9055C0 and skips participants with a nonzero byte at +AA. It calls slot 2 at +81 and releases the callable via slot 4 before returning. Both adapters advance RCX by eight before the tail jump. Captured stack pointers are synchronous only.
+
+* 853170 / 856AC0 +54 installs 50E1AC8 / 50E5158 and +85 calls the walker. 931D60 / 9356B0 reaches 853210 / 856B60. After excluding players the comparison at +5B needs the cache through the capture at +8 and BX from participant+A8h. Keep R8 for the participant and R9W for the high key byte. With a matching state-3 row, +1C2 copies +AA into the byte at +1F48 of the object at +18 when different.
+* B82B80 / B86520 +158 installs 5106980 / 510A010 and +189 calls the same walker. BC3F30 / BC78D0 reaches B82D30 / B866D0. This second installation is static evidence only.
+
+853020 / 856970 +128 calls 8563B0 / 859D00. With the +A0 flag set, the list scan bypasses the inverse SecondParty check when a virtual result differs from 8, 9 and 12. Otherwise +F9 tests the role. The private inverse check requires a present non-SecondParty profile for 170..191. Recover the key pointer in RDX before checking state 3 at key+8. The original signed WORD tree lookup 8F9EF0 / 8FD840 then returns the value at node+20h for a write of 10.
+
+Per image, 1,318,440 private calls from 853170 / 856AC0 with prepared directories produced 655,192 flag changes. The separate +BE..+120 window used a supplied bypass flag and an existing tree node, with 659,132 writes in 1,322,300 cases. Covers missing profiles and disabling both gates. No state-2 callback, missing state row, tree insertion or full game event tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
