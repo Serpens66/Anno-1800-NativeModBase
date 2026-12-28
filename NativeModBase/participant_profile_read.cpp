@@ -92,6 +92,7 @@ void *PartyDispatchOriginal{},*PartyDispatchAccept{},*PartyDispatchNext{};
 void *FightPresenceNext[6]{};
 void *ScopeStatusOriginal{},*ScopeStatusNext{},*ScopeStatusReturn{};
 void *ScopeDisplayOriginal{},*ScopeDisplayNext{};
+void *TakeoverOriginal[5]{},*TakeoverNext[5]{};
 void *ScopeListOriginal{},*ScopeListNext{},*ScopeListSkip{};
 void *ConditionRoleOriginal[3]{},*ConditionRoleNext[3]{};
 void *SessionRoleOriginal[2]{},*SessionRoleNext[2]{};

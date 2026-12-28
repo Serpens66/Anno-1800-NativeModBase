@@ -1247,6 +1247,33 @@ stock:
     jmp qword ptr [ScopeDisplayOriginal]
 ScopeDisplayProfile ENDP
 
+; The original branches test SecondParty. Preserve their polarity and
+; separate player checks. All five continue with nonvolatile inputs.
+EXTERN TakeoverOriginal:QWORD
+EXTERN TakeoverNext:QWORD
+TAKEOVER_GATE MACRO name, idx, key, cache
+LOCAL stock
+name PROC
+    cmp key,170
+    jb stock
+    cmp key,191
+    ja stock
+    mov rcx,cache
+    movzx edx,key
+    call IsSecondParty
+    test al,al
+    jmp qword ptr [TakeoverNext+8*idx]
+stock:
+    jmp qword ptr [TakeoverOriginal+8*idx]
+name ENDP
+ENDM
+
+TAKEOVER_GATE ShareOwnerRole,0,r8w,rcx
+TAKEOVER_GATE TakeoverOwnerRole,1,bx,rcx
+TAKEOVER_GATE ChangedOwnerRole,2,<word ptr [rdi+4eh]>,rdx
+TAKEOVER_GATE PriorOwnerRole,3,r14w,rsi
+TAKEOVER_GATE DamageSourceRole,4,di,r8
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC
