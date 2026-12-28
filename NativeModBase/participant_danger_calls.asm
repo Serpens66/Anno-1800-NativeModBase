@@ -55,6 +55,9 @@ EXTERN ThreatNext:QWORD
 EXTERN ThreatReturn:QWORD
 EXTERN PartyRemovalReturn:QWORD
 EXTERN PartyValueReturn:QWORD
+EXTERN NegotiationReturns:QWORD
+EXTERN NegotiationOriginal:QWORD
+EXTERN NegotiationLookup:QWORD
 ThreatSelector PROC
     movzx eax,word ptr [rsp+0f0h]
     cmp ax,169
@@ -89,6 +92,10 @@ ThreatSource PROC
     je requireGame
     ; E3094D / E342ED reads the action 15 source's timed peer rows.
     cmp rax,[PartyValueReturn]
+    je requireGame
+    cmp rax,[NegotiationReturns]
+    je requireGame
+    cmp rax,[NegotiationReturns+8]
     jne stock
 requireGame:
     test rcx,rcx
@@ -99,4 +106,30 @@ admit:
 stock:
     jmp qword ptr [ThreatOriginal+16]
 ThreatSource ENDP
+
+; 10CC050 / 10CF9F0. The entry may have different IDs from the
+; message header. Preserve both key slots and the stock lookup order.
+NegotiationSource PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    test rbx,rbx
+    jz stock
+    jmp qword ptr [NegotiationLookup]
+stock:
+    jmp qword ptr [NegotiationOriginal]
+NegotiationSource ENDP
+
+NegotiationTarget PROC
+    cmp r15w,170
+    jb stock
+    cmp r15w,191
+    ja stock
+    test rsi,rsi
+    jz stock
+    jmp qword ptr [NegotiationLookup+8]
+stock:
+    jmp qword ptr [NegotiationOriginal+8]
+NegotiationTarget ENDP
 END
