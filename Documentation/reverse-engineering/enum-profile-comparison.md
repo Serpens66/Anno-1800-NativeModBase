@@ -2310,6 +2310,40 @@ The three groups can independently inherit from different reset and XML parents.
 * In 689A4A0/68BCF20 the indexed load 689A526/68BCFAD (8B BC 98 B4 00 00 00) uses RAX property and RBX ordinal. Preserve the existing EDI fallback on a miss and RCX across the lookup. Ubisoft consumes ECX at 689A547. The paired function tails differ in size.
 * The direct getter census (32 edges on each image) found these dynamic selections. No independent consumer of ConsoleDecalColor was established. The private fixture uses a synthetic owner link switch between the two native parent lookups. Selection ends before rendering. Indirect consumers and actual displayed colours remain unverified.
 
+### WorkforceTransferManager associated region on Ubisoft 34203 and Steam 34201
+
+The constructor at 100FE30/10137D0 clears presence at +22A through
+100FEE0/1013880. The getter
+1013990/1017330 caches a WORD at +228. It follows E9320/EA2A0,
+890B20/894470 and the registry to 20227E0/2026190 +18. No session returns
+FFFF without caching. A missing region caches 1. Unlike ConstructionAI,
+8 here can represent the ninth region without an ambiguous missing link.
+
+The serializer at 1010580/1013F20 passes R13+228 in R8 at 1010E33/10147D3
+and FileDB in RCX through the tail jump at 1010E50/10147F0. The optional
+body [1025B90,1026219) matches Steam after normalization (+39A0).
+Under GameSessionManager/WorkforceTransferManager/ParticipantData/tag1,
+the path is `AssociatedRegion/value/value/id`. Absence omits the outer
+value. With presence, the inner row uses BD50E0/BD8A80. FFFF produces
+an empty inner value. The reader copies the resulting WORD and sets
+presence even for that empty group.
+
+- Read at 1025E8E/102982E, `48 8D 55 6F 48 8B CF E8 4D F2 BA FF`
+  including preparation, RDI database and [RBP+6F] temporary.
+- Write at 10261E4/1029B84, `48 8B D6 48 8B CF E8 F7 EE BA FF`
+  including preparation, RDI database and RSI field.
+- The other two calls at 1025EC6/1029866 and 10261AD/1029B4D require
+  inconsistent reads of FileDB+40 within one operation. Coverage assumes
+  a stable mode. These calls are excluded.
+
+The paired offline test in NativeModBase/tests/region_active_archive.inl
+uses the original optional body on a prepared session queue. Before
+extension, ordinal 8 produced 200 bytes instead of the 216 expected for
+a nested ID. Nine local development saves inspected independently with
+`ModDrafts/EnumLab/out/fixed-b2-live/transfer_check.py` had 306 ID 1
+rows in 180023 and 251 empty inner values in 1500009863. An empty value
+does not identify the original region. This checks serialization only.
+
 ### ItemSocketSet regional bonuses on Ubisoft 34203 and Steam 34201
 
 Getter 20250E0/2028A90 selects 2E8. The 48h property has table 52E4668/52EBBF0. Constructor 229E9B0/22A2360 initializes eight four-byte rows at +14h. The next WORD at +34h is BuffScope. The deleting destructor at 229EA20/22A23D0 calls 229EA60/22A2410 and releases the property if flag bit 0 is set. Clone 229F2C0/22A2C70 constructs a separate object, copies eight rows and copies the neighbouring fields separately.

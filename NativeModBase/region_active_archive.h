@@ -216,8 +216,8 @@ public:
     bool read(const Codec& codec,Original original,void* db,uint16_t* ordinal) const {
         return readNested(codec,original,db,ordinal,"");
     }
-    // ConstructionAI stores the same nested ID, but permits FFFF as
-    // an empty value group. The caller must qualify the outer Region.
+    // ConstructionAI and WorkforceTransfer permit FFFF as an empty
+    // value group. The caller must qualify the enclosing field.
     template<class Codec>
     bool writeConstruction(const Codec& codec,Original original,void* db,uint16_t* ordinal) const {
         if (*ordinal!=UINT16_MAX) return write(codec,original,db,ordinal);
@@ -226,18 +226,22 @@ public:
     }
     template<class Codec>
     bool readConstruction(const Codec& codec,Original original,void* db,uint16_t* ordinal) const {
-        const auto data=codec.groupRecords(db,"Region");
+        return readOptional(codec,original,db,ordinal,"Region");
+    }
+    template<class Codec,size_t N>
+    bool readOptional(const Codec& codec,Original original,void* db,uint16_t* ordinal,const char (&parent)[N]) const {
+        const auto data=codec.groupRecords(db,parent);
         if (data.size()>=32) {
             uint64_t inner{},outer{};
             std::memcpy(&inner,data.data()+16,sizeof inner);
             std::memcpy(&outer,data.data()+24,sizeof outer);
-            const auto status=codec.singleGroup(db,"Region","value");
+            const auto status=codec.singleGroup(db,parent,"value");
             if (!inner && !outer && status==decltype(status)::Present) {
                 original(db,ordinal);
                 return *ordinal==UINT16_MAX;
             }
         }
-        return readNested(codec,original,db,ordinal,"Region");
+        return readNested(codec,original,db,ordinal,parent);
     }
 private:
     template<class Codec,size_t N>

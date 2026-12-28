@@ -26,6 +26,14 @@ thread_local const char* writeLog{};
 alignas(16) Byte setupManager[0x80]{};
 using Frame=archive::SessionRead;
 using pool_test::put;
+struct OptionalRegion {
+    Word value;
+    Byte present;
+    Byte padding{};
+    uint32_t guard=0x12345678;
+};
+static_assert(offsetof(OptionalRegion,guard)==4);
+using Transfer=void(*)(void*,void*,OptionalRegion*,void*);
 struct Trial {
     Byte job[0x90]{},desc[0x48]{};
     archive::native::FileDbBuffer& data;
@@ -38,7 +46,9 @@ struct Trial {
     bool refuse{};
     int outcome=-1;
     std::barrier<>* overlap{};
-    Trial(archive::Pair retained,const List& list,Word wanted):
+    Transfer transfer{};
+    bool transferPresent{},revokeTransfer{};
+    Trial(archive::Pair retained,const List& list,Word wanted,const RegionTable* fixedTable=nullptr):
         data(*static_cast<archive::native::FileDbBuffer*>(const_cast<void*>(retained.object))),
         pair(retained),expected(wanted) {
         node[1]=&data;
@@ -51,7 +61,8 @@ struct Trial {
         auto directory=std::make_shared<archive::Directory>();
         directory->generation=1ull+wanted;
         directory->receipt=17;
-        directory->regions=std::make_shared<ArchiveProjection>(ArchiveProjection{{},list});
+        directory->regions=std::make_shared<ArchiveProjection>(
+            ArchiveProjection{fixedTable?*fixedTable:RegionTable{},list,fixedTable?fixedTable->count:0u,{}});
         world.key={directory->generation,job,desc,{job,pair.control}};
         world.directory=directory;
         world.job=job;
@@ -68,6 +79,21 @@ struct Trial {
         {
             Frame nested(world,job,node,&pair,key,18);
             VERIFY(!get() && !nested.enter(world,job,key,17,&pair,self,self,db,context));
+        }
+        if (transfer) {
+            OptionalRegion field{0x7777,1};
+            if(revokeTransfer) nmb::deliveryEnabled.store(false);
+            transfer(db,nullptr,&field,nullptr);
+            if(revokeTransfer) nmb::deliveryEnabled.store(true);
+            VERIFY(field.present==Byte(transferPresent) && (!transferPresent || field.value==expected));
+            VERIFY(field.guard==0x12345678);
+            if (refuse) {
+                VERIFY(!get() && !frame->leave(world,job,key,17,self,db));
+                return 0;
+            }
+            VERIFY(get());
+            VERIFY(frame->leave(world,job,key,17,self,db) && !get());
+            return 0;
         }
         VERIFY(get() && codec.open(db,"Region"));
         Word ordinal=0;

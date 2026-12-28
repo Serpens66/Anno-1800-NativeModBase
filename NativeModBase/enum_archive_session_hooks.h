@@ -209,6 +209,28 @@ inline void RegionRow(void* db,uint16_t* ordinal) {
     auto pc=_ReturnAddress();
     if (image && db && ordinal) {
 #ifdef NMB_FIXED_REGION_TRIAL
+        // AssociatedRegion is optional. Its outer "value" is already open.
+        // The native caller owns presence and stores the returned WORD.
+        const bool transferRead=site(pc,0x1025e93,0x1029833);
+        if ((transferRead || site(pc,0x10261e9,0x1029b89)) &&
+            transferRead==bool(read<uint8_t>(db,off::FileDb::reading.offset))) {
+            auto route=transferRead?SessionRead::construction(db):SessionWrites::Frame::construction(db);
+            if (route && route->names.isFixed()) {
+                if (!enabled()) {
+                    if (transferRead) SessionRead::rejectField(db);
+                    else SessionWrites::Frame::rejectField(db);
+                    SetLastError(error);
+                    return regionRow(db,ordinal);
+                }
+                SetLastError(error);
+                if (transferRead) {
+                    if (!route->active.readOptional(codec,regionRow,db,ordinal,"value"))
+                        SessionRead::rejectField(db);
+                } else if (!route->active.writeConstruction(codec,regionRow,db,ordinal))
+                    SessionWrites::Frame::rejectField(db);
+                return;
+            }
+        }
         const bool importing=site(pc,0x1190cf9,0x1194699);
         if ((importing || site(pc,0x1191636,0x1194fd6)) &&
             importing==bool(read<uint8_t>(db,off::FileDb::reading.offset))) {
@@ -408,6 +430,8 @@ inline const Entry targets[]{
 };
 inline constexpr unsigned edges[][4]{
 #ifdef NMB_FIXED_REGION_TRIAL
+    {0x1025e8e,0x102982e,0xbd50e0,0xbd8a80},
+    {0x10261e4,0x1029b84,0xbd50e0,0xbd8a80},
     {0x1190cf4,0x1194694,0xbd50e0,0xbd8a80},
     {0x1191631,0x1194fd1,0xbd50e0,0xbd8a80},
     {0x14631bb,0x1466b7b,0xbd7d80,0xbdb720},

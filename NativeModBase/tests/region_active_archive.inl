@@ -524,6 +524,92 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
             }
         }
         std::puts("ConstructionAI session hook: 8 stock, 24 reordered, 24 fixed, empty, missing write and missing read");
+        // Use the full native optional serializer inside the actual session
+        // frame. Encode the expected double value wrapper independently.
+        auto transferRegion=reinterpret_cast<session_test::Transfer>(base+0x1025b90+shift);
+        RegionTable numberedNames;
+        VERIFY(RegionTable::makeFixed(base,isSteam,numberedNames));
+        auto transferDir=std::make_shared<nmb::enum_archive::Directory>();
+        transferDir->generation=directory->generation;
+        transferDir->receipt=directory->receipt;
+        transferDir->regions=std::make_shared<ArchiveProjection>(
+            ArchiveProjection{numberedNames,*fixed,numberedNames.count,{}});
+        auto transferDelivery=nmb::deliveryEnabled.exchange(true);
+        auto transferSource=nmb::enum_archive::src::enabled.exchange(true);
+        auto transferCatalog=nmb::enum_archive::src::Catalog::makeFixed(base,isSteam,NMB_SOURCE_SOCKETS_TREES_ITEMS);
+        VERIFY(transferCatalog && transferCatalog->trees);
+        transferCatalog->regions=numberedNames;
+        auto oldTransferCatalog=nmb::enum_archive::src::catalog.exchange(std::move(transferCatalog));
+        VERIFY(adapter::enabled());
+        for(unsigned index=0;index<36;++index) {
+            const bool revoked=index==35;
+            const bool badId=index==34;
+            const Word input=revoked?Word{8}:index>=32?UINT16_MAX:Word(index);
+            const bool present=index!=33;
+            Buffer encoded;
+            for(unsigned pass=badId?1u:0u;pass<2;++pass) {
+                std::memset(db,0,sizeof db);
+                init(db);
+                db[0x40]=0; db[0x42]=1; db[0x78]=1;
+                version=29;
+                integer(db,"SessionFileVersion",&version,0);
+                codec.begin(db,"GameSessionManager");
+                if(!pass) {
+                    auto ticket=handoff.begin(wrapper,key,transferDir,17);
+                    VERIFY(ticket && handoff.schedule(ticket,&task.owner,wrapper,180023));
+                    Byte ctx[0x30]{};
+                    pool_test::put(ctx,16,11u);
+                    session_test::Writes::Frame bound(handoff.worker(&task.owner,wrapper,180023),180023,
+                        &session_test::manager,&session_test::manager,db,ctx,key,17);
+                    session_test::OptionalRegion field{input,Byte(present)};
+                    if(revoked) nmb::deliveryEnabled.store(false);
+                    transferRegion(db,nullptr,&field,nullptr);
+                    if(revoked) nmb::deliveryEnabled.store(true);
+                    VERIFY(field.value==input && field.present==Byte(present) && field.guard==0x12345678);
+                    VERIFY(bound.finish(key,17)!=revoked && handoff.close(ticket)!=revoked);
+                } else {
+                    codec.begin(db,"AssociatedRegion");
+                    if(present) {
+                        codec.begin(db,"value");
+                        if(badId || (!revoked && input>=8 && input<32)) {
+                            Word wire=badId?Word{36}:Word(input+4);
+                            codec.begin(db,"value");
+                            codec.field(db,"id",&wire,UINT16_MAX);
+                            codec.end(db);
+                        } else {
+                            Word stock=input;
+                            originalRow(db,&stock);
+                        }
+                        codec.end(db);
+                    }
+                    codec.end(db);
+                }
+                codec.end(db);
+                finish(db);
+                auto output=read<Byte**>(db,0x58);
+                Buffer resultBytes(output[0],output[1]);
+                dispose(db);
+                if(!pass || badId) encoded=std::move(resultBytes);
+                else {
+                    if(encoded!=resultBytes) std::printf("Transfer mismatch %u (%zu vs %zu bytes)\n",index,encoded.size(),resultBytes.size());
+                    VERIFY(encoded==resultBytes);
+                }
+            }
+            nmb::save_data::native::FileDbBuffer body{encoded.data(),encoded.data()+encoded.size(),encoded.data()+encoded.size()};
+            uint32_t refs[]{0,0,2,1};
+            session_test::Trial check({&body,refs},*fixed,revoked?Word{UINT16_MAX}:input,&numberedNames);
+            std::barrier alone(1);
+            check.overlap=&alone;
+            check.transfer=transferRegion;
+            check.transferPresent=present;
+            check.refuse=badId || revoked;
+            check.revokeTransfer=revoked;
+            VERIFY(!session_test::execute(reader,check));
+        }
+        nmb::enum_archive::src::catalog.store(oldTransferCatalog);
+        nmb::enum_archive::src::enabled.store(transferSource);
+        nmb::deliveryEnabled.store(transferDelivery);
+        std::puts("WorkforceTransfer AssociatedRegion: 32 ordinals, FFFF, absent optional, invalid ID 36 and revoked delivery on session writer and parser.");
         // A well-formed session archive can return success without
         // ever reaching the manager. No route may be confirmed by AL.
         std::memset(db,0,sizeof db);
