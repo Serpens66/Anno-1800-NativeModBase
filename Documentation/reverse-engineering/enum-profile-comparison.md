@@ -2270,6 +2270,14 @@ In the first function a second switch at +6FAh adds one to the ordinal and branc
 
 Five other paths sign-extend manager +72h and shift by seven without a local festival bound at the load. At 7928CD / 79623D the row supplies the notification threshold and ID at scaled property offsets +48h and +40h. At 792B61 / 7964D1 and FB7511 / FBAEB1 the limit of four applies to the incident subscript at +54h. The festival ordinal is separate. Start and cleanup scale it at 794C8B / 7985FB and 795110 / 798A80 (`4C 0F BF 77 72 49 C1 E6 07`). The earlier guard on the explicit start cannot validate a value restored from an archive. These checks do not establish complete indirect coverage, rendering or gameplay.
 
+### Festival mask word boundary
+
+In 794690 / 798000 RCX is the festival manager, RDX the property, R8W the ordinal and R9 the mask pointer. The signed ordinal selects a DWORD by logical right shift of five at +30h (`48 C1 E8 05 41 8B 04 81 44 0F A3 D0`). The low five bits select the bit within that word. +9Fh scales the row by 80h and reads RequiredUnlock at scaled property offset +B0h. The two caller loops stop at 25 at 7949B6 / 798326 and 794A33 / 7983A3 (`83 FF 19`).
+
+In an offline test on each image, provide a separate buffer for 33 rows and two mask words. Use the original row assignment and XML methods with synthetic FestivalTypes children. A test enumerator generates Mod1 through Mod7 at ordinals 25–31. Mod1 and Mod7 inherit weights 225 and 231 and unlock IDs 8125 and 8131. The child overrides only FestivalName on Mod7. The enumerator skips Mod8 with weight 999. Check the untouched weight at 32 before supplying a separate control row there.
+
+Call the weight function directly for 24 through 32 with the bit in the wrong word, an allowed unlock, a denied unlock and participant 64. Each ordinary allowed case returns its assigned weight. The other three cases return zero. The fixture supplies the mask and unlock result. At 31 the first DWORD still applies. At 32 the next DWORD is required, which would overlap the next region in the inline layout or fall past the object for the last region. The extra rows and second word exist only in the probe. No change to the original selection loops, registry or running festival is implied.
+
 ### IncidentFestival regional selection across both weight passes
 
 Both 34203 and 34201 use IncidentFestival (325) on asset 141893. The eight DWORDs at +CC0 end at +CE0. Slots on 52E5838/52ECF00 select reset 2279000/227C9B0, XML 22791C0/227CB70 and clone 22795B0/227CF60. The two parent calls return at 2279022/227C9D2 and 22791E0/227CB90. A missing FestivalsPerRegion group retains the reset assignment. In a present group the row starts from the XML parent or the initialized shared DWORD at 6425494/642A6C4. The original 2278960/227C310 reads AllowedFestivals. The extra rows are retired at 2278F80/227C930.

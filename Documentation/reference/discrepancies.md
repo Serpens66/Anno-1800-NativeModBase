@@ -303,6 +303,8 @@ The [festival rows](../reverse-engineering/enum-profile-comparison.md#festivalty
 
 The [inner ID reader](../reverse-engineering/enum-profile-comparison.md#festival-action-and-condition-fields) can return ordinal zero for an unknown ID when the caller supplies zero. The outer reader tests for equality with its default and can attempt other representations. An inner result alone cannot prove that the loaded action selects BeerFestival.
 
+The [festival mask word boundary](../reverse-engineering/enum-profile-comparison.md#festival-mask-word-boundary) is separate from the 25-row limit. Index 32 would read the following word even if enough event rows were available.
+
 The [regional festival selection](../reverse-engineering/enum-profile-comparison.md#incidentfestival-regional-selection-across-both-weight-passes) gives participant 64 a special weight of 100 for AnarchyFest. That result cannot verify an XML weight change. The Carnival control uses participant 1.
 
 The [outer festival field](../reverse-engineering/enum-profile-comparison.md#festival-row-copies-and-outer-archive) accepts 32 as a numeric value even though the ID table does not define 32. Successful decoding alone does not validate the row index.
