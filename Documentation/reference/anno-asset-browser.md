@@ -81,19 +81,51 @@ For a new XML field, start with `tag`, pass its **function** column to `schema`,
 
 The launcher resolves `gamePath/Bin/Win64/Anno1800.exe` and `nativeReferences.steamExe` via [local configuration](../setup.md). It checks each required SHA-256 against [host profiles](../../NativeModBase/profiles.h) and sets both images explicitly for comparisons. It never starts the game. `--status` only checks paths and revisions. The stamp tracks Git HEAD and assumes a clean trusted checkout. It cannot detect uncommitted changes or replacement binaries.
 
+### Native names and relationships
+
+The default search also queries [contracts.json](../reverse-engineering/baseline/contracts.json) through [native_contracts.py](../tools/native_contracts.py). Use `--scope contracts` alone for literal name or summary text, a hex RVA or a full preferred VA. This offline lookup describes the Ubisoft catalogue's own SHA-256. It needs no EXE or external checkout.
+
+    & $a --scope contracts integrated_loader_patch_pass
+    & $a --research refs integrated_loader_patch_pass
+    & $a --research short query_loader_feature_switch --limit 24
+    & $a --research slots 0x1452e6aa8 4
+    & $a --profile steam --research refs 0x1422474a0
+    & $a --research about FreeAreaType --limit 2
+    & $a --research about integrated_loader_patch_pass
+
+For compiled queries, the launcher uses the 435-function catalogue only when the Ubisoft source hash matches. It accepts unique exact names for `refs`, `short`, `callers`, `schema` and `twin`. It appends known VA matches with confidence, summary, source and up to three recorded relationships per function. Arrows point from the recorded source to its target. A matching number in output is a lookup hint. Only existing catalogue edges are shown. For `twin`, only source inputs receive labels because candidate VAs refer to the other image. Steam receives no Ubisoft labels. An audited input pair, when available, appears separately with its [fixture row](../tests/asset_browser_pairs.md).
+
+| Command | Observed use and boundary |
+| --- | --- |
+| `refs` | Finds code and data references. The example recovered the [loader call](../reverse-engineering/modloader-startup.md) at Ubisoft VA 0x1403bcae9. The free-area reader also appeared as data at 0x1452e6ab0 and 0x1452ed958 on the respective images. A reference does not establish a call. |
+| `slots` | Takes a table VA and optional count. The first four entries at Ubisoft 0x1452e6aa8 and Steam 0x1452ed950 matched the [documented reader and reset](../reverse-engineering/enum-profile-comparison.md#freeareaproductivity-property-inheritance) at +8 and +18 hex. |
+| `short` | Compact expressions and use sites. The feature-switch example exposed the known readiness branch and uses. Inspect the original code for types, control flow and omitted paths. Display defaults to 60 lines. |
+| `about` | Local overview combining document search with `refs` for full VAs or exact known names, otherwise `tag`. [Upstream about](https://github.com/Gosolceser1/anno-asset-browser/blob/b7f674c37377c2cfb5b8e56da3c6ae63c39f169d/rust/research/src/main.rs#L272-L307) failed here because it requires a default Steam installation even with an explicit EXE. The local overview does not scan all archive data, expand GUIDs or implement upstream wildcards. |
+
+Use `--raw` on compiled commands for unchanged upstream output, especially when parsing TSV. Local `about` has no raw mode. Benchmark validation still runs in raw mode.
+
+### Update reports
+
+    & $a --changes
+    ./Documentation/tools/asset_browser_report.ps1 -Before d6f2448 -After b7f674c -Preview
+
+The first command reads the last relevant local report without Git. The second compares committed upstream revisions without writing. Run the latter and the [integration test](../tests/test_asset_browser_report.ps1) outside the Windows sandbox as for Git. Omit `-Preview` to regenerate the report manually. The [report tool](../tools/asset_browser_report.ps1) compares the old and new revisions after fast-forward and before building. It writes ignored `Documentation/out/asset-browser/changes.md` only for matching changes. An unchanged or unrelated update retains the previous report. Read its revision range before citing it.
+
+The path filter prioritizes Anno 1800 engine notes, shared references, analysis code and file readers. Each category lists up to eight changed paths with revision links, a first changed line where available, and a heading or code summary where recognized. The comparison link covers the remaining paths. A rename appears as removal and addition. New directory conventions can escape the filter. The historical d6f2448 to b7f674c test selected 9 of 128 paths.
+
 ### Rebuild after an upstream change
 
-When requested, run `./Others/update.bat /nopause` from Native. The local batch checks the expected HTTPS origin, fast-forwards clean main, runs the offline Cargo build and benchmarks the result. It repeats these checks even on an unchanged revision so failed steps can be retried. Cargo reuses current artifacts. A failed build skips the benchmark. Missing pairs, a rank below first or an unrecognized result format produce a nonzero exit. The checkout and built files stay in place on failure. Inspect the output before using them. For a manual rebuild use `& $a --build` followed by `& $a --research benchmark`. A changed HEAD blocks research until rebuilt. The wrapper builds only `anno_research` and its dependencies with Cargo's locked offline release mode and records the revision under ignored `Documentation/out/asset-browser/release/`. Keep the clone clean. No host or consumer build depends on Rust.
+When requested, run `./Others/update.bat /nopause` from Native. The local batch checks the expected HTTPS origin, fast-forwards clean main, generates the change report, runs the offline Cargo build and benchmarks the result. It repeats these checks even on an unchanged revision so failed steps can be retried. Cargo reuses current artifacts. A failed build skips the benchmark. Missing results, a worse rank than the recorded per-pair ceiling or an unrecognized result format produce a nonzero exit. Improvements pass. A report failure also returns an error after the independent build and benchmark checks. The checkout and built files stay in place on failure. Inspect the output before using them. For a manual rebuild use `& $a --build` followed by `& $a --research benchmark`. A changed HEAD blocks research until rebuilt. The wrapper builds only `anno_research` and its dependencies with Cargo's locked offline release mode and records the revision under ignored `Documentation/out/asset-browser/release/`. Keep the clone clean. No host or consumer build depends on Rust.
 
 The shared Windows setup uses the portable `Start/cargo.cmd` from AI Agent Tools via `tools.cargo` in ignored local.json. Other setups can use Cargo on PATH with Rust edition 2024 support and an appropriate linker. For MSVC this requires Visual Studio C++ Build Tools and Windows SDK. Rust and Cargo 1.101.0 x64 MSVC were tested with the existing linker. To recover a missing binary, use the same build command. [Upstream source and command help](https://github.com/Gosolceser1/anno-asset-browser/blob/main/rust/research/src/main.rs).
 
 ### Offline comparison on 2026-12-28
 
-Checked upstream b7f674c on Ubisoft 34203 and Steam 34201 against the existing [paired enum audit](../reverse-engineering/enum-profile-comparison.md). Local release EXE SHA-256 was `ac4c6240b05d0145af558c24056ef0a4ab5ab9c3c886bb12b6c58075737f2f50`. These are tool checks using previously documented cases. No new gameplay, ABI, save or multiplayer conclusions follow.
+Checked upstream b7f674c on Ubisoft 34203 and Steam 34201 against the [16 paired source audits](../tests/asset_browser_pairs.md). Local release EXE SHA-256 was `ac4c6240b05d0145af558c24056ef0a4ab5ab9c3c886bb12b6c58075737f2f50`. These are tool checks using previously documented cases. No new gameplay, ABI, save or multiplayer conclusions follow.
 
 | Query | Measured result and limits |
 | --- | --- |
-| `benchmark` | All [13 known pairs](../tests/asset_browser_pairs.tsv) ranked first in one Ubisoft to Steam run (~3.2 s including launcher and image checks). Rows 1–6 cover participant functions, 7–8 free-area logic, 9–13 XML readers. The upstream matcher normalizes addresses to containing functions. Seven matches relied on placement, six on distinctive marks. This small, selected sample gives no general accuracy estimate. |
+| `benchmark` | [146 cases from 16 audits](../tests/asset_browser_pairs.md), including the original 13. At b7f674c 143 ranked first, two second and one third. The default prints non-first rows and totals. Use `--raw` for all rows. The [TSV](../tests/asset_browser_pairs.tsv) gives each pair's maximum acceptable rank. The matcher normalizes addresses to containing functions. These cases measure retrieval on two known builds. |
 | `callers` | Four known direct call sites matched across both images (Ubisoft RVAs 25D61C, D5AAB0 and Steam 26090C, D5E450). Check virtual calls separately. |
 | `tag` and `schema` | All three example tags led to the expected enclosing readers on both images. The Ubisoft schema listed 19 entries including `[NONE]` and a repeated tag. It left FreeAreaType's storage unresolved. |
 | `writers` | Ubisoft +1C returned 46,503 candidates without a range. The example span isolated the documented WORD store at VA 0x142243c91. The corresponding Steam range 0x1422474a0 to 0x142247683 yielded one store at 0x142247641. Check widths and ownership manually. |

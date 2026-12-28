@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 
+import asset_browser_catalog as catalog
 from workspace_paths import DOC, REPOSITORY, configured_path
 
 CLONE = REPOSITORY / 'Others/anno-asset-browser'
@@ -112,14 +113,32 @@ def image(profile):
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
     if not re.search(r'\{"' + profile + r'-\d+",\s*"' + digest + '"', profiles):
         raise SystemExit(f'Unknown {profile} image: {path} SHA-256 {digest}')
-    return path
+    return path, digest
+
+
+def benchmark_errors(output, pairs):
+    # The upstream CLI uses the first two columns and exits zero even for missed twins.
+    expected = {}
+    for line in pairs.lower().splitlines():
+        if not line.strip():
+            continue
+        row = line.split()
+        key = tuple(row[:2])
+        if (len(row) not in (2, 3) or key in expected or
+                (len(row) == 3 and row[2] not in ('1', '2', '3'))):
+            return ['Invalid or duplicate fixture row: ' + line]
+        expected[key] = int(row[2]) if len(row) == 3 else 1
+    errors = [] if expected else ['Empty benchmark fixture']
+    for src, dst, rank in re.findall(r'^(0x[0-9a-f]+) (0x[0-9a-f]+): (\d+) of \d+ ', output.lower(), re.M):
+        ceiling = expected.pop((src, dst), 0)
+        if not 1 <= int(rank) <= ceiling:
+            errors.append(f'{src} -> {dst}: rank {rank}, expected 1..{ceiling}')
+    errors.extend(f'{src} -> {dst}: missing rank' for src, dst in expected)
+    return errors
 
 
 def benchmark_passed(output, pairs):
-    # The upstream CLI can exit successfully even when a known pair ranks poorly.
-    expected = [tuple(row.lower().split()) for row in pairs.splitlines() if row.strip()]
-    first = re.findall(r'^(0x[0-9a-f]+) (0x[0-9a-f]+): 1 of \d+ ', output.lower(), re.M)
-    return bool(expected) and first == expected
+    return not benchmark_errors(output, pairs)
 
 
 def research(args, rev):
@@ -145,38 +164,84 @@ def research(args, rev):
         values = ['@' + str(fixture)]
     elif any(value.startswith(('-', '@')) for value in values):
         raise SystemExit('Pass literal tags or hex values, not options or files.')
-    command = [str(RESEARCH), '1800', action, *values, '--exe', str(image(args.profile))]
+    source, digest = image(args.profile)
+    data = catalog.load() if args.profile == 'ubisoft' and args.research != 'benchmark' else {}
+    if data and data['binaryHash'] != digest:
+        print('Catalogue image mismatch. Skipping labels.', file=sys.stderr)
+        data = {}
+    if action == 'about':
+        # Upstream about insists on Steam discovery even with an explicit --exe.
+        print('[Local overview | documentation, catalogue and EXE only]')
+        term = values[0]
+        show_documents(args, rev, term, args.limit or 2)
+        named = catalog.named_va(data, term)
+        if named or catalog.VA.fullmatch(term):
+            action, values = 'refs', [named or term]
+        else:
+            action = 'tag'
+        print(f'[{args.profile} {action}]', flush=True)
+    if action in ('refs', 'callers', 'short', 'twin', 'schema') and args.research != 'benchmark':
+        values = [catalog.named_va(data, v) or v for v in values]
+        if not all(catalog.VA.fullmatch(v) for v in values):
+            raise SystemExit('Use full 0x... VAs or unique function names from the matching Ubisoft catalogue.')
+    command = [str(RESEARCH), '1800', action, *values, '--exe', str(source)]
     if action == 'twin':
-        command += ['--other', str(image('steam' if args.profile == 'ubisoft' else 'ubisoft'))]
+        target, _ = image('steam' if args.profile == 'ubisoft' else 'ubisoft')
+        command += ['--other', str(target)]
     if args.span:
         command += ['--in', *args.span]
     if args.limit is not None:
         command += ['--limit', str(args.limit)]
+    if args.raw and args.research != 'benchmark':
+        return subprocess.run(command, cwd=CLONE, check=False).returncode
+    result = subprocess.run(command, cwd=CLONE, stdout=subprocess.PIPE, encoding='utf-8', check=False)
+    output = result.stdout
     if args.research == 'benchmark':
-        result = subprocess.run(command, stdout=subprocess.PIPE, encoding='utf-8', check=False)
-        print(result.stdout, end='', flush=True)
-        if result.returncode:
-            return result.returncode
-        if not benchmark_passed(result.stdout, fixture.read_text('utf-8')):
-            print('Expected every reference pair at rank 1. Check results and output format.', file=sys.stderr)
-            return 1
-        return 0
-    return subprocess.run(command, check=False).returncode
+        errors = benchmark_errors(output, fixture.read_text('utf-8'))
+        if args.raw or result.returncode:
+            print(output, end='')
+        else:
+            print('\n'.join(line for line in output.splitlines()
+                            if not re.match(r'^0x\w+ 0x\w+: 1 of ', line)))
+        for error in errors:
+            print(error, file=sys.stderr)
+        return result.returncode or int(bool(errors))
+    if result.returncode:
+        print(output, end='')
+        return result.returncode
+    if action == 'short' and len(output.splitlines()) > (args.limit or 60):
+        print('\n'.join(output.splitlines()[:args.limit or 60]))
+        print('... use --raw for the complete formula listing')
+    else:
+        print(output, end='')
+    # Twin candidates refer to the other image. Only the input belongs to this catalogue.
+    if action in ('refs', 'callers', 'short', 'twin', 'schema'):
+        pairs = catalog.reference_pairs(DOC / 'tests/asset_browser_pairs.tsv', args.profile, values)
+        if pairs:
+            print('[Audited pairs | Documentation/tests/asset_browser_pairs.md]')
+            print('\n'.join(pairs))
+    if data:
+        rows = catalog.mentioned(data, values, '' if action == 'twin' else output)
+        catalog.show(data, rows, args.limit or 4)
+    return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('term', nargs='?', help='literal text, e.g. ParticipantID')
-    parser.add_argument('--scope', choices=('both', 'maps', 'native', 'names', 'tools'), default='both')
+    parser.add_argument('--scope', choices=('both', 'maps', 'native', 'names', 'tools', 'contracts'), default='both')
     parser.add_argument('--limit', type=int, help='results per source group (4) or upstream limit')
     parser.add_argument('--links', action='store_true', help='include upstream HEAD permalinks')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--status', action='store_true')
+    mode.add_argument('--changes', action='store_true', help='show the last relevant update report')
     mode.add_argument('--order', action='store_true', help='read local RDA load order')
     mode.add_argument('--stat', metavar='VIRTUAL_PATH', help='show RDA layers without extraction')
     mode.add_argument('--build', action='store_true', help='build the local research CLI offline')
     mode.add_argument('--research', choices=('twin', 'callers', 'tag', 'schema', 'writers',
-                                            'readers', 'storers', 'benchmark'))
+                                            'readers', 'storers', 'benchmark', 'refs',
+                                            'slots', 'short', 'about'))
+    parser.add_argument('--raw', action='store_true', help='preserve upstream research output')
     parser.add_argument('--profile', choices=('ubisoft', 'steam'), default='ubisoft')
     parser.add_argument('--span', nargs=2, metavar=('FIRST', 'LAST'), help='VA range for writers')
     parser.add_argument('extra', nargs='*')
@@ -192,13 +257,28 @@ def main():
         parser.error('The benchmark uses fixed Ubisoft to Steam pairs.')
     if args.research and args.research != 'benchmark' and not args.values:
         parser.error('Research requires a value.')
+    if args.scope == 'contracts' and args.profile != 'ubisoft':
+        parser.error('The curated catalogue covers Ubisoft only.')
+    if args.research == 'slots' and (not 1 <= len(args.values) <= 2 or
+                                    not catalog.VA.fullmatch(args.values[0]) or
+                                    (args.extra and not re.fullmatch(r'[1-9][0-9]*', args.extra[0]))):
+        parser.error('slots expects a full VA and optionally a positive decimal count.')
+    if args.research == 'about' and (len(args.values) != 1 or args.raw):
+        parser.error('Local about accepts one term without --raw.')
     if args.research or args.build:
         return research(args, revision())
     if args.extra:
         parser.error('Quote multi-word search terms.')
     args.limit = args.limit or 4
     rev = revision()
+    report = RESEARCH.parents[1] / 'changes.md'
+    if args.changes:
+        if not report.is_file():
+            raise SystemExit('No local update report yet. See asset_browser_report.ps1.')
+        print(report.read_text('utf-8-sig'))
+        return 0
     if args.status:
+        print('Last relevant report:', report if report.is_file() else 'none')
         print('Upstream HEAD:', rev or 'unknown', CLONE)
         game = configured_path('gamePath', required=False)
         print('RDA script:', RDA.is_file(), 'file.db:', bool(game and (game / 'maindata/file.db').is_file()))
@@ -219,6 +299,16 @@ def main():
                                '--json'], check=False).returncode
     if not args.term or not args.term.strip() or args.limit < 1:
         parser.error('Supply a search term and a positive limit, or use --help')
+    found = show_documents(args, rev, args.term, args.limit)
+    if args.profile == 'ubisoft' and args.scope in ('contracts', 'both', 'native'):
+        data = catalog.load()
+        found = catalog.show(data, catalog.lookup(data, args.term), args.limit) or found
+    return 0 if found else 1
+
+
+def show_documents(args, rev, term, limit):
+    if args.scope == 'contracts':
+        return False
     groups = ['maps', 'native'] if args.scope == 'both' else [args.scope]
     if args.scope != 'native':
         print('External leads | HEAD', rev or 'unknown', '| paths relative to Native')
@@ -226,7 +316,7 @@ def main():
             print('Missing Anno 1800 reference checkout. See', URL, file=sys.stderr)
     found = False
     for group in groups:
-        rows = search(group, args.term, args.limit)
+        rows = search(group, term, limit)
         print(f'[{group}]' if rows else f'[{group}] no matches')
         for _, _, _, path, number, heading, excerpt in rows:
             found = True
@@ -234,7 +324,7 @@ def main():
             print('  ' + excerpt)
             if args.links and rev and group != 'native':
                 print(f'  {URL}/blob/{rev}/{path.relative_to(CLONE).as_posix()}#L{number}')
-    return 0 if found else 1
+    return found
 
 
 if __name__ == '__main__':

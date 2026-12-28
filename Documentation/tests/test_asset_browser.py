@@ -1,5 +1,7 @@
 """Offline checks with synthetic source trees. Never invoke the external checkout."""
+import io
 import sys
+from contextlib import redirect_stdout, redirect_stderr
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -53,9 +55,11 @@ class Lookup(unittest.TestCase):
         self.put(binary.with_suffix('.revision'), 'a' * 40)
         self.put(self.clone / '.git/HEAD', 'a' * 40)
         with patch.object(browser, 'RESEARCH', binary), \
-                patch.object(browser, 'image', side_effect=lambda name: name + '.exe'), \
+                patch.object(browser, 'image', side_effect=lambda name: (name + '.exe', 'test')), \
+                patch.object(browser.catalog, 'load', return_value={}), \
                 patch.object(browser.subprocess, 'run') as run:
             run.return_value.returncode = 0
+            run.return_value.stdout = ''
             with patch.object(sys, 'argv', ['lookup', '--profile', 'steam', '--research', 'twin', '0x140d5ca40']):
                 self.assertEqual(browser.main(), 0)
                 self.assertEqual(run.call_args.args[0][-4:], ['--exe', 'steam.exe', '--other', 'ubisoft.exe'])
@@ -82,6 +86,58 @@ class Lookup(unittest.TestCase):
         for bad in ('', good.splitlines()[0], good.replace('1 of 4', '2 of 4'),
                     good.replace('0x40', '0x30'), '2 known twins: 2 found first'):
             self.assertFalse(browser.benchmark_passed(bad, pairs))
+
+    def test_rank_limits_and_improvements(self):
+        pairs = '0x10\t0x30\t2\n0x20\t0x40\t1\n'
+        good = '0x10 0x30: 2 of 8 (not sure)\n0x20 0x40: 1 of 4 (Marks)\n'
+        self.assertTrue(browser.benchmark_passed(good, pairs))
+        self.assertTrue(browser.benchmark_passed(good.replace('2 of', '1 of'), pairs))
+        self.assertFalse(browser.benchmark_passed(good.replace('2 of', '3 of'), pairs))
+        self.assertFalse(browser.benchmark_passed(good.replace('1 of', '2 of'), pairs))
+        self.assertFalse(browser.benchmark_passed(good + good, pairs))
+
+    def test_catalogue_and_scoped_annotations(self):
+        data = {'binaryHash': 'test', 'functions': [
+            dict(rva='0x10', name='input_name', summary='test role', confidence='candidate', source='../test.md'),
+            dict(rva='0x20', name='second_name', summary='other', confidence='confirmed', source='../test.md')]}
+        self.assertEqual(browser.catalog.lookup(data, '0x140000010'), browser.catalog.lookup(data, '0x10'))
+        self.assertEqual(browser.catalog.lookup(data, 'test role')[0]['name'], 'input_name')
+        self.put(self.clone / 'docs/anno1800/test.md', 'FreeAreaType')
+        binary = self.doc / 'tool.exe'
+        self.put(binary, '')
+        self.put(binary.with_suffix('.revision'), 'a' * 40)
+        self.put(self.clone / '.git/HEAD', 'a' * 40)
+        self.put(self.doc / 'tests/asset_browser_pairs.tsv', '0x140000010\t0x140000020\t1\n')
+
+        def query(*args):
+            output = io.StringIO()
+            with patch.object(sys, 'argv', ['lookup', *args]), redirect_stdout(output):
+                self.assertEqual(browser.main(), 0)
+            return output.getvalue()
+
+        with patch.object(browser, 'RESEARCH', binary), patch.object(browser.catalog, 'load', return_value=data), \
+                patch.object(browser, 'image', return_value=('sample.exe', 'test')), \
+                patch.object(browser.subprocess, 'run') as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = 'found 0x140000020\n'
+            result = query('--research', 'twin', 'input_name')
+            self.assertIn('input_name', result)
+            self.assertNotIn('second_name', result)
+            self.assertIn('row 1:', result)
+            result = query('--profile', 'steam', '--research', 'refs', '0x140000020')
+            self.assertNotIn('second_name', result)
+            self.assertIn('row 1:', result)
+            result = query('--research', 'about', 'input_name')
+            self.assertIn('refs', run.call_args.args[0])
+            self.assertIn('second_name', result)
+            query('--research', 'about', 'FreeAreaType')
+            self.assertIn('tag', run.call_args.args[0])
+            self.assertEqual(query('--research', 'slots', '0x140000010', '4', '--raw'), '')
+            data['binaryHash'] = 'another'
+            with redirect_stderr(io.StringIO()):
+                result = query('--research', 'short', '0x140000010')
+            self.assertNotIn('input_name', result)
+            self.assertNotIn('second_name', result)
 
     def test_archive_arguments(self):
         self.put(browser.RDA, '')

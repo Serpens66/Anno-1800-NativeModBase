@@ -20,6 +20,9 @@ for /f "delims=" %%U in ('git remote get-url origin') do if "%%U"=="https://gith
 echo Unerwartete Quelle fuer den automatischen Build.
 goto finish
 :fetch
+set "previous="
+for /f "delims=" %%H in ('git rev-parse --verify HEAD') do set "previous=%%H"
+if not defined previous goto finish
 git fetch origin main || goto finish
 git merge-base --is-ancestor HEAD FETCH_HEAD || (
     echo Lokale Historie weicht ab. Kein automatischer Abgleich.
@@ -27,6 +30,9 @@ git merge-base --is-ancestor HEAD FETCH_HEAD || (
 )
 git merge --ff-only FETCH_HEAD || goto finish
 git log -1 --oneline || goto finish
+set "reportFailed="
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\Documentation\tools\asset_browser_report.ps1" -Before "%previous%"
+if errorlevel 1 set "reportFailed=1"
 rem Recheck even on unchanged HEAD so a failed build or benchmark can be retried.
 set "launcher=%~dp0..\Documentation\tools\asset_browser.ps1"
 echo [1/2] anno_research offline bauen ...
@@ -39,6 +45,10 @@ echo [2/2] Ubisoft-Steam-Benchmark ...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%launcher%" --research benchmark
 if errorlevel 1 (
     echo Benchmark fehlgeschlagen. Ergebnisse oben pruefen.
+    goto finish
+)
+if defined reportFailed (
+    echo Build und Benchmark erfolgreich, aber der Aenderungsbericht ist fehlgeschlagen.
     goto finish
 )
 echo Update, Build und Benchmark erfolgreich.
