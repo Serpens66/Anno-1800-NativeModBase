@@ -13,6 +13,23 @@ public:
         return index<choices_.size()?choices_[index]:0;
     }
 
+    // Start at MusicSoundConfig. The native reader copies the resolved
+    // parent or the complete ThirdPartyMusic default before entering XML.
+    // Even an omitted group must replace stale choices on a second pass.
+    bool readConfig(unsigned char* image,unsigned char* reader,const MusicRows& inherited) {
+        if (!image || !reader || !reader[0x91]) return false;
+        using Xml=region::replacements::XmlColumns;
+        auto enter=reinterpret_cast<decltype(Xml::enter)>(image+0x8c250);
+        region::PoolCursor cursor(reader);
+        auto next=inherited;
+        if (enter(reader,"ThirdPartyMusic",0)) {
+            if (!next.read(image,reader,&inherited,0) || !Xml::leave(reader)) return false;
+        }
+        if (!cursor.restored()) return false;
+        *this=next;
+        return true;
+    }
+
     bool read(unsigned char* image,unsigned char* reader,const MusicRows* parent,uint32_t fallback) {
         if (!image || !reader || !reader[0x91]) return false;
         using Xml=region::replacements::XmlColumns;
