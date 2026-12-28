@@ -34,4 +34,18 @@ DangerWrite PROC
 stock:
     jmp qword ptr [DangerOriginal+16]
 DangerWrite ENDP
+
+; 106B8D0 / 106F270 +8A. DI holds the resolved owner for both layers.
+EXTERN GridOriginal:QWORD
+EXTERN GridNext:QWORD
+GridLayer PROC
+    cmp di,170
+    jb stock
+    cmp di,191
+    ja stock
+    mov r14d,191
+    jmp qword ptr [GridNext]
+stock:
+    jmp qword ptr [GridOriginal]
+GridLayer ENDP
 END
