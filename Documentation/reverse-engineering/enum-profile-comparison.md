@@ -1909,6 +1909,12 @@ Local participant/owner_area.inl and build-tarea2-tests.log cover 38,800 calls a
 
 Local participant/profile_routes.py cross-checks the 90 field instructions from profile_front.log and the earlier ledger against both originals. At this checkpoint 51 instructions in 39 ranges have private test coverage, one belongs to the bounded legacy pass, one uses a different owner. The 37 remaining candidates in 32 ranges include 28 SecondParty, four ThirdParty and five Pirate accesses. These are review groups, not a count of required hooks or coverage of indirect consumers.
 
+### ParticipantID party dispatch
+
+Local anno_research b7f674c refs and paired originals on Ubisoft 34203 and Steam 34201 identify CAEDE0 / CB2780 +DA and +17D calling CAF530 / CB2ED0 with R8B one and zero. With owner+28h clear, the virtual reads request keys 0, 17 and 6. The third result supplies the WORD at +20h. Players 0–7 bypass both checks. At +130 (46 38 A4 30 C0 0F 00 00 75 17), stock SecondParty and the following Pirate test both fall back to index eight. The private path uses one bound profile read for 170–191 and rejoins at +151 for either flag, +154 otherwise. EDI retains the original ID. With R8B initially zero, calls at +1F5 or +54F to 263190 / 266480 pass it to the original WORD lookup 261BD0 / 264EC0. A match supplies the QWORD at node+14h.
+
+Local participant/party_event_ids.inl and build-pdisp2-tests.log cover 2,660,040 calls and 991,357 matching keys per image. All WORDs, two modes and four profile patterns including deactivation. Additional variants up to 192 cover missing key, missing scope, absent field 6 and separate payloads at 0 and 17. Original vector copies with test allocation, balanced frees, unchanged scope. Registry, context recipients and object resolution simulated. No live execution, simultaneous payloads, populated alternate iteration or final callback delivery tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

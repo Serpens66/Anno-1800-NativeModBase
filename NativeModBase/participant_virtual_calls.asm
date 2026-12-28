@@ -947,6 +947,28 @@ stock:
     jmp qword ptr [ThirdAreaOriginal]
 ThirdAreaProfile ENDP
 
+; CAF530 / CB2ED0 +130. Players already took the original shortcut.
+; EDI keeps the full ID across the two profile tests and both callbacks.
+EXTERN PartyDispatchOriginal:QWORD
+EXTERN PartyDispatchAccept:QWORD
+EXTERN PartyDispatchNext:QWORD
+PartyDispatchProfile PROC
+    cmp di,170
+    jb stock
+    cmp di,191
+    ja stock
+    mov rcx,r14
+    mov edx,edi
+    call MatchesPartyEvent
+    test al,al
+    jnz accept
+    jmp qword ptr [PartyDispatchNext]
+accept:
+    jmp qword ptr [PartyDispatchAccept]
+stock:
+    jmp qword ptr [PartyDispatchOriginal]
+PartyDispatchProfile ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC

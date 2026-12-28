@@ -78,6 +78,8 @@ void VirtualListener4();
 void VirtualLoop();
 void SecondPartyAppend();
 void SelectionProfile();
+void PartyDispatchProfile();
+extern void *PartyDispatchOriginal,*PartyDispatchAccept,*PartyDispatchNext;
 void ThirdAreaProfile();
 extern void *ThirdAreaOriginal,*ThirdAreaLookup,*ThirdAreaSkip;
 void ThirdActionProfile();
