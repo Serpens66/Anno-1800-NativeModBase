@@ -34,6 +34,14 @@ EXTERN NestedPoolReject:QWORD
 EXTERN IslandOverlapOriginal:QWORD
 EXTERN IslandOverlapTest:QWORD
 EXTERN IslandOverlapReject:QWORD
+EXTERN HarborLists:PROC
+EXTERN HarborOriginal:QWORD
+EXTERN HarborLimitOriginal:QWORD
+EXTERN HarborExcludeOriginal:QWORD
+EXTERN HarborListsNext:QWORD
+EXTERN HarborEnd:QWORD
+EXTERN HarborLookup:QWORD
+EXTERN HarborAbort:QWORD
 EXTERN RegionalPathColor:PROC
 EXTERN PathColorOriginal:QWORD
 EXTERN PathColorDraw:QWORD
@@ -560,6 +568,59 @@ SelectGhost PROC
 stockGhost:
     jmp qword ptr [GhostOriginal]
 SelectGhost ENDP
+
+; R14 is HarborPropFeature. Both loops use the same six-QWORD stride.
+SelectHarbor PROC
+    cmp ax,8
+    jb stockHarbor
+    cmp ax,32
+    jae stockHarbor
+    movzx edx,ax
+    mov rcx,r14
+    sub rsp,20h
+    call HarborLists
+    add rsp,20h
+    test rax,rax
+    jz missingHarbor
+    mov r14,rax
+    xor esi,esi
+    jmp qword ptr [HarborListsNext]
+missingHarbor:
+    jmp qword ptr [HarborEnd]
+stockHarbor:
+    jmp qword ptr [HarborOriginal]
+SelectHarbor ENDP
+
+; The takeover path resolves its property after the ordinal check.
+; Permit only that lookup until the frame has a confirmed regular list.
+AllowHarbor PROC
+    cmp ax,8
+    jb stockLimit
+    cmp ax,32
+    jb extendedLookup
+stockLimit:
+    jmp qword ptr [HarborLimitOriginal]
+extendedLookup:
+    jmp qword ptr [HarborLookup]
+AllowHarbor ENDP
+
+ExcludeHarbor PROC
+    movzx edx,word ptr [rbp+7fh]
+    cmp edx,8
+    jb originalExclude
+    mov rcx,rax
+    sub rsp,20h
+    call HarborLists
+    add rsp,20h
+    test rax,rax
+    jz noExclusionRow
+    ; Only the exclusion loop reads this saved local after the lookup.
+    mov word ptr [rbp+7fh],0
+originalExclude:
+    jmp qword ptr [HarborExcludeOriginal]
+noExclusionRow:
+    jmp qword ptr [HarborAbort]
+ExcludeHarbor ENDP
 
 ; The GUID lookup has succeeded. Preserve the native path for all
 ; stock and out-of-range values. RDX supplies the four drawing floats.

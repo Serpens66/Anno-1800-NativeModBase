@@ -5,7 +5,7 @@
 namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
-    enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,TransferRoute,PopupLong,PopupShort,RelativeJump };
+    enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,TransferRoute,HarborLists,HarborLimit,PopupLong,PopupShort,RelativeJump };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -53,11 +53,13 @@ struct HookCheck {
             memcpy(saved,prefix,3);
             saved[3]=0x74;
             saved[4]=distance;
-        } else if (entry==Entry::ProductRegion || entry==Entry::TransferRoute) {
+        } else if (entry==Entry::ProductRegion || entry==Entry::TransferRoute ||
+                   entry==Entry::HarborLists || entry==Entry::HarborLimit) {
             // CMP DI/AX,7 followed by JA becomes JBE over an absolute jump.
-            const bool route=entry==Entry::TransferRoute;
-            const Byte prefix[]{0x66,0x83,Byte(route?0xf8:0xff),0x07,0x76,0x0e};
-            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+6,target+(route?0x821:0x88)) ||
+            const auto distance=entry==Entry::ProductRegion?0x88:entry==Entry::TransferRoute?0x821:
+                                entry==Entry::HarborLists?0x482:0x4d2;
+            const Byte prefix[]{0x66,0x83,Byte(entry==Entry::ProductRegion?0xff:0xf8),0x07,0x76,0x0e};
+            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+6,target+distance) ||
                 !jump(trampoline+20,target+10)) return false;
             memcpy(saved,prefix,4);
             saved[4]=0x0f;

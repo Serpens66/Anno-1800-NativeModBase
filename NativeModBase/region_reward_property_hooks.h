@@ -526,6 +526,61 @@ extern "C" void RegionalHappiness(Byte* receiver,const Byte* feature,unsigned or
     std::memcpy(receiver+State::attractiveness.offset,&next->contribution,sizeof next->contribution);
 }
 using HarborProps=FilterHooks<&RewardCatalog::harborProps>;
+// Both callers retain vector iterators over native callbacks. Expose one
+// immutable pair as row zero for the lifetime of the enclosing invocation.
+struct HarborFrame {
+    struct Range { const uint32_t *first,*last,*limit; };
+    struct View { Byte unused[0x10]; Range regular,flat; } view{};
+    static_assert(offsetof(View,regular)==0x10 && offsetof(View,flat)==0x28);
+    inline static thread_local HarborFrame* top{};
+    HarborFrame* prior=top;
+    harbor::Lease row;
+    HarborFrame() { top=this; }
+    ~HarborFrame() { top=prior; }
+    HarborFrame(const HarborFrame&)=delete;
+    static Range borrow(const harbor::Values& values) {
+        auto first=values.data();
+        auto last=values.empty()?first:first+values.size();
+        return {first,last,last};
+    }
+};
+inline void (*buildHarbor)(Byte*){};
+inline void (*takeover)(Byte*,Byte*,uint16_t){};
+inline void BuildHarbor(Byte* manager) {
+    RewardPass::NativeError error;
+    HarborFrame frame;
+    SetLastError(error.value);
+    buildHarbor(manager);
+    error.value=GetLastError();
+}
+inline void Takeover(Byte* area,Byte* objects,uint16_t participant) {
+    RewardPass::NativeError error;
+    HarborFrame frame;
+    SetLastError(error.value);
+    takeover(area,objects,participant);
+    error.value=GetLastError();
+}
+extern "C" {
+    void SelectHarbor();
+    void AllowHarbor();
+    void ExcludeHarbor();
+    inline void (*HarborOriginal)(){},(*HarborLimitOriginal)(){},(*HarborExcludeOriginal)(){};
+    inline Byte *HarborListsNext{},*HarborEnd{},*HarborLookup{},*HarborAbort{};
+}
+extern "C" const void* HarborLists(const Byte* property,unsigned ordinal) {
+    RewardPass::NativeError error;
+    auto frame=HarborFrame::top;
+    if (!frame || frame->row || !property) return nullptr;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return nullptr;
+    auto row=ticket->harborProps.get(property,ordinal);
+    if (!row || pinGameplay(pass)!=ticket) return nullptr;
+    frame->row=std::move(row);
+    frame->view.regular=HarborFrame::borrow(frame->row->regular);
+    frame->view.flat=HarborFrame::borrow(frame->row->flat);
+    return &frame->view;
+}
 using Overlay=FilterHooks<&RewardCatalog::overlay>;
 extern "C" {
     void SelectPathColor();
@@ -1375,6 +1430,9 @@ class Group final {
 #ifdef NMB_ENUM_REGION_TRIAL
             if (rva==0xab3fc8) { before=0; entry=Guard::Entry::Eight; }
             if (rva==0x2266e10) entry=Guard::Entry::Eight;
+            if (rva==0x7970a0) { before=0; entry=Guard::Entry::HarborLists; }
+            if (rva==0xb0d6f8) { before=0; entry=Guard::Entry::HarborLimit; }
+            if (rva==0xb0d729) { before=0; entry=Guard::Entry::Seven; }
             if (rva==0xc74d32) before=0;
             if (rva==0x20ec1a0) entry=Guard::Entry::Six;
             if (rva==0x2268110 || rva==0x2268200 || rva==0x22683b0 ||
@@ -1478,6 +1536,8 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && (rva==0x796d70 || rva==0x7970a0)) target=image_+rva+0x3970;
+            if (steam_ && (rva==0xb0d650 || rva==0xb0d6f8 || rva==0xb0d729)) target=image_+rva+0x39a0;
             if (steam_ && rva==0xc74d32) target=image_+0xc786d2;
             if (steam_ && rva==0xab3fc8) target=image_+0xab7968;
             if (steam_ && (rva==0x10142bd || rva==0x10144e4 || rva==0x1014dae)) target=image_+rva+0x39a0;
@@ -1745,8 +1805,31 @@ class Group final {
                 Byte* entry{};
                 return Guard::read(table+8*index,&entry,8) && entry==address(rva);
             };
+            auto tableHarborManager=image_+(steam_?0x50d70d8:0x50d3a48);
+            if (!dependency(tableHarborManager+8,8,nullptr) ||
+                !mapSlot(tableHarborManager,1,0x796d70,0x79a6e0)) return false;
             auto tableHarborProps=image_+(steam_?0x52ed450:0x52e6288);
             if (!dependency(tableHarborProps,0x48,nullptr) ||
+                !add(0x796d70,0x330,
+                    "0d60e7d5262abf0bb1a53f21da56fda4eea8f4e119132a92880d766793a5e4f7",
+                    "07e01caad7dd1a9af4f6a00fb2f77e48900d8d1be7274cc9f5f1e03eebb6ad85",
+                    "enum.harbor.manager",BuildHarbor,buildHarbor) ||
+                !add(0x7970a0,0x49d,
+                    "447d7677944d2784ba678be3fee6b296f08746d186ee31397695596daea4b053",
+                    "c43d66bb41937096d60ccaf737d17b6f510c90b35cfae9a38615cee583875eb4",
+                    "enum.harbor.lists",SelectHarbor,HarborOriginal) ||
+                !add(0xb0d650,0xa8,
+                    "6510300db2f8a3f59d3b3255b7356398e719f644371c88113807dde0db4eb64f",
+                    "3ae9d11af819c184ef7434070f15b87cce4be5c97a5ea7e547604b8ea2bc7de7",
+                    "enum.harbor.takeover",Takeover,takeover) ||
+                !add(0xb0d6f8,0x31,
+                    "2c04e125bdba796763de1cdeb9b01c870f731d078115ea08d0b7479bff94d5d1",
+                    "d49973195cd63c16eb61496977cd77f119c551bec63845542ad63cd734f99e61",
+                    "enum.harbor.limit",AllowHarbor,HarborLimitOriginal) ||
+                !add(0xb0d729,0x590,
+                    "6bc5802a257770446bfa022871f39e65f74995b5082f9fae640f87dbfc68ac65",
+                    "c7138efd8535d6500c89ccc4ba3c273fdbe9203f59243deae90e543b33797b8d",
+                    "enum.harbor.exclude",ExcludeHarbor,HarborExcludeOriginal) ||
                 !signalSlot(tableHarborProps,0,0x22680a0) ||
                 !add(0x22680a0,0x62,
                     "bf5111d37095a48857cbce84e0cb1e339e6a1fbf744ee92fd52aa1f54bf862c4",
@@ -3376,6 +3459,10 @@ public:
         CommuterSecondNext=image_+(steam_?0x26964df:0x2692bff);
         expandCraft=reinterpret_cast<decltype(expandCraft)>(image_+(steam_?0xadde40:0xada4a0));
         HappinessDone=image_+(steam_?0xab7b0a:0xab416a);
+        HarborListsNext=image_+(steam_?0x79aa25:0x7970b5);
+        HarborEnd=image_+(steam_?0x79ae92:0x797522);
+        HarborLookup=image_+(steam_?0xb110a2:0xb0d702);
+        HarborAbort=image_+(steam_?0xb1156a:0xb0dbca);
         HarborProps::afterResetParent=image_+(steam_?0x1834b6ac:0x766690c);
         HarborProps::afterReadParent=image_+(steam_?0x1834e5ee:0x76677ae);
         Overlay::afterResetParent=image_+(steam_?0xfc907b7:0x73e7f67);

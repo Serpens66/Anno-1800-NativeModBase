@@ -84,7 +84,14 @@ The private path-color test uses the following group on 140057. A zero color is 
       <Mod4><PathColor>-256</PathColor></Mod4>
     </ModOp>
 
-The private harbor reader keeps AutoSpawnProps and AutoSpawnPropsFlat separate under 142306. Both lists support inheritance and can be cleared independently. The offline reader checks the lifetime of the two lists. Spawning and takeover behavior require separate tests.
+The private harbor reader keeps AutoSpawnProps and AutoSpawnPropsFlat separate under 142306. Both lists support inheritance and can be cleared independently. Both lists supply the manager with GUIDs and variant counts. Only the regular list excludes matches from the takeover candidate list. These paths were checked offline on both builds with simulated lookups. Actual spawning and takeover in the game remain unverified.
+
+    <ModOp Type="add" GUID="142306" Path="/Values/HarborPropFeature/AutoSpawnProps">
+      <Mod4>
+        <AutoSpawnProps><Item><PropAsset>80173</PropAsset></Item></AutoSpawnProps>
+        <AutoSpawnPropsFlat><Item><PropAsset>80163</PropAsset></Item></AutoSpawnPropsFlat>
+      </Mod4>
+    </ModOp>
 
 ## Offline evidence
 

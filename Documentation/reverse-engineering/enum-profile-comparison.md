@@ -600,6 +600,29 @@ temporary vectors on the game allocator. The common row is at
 6424F48/642A178. The manager at 796D70/79A6E0 uses both lists. The
 takeover routine at B0D650/B10FF0 compares only the regular one.
 
+The manager slot at 50D3A48/50D70D8 +8 calls 796D70/79A6E0.
+At 7970A0/79AA10 R14 holds the property. AX above seven originally
+branches to 797522/79AE92. The regular and flat loops read the ranges
+at +10 and +28 with a shared six-QWORD index in RSI. For each resolved
+159 property with a nonempty variant range at +18, the manager appends
+a GUID and variant count to the respective vector at +118 or +130.
+
+The takeover caller at B0687C and B0689E supplies the area, output and
+a WORD. B0D6F8/B11098 uses the same AX limit before looking up 142306.
+Both comparisons begin with `66 83 F8 07 0F 87`. B0D729/B110C9 stores
+the property in R15 and [RBP-51h]. The only remaining read of the WORD
+at [RBP+7Fh] selects the regular list at B0D879/B11219. A matching GUID
+skips to B0DB60/B11500. A missing property exits through B0DBCA/B1156A
+before the candidate walk.
+
+The private host keeps the immutable pair alive for each enclosing call
+and supplies it as row zero only to these loops. An absent row exits
+before selection. An existing empty list matches no building. The local
+harbor_use.inl fixture checks the original pair writes and comparisons,
+withdrawing the row during the first lookup. The next invocation is
+rejected. Collection lookup and candidate validity are supplied. The
+test stops before geometry, actual spawning or building removal.
+
 StreetOverlayFeature (140057, property 1B7) stores FactorySelection at
 +70 and its CurrentTargetHighlight at +A8. Eight DWORDs start at +B8.
 PathTexture follows at +D8. Reset at 20EBFA0/20EF950 leaves the colors
