@@ -1981,6 +1981,12 @@ Ubisoft 34203 / Steam 34201. Local anno_research b7f674c twin and refs, paired o
 
 IsValidReward F67600 / F6AFA0 +690 (80 BC 10 C0 0F 00 00 00) checks TLS+1574h with fallback 8. Players or SecondParty go directly to the unlock query. Others iterate 9B75D0 / 9BAF20. Prepared roster 0, 7, 170, 191 with independent role bindings. Per image 9,650 checks through the original roster and context switch, including 2,560 positive results from the substituted unlock query. Both success and failure preserve the selected extra viewer. For initial 169 the original roster loop skips the first restore and leaves 0 with these rows, while a direct check leaves 169. No full map generation, actual unlock or final reward grant tested.
 
+### ParticipantID owner role checks
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c twin and refs guided comparison against both images. 782630 / 785FA0 +26C passes the WORD at +4E into 783760 / 7870D0. After the FFFF rejection and the player shortcut, +A3 checks SecondParty for BX before setting the current participant. B0A8D0 / B0E270 +573 passes +4E in DX and R13W in R8W to 7A8520 / 7ABE90. After the two-player exit and earlier work, +18D checks SecondParty for R15W and +19C still requires ESI in 0..7. The three eight-entry tables target +5A, +42A and +1B8 respectively. Both comparisons substitute row 8 above 168.
+
+Private windows from +6E and +173 substitute the bound role only for 170..191. Per image, 1,318,440 checks each with 659,186 and 655,272 positive branches respectively. Includes both values of row 8 crossed with both extra roles, absent profiles, detached table and disabling the gates. Stops before context changes or subsequent owner effects.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

@@ -1252,7 +1252,7 @@ stock:
 ScopeDisplayProfile ENDP
 
 ; The original branches test SecondParty. Preserve their polarity and
-; separate player checks. All five continue with nonvolatile inputs.
+; separate player checks. These paths continue with nonvolatile inputs.
 EXTERN TakeoverOriginal:QWORD
 EXTERN TakeoverNext:QWORD
 TAKEOVER_GATE MACRO name, idx, key, cache
@@ -1278,6 +1278,10 @@ TAKEOVER_GATE ChangedOwnerRole,2,<word ptr [rdi+4eh]>,rdx
 TAKEOVER_GATE PriorOwnerRole,3,r14w,rsi
 TAKEOVER_GATE DamageSourceRole,4,di,r8
 TAKEOVER_GATE MilitaryShareRole,5,r14w,rcx
+; 783760 +A3 follows the player shortcut. 7A8520 +18D still
+; requires a player as the other party after the role check.
+TAKEOVER_GATE AttractivenessOwnerRole,6,bx,rcx
+TAKEOVER_GATE PreviousOwnerRole,7,r15w,r14
 
 ; The pirate owner takes a separate exit before the share checks.
 EXTERN MilitaryPirateOriginal:QWORD
