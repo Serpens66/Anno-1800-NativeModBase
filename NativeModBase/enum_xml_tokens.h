@@ -4,6 +4,9 @@
 #include "free_area_xml.h"
 #include "region_xml.h"
 #include <intrin.h>
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+#include "festival_mask.h"
+#endif
 
 namespace nmb::enum_xml {
 // A single trampoline per game helper, even when multiple families are
@@ -28,6 +31,9 @@ class Tokens {
         auto result=split_(input,out,unused,cursor);
         if (result) {
             region::xml::Capture::token(game_,caller,result);
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+            festivals::MaskRead::token(game_.compare,caller,result);
+#endif
             item_allocation::Fields::split(caller,result);
         }
         return result;

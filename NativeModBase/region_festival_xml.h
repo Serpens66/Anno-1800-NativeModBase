@@ -1,5 +1,8 @@
 #pragma once
 #include "region_pool_xml.h"
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+#include "festival_mask.h"
+#endif
 #include <mutex>
 #include <unordered_map>
 
@@ -14,13 +17,29 @@ class Catalog final {
     std::unordered_map<const Byte*,Entry> entries_;
     uint64_t serial_{};
     Byte *const code_,*const common_;
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+    Byte* const image_;
+    const bool steam_;
+#endif
     const RegionTable& names_;
     decltype(replacements::XmlColumns::enter) enter_;
 
+    static bool matches(const Byte* property,const Masks& masks) {
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+        // The extra bits live only in the companion. Retain the identity
+        // check against all eight untouched original words.
+        uint32_t stock[8]{};
+        constexpr auto low=(uint32_t{1}<<nmb::festivals::candidates.firstOrdinal)-1;
+        for (unsigned i=0;i<8;++i) stock[i]=masks[i]&low;
+        return !memcmp(property+0xcc0,stock,sizeof stock);
+#else
+        return !memcmp(property+0xcc0,masks.data(),32);
+#endif
+    }
     std::optional<Masks> find(const Byte* property) const {
         auto it=entries_.find(property);
         if (it==entries_.end() || !it->second.masks ||
-            memcmp(property+0xcc0,it->second.masks->data(),32)) return {};
+            !matches(property,*it->second.masks)) return {};
         return it->second.masks;
     }
     void capture(const Byte* target,const Byte* source,Byte* xml,const PoolCursor* cursor=nullptr) {
@@ -42,14 +61,25 @@ class Catalog final {
                 memcpy(&common,common_,4);
                 masks.fill(common);
             }
+#ifndef NMB_ENUM_FESTIVAL_TRIAL
             memcpy(masks.data(),target+0xcc0,32);
+#endif
         }
         if (xml) {
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+            for (unsigned j=0;j<8+names_.count;++j) {
+                auto name=j<8?RegionTable::fixed[j]:names_.rows[j-8].name;
+                if (!enter_(xml,name,0)) continue;
+                if (!nmb::festivals::MaskRead::decode(image_,steam_,masks[j],xml) ||
+                    !replacements::XmlColumns::leave(xml)) return;
+            }
+#else
             for (unsigned j=0;j<names_.count;++j) {
                 if (!enter_(xml,names_.rows[j].name,0)) continue;
                 reinterpret_cast<void(*)(uint32_t*,Byte*)>(code_+0x2278960)(&masks[8+j],xml);
                 if (!replacements::XmlColumns::leave(xml)) return;
             }
+#endif
             if (!replacements::XmlColumns::leave(xml) || !cursor->restored()) return;
         }
         std::lock_guard lock(mutex_);
@@ -58,7 +88,11 @@ class Catalog final {
     }
 public:
     Catalog(Byte* image,bool steam,const RegionTable& names)
-        :code_(image+(steam?0x39b0:0)),common_(image+(steam?0x642a6c4:0x6425494)),names_(names),
+        :code_(image+(steam?0x39b0:0)),common_(image+(steam?0x642a6c4:0x6425494)),
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+         image_(image),steam_(steam),
+#endif
+         names_(names),
          enter_(reinterpret_cast<decltype(enter_)>(image+0x8c250)) {}
     void reset(const Byte* target,const Byte* parent) { capture(target,parent,nullptr); }
     void decode(const Byte* target,const Byte* parent,Byte* xml) {
@@ -91,7 +125,7 @@ public:
         auto it=entries_.find(source);
         if (it!=entries_.end() && it->second.id==id) {
             auto masks=find(source);
-            if (masks && !memcmp(target+0xcc0,masks->data(),32)) {
+            if (masks && matches(target,*masks)) {
                 try { entries_.emplace(target,Entry{++serial_,masks}); }
                 catch (const std::bad_alloc&) {}
             }
