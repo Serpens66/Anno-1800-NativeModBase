@@ -26,7 +26,7 @@ bool fixedNames() {
 }
 
 enum Feature : unsigned { Parent=1, Types=2, Sockets=4, Trees=8, Items=16, Menus=32,
-    Base=Parent|Types|Sockets|Trees|Items, All=Base|Menus };
+    Festivals=64, Base=Parent|Types|Sockets|Trees|Items, Regional=Base|Menus, All=Regional|Festivals };
 struct Group { const char* name; unsigned feature,required; };
 constexpr Group groups[]{
     {"module-parent",Parent,Parent},
@@ -34,7 +34,8 @@ constexpr Group groups[]{
     {"sockets",Sockets,Parent|Types|Sockets},
     {"trees",Trees,Parent|Types|Sockets|Trees},
     {"items",Items,Parent|Types|Sockets|Items},
-    {"region-menus",Menus,All}
+    {"region-menus",Menus,Regional},
+    {"festivals",Festivals,Festivals}
 };
 NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_MODULE_PARENT,1,NMB_VOTE_NONE,0,0,nullptr},
@@ -42,16 +43,18 @@ NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_SOCKETS,1,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_TREES,1,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_ITEMS,1,NMB_VOTE_NONE,0,0,nullptr},
-    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_REGION_MENUS,NMB_ENUM_ARCHIVE_VERSION,NMB_VOTE_NONE,0,0,nullptr}
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_REGION_MENUS,NMB_ENUM_ARCHIVE_VERSION,NMB_VOTE_NONE,0,0,nullptr},
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_FESTIVALS,1,NMB_VOTE_NONE,0,0,nullptr}
 };
 unsigned active{},pending{},rejectIn{},rejectBit{Parent};
-bool unexpectedRequest{},legacyOnly{},legacyId{},missingMenu{};
+bool unexpectedRequest{},legacyOnly{},legacyId{},missingMenu{},missingFestivals{};
 const Group* group{};
 uint64_t __cdecl Begin(const char* id) {
     if (group || !id) return 0;
     for (const auto& candidate:groups) {
         if (strcmp(id,candidate.name)) continue;
         if (candidate.feature==Menus && (active & Base)!=Base) unexpectedRequest=true;
+        if (candidate.feature==Festivals && (active & Regional)!=Regional) unexpectedRequest=true;
         if (active & candidate.feature) return 0;
         group=&candidate;
         return candidate.feature;
@@ -74,6 +77,7 @@ const NmbCapability* __cdecl Find(const char* id) {
     for (auto& cap:caps) {
         if (strcmp(id,cap.id)) continue;
         if (missingMenu && !strcmp(id,NMB_CAP_FIXED_REGION_MENUS)) return nullptr;
+        if (missingFestivals && !strcmp(id,NMB_CAP_FIXED_FESTIVALS)) return nullptr;
         if (legacyOnly && &cap!=caps) return nullptr;
         return &cap;
     }
@@ -134,7 +138,10 @@ int wmain(int argc, wchar_t** argv) {
     missingMenu=true;
     if (!check(Base)) return 17;
     missingMenu=false;
-    constexpr unsigned fallback[]{0,Parent,Parent|Types,Base^Trees,Base^Items,Base};
+    missingFestivals=true;
+    if (!check(Regional)) return 20;
+    missingFestivals=false;
+    constexpr unsigned fallback[]{0,Parent,Parent|Types,Base^Trees,Base^Items,Base,Regional};
     static_assert(sizeof(fallback)/sizeof(*fallback)==sizeof(caps)/sizeof(*caps));
     for (auto& cap:caps) {
         const auto index=&cap-caps;
@@ -148,6 +155,7 @@ int wmain(int argc, wchar_t** argv) {
         cap.allowed_votes=NMB_VOTE_DENY;
         if (!check(fallback[index])) return 12;
         cap.allowed_votes=NMB_VOTE_NONE;
+        rejectBit=groups[index].feature;
         rejectIn=groups[index].feature;
         if (!check(fallback[index])) return 13;
         rejectIn=0;
@@ -155,6 +163,7 @@ int wmain(int argc, wchar_t** argv) {
     // A refusal inside the optional group must leave all earlier groups intact.
     rejectIn=Menus;
     for (const auto& dependency:groups) {
+        if (dependency.feature==Festivals) continue;
         rejectBit=dependency.feature;
         if (!check(Base)) return 18;
     }

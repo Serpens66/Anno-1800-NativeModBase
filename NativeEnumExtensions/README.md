@@ -14,6 +14,7 @@ Use the numbered value directly in the existing XML field. Two mods using the sa
 | FreeAreaType | Mod11–Mod246 | 20–255 |
 | ItemAllocation | Mod21–Mod41 | 43–63 |
 | Region | Mod4–Mod27 | 8–31, save IDs 12–35 |
+| FestivalType | Mod1–Mod7 | 25–31, action and condition IDs 58–64 |
 
 For example, set the building family in one mod and the matching parent field on a compatible module in another.
 
@@ -99,15 +100,40 @@ The private harbor reader keeps AutoSpawnProps and AutoSpawnPropsFlat separate u
       </Mod4>
     </ModOp>
 
+## Fixed FestivalType
+
+Check for an active `enum.festival.fixed.v1` on every load. It requires the regional tables. A running festival saves its numeric position directly. Loading it with an older host or disabled extension is unsafe. Removing a content mod while retaining the extension leaves the number defined. The saved bonus and effects can outlive that mod.
+
+Define a row on 141893, then include its name in the region's AllowedFestivals list. This example adds a row and a list for an additional region with no existing list. For an existing region keep its other allowed entries. Coordinate use of the slots across all mods.
+
+    <ModOp Type="add" GUID="141893" Path="/Values/IncidentFestival/FestivalTypes">
+      <Mod7>
+        <BonusAttractiveness>337</BonusAttractiveness>
+        <Effects><Item><Effect>141896</Effect></Item></Effects>
+        <Weight>25</Weight>
+        <FestivalName>20108</FestivalName>
+        <FestivalIcon>20105</FestivalIcon>
+      </Mod7>
+    </ModOp>
+    <ModOp Type="add" GUID="141893" Path="/Values/IncidentFestival/FestivalsPerRegion">
+      <Mod4><AllowedFestivals>Mod7</AllowedFestivals></Mod4>
+    </ModOp>
+
+The regional mask ends at bit 31. Mod8 would require another word. The explicit quest action uses `<FestivalType>Mod7</FestivalType>` and bypasses the regional draw. Use `<CheckFestival>Mod7</CheckFestival>` with an active, type-sensitive condition. The [paired analysis and offline tests](../Documentation/reverse-engineering/enum-profile-comparison.md#festival-action-and-condition-fields) cover both fields. The complete quest and natural happiness threshold remain untested.
+
+The private Ubisoft 34203 build at `e1463ef` used the regional draw on a copy of Luttengraven. Mod4 allowed only Mod7. The manual save, reload without a new start and an autosave retained position 31, bonus 337, effect 141896 and start time 1655000. The stop command cleared the active type. The Old World allowed only Mod1. Position 25, bonus 313, effect 141896 and start time 1732200 survived removing the two test mods, saving and reactivating them. The island icon disappeared without its row and returned on reactivation. Both tooltips showed Beer Festival because stock tooltip 501213 uses the first effect to select its headline and icon. A different FestivalName alone cannot change that rule.
+
+Local evidence is in `ModDrafts/EnumLab/out/fixed-c1-fixture` and `fixed-b2-live/festival_check.py`. Steam 34201 has offline coverage only.
+
 ## Adding a category
 
 Use the shared [fixed slot ranges](../NativeModBase/fixed_enum_slots.h) for every new category. Continue the existing ModN sequence. For a category without Mod slots, check both builds for a free Mod1 name first. Add a range only after auditing its consumers, sentinel values and storage. Preserve published numbers when extending it. Check the first and last names, the first unsupported number and stock controls in both builds. Verify persistence separately wherever the game stores a value.
 
-ParticipantID, FestivalType, DifficultyCategory, GenericPopup, AttackType and AttackableType have no additional slots in this build. ParticipantID must preserve the special ordinal 169. Region-specific festival settings use the existing FestivalType values.
+ParticipantID, DifficultyCategory, GenericPopup, AttackType and AttackableType have no additional slots in this build. ParticipantID must preserve the special ordinal 169.
 
 ## Offline evidence
 
-The `enum_descriptor` test checks every additional ModN spelling in the six ranges against independently specified endpoints. The regular DLL requests only fixed tables, parent selection and fixed menu edits. Registration and owner-directory tests build separately.
+The `enum_descriptor` test checks every additional ModN spelling in the seven ranges against independently specified endpoints. The regular DLL requests only fixed tables, parent selection and fixed menu edits. Registration and owner-directory tests build separately.
 
 The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves.
 

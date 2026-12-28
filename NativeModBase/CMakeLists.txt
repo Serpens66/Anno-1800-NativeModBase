@@ -39,7 +39,8 @@ add_library(NativeModBase MODULE host.cpp hooks.asm enum_building_calls.asm blue
 target_compile_features(NativeModBase PRIVATE cxx_std_20)
 target_compile_options(NativeModBase PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
 target_compile_definitions(NativeModBase PRIVATE NMB_ENUM_SOCKETS NMB_ENUM_TREES NMB_ENUM_ALLOCATIONS
-    NMB_ENUM_REGION_TRIAL NMB_FIXED_REGION_TRIAL NMB_ENUM_REWARD_TRIAL WIN32_LEAN_AND_MEAN NOMINMAX)
+    NMB_ENUM_REGION_TRIAL NMB_FIXED_REGION_TRIAL NMB_ENUM_REWARD_TRIAL NMB_ENUM_FESTIVAL_TRIAL
+    WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(NativeModBase PRIVATE minhook bcrypt nmb_ffi)
 set_target_properties(NativeModBase PROPERTIES SUFFIX ".asi")
 
