@@ -21,6 +21,7 @@ struct Owner {
     c::Source source;
     c::Bindings bindings;
     c::Group group;
+    bool available{true}; // Protected by mutex, like the owner map.
     Owner(Ticket t,c::Source s,c::Bindings b)
         :ticket(std::move(t)),source(s),bindings(std::move(b)),
          group(scheduler::base,scheduler::steam?c::steam:c::ubisoft) {}
@@ -36,17 +37,24 @@ inline Ticket pin(Byte* manager) {
 inline Byte* manager() {
     return scheduler::field<Byte*>(scheduler::base,(scheduler::steam?c::steam:c::ubisoft).manager);
 }
-inline std::shared_ptr<Owner> findOwner(Byte* parent) {
+inline std::shared_ptr<Owner> findOwner(Byte* parent,bool configuring=false) {
     std::lock_guard lock(mutex);
     auto it=owners.find(parent);
-    return it==owners.end()?nullptr:it->second;
+    return it==owners.end() || (!configuring && !it->second->available)?nullptr:it->second;
 }
 
 // The original loop has already processed its eight slots. Keep the
 // extra rows separate from parent+48, the start of the building map.
 inline void configureChildren(Byte* parent) {
-    auto owner=findOwner(parent);
-    if (!owner || pin(manager())!=owner->ticket) return;
+    auto owner=findOwner(parent,true);
+    if (!owner) return;
+    // The setup pass can leave partially written children. Keep the
+    // allocation for reset or retry, but hide it from all runtime queries.
+    {
+        std::lock_guard lock(mutex);
+        owner->available=false;
+    }
+    if (pin(manager())!=owner->ticket) return;
     auto config=c::read<Byte*>(parent,anno1800::game::RegionConstructionRuntime::config.offset);
     if (!config) return;
     using Config=anno1800::game::RegionConstructionAI;
@@ -67,12 +75,12 @@ inline void configureChildren(Byte* parent) {
     auto rows=snapshot->streets(property);
     if (property && !rows) return;
     for (auto id:owner->bindings.identities()) {
-        if (!registry.matchesRegion(id.guid,id.ordinal) || findOwner(parent)!=owner ||
+        if (!registry.matchesRegion(id.guid,id.ordinal) || findOwner(parent,true)!=owner ||
             pin(manager())!=owner->ticket) return;
         auto prepare=[&](Byte* child) {
             if (!selection.initialize(owner->group,owner->source,id)) return false;
             c::streets(child,rows?rows->get(id.ordinal):nullptr,registry);
-            return findOwner(parent)==owner && pin(manager())==owner->ticket;
+            return findOwner(parent,true)==owner && pin(manager())==owner->ticket;
         };
         if (!graph.build(owner->group,owner->source,id,prepare)) return;
         auto child=owner->group.get(owner->source,id);
@@ -81,6 +89,9 @@ inline void configureChildren(Byte* parent) {
         else if (!ornaments.build(owner->group,owner->source,id,row->view())) return;
         if (!c::limits(child,limits,insert)) return;
     }
+    if (pin(manager())!=owner->ticket) return;
+    std::lock_guard lock(mutex);
+    owner->available=true;
 }
 inline void (*afterChildren)(Byte*){};
 __declspec(noinline) inline void Configure(Byte* parent) {
@@ -100,7 +111,7 @@ inline Byte* lookup(const Byte* context) {
     if (!id || pin(manager())!=row->ticket) return nullptr;
     std::lock_guard lock(mutex);
     auto it=owners.find(parent);
-    return it!=owners.end() && it->second==row?row->group.get(row->source,*id):nullptr;
+    return it!=owners.end() && it->second==row && row->available?row->group.get(row->source,*id):nullptr;
 }
 
 inline bool confirmed(const Ticket&,const Byte*,uint32_t,uint16_t);
@@ -220,6 +231,7 @@ __declspec(noinline) inline void Reset(Byte* parent) {
         } else if (!row || pin(manager())!=row->ticket || !row->group.reset(row->source)) return;
         if (pin(manager())!=row->ticket) return;
         std::lock_guard lock(mutex);
+        row->available=true;
         owners.try_emplace(parent,row);
     } catch (const std::bad_alloc&) {
         // The native reset has already completed. Drop incomplete extras.
