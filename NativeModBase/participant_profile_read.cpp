@@ -46,6 +46,13 @@ bool MatchesPartyEvent(void* owner,uint16_t id) noexcept {
     return nmb::participant::readers.read(owner,id,flags) && (flags.secondParty || flags.pirate);
 }
 
+void *SecondRouteOriginal[2]{},*SecondRouteAllow[2]{},*SecondRouteCheck[2]{},*SecondRouteReject[2]{};
+unsigned SecondPartyRoute(void* owner,uint16_t id) noexcept {
+    nmb::participant::ProfileFlags flags;
+    if (!nmb::participant::readers.read(owner,id,flags)) return 0;
+    return flags.secondParty?2u:1u;
+}
+
 void *SecondGateOriginal[2]{},*SecondGateBranch[2]{};
 bool IsNonSecondOwner(void* owner,uint16_t id) noexcept {
     nmb::participant::ProfileFlags flags;

@@ -241,6 +241,63 @@ stock:
     jmp qword ptr [SecondGateOriginal+8]
 SecondPartyCollect ENDP
 
+EXTERN SecondPartyRoute:PROC
+EXTERN SecondRouteOriginal:QWORD
+EXTERN SecondRouteAllow:QWORD
+EXTERN SecondRouteCheck:QWORD
+EXTERN SecondRouteReject:QWORD
+; 1400D50 / 1404710. Even the second-party shortcut still has to
+; pass the packed field filter. Other profiles need list membership.
+SecondPartyMembership PROC
+    cmp r10w,170
+    jb stock
+    cmp r10w,191
+    ja stock
+    ; Original caller home slots after push rbx and sub rsp,20h.
+    mov [rsp+30h],rdx
+    mov [rsp+38h],r10
+    mov [rsp+40h],r11
+    movzx edx,r10w
+    call SecondPartyRoute
+    mov rdx,[rsp+30h]
+    mov r10,[rsp+38h]
+    mov r11,[rsp+40h]
+    test eax,eax
+    jz reject
+    cmp eax,2
+    je allow
+    jmp qword ptr [SecondRouteCheck]
+allow:
+    jmp qword ptr [SecondRouteAllow]
+reject:
+    jmp qword ptr [SecondRouteReject]
+stock:
+    jmp qword ptr [SecondRouteOriginal]
+SecondPartyMembership ENDP
+
+; 108DA50 / 10913F0. A missing profile must not take the fallback
+; predicate that is available to an existing non-second-party owner.
+SecondPartyComponent PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    movzx edx,ax
+    mov rcx,rbx
+    call SecondPartyRoute
+    test eax,eax
+    jz reject
+    cmp eax,2
+    je allow
+    jmp qword ptr [SecondRouteCheck+8]
+allow:
+    jmp qword ptr [SecondRouteAllow+8]
+reject:
+    jmp qword ptr [SecondRouteReject+8]
+stock:
+    jmp qword ptr [SecondRouteOriginal+8]
+SecondPartyComponent ENDP
+
 ; 2F4980, 2F60A0 and 2F6490 after their state-2 relationship check.
 ; The original GUID lookup still needs the cache and the real owner ID.
 THIRD_GATE MACRO name, idx, ownerWord
