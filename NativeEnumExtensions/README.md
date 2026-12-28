@@ -13,13 +13,14 @@ Use the numbered value directly in the existing XML field. Two mods using the sa
 | SocketScopeRadiusOverlapCategory | Mod21–Mod65529 | 26–65534 |
 | FreeAreaType | Mod11–Mod246 | 20–255 |
 | ItemAllocation | Mod21–Mod41 | 43–63 |
+| Region | Mod4–Mod27 | 8–31, save IDs 12–35 |
 
 For example, set the building family in one mod and the matching parent field on a compatible module in another.
 
     <UniqueType>Mod21</UniqueType>
     <ModuleParentType>Mod21</ModuleParentType>
 
-These are separate field examples. Keep the usual Area scope and compatible module definitions. Parent selection is automatic. Check the host report for the active capabilities before testing. Region is still confined to the private test host.
+These are separate field examples. Keep the usual Area scope and compatible module definitions. Parent selection is automatic. Check the host report for the active capabilities before testing. For Region, verify that `enum.region.fixed.menus.v1` is active. The module requires both tree and item support for this group.
 
 ## Ubisoft 34203 single-player checks
 
@@ -31,9 +32,9 @@ Local fixtures and independent save readers are in `ModDrafts/EnumLab/out/fixed-
 - In the Old World the lumberjack used `<FreeAreaType>Mod11</FreeAreaType>` with a matching `<Mod11>` entry under Region/Trees. The New World used Mod246. After loading, building a second kiln and switching back, 52 of 68 New World cells retained byte 255, 16 cleared and 17 were added. Neither region showed a conversion from an extended byte to 1 in that comparison. In a separate Old World run without the content mod, 216 of 234 Mod11 cells retained byte 20, four cleared and 14 changed to 1. All 14 had new or changed growth timestamps. Replanting is plausible, but the intermediate state is unknown.
 - In two copies of the same harbor save, the frigate kept Ship, SailShip and Warship. Adding Mod41 to SocketAllocation allowed the Mod41 cannon and rejected Mod21. With Mod21 instead, both sockets rejected the Mod41 cannon and the Mod21 cannon worked alongside the stock ensign. The ship filter found the two items using separate search terms and displayed the configured labels. The Mod41 item survived removal and reactivation of the content mod. On the same salvager at the same quest site, weights 0/1 awarded item 191855. Reloading and applying +1 to Mod21 and −1 to Mod41 via buff 112905 awarded 191854.
 
-## Fixed Region trial on Ubisoft 34203
+## Fixed Region on Ubisoft 34203
 
-Only the private six-category host was tested here. It defines Mod4–Mod27 at positions 8–31 with IDs 12–35. A number alone creates no session. Use a separate Region asset, map template and session. The local Region and map fixtures inherit from 5000000 and 110933 respectively. The session uses the SessionModerate template alongside 110934. These examples belong to separate fields.
+The initial gameplay checks below used the private six-category host. The regular host uses the same fixed positions and IDs. Map settings store the position. AssociatedRegion uses the save ID. A number alone creates no session. Use a separate Region asset, map template and session. The local Region and map fixtures inherit from 5000000 and 110933 respectively. The session uses the SessionModerate template alongside 110934. These examples belong to separate fields.
 
     <RegionID>Mod4</RegionID>
     <TemplateRegion>Mod4</TemplateRegion>
@@ -53,6 +54,10 @@ Local reproduction uses `ModDrafts/EnumLab/out/fixed-b2-live/README.md` and the 
 - Mod27 retained position 31 and menu ID 35 in `port27.a7s` and the subsequent session backup. The third left pin held 1010343. The backup added that residence to the trading post and market in area 10883.
 - A fresh Mod27 copy saved as `assoc27` and reloaded before writing `again27` retained ID 35 for 28 participants and ID 1 for 34 in the Old World. Check both using `transfer_check.py`. Earlier trial saves with empty AssociatedRegion values cannot supply the lost ID.
 - Run `region_check.py` and `region_objects.py` on local copies. Session GUID 1500009863 had session ID 3 in these trials. No additional ConstructionAI groups or ActiveRegions entries were present in that session. Their extended IDs have only offline coverage. Steam 34201 has offline coverage only.
+
+For a shorter city-size list in an extra region, an invalid saved index is recomputed from current population. A valid stage keeps the normal progression rules. The stock regions use the original calculation. In the local `fixed-b2-happiness` test a change from three stages to one took Luttengraven from index 2 to 0 and changed the contribution from −6 to −3. The eight Old World records retained their values.
+
+The newspaper's ActiveInRegion mask (140066) must explicitly include a new region. Its session must resolve to a loaded Region asset. This condition alone does not generate an article.
 
 The private commuter vehicle test reads additional rows in 141647. For a region using the same vehicle as the Old World, the following XML supplies its GUID. The test covers selection for the route and ship update. It does not establish a pier connection or measure transferred workforce in play.
 

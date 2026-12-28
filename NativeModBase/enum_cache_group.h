@@ -33,6 +33,27 @@ inline std::optional<ai::Plan> children;
 #endif
 inline size_t firstRange{},endRange{};
 
+// Only before hook creation. No trampoline or callback has been published.
+inline void discardStaged() {
+    owner=nullptr;
+    allocations.reset();
+    text.configEntry=nullptr;
+    labels={};
+    weights={};
+    fields={};
+#ifdef NMB_ENUM_REGION_TRIAL
+    children.reset();
+    replacements.reset();
+#endif
+    buildings.reset();
+    regional.reset();
+    walks.reset();
+    draw::routes.reset();
+    properties.reset();
+    cache.reset();
+    text.routes.reset();
+}
+
 // Serialized host setup, before creation. The registry itself must keep
 // its address because the reader checks use it again before publication.
 inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
@@ -42,22 +63,9 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
     const auto offset=prior.hooks().size();
     auto oldBase=scheduler::base;
     auto oldSteam=scheduler::steam;
-    if (!scheduler::prepare(registry,imageBase,steamProfile)) return false;
+    if (!scheduler::prepare(registry,imageBase,steamProfile,regionalRewards)) return false;
     auto restore=[&] {
-        labels={};
-        weights={};
-        fields={};
-#ifdef NMB_ENUM_REGION_TRIAL
-        children.reset();
-        replacements.reset();
-#endif
-        buildings.reset();
-        regional.reset();
-        walks.reset();
-        draw::routes.reset();
-        properties.reset();
-        cache.reset();
-        text.routes.reset();
+        discardStaged();
         scheduler::base=oldBase;
         scheduler::steam=oldSteam;
         registry=std::move(prior);

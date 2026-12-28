@@ -35,10 +35,11 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS cmake/harden_minh
 # initialization even for an uncontended mutex (MSVC 14.41 default faults).
 add_compile_definitions($<$<COMPILE_LANGUAGE:CXX>:_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR>)
 
-add_library(NativeModBase MODULE host.cpp hooks.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp module_parent_hooks.cpp)
+add_library(NativeModBase MODULE host.cpp hooks.asm enum_building_calls.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp module_parent_hooks.cpp)
 target_compile_features(NativeModBase PRIVATE cxx_std_20)
 target_compile_options(NativeModBase PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
-target_compile_definitions(NativeModBase PRIVATE NMB_ENUM_SOCKETS NMB_ENUM_TREES NMB_ENUM_ALLOCATIONS WIN32_LEAN_AND_MEAN NOMINMAX)
+target_compile_definitions(NativeModBase PRIVATE NMB_ENUM_SOCKETS NMB_ENUM_TREES NMB_ENUM_ALLOCATIONS
+    NMB_ENUM_REGION_TRIAL NMB_FIXED_REGION_TRIAL NMB_ENUM_REWARD_TRIAL WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(NativeModBase PRIVATE minhook bcrypt nmb_ffi)
 set_target_properties(NativeModBase PROPERTIES SUFFIX ".asi")
 

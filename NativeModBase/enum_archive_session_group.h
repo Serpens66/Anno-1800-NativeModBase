@@ -9,7 +9,7 @@ namespace nmb::enum_archive::live::sessions {
 class StartupGroup {
     using Guard=item_allocation::HookCheck;
     Byte* base_{};
-    bool steam_{};
+    bool steam_{},fixedRegions_{};
 #if defined(NMB_ENUM_TREES) || defined(NMB_ENUM_TREE_TRIAL)
     static constexpr bool trees=true;
 #else
@@ -17,6 +17,9 @@ class StartupGroup {
 #endif
     std::array<HookSpec,std::size(targets)+(trees?std::size(tree::targets):0)> specs_{};
     const HookRegistry* owner_{};
+    std::span<const HookSpec> specs() const {
+        return std::span(specs_).first(selectedTargets(fixedRegions_).size()+(trees?std::size(tree::targets):0));
+    }
     template<class Check>
     bool ranges(Check check) const {
         auto slot=[&](size_t rva,size_t length){return check(base_+rva,length);};
@@ -27,9 +30,9 @@ class StartupGroup {
                 !slot(steam_?0x8d3858:0x8cff08,5)) return false;
         }
 #ifdef NMB_FIXED_REGION_TRIAL
-        if (!slot(steam_?0x148f7a0:0x148bde0,10)) return false;
+        if (fixedRegions_ && (!slot(0x99720-5,21) || !slot(steam_?0x148f7a0:0x148bde0,10))) return false;
 #endif
-        for (auto& edge:edges) if (!slot(edge[steam_],5)) return false;
+        for (auto& edge:selectedEdges(fixedRegions_)) if (!slot(edge[steam_],5)) return false;
         for (auto v:{steam_?0x50eb2f0:0x50e7c60,steam_?0x50ecba8:0x50e9518})
             if (!slot(v+0xa8,8) || !slot(v+0x108,8)) return false;
         const auto tasks=steam_?0x50515d0:0x504e550;
@@ -39,7 +42,14 @@ class StartupGroup {
             slot((steam_?0x50e2e98:0x50df808)+8,8) && slot(0xb33cf,2) && slot(0xc8875,3);
     }
     bool clear(const HookRegistry& registry) const {
-        if (!Guard::available(registry,specs_,nullptr,false)) return false;
+        if (registry.rejection()) return false;
+        // Only staged entries have a valid target and participate in reservations.
+        for (auto& spec:specs()) {
+            auto range=guarded_range(spec);
+            if (!range) return false;
+            for (auto r:registry.reservations())
+                if (r.begin<range->end && range->begin<r.end) return false;
+        }
         return ranges([&](Byte* address,size_t length){
             auto begin=reinterpret_cast<uintptr_t>(address);
             auto overlaps=[&](HookRange r){return r.begin<begin+length && begin<r.end;};
@@ -50,18 +60,19 @@ class StartupGroup {
     }
 public:
     bool owns(const void* target) const {
-        if (owner_) for (auto& spec:specs_) if (target==spec.target) return true;
+        if (owner_) for (auto& spec:specs()) if (target==spec.target) return true;
         return false;
     }
-    bool stage(HookRegistry& registry,HookRegistry& reserved,Byte* imageBase,bool isSteam) {
+    bool stage(HookRegistry& registry,HookRegistry& reserved,Byte* imageBase,bool isSteam,bool fixedRegions=true) {
         if (owner_ || !imageBase || &registry==&reserved) return false;
         auto pending=registry,claims=reserved;
         const auto startIndex=pending.hooks().size();
-        if (!prepare(pending,imageBase,isSteam) ||
-            (trees && !tree::prepare(pending,imageBase,isSteam)) || pending.hooks().size()!=startIndex+specs_.size()) return false;
+        fixedRegions_=fixedRegions;
+        if (!prepare(pending,imageBase,isSteam,fixedRegions_) ||
+            (trees && !tree::prepare(pending,imageBase,isSteam)) || pending.hooks().size()!=startIndex+specs().size()) return false;
         base_=imageBase;
         steam_=isSteam;
-        for (size_t i=0;i<specs_.size();++i) {
+        for (size_t i=0;i<specs().size();++i) {
             specs_[i]=pending.hooks()[startIndex+i];
             if (!claims.require(specs_[i])) return false;
         }
@@ -74,9 +85,10 @@ public:
         return true;
     }
     bool verify(const HookRegistry& registry,bool enabled) const {
-        if (&registry!=owner_ || !clear(registry) || !dependencies(base_,steam_) ||
+        if (&registry!=owner_ || !clear(registry) || !dependencies(base_,steam_,fixedRegions_) ||
             (trees && !tree::dependencies(base_,steam_))) return false;
-        for (size_t i=0;i<specs_.size();++i) {
+        auto selected=selectedTargets(fixedRegions_);
+        for (size_t i=0;i<specs().size();++i) {
             auto& spec=specs_[i];
             bool found=false;
             for (auto& h:registry.hooks())
@@ -84,7 +96,7 @@ public:
                     h.guarded_before==spec.guarded_before && h.guarded_after==spec.guarded_after &&
                     !strcmp(h.id,spec.id)) found=true;
             Byte code[16]{};
-            const auto& target=i<std::size(targets)?targets[i]:tree::targets[i-std::size(targets)];
+            const auto& target=i<selected.size()?selected[i]:tree::targets[i-selected.size()];
             auto entry=target.u==0x736310?Guard::Entry::SessionGroup:Guard::Entry::Five;
             if (!found || !*spec.original || !Guard::read(spec.target,code,sizeof code) ||
                 !Guard::verifyEntry(spec,code,enabled,entry) ||

@@ -101,16 +101,20 @@ public:
         return false;
     }
     bool stage(HookRegistry& registry,HookRegistry& reserved,Byte* image,bool steam,TreeLoader::Log log) {
+#if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
+        // The RegionID capture wraps the same native read and its virtual
+        // reset. Share it only when the regional cache is being staged.
+        if (enum_sources::draw::routes)
+            return stageWith<enum_sources::regional_fields::regionId>(registry,reserved,image,steam,log);
+#endif
+        return stageWith<nullptr>(registry,reserved,image,steam,log);
+    }
+private:
+    template<TreeLoader::Adapter adapter>
+    bool stageWith(HookRegistry& registry,HookRegistry& reserved,Byte* image,bool steam,TreeLoader::Log log) {
         if (owner_ || !image || &registry==&reserved || !TreeLoader::sites(image,steam)) return false;
         auto pending=registry,claims=reserved;
         table_=image+(steam?0x52ef7a0:0x52ec070);
-#if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
-        // The RegionID capture wraps the same native read and its virtual
-        // reset. Never install a second reader when the cache owns this one.
-        constexpr TreeLoader::Adapter adapter=enum_sources::regional_fields::regionId;
-#else
-        constexpr TreeLoader::Adapter adapter=nullptr;
-#endif
         specs_=TreeLoader::specs<adapter>(image,steam);
         if constexpr (adapter!=nullptr)
             if (!sharedEntry(registry,reserved,specs_.back())) return false;
@@ -135,6 +139,7 @@ public:
         owner_=&registry;
         return true;
     }
+public:
     MH_STATUS install(const HookRegistry& registry) {return consumers_.install(registry);}
     bool verify(const HookRegistry& registry,bool enabled) const {
         if (&registry!=owner_ || !clear(registry) || !consumers_.verify(registry,enabled) ||

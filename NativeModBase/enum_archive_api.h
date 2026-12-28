@@ -16,7 +16,7 @@
    The host owns the resulting immutable directory and numeric translations.
    Confirmation alone does not publish the world or permit saving. */
 enum { NMB_ENUM_STAGE=1, NMB_ENUM_CONFIRM=2, NMB_ENUM_PIN=3, NMB_ENUM_FIXED_MENU=4 };
-/* Private fixed Region trial only. Same three PIN payload sizes.
+/* Fixed Region menus. Same three PIN payload sizes.
    owner is empty and name is the canonical ModN. A missing record
    requires copy_record(NULL,0) before creating the first menu. */
 #define NMB_CAP_FIXED_REGION_MENUS "enum.region.fixed.menus.v1"

@@ -450,7 +450,7 @@ inline Lease stageSelected(WorldKey key,const sd::MetaField& input) {
         } else if (input.status!=sd::FieldStatus::Missing || !input.bytes.empty()) return {};
         result->generation=key.generation;
         result->receipt=receipt;
-        // Only the private Region trial currently supplies this table.
+        // Only a complete fixed Region group supplies this table.
         // Match every XML row before handing the routes to a session job.
         if (selected->regions.count) {
             auto routes=region::ActiveRegions::makeFixed(image,steam,&selected->regions);
@@ -777,9 +777,7 @@ inline const Entry entries[]{
 };
 struct Check { size_t u,s; const char* bytes; };
 inline constexpr Check helpers[]{
-#ifdef NMB_FIXED_REGION_TRIAL
-    {0x99720,0x99720,"\x48\x89\x5c\x24\x08\x48\x89\x6c\x24\x10\x48\x89\x74\x24\x18\x57"},
-#endif
+    // The integer codec at 99720 is checked with the optional Region session routes.
     {0x98f20,0x98f20,"\x48\x89\x5c\x24\x10\x48\x89\x74\x24\x18\x57\x48\x83\xec\x40\x48"},
     {0x99860,0x99860,"\x48\x89\x5c\x24\x08\x48\x89\x6c\x24\x10\x48\x89\x74\x24\x18\x57"},
     {0x98ec0,0x98ec0,"\x48\x89\x5c\x24\x10\x48\x89\x74\x24\x18\x57\x48\x83\xec\x20\x48"},

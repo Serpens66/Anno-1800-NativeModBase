@@ -191,13 +191,7 @@ public:
         if(!CellPlan::requireCount(counter,image,steam,count,count_)) return false;
         const auto& region=(steam?nmb::place::Steam:nmb::place::Ubisoft).regionProperty;
         specs_={{
-#if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
-            // RewardHooks::regionView already routes the tree return PCs.
-            {"enum.reward.region",image+region.rva,reinterpret_cast<void*>(enum_sources::draw::Region),
-                reinterpret_cast<void**>(&enum_sources::draw::regionGetter),5,region.size},
-#else
             {"FreeAreaType.Region",image+region.rva,reinterpret_cast<void*>(regionProperty),reinterpret_cast<void**>(&region_),5,region.size},
-#endif
             {"FreeAreaType.Property",image+(steam?0x202a690:0x2026ce0),reinterpret_cast<void*>(property),reinterpret_cast<void**>(&getter_),5,0xfd},
             counter.hooks().front(),
             {"FreeAreaType.Neighbor",image+(steam?0xd76890:0xd72ef0),reinterpret_cast<void*>(neighbor),reinterpret_cast<void**>(&neighbor_),5,0x130},
@@ -208,7 +202,12 @@ public:
             {}
         }};
 #if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
-        if (!enum_sources::draw::routes || !sharedEntry(pending,claims,specs_.front())) return false;
+        if (enum_sources::draw::routes) {
+            // RewardHooks::regionView already routes the tree return PCs.
+            specs_.front()={"enum.reward.region",image+region.rva,reinterpret_cast<void*>(enum_sources::draw::Region),
+                reinterpret_cast<void**>(&enum_sources::draw::regionGetter),5,region.size};
+            if (!sharedEntry(pending,claims,specs_.front())) return false;
+        }
 #endif
         for(size_t i=0;i+1<specs_.size();++i)
             if(!pending.require(specs_[i]) || !claims.require(specs_[i])) return false;

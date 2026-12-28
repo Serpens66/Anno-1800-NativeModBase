@@ -71,11 +71,11 @@ See the [diagnostic contract](../Documentation/reverse-engineering/native-modbas
 
 Use the matching [NativeEnumExtensions module](../NativeEnumExtensions/README.md#fixed-slots) and the [fixed table API](unique_types_api.h). The module selects the features. The host owns the startup edits, loader, XML, cache, world and gameplay hooks. NativeFixes is optional.
 
-Each group requests the prerequisites in order. The parent hook can run alone. Fixed UniqueType requires that hook. Socket groups and radius categories require both. FreeAreaType and ItemAllocation each require the socket group. The regular host offers no dynamic enum callbacks. Tree replay still checks the active world, session and manager. The ordinary UniqueType archive reader uses the extended table directly.
+Each group requests the prerequisites in order. The parent hook can run alone. Fixed UniqueType requires that hook. Socket groups and radius categories require both. FreeAreaType and ItemAllocation each require the socket group. Fixed Region requires both and exactly one group subscribed to `enum.region.fixed.menus.v1`. Its callback edits a player's menu record for a fixed slot. There are no dynamic enum registrations. Tree replay still checks the active world, session and manager. The ordinary UniqueType archive reader uses the extended table directly.
 
 Check the activation report for each capability. A clean socket preflight failure retains UniqueType. A rejected tree or item preflight can leave the other category active. After a later hook verification or publication failure restart before using any affected save.
 
-The dynamic predecessor had Ubisoft 34203 single-player coverage for group conflicts, radius placement, relocation, demolition, reload and removal of the provider. The fixed version requires a fresh gameplay check. Steam 34201 has offline coverage only.
+If the combined Region preflight fails, the host discards the staged hooks before creation and checks the independent groups again. A modified shared Region reader can also disable tree support. With no Region request, the original tree reader and item resolver remain independent of regional data. The fixed groups have Ubisoft 34203 single-player checks described in the module README. Steam 34201 has offline coverage only.
 
 ## Offline verification and staging
 

@@ -2,7 +2,7 @@
 #include "enum_archive_live.h"
 #include "enum_archive_session.h"
 
-// Private paired-image trials only. No ordinary enum capability requests these.
+// Tree replay shares the session hooks. Only fixed Regions need the extra field readers.
 namespace nmb::enum_archive::live::sessions {
 using Producer=SessionWrites::Producer;
 inline Unary worker{},before{};
@@ -204,41 +204,43 @@ inline void Requirement(void* db,const char* key,uint16_t* value,uint16_t fallba
 }
 #endif
 inline region::ActiveRegions::Original regionRow{};
-inline void RegionRow(void* db,uint16_t* ordinal) {
+template<bool fixedRegions> inline void RegionRow(void* db,uint16_t* ordinal) {
     auto error=GetLastError();
     auto pc=_ReturnAddress();
     if (image && db && ordinal) {
 #ifdef NMB_FIXED_REGION_TRIAL
-        // AssociatedRegion is optional. Its outer "value" is already open.
-        // The native caller owns presence and stores the returned WORD.
-        const bool transferRead=site(pc,0x1025e93,0x1029833);
-        if ((transferRead || site(pc,0x10261e9,0x1029b89)) &&
-            transferRead==bool(read<uint8_t>(db,off::FileDb::reading.offset))) {
-            auto route=transferRead?SessionRead::construction(db):SessionWrites::Frame::construction(db);
-            if (route && route->names.isFixed()) {
-                if (!enabled()) {
-                    if (transferRead) SessionRead::rejectField(db);
-                    else SessionWrites::Frame::rejectField(db);
+        if constexpr (fixedRegions) {
+            // AssociatedRegion is optional. Its outer "value" is already open.
+            // The native caller owns presence and stores the returned WORD.
+            const bool transferRead=site(pc,0x1025e93,0x1029833);
+            if ((transferRead || site(pc,0x10261e9,0x1029b89)) &&
+                transferRead==bool(read<uint8_t>(db,off::FileDb::reading.offset))) {
+                auto route=transferRead?SessionRead::construction(db):SessionWrites::Frame::construction(db);
+                if (route && route->names.isFixed()) {
+                    if (!enabled()) {
+                        if (transferRead) SessionRead::rejectField(db);
+                        else SessionWrites::Frame::rejectField(db);
+                        SetLastError(error);
+                        return regionRow(db,ordinal);
+                    }
                     SetLastError(error);
-                    return regionRow(db,ordinal);
+                    if (transferRead) {
+                        if (!route->active.readOptional(codec,regionRow,db,ordinal,"value"))
+                            SessionRead::rejectField(db);
+                    } else if (!route->active.writeConstruction(codec,regionRow,db,ordinal))
+                        SessionWrites::Frame::rejectField(db);
+                    return;
                 }
-                SetLastError(error);
-                if (transferRead) {
-                    if (!route->active.readOptional(codec,regionRow,db,ordinal,"value"))
-                        SessionRead::rejectField(db);
-                } else if (!route->active.writeConstruction(codec,regionRow,db,ordinal))
-                    SessionWrites::Frame::rejectField(db);
-                return;
             }
-        }
-        const bool importing=site(pc,0x1190cf9,0x1194699);
-        if ((importing || site(pc,0x1191636,0x1194fd6)) &&
-            importing==bool(read<uint8_t>(db,off::FileDb::reading.offset))) {
-            if (auto routes=metaRegions(db,importing)) {
-                SetLastError(error);
-                if (!(importing ? routes->read(codec,regionRow,db,ordinal) :
-                      routes->write(codec,regionRow,db,ordinal))) rejectMetaRegion(importing);
-                return;
+            const bool importing=site(pc,0x1190cf9,0x1194699);
+            if ((importing || site(pc,0x1191636,0x1194fd6)) &&
+                importing==bool(read<uint8_t>(db,off::FileDb::reading.offset))) {
+                if (auto routes=metaRegions(db,importing)) {
+                    SetLastError(error);
+                    if (!(importing ? routes->read(codec,regionRow,db,ordinal) :
+                          routes->write(codec,regionRow,db,ordinal))) rejectMetaRegion(importing);
+                    return;
+                }
             }
         }
 #endif
@@ -246,24 +248,26 @@ inline void RegionRow(void* db,uint16_t* ordinal) {
             if (auto route=SessionWrites::Frame::construction(db)) {
                 SetLastError(error);
 #ifdef NMB_FIXED_REGION_TRIAL
-                // The exact LEA at this call supplies context+C0. An absent
-                // Session link also caches 8. Keep its stock empty group.
-                if (route->names.isFixed() && !enabled()) {
-                    SessionWrites::Frame::rejectField(db);
-                    SetLastError(error);
-                    return regionRow(db,ordinal);
-                }
-                if (*ordinal==8 && route->names.isFixed()) {
-                    using C=off::RegionConstructionContext;
-                    static_assert(C::cachedRegion.offset==C::sessionGuid.offset+sizeof(uint32_t));
-                    uint32_t guid{};
-                    std::memcpy(&guid,reinterpret_cast<const Byte*>(ordinal)-sizeof guid,sizeof guid);
-                    if (!guid || !std::binary_search(route->mod4Sessions.begin(),route->mod4Sessions.end(),guid)) {
+                if constexpr (fixedRegions) {
+                    // The exact LEA at this call supplies context+C0. An absent
+                    // Session link also caches 8. Keep its stock empty group.
+                    if (route->names.isFixed() && !enabled()) {
+                        SessionWrites::Frame::rejectField(db);
                         SetLastError(error);
                         return regionRow(db,ordinal);
                     }
+                    if (*ordinal==8 && route->names.isFixed()) {
+                        using C=off::RegionConstructionContext;
+                        static_assert(C::cachedRegion.offset==C::sessionGuid.offset+sizeof(uint32_t));
+                        uint32_t guid{};
+                        std::memcpy(&guid,reinterpret_cast<const Byte*>(ordinal)-sizeof guid,sizeof guid);
+                        if (!guid || !std::binary_search(route->mod4Sessions.begin(),route->mod4Sessions.end(),guid)) {
+                            SetLastError(error);
+                            return regionRow(db,ordinal);
+                        }
+                    }
+                    SetLastError(error);
                 }
-                SetLastError(error);
 #endif
                 if (!route->active.writeConstruction(codec,regionRow,db,ordinal))
                     SessionWrites::Frame::rejectField(db);
@@ -426,7 +430,7 @@ inline const Entry targets[]{
     target(0xb31f0,0xb31f0,"\x48\x89\x5c\x24\x10\x57\x48\x83\xec\x20\x48\x8b\xf9\x48\x8d\x59","enum.session.wait",Wait,wait),
     target(0xb3280,0xb3280,"\x48\x89\x5c\x24\x10\x55\x56\x57\x41\x54\x41\x55\x41\x56\x41\x57","enum.session.submit",Submit,submit),
     target(0xb3570,0xb3570,"\x48\x89\x5c\x24\x08\x57\x48\x83\xec\x20\x48\x8b\x51\x08\x48\x8b","enum.session.child",Child,child),
-    target(0xbd50e0,0xbd8a80,"\x48\x89\x74\x24\x10\x57\x48\x83\xec\x20\x48\x8b\xfa\x4c\x8b\xc2","enum.session.regionRow",RegionRow,regionRow),
+    target(0xbd50e0,0xbd8a80,"\x48\x89\x74\x24\x10\x57\x48\x83\xec\x20\x48\x8b\xfa\x4c\x8b\xc2","enum.session.regionRow",RegionRow<true>,regionRow),
 };
 inline constexpr unsigned edges[][4]{
 #ifdef NMB_FIXED_REGION_TRIAL
@@ -460,14 +464,37 @@ inline const char* expectedEntry(const Entry& e,bool s) {
     return s && e.u==0xb3660
             ? "\x48\x89\x54\x24\x08\x48\x8d\x05\x64\xdf\xf9\x04\x48\x89\x02\x4c" : e.bytes;
 }
-inline bool dependencies(Byte* base,bool s) {
+// Only the leading requirement hook and five additional call sites belong
+// exclusively to fixed Regions. Use the same slices for staging and guards.
+inline std::span<const Entry> selectedTargets(bool fixedRegions) {
+#ifdef NMB_FIXED_REGION_TRIAL
+    if (!fixedRegions) return std::span(targets).subspan(1);
+#else
+    (void)fixedRegions;
+#endif
+    return targets;
+}
+inline std::span<const unsigned[4]> selectedEdges(bool fixedRegions) {
+#ifdef NMB_FIXED_REGION_TRIAL
+    if (!fixedRegions) return std::span(edges).subspan(5);
+#else
+    (void)fixedRegions;
+#endif
+    return edges;
+}
+inline bool dependencies(Byte* base,bool s,bool fixedRegions=true) {
     if (!base) return false;
-    for (auto& edge:edges)
+    for (auto& edge:selectedEdges(fixedRegions))
         if (!src::direct(base,edge[s],edge[2+s])) return false;
 #ifdef NMB_FIXED_REGION_TRIAL
-    Byte field[10]{};
-    if (!unique_types::read(base+(s?0x148f7a0:0x148bde0),field,sizeof field) ||
-        std::memcmp(field,"\x49\x8d\x97\xc0\0\0\0\x48\x8b\xcf",sizeof field)) return false;
+    if (fixedRegions) {
+        Byte integer[16]{};
+        if (!unique_types::read(base+0x99720,integer,sizeof integer) ||
+            std::memcmp(integer,"\x48\x89\x5c\x24\x08\x48\x89\x6c\x24\x10\x48\x89\x74\x24\x18\x57",sizeof integer)) return false;
+        Byte field[10]{};
+        if (!unique_types::read(base+(s?0x148f7a0:0x148bde0),field,sizeof field) ||
+            std::memcmp(field,"\x49\x8d\x97\xc0\0\0\0\x48\x8b\xcf",sizeof field)) return false;
+    }
 #endif
     // The session group trampoline branches here on a null manager.
     Byte terminal{};
@@ -494,11 +521,16 @@ inline bool dependencies(Byte* base,bool s) {
         !unique_types::read(base+0xc8875,dispatch,3) || std::memcmp(dispatch,"\xff\x50\x10",3)) return false;
     return true;
 }
-inline bool prepare(HookRegistry& registry,Byte* base,bool s) {
-    if (!dependencies(base,s)) return false;
+inline bool prepare(HookRegistry& registry,Byte* base,bool s,bool fixedRegions=true) {
+    if (!dependencies(base,s,fixedRegions)) return false;
     auto staged=registry;
-    for (auto& e:targets) {
+    for (auto& e:selectedTargets(fixedRegions)) {
         auto spec=e.hook;
+#ifdef NMB_FIXED_REGION_TRIAL
+        // Do not inspect unchecked Region call sites in the tree-only path.
+        if (!fixedRegions && spec.original==reinterpret_cast<void**>(&regionRow))
+            spec.detour=reinterpret_cast<void*>(static_cast<decltype(regionRow)>(RegionRow<false>));
+#endif
         spec.target=base+(s?e.s:e.u);
         Byte bytes[16]{};
         auto expected=expectedEntry(e,s);

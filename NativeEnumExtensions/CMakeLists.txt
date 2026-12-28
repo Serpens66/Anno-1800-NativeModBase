@@ -6,6 +6,7 @@ if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
 endif()
 set(NATIVE_MOD_BASE_SDK "${CMAKE_CURRENT_SOURCE_DIR}/../NativeModBase" CACHE PATH "NativeModBase SDK headers")
 add_library(NativeEnumExtensions MODULE NativeEnumExtensions.cpp)
+target_compile_definitions(NativeEnumExtensions PRIVATE NEE_FIXED_REGION_TRIAL)
 if(BUILD_TESTING)
     # Historical registration and directory tests stay isolated from the fixed module.
     add_library(EnumRegistration STATIC registration.cpp saved_directory.cpp source_registration.cpp world_directory.cpp)

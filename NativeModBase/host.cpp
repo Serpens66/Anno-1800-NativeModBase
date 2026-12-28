@@ -526,7 +526,7 @@ void Initialize() {
         {NMB_CAP_FIXED_REGION_MENUS,+[](const char*,bool s,unsigned char* image) {
              return nmb::enum_archive::live::sessions::dependencies(image,s);
          },+[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
-         "Private fixed Region menus. Single-player.",NMB_VOTE_NONE},
+         "Fixed Regions Mod4 to Mod27 and per-player menus. Single-player.",NMB_VOTE_NONE},
 #endif
         {TreeCapability,nmb::enum_archive::live::prepareFixed,nmb::enum_archive::live::hooks,NMB_EVIDENCE_STATIC,
          "Fixed FreeAreaType and world-bound tree replay. Single-player.",NMB_VOTE_NONE},
@@ -691,10 +691,6 @@ void Initialize() {
     nmb::enum_archive::live::sessions::StartupGroup sessionGroup;
 #endif
 #ifdef NMB_FIXED_TABLES
-    if (socketDemand()) {
-        socketCatalog=nmb::enum_sources::Catalog::makeFixed(base,steam,NMB_SOURCE_SOCKETS);
-        if (!socketCatalog) unavailableEnum(SocketCapability);
-    }
 #if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
     // A single SDK group edits this native record. Content mods do not
     // register or own individual Region slots.
@@ -706,40 +702,75 @@ void Initialize() {
             menuGroup=&group;
         }
     });
-    if (menuCount!=1 || !policies.wants(NMB_CAP_FIXED_REGION_MENUS) || !socketCatalog) {
-        activation.store(NMB_CAP_UNAVAILABLE);
-        Log("expected one fixed Region menu group\r\n");
-        return;
+    // Stage all shared readers as a unit. The loader binds its source on
+    // success, so it must be last. Nothing is installed during this pass.
+    const auto stageRegions=[&] {
+        if (menuCount!=1 || !socketDemand()) return false;
+        auto combined=nmb::enum_sources::Catalog::makeFixed(base,steam,NMB_SOURCE_SOCKETS_TREES_ITEMS);
+        if (!combined || !nmb::region::RegionTable::makeFixed(base,steam,combined->regions)) return false;
+        combined->menuModule=menuGroup->owner;
+        namespace cache=nmb::enum_sources::cache_group;
+        auto previous=hooks,claims=reserved;
+        if (!cache::prepare(hooks,base,steam,true,true)) return false;
+        if (!cache::reserve(hooks,reserved) || !cache::prepareAllocations(hooks,reserved,base,steam) ||
+            !sessionGroup.stage(hooks,reserved,base,steam,true) ||
+            !treeGroup.stage(hooks,reserved,base,steam,ModuleLog)) {
+            cache::discardStaged();
+            hooks=std::move(previous);
+            reserved=std::move(claims);
+            sessionGroup={};
+            return false;
+        }
+        socketCatalog=std::move(combined);
+        sessionsAvailable=true;
+        return true;
+    };
+    const bool regionsActive=policies.wants(NMB_CAP_FIXED_REGION_MENUS) && stageRegions();
+    if (!regionsActive && policies.wants(NMB_CAP_FIXED_REGION_MENUS)) {
+        unavailableEnum(NMB_CAP_FIXED_REGION_MENUS);
+        Log("ERROR fixed Region preflight failed, retrying independent categories\r\n");
     }
-    socketCatalog->menuModule=menuGroup->owner;
+#else
+    constexpr bool regionsActive=false;
 #endif
+    if (!regionsActive && socketDemand()) {
+        socketCatalog=nmb::enum_sources::Catalog::makeFixed(base,steam,NMB_SOURCE_SOCKETS);
+        if (!socketCatalog) unavailableEnum(SocketCapability);
+    }
     const auto fixedDemandMatches=[&] {
 #if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
-        return menuGroup->valid() && policies.wants(NMB_CAP_FIXED_REGION_MENUS) &&
+        if (regionsActive) return menuGroup->valid() && policies.wants(NMB_CAP_FIXED_REGION_MENUS) &&
             socketDemand() && socketCatalog && socketCatalog->regions.isFixed() &&
             sessionsAvailable && nmb::enum_sources::cache_group::allocations &&
             policies.wants(UniqueCapability) && policies.wants(TreeCapability) && policies.wants(NMB_CAP_FIXED_ITEMS);
-#else
+        if (policies.wants(NMB_CAP_FIXED_REGION_MENUS)) return false;
+#endif
         return !socketDemand() || (socketCatalog && sessionsAvailable==policies.wants(TreeCapability) &&
             bool(nmb::enum_sources::cache_group::allocations)==policies.wants(NMB_CAP_FIXED_ITEMS));
-#endif
     };
 #endif
-    if (socketDemand()) {
-        // The extra reward hooks are only used by the regional test.
-#ifdef NMB_ENUM_REWARD_TRIAL
+    // A successful combined pass has already staged all five prerequisites.
+    const auto needsBasePass=[&] {
+#ifdef NMB_FIXED_TABLES
+        if (regionsActive) return false;
+#endif
+        return socketDemand();
+    };
+    if (needsBasePass()) {
+#if defined(NMB_ENUM_REWARD_TRIAL) && !defined(NMB_FIXED_TABLES)
         constexpr bool rewardTrial=true;
 #else
         constexpr bool rewardTrial=false;
 #endif
-#ifdef NMB_ENUM_REGION_TRIAL
+#if defined(NMB_ENUM_REGION_TRIAL) && !defined(NMB_FIXED_TABLES)
         constexpr bool regionFields=true;
 #else
         constexpr bool regionFields=false;
 #endif
         auto beforeSockets=hooks;
-        if (!nmb::enum_sources::cache_group::prepare(hooks,base,steam,rewardTrial,regionFields) ||
-            !nmb::enum_sources::cache_group::reserve(hooks,reserved)) {
+        const bool staged=nmb::enum_sources::cache_group::prepare(hooks,base,steam,rewardTrial,regionFields);
+        if (!staged || !nmb::enum_sources::cache_group::reserve(hooks,reserved)) {
+            if (staged) nmb::enum_sources::cache_group::discardStaged();
             if (rewardTrial) {
                 activation.store(NMB_CAP_UNAVAILABLE);
                 Log("enum socket trial preflight failed\r\n");
@@ -756,7 +787,7 @@ void Initialize() {
             Log("ERROR enum socket preflight failed, continuing with UniqueType only\r\n");
         }
     }
-    if (socketDemand()) {
+    if (needsBasePass()) {
 #ifdef NMB_ENUM_SESSIONS
 #ifdef NMB_ENUM_TREES
 #ifdef NMB_FIXED_TABLES
@@ -771,7 +802,7 @@ void Initialize() {
             // callbacks and all tree consumers have passed preflight.
             auto beforeTrees=hooks;
             auto socketClaims=reserved;
-            sessionsAvailable=sessionGroup.stage(hooks,reserved,base,steam) &&
+            sessionsAvailable=sessionGroup.stage(hooks,reserved,base,steam,false) &&
                 treeGroup.stage(hooks,reserved,base,steam,ModuleLog);
             if (!sessionsAvailable) {
                 hooks=std::move(beforeTrees);
@@ -809,17 +840,7 @@ void Initialize() {
 #endif
         socketCatalog=std::make_shared<nmb::enum_sources::Catalog>();
 #endif
-#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_TABLES)
-        // The private combined startup fixture must never report a partial
-        // set as a six-category activation. No shipping Region request yet.
-        if (!sessionsAvailable || !nmb::enum_sources::cache_group::allocations ||
-            !nmb::region::RegionTable::makeFixed(base,steam,socketCatalog->regions)) {
-            activation.store(NMB_CAP_UNAVAILABLE);
-            Log("fixed regional trial incomplete before hook creation\r\n");
-            return;
-        }
-        socketCatalog->sourceMode=NMB_SOURCE_SOCKETS_TREES_ITEMS;
-#elif defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+#if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL) && !defined(NMB_FIXED_TABLES)
         // The controlled fixture supplies no ItemAllocation or FreeAreaType.
         socketCatalog->sourceMode=NMB_SOURCE_ALL;
 #elif defined(NMB_ENUM_TREES)
@@ -1075,7 +1096,7 @@ void Initialize() {
     }
 #if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_TABLES)
     if (status==MH_OK && !fixedDemandMatches()) {
-        phase="fixed_region_trial_withdrawn";
+        phase="fixed_region_dependency_withdrawn";
         status=MH_UNKNOWN;
     }
 #endif
@@ -1147,7 +1168,7 @@ void Initialize() {
 #ifdef NMB_FIXED_TABLES
     if (socketDemand()) {
 #if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
-        nmb::enum_sources::dispatch=[](const char* id,const void* payload,uint32_t size) noexcept -> uint64_t {
+        if (regionsActive) nmb::enum_sources::dispatch=[](const char* id,const void* payload,uint32_t size) noexcept -> uint64_t {
             if (!id || strcmp(id,NMB_CAP_FIXED_REGION_MENUS) || ActivationState()!=NMB_CAP_ACTIVE) return 0;
             nmb::EventScope scope(id);
             if (!scope) return 0;

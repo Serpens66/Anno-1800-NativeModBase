@@ -227,7 +227,8 @@ using Phase=Guard::Phase;
 
 // The two reload spans have no detour. Claim them separately so later
 // startup edits cannot change the call sequence or bypass the wait.
-inline bool dependencies(const HookRegistry& registry,HookRegistry* stage,Byte* imageBase,bool steamProfile) {
+inline bool dependencies(const HookRegistry& registry,HookRegistry* stage,Byte* imageBase,bool steamProfile,
+                         bool regions=true) {
     auto claim=[&](unsigned rva,size_t length) {
         auto target=imageBase+rva;
         auto start=reinterpret_cast<uintptr_t>(target);
@@ -244,8 +245,10 @@ inline bool dependencies(const HookRegistry& registry,HookRegistry* stage,Byte* 
     auto delta=steamProfile?0x39b0u:0;
     auto table=steamProfile?0x52abf78u:0x52a7300u;
 #if defined(NMB_ENUM_REGION_TRIAL) || defined(NMB_FIXED_REGION_TRIAL)
-    if (!claim(steamProfile?0xe1397u:0xe041fu,5) || !claim(steamProfile?0xdf689u:0xdf3e9u,5) ||
-        !claim(steamProfile?0xe14c8u:0xe0550u,5) || !coldRoute(imageBase,steamProfile)) return false;
+    if (regions && (!claim(steamProfile?0xe1397u:0xe041fu,5) || !claim(steamProfile?0xdf689u:0xdf3e9u,5) ||
+        !claim(steamProfile?0xe14c8u:0xe0550u,5) || !coldRoute(imageBase,steamProfile))) return false;
+#else
+    (void)regions;
 #endif
     for (unsigned slot:{0x18,0x28,0x68,0x70}) if (!claim(table+slot,8)) return false;
     for (unsigned site:{0x1fbb8cd,0x1fbb919,0x1fbb923,0x1f7513b,0x1f755e2})
@@ -272,7 +275,7 @@ inline bool dependencies(const HookRegistry& registry,HookRegistry* stage,Byte* 
 // Repeat the same checks before creation, after creation and after
 // enablement. Only the original phase can extend a registry.
 inline bool validate(const HookRegistry& registry,Byte* imageBase,bool steamProfile,
-                     Phase phase,HookRegistry* stage=nullptr) {
+                     Phase phase,HookRegistry* stage=nullptr,bool regions=true) {
     if (!imageBase || binding || registry.rejection() || (phase==Phase::Original)!=bool(stage)) return false;
     const auto delta=steamProfile?0x39b0u:0;
     Byte code[0x1f8f];
@@ -330,7 +333,7 @@ inline bool validate(const HookRegistry& registry,Byte* imageBase,bool steamProf
         "8cfcad34bc10dcc1279a25c329ebfb178b030ffa08f52b4984cc09e97c9ac2f6",
         "19bf4906312a9b9d970c6313a4a37b4da5a7cc01ac9bcfaf20df390d3f88147c",
         "enum.cache.builder",Build,builder)) return false;
-    if (!dependencies(registry,stage,imageBase,steamProfile)) return false;
+    if (!dependencies(registry,stage,imageBase,steamProfile,regions)) return false;
     constexpr unsigned edges[][2]{{0x2037dd0,0x2043d90},{0x20448cc,0x2033790},
         {0x2037e24,0x1f74ae0},{0x20436d4,0x1f74ae0},{0x20439aa,0x1f74ae0},{0x2044b2c,0x1f74ae0},
         {0x2044e19,0x2043710},{0x2045159,0x2043a80},{0x1f74c5d,0x1f75630},
@@ -340,9 +343,11 @@ inline bool validate(const HookRegistry& registry,Byte* imageBase,bool steamProf
     return jobRoutes(imageBase,steamProfile);
 }
 
-inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile) {
+inline bool stagedRegions{};
+inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,bool regions=true) {
     auto staged=registry;
-    if (!validate(registry,imageBase,steamProfile,Phase::Original,&staged)) return false;
+    if (!validate(registry,imageBase,steamProfile,Phase::Original,&staged,regions)) return false;
+    stagedRegions=regions;
     registry=std::move(staged);
     base=imageBase;
     steam=steamProfile;
@@ -351,7 +356,7 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile) {
 }
 inline bool prepared(const HookRegistry& registry) {
     checked=nullptr;
-    if (!validate(registry,base,steam,Phase::Created)) return false;
+    if (!validate(registry,base,steam,Phase::Created,nullptr,stagedRegions)) return false;
     checked=&registry;
     return true;
 }
@@ -362,7 +367,7 @@ inline P* propertyOwner() noexcept {
 inline bool publish(const HookRegistry& registry,SelectedCache& cache,bool publishReaders=false,
                     region::property_hooks::Group* properties=nullptr,bool expandAllocations=false) {
     if (checked!=&registry || !cache.matches(base,steam) ||
-        !validate(registry,base,steam,Phase::Enabled)) return false;
+        !validate(registry,base,steam,Phase::Enabled,nullptr,stagedRegions)) return false;
     // The provider stays inert until the final binding store. Validate
     // both groups before publishing even the first XML reader.
     auto activate=[&]{return cache.activate(publishReaders,expandAllocations);};

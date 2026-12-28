@@ -3456,11 +3456,13 @@ public:
         if (checked_) FestivalContinue=image_+(steam_?0x7982ff:0x79498f);
         if (checked_) work::entry=image_+(steam_?0xa6a7e2:0xa66e92);
 #endif
+        // ApplyQueued can expose these entries even when a later startup
+        // check fails. Install every continuation before enabling any hook.
+        if (checked_) bindContinuations();
         return checked_;
     }
-    template<class Activate>
-    bool publish(const HookRegistry& registry,Provider get,Activate activate) {
-        if (!get || !checked_ || !validate(registry,Phase::Enabled) || !activate()) return false;
+private:
+    void bindContinuations() {
 #ifdef NMB_ENUM_REGION_TRIAL
         using Generator=MapCallbacks<generation::Source::Generator>;
         using Object=MapCallbacks<generation::Source::Object>;
@@ -3555,6 +3557,11 @@ public:
         Generator::afterParent=image_+(steam_?0x22abbb5:0x22a8205);
         Object::afterParent=image_+(steam_?0x235ad3d:0x235738d);
 #endif
+    }
+public:
+    template<class Activate>
+    bool publish(const HookRegistry& registry,Provider get,Activate activate) {
+        if (!get || !checked_ || !validate(registry,Phase::Enabled) || !activate()) return false;
         provider.store(get,std::memory_order_release);
         return true;
     }
