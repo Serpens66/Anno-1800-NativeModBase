@@ -719,6 +719,16 @@ inline std::optional<RegionAsset> displayedRegion() {
     return RegionAsset{guid,*ordinal};
 }
 
+// A running solo game can have a local key but no roster entry. Both
+// the profile selector and the pin sender use slot zero in that case.
+// Require the same accepted solo request that admitted this world.
+inline bool soloMenuWorld(const archive::ArchiveView& world) {
+    auto epoch=enum_archive::mode::singlePlayer();
+    return world.directory && world.key.manager && epoch.id && epoch.id==world.key.generation &&
+           epoch.stamp.meta>8 && reinterpret_cast<const void*>(epoch.stamp.meta-8)==world.key.manager &&
+           archive::stillActive(world.key,world.directory,world.directory->receipt);
+}
+
 // Only on the UI thread with a stable player context. Keep the key and
 // roster borrowed for this lookup. A raw zero can also mean no match.
 inline std::optional<uint16_t> menuPeer() {
@@ -743,10 +753,15 @@ inline std::optional<uint16_t> menuPeer() {
     // The getter adds its member displacement even to a null identity.
     if (!Guard::read(key+Key::length.offset,&length,sizeof length) || !length) return {};
     auto row=reinterpret_cast<const Byte*(*)(Byte*,const Byte*)>(image+(steam?0xbb1e80:0xbae4e0))(roster,key);
-    if (!row) return {};
+    auto local=reinterpret_cast<uint16_t(*)()>(image+(steam?0x3de320:0x3db030));
+    if (!row) {
+        auto world=archive::currentArchive();
+        if (!local() && soloMenuWorld(world)) return uint16_t{0};
+        return {};
+    }
     uint16_t slot;
     std::memcpy(&slot,row+Row::peer.offset,sizeof slot);
-    return verifiedPeer(reinterpret_cast<uint16_t(*)()>(image+(steam?0x3de320:0x3db030))(),slot);
+    return verifiedPeer(local(),slot);
 }
 // Build both projections at the edit, while registry and manager are
 // stable. The native index drops later assets with a repeated ordinal.
