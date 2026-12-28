@@ -188,6 +188,12 @@ EXTERN FestivalOriginal:QWORD
 EXTERN FestivalContinue:QWORD
 EXTERN AllowedFestivals:PROC
 IFDEF NMB_ENUM_FESTIVAL_TRIAL
+EXTERN ActiveFestivalValues:PROC
+EXTERN FestivalStartOriginal:QWORD
+EXTERN FestivalEndOriginal:QWORD
+EXTERN FestivalStartNext:QWORD
+EXTERN FestivalEndNext:QWORD
+EXTERN FestivalStartFailed:QWORD
 EXTERN ChooseFestival:PROC
 EXTERN FestivalResult:QWORD
 ENDIF
@@ -1316,6 +1322,46 @@ ENDIF
 stockMask:
     jmp qword ptr [FestivalOriginal]
 FestivalMask ENDP
+
+IFDEF NMB_ENUM_FESTIVAL_TRIAL
+; Both functions finish reading these scalars before constructing the log
+; message in the same frame. Keep no borrowed row across the intervening calls.
+FestivalStartRow PROC
+    cmp word ptr [rdi+72h],25
+    jb useStockStart
+    mov rcx,r12
+    movzx edx,word ptr [rdi+72h]
+    lea r8,[rsp+138h]
+    call ActiveFestivalValues
+    test al,al
+    jz startUnavailable
+    lea r14,[rsp+100h]
+    xor r12d,r12d
+    jmp qword ptr [FestivalStartNext]
+startUnavailable:
+    ; The original has just set isActive and the start time, before any bonus.
+    mov byte ptr [rdi+74h],0
+    mov qword ptr [rdi+78h],0
+    mov word ptr [rdi+72h],0ffffh
+    jmp qword ptr [FestivalStartFailed]
+useStockStart:
+    jmp qword ptr [FestivalStartOriginal]
+FestivalStartRow ENDP
+
+FestivalEndRow PROC
+    cmp word ptr [rdi+72h],25
+    jb useStockEnd
+    mov rcx,rbx
+    movzx edx,word ptr [rdi+72h]
+    lea r8,[rsp+138h]
+    call ActiveFestivalValues
+    ; A missing row still requires reversing the manager's stored bonus.
+    lea r14,[rsp+100h]
+    jmp qword ptr [FestivalEndNext]
+useStockEnd:
+    jmp qword ptr [FestivalEndOriginal]
+FestivalEndRow ENDP
+ENDIF
 
 UnlockRow PROC
     cmp rdi,5
