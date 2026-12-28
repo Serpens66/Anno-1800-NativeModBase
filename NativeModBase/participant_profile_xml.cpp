@@ -11,7 +11,7 @@ void *ProfileFallbackOriginal{},*ProfileWrite{};
 namespace nmb::participant::profile_xml {
 Compare compareName{};
 Parser parseName{};
-const void* childReturn{};
+std::array<const void*,7> xmlReturns{};
 std::atomic_bool allowNames{false};
 
 struct Names {
@@ -22,10 +22,12 @@ struct Names {
 };
 static const Names names;
 
-uint16_t parseChild(const void* token,uint16_t fallback) {
-    // The converter also serves unrelated properties.
-    if (_ReturnAddress()==childReturn) {
+uint16_t parseXmlName(const void* token,uint16_t fallback) {
+    const auto caller=_ReturnAddress();
+    for (auto site:xmlReturns) {
+        if (!site || site!=caller) continue;
         if (auto match=ExtraProfileToken(token)) return match;
+        break;
     }
     return parseName(token,fallback);
 }

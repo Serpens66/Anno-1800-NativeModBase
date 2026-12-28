@@ -1562,7 +1562,7 @@ For the six empty nativeLabelCandidates lists in the historical ledger, the [Ubi
 | PopulationParticipant | 232F64D/2332FFD | 232F65D/233300D | 232F662/2333012 | RDI+198 |
 | PopulationAtWorkParticipant | 232F690/2333040 | 232F6A0/2333050 | 232F6A5/2333055 | RDI+19A |
 
-These six calls share the parser used for IsChildOf. Its private return-address filter does not yet admit them. No additional runtime field is activated by this comparison.
+These six calls share the parser used for IsChildOf. On each image the private filter binds seven return addresses before activation. The archive call at 25B714/25EA04 is excluded. Local participant/build-ai5-tests.log exercises the six XML calls and the archive call directly through their AX stores with supplied tokens, prior values and owner buffers. 546 checks per image include all 22 new names, Mod20, [NONE], Mod43 and Mod021 before, during and after permission. Full XML binders for those six calls and exceptional exits remain untested.
 
 ### ParticipantID attack selection
 

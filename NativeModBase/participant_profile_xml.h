@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <atomic>
 #include <cstdint>
 
@@ -18,7 +19,8 @@ using Compare=int(*)(const void*,const char*);
 // must remain valid until all reader calls have drained.
 extern Compare compareName;
 extern Parser parseName;
-extern const void* childReturn;
+// IsChildOf and six XML fields. Exclude the archive's legacy text reader.
+extern std::array<const void*,7> xmlReturns;
 extern std::atomic_bool allowNames;
-uint16_t parseChild(const void* token,uint16_t fallback);
+uint16_t parseXmlName(const void* token,uint16_t fallback);
 }
