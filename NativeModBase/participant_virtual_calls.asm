@@ -1117,6 +1117,56 @@ skip:
     jmp qword ptr [PirateListSkip]
 PirateListTest ENDP
 
+EXTERN ConditionRoleOriginal:QWORD
+EXTERN ConditionRoleNext:QWORD
+; 990AF0 / 994440 +81. R8 still carries the asset. The first
+; outgoing stack argument is unused until after the property call.
+ConditionAssetRole PROC
+    cmp r14w,170
+    jb stock
+    cmp r14w,191
+    ja stock
+    mov [rsp+20h],r8
+    mov edx,r14d
+    call IsSecondParty
+    movzx ebx,al
+    mov r8,[rsp+20h]
+    xor edx,edx
+    jmp qword ptr [ConditionRoleNext]
+stock:
+    jmp qword ptr [ConditionRoleOriginal]
+ConditionAssetRole ENDP
+
+; 9967B0 / 99A100 +A5. Continue only on a known non-SecondParty.
+ConditionScopeRole PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    xchg rcx,rdx
+    call IsNonSecondOwner
+    cmp al,1
+    jmp qword ptr [ConditionRoleNext+8]
+stock:
+    jmp qword ptr [ConditionRoleOriginal+8]
+ConditionScopeRole ENDP
+
+; 9AD070 / 9B09C0 +DE. The skip path needs both constants on
+; the next iteration. The WORD and value are already saved.
+ConditionTreeRole PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    call IsSecondParty
+    mov r8d,168
+    mov r9d,8
+    test al,al
+    jmp qword ptr [ConditionRoleNext+16]
+stock:
+    jmp qword ptr [ConditionRoleOriginal+16]
+ConditionTreeRole ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC

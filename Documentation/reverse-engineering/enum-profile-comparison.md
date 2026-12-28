@@ -1937,6 +1937,14 @@ Ubisoft 34203 / Steam 34201. Local anno_research b7f674c twin and refs, paired o
 
 Local participant/role_pairs.inl and build-pairs3-tests.log check 3,880 session calls and 29,232 ordered matches with message types per image. The separate list test covers 69,840 selections and 11,112 append attempts with modes 0, 4 and 5, prior entries, absent assets, available and full buffers. Only 170–191 use the extension. Prepared session, registry and property resolution, substituted vector services and copy callbacks. No message delivery, subsequent list consumption or live gameplay tested.
 
+### ParticipantID condition role checks
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c twin and refs, caller instructions and normalized switch tables. OnAssetCreatedDataByParticipant 990AF0 / 994440 is called with R9W from a roster at 990A50 / 9943A0 +70 and from DI at 69AD510 / F463470 +3E. The SecondParty read at +81 (0F B6 9C 08 C0 0F 00 00) follows the player switch. R8 remains the asset for the property query. The private check saves it across the extra call. Player or SecondParty reaches the query.
+
+9F5940 / 9F9290 advances RCX by eight before jumping to 9967B0 / 99A100. A set byte at +Ch of the adjusted request enables a TLS scope lookup. At +A5 (40 38 AC 10 C0 0F 00 00) the WORD from result+4Eh must be non-SecondParty to continue. Missing extra profiles are excluded. The analogous adjustment at 9F42B0 / 9F7C00 leads to 9AD070 / 9B09C0. Here the tree node supplies a signed WORD at +1Ch. Players 0–7 bypass +DE (80 BC 08 C0 0F 00 00 00), others need SecondParty. The loop needs R8D=168 and R9D=8 even on a skipped row. The original 9E6990 / 9EA2E0 searches both bytes and returns the matching node.
+
+Local participant/condition_roles.inl and build-cond3-tests.log cover 1,310,720 sets per image with 655,352 positive and 655,272 inverse matches. Both filter settings, all WORDs, missing bindings and deactivation. Additional two-node and skipped group checks. Prepared TLS and services, null property return, empty scope result list and existing node only. The final tree callback verifies the ID, group, truncated amount and flag. No new map insertion, actual callback effects or live gameplay tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
