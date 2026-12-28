@@ -1,5 +1,8 @@
 #pragma once
 #include "region_incident_xml.h"
+#ifdef NMB_ENUM_PARTICIPANT_TRIAL
+#include "participant_incidents.h"
+#endif
 
 namespace nmb::region::general {
 using Byte=unsigned char;
@@ -36,6 +39,9 @@ class Rows {
     std::array<Communication,24> messages_{};
     unsigned count_{};
 public:
+#ifdef NMB_ENUM_PARTICIPANT_TRIAL
+    participant::IncidentPermissions permissions;
+#endif
     const Byte* data(unsigned region) const {
         return region>=8 && region-8<count_ && unlocks_[region-8]?
             reinterpret_cast<const Byte*>(&unlocks_[region-8]->cells):nullptr;
@@ -106,13 +112,27 @@ class Catalog : public incidents::CatalogBase<Rows> {
             }
             if (!replacements::XmlColumns::leave(xml)) return;
         }
+#ifdef NMB_ENUM_PARTICIPANT_TRIAL
+        if (source && !parent) return;
+        auto read=reinterpret_cast<Byte(*)(Byte*,const char*,Byte*,uint32_t)>(image_+0x77d90);
+        if (!rows->permissions.capture(parent?&parent->permissions:nullptr,xml,enter_,read,
+                                       replacements::XmlColumns::leave)) return;
+#endif
         if (cursor && !cursor->restored()) return;
         std::lock_guard lock(mutex_);
         auto it=entries_.find(target);
         if (it!=entries_.end() && it->second.id==id) it->second.value=std::move(rows);
     }
 public:
+#ifdef NMB_ENUM_PARTICIPANT_TRIAL
+private:
+    Byte* const image_;
+public:
+    Catalog(Byte* image,bool steam,const RegionTable& names)
+        :CatalogBase(image,steam,names),image_(image) {}
+#else
     using CatalogBase::CatalogBase;
+#endif
     void reset(const Byte* target,const Byte* source) {capture(target,source,nullptr,nullptr);}
     void decode(const Byte* target,const Byte* source,Byte* xml) {
         PoolCursor cursor(xml);
