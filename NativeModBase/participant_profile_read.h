@@ -78,6 +78,8 @@ void VirtualListener4();
 void VirtualLoop();
 void SecondPartyAppend();
 void SelectionProfile();
+void StageRoleProfile();
+extern void *StageRoleOriginal,*StageRolePlayers,*StageRoleIndividual;
 void PartyDispatchProfile();
 extern void *PartyDispatchOriginal,*PartyDispatchAccept,*PartyDispatchNext;
 void ThirdAreaProfile();

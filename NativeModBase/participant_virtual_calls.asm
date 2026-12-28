@@ -969,6 +969,28 @@ stock:
     jmp qword ptr [PartyDispatchOriginal]
 PartyDispatchProfile ENDP
 
+; 8B81A0 / 8BBAF0 +30A. Both party roles use the player maximum.
+; Keep R14W for the individual lookup. The next hash reloads both bytes.
+EXTERN StageRoleOriginal:QWORD
+EXTERN StageRolePlayers:QWORD
+EXTERN StageRoleIndividual:QWORD
+StageRoleProfile PROC
+    cmp r14w,170
+    jb stock
+    cmp r14w,191
+    ja stock
+    movzx edx,r14w
+    call SelectionRowKind
+    dec eax
+    cmp eax,1
+    jbe players
+    jmp qword ptr [StageRoleIndividual]
+players:
+    jmp qword ptr [StageRolePlayers]
+stock:
+    jmp qword ptr [StageRoleOriginal]
+StageRoleProfile ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC
