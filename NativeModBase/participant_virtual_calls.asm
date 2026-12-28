@@ -12,6 +12,12 @@ EXTERN RelationProfileOriginal:QWORD
 EXTERN RelationLookup:QWORD
 EXTERN RelationCheck:QWORD
 EXTERN RelationAdvance:QWORD
+EXTERN RosterOriginal:QWORD
+EXTERN RosterBranch:QWORD
+EXTERN ProgressOriginal:QWORD
+EXTERN ProgressLookup:QWORD
+EXTERN IncidentProgressOriginal:QWORD
+EXTERN IncidentAdvance:QWORD
 .code
 ; The original WORD is in BX for listeners, DX for the four-step loop.
 ; RAX has already fallen back to 8. No volatile result survives the JNE.
@@ -113,4 +119,61 @@ skip:
 stock:
     jmp qword ptr [RelationProfileOriginal]
 RelationProfile ENDP
+
+; 9B75D0 / 9BAF20 +D9. DX is the original key, RAX the stock
+; fallback. Preserve the loop's cache, image base, bound and Neutral.
+RosterProfile PROC
+    cmp dx,169
+    jb stock
+    je skip
+    cmp dx,191
+    ja skip
+    sub rsp,40h
+    mov [rsp+20h],r8
+    mov [rsp+28h],r9
+    mov [rsp+30h],r10
+    mov [rsp+38h],r11
+    mov rcx,r8
+    call IsSecondParty
+    mov r8,[rsp+20h]
+    mov r9,[rsp+28h]
+    mov r10,[rsp+30h]
+    mov r11,[rsp+38h]
+    add rsp,40h
+    test al,al
+    jmp qword ptr [RosterBranch]
+skip:
+    xor eax,eax
+    jmp qword ptr [RosterBranch]
+stock:
+    jmp qword ptr [RosterOriginal]
+RosterProfile ENDP
+
+; 9B7240 / 9BAB90 +28. The key is already saved on the stack.
+; Both the sorted owner and directory must exist for the lookup.
+ProgressParticipant PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    test rbx,rbx
+    jz stock
+    jmp qword ptr [ProgressLookup]
+stock:
+    jmp qword ptr [ProgressOriginal]
+ProgressParticipant ENDP
+
+; 9A82E0 / 9ABC30 +C6. Missing components return FFFF. Never use
+; an invalid extra level as a signed index into the six incident rows.
+IncidentProgress PROC
+    cmp bx,170
+    jb stock
+    cmp bx,191
+    ja stock
+    cmp ax,6
+    jb stock
+    jmp qword ptr [IncidentAdvance]
+stock:
+    jmp qword ptr [IncidentProgressOriginal]
+IncidentProgress ENDP
 END

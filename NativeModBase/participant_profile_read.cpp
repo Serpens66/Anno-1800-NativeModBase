@@ -29,6 +29,7 @@ extern "C" {
 void *VirtualOriginal[6]{},*VirtualNext[6]{};
 void *SecondPartyOriginal{},*SecondPartyNext{};
 
+void *RosterOriginal{},*RosterBranch{},*ProgressOriginal{},*ProgressLookup{},*IncidentProgressOriginal{},*IncidentAdvance{};
 void *RelationAdmitOriginal{},*RelationProfileOriginal{},*RelationLookup{},*RelationCheck{},*RelationAdvance{};
 void *SelectionOriginal{},*SelectionPirate{},*SelectionThird{},*SelectionAppend{},*SelectionAdvance{};
 
