@@ -1677,6 +1677,14 @@ Scoped callbacks use ECC90 / EDC10 with message +20. The participant at TLS +157
 
 Local participant/party_actions.inl and build-act2-tests.log cover 7,200 calls per build with 1,200 captured destinations. Prior IDs 8, 169, 170 and 191, separate context IDs 180 or 181, peer 170 or 191, type 7, blocked, missing UID, missing component, inactive and withdrawn limits. Another 200 calls with the original second setter produced 138 single-entry writes and preserved adjacent bytes. Prepared objects. No growth, dispatch through an actual game queue, execution of E2E210 or live effect verified.
 
+### ParticipantID party action choice
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and original byte checks establish one call from E2E210 / E31BB0 to E2C0B0 / E2FA50 at +1AC. Its +16E is one of three calls to E2FCE0 / E33680. Only return E2C223 / E2FBC3 at RSP+58 with a non-null game in RDI admits peer DX 170–191 at +72 (`B8 A8 00 00 00 66 89 54 24 70 66 3B D0`). E30AA0 / E34440 searches both the forward and reverse relationships. The original directory and blocked flag, mode, action and state masks remain in force.
+
+Local participant/party_choice.inl and build-choice2-tests.log continue both three-argument callbacks through native selection, single priority group allocation, captured send at E2DA80 / E31420 and the subsequent timestamp write. Per image 4,380 calls with owners 8, 170 or 191 and different peers 168–192, 292 selections and 438 unrelated direct controls. Both masks tested with action 2, state index 0, trigger 4, score 500 and time 100. Previous timestamp 90 plus delay 10 permits selection, 91 prevents it. Also tested missing forward and reverse keys, blocked peer, excluded participant class, clear standard mask, mode 1, mismatched and out-of-range triggers. Allocation counters balanced.
+
+The registry of participants, relationship data, rule and clock are prepared. Configuration access, mode service, temporary parameter object, allocator and random selection are simulated. No claim for multiple candidates, actual send, missing game, persistence or live effect.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

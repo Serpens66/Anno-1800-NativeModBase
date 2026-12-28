@@ -3,6 +3,9 @@ EXTERN PartyTagOriginal:QWORD
 EXTERN PartyTagBranch:QWORD
 EXTERN PartyTagLookupOriginal:QWORD
 EXTERN PartyTagLookupNext:QWORD
+EXTERN PartyPeerOriginal:QWORD
+EXTERN PartyPeerNext:QWORD
+EXTERN PartyPeerReturn:QWORD
 EXTERN PartyActionReturn:QWORD
 EXTERN PartyTagReturn:QWORD
 EXTERN PartyRefreshOriginal:QWORD
@@ -43,6 +46,24 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+; E2FCE0 +72. Only the candidate check from E2C0B0 can widen
+; the peer bound. Keep both original relation searches and the masks.
+PartyActionPeer PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    test rdi,rdi
+    jz stock
+    mov rax,[rsp+58h]
+    cmp rax,[PartyPeerReturn]
+    jne stock
+    mov eax,191
+    jmp qword ptr [PartyPeerNext]
+stock:
+    jmp qword ptr [PartyPeerOriginal]
+PartyActionPeer ENDP
+
 ; C47420 +42B. Player IDs bypass this test. Only BX remains
 ; live across the predicate in addition to the nonvolatile frame.
 PartyTagFilter PROC
