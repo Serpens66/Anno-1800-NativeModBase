@@ -2245,6 +2245,23 @@ Offline FileDB probe on both original builds with a substitute heap and a prepar
 
 This field carries the ordinal. The helper sign-extends the WORD to a DWORD at +7Ch and writes it at +167h unless it matches the default. On read, 99720 supplies the numeric value and the store at +46h retains its low WORD. An offline FileDB test on each build used a prepared AreaFestivalManager group, a substitute heap and the original helper with the activeType key. Inputs 0, 5, 6, 9, 24, 25, 31, 32, 57, 32767 and 32768 produced four-byte signed payloads and round-tripped. FFFFh left the nested group empty and read back as FFFFh. The test did not invoke the full manager or start an event. In particular, successful transport of 25 does not make the [row at index 25](#festivaltype-rows-and-direct-consumers) valid.
 
+### Festival condition and display paths
+
+Static comparison of Ubisoft 34203 / Steam 34201. Table 51D0168 / 51D4508 shares the archive method and the three [condition getters](#festival-action-and-condition-fields) with 51B5248 / 51B88E8. Slot +108h reaches 1AF81F0 / 1AFBBB0. Its call at +85h enters 1AF8430 / 1AFBDF0, which saves the current area in TLS slot 15A8h, visits eligible areas and restores the previous pointer. At +9Fh the indirect call (`FF 50 10`) uses slot +10h of 51CDAD8 / 51D1098.
+
+Follow the callback from 1B099E0 / 1B0D3A0 across the unwind boundary at +2Ah. After the area checks, it reads the manager at area +90h. At +91h (`FF 90 78 01 00 00 38 46 74`) CheckForActive must match manager +74h. IgnoreType or an inactive request then skips the type check. Otherwise +C5h (`FF 90 68 01 00 00 66 39 46 72`) compares CheckFestival with the running WORD directly. A match appends the area WORD to the captured vector. AL is also 1 on a miss, so it cannot identify a match.
+
+The XML row reader 2277890 / 227B240 passes row +44h and +48h to 90840 with FestivalName and FestivalIcon at +695h and +6A8h. Add the property header of 38h and the ordinal times 80h. Both consumers below reject unsigned ordinals above 24 before these reads. The name goes to A5CD30 / A60680 and the icon to A5CA40 / A60390.
+
+| Function | Ordinal load and guard | Name load | Icon load |
+| --- | --- | --- | --- |
+| 24181D0 / 241BB80 | +D2h `4C 0F BF 6F 72 66 41 83 FD 18 0F 87` | +506h | +453h |
+| 283C1C0 / 283FAA0 | +5Ah `48 0F BF 7B 72 66 83 FF 18 0F 87` | +C3h | +EEh |
+
+In the first function a second switch at +6FAh adds one to the ordinal and branches to +743h above 25 unsigned. The 26 bytes at +8ECh index six targets at +8D4h. Only ordinals 0–4 have distinct branches. Ordinals 5–24 share +743h. Compare the embedded table RVAs and destinations separately from the instruction bytes.
+
+Five other paths sign-extend manager +72h and shift by seven without a local festival bound at the load. At 7928CD / 79623D the row supplies the notification threshold and ID at scaled property offsets +48h and +40h. At 792B61 / 7964D1 and FB7511 / FBAEB1 the limit of four applies to the incident subscript at +54h. The festival ordinal is separate. Start and cleanup scale it at 794C8B / 7985FB and 795110 / 798A80 (`4C 0F BF 77 72 49 C1 E6 07`). The earlier guard on the explicit start cannot validate a value restored from an archive. These checks do not establish complete indirect coverage, rendering or gameplay.
+
 ### IncidentFestival regional selection across both weight passes
 
 Both 34203 and 34201 use IncidentFestival (325) on asset 141893. The eight DWORDs at +CC0 end at +CE0. Slots on 52E5838/52ECF00 select reset 2279000/227C9B0, XML 22791C0/227CB70 and clone 22795B0/227CF60. The two parent calls return at 2279022/227C9D2 and 22791E0/227CB90. A missing FestivalsPerRegion group retains the reset assignment. In a present group the row starts from the XML parent or the initialized shared DWORD at 6425494/642A6C4. The original 2278960/227C310 reads AllowedFestivals. The extra rows are retired at 2278F80/227C930.
