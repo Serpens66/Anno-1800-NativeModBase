@@ -1545,7 +1545,24 @@ The [anno-asset-browser AI pipeline, participant identity, b7f674c](https://gith
 
 On Ubisoft 34203 and Steam 34201 the table at 52B0E58/52A8FC8 contains the XML reader 208EA90/2092440 at +8, a distinct archive method at +10, reset 208E9E0/2092390 at +18 and clone 208EC90/2092640 at +40. Reset queries property 1E8 on the parent or grandparent via 20150E0/2018A90. It copies the WORD at +10 and DWORD at +14 or clears both when absent. After reset the reader calls 77B40 for AIParticipantID. Exact [NONE] writes FFFF. The case-insensitive search uses 169 pointers at 506AB90/506E1E0. Exhaustion reaches +157 (44 0F B7 A4 24 80 00 00 00), loading the post-reset WORD. The store at +162 (66 45 89 65 10) precedes AILogoGuid via 90840. Missing and unknown names can therefore produce zero without a parent. The clone copies both fields into a new 18h-byte allocation.
 
-Local participant/build-ai0-tests.log and build-ai1-tests.log use synthetic XML nodes and property collections with original reset, parent lookup, reader and clone. The private fallback checks the token at RSP+20 only on exhaustion and rejoins at +160 with R12W set on success. Both images resolve all 22 fixed candidates. Tests cover a grandparent, independent logo changes, [NONE], case variants, invalid tokens, removal of the fallback, and retention in a separate clone. The fixture supplies the initial vtable and test allocator. No full registry dispatch, archive round trip for this property or AI activation is established.
+Local participant/build-ai0-tests.log and build-ai1-tests.log use synthetic XML nodes and property collections with original reset, parent lookup, reader and clone. The private fallback checks the token at RSP+20 only on exhaustion and rejoins at +160 with R12W set on success. Both images resolve all 22 fixed candidates. Tests cover a grandparent, independent logo changes, [NONE], case variants, invalid tokens, removal of the fallback, and retention in a separate clone. The fixture supplies the initial vtable and test allocator. This XML test does not cover registry dispatch or AI activation. The archive is tested separately below.
+
+### ParticipantID Computer archive and shared XML converter
+
+The Computer archive method 208ECF0/20926A0 reads (+2D2) or writes (+309) AIParticipantID via 2467C0/249AB0. That helper opens value via 234D80/238070 with FFFF as the default. The inner codec is 25B7E0/25EAD0. When reading FFFF the helper also tries older representations. The original owner transfers AILogoGuid through 99720 after closing the ID group. With only the inner codec extended, local participant/build-ai3-tests.log covers 194 round trips per image in an artificial parent. Directly reading AIParticipantID/value/id confirmed all 169 stock IDs and 191–212 for positions 170–191. Inputs 169, 192 and FFFF returned FFFF. The guard WORD, logo and following field survived. This does not test a whole game save.
+
+For the six empty nativeLabelCandidates lists in the historical ledger, the [Ubisoft specification](enum-participant-specification-20261215.md) already documents the bindings. Local participant/fieldfront.py uses the [anno_research command source at b7f674c](https://github.com/Gosolceser1/anno-asset-browser/blob/b7f674c37377c2cfb5b8e56da3c6ae63c39f169d/rust/research/src/main.rs) tag and twin results in research-*-fields.log and research-extra.log. Both original images confirm the following label loads, calls to 77B40 and calls to 2138410/213BDC0 followed by WORD stores from AX. Each call passes the previous field in EDX. The label scan alone cannot prove ownership. In particular its reported reader addresses for RequiredReputationParticipant are incorrect on both images.
+
+| Field | XML call | Conversion call | Store | Destination |
+| --- | --- | --- | --- | --- |
+| ParticipantMessageArcheType | 20AE905/20B22B5 | 20AE913/20B22C3 | 20AE918/20B22C8 | R13+40 |
+| ThirdPartyParticipant | 2355322/2358CD2 | 235532F/2358CDF | 2355334/2358CE4 | RBX+24 |
+| Captain | 21F86FD/21FC0AD | 21F870D/21FC0BD | 21F8712/21FC0C2 | RSI+150 |
+| RequiredReputationParticipant | 231D545/2320EF5 | 231D552/2320F02 | 231D557/2320F07 | RSI+E of the nested entry |
+| PopulationParticipant | 232F64D/2332FFD | 232F65D/233300D | 232F662/2333012 | RDI+198 |
+| PopulationAtWorkParticipant | 232F690/2333040 | 232F6A0/2333050 | 232F6A5/2333055 | RDI+19A |
+
+These six calls share the parser used for IsChildOf. Its private return-address filter does not yet admit them. No additional runtime field is activated by this comparison.
 
 ### ParticipantID attack selection
 
