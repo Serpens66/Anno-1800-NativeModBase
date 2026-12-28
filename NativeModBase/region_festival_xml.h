@@ -1,7 +1,7 @@
 #pragma once
 #include "region_pool_xml.h"
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
-#include "festival_mask.h"
+#include "festival_rows.h"
 #endif
 #include <mutex>
 #include <unordered_map>
@@ -12,7 +12,13 @@ namespace nmb::region::festivals {
 class Catalog final {
     using Byte=unsigned char;
     using Masks=std::array<uint32_t,32>;
-    struct Entry { uint64_t id; std::optional<Masks> masks; };
+    struct Entry {
+        uint64_t id;
+        std::optional<Masks> masks;
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+        std::shared_ptr<const nmb::festivals::Rows> rows{};
+#endif
+    };
     mutable std::mutex mutex_;
     std::unordered_map<const Byte*,Entry> entries_;
     uint64_t serial_{};
@@ -43,9 +49,15 @@ class Catalog final {
         return it->second.masks;
     }
     void capture(const Byte* target,const Byte* source,Byte* xml,const PoolCursor* cursor=nullptr) {
-        if (!target || !names_.count || names_.count>24) return;
+        if (!target || names_.count>24) return;
+#ifndef NMB_ENUM_FESTIVAL_TRIAL
+        if (!names_.count) return;
+#endif
         uint64_t id{};
         Masks masks{};
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+        std::shared_ptr<const nmb::festivals::Rows> inherited;
+#endif
         {
             std::lock_guard lock(mutex_);
             auto& out=entries_[target];
@@ -55,6 +67,10 @@ class Catalog final {
                 auto parent=find(source);
                 if (!parent) return;
                 masks=*parent;
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+                inherited=entries_.at(source).rows;
+                if (!inherited) return;
+#endif
             } else {
                 // Both native branches have already initialized this cell.
                 uint32_t common;
@@ -65,8 +81,10 @@ class Catalog final {
             memcpy(masks.data(),target+0xcc0,32);
 #endif
         }
-        if (xml) {
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+        auto rows=nmb::festivals::Rows::read(image_,steam_,xml,inherited);
+        if (!rows || (xml && !cursor->restored())) return;
+        if (xml && enter_(xml,"FestivalsPerRegion",0)) {
             for (unsigned j=0;j<8+names_.count;++j) {
                 auto name=j<8?RegionTable::fixed[j]:names_.rows[j-8].name;
                 if (!enter_(xml,name,0)) continue;
@@ -74,6 +92,7 @@ class Catalog final {
                     !replacements::XmlColumns::leave(xml)) return;
             }
 #else
+        if (xml) {
             for (unsigned j=0;j<names_.count;++j) {
                 if (!enter_(xml,names_.rows[j].name,0)) continue;
                 reinterpret_cast<void(*)(uint32_t*,Byte*)>(code_+0x2278960)(&masks[8+j],xml);
@@ -84,7 +103,12 @@ class Catalog final {
         }
         std::lock_guard lock(mutex_);
         auto it=entries_.find(target);
-        if (it!=entries_.end() && it->second.id==id) it->second.masks=masks;
+        if (it!=entries_.end() && it->second.id==id) {
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+            it->second.rows=std::move(rows);
+#endif
+            it->second.masks=masks;
+        }
     }
 public:
     Catalog(Byte* image,bool steam,const RegionTable& names)
@@ -97,7 +121,11 @@ public:
     void reset(const Byte* target,const Byte* parent) { capture(target,parent,nullptr); }
     void decode(const Byte* target,const Byte* parent,Byte* xml) {
         PoolCursor cursor(xml);
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+        capture(target,parent,xml,&cursor);
+#else
         if (enter_(xml,"FestivalsPerRegion",0)) capture(target,parent,xml,&cursor);
+#endif
     }
     void retire(const Byte* target) {
         std::lock_guard lock(mutex_);
@@ -110,6 +138,13 @@ public:
         if (!masks) return {};
         return (*masks)[ordinal];
     }
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+    std::shared_ptr<const nmb::festivals::Rows> rows(const Byte* target) const {
+        std::lock_guard lock(mutex_);
+        if (!find(target)) return {};
+        return entries_.at(target).rows;
+    }
+#endif
     template<class Invoke>
     Byte* clone(Byte* source,void* owner,Invoke invoke) {
         uint64_t id{};
@@ -126,7 +161,11 @@ public:
         if (it!=entries_.end() && it->second.id==id) {
             auto masks=find(source);
             if (masks && matches(target,*masks)) {
-                try { entries_.emplace(target,Entry{++serial_,masks}); }
+                try {
+                    auto entry=it->second;
+                    entry.id=++serial_;
+                    entries_.emplace(target,std::move(entry));
+                }
                 catch (const std::bad_alloc&) {}
             }
         }
