@@ -138,6 +138,43 @@ public:
         return true;
     }
 
+    // The outer reader resets the property and resolves its parent again.
+    // Preserve its own success flag even when the companion cannot publish.
+    struct ReadResult { bool native{},published{}; };
+    template<class Resolve,class Read>
+    ReadResult readConfig(unsigned char* image,unsigned char* property,unsigned char* reader,
+                          const MusicRows* defaults,Resolve resolve,Read original) {
+        const auto source=resolve(property);
+        ReadResult result;
+        if (!source && !defaults) {
+            erase(property);
+            result.native=original(property,reader);
+            return result;
+        }
+        bool called=false;
+        result.published=capture(property,source,defaults?*defaults:MusicRows{},
+            [&](MusicRows& next,const MusicRows& prior){
+                called=true;
+                if (!reader || !reader[0x91]) {
+                    result.native=original(property,reader);
+                    return false;
+                }
+                // Observe the native cursor without unwinding its stack.
+                auto at=[reader](size_t offset){
+                    uintptr_t value;
+                    memcpy(&value,reader+offset,sizeof value);
+                    return value;
+                };
+                const auto node=at(0x20),depth=at(16)-at(8);
+                result.native=original(property,reader);
+                return result.native && node==at(0x20) && depth==at(16)-at(8) &&
+                       resolve(property)==source && next.readConfig(image,reader,prior) &&
+                       resolve(property)==source;
+            });
+        if (!called) result.native=original(property,reader);
+        return result;
+    }
+
     // Call the original assignment once even when the source has no
     // companion or allocation fails. Cover the native call with the ticket.
     template<class Assign>
