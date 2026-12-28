@@ -1,6 +1,7 @@
 #include "test_unique_names.h"
 #include "region_menus.h"
 #include "fixed_region_menus.h"
+#include "fixed_menu_callback.h"
 #include "free_area_mapping.h"
 #include "overlap_mapping.h"
 #include "exclusive_mapping.h"
@@ -263,6 +264,153 @@ void Menus() {
     Require(EncodeWorld(sample,{},{},base,encoded)==Status::Ok &&
             DecodeWorld(encoded,base,u,r,restored)==Status::Ok && u==sample && r.empty() && restored.empty(),
             "old format retained menus");
+}
+
+void FixedMenuRequests() {
+    // No context pointer in the private ABI. Record each synchronous call.
+    static Bytes record;
+    static std::string calls;
+    static char fail{};
+    static uint64_t position{};
+    static std::vector<NmbMenuButton> reply;
+    NmbEnumMenu seed{};
+    auto& pin=seed.target;
+    pin.header={sizeof seed,NMB_ENUM_ARCHIVE_VERSION,NMB_ENUM_FIXED_MENU,0,9,71,0,0,
+        nullptr,[](void* dest,uint32_t bytes) {
+            calls+='C';
+            if (fail=='C' || bytes!=record.size() || bool(dest)!=bool(bytes)) return 0;
+            if (bytes) std::memcpy(dest,record.data(),bytes);
+            return 1;
+        },nullptr,[](const void* src,uint32_t bytes,const NmbEnumRoute* routes,uint32_t count) {
+            calls+='F';
+            if (fail=='F' || !src || !bytes || routes || count) return 0;
+            auto data=static_cast<const uint8_t*>(src);
+            record.assign(data,data+bytes);
+            return 1;
+        }};
+    strcpy_s(pin.name,"Mod27");
+    pin.peer=15;
+    seed.mode=NMB_MENU_DEFAULTS;
+    seed.wheel=seed.left=seed.right=1;
+    seed.defaults=[](NmbMenuButton* out,uint32_t count) {
+        calls+='D';
+        if (!out || count!=3 || fail=='D') return 0;
+        out[0]={901,0,1};
+        out[1]={902,0,1};
+        out[2]={903,0,1};
+        if (fail=='B') out[2].present=0;
+        return 1;
+    };
+    seed.submit=[](uint64_t pos,const NmbMenuButton* buttons,uint32_t left,uint32_t right) {
+        calls+='S';
+        if (fail=='S' || !buttons || left!=1 || right!=1) return 0;
+        reply.assign(buttons,buttons+11);
+        position=pos;
+        return 1;
+    };
+    auto expect=[](const auto& payload,bool success,const char* order) {
+        const auto original=record;
+        calls.clear();
+        Require(nee::FixedMenuCallback(&payload,sizeof payload)==success && calls==order &&
+                (success || record==original),"fixed menu callback result, order or record");
+    };
+    auto invalid=[&](auto change) {
+        auto bad=seed;
+        change(bad);
+        expect(bad,false,"");
+    };
+    Require(!nee::FixedMenuCallback(nullptr,sizeof seed) && !nee::FixedMenuCallback(&seed,sizeof seed-1),
+            "fixed menu malformed payload");
+    for (auto name:{"Mod3","Mod28","Mod04","mod4","Mod+4","Mod4x","Mod4294967296",""})
+        invalid([&](auto& m){strcpy_s(m.target.name,name);});
+    invalid([](auto& m){std::memset(m.target.name,'4',sizeof m.target.name);});
+    invalid([](auto& m){m.target.owner[0]='A';});
+    invalid([](auto& m){m.target.peer=16;});
+    invalid([](auto& m){m.mode=99;});
+    invalid([](auto& m){m.wheel=10;});
+    invalid([](auto& m){m.left=UINT32_MAX;});
+    invalid([](auto& m){m.target.header.phase=NMB_ENUM_PIN;});
+    invalid([](auto& m){m.target.header.size=sizeof(NmbEnumPin);});
+    invalid([](auto& m){m.target.header.version=2;});
+    invalid([](auto& m){m.target.header.registered=1;});
+    invalid([](auto& m){m.target.header.generation=0;});
+    invalid([](auto& m){m.target.header.source_sequence=0;});
+    invalid([](auto& m){m.target.header.record_version=1;});
+    invalid([](auto& m){m.target.header.bytes=1;});
+    invalid([](auto& m){m.target.header.record_version=1; m.target.header.bytes=NMB_ENUM_RECORD_LIMIT+1;});
+    invalid([](auto& m){m.target.header.entry=[](uint32_t,NmbEnumAddition*){return 0;};});
+    invalid([](auto& m){m.target.header.extend=[](const NmbEnumAddition*,uint32_t){return 0;};});
+    invalid([](auto& m){m.target.header.copy_record=nullptr;});
+    invalid([](auto& m){m.target.header.freeze=nullptr;});
+    invalid([](auto& m){m.submit=nullptr;});
+    invalid([](auto& m){m.defaults=nullptr;});
+    auto lookup=seed;
+    lookup.mode=NMB_MENU_LOOKUP;
+    lookup.wheel=lookup.left=lookup.right=0;
+    lookup.defaults=nullptr;
+    expect(lookup,false,"C");
+    for (auto stage:{'C','D','B','S','F'}) {
+        fail=stage;
+        expect(seed,false,stage=='C'?"C":stage=='S'?"CDS":stage=='F'?"CDSF":"CD");
+    }
+    fail=0;
+    expect(seed,true,"CDSF");
+    Require(reply[0].building==901 && reply[9].building==902 && reply[10].building==903,"fixed defaults");
+    auto& header=lookup.target.header;
+    header.record_version=1;
+    header.bytes=static_cast<uint32_t>(record.size());
+    const auto original=record;
+    expect(lookup,true,"CSF");
+    Require(record==original,"fixed lookup rewrote menu");
+    record.back()^=1;
+    expect(lookup,false,"C");
+    record=original;
+
+    auto edit=lookup.target;
+    edit.header.size=sizeof edit;
+    edit.left=1;
+    edit.production_chain=0xff;
+    edit.building=964;
+    expect(edit,true,"CF");
+    edit.index=1;
+    expect(edit,false,"C");
+    edit.index=-1;
+    expect(edit,false,"");
+    edit.index=0;
+    edit.left=2;
+    expect(edit,false,"");
+    NmbEnumWheel wheel{};
+    wheel.target=lookup.target;
+    wheel.target.header.size=sizeof wheel;
+    wheel.operation=99;
+    expect(wheel,false,"");
+    wheel.operation=NMB_WHEEL_BUTTON;
+    wheel.target.building=966;
+    expect(wheel,true,"CF");
+    wheel.target.building=0;
+    wheel.operation=NMB_WHEEL_POSITION;
+    wheel.position=0x8000000000000001ull;
+    expect(wheel,true,"CF");
+    expect(lookup,true,"CSF");
+    Require(position==wheel.position && reply[0].building==966 && reply[9].building==964 &&
+            reply[9].production_chain==0xff && reply[10].building==903,"fixed edited values");
+
+    seed.target.header=header;
+    seed.mode=NMB_MENU_REPAIR;
+    seed.valid=[](uint32_t guid){calls+='V'; return fail=='V' || guid!=966?-1:0;};
+    fail='V';
+    expect(seed,false,"CDV");
+    fail=0;
+    expect(seed,true,"CDVSF");
+    Require(reply[0].building==901 && reply[9].building==964,"fixed repair");
+    strcpy_s(seed.target.name,"Mod4");
+    seed.target.peer=0;
+    expect(seed,true,"CDSF");
+    std::vector<SavedMenu> rows;
+    Require(DecodeFixedMenus(record,rows)==Status::Ok && rows.size()==2 &&
+            rows[0].peer==0 && rows[0].regionId==12 && rows[0].value.left.at(0).building==902 &&
+            rows[1].peer==15 && rows[1].regionId==35 && rows[1].value.left.at(0).building==964,
+            "fixed request keys");
 }
 
 void FixedMenuEdits() {
@@ -670,7 +818,7 @@ void Capacity() {
 }
 
 int main() {
-    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); FixedMenus(); FixedMenuEdits(); Allocations(); Trees(); Overlaps(); Exclusives(); Capacity(); }
+    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); FixedMenus(); FixedMenuEdits(); FixedMenuRequests(); Allocations(); Trees(); Overlaps(); Exclusives(); Capacity(); }
     catch (const std::exception& e) { std::fprintf(stderr,"%s\n",e.what()); return 1; }
     return 0;
 }

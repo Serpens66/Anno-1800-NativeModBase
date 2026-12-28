@@ -72,6 +72,7 @@ struct Directory {
     uint32_t count{};
     bool opaque{};
     std::string recordOwner;
+    uintptr_t menuRegistry{}; // Identity only. Never dereference a retained asset registry.
     std::shared_ptr<const region::ArchiveProjection> regions;
     std::shared_ptr<const AllocationProjection> allocations;
     std::shared_ptr<const FreeAreaProjection> freeAreas;

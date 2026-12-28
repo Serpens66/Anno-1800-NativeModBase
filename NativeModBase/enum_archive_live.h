@@ -117,6 +117,10 @@ struct TreeReplay {
     }
 };
 
+inline bool fixedSessions(const Directory& dir) noexcept {
+    return dir.regions && !dir.opaque &&
+        dir.regions->registered==24 && dir.regions->names.isFixed();
+}
 struct MenuInput {
     uint64_t generation,receipt;
     std::span<const uint8_t> bytes;
@@ -129,11 +133,19 @@ bool reviseMenus(const ArchiveView view,Edit edit,bool keepIdentical=false) noex
     try {
         const auto& base=view.snapshot;
         const auto& dir=view.directory;
+        const bool fixed=dir && fixedSessions(*dir);
         if (!dir || dir->opaque || dir->recordOwner.empty() || !base ||
             !base->id || base->id==UINT64_MAX || base->budget_rejected ||
-            base->field!=sd::FieldStatus::Present || base->generation!=view.key.generation ||
+            (base->field!=sd::FieldStatus::Present &&
+             !(fixed && base->field==sd::FieldStatus::Missing && base->bytes.empty())) ||
+            base->generation!=view.key.generation ||
             dir->generation!=view.key.generation) return false;
+        const auto catalog=fixed?src::publishedCatalog():nullptr;
+        if (fixed && (!catalog || !catalog->fixed || catalog->menuModule!=dir->recordOwner ||
+            !dir->menuRegistry || !src::installed || src::installed->base!=image)) return false;
         auto matches=[&] {
+            if (fixed && (!src::enabled.load() || src::catalog.load()!=catalog ||
+                !unique_types::registryMatches(image,src::installed->l,dir->menuRegistry))) return false;
             return active && active->directory==dir && active->frozen==base &&
                 active->matches(view.key,src::pass.receipt);
         };
@@ -142,10 +154,13 @@ bool reviseMenus(const ArchiveView view,Edit edit,bool keepIdentical=false) noex
             if (!matches()) return false;
         }
         sd::Records records;
-        if (!sd::Decode(base->bytes,records)) return false;
+        if (base->field==sd::FieldStatus::Present && !sd::Decode(base->bytes,records)) return false;
         auto row=records.find(dir->recordOwner);
-        if (row==records.end() || row->second.version!=1 || row->second.bytes.empty() ||
-            row->second.bytes.size()>NMB_ENUM_RECORD_LIMIT) return false;
+        if (row==records.end()) {
+            if (!fixed) return false;
+            row=records.emplace(dir->recordOwner,sd::Record{1,{}}).first;
+        } else if (row->second.version!=1 || row->second.bytes.empty() ||
+                   row->second.bytes.size()>NMB_ENUM_RECORD_LIMIT) return false;
         std::vector<uint8_t> updated;
         if (!edit(MenuInput{dir->generation,dir->receipt,row->second.bytes},updated) ||
             updated.empty() || updated.size()>NMB_ENUM_RECORD_LIMIT) return false;
@@ -231,21 +246,22 @@ inline bool sendMenuEdit(const ArchiveView& view,Payload& payload,src::Dispatch 
         if constexpr (std::is_same_v<Payload,NmbEnumPin>) return edit;
         else return edit.target;
     }(payload);
+    const bool fixed=view.directory && fixedSessions(*view.directory);
     if (!dispatch || current || src::current || pin.reserved || pin.peer>=16 ||
-        pin.index<0 || pin.left>1 || !pin.owner[0] || !pin.name[0] ||
+        pin.index<0 || pin.left>1 || (fixed ? pin.owner[0]!=0 : !pin.owner[0]) || !pin.name[0] ||
         !std::memchr(pin.owner,0,sizeof pin.owner) || !std::memchr(pin.name,0,sizeof pin.name))
         return false;
     return reviseMenus(view,[&](MenuInput input,std::vector<uint8_t>& out) {
         sd::Record record{1,{input.bytes.begin(),input.bytes.end()}};
         Directory scratch;
-        Exchange exchange{&record,scratch};
+        Exchange exchange{input.bytes.empty()?nullptr:&record,scratch};
         exchange.editing=true;
-        pin.header={sizeof payload,NMB_ENUM_ARCHIVE_VERSION,NMB_ENUM_PIN,0,
-            input.generation,input.receipt,1,static_cast<uint32_t>(input.bytes.size()),
+        pin.header={sizeof payload,NMB_ENUM_ARCHIVE_VERSION,static_cast<uint32_t>(fixed?NMB_ENUM_FIXED_MENU:NMB_ENUM_PIN),0,
+            input.generation,input.receipt,input.bytes.empty()?0u:1u,static_cast<uint32_t>(input.bytes.size()),
             nullptr,copyRecord,nullptr,freeze};
         current=&exchange;
         MenuReply::active=reply;
-        const auto ok=dispatch(NMB_CAP_ENUM_ARCHIVE,&payload,sizeof payload);
+        const auto ok=dispatch(fixed?NMB_CAP_FIXED_REGION_MENUS:NMB_CAP_ENUM_ARCHIVE,&payload,sizeof payload);
         MenuReply::active=nullptr;
         current=nullptr;
         if (reply && (reply->result.slots.empty() ||
@@ -414,7 +430,9 @@ inline Lease stageSelected(WorldKey key,const sd::MetaField& input) {
         // Match every XML row before handing the routes to a session job.
         if (selected->regions.count) {
             auto routes=region::ActiveRegions::makeFixed(image,steam,&selected->regions);
-            if (!routes) return {};
+            if (!routes || (!selected->menuModule.empty() && !ValidModuleId(selected->menuModule))) return {};
+            result->recordOwner=selected->menuModule;
+            result->menuRegistry=registry;
             result->regions=std::make_shared<region::ArchiveProjection>(
                 region::ArchiveProjection{selected->regions,*routes,selected->regions.count});
         }
@@ -436,10 +454,6 @@ inline Lease stageSelected(WorldKey key,const sd::MetaField& input) {
     return result;
 }
 
-inline bool fixedSessions(const Directory& dir) noexcept {
-    return dir.regions && !dir.opaque && dir.recordOwner.empty() &&
-        dir.regions->registered==24 && dir.regions->names.isFixed();
-}
 inline std::shared_ptr<const sd::Snapshot> freezeWorld(const Directory& dir) {
     if (dir.envelope.empty() && !fixedSessions(dir)) return {};
     auto frozen=std::make_shared<sd::Snapshot>();

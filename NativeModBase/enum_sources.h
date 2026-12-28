@@ -236,6 +236,7 @@ struct Catalog {
     FreeAreaTable trees;
     uint32_t sourceMode{};
     bool fixed{};
+    std::string menuModule; // Native record key only, never a content mod claim.
 
     // The catalog lives for the process. Each asset reload gets a fresh
     // tree pass so property addresses can never cross registry generations.
