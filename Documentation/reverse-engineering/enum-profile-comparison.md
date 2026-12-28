@@ -1825,6 +1825,14 @@ With property and TLS WORD at 1574h, the helper checks existence at +69 via 9D7C
 
 Local participant/unlock_query.inl and build-uq2-tests.log cover 3,276,800 cases per image across five activation phases, all WORDs, five states and two prepared tables. Native visible and unlocked calls with one GUID and a missing GUID control, unrelated existence calls, 4,395 intercepted third callback deliveries with expected map and GUID. Asset lookup and property simulated. No claim for the third predicate result, table creation, state changes or persistence.
 
+### ParticipantID unlock change
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and both originals. 9BE2C0 / 9C1C10 is the other direct caller at +59 of the existence check above. The next lookup at +68 uses 9D8080 / 9DB9D0 with the same TLS key and an inline search in the 50h-byte pairs. The BCh bytes match. It returns a map at row +8 or null. Private UnlockChangeValue repeats +19 (44 0F B7 0C 11) and changes EAX from 168 to 191 only for R9W 170–191. Enable both follow-up searches before accepting +5E and +6E returns at the shared check. Keep stable rows through the callback.
+
+Four sites call the change dispatcher. 77FAF0 / 783460 +1B1, 780250 / 783BC0 +158, 780430 / 783DA0 +ED and 780780 / 7840F0 +102. Their respective meta callbacks tail into FFE400, FFF010, FFF720 and FFF860 / 1001DA0, 10029B0, 10030C0 and 1003200. For unhide, scope 2 selects table 50EB6C8 / 50EED58. Its +10h target 9F3700 / 9F7050 forwards the map and GUID. FFF720 / 10030C0 raises a matching signed state below 1 to 1 without inserting a missing key.
+
+Local participant/unlock_query.inl and build-uq4-tests.log repeat the query suite and exercise 38,800 changes per image through both the dispatcher and outer unhide route. Across five activation phases, two prepared tables, five states and two GUIDs, keys 0–192 and FFFF give 3,516 updates. All 193 node states checked after each call. Every updated record is visible and still locked. Asset and property simulated. No claim for the other three changes, notification, persistence or game UI.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

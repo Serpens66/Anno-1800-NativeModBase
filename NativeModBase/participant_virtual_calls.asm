@@ -436,8 +436,8 @@ ECONOMY_READ EconomyReadExists, 0
 ECONOMY_READ EconomyReadValue, 1
 ECONOMY_READ EconomyReadSum, 2
 
-; 9BE380 / 9C1CD0. Enable the second lookup before the existence
-; check and keep it active until the last callback has returned.
+; 9BE380 / 9C1CD0 and 9BE2C0 / 9C1C10. Enable both follow-up
+; lookups before the existence check and keep them through the last callback.
 EXTERN UnlockQueryNext:QWORD
 EXTERN UnlockQueryReturn:QWORD
 UnlockQueryExists PROC
@@ -447,7 +447,10 @@ UnlockQueryExists PROC
     ja stock
     mov rcx,[rsp+28h]
     cmp rcx,[UnlockQueryReturn]
+    je admit
+    cmp rcx,[UnlockQueryReturn+8]
     jne stock
+admit:
     mov ecx,191
     jmp qword ptr [UnlockQueryNext]
 stock:
@@ -465,6 +468,18 @@ UnlockQueryValue PROC
 resume:
     jmp qword ptr [UnlockQueryNext+8]
 UnlockQueryValue ENDP
+
+; The change path reloads the same TLS key before the inlined lookup.
+UnlockChangeValue PROC
+    movzx r9d,word ptr [rcx+rdx]
+    cmp r9w,170
+    jb resume
+    cmp r9w,191
+    ja resume
+    mov eax,191
+resume:
+    jmp qword ptr [UnlockQueryNext+16]
+UnlockChangeValue ENDP
 
 ; 99A830 / 99E180. Snapshot the profile before changing TLS or inserting
 ; an empty owner. R15D is free until the factory choice. Keep 8 on the
