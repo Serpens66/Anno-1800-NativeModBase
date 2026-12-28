@@ -547,9 +547,9 @@ inline void Build(Byte* owner) {
         error=GetLastError();
         return scope.cleared;
     },[](const auto& groups,auto emit){groups.memberships(true,emit);},
-    [&](unsigned key,unsigned id){
+    [&](unsigned key,unsigned id,const auto& valid){
         alignas(16) Byte result[16]{},member[16]{};
-        if (index(table,result,&key)!=result) return false;
+        if (index(table,result,&key)!=result || !valid()) return false;
         auto node=scheduler::field<Byte*>(result,0);
         return node && insert(node+24,member,&id)==member;
     });

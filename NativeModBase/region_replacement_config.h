@@ -130,7 +130,12 @@ public:
         bool active=valid();
         if (!native() || !active || !valid()) return false;
         project(*pin->groups,[&](auto... args) {
-            if (active) active=valid() && emit(args...);
+            active=active && valid();
+            if (!active) return;
+            // A multi-step writer must recheck this exact publication
+            // before consuming a pointer returned by the first call.
+            if constexpr (requires { emit(args...,valid); }) active=emit(args...,valid);
+            else active=emit(args...);
         });
         return active && valid();
     }
