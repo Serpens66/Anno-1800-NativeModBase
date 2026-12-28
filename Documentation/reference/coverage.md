@@ -2,6 +2,8 @@
 
 [ParticipantID masks](../reverse-engineering/enum-profile-comparison.md#participantid-season-and-sale-masks) cover 29 paired Season ranges and 776 original Sellable FileDB cases and 1,560 optional-field reads per build. [Participant scope and mask width](../reverse-engineering/enum-profile-comparison.md#participantid-scope-and-wider-masks) adds four restoration entries, nested scopes, 1,584 follow-up reads and paired layout limits.
 
+[Participant profiles](../reverse-engineering/enum-profile-comparison.md#participantid-profile-lookup-and-classification) cover 73 paired candidate ranges, signed map lookups and one SecondParty callback.
+
 [Fixed Region membership](../reverse-engineering/enum-profile-comparison.md#fixed-region-membership-and-the-missing-session-value) covers the two manager indices, sparse Building rows and the cached AI mask on both private images.
 
 [Fixed Region IDs](../reverse-engineering/enum-profile-comparison.md#fixed-region-ids-through-filedb) cover valid map positions, nested participant and session IDs and the Requirements vector writer on both builds in private images.

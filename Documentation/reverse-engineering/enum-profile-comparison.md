@@ -1443,6 +1443,18 @@ The paired width check (local participant/width.py) matched 39 selected normaliz
 
 Both seller bodies span six adjacent unwind ranges. The guard at 6BC43AC / F621027 is `48 81 FF A9 00 00 00`. The two builds differ before the bit shift. The identical copy window starts at 6BC43D3 / F621047 and the setter calls at 6BC43FF / F621073 target DABE50 / DAF7F0. This comparison checks selected instructions and destinations, not identical whole bodies. The [mask lifetime audit](enum-participant-mask-width-20261215.md) describes the additional copy, destruction, pool and caller obligations for wider inline layouts. Separate storage would require its own lifetime and access checks. No wider owner ran in the game.
 
+#### ParticipantID profile lookup and classification
+
+For the pinned Ubisoft / Steam images the local EnumLab participant/profile_front.py rechecked all 73 Ubisoft range hashes in the [classification ledger](../reference/enum-participant-specification-ledger-20261215.json). It compared 90 exact field instruction witnesses (49 FC0, seven 1069, 16 at 1112, 18 at 11BB) and resolved 77 cache references to 62D5050 / 62DA320. These are candidates. A matching displacement alone does not establish a profile reader. In particular 2C26750 / 2C2A030 remains excluded as a different owner. The [classification audit](enum-participant-expansion-20261215.md) identifies selected typed owners.
+
+- 44 ranges matched directly after normalization. Another 24 matched with relative jump tables, including 288 entries checked against decoded instruction boundaries.
+- Four Virtual checks share a normalized instruction sequence. The call at +5D disambiguates 9D88D0 / 9DC220, 9D9460 / 9DCDB0, 69441F0 / F3E2600 and 69C91D0 / F47B480. The respective callees are 9DB330 / 9DEC80, 9DB9B0 / 9DF300, 7C7270 / 7CABE0 and 9DB170 / 9DEAC0.
+- 6D55650 / F72A210 reads the participant WORD at +74 and preserves it on the stack. Steam has an additional seven-byte store at F72A254 and an adjusted null branch. After the store, the comparison at 6D556B4 / F72A27B (`80 BC 08 BB 11 00 00 00`) uses index zero for values above 168. The later call targets 23A830 / 23DB20. The store's purpose and other indirect consumers are outside this comparison.
+
+Two original routines ran against synthetic data before helper substitution in participant/test.cpp. The signed WORD lookup 203F100 / 2042AB0 searched 256 pre-existing keys (0 through 256 except 169) with list lengths zero through five. All 1,536 results per image returned zero for an empty list or the first GUID, including the external list at five. The missing-key branch, insertion and growth were excluded.
+
+In contrast, 73C5C0 / 73FE80 tests the SecondParty byte at FC0 after an unsigned bound of 168. With two alternating byte patterns and a third marking only Neutral, three sweeps of all 65,536 WORDs per image confirmed that values above 168 use byte 8. When selected, the callback appended the original object's GUID to a preallocated list. This does not register a new participant or exercise a live session.
+
 ### Area keys across two saved worlds
 
 The two pinned images above ran the original FileDB parser at 99120 and group reader at 99350 over two complete, unmodified Ubisoft single-player data members. Local disposable inputs in ModDrafts/EnumLab/out, SHA-256 of the extracted members
