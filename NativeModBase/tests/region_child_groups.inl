@@ -56,6 +56,7 @@ Range* enumerate(void*,uint32_t key) {
     if (key!=0x312) std::abort();
     return &range;
 }
+uint32_t regionMask=UINT32_MAX;
 void* asset(void*,uint32_t id) {
     if (id==0x2bf44) return batch::settingsAsset;
     if (id==765) return batch::profileAsset;
@@ -65,12 +66,54 @@ void* asset(void*,uint32_t id) {
         if (swapContext) put(swapContext,0xd0,uintptr_t{});
         return worldAsset;
     }
-    if (id>=1000 && id<=1031) return region[id-1000];
+    if (id>=1000 && id<=1031) return (regionMask&(1u<<(id-1000)))?region[id-1000]:nullptr;
     if (withLevel && id==118745) return levelAsset;
     if (withLevel && id==66) return needAsset;
     if (id==122785) return assets[0];
     if (id==15000082) return assets[1];
     return nullptr;
+}
+int fixedBindings(Byte* base,bool steam,Byte* manager,Byte* parent) {
+    using namespace nmb::region::children;
+    RegionTable catalog;
+    VERIFY(RegionTable::makeFixed(base,steam,catalog) && catalog.count==24);
+    const auto& choice=(steam?rx::steam:rx::ubisoft).choices[0];
+    VERIFY(parse(base,catalog,choice,definition[8],"RegionID","Mod4",8));
+    VERIFY(parse(base,catalog,choice,definition[31],"RegionID","Mod27",31));
+    // Both manager indices still contain all ordinals. Only the registry
+    // can disprove a stale candidate here, even after a previous success.
+    Group group(base,steam?children::steam:children::ubisoft);
+    Source source{parent,manager,0};
+    Byte owner[0x370];
+    memcpy(owner,parent,sizeof owner);
+    constexpr uint16_t sequence[]{0,8,31,0};
+    for (auto active:sequence) {
+        ++source.generation;
+        regionMask=0xffu|(active?(1u<<active):0u);
+        auto bindings=Bindings::collect(base,steam,source,catalog);
+        VERIFY(bindings && bindings->identities().size()==(active?1u:0u));
+        auto baseline=issued-released;
+        VERIFY(bindings->build(group,source) && intact());
+        VERIFY(issued-released==baseline+(active?23u:0u));
+        for (const auto& row:catalog.rows) {
+            Identity id{1000u+row.ordinal,row.ordinal};
+            auto child=group.get(source,id);
+            if (row.ordinal!=active) {
+                VERIFY(!child);
+                continue;
+            }
+            auto entry=bindings->identities().front();
+            VERIFY(entry.ordinal==active && entry.guid==id.guid && row.id==active+4);
+            VERIFY(child && identity(child,parent,active,id.guid));
+            VERIFY(!group.get(source,{row.id,active}));
+            VERIFY(!group.get({parent,manager,source.generation+1},id));
+        }
+        VERIFY(group.closing(source) && intact() && issued-released==baseline);
+        for (auto id:bindings->identities()) VERIFY(!group.get(source,id));
+        VERIFY(!memcmp(owner,parent,sizeof owner));
+    }
+    regionMask=UINT32_MAX;
+    return 0;
 }
 int run(Byte* base,bool steam,Byte* manager,void** methods,Byte* parent,Make make,Reset destroy) {
     using namespace nmb::region::children;
@@ -111,6 +154,7 @@ int run(Byte* base,bool steam,Byte* manager,void** methods,Byte* parent,Make mak
     }
     uint32_t scholar[]{118745},standard[]{15000000,15000001,15000002,15000003,15000004};
     for (unsigned j=0;j<32;++j) bind(region[j],0x2bf,definition[j]);
+    VERIFY(fixedBindings(base,steam,manager,parent)==0);
     for (int i=0;i<2;++i) {
         auto data=i?standard:scholar;
         auto last=i?standard+5:scholar+1;
