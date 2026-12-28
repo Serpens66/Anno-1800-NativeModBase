@@ -1,0 +1,29 @@
+#pragma once
+#include "participant_profiles.h"
+#include <shared_mutex>
+
+extern "C" {
+void VirtualListener0();
+void VirtualListener1();
+void VirtualListener2();
+void VirtualListener3();
+void VirtualListener4();
+void VirtualLoop();
+extern void *VirtualOriginal[6],*VirtualNext[6];
+bool IsVirtualParticipant(void* owner,uint16_t id) noexcept;
+}
+
+namespace nmb::participant {
+// Private fixture binds one completed cache at a time. The owner must
+// unbind before rebuilding or reusing its address. No native calls under lock.
+class ProfileReaders {
+    std::shared_mutex mutex_;
+    const void* owner_{};
+    ProfileTable table_;
+public:
+    void bind(const void* owner,const ProfileTable& table);
+    void unbind(const void* owner);
+    bool read(const void* owner,uint16_t id,ProfileFlags& out) noexcept;
+};
+extern ProfileReaders readers;
+}
