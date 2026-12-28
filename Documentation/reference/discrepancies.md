@@ -294,3 +294,7 @@ The first scene can read a list while the [visibility selector](../reverse-engin
 ### Right-click wheel after a session change
 
 The [placement routine](../reverse-engineering/enum-profile-comparison.md#shared-wheel-coordinates-and-the-zero-pair) can reuse a previous position for a zero pair and constrains even a nonzero pair. A live discrepancy between the stored position and the visible center requires the actual caller sequence and movie bounds at the time of the change. The static comparison does not identify which call produced the final position.
+
+### FestivalType count and unrelated inline capacity
+
+The [festival rows](../reverse-engineering/enum-profile-comparison.md#festivaltype-rows-and-direct-consumers) end before the pointer at +CB8h. In 7954A0 / 798E10 the comparison against 18h at +45h checks the current type. The comparisons against 19h starting at +C3h instead govern a local byte buffer with allocation and release paths. Matching a constant alone does not identify a type bound.

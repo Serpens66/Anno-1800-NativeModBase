@@ -2204,6 +2204,26 @@ A67BD2/A6B522 copies the 36-byte result. A68302/A6BC52 also supplies the WORD at
 
 Local trial-host workforce-b2 logs exercise the real default and property readers, an inherited tier override, clone and source destruction. The synthetic input gives tier 42 a common value of 3.5, Moderate 2.5 and Extra0 8.5 then 12.5. The matching modifiers are 0.75, 1.5 and 1.75. The native scan fixture supplies the building and stops at three exits before the downstream calculation. It tests short names, nine active regions, all 32 single bits and mixed low/high masks. It does not establish a final price, a UI display, exception unwinding through the interior entry, concurrent default writes or a live ninth region.
 
+### FestivalType rows and direct consumers
+
+Static evidence on Ubisoft 34203 / Steam 34201. Read 25 image pointers at 50D40A0 / 50D7730 and parallel little-endian WORDs at 51B5590 / 51B8C30. The names match across builds. The IDs in ordinal order are 0–5, 36–38 and 42–57. QueenParade is ordinal 9, ID 42. Stadium1 through Stadium15 occupy ordinals 10–24. No existing name starts with Mod. The two tables are distinct from the [regional masks](#incidentfestival-regional-selection-across-both-weight-passes).
+
+The IncidentFestival property has 25 rows at +38h with stride 80h. Row 25 would start at +CB8h, an independently managed pointer immediately before the eight regional masks at +CC0h. The clone allocates CE0h bytes. These offsets are relative to the property. The WORD at +72h below belongs to a different object.
+
+| Operation | Ubisoft / Steam function | Evidence at the same function-relative offset in both builds |
+| --- | --- | --- |
+| Construct | 2278E90 / 227C840 | +56h sets stride 80h and +5Bh supplies count 19h (`44 8D 47 19`). |
+| Destroy | 2278F80 / 227C930 | After releasing the +CB8h field, +59h sets 80h and +5Eh computes count 19h as 80h minus 67h (`44 8D 42 99`). |
+| Reset | 2279000 / 227C9B0 | Both branches call 22785D0 / 227BF80. Bounds at +8Ch and +113h are `83 FE 19` and `83 FB 19`. |
+| XML | 22791C0 / 227CB70 | Initializes each row through the same helper and calls 2277890 / 227B240 for an existing child. +1AFh is `83 FF 19`. |
+| Clone | 22795B0 / 227CF60 | +1Ah sets the allocation size. +2Fh calls the constructor. +82h copies one row through the reset helper, +8Ch is `48 83 F8 19`. |
+
+The row helper calls separate assignments for members at row offsets +28h and +50h. A byte copy alone does not reproduce those calls. In 1092EF0 / 1096890 the scan at +540h traverses DWORDs between pointers at property +60h and +68h plus the scaled ordinal. +567h compares SI against 25 (`66 83 FE 19`). The hit path can call 792F00 / 796870. A second direct call at 153F43E / 1542DFE passes the low WORD returned by a virtual method at slot +40h. The entry rejects DX above 24 unsigned before changing state.
+
+The two weighted passes in 794880 / 7981F0 call 794690 / 798000. With the ordinal scaled by 80h the latter reads property +B0h at +A3h. The common path at 794B80 / 7984F0 stores DX to +72h at +49h (`66 89 51 72`). It later sign-extends the WORD and scales it by 80h. The calls to that path come from 792870 / 7961E0, 792F00 / 796870 and 14DA100 / 14DDAC0. The first and third also call the weighted selector. 7950A0 / 798A10 reads the same WORD and scales it at +75h.
+
+For reproduction, follow the direct E8/E9 references to the property getter 2028DE0 / 202C790 (key 325h) and its tail wrapper 22796C0 / 227D070. Check instruction boundaries against the enclosing unwind ranges. There are 18 direct references to the getter per build and two to the wrapper. Additional scaled accesses appear in 792B20 / 796490, 793340 / 796CB0, 793AC0 / 797430, 7954A0 / 798E10, FB7360 / FBAD00 and 283C1C0 / 283FAA0. In 24181D0 / 241BB80 only the prefix through +132h was compared here. Direct references do not establish completeness for indirect dispatch, archive state, conditions or UI. No extended row was run.
+
 ### IncidentFestival regional selection across both weight passes
 
 Both 34203 and 34201 use IncidentFestival (325) on asset 141893. The eight DWORDs at +CC0 end at +CE0. Slots on 52E5838/52ECF00 select reset 2279000/227C9B0, XML 22791C0/227CB70 and clone 22795B0/227CF60. The two parent calls return at 2279022/227C9D2 and 22791E0/227CB90. A missing FestivalsPerRegion group retains the reset assignment. In a present group the row starts from the XML parent or the initialized shared DWORD at 6425494/642A6C4. The original 2278960/227C310 reads AllowedFestivals. The extra rows are retired at 2278F80/227C930.
