@@ -47,6 +47,7 @@ bool MatchesPartyEvent(void* owner,uint16_t id) noexcept {
 }
 
 void *PartyScopeOriginal[4]{},*PartyScopeNext[4]{},*PartyScopeStop[2]{},*PartyScopeReturn[3]{};
+void *EconomyReadNext[3]{},*EconomyReadReturn[3]{};
 void *PartyTotalsOriginal{},*PartyTotalsAccept{},*PartyTotalsAdvance{},*PartyTotalsCompare{};
 void *SecondRouteOriginal[2]{},*SecondRouteAllow[2]{},*SecondRouteCheck[2]{},*SecondRouteReject[2]{};
 unsigned SecondPartyRoute(void* owner,uint16_t id) noexcept {

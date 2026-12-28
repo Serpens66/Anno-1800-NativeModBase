@@ -401,6 +401,41 @@ compareId:
     jmp qword ptr [PartyTotalsCompare]
 PartyTotalsLoop ENDP
 
+; The three sites load ECX just before saving the TLS key in AX.
+; Enable both second searches before allowing the two existence checks.
+; The separate 99B7D0 caller uses a different participant source.
+EXTERN EconomyReadNext:QWORD
+EXTERN EconomyReadReturn:QWORD
+ECONOMY_READ MACRO name, idx
+LOCAL stock, admit
+name PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    IF idx EQ 0
+        mov rcx,[rsp+28h]
+        cmp rcx,[EconomyReadReturn]
+        je admit
+        cmp rcx,[EconomyReadReturn+8]
+        jne stock
+    ELSEIF idx EQ 1
+        mov rcx,[rsp+28h]
+        cmp rcx,[EconomyReadReturn+16]
+        jne stock
+    ENDIF
+admit:
+    mov ecx,191
+    jmp qword ptr [EconomyReadNext+idx*8]
+stock:
+    mov ecx,168
+    jmp qword ptr [EconomyReadNext+idx*8]
+name ENDP
+ENDM
+ECONOMY_READ EconomyReadExists, 0
+ECONOMY_READ EconomyReadValue, 1
+ECONOMY_READ EconomyReadSum, 2
+
 ; 2F4980, 2F60A0 and 2F6490 after their state-2 relationship check.
 ; The original GUID lookup still needs the cache and the real owner ID.
 THIRD_GATE MACRO name, idx, ownerWord
