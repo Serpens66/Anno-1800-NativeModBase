@@ -298,3 +298,7 @@ The [placement routine](../reverse-engineering/enum-profile-comparison.md#shared
 ### FestivalType count and unrelated inline capacity
 
 The [festival rows](../reverse-engineering/enum-profile-comparison.md#festivaltype-rows-and-direct-consumers) end before the pointer at +CB8h. In 7954A0 / 798E10 the comparison against 18h at +45h checks the current type. The comparisons against 19h starting at +C3h instead govern a local byte buffer with allocation and release paths. Matching a constant alone does not identify a type bound.
+
+### FestivalType defaults in the archive
+
+The [inner ID reader](../reverse-engineering/enum-profile-comparison.md#festival-action-and-condition-fields) can return ordinal zero for an unknown ID when the caller supplies zero. The outer reader tests for equality with its default and can attempt other representations. An inner result alone cannot prove that the loaded action selects BeerFestival.

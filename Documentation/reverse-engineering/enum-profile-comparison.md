@@ -2224,6 +2224,21 @@ The two weighted passes in 794880 / 7981F0 call 794690 / 798000. With the ordina
 
 For reproduction, follow the direct E8/E9 references to the property getter 2028DE0 / 202C790 (key 325h) and its tail wrapper 22796C0 / 227D070. Check instruction boundaries against the enclosing unwind ranges. There are 18 direct references to the getter per build and two to the wrapper. Additional scaled accesses appear in 792B20 / 796490, 793340 / 796CB0, 793AC0 / 797430, 7954A0 / 798E10, FB7360 / FBAD00 and 283C1C0 / 283FAA0. In 24181D0 / 241BB80 only the prefix through +132h was compared here. Direct references do not establish completeness for indirect dispatch, archive state, conditions or UI. No extended row was run.
 
+### Festival action and condition fields
+
+The XML properties and runtime objects have different layouts. The following RVAs pair Ubisoft 34203 with Steam 34201. The XML methods occupy vtable slot +8h. Both compare R15D against 25 at method +14Ah and store the selected WORD at property +10h. Follow the literal passed to 77B40 to distinguish the two methods.
+
+| Field | XML vtable and method | Runtime vtable, slot and archive method | Runtime data |
+| --- | --- | --- | --- |
+| FestivalType | 52A6510 / 52AAC38, 2057F60 / 205B910 | 51AC5A0 / 51AFC40, +8h, 153F0B0 / 1542A70 | WORD +40h |
+| CheckFestival | 52B0AE8 / 52A8B68, 2097D50 / 209B700 | 51B5248 / 51B88E8, +30h, 1934590 / 1937F50 | WORD +170h |
+
+CheckForActive and IgnoreType are bytes at property +12h and +13h and runtime +172h and +173h respectively. The runtime condition table supplies getter/setter pairs at +168h/+170h for the WORD, +178h/+180h for the first byte and +188h/+190h for the second. On the action table, +40h and +48h read and write the WORD. Slot +38h is 153F0F0 / 1542AB0. Its call through +40h supplies the value for the [explicit start](#festivaltype-rows-and-direct-consumers).
+
+Both runtime archive methods pass the field address in R8 and zero in R9D to 1950CA0 / 1954660. This wrapper calls 1928620 / 192BFE0 on read and write. The latter calls 19282E0 / 192BCA0 with FileDB in RDX, a WORD pointer in R8 and the default ordinal in R9W. This inner routine maps the default through the ID table at +44h (`66 83 FE 18` bounds SI), limits the reverse search at +2DCh (`83 FF 19`) and checks the value at +2FAh (`66 83 F8 18`) before calling 99860 for the id child. The full wrapper can also try a nested value group, numeric and name forms.
+
+Offline FileDB probe on both original builds with a substitute heap and a prepared file context. For each of the two outer labels, compare the inner writer with an independent call to 99860 using the expected ID. With default ordinals 0, 9, 24 and FFFFh, all 25 stock ordinals round-trip. Inputs 25, 31, 32 and FFFFh produce the same bytes as omitting the ID by writing the numeric default. Unknown IDs 6, 35, 39, 41, 58, 64 and 65534 return the supplied default. These results cover the inner id routine only. They do not establish which fallback the complete reader selects or where an active festival stores its state.
+
 ### IncidentFestival regional selection across both weight passes
 
 Both 34203 and 34201 use IncidentFestival (325) on asset 141893. The eight DWORDs at +CC0 end at +CE0. Slots on 52E5838/52ECF00 select reset 2279000/227C9B0, XML 22791C0/227CB70 and clone 22795B0/227CF60. The two parent calls return at 2279022/227C9D2 and 22791E0/227CB90. A missing FestivalsPerRegion group retains the reset assignment. In a present group the row starts from the XML parent or the initialized shared DWORD at 6425494/642A6C4. The original 2278960/227C310 reads AllowedFestivals. The extra rows are retired at 2278F80/227C930.

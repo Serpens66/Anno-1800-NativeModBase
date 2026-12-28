@@ -371,3 +371,5 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 - [Shared wheel coordinates](../reverse-engineering/enum-profile-comparison.md#shared-wheel-coordinates-and-the-zero-pair) identifies three direct placement calls on each build, the shared position used for a zero pair and the order of the bounds checks and writes.
 
 - [FestivalType rows and direct consumers](../reverse-engineering/enum-profile-comparison.md#festivaltype-rows-and-direct-consumers) covers the 25 stock names and IDs, property lifetime, both selection loops and direct accesses to the current type on both builds.
+
+- [Festival action and condition fields](../reverse-engineering/enum-profile-comparison.md#festival-action-and-condition-fields) distinguishes XML and runtime layouts, maps vtable slots and records the inner FileDB test for valid, omitted and unknown IDs.
