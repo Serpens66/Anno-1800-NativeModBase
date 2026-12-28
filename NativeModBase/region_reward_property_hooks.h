@@ -1211,6 +1211,9 @@ extern "C" {
     inline Byte* FestivalContinue{};
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
     inline Byte* FestivalResult{};
+    void FestivalDecoration();
+    inline void (*FestivalDecorationOriginal)(){};
+    inline Byte* FestivalDecorationNext{};
     void FestivalWarning();
     void FestivalProtect();
     void FestivalAny();
@@ -1227,6 +1230,18 @@ inline auto activeFestivalRows(const Byte* property) {
     auto pass=current();
     auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
     return ticket?ticket->festivals.rows(property):nullptr;
+}
+inline const Byte* (*festivalProperty)(){};
+extern "C" uint32_t ActiveFestivalDecoration(unsigned ordinal) noexcept {
+    if (ordinal>=32) return 0;
+    auto property=festivalProperty();
+    if (!property) return 0;
+    RewardPass::NativeError error;
+    auto rows=activeFestivalRows(property);
+    auto row=rows?rows->get(ordinal):nullptr;
+    uint32_t guid{};
+    if (row) memcpy(&guid,row+0x7c,sizeof guid);
+    return guid;
 }
 extern "C" Byte ActiveFestivalProtection(const Byte* property,unsigned ordinal,unsigned incident) noexcept {
     RewardPass::NativeError error;
@@ -1584,7 +1599,7 @@ class Group final {
             // The festival reader touches reset and ends one byte before
             // the resolver. Neither can use MinHook's patch-above form.
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
-            if (rva==0x794c8b || rva==0x795110 || rva==0x7928cd || rva==0x792b61 || rva==0xfb7511) before=0;
+            if (rva==0x794c8b || rva==0x795110 || rva==0x7928cd || rva==0x792b61 || rva==0x793ae8 || rva==0xfb7511) before=0;
 #endif
             if (rva==0x794984 || rva==0x22791c0 || rva==0x2279530 || rva==0xa66e92) before=0;
             if (rva==0x794984 || rva==0xa66e92 || rva==0x20120e0) entry=Guard::Entry::Seven;
@@ -1640,7 +1655,7 @@ class Group final {
             if (steam_ && (rva==0x1872380 || rva==0x18724ba)) target=image_+rva+0x39c0;
             if (steam_ && (rva==0xabac59 || rva==0xabde8a)) target=image_+rva+0x39a0;
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
-            if (steam_ && (rva==0x794c8b || rva==0x795110 || rva==0x7928cd || rva==0x792b61))
+            if (steam_ && (rva==0x794c8b || rva==0x795110 || rva==0x7928cd || rva==0x792b61 || rva==0x793ae8))
                 target=image_+rva+0x3970;
             if (steam_ && rva==0xfb7511) target=image_+0xfbaeb1;
 #endif
@@ -3001,6 +3016,15 @@ class Group final {
                     "d04bceb6ce42fb7cf30364c5921aa79c159cf18c69eb3c9444549831d61dc389":
                     "f1530def364478d14c52ee1c8653a7455a67f63c9b02e0f7904071a4d853a20d") ||
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+                !dependency(image_+(steam_?0x227d070:0x22796c0),0x2c,steam_?
+                    "9b495ae37a10df8dac18d9c3b0a1aecf74072e4f5278ee41dbbb9d524d44997c":
+                    "d8783931a973b7759b9645a960cc530b5341d76e4ed0faa9498b6a5d0fb69b6e") ||
+                !dependency(image_+(steam_?0x797430:0x793ac0),0x28,
+                    "10c8744e73040f00210657fb2a27ef113560abd17418cb04ba350de8518fb3c9") ||
+                !add(0x793ae8,0x449,
+                    "14eaea3f5a8a0424429cd6abe0a326861d445cac5ed53bec7fee79be475162ff",
+                    "80228dfebfbd10a88a83a148de6abaa8cc7f3279748ebd5e5c5a396fa590448a",
+                    "enum.festival.decoration",FestivalDecoration,FestivalDecorationOriginal) ||
                 !dependency(image_+(steam_?0x7961e0:0x792870),0x5d,steam_?
                     "78f135ae08bd17337f9203b10da4d20f09b3bfa9d043037716c4300185b8f4fd":
                     "642d198642082351e9b5a2ff32adb860678babdb44d9e8afaa4b3e72f71e65a6") ||
@@ -3556,6 +3580,8 @@ public:
         if (checked_) {
             auto base=image_+(steam_?0x3970:0);
             FestivalResult=base+0x794a77;
+            festivalProperty=reinterpret_cast<decltype(festivalProperty)>(image_+(steam_?0x227d070:0x22796c0));
+            FestivalDecorationNext=base+0x793b28;
             FestivalWarningNext=base+0x7928d6;
             FestivalWarningSkip=base+0x7928fe;
             FestivalProtectNext=base+0x792b72;

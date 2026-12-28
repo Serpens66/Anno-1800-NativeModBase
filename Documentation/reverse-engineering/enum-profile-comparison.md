@@ -2286,6 +2286,12 @@ At 7928CD / 79623D (`48 0F BF 77 72`) RDI holds the manager and RBX the property
 
 In a private offline host on both builds, position 31 protected Fire and ArcticIllness. The aggregate returned true, then false after withdrawal of the lookup or after the festival ended. With a simulated clock at 500, end times 621 and 620 and threshold 120, only the second update set +70h and recorded ID 9923 at +134h. The local participant differed from the owner. No message delivery or incident simulation was tested.
 
+### Festival decoration selection
+
+On Ubisoft 34203 / Steam 34201 the XML reader takes the address of row +7Ch at 2278452 / 227BE02 for FestivalDecoration. In 793AC0 / 797430, the test at +28h (`66 83 79 72 18`) compares the manager WORD against 24 unsigned. The lookup uses asset 22A45h and property 325h, as does 22796C0 / 227D070. The load at +5Ch reads a DWORD at scaled property +B4h. On a miss ESI receives zero. The normal path passes ESI in EDX at +C0h before calling ECF170 / ED2B10.
+
+An offline probe stopped at +68h before the building lookup. On both builds ESI contained 4123 and 5123 for XML positions 25 and 31, respectively. Positions 4 and 24 in the fixture, invalid positions 32, 8000h and FFFFh and position 31 with access withdrawn all yielded zero. Rendering was outside this window.
+
 ### Festival mask word boundary
 
 In 794690 / 798000 RCX is the festival manager, RDX the property, R8W the ordinal and R9 the mask pointer. The signed ordinal selects a DWORD by logical right shift of five at +30h (`48 C1 E8 05 41 8B 04 81 44 0F A3 D0`). The low five bits select the bit within that word. +9Fh scales the row by 80h and reads RequiredUnlock at scaled property offset +B0h. The two caller loops stop at 25 at 7949B6 / 798326 and 794A33 / 7983A3 (`83 FF 19`).

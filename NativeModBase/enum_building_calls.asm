@@ -189,6 +189,9 @@ EXTERN FestivalContinue:QWORD
 EXTERN AllowedFestivals:PROC
 IFDEF NMB_ENUM_FESTIVAL_TRIAL
 EXTERN ActiveFestivalProtection:PROC
+EXTERN FestivalDecorationOriginal:QWORD
+EXTERN FestivalDecorationNext:QWORD
+EXTERN ActiveFestivalDecoration:PROC
 EXTERN ActiveFestivalWarning:PROC
 EXTERN FestivalProtectOriginal:QWORD
 EXTERN FestivalProtectNext:QWORD
@@ -1370,6 +1373,17 @@ FestivalEndRow PROC
 useStockEnd:
     jmp qword ptr [FestivalEndOriginal]
 FestivalEndRow ENDP
+
+FestivalDecoration PROC
+    cmp word ptr [rbx+72h],25
+    jb stockDecoration
+    movzx ecx,word ptr [rbx+72h]
+    call ActiveFestivalDecoration
+    mov esi,eax
+    jmp qword ptr [FestivalDecorationNext]
+stockDecoration:
+    jmp qword ptr [FestivalDecorationOriginal]
+FestivalDecoration ENDP
 
 FestivalProtect PROC
     cmp word ptr [rbx+72h],25
