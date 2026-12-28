@@ -192,6 +192,11 @@ EXTERN ActiveFestivalProtection:PROC
 EXTERN FestivalDecorationOriginal:QWORD
 EXTERN FestivalDecorationNext:QWORD
 EXTERN ActiveFestivalDecoration:PROC
+EXTERN FestivalToken:PROC
+EXTERN FestivalActionOriginal:QWORD
+EXTERN FestivalConditionOriginal:QWORD
+EXTERN FestivalActionNext:QWORD
+EXTERN FestivalConditionNext:QWORD
 EXTERN FestivalDefaultOriginal:QWORD
 EXTERN FestivalReadOriginal:QWORD
 EXTERN FestivalWriteOriginal:QWORD
@@ -1436,6 +1441,38 @@ FestivalWrite PROC
 stockWrite:
     jmp qword ptr [FestivalWriteOriginal]
 FestivalWrite ENDP
+
+; A stock name and [NONE] already bypass both miss sites. Only a
+; four-byte name can match. Follow the reader's small-string layout.
+FestivalAction PROC
+    cmp qword ptr [rsp+30h],4
+    jne stockAction
+    lea rcx,[rsp+20h]
+    cmp qword ptr [rsp+38h],10h
+    cmovae rcx,[rsp+20h]
+    call FestivalToken
+    test eax,eax
+    jz stockAction
+    mov r12d,eax
+    jmp qword ptr [FestivalActionNext]
+stockAction:
+    jmp qword ptr [FestivalActionOriginal]
+FestivalAction ENDP
+
+FestivalCondition PROC
+    cmp qword ptr [rsp+30h],4
+    jne stockCondition
+    lea rcx,[rsp+20h]
+    cmp qword ptr [rsp+38h],10h
+    cmovae rcx,[rsp+20h]
+    call FestivalToken
+    test eax,eax
+    jz stockCondition
+    mov r12d,eax
+    jmp qword ptr [FestivalConditionNext]
+stockCondition:
+    jmp qword ptr [FestivalConditionOriginal]
+FestivalCondition ENDP
 
 FestivalScan PROC
     cmp si,24
