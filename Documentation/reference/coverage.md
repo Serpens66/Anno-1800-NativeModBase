@@ -375,6 +375,7 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 - [Festival action and condition fields](../reverse-engineering/enum-profile-comparison.md#festival-action-and-condition-fields) distinguishes XML and runtime layouts, maps vtable slots and records the inner FileDB test for valid, omitted and unknown IDs.
 
 - [Festival start and end scalars](../reverse-engineering/enum-profile-comparison.md#festival-start-and-end-scalars) checks pending notification IDs, attraction totals and cleanup on both builds.
+- [Festival protection and near-end warning](../reverse-engineering/enum-profile-comparison.md#festival-protection-and-near-end-warning) checks the individual and aggregate incident queries and the inclusive time threshold on both builds.
 - [Festival mask word boundary](../reverse-engineering/enum-profile-comparison.md#festival-mask-word-boundary) tests direct weights at positions 24–32 with independent buffers on both builds.
 - [Festival XML and regional selection](../reverse-engineering/enum-profile-comparison.md#incidentfestival-regional-selection-across-both-weight-passes) verifies both stock endpoints, masks and selection from cloned XML on both builds.
 - [Festival row copies and outer archive](../reverse-engineering/enum-profile-comparison.md#festival-row-copies-and-outer-archive) checks the two owned vectors and numeric archive forms on both builds.

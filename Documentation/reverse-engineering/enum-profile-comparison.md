@@ -2278,6 +2278,14 @@ At 795110 / 798A80 the end path uses the same nine bytes then adds RBX, the prop
 
 The original adjustment at 7830E0 / 786A50 checks its component's +40h byte and a nonzero delta. At +4Fh (`01 54 81 48 01 51 44`) it updates the indexed subtotal and overall total. The festival calls use category 12, giving component offsets +78h and +44h. In a private offline host with an active component and no linked objects or owner, XML bonuses 13 and 37 raised 500 to 513 and 537 in separate runs. Each end restored 500 and the category subtotal 17. With the supplemental lookup withdrawn before ending, the stored 37 was still reversed. Start and end IDs were 9911/9912 and 9921/9922 with lookup available. These probes enter the shared functions directly with simulated area and clock data. They do not exercise the explicit action gate, message delivery, UI or ongoing updates.
 
+### Festival protection and near-end warning
+
+On Ubisoft 34203 / Steam 34201, 792B20 / 796490 takes an incident WORD in DX. An inactive manager or an unsigned index above four returns false. At 792B61 / 7964D1 (`48 0F BF 53 72`) RBX holds the manager, RDI the incident index and RAX the property. The byte at scaled property +54h plus that index gives the result. For key 2CB74CC6h the separate loop at FB7511 / FBAEB1 (`48 0F BF 56 72`) uses RSI and EBX instead. It combines all five results and returns a text Boolean.
+
+At 7928CD / 79623D (`48 0F BF 77 72`) RDI holds the manager and RBX the property. The call at +Ch from this instruction returns remaining time. The signed comparison at +11h skips the warning only above the threshold. On reaching it the manager sets +70h even if the notification ID is zero. The pending flag at +130h depends on that ID and can clear during the same update.
+
+In a private offline host on both builds, position 31 protected Fire and ArcticIllness. The aggregate returned true, then false after withdrawal of the lookup or after the festival ended. With a simulated clock at 500, end times 621 and 620 and threshold 120, only the second update set +70h and recorded ID 9923 at +134h. The local participant differed from the owner. No message delivery or incident simulation was tested.
+
 ### Festival mask word boundary
 
 In 794690 / 798000 RCX is the festival manager, RDX the property, R8W the ordinal and R9 the mask pointer. The signed ordinal selects a DWORD by logical right shift of five at +30h (`48 C1 E8 05 41 8B 04 81 44 0F A3 D0`). The low five bits select the bit within that word. +9Fh scales the row by 80h and reads RequiredUnlock at scaled property offset +B0h. The two caller loops stop at 25 at 7949B6 / 798326 and 794A33 / 7983A3 (`83 FF 19`).

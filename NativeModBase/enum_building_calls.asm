@@ -188,6 +188,15 @@ EXTERN FestivalOriginal:QWORD
 EXTERN FestivalContinue:QWORD
 EXTERN AllowedFestivals:PROC
 IFDEF NMB_ENUM_FESTIVAL_TRIAL
+EXTERN ActiveFestivalProtection:PROC
+EXTERN ActiveFestivalWarning:PROC
+EXTERN FestivalProtectOriginal:QWORD
+EXTERN FestivalProtectNext:QWORD
+EXTERN FestivalAnyOriginal:QWORD
+EXTERN FestivalAnyNext:QWORD
+EXTERN FestivalWarningOriginal:QWORD
+EXTERN FestivalWarningNext:QWORD
+EXTERN FestivalWarningSkip:QWORD
 EXTERN ActiveFestivalValues:PROC
 EXTERN FestivalStartOriginal:QWORD
 EXTERN FestivalEndOriginal:QWORD
@@ -1361,6 +1370,50 @@ FestivalEndRow PROC
 useStockEnd:
     jmp qword ptr [FestivalEndOriginal]
 FestivalEndRow ENDP
+
+FestivalProtect PROC
+    cmp word ptr [rbx+72h],25
+    jb stockProtect
+    mov rcx,rax
+    movzx edx,word ptr [rbx+72h]
+    mov r8d,edi
+    call ActiveFestivalProtection
+    jmp qword ptr [FestivalProtectNext]
+stockProtect:
+    jmp qword ptr [FestivalProtectOriginal]
+FestivalProtect ENDP
+
+FestivalAny PROC
+    cmp word ptr [rsi+72h],25
+    jb stockAny
+    mov rcx,rax
+    movzx edx,word ptr [rsi+72h]
+    mov r8d,ebx
+    call ActiveFestivalProtection
+    jmp qword ptr [FestivalAnyNext]
+stockAny:
+    jmp qword ptr [FestivalAnyOriginal]
+FestivalAny ENDP
+
+FestivalWarning PROC
+    cmp word ptr [rdi+72h],25
+    jb stockWarning
+    mov rcx,rbx
+    movzx edx,word ptr [rdi+72h]
+    lea r8,[rsp+20h]
+    call ActiveFestivalWarning
+    test al,al
+    jz noWarning
+    ; The time helper uses only its four home slots. The two original
+    ; reads at RBX+RSI+40h/48h use the saved ID and threshold above them.
+    lea rbx,[rsp+20h]
+    mov rsi,-40h
+    jmp qword ptr [FestivalWarningNext]
+noWarning:
+    jmp qword ptr [FestivalWarningSkip]
+stockWarning:
+    jmp qword ptr [FestivalWarningOriginal]
+FestivalWarning ENDP
 ENDIF
 
 UnlockRow PROC
