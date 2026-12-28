@@ -26,6 +26,12 @@ bool ProfileReaders::read(const void* owner,uint16_t id,ProfileFlags& out) noexc
 }
 
 extern "C" {
+void *HostileOriginal[3]{},*HostileNext[4]{};
+bool HostileProfile(void* owner,uint16_t id,bool excludePirates) noexcept {
+    nmb::participant::ProfileFlags flags;
+    return nmb::participant::readers.read(owner,id,flags) && (!excludePirates || !flags.pirate);
+}
+
 void *VirtualOriginal[6]{},*VirtualNext[6]{};
 void *SecondPartyOriginal{},*SecondPartyNext{};
 

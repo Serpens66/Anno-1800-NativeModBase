@@ -3,6 +3,11 @@
 #include <shared_mutex>
 
 extern "C" {
+void HostileLoop();
+void HostileFilter();
+void HostileObject();
+extern void *HostileOriginal[3],*HostileNext[4];
+bool HostileProfile(void* owner,uint16_t id,bool excludePirates) noexcept;
 void VirtualListener0();
 void VirtualListener1();
 void VirtualListener2();
