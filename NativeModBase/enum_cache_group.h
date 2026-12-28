@@ -179,6 +179,9 @@ inline bool publish(const HookRegistry& registry) {
     if (replacements && !replacements->verify(registry,replacement_hooks::Phase::Enabled)) return false;
     if (children && !children->verify(registry,ai::Phase::Enabled)) return false;
     if (buildings && !buildings->enabled()) return false;
+    if (buildings) region::property_hooks::indexedRegions=[](const scheduler::Ticket& ticket) {
+        return buildings->indexed(ticket);
+    };
     if (children) region::property_hooks::incident::matches=[](const ai::Ticket& ticket,Byte* child,unsigned ordinal) {
         using Child=anno1800::game::RegionConstructionChild;
         auto parent=ai::c::read<Byte*>(child,Child::parent.offset);

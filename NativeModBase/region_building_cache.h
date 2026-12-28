@@ -1,5 +1,7 @@
 #pragma once
 #include "layouts/offsets.h"
+#include "region_children.h"
+#include "region_sessions.h"
 #include <array>
 #include <cstdint>
 #include <cstring>
@@ -12,6 +14,21 @@ struct Layout {
 };
 inline constexpr Layout ubisoft{0x2039c00,0x2039dc0,0xc67d00,0x62d5050,0x62d5060,0x1ff6c00,0x200d3e0,0x2007ce0};
 inline constexpr Layout steam{0x203d5b0,0x203d770,0xc6b6a0,0x62da320,0x62da330,0x1ffa5b0,0x2010d90,0x200b690};
+// The manager builds its +200 index before the Building lists. The
+// separate +240 set only covers AI-enabled Sessions and is too narrow.
+template<class Current>
+uint32_t indexedMask(const unsigned char* image,bool isSteam,const void* manager,Current current) {
+    using Guid=uint32_t(*)(const void*,uint16_t);
+    auto guid=reinterpret_cast<Guid>(image+(isSteam?children::steam:children::ubisoft).guid);
+    sessions::Sessions assets(image,isSteam?sessions::steamLayout:sessions::ubisoftLayout);
+    uint32_t mask{};
+    for (uint16_t ordinal=8;ordinal<32;++ordinal) {
+        if (!current()) return 0;
+        auto id=guid(manager,ordinal);
+        if (id && assets.matchesRegion(id,ordinal,current)) mask|=1u<<ordinal;
+    }
+    return current()?mask:0;
+}
 using Select=uint32_t(*)(uint16_t,const void*,uint8_t);
 using Query=uint32_t(*)(const void*,uint16_t,uint64_t,uint8_t,uint8_t,uint8_t,uint8_t);
 struct Source {

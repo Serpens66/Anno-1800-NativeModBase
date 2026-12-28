@@ -43,6 +43,7 @@ class RewardCatalog final {
     Byte* const image_;
     const bool steam_;
     const RegionTable names_;
+    const bool fixedRegions_=names_.isFixed();
     std::mutex mutex_;
     std::unordered_map<const Byte*,Entry> entries_;
     uint64_t next_{};
@@ -103,6 +104,7 @@ public:
 #endif
     {}
 
+    bool fixedRegions() const noexcept { return fixedRegions_; }
     const RegionTable& regions() const noexcept { return names_; }
 
     // Decode after the original property reader. Resolve the parent

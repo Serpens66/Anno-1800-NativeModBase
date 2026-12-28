@@ -52,12 +52,19 @@ Byte worldAsset[64]{},worldProperty[0x90]{};
 Byte* swapContext{};
 Byte* entries[]{assets[0],assets[1]};
 struct Range {Byte **begin,**end;} range{};
+Range buildingRange{};
 Range* enumerate(void*,uint32_t key) {
+    if (key==0x16b) return &buildingRange;
     if (key!=0x312) std::abort();
     return &range;
 }
 uint32_t regionMask=UINT32_MAX;
+bool revokeLookup{};
 void* asset(void*,uint32_t id) {
+    if (revokeLookup && id==1031) {
+        revokeLookup=false;
+        return reinterpret_cast<void*>(uintptr_t{1});
+    }
     if (id==0x2bf44) return batch::settingsAsset;
     if (id==765) return batch::profileAsset;
     if (id==766) return batch::consumption::participantAsset;
@@ -86,10 +93,45 @@ int fixedBindings(Byte* base,bool steam,Byte* manager,Byte* parent) {
     Source source{parent,manager,0};
     Byte owner[0x370];
     memcpy(owner,parent,sizeof owner);
+    // Even an all-ones Building mask must not fill unbound Region slots.
+    Byte record[64]{},standard[32]{},filter[112]{},building[128]{};
+    Byte* records[]{record};
+    bind(record,3,standard);
+    put(record,10,uint16_t{0x16b});
+    put(record,12,uint16_t{0x114});
+    put(record,0x18,+filter);
+    put(record,0x20,+building);
+    put(record,0x28,uint64_t{3});
+    put(standard,0x10,4711u);
+    put(building,0x70,UINT32_MAX);
+    filter[anno1800::game::RegionBuildingFilter::flag4.offset]=1;
+    buildingRange={records,records+1};
+    nmb::region::bounds::SearchWindow window;
+    auto& layout=steam?buildings::steam:buildings::ubisoft;
+    auto registry=children::read<const void*>(base,layout.registry);
     constexpr uint16_t sequence[]{0,8,31,0};
     for (auto active:sequence) {
         ++source.generation;
         regionMask=0xffu|(active?(1u<<active):0u);
+        VERIFY(window.refresh(base,layout,{manager,registry,source.generation,0xffffff00u},true)==bool(active));
+        VERIFY(window.indexed(base,layout)==(regionMask&0xffffff00u));
+        for (uint16_t i=8;i<32;++i)
+            VERIFY(window.query(base,layout,nullptr,manager,i,0,1,0,0,0)==(active==i?4711u:0u));
+        auto indexed=[&]{return buildings::indexedMask(base,steam,manager,[]{return true;});};
+        VERIFY(indexed()==(regionMask&0xffffff00u));
+        if (active) {
+            auto offset=choice.offset;
+            put(definition[active],offset,uint16_t{1});
+            VERIFY(!indexed());
+            put(definition[active],offset,active);
+            revokeLookup=true;
+            VERIFY(!buildings::indexedMask(base,steam,manager,[]{return revokeLookup;}) && !revokeLookup);
+            // The AI Session set may be empty even with a valid Region asset.
+            auto previous=children::read<uint64_t>(manager,0x250);
+            put(manager,0x250,uint64_t{});
+            VERIFY(indexed()==(1u<<active));
+            put(manager,0x250,previous);
+        }
         auto bindings=Bindings::collect(base,steam,source,catalog);
         VERIFY(bindings && bindings->identities().size()==(active?1u:0u));
         auto baseline=issued-released;
@@ -112,6 +154,7 @@ int fixedBindings(Byte* base,bool steam,Byte* manager,Byte* parent) {
         for (auto id:bindings->identities()) VERIFY(!group.get(source,id));
         VERIFY(!memcmp(owner,parent,sizeof owner));
     }
+    buildingRange={};
     regionMask=UINT32_MAX;
     return 0;
 }

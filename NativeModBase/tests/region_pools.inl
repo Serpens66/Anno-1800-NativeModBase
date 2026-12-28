@@ -1,4 +1,5 @@
 #include "../region_pools.h"
+#include "../region_building_readers.h"
 #include "../region_reward_hooks.h"
 #include "../region_reward_pass.h"
 #include "../region_reward_property_hooks.h"

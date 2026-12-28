@@ -119,13 +119,17 @@ private:
             auto bits=count && count<=24?(UINT32_MAX>>(24-count))&0xffffff00u:0u;
             self.lifetime_.sources(ticket?pass.receipt.load():0,bits);
             SetLastError(error);
-            self.lifetime_.rebuild(cache,build);
+            self.lifetime_.rebuild(cache,build,ticket && ticket->fixedRegions());
             error=GetLastError();
             if (ticket && self.current()==ticket && self.window_.generation()) self.published_.store(ticket);
         }
         SetLastError(error);
     }
 public:
+    uint32_t indexed(const Ticket& ticket) {
+        if (!ticket || published_.load()!=ticket) return 0;
+        return search([&]{return published_.load()==ticket?window_.indexed(base_,profile_):0u;});
+    }
     Group(Byte* imageBase,bool isSteam)
         :base_(imageBase),profile_(isSteam?b::steam:b::ubisoft),lifetime_(window_,base_,profile_) {
         auto& profile=profile_;

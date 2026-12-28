@@ -258,6 +258,7 @@ using TourismField=ConfigField<&RewardCatalog::specialists>;
 
 using GoodValue=InheritedConfig<&RewardCatalog::workforce>;
 inline RewardPass::Ticket (*pinGameplay)(RewardPass*){};
+inline uint32_t (*indexedRegions)(const RewardPass::Ticket&){};
 
 using Incident=InheritedConfig<&RewardCatalog::incidents>;
 using IncidentField=ConfigField<&RewardCatalog::incidents>;
@@ -581,14 +582,16 @@ extern "C" {
     inline void (*ProductMaskOriginal)(){},(*ProductionRegionOriginal)(){};
     inline Byte *ProductMaskTest{},*ProductMaskReject{},*ProductionDlc{},*ProductionReject{};
 }
-// Spare bits may survive inheritance. Only currently published names
-// can extend the native eight-bit intersection.
+// A fixed name alone does not establish a Region. Use the same
+// confirmed assets as the Building lists for the current XML pass.
 extern "C" Byte RegisteredOverlap(uint32_t common) {
     RewardPass::NativeError error;
     auto pass=current();
     auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
     if (!ticket) return 0;
     const auto& names=ticket->regions();
+    if (ticket->fixedRegions())
+        return indexedRegions && (indexedRegions(ticket)&common)!=0;
     for (unsigned i=0;i<names.count && i<24;++i)
         if ((common & (1u<<(8+i))) && names.rows[i].ordinal==8+i) return 1;
     return 0;
@@ -598,7 +601,9 @@ extern "C" Byte RegisteredProductRegion(unsigned ordinal) {
     if (ordinal<8 || ordinal>=32) return 0;
     auto pass=current();
     auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
-    return ticket && ordinal-8<ticket->regions().count && ticket->regions().rows[ordinal-8].ordinal==ordinal;
+    if (!ticket || ordinal-8>=ticket->regions().count || ticket->regions().rows[ordinal-8].ordinal!=ordinal) return 0;
+    if (!ticket->fixedRegions()) return 1;
+    return indexedRegions && (indexedRegions(ticket)&(1u<<ordinal))!=0;
 }
 
 extern "C" {

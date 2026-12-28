@@ -97,7 +97,7 @@ public:
     void destroyCache(void* cache,Change original) {
         reset(cache,original,false);
     }
-    void rebuild(void* cache,Change original) {
+    void rebuild(void* cache,Change original,bool fixed=false) {
         if (!cache || teardown_ || building_) {
             original(cache);
             return;
@@ -130,7 +130,7 @@ public:
             // Seal this pass at native build completion. Later notices
             // belong to the next build, even during property enumeration.
             const bool confirmed=pass.receipt && pass.version==pending().version;
-            window_.refresh(image_,profile_,{cache_,registry_,revision,confirmed?pass.eligible:0u});
+            window_.refresh(image_,profile_,{cache_,registry_,revision,confirmed?pass.eligible:0u},fixed);
         }
         SetLastError(outgoing);
     }

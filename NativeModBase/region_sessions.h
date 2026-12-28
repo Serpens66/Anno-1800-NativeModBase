@@ -21,14 +21,20 @@ class Sessions final {
         memcpy(&result,static_cast<const unsigned char*>(p)+offset,sizeof result);
         return result;
     }
-    const void* property(uint32_t guid,uint32_t getter) const {
+    template<class Current>
+    const void* property(uint32_t guid,uint32_t getter,Current current) const {
         auto registry=read<void*>(image_,layout_.registry);
         if (!registry) return nullptr;
         auto table=read<const void*>(registry,0);
         if (!table) return nullptr;
         auto lookup=read<Lookup>(table,anno1800::game::RegionBuildingRegistryTable::lookup.offset);
         auto asset=lookup?lookup(registry,guid):nullptr;
-        return asset?reinterpret_cast<Property>(image_+getter)(asset):nullptr;
+        if (!asset || !current()) return nullptr;
+        auto result=reinterpret_cast<Property>(image_+getter)(asset);
+        return current()?result:nullptr;
+    }
+    const void* property(uint32_t guid,uint32_t getter) const {
+        return property(guid,getter,[]{return true;});
     }
 public:
     Sessions(const unsigned char* image,Layout layout):image_(image),layout_(layout) {}
@@ -48,6 +54,11 @@ public:
         auto region=guid?property(guid,layout_.region):nullptr;
         if (!region) return {};
         return read<uint16_t>(region,anno1800::game::RegionAsset::regionId.offset);
+    }
+    template<class Current>
+    bool matchesRegion(uint32_t guid,uint16_t ordinal,Current current) const {
+        auto region=guid && ordinal<32?property(guid,layout_.region,current):nullptr;
+        return region && read<uint16_t>(region,anno1800::game::RegionAsset::regionId.offset)==ordinal;
     }
     bool matchesRegion(uint32_t guid,uint16_t ordinal) const {
         return ordinal<32 && regionOrdinal(guid)==ordinal;

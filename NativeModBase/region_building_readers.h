@@ -57,6 +57,9 @@ public:
         ReleaseSRWLockShared(&lock_);
         return value;
     }
+    uint32_t indexed(const Byte* image,const buildings::Layout& profile) noexcept {
+        return search(image,profile,nullptr,true,[](auto*,auto source){return source.eligible;});
+    }
     void withdrawExtras() noexcept {retire(8*24);}
     // Before the native builder frees the old arrays or the manager exits.
     // A caller synchronizing multiple reset notifications must also
@@ -89,10 +92,21 @@ public:
     }
     // After the original builder returns. Keep ordinary searches working
     // even when a registration or the extra projection fails.
-    bool refresh(const Byte* image,const buildings::Layout& profile,buildings::Source source) noexcept {
+    bool refresh(const Byte* image,const buildings::Layout& profile,buildings::Source source,
+                 bool fixed=false) noexcept {
         clear();
         if (!buildings::Snapshot::vanilla(headers_,image,profile,source)) return false;
         const auto revision=revision_;
+        if (fixed && source.eligible) {
+            source.eligible&=buildings::indexedMask(image,profile.cache==buildings::steam.cache,source.cache,[&]{
+                if (revision!=revision_) return false;
+                const void *cache{},*registry{};
+                memcpy(&cache,image+profile.cache,sizeof cache);
+                memcpy(&registry,image+profile.registry,sizeof registry);
+                return cache==source.cache && registry==source.registry;
+            });
+            if (revision!=revision_) return false;
+        }
         std::unique_ptr<const buildings::Snapshot> next;
         if (!buildings::Snapshot::rebuild(next,image,profile,source,&revision_) || revision!=revision_) return false;
         AcquireSRWLockExclusive(&lock_);
