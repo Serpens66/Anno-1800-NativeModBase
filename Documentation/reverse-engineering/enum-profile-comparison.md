@@ -1693,6 +1693,22 @@ Local participant/party_offer.inl and build-offer1-tests.log continue both three
 
 The lab simulates configuration, parameter objects, first entry allocation and copy, the +78 mask predicate, calculation and random services. It keeps the result below the next-entry threshold. E258D0 / E29270 and the alternative output at 10CCCC0 / 10D0660 are intercepted. No proof of additional entries, actual delivery, persistence or visible effects.
 
+### ParticipantID shared lookup callers
+
+Local participant/access.py, research-access-*.log and access-3.log compare anno_research b7f674c raw refs with an independent E8/E9 relative destination scan over executable sections of both original images. At each of the five targets the site sets agree. RVAs below. Counts refer to sites, not functions or unique game actions.
+
+| Ubisoft 34203 | Steam 34201 | Direct sites per build |
+| --- | --- | ---: |
+| 9B4670 | 9B7FC0 | 68 |
+| E2E580 | E31F20 | 20 |
+| E2FCE0 | E33680 | 3 |
+| E2DA80 | E31420 | 2 |
+| E2E210 | E31BB0 | 6 |
+
+The 98 calls and one jump occupy 81 unwind ranges. Of 99 sites, 87 have matching normalized enclosing unwind ranges and relative offsets. Another 11 in ten ranges match after accounting for switch tables, including the pair reading message +2 and +0 at 10CC2D7 and 10CC2F4 / 10CFC77 and 10CFC94. Only the normalized tail at 6EAA380 +134 / F7D42F0 +12B is paired for the last site. It queries the profile GUID and Pirate property before passing 4 and SI at 6EAA521 / F7D4488 to E2E210 / E31BB0. Earlier code differs.
+
+Matching was checked in address order for this revision. It does not by itself establish the meaning of relocated dependencies, the set of reachable keys, indirect references, or permission to widen any additional caller.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
