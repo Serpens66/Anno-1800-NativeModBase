@@ -1145,6 +1145,14 @@ Synthetic groups inside current FileDB streams exercise older representations. T
 A second paired test used the complete unmodified 46,079,328-byte data member of the local Ubisoft region-queue/first Session Backup (SHA-256 e09ce8b100c678f9ea5547000363c7bc31ddce840d86dda7b4d62741ad0ab5e9 for the extracted member). The original FileDB readers traversed 88 MetaObjectMap rows. The private readers recovered three pairs of Region 4 with Amount 300 and Region 1 with Amount 150, and map ordinal one. The native participant reader returned profiles 73, 45, 78 and 46 with empty ActiveRegions. A separate raw record walk agreed. This is cross-profile offline input coverage of stock values, not a Steam gameplay test.
 
 
+### Fixed Region IDs through FileDB
+
+The paired Ubisoft 34203 and Steam 34201 test in NativeModBase/tests/region_active_archive.inl leaves the numeric region field of MapGeneratorSettings with the original helper. For each valid ordinal 0–31, saving and reading produced the same value and identical serialized settings as the identity adapter. Both runs still adapted the four ActiveRegions entries in PossibleThirdParties. This comparison does not extend to malformed or oversized numbers.
+
+The Requirements vector writer at 18F5D30/18F96F0 starts with 44 88 4C 24 20 4C 89 44 24 18 48 89 54 24 10 48 89 4C 24 08. Both normalized 8F2h-byte spans match. RCX holds FileDB and R8 points to the vector. Each iteration reads its begin and end pointers and uses a 10h-byte stride. The write branch invokes 1463180/1466B40 at 18F65B7/18F9F77. With a single entry at every ordinal 0–31, the resulting group matched the explicitly framed row from 1909180/190CB40 byte for byte. A four-row vector with ordinals 8, 1, 31 and 7 preserved order, the omitted default and all four amounts through the original anonymous reader. The caller retained the vector and row. The private adapter used IDs 12–35 for ordinals 8–31. These are extension IDs.
+
+ConstructionAI session tests independently encoded each extended ID as the ordinal plus four under Region/value/id and compared the installed session hook output before reading it back. The fixture supplies the archive projection and the outer job context. The tests do not establish safe live activation, whole-world persistence or retention of removed assets.
+
 ### ConstructionAI nested Region in session data
 
 The paired prefix at 148BAB0/148F470 reads or writes SessionGUID +BC, then Region +C0. Calls to BD50E0/BD8A80 return at 148BDB1/148F771 on read and 148BDEF/148F7AF on write. In private images only, the fixture branches at 148BDF7/148F7B7 to the SessionRole +A0 tail at 148C6ED/14900AD. This preserves the frame and the native 99900 WORD call. Intermediate managers beginning with the +60 pointer are skipped in both the stock and adapted tests.

@@ -1,5 +1,7 @@
 # Native coverage and current work
 
+[Fixed Region IDs](../reverse-engineering/enum-profile-comparison.md#fixed-region-ids-through-filedb) cover valid map positions, nested participant and session IDs and the Requirements vector writer on both builds in private images.
+
 [Enum profile comparison](../reverse-engineering/enum-profile-comparison.md) covers 12 name inventories, the two ordinary UniqueType layouts and original offline paths.
 
 [Paired layout evidence](../reverse-engineering/layout-parity.md) covers the remaining 344 partial views on Steam 34201.

@@ -1,5 +1,7 @@
 # Native discrepancies and unclosed contracts
 
+[Fixed Region archive tests](../reverse-engineering/enum-profile-comparison.md#fixed-region-ids-through-filedb) leave malformed numeric map fields and live world binding open. The numeric map field and nested ActiveRegions rows require separate handling.
+
 [Enum load order](../reverse-engineering/enum-profile-comparison.md) remains open for dynamic registrations. Two Ubisoft starts reached the sorted loader vector between two registry initializations. A null registry does not establish a lifetime fence. Session callbacks follow meta objects.
 
 [Storage parity](../reverse-engineering/layout-parity.md) closes the catalog profile gap for two images. Code and table RVAs differ. No general cross-build ABI or gameplay equivalence follows.

@@ -33,6 +33,17 @@ public:
         return result;
     }
 
+    // A fixed save needs no per-world assignment. Derive every wire ID
+    // from the same verified catalog as the XML readers.
+    static std::optional<ActiveRegions> makeFixed(const unsigned char* image,bool steam) noexcept {
+        RegionTable table;
+        if (!RegionTable::makeFixed(image,steam,table)) return {};
+        ActiveRegions result;
+        for (const auto& row:table.rows)
+            result.rows_[result.count_++]={row.id,row.ordinal,row.ordinal,1};
+        return result;
+    }
+
     // Reject unmapped rows before opening the enclosing write group.
     // The caller must keep the original vector stable until close.
     bool writable(std::span<const uint16_t> values) const noexcept {

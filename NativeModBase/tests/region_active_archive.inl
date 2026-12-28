@@ -36,9 +36,11 @@ List::Numeric numeric{};
 List::Integer integer{};
 void* mapPC{};
 unsigned maps{};
+bool nativeMap{};
 void mapField(void* db,const char* key,Word* value,Word fallback) {
     if (!routes || _ReturnAddress()!=mapPC) return numeric(db,key,value,fallback);
     ++maps;
+    if (nativeMap) return numeric(db,key,value,fallback);
     if (std::strcmp(key,"region") || fallback!=1) { ++errors; return; }
     if (static_cast<Byte*>(db)[0x40]) {
         if (!routes->readMap(codec,integer,db,*value)) ++errors;
@@ -203,6 +205,15 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     }
     auto left=List::make(a,32),right=List::make(b,32);
     VERIFY(left && right && !List::make(a,31));
+    auto fixedRoutes=List::makeFixed(base,isSteam);
+    VERIFY(fixedRoutes && !List::makeFixed(base,!isSteam));
+    auto fixed=&*fixedRoutes;
+    for (Word i=8;i<32;++i) {
+        Word value{};
+        VERIFY(fixed->outgoing(i)==i+4 && fixed->incoming(Word(i+4),value) && value==i);
+    }
+    Word missingId{};
+    VERIFY(!fixed->incoming(36,missingId) && !fixed->outgoing(32));
     {
         alignas(16) Byte db[0xd8]{};
         init(db);
@@ -454,9 +465,18 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         };
         auto emptyList=List::make({},8);
         VERIFY(emptyList && !fromMember(bytes,*emptyList,UINT16_MAX,true));
-        for(unsigned j=0;j<34;++j) {
-            const Word input=j==33?UINT16_MAX:Word(j);
-            const bool missingRow=j==32;
+        // Exercise the fixed rows through the installed session hook too.
+        // On the second pass emit the expected ID without using the route.
+        for(bool numbered:{false,true}) for(unsigned index=0;index<34;++index) {
+            if (numbered && !index) {
+                auto copy=std::make_shared<nmb::enum_archive::Directory>();
+                copy->generation=directory->generation;
+                copy->receipt=directory->receipt;
+                copy->regions=std::make_shared<ArchiveProjection>(ArchiveProjection{{},*fixed});
+                directory=std::move(copy);
+            }
+            const Word input=index==33?UINT16_MAX:Word(index);
+            const bool missingRow=index==32;
             Buffer encoded;
             for(unsigned pass=0;pass<2;++pass) {
                 std::memset(db,0,sizeof db);
@@ -476,6 +496,11 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
                         &session_test::manager,&session_test::manager,db,ctx,key,17);
                     session_test::constructionAt(constructionWrite,db,localValue);
                     VERIFY(bound.finish(key,17)!=missingRow && handoff.close(ticket)!=missingRow);
+                } else if (numbered && input>=8 && input<32) {
+                    Word wire=Word(input+4);
+                    codec.begin(db,"value");
+                    codec.field(db,"id",&wire,UINT16_MAX);
+                    codec.end(db);
                 } else originalRow(db,&localValue);
                 VERIFY(localValue==input);
                 codec.end(db);
@@ -486,11 +511,14 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
                 dispose(db);
                 if(!pass) encoded=std::move(resultBytes);
                 else VERIFY(encoded==resultBytes);
-                if(j>=8 && j!=33) break;
+                if(missingRow || (!numbered && input>=8 && input<32)) break;
             }
-            if(!missingRow) VERIFY(!fromMember(encoded,*right,j>=8 && j<32?Word(39-j):input,false));
+            if(!missingRow) {
+                const auto expectedOrdinal=!numbered && input>=8 && input<32?Word(39-input):input;
+                VERIFY(!fromMember(encoded,numbered?*fixed:*right,expectedOrdinal,false));
+            }
         }
-        std::puts("ConstructionAI session hook: 8 stock, 24 reordered, empty, missing write and missing read");
+        std::puts("ConstructionAI session hook: 8 stock, 24 reordered, 24 fixed, empty, missing write and missing read");
         // A well-formed session archive can return success without
         // ever reaching the manager. No route may be confirmed by AL.
         std::memset(db,0,sizeof db);
@@ -569,7 +597,8 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         VERIFY(errors==rejected && maps==1 && reads==4 && b.region==expected);
         VERIFY(frame==read<void*>(db,0x90) && depth==read<uint32_t>(db,0x78));
         VERIFY(dst.count==4 && dst.profile==73 && output[0]==1 && output[1]==7);
-        VERIFY(output[2]==(reader==&*appended?UINT16_MAX:31) && output[3]==8);
+        if (reader==fixed) VERIFY(output[2]==8 && output[3]==31);
+        else VERIFY(output[2]==(reader==&*appended?UINT16_MAX:31) && output[3]==8);
         b.region=ordinal;
         b.begin=a.begin;
         b.end=b.capacity=a.end;
@@ -580,6 +609,13 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     };
     Buffer mapBytes;
     for (Word j=0;j<32;++j) {
+        // Leave the numeric map field to Vanilla while retaining the
+        // nested ID adapter for the participant row in the same object.
+        Buffer nativeBytes;
+        nativeMap=true;
+        VERIFY(mapRound(j,fixed,fixed,j,0,nativeBytes)==0);
+        nativeMap=false;
+        VERIFY(mapRound(j,fixed,fixed,j,0,mapBytes)==0 && mapBytes==nativeBytes);
         VERIFY(mapRound(j,&*left,&*right,j<8?j:Word(39-j),0,mapBytes)==0);
         VERIFY(mapRound(j,&*right,&*left,j<8?j:Word(39-j),0,mapBytes)==0);
     }
@@ -634,6 +670,9 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     for (unsigned variantIndex:{2u,3u,4u,5u,6u}) VERIFY(malformed(8,variantIndex,false,1)==0);
     for (uint32_t raw:{32u,0x45670008u,0xffffu,0xffffffffu}) VERIFY(malformed(raw,0,false,1)==0);
     auto requirement=reinterpret_cast<void(*)(void*,void*,Requirement*)>(base+(isSteam?0x190cb40:0x1909180));
+    struct Requirements { Requirement *first,*last,*capacity; };
+    auto writeRequirements=reinterpret_cast<void(*)(void*,void*,Requirements*,Byte)>(
+        base+(isSteam?0x18f96f0:0x18f5d30));
     auto requirementRound=[&](Word ordinal,const List* writer,const List* reader,Word expected,unsigned rejected) {
         Requirement src{ordinal,0,2,3,0,17},dst{};
         alignas(16) Byte db[0xd8]{};
@@ -650,6 +689,26 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         auto data=read<Byte**>(db,0x58);
         Buffer bytes(data[0],data[1]);
         dispose(db);
+        if (writer==fixed) {
+            // The real vector writer creates its own outer and anonymous
+            // groups. Compare with the independently framed row above.
+            std::memset(db,0,sizeof db);
+            init(db);
+            db[0x40]=0; db[0x42]=1; db[0x78]=1;
+            Requirements single{&src,&src+1,&src+1};
+            const auto prior=src;
+            routes=writer;
+            errors=visits=0;
+            writeRequirements(db,nullptr,&single,0);
+            routes=nullptr;
+            VERIFY(!errors && visits==1 && read<uint32_t>(db,0x78)==1);
+            VERIFY(single.first==&src && single.last==&src+1 && single.capacity==single.last &&
+                   !memcmp(&prior,&src,sizeof src));
+            finish(db);
+            data=read<Byte**>(db,0x58);
+            VERIFY(Buffer(data[0],data[1])==bytes);
+            dispose(db);
+        }
         VERIFY(bytes.size()>=48);
         if (ordinal==1 || (!writer && ordinal>=8)) VERIFY(!read<uint64_t>(bytes.data(),24));
         else {
@@ -673,6 +732,7 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         return 0;
     };
     for (Word j=0;j<32;++j) {
+        VERIFY(requirementRound(j,fixed,fixed,j,0)==0);
         VERIFY(requirementRound(j,nullptr,nullptr,j<8?j:1,0)==0);
         VERIFY(requirementRound(j,nullptr,&*left,j<8?j:1,0)==0);
         VERIFY(requirementRound(j,&*left,&*right,j<8?j:Word(39-j),0)==0);
@@ -680,6 +740,40 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         if (j<8) VERIFY(requirementRound(j,&*right,nullptr,j,0)==0);
     }
     VERIFY(requirementRound(8,&*left,&*appended,1,1)==0);
+    {
+        // Repeated anonymous rows must keep their own field and default.
+        Requirement values[]{{8,0,2,3,0,17},{1,0,2,3,0,21},{31,0,2,3,0,29},{7,0,2,3,0,31}};
+        auto expected=std::to_array(values);
+        Requirements mixed{values,values+4,values+4};
+        alignas(16) Byte db[0xd8]{};
+        init(db);
+        db[0x40]=0; db[0x42]=1; db[0x78]=1;
+        routes=fixed;
+        errors=visits=0;
+        writeRequirements(db,nullptr,&mixed,0);
+        routes=nullptr;
+        VERIFY(!errors && visits==4 && read<uint32_t>(db,0x78)==1 &&
+               !memcmp(values,expected.data(),sizeof values));
+        finish(db);
+        auto data=read<Byte**>(db,0x58);
+        Buffer bytes(data[0],data[1]);
+        dispose(db);
+        std::memset(db,0,sizeof db);
+        init(db);
+        VERIFY(parse(db,bytes.data(),uint32_t(bytes.size())) && codec.open(db,"Requirements"));
+        auto depth=read<uint32_t>(db,0x78);
+        routes=fixed;
+        errors=visits=0;
+        for(const auto& row:expected) {
+            Requirement dst{};
+            requirement(db,nullptr,&dst);
+            VERIFY(!errors && read<uint32_t>(db,0x78)==depth && !memcmp(&row,&dst,sizeof dst));
+        }
+        routes=nullptr;
+        VERIFY(visits==4);
+        codec.pop(db);
+        dispose(db);
+    }
     auto legacyRequirement=[&](Word ordinal,Word fallback) {
         alignas(16) Byte db[0xd8]{};
         init(db);
@@ -816,11 +910,13 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         return 0;
     };
     for (Word j=0;j<32;++j) {
+        VERIFY(constructionRound(j,fixed,fixed,j,0)==0);
         VERIFY(constructionRound(j,nullptr,nullptr,j<8?j:UINT16_MAX,0)==0);
         VERIFY(constructionRound(j,nullptr,&*left,j<8?j:UINT16_MAX,0)==0);
         VERIFY(constructionRound(j,&*left,&*right,j<8?j:Word(39-j),0)==0);
         VERIFY(constructionRound(j,&*right,&*left,j<8?j:Word(39-j),0)==0);
     }
+    VERIFY(constructionRound(UINT16_MAX,fixed,fixed,UINT16_MAX,0)==0);
     VERIFY(constructionRound(UINT16_MAX,&*left,&*right,UINT16_MAX,0)==0);
     VERIFY(constructionRound(8,&*left,&*appended,UINT16_MAX,1)==0);
     // The per-value hook cannot detect a missing or repeated outer
@@ -908,6 +1004,12 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         VERIFY(output.count==n && output.profile==73);
         for (unsigned j=0;j<n;++j) VERIFY(restored[j]==(j<8?j:65535u));
         VERIFY(decode(stock,output,&*right,n>8?n-8:0)==0);
+        Buffer numbered,rewritten;
+        VERIFY(encode(input,fixed,numbered)==0 && decode(numbered,output,fixed,0)==0);
+        VERIFY(output.count==n && output.profile==73 && output.data==restored);
+        for (unsigned j=0;j<n;++j) VERIFY(restored[j]==j);
+        VERIFY(encode(output,fixed,rewritten)==0 && numbered==rewritten);
+        VERIFY((stock==numbered)==(n<=8));
         VERIFY(encode(input,&*left,encoded)==0);
         VERIFY((stock==encoded)==(n<=8));
         VERIFY(decode(encoded,output,&*right,0)==0);
