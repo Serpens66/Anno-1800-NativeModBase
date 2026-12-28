@@ -88,6 +88,7 @@ void *RosterOriginal{},*RosterBranch{},*ProgressOriginal{},*ProgressLookup{},*In
 void *RelationAdmitOriginal{},*RelationProfileOriginal{},*RelationLookup{},*RelationCheck{},*RelationAdvance{};
 void *SelectionOriginal{},*SelectionPirate{},*SelectionThird{},*SelectionAppend{},*SelectionAdvance{};
 
+void *ThirdAreaOriginal{},*ThirdAreaLookup{},*ThirdAreaSkip{};
 void *ThirdActionOriginal{},*ThirdActionLookup{},*ThirdActionSkip{};
 void *ThirdOwnerOriginal{},*ThirdOwnerStore{};
 void *ThirdSetOriginal{},*ThirdSetInsert{},*ThirdSetDone{};

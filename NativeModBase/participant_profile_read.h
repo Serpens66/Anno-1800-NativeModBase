@@ -78,6 +78,8 @@ void VirtualListener4();
 void VirtualLoop();
 void SecondPartyAppend();
 void SelectionProfile();
+void ThirdAreaProfile();
+extern void *ThirdAreaOriginal,*ThirdAreaLookup,*ThirdAreaSkip;
 void ThirdActionProfile();
 extern void *ThirdActionOriginal,*ThirdActionLookup,*ThirdActionSkip;
 void ThirdOwnerProfile();
