@@ -1717,6 +1717,14 @@ For each 18h-byte entry, the selected property supplies a DWORD weight at +20h p
 
 Local participant/party_values.inl and build-values3-tests.log cover 39,270 checks per build including 9,132 two-entry calculations with different components, 1:1 or 1:3 weights, staged activation and withdrawal. The initial expectation missed the upper clamp. Lower, higher and forced-equal cases are covered now. Property getter and three per-entry computations are simulated, relationship map empty. No claim for real per-entry evaluation, integration with the message builder, missing game, persistence or live effects.
 
+### ParticipantID party timed values
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and normalized originals including switch tables pair the call at 10CBEF6 / 10CF896 to E30750 / E340F0. Its action 15 arm loads the WORD at entry +2 and calls 9B4670 / 9B7FC0 at +1F8 (`E8 23 3D B8 FF` / `E8 D3 3C B8 FF`). Only return E3094D / E342ED is added to the existing +17 gate, with a non-null game and keys 170–191.
+
+The participant +50h component leads through +A0h to a sorted range at +128h / +130h. Lookup uses entry +4 and 18h-byte rows. With a matching row and a nonzero duration at property +DE8h, a timestamp at row +8 at least as large as current time minus duration replaces the two scaled configuration values with -1000000 and -2000000. The entry +2 lookup uses the original blocked and UID checks. The component's +A0 pointer must be live.
+
+Local participant/party_timed.inl and build-timed2-tests.log run all three original entry computations for actions 15 and 2, including E2FF40 / E338E0 and E30360 / E33D00. Three returns configured together. Per build 1,971 checks, 146 recent rows. Time 100, duration 10, timestamps 89, 90 and 91, missing row, zero duration, absent component, blocked participant and missing UID. Prepared time rows and empty relationship map. Configuration and property access simulated. E316D0 / E35070 is replaced to check the selected counterpart and supply -2 before native scaling. No proof of live row creation, other action kinds or delivery.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

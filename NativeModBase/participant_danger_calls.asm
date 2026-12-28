@@ -54,6 +54,7 @@ EXTERN ThreatOriginal:QWORD
 EXTERN ThreatNext:QWORD
 EXTERN ThreatReturn:QWORD
 EXTERN PartyRemovalReturn:QWORD
+EXTERN PartyValueReturn:QWORD
 ThreatSelector PROC
     movzx eax,word ptr [rsp+0f0h]
     cmp ax,169
@@ -85,7 +86,11 @@ ThreatSource PROC
     ; 1080BD1 / 1084571 checks whether the existing relationship
     ; vetoes removal. Do not widen unrelated callers or a null game.
     cmp rax,[PartyRemovalReturn]
+    je requireGame
+    ; E3094D / E342ED reads the action 15 source's timed peer rows.
+    cmp rax,[PartyValueReturn]
     jne stock
+requireGame:
     test rcx,rcx
     jz stock
 admit:
