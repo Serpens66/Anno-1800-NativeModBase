@@ -90,6 +90,8 @@ void *SelectionOriginal{},*SelectionPirate{},*SelectionThird{},*SelectionAppend{
 
 void *PartyDispatchOriginal{},*PartyDispatchAccept{},*PartyDispatchNext{};
 void *FightPresenceNext[6]{};
+void *SessionRoleOriginal[2]{},*SessionRoleNext[2]{};
+void *PirateListOriginal[2]{},*PirateListCopy{},*PirateListSkip{};
 void *StageRoleOriginal{},*StageRolePlayers{},*StageRoleIndividual{};
 void *ThirdAreaOriginal{},*ThirdAreaLookup{},*ThirdAreaSkip{};
 void *ThirdActionOriginal{},*ThirdActionLookup{},*ThirdActionSkip{};

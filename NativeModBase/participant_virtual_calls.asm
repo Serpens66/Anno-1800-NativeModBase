@@ -1043,6 +1043,80 @@ FightRetain PROC
     jmp qword ptr [FightPresenceNext+40]
 FightRetain ENDP
 
+; 261150 / 264440. Additional senders cannot be players. The loop
+; keeps the two sender flags in its existing frame across recipients.
+EXTERN SessionRoleOriginal:QWORD
+EXTERN SessionRoleNext:QWORD
+SessionRoleSender PROC
+    cmp r13w,170
+    jb stock
+    cmp r13w,191
+    ja stock
+    mov edx,r13d
+    call IsSecondParty
+    movzx r9d,al
+    xor r8d,r8d
+    xor r10d,r10d
+    jmp qword ptr [SessionRoleNext]
+stock:
+    jmp qword ptr [SessionRoleOriginal]
+SessionRoleSender ENDP
+
+SessionRoleRecipient PROC
+    cmp r15w,170
+    jb stock
+    cmp r15w,191
+    ja stock
+    mov edx,r15d
+    call IsSecondParty
+    xor r10d,r10d
+    mov r11,-1
+    movzx r9d,byte ptr [rbp+4a8h]
+    movzx r8d,byte ptr [rbp+4a0h]
+    test al,al
+    jmp qword ptr [SessionRoleNext+8]
+stock:
+    jmp qword ptr [SessionRoleOriginal+8]
+SessionRoleRecipient ENDP
+
+; 11834C0 / 1186E60. Mode 4 includes only pirates. Missing profiles
+; cannot qualify by negation in other modes.
+EXTERN PirateListOriginal:QWORD
+EXTERN PirateListCopy:QWORD
+EXTERN PirateListSkip:QWORD
+PirateListOnly PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    mov r8d,1
+    jmp PirateListTest
+stock:
+    jmp qword ptr [PirateListOriginal]
+PirateListOnly ENDP
+
+PirateListOther PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    xor r8d,r8d
+    jmp PirateListTest
+stock:
+    jmp qword ptr [PirateListOriginal+8]
+PirateListOther ENDP
+
+PirateListTest PROC
+    mov edx,ecx
+    mov rcx,rdi
+    call MatchesPirateProfile
+    test al,al
+    jz skip
+    jmp qword ptr [PirateListCopy]
+skip:
+    jmp qword ptr [PirateListSkip]
+PirateListTest ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC
