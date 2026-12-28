@@ -22,6 +22,7 @@ class Frame final {
     unsigned index_;
     RewardCatalog::Lease rows_;
     RegionalRewards::Walk fallback_;
+    uint32_t mask_=UINT32_MAX;
     bool recursive(const void* pc) const noexcept {
         if (!previous_) return false;
         // The intermediate 2BD walk can also be called from an ordinary
@@ -42,8 +43,13 @@ class Frame final {
         return false;
     }
 public:
-    Frame(unsigned index,const void* caller):index_(index),
-        rows_(recursive(caller)?previous_->rows_:enum_sources::draw::pin()) {top_=this;}
+    Frame(unsigned index,const void* caller):index_(index) {
+        if (recursive(caller)) {
+            rows_=previous_->rows_;
+            mask_=previous_->mask_;
+        } else rows_=enum_sources::draw::pin(&mask_);
+        top_=this;
+    }
     Frame(const Frame&)=delete;
     ~Frame(){top_=previous_;}
     static const Byte* get(const void* pc,void* asset) {
@@ -53,7 +59,7 @@ public:
         if (pc!=enum_sources::scheduler::base+sites[frame->index_].after) return nullptr;
         auto property=enum_sources::draw::pool(asset);
         if (!property) return nullptr;
-        if (frame->rows_) if (auto row=frame->rows_->lookup(property)) return row;
+        if (frame->rows_) if (auto row=frame->rows_->walk(property,frame->fallback_,frame->mask_)) return row;
         // A missing companion still has eight stock cells. Never expose
         // the vtable to an instruction that now expects a count.
         return frame->fallback_.stock(property);

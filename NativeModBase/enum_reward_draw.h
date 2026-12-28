@@ -10,11 +10,16 @@ inline std::optional<Routes> routes;
 inline Routes::Resolver original{};
 inline Routes::Getter pool{},regionGetter{};
 
-inline region::RewardCatalog::Lease pin() {
+inline region::RewardCatalog::Lease pin(uint32_t* walkMask=nullptr) {
     auto owner=scheduler::propertyOwner();
     if (!owner) return {};
     auto ticket=owner->lookupTicket();
     if (!ticket) return {};
+#ifdef NMB_ENUM_REGION_TRIAL
+    if (walkMask) *walkMask=region::property_hooks::walkRegions(ticket);
+#else
+    (void)walkMask;
+#endif
     // Capture before reading either registry. A reload between the reads
     // invalidates this ticket even if the native addresses are reused.
     auto cache=scheduler::field<Byte*>(scheduler::base,scheduler::steam?0x62da320:0x62d5050);

@@ -315,6 +315,10 @@ public:
         }
 #endif
     public:
+        const Byte* walk(const Byte* property,RegionalRewards::Walk& scratch,uint32_t mask) const noexcept {
+            auto it=rows_.find(property);
+            return it==rows_.end()?nullptr:it->second.enumerate(property,scratch,mask);
+        }
         const Byte* lookup(const Byte* property) const noexcept {
             auto it=rows_.find(property);
             return it==rows_.end()?nullptr:it->second.project(property);

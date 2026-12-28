@@ -259,6 +259,10 @@ using TourismField=ConfigField<&RewardCatalog::specialists>;
 using GoodValue=InheritedConfig<&RewardCatalog::workforce>;
 inline RewardPass::Ticket (*pinGameplay)(RewardPass*){};
 inline uint32_t (*indexedRegions)(const RewardPass::Ticket&){};
+inline uint32_t walkRegions(const RewardPass::Ticket& ticket) {
+    if (!ticket->fixedRegions()) return UINT32_MAX;
+    return indexedRegions?indexedRegions(ticket):0;
+}
 
 using Incident=InheritedConfig<&RewardCatalog::incidents>;
 using IncidentField=ConfigField<&RewardCatalog::incidents>;
@@ -404,7 +408,9 @@ extern "C" Byte HasCraftItem(const Byte* property,unsigned item) {
     auto pass=current();
     auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
     if (!ticket) return 0;
-    for (unsigned i=0;i<ticket->regions().count;++i) {
+    auto remaining=walkRegions(ticket)>>8;
+    for (unsigned i=0;remaining && i<ticket->regions().count;++i,remaining>>=1) {
+        if (!(remaining&1u)) continue;
         auto row=ticket->craftItems.get(property,8+i);
         if (row && std::find(row->begin(),row->end(),item)!=row->end())
             return pinGameplay(pass)==ticket;
@@ -419,7 +425,9 @@ extern "C" void IndexCraftItems(const Byte* property,uint32_t asset,uint32_t fla
     if (!ticket) return;
     // The existing expansion hook owns the recursion into reward pools.
     // Use the same receiver fields and mode as the eight native rows.
-    for (unsigned i=0;i<ticket->regions().count;++i) {
+    auto remaining=walkRegions(ticket)>>8;
+    for (unsigned i=0;remaining && i<ticket->regions().count;++i,remaining>>=1) {
+        if (!(remaining&1u)) continue;
         auto row=ticket->craftItems.get(property,8+i);
         if (!row) continue;
         for (auto item:*row) {

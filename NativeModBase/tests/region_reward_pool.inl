@@ -208,6 +208,17 @@ template<class Node,class Visitor> int exercise(Byte* image,bool steam,bool expa
     VERIFY(cleared);
     RegionalRewards::Walk clearedView(*cleared);
     VERIFY(!at(clearedView.project(child),8) && at(clearedView.project(child),31)==193231);
+    RegionalRewards::Walk scratch;
+    VERIFY(!clearedView.enumerate(base,scratch,UINT32_MAX));
+    for (auto mask:{0u,1u<<8,1u<<31,(1u<<8)|(1u<<31),0u}) {
+        auto row=clearedView.enumerate(child,scratch,mask);
+        unsigned length=8;
+        VERIFY(row && row!=clearedView.project(child) && !memcmp(row+0x10,child+0x10,32));
+        if (mask&(1u<<8)) VERIFY(!at(row,length++)); // An active null still reaches the predicate.
+        if (mask&(1u<<31)) VERIFY(at(row,length++)==193231);
+        VERIFY(children::read<uint32_t>(row,0)==length && !at(row,length));
+        VERIFY(!at(clearedView.project(child),8) && at(clearedView.project(child),31)==193231);
+    }
     names.rows[0].owner[0]='X';
     VERIFY(!parse(child,parent.get()));
     names.rows[0].owner[0]='C';

@@ -83,6 +83,19 @@ public:
             return property && property==property_?reinterpret_cast<const Byte*>(&view_):nullptr;
         }
 
+        // Sequential walks observe every stock cell, including zero GUIDs.
+        // Keep the ordinal-indexed resolver view intact for direct selections.
+        const Byte* enumerate(const Byte* property,Walk& scratch,uint32_t mask) const noexcept {
+            if (!property || property!=property_) return nullptr;
+            if (mask==UINT32_MAX) return project(property);
+            auto& out=scratch.view_;
+            out={8,{},{},0};
+            memcpy(out.pools.data(),view_.pools.data(),8*sizeof(uint32_t));
+            for (unsigned i=8;i<view_.count;++i)
+                if (mask&(1u<<i)) out.pools[out.count++]=view_.pools[i];
+            return reinterpret_cast<const Byte*>(&out);
+        }
+
         // Only a pinned native 2BA result is valid here. Preserve all stock
         // GUIDs when the matching catalog is unavailable. No extra reads.
         const Byte* stock(const Byte* property) noexcept {
