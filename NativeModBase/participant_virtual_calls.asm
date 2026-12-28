@@ -436,6 +436,36 @@ ECONOMY_READ EconomyReadExists, 0
 ECONOMY_READ EconomyReadValue, 1
 ECONOMY_READ EconomyReadSum, 2
 
+; 9BE380 / 9C1CD0. Enable the second lookup before the existence
+; check and keep it active until the last callback has returned.
+EXTERN UnlockQueryNext:QWORD
+EXTERN UnlockQueryReturn:QWORD
+UnlockQueryExists PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    mov rcx,[rsp+28h]
+    cmp rcx,[UnlockQueryReturn]
+    jne stock
+    mov ecx,191
+    jmp qword ptr [UnlockQueryNext]
+stock:
+    mov ecx,168
+    jmp qword ptr [UnlockQueryNext]
+UnlockQueryExists ENDP
+
+UnlockQueryValue PROC
+    mov eax,168
+    cmp di,170
+    jb resume
+    cmp di,191
+    ja resume
+    mov eax,191
+resume:
+    jmp qword ptr [UnlockQueryNext+8]
+UnlockQueryValue ENDP
+
 ; 99A830 / 99E180. Snapshot the profile before changing TLS or inserting
 ; an empty owner. R15D is free until the factory choice. Keep 8 on the
 ; ordinary path because its cleanup flags use this exact value.

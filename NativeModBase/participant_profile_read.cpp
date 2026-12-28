@@ -47,6 +47,7 @@ bool MatchesPartyEvent(void* owner,uint16_t id) noexcept {
 }
 
 void *PartyScopeOriginal[4]{},*PartyScopeNext[4]{},*PartyScopeStop[2]{},*PartyScopeReturn[3]{};
+void *UnlockQueryNext[2]{},*UnlockQueryReturn{};
 void *EconomyLoadOriginal{},*EconomyLoadBranch[2]{};
 void *EconomyCreateOriginal[3]{},*EconomyCreateBranch[3]{},*EconomyCreateCache{},*EconomyCreateDefaultsNext{},*EconomyCreateGuidNext{},*EconomyCreateGuidReturn{};
 void *EconomyReadNext[3]{},*EconomyReadReturn[3]{};
