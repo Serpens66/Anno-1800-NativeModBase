@@ -876,6 +876,26 @@ stock:
     jmp qword ptr [ThirdSetOriginal]
 ThirdSetProfile ENDP
 
+; D4D130 / D50AD0 +1CF. AX still holds the object's mode-zero
+; owner. Restore RSI from the original split frame before the store.
+EXTERN ThirdOwnerOriginal:QWORD
+EXTERN ThirdOwnerStore:QWORD
+ThirdOwnerProfile PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    movzx edx,ax
+    mov rcx,rbx
+    call ThirdPartyRoute
+    mov rsi,[rsp+38h]
+    cmp eax,2
+    sete cl
+    jmp qword ptr [ThirdOwnerStore]
+stock:
+    jmp qword ptr [ThirdOwnerOriginal]
+ThirdOwnerProfile ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC

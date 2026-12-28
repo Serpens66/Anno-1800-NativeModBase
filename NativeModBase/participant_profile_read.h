@@ -78,6 +78,8 @@ void VirtualListener4();
 void VirtualLoop();
 void SecondPartyAppend();
 void SelectionProfile();
+void ThirdOwnerProfile();
+extern void *ThirdOwnerOriginal,*ThirdOwnerStore;
 void ThirdSetProfile();
 extern void *ThirdSetOriginal,*ThirdSetInsert,*ThirdSetDone;
 void SelectionDirectoryProfile();

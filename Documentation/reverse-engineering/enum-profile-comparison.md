@@ -1889,6 +1889,12 @@ Local anno_research b7f674c refs and original byte checks on Ubisoft 34203 and S
 
 Local participant/selection_set.inl and build-tset2-tests.log check 3,900 appends and 926 insertions per image across ten fresh sets. Includes reverse repeats, null record, two profile patterns, missing profiles, unbound cache, 169, 192, FFFF and deactivation. The additional Steam store before the predicate ran in the isolated copy. The test restored the original byte and memory protection. Original insertion with 256 prepared buckets and test allocator, checked both link directions and released test nodes. No vector growth, rehash, allocation failure, other consumers or live execution tested.
 
+### ParticipantID third party owner
+
+Local anno_research b7f674c refs and paired original calls on Ubisoft 34203 and Steam 34201 identify D45310 / D48CB0 +32 and D45630 / D48FD0 +92 and +DC. The target D4D130 / D50AD0 spans multiple unwind ranges. Its mode-zero call to C19BB0 / C1D550 returns object+0Ch in AX. At +1CF (B9 A8 00 00 00 66 3B C1 66 0F 46 F0), the stock path substitutes index zero above 168. It restores RSI from RSP+38h, then reads ThirdParty at cache+11BBh. The private code restores RSI too and rejoins the original store to state+21Fh at +1EC. Only bound ThirdParty extras produce a one.
+
+Local participant/owner_third.inl and build-towner1-tests.log cover 655,360 calls per image with every WORD, two profile patterns and five phases including missing rows, unbound cache and deactivation. Checked original owner, seven neighboring flags and eight trailing guard bytes. Null object and absent asset return without writing the flag. Simulated registry, properties and component results. No downstream interpretation of this flag or live object lifecycle tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
