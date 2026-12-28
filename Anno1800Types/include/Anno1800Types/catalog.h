@@ -3974,7 +3974,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionWorkforceTier
     inline static constexpr Field<Tag,float> value{layout, 0x0}; // f32
     inline static constexpr Field<Tag,std::uint32_t> guid{layout, 0x4}; // u32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionWorkforceTransferFeature {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;

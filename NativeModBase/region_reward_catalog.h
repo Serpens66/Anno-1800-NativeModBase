@@ -71,7 +71,7 @@ public:
     SpecialistCatalog specialists;
     workforce::Catalog workforce;
     festivals::Catalog festivals;
-    filters::Catalog<false> itemFilters,articles,states,setBuffs,craftFilters;
+    filters::Catalog<false> itemFilters,articles,states,setBuffs,transferShips,craftFilters;
     lists::Catalog craftItems,commuters;
     filters::Colors colors;
     filters::Catalog<true> kontorFilters;
@@ -93,6 +93,8 @@ public:
                 "STRegionConfig","State",steam?0x642b00c:0x6425ddc),
          setBuffs(image,steam,names_,anno1800::game::RegionItemSocketSet::regionSetBuff.offset,
                   "RegionSetBuff","SetBuff",steam?0x642adb4:0x6425b84),
+         transferShips(image,steam,names_,anno1800::game::RegionWorkforceTransferFeature::transferShipForRegion.offset,
+                       "TransferShipForRegion","WorkforceTransferShip",steam?0x6424d3c:0x641fb0c),
          craftFilters(image,steam,names_,anno1800::game::RegionCraftingPopup::itemFilterPerRegion.offset,
                       "ItemFilterPerRegion","CraftingItemFilter",steam?0x642746c:0x642223c),
          craftItems(image,steam,names_,anno1800::game::RegionItemCrafter::craftableItemsInRegion.offset,

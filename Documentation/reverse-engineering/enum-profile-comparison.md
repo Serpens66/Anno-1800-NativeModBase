@@ -2310,6 +2310,49 @@ The three groups can independently inherit from different reset and XML parents.
 * In 689A4A0/68BCF20 the indexed load 689A526/68BCFAD (8B BC 98 B4 00 00 00) uses RAX property and RBX ordinal. Preserve the existing EDI fallback on a miss and RCX across the lookup. Ubisoft consumes ECX at 689A547. The paired function tails differ in size.
 * The direct getter census (32 edges on each image) found these dynamic selections. No independent consumer of ConsoleDecalColor was established. The private fixture uses a synthetic owner link switch between the two native parent lookups. Selection ends before rendering. Indirect consumers and actual displayed colours remain unverified.
 
+### Regional commuter vehicles on Ubisoft 34203 and Steam 34201
+
+The local assets.xml lines 738394–738412 select ship 101743 for Moderate
+and 328 for Colony01 in 141647. TransferShipForRegion contains eight
+DWORDs at +10. AllowReverseFeedback starts at +30. RoughFeedbackShipDistance,
+UnloadTime and TransferInterruptedNotification follow at +34, +38 and +40.
+
+For property 1BE the vtables at 52BC320/52BFD78 dispatch destruction,
+reading, reset and clone at slots 0, 1, 3 and 8. The 48h-byte object
+is initialized by 212A230/212DBE0. Reset 212A300/212DCB0 jumps to
+746D490/FD04520. Read 212A3E0/212DD90 jumps to 746EAB0/FD04CE0 and
+calls virtual reset first. The parent resolver 212A5B0/212DF60 returns
+to 746D4A7/FD04537 and 746EACD/FD04CFD respectively. Three of the seven
+direct references to 20126E0/2016090 serve this resolver. Without a parent,
+212A140/212DAF0 supplies a zero DWORD at 641FB0C/6424D3C. The reader enters
+the regional name and reads WorkforceTransferShip through 90840. Clone
+212A630/212DFE0 copies the eight rows and adjacent fields. Destruction
+212A290/212DC40 releases the object when flag bit zero is set.
+
+The other four references obtain the notice, the unloading time and two
+regional selections. For the following Ubisoft addresses in 1014230 and
+1014B50 add 39A0h for Steam. Both selections call 1013990 for the cached
+region. Neither indexes the native array above 7.
+
+- At 10142BD, `44 0F B7 F0 66 89 45 77` saves AX in R14D and [RBP+77h].
+  A failed comparison branches to 1014B0B before resizing feedbackShips
+  at +250. The short path keeps R14W. The shrink path restores it at
+  10144B5. Both reach 10144E4, `49 0F BF C6 8B 44 86 10`, only for more
+  than one route entry. The DWORD from RSI+10h+4*ordinal goes to [RSP+4Ch]
+  at 10144EC and back to R8D at 1014840. Neither branch uses that slot
+  earlier. The call at 101484A has no preceding zero-GUID check.
+- At 1014DAE, `66 83 F8 07 0F 87 17 08 00 00` skips to 10155CF after
+  rebuilding feedbackRoute at +268. EDX from RBX+10h+4*ordinal is tested
+  at 1014DC0. Zero, a missing asset or absent property 16F skips the
+  path estimates at +280 and feedback distance at +2C0. Property 16F+30h
+  supplies a separate signed WORD index into 5496B10/549AB58 before the
+  resulting byte is checked. These observations assume valid ship assets.
+
+The participant loop invokes 1011C40/10155E0 before 1014230/1017BD0.
+The former passes deltas to DE04D0/DE3E70 for producer or consumer
+registration. Vehicle selection alone does not demonstrate a change
+in workforce balances.
+
 ### WorkforceTransferManager associated region on Ubisoft 34203 and Steam 34201
 
 The constructor at 100FE30/10137D0 clears presence at +22A through

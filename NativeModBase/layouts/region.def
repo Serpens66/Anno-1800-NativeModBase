@@ -424,6 +424,10 @@ NMB_LAYOUT(RegionCraftingPopup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(itemFilterPerRegion, 0x24, b32)
 NMB_END()
 
+NMB_LAYOUT(RegionWorkforceTransferFeature, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(transferShipForRegion, 0x10, b32)
+NMB_END()
+
 NMB_LAYOUT(RegionCommuterHarbourScene, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(workforceToRegion, 0x20, b192)
 NMB_END()

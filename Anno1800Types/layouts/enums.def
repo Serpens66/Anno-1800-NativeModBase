@@ -20,10 +20,6 @@ NMB_FIELD(regionPathColors, 0xB8, b32)
 NMB_FIELD(pathTexture, 0xD8, ptr)
 NMB_END()
 
-NMB_LAYOUT(RegionWorkforceTransferFeature, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(transferShipForRegion, 0x10, b32)
-NMB_END()
-
 NMB_LAYOUT(RegionGuidGroup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(replacements, 0x0, b32)
 NMB_END()

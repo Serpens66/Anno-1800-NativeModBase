@@ -466,6 +466,26 @@ extern "C" {
     inline void (*CommuterSecondOriginal)(){};
     inline Byte *CommuterSecondNext{};
 }
+using Ships=FilterHooks<&RewardCatalog::transferShips>;
+extern "C" {
+    void SelectTransferStart();
+    inline void (*TransferStartOriginal)(){};
+    inline Byte *TransferStartNext{},*TransferMissing{};
+    void SelectTransferRow();
+    inline void (*TransferRowOriginal)(){};
+    inline Byte* TransferRowNext{};
+    void SelectTransferRoute();
+    inline void (*TransferRouteOriginal)(){};
+    inline Byte* TransferRouteNext{};
+}
+extern "C" uint32_t RegionalTransferShip(const Byte* property,unsigned ordinal) {
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket || !property || ordinal<8 || ordinal>=32) return 0;
+    auto result=ticket->transferShips.get(property,ordinal).value_or(0);
+    return pinGameplay(pass)==ticket?result:0;
+}
 using Sets=FilterHooks<&RewardCatalog::setBuffs>;
 extern "C" {
     void SelectSetList();
@@ -1256,6 +1276,10 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x212a630) before=0;
+            if (rva==0x212a300 || rva==0x212a3e0) entry=Guard::Entry::RelativeJump;
+            if (rva==0x10142bd || rva==0x10144e4) { before=0; entry=Guard::Entry::Eight; }
+            if (rva==0x1014dae) { before=0; entry=Guard::Entry::TransferRoute; }
             if (rva==0x229f2c0 || rva==0x8a9800 || rva==0x8aa749 || rva==0x8ab286 || rva==0x8ab65c) before=0;
             if (rva==0x284f8b9) { before=0; entry=Guard::Entry::Six; }
             if (rva==0x208cff0) before=0;
@@ -1350,6 +1374,7 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && (rva==0x10142bd || rva==0x10144e4 || rva==0x1014dae)) target=image_+rva+0x39a0;
             if (steam_ && (rva==0x8a9800 || rva==0x8aa749 || rva==0x8ab286 || rva==0x8ab65c)) target=image_+rva+0x3950;
             if (steam_ && rva==0x284f8b9) target=image_+0x2853199;
             if (steam_ && rva==0x689a526) target=image_+0x68bcfad;
@@ -1614,6 +1639,50 @@ class Group final {
                 Byte* entry{};
                 return Guard::read(table+8*index,&entry,8) && entry==address(rva);
             };
+            auto tableShips=image_+(steam_?0x52bfd78:0x52bc320);
+            if (!dependency(tableShips,0x48,nullptr) ||
+                !signalSlot(tableShips,0,0x212a290) ||
+                !add(0x212a290,0x62,
+                    "062de818710e00776afb77ee2c39a92cb11e9e3ca8603ffa1ffeb793748feb2b",
+                    "89e73fcd1d2ade695d77de6014457e19d5764d88df1ce8245b7bce197ce7abdf",
+                    "enum.transfer.drop",Ships::Drop,Ships::drop) ||
+                !signalSlot(tableShips,3,0x212a300) ||
+                !add(0x212a300,0x9,
+                    "785ca1379fcc3702eade3b18606ad7cdf055a6f995b897cafdc6991b43d2631d",
+                    "4d4bdc2caad2eb51f79ab60c236fc4ae4f9ea8d4631da479817163eaf58dfb96",
+                    "enum.transfer.reset",Ships::Reset,Ships::reset) ||
+                !signalSlot(tableShips,1,0x212a3e0) ||
+                !add(0x212a3e0,0x9,
+                    "862df7904580cc347df8fcd0e86e90f237db2694dfd4d821e307c49ea3226bce",
+                    "9964d6a36534f2f2b45518779c8877bcf541011649e2f63768f16078f755d907",
+                    "enum.transfer.read",Ships::Read,Ships::read) ||
+                !add(0x212a5b0,0x7e,
+                    "5b4d9e3438ec7912cf845e9014b6f5e51a926651aecc81a68dc5e1b3268c8004",
+                    "5b4d9e3438ec7912cf845e9014b6f5e51a926651aecc81a68dc5e1b3268c8004",
+                    "enum.transfer.parent",Ships::Parent,Ships::parent) ||
+                !signalSlot(tableShips,8,0x212a630) ||
+                !add(0x212a630,0xe0,
+                    "245370607ae569f257f079719587fc4f85f9376098451c122114e54f4e1aaf24",
+                    "66cbb59e5b80ac49dda90d1f9dc119392a0045c572037cb7ca8a41147730cf7f",
+                    "enum.transfer.clone",Ships::Clone,Ships::clone) ||
+                !add(0x10142bd,0x19,
+                    "e47496c106662dcc14e92200f3393d5e402ea4b8a19147968ebbfe361ae6bcd9",
+                    "e47496c106662dcc14e92200f3393d5e402ea4b8a19147968ebbfe361ae6bcd9",
+                    "enum.transfer.transferstart",SelectTransferStart,TransferStartOriginal) ||
+                !add(0x10144e4,0x10,
+                    "105957b13d253b5d89a95125ab73f9df44efbc516ef08b62af88957306615eac",
+                    "105957b13d253b5d89a95125ab73f9df44efbc516ef08b62af88957306615eac",
+                    "enum.transfer.transferrow",SelectTransferRow,TransferRowOriginal) ||
+                !add(0x1014dae,0x1a,
+                    "d8d8879f32720aeb801a4eda09f708a82fb35219c99a9effb2fc3f72352191ea",
+                    "d8d8879f32720aeb801a4eda09f708a82fb35219c99a9effb2fc3f72352191ea",
+                    "enum.transfer.transferroute",SelectTransferRoute,TransferRouteOriginal) ||
+                !dependency(image_+(steam_?0xfd04520:0x746d490),steam_?0xdc:0xe3,steam_?
+                    "9eae2484e378e1e169aa734233ce36df0219d0252902f2032392bb7485786153":
+                    "0cd111425c6212f7d20be6e565baa847006cf2beae9db567fff79d1a618ce60d") ||
+                !dependency(image_+(steam_?0xfd04ce0:0x746eab0),steam_?0x1d0:0x1c6,steam_?
+                    "898067453e6a42ab9b16c955601657b8107f7efffa8fe637a7c576364b0b5fe8":
+                    "8fb6be998fa322118c4473d9e265c69675d8a3e42626498c951d97c5ece50cbd")) return false;
             auto tableSets=image_+(steam_?0x52ebbf0:0x52e4668);
             if (!dependency(tableSets,0x48,nullptr) ||
                 !signalSlot(tableSets,0,0x229ea20) ||
@@ -3083,6 +3152,13 @@ public:
         CommuterFirstNext=image_+(steam_?0x2695a5b:0x269217b);
         CommuterSecondNext=image_+(steam_?0x26964df:0x2692bff);
         expandCraft=reinterpret_cast<decltype(expandCraft)>(image_+(steam_?0xadde40:0xada4a0));
+        Ships::afterResetParent=image_+(steam_?0xfd04537:0x746d4a7);
+        Ships::afterReadParent=image_+(steam_?0xfd04cfd:0x746eacd);
+        auto transferCode=image_+(steam_?0x39a0:0);
+        TransferStartNext=transferCode+0x10142cf;
+        TransferMissing=transferCode+0x1014b0b;
+        TransferRowNext=transferCode+0x10144ec;
+        TransferRouteNext=transferCode+0x1014dc0;
         Sets::afterResetParent=image_+(steam_?0x22a248c:0x229eadc);
         Sets::afterReadParent=image_+(steam_?0x22a2595:0x229ebe5);
         SetListNext=image_+(steam_?0x8ad162:0x8a9812);

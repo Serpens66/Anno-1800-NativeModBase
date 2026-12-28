@@ -34,6 +34,14 @@ EXTERN NestedPoolReject:QWORD
 EXTERN IslandOverlapOriginal:QWORD
 EXTERN IslandOverlapTest:QWORD
 EXTERN IslandOverlapReject:QWORD
+EXTERN RegionalTransferShip:PROC
+EXTERN TransferStartOriginal:QWORD
+EXTERN TransferStartNext:QWORD
+EXTERN TransferMissing:QWORD
+EXTERN TransferRowOriginal:QWORD
+EXTERN TransferRowNext:QWORD
+EXTERN TransferRouteOriginal:QWORD
+EXTERN TransferRouteNext:QWORD
 EXTERN RegionalSetBuff:PROC
 EXTERN SetListOriginal:QWORD
 EXTERN SetListNext:QWORD
@@ -545,6 +553,56 @@ SelectGhost PROC
 stockGhost:
     jmp qword ptr [GhostOriginal]
 SelectGhost ENDP
+
+; Resolve once before the feedback ship vector can shrink. Its native
+; GUID slot at RSP+4Ch is unused until the two branches rejoin.
+SelectTransferStart PROC
+    cmp ax,8
+    jb stockStart
+    cmp ax,32
+    jae stockStart
+    movzx r14d,ax
+    mov [rbp+77h],ax
+    mov edx,r14d
+    mov rcx,rsi
+    sub rsp,20h
+    call RegionalTransferShip
+    add rsp,20h
+    test eax,eax
+    jz missingShip
+    mov [rsp+4ch],eax
+    jmp qword ptr [TransferStartNext]
+missingShip:
+    jmp qword ptr [TransferMissing]
+stockStart:
+    jmp qword ptr [TransferStartOriginal]
+SelectTransferStart ENDP
+
+SelectTransferRow PROC
+    cmp r14w,8
+    jb stockRow
+    mov eax,[rsp+4ch]
+    jmp qword ptr [TransferRowNext]
+stockRow:
+    jmp qword ptr [TransferRowOriginal]
+SelectTransferRow ENDP
+
+; The route builder tests EDX for zero before the native asset lookup.
+SelectTransferRoute PROC
+    cmp ax,8
+    jb stockRoute
+    cmp ax,32
+    jae stockRoute
+    movzx edx,ax
+    mov rcx,rbx
+    sub rsp,20h
+    call RegionalTransferShip
+    add rsp,20h
+    mov edx,eax
+    jmp qword ptr [TransferRouteNext]
+stockRoute:
+    jmp qword ptr [TransferRouteOriginal]
+SelectTransferRoute ENDP
 
 ; The first four paths have already bypassed regional selection for
 ; a common SetBuff. The panel still has the region in AX before its test.

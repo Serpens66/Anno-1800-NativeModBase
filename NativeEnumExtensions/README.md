@@ -51,7 +51,14 @@ Local reproduction uses `ModDrafts/EnumLab/out/fixed-b2-live/README.md` and the 
 
 - Mod4 produced Wood and Timber. The warehouse displayed six Wood and four Timber, then five of each after returning. Manual and automatic saves retained the menu edits for player 0 and ID 12. The locked wheel opened at the saved position on cold load but appeared near the upper left after switching in both regions. The cause is open.
 - Mod27 retained position 31 and menu ID 35 in `port27.a7s` and the subsequent session backup. The third left pin held 1010343. The backup added that residence to the trading post and market in area 10883.
+- A fresh Mod27 copy saved as `assoc27` and reloaded before writing `again27` retained ID 35 for 28 participants and ID 1 for 34 in the Old World. Check both using `transfer_check.py`. Earlier trial saves with empty AssociatedRegion values cannot supply the lost ID.
 - Run `region_check.py` and `region_objects.py` on local copies. Session GUID 1500009863 had session ID 3 in these trials. No additional ConstructionAI groups or ActiveRegions entries were present in that session. Their extended IDs have only offline coverage. Steam 34201 has offline coverage only.
+
+The private commuter vehicle test reads additional rows in 141647. For a region using the same vehicle as the Old World, the following XML supplies its GUID. The test covers selection for the route and ship update. It does not establish a pier connection or measure transferred workforce in play.
+
+    <ModOp Type="add" GUID="141647" Path="/Values/WorkforceTransferFeature/TransferShipForRegion">
+      <Mod4><WorkforceTransferShip>101743</WorkforceTransferShip></Mod4>
+    </ModOp>
 
 ## Offline evidence
 
