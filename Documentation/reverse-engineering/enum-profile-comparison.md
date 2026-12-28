@@ -1455,6 +1455,18 @@ Two original routines ran against synthetic data before helper substitution in p
 
 In contrast, 73C5C0 / 73FE80 tests the SecondParty byte at FC0 after an unsigned bound of 168. With two alternating byte patterns and a third marking only Neutral, three sweeps of all 65,536 WORDs per image confirmed that values above 168 use byte 8. When selected, the callback appended the original object's GUID to a preallocated list. This does not register a new participant or exercise a live session.
 
+The selection at 27F3EC0 / 27F77A0 takes a result buffer in RDX. With a supplied context it first appends the current WORD at TLS +1574. The list starts at context +E8 through the pointer at lookup result +10. Each node supplies its WORD at +10. The three byte comparisons (`42 80 BC 00`, displacement, zero) have different fallback indices.
+
+| Relative site | Field | Above 168 | Result when set |
+| --- | --- | --- | --- |
+| +1C5 | Pirate +1112 | 8 | Queue 17 once, skip remaining tests |
+| +1E8 | ThirdParty +11BB | 0 | Queue 16 once, skip remaining tests |
+| +21A | SecondParty +FC0 | 8 | Append the original WORD |
+
+After the first two checks, 0 through 7 go straight to the append at +225. All eight jump table targets agree in both images. After enumeration the builder emits 16 then 17 if requested. These are positions in this list, not a rewrite of every participant reference. A synthetic SecondParty flag on Neutral with both earlier fallbacks clear even allowed 169 and FFFF through this particular path. This does not establish that the game supplies those nodes.
+
+The temporary and result vectors each start with 169 inline WORDs (encoded capacity 152h). E83620 / E86FC0 grows on demand. The copy or move at 2843960 / 2847240 transfers owned storage. Reset at 2842830 / 2846110 restores inline storage at output +18. With repeated input IDs the original builder returned 1, 2, 168, 169, 170, 191, 253, 254 and 257 entries in order, at capacities 169, 253 and 379. No outstanding allocations after reset. Local participant/build-isolated-tests.log also covers eight combinations of the fallback flags in mixed and single-node lists. The context lookup at 9B9300 / 9BCC50 and allocation services were replaced. That lookup independently rejects WORDs above 168 at owner +72 when DL is zero. No allocation failure, real context, downstream consumption or player count was tested.
+
 Six readers of Virtual at +1069 use Neutral (8) for the flag only when the unsigned input exceeds 168. Five receive a participant WORD in DX and compare the indexed byte with zero at +2F (`42 80 BC 00 69 10 00 00 00`). A set flag skips all calls. Otherwise, when owner +60 holds a listener, its slot +10 receives a pointer to the original WORD. A nonzero AL invokes the following call with the original owner and WORD.
 
 | Reader Ubisoft / Steam | Follow-up Ubisoft / Steam |
