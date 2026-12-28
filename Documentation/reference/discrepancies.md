@@ -302,3 +302,5 @@ The [festival rows](../reverse-engineering/enum-profile-comparison.md#festivalty
 ### FestivalType defaults in the archive
 
 The [inner ID reader](../reverse-engineering/enum-profile-comparison.md#festival-action-and-condition-fields) can return ordinal zero for an unknown ID when the caller supplies zero. The outer reader tests for equality with its default and can attempt other representations. An inner result alone cannot prove that the loaded action selects BeerFestival.
+
+The [running festival](../reverse-engineering/enum-profile-comparison.md#areafestivalmanager-active-type) uses a signed numeric ordinal. For example, Stadium15 stores 24 in activeType while the separate action ID table maps 24 to 57. Applying the same translation at both sites would change the running festival.

@@ -2239,6 +2239,12 @@ Both runtime archive methods pass the field address in R8 and zero in R9D to 195
 
 Offline FileDB probe on both original builds with a substitute heap and a prepared file context. For each of the two outer labels, compare the inner writer with an independent call to 99860 using the expected ID. With default ordinals 0, 9, 24 and FFFFh, all 25 stock ordinals round-trip. Inputs 25, 31, 32 and FFFFh produce the same bytes as omitting the ID by writing the numeric default. Unknown IDs 6, 35, 39, 41, 58, 64 and 65534 return the supplied default. These results cover the inner id routine only. They do not establish which fallback the complete reader selects or where an active festival stores its state.
 
+### AreaFestivalManager active type
+
+7920C0 / 795A30 receives the area manager component in RCX and the archive in RDX. Its tail archives isActive at +74h, nearEndNot at +70h, activeType at +72h and attractivenessBonus at +50h. At 792711 / 796081 the default is FFFFh (`41 B9 FF FF FF FF`). The next instruction (`4D 8D 46 72`) passes the address of the current type. The call at 792725 / 796095 (`E8 96 E8 03 00`) reaches 7D0FC0 / 7D4930, the numeric helper also used by MapGeneratorSettings.
+
+This field carries the ordinal. The helper sign-extends the WORD to a DWORD at +7Ch and writes it at +167h unless it matches the default. On read, 99720 supplies the numeric value and the store at +46h retains its low WORD. An offline FileDB test on each build used a prepared AreaFestivalManager group, a substitute heap and the original helper with the activeType key. Inputs 0, 5, 6, 9, 24, 25, 31, 32, 57, 32767 and 32768 produced four-byte signed payloads and round-tripped. FFFFh left the nested group empty and read back as FFFFh. The test did not invoke the full manager or start an event. In particular, successful transport of 25 does not make the [row at index 25](#festivaltype-rows-and-direct-consumers) valid.
+
 ### IncidentFestival regional selection across both weight passes
 
 Both 34203 and 34201 use IncidentFestival (325) on asset 141893. The eight DWORDs at +CC0 end at +CE0. Slots on 52E5838/52ECF00 select reset 2279000/227C9B0, XML 22791C0/227CB70 and clone 22795B0/227CF60. The two parent calls return at 2279022/227C9D2 and 22791E0/227CB90. A missing FestivalsPerRegion group retains the reset assignment. In a present group the row starts from the XML parent or the initialized shared DWORD at 6425494/642A6C4. The original 2278960/227C310 reads AllowedFestivals. The extra rows are retired at 2278F80/227C930.
