@@ -1211,6 +1211,10 @@ extern "C" {
     inline Byte* FestivalContinue{};
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
     inline Byte* FestivalResult{};
+    void FestivalPanel();
+    void FestivalTip();
+    inline void (*FestivalPanelOriginal)(){},(*FestivalTipOriginal)(){};
+    inline Byte *FestivalPanelNext{},*FestivalPanelExit{},*FestivalTipNext{},*FestivalTipExit{};
     void FestivalEffects();
     void FestivalParade();
     inline void (*FestivalEffectsOriginal)(){},(*FestivalParadeOriginal)(){};
@@ -1264,6 +1268,17 @@ extern "C" const Byte* PinFestivalList(unsigned ordinal) noexcept {
     *active=activeFestivalRows(property);
     return *active?(*active)->get(ordinal):nullptr;
 }
+}
+extern "C" bool ActiveFestivalDisplay(unsigned ordinal,Byte* out) noexcept {
+    if (ordinal>=32) return false;
+    auto property=festivalProperty();
+    if (!property) return false;
+    RewardPass::NativeError error;
+    auto rows=activeFestivalRows(property);
+    auto row=rows?rows->get(ordinal):nullptr;
+    if (!row) return false;
+    memcpy(out,row+0x44,8); // FestivalName and FestivalIcon
+    return true;
 }
 extern "C" uint32_t ActiveFestivalDecoration(unsigned ordinal) noexcept {
     if (ordinal>=32) return 0;
@@ -1632,6 +1647,7 @@ class Group final {
             // The festival reader touches reset and ends one byte before
             // the resolver. Neither can use MinHook's patch-above form.
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (rva==0x24182a2 || rva==0x283c21a) before=0;
             if (rva==0x793340 || rva==0x793374 || rva==0x7954a0 || rva==0x7954e5) before=0;
             if (rva==0x7954e5) entry=Guard::Entry::Six;
             if (rva==0x794c8b || rva==0x795110 || rva==0x7928cd || rva==0x792b61 || rva==0x793ae8 || rva==0xfb7511) before=0;
@@ -1690,6 +1706,8 @@ class Group final {
             if (steam_ && (rva==0x1872380 || rva==0x18724ba)) target=image_+rva+0x39c0;
             if (steam_ && (rva==0xabac59 || rva==0xabde8a)) target=image_+rva+0x39a0;
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (steam_ && rva==0x24182a2) target=image_+0x241bc52;
+            if (steam_ && rva==0x283c21a) target=image_+0x283fafa;
             if (steam_ && (rva==0x793340 || rva==0x793374 || rva==0x7954a0 || rva==0x7954e5))
                 target=image_+rva+0x3970;
             if (steam_ && (rva==0x794c8b || rva==0x795110 || rva==0x7928cd || rva==0x792b61 || rva==0x793ae8))
@@ -3053,6 +3071,19 @@ class Group final {
                     "d04bceb6ce42fb7cf30364c5921aa79c159cf18c69eb3c9444549831d61dc389":
                     "f1530def364478d14c52ee1c8653a7455a67f63c9b02e0f7904071a4d853a20d") ||
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+                !dependency(image_+(steam_?0x241bb80:0x24181d0),0xd2,steam_?
+                    "68692772ada59b91f68d1d90dcf6687a884534996bb0fa0e566738e349039fda":
+                    "50366b6fe37e9db78d0cd7af8e6a97735a66e42df20439dbbe0175fad20574bd") ||
+                !add(0x24182a2,0x834,
+                    "2409e014fa4424cec76311e98effaf591b32f3662cf046d19a959024f57b380b",
+                    "65ef340e9168c9433400e9a59493044f480371d3261a89a79c9a0f953dfd8f48",
+                    "enum.festival.panel",FestivalPanel,FestivalPanelOriginal) ||
+                !dependency(image_+(steam_?0x283faa0:0x283c1c0),0x5a,
+                    "ce9d53dbeead7527f950a4f28db8adf3dbc9a21f2f68b7dc0470a864483dca59") ||
+                !add(0x283c21a,0x251,
+                    "46f195b06d8b01f134f24e1aae5e0c303043575e1a2e1f320a392a89a28b7b00",
+                    "30b6ceed8031cb1c69a27deeb1eae72b934e4468923e78f13d37977d73657a44",
+                    "enum.festival.tip",FestivalTip,FestivalTipOriginal) ||
                 !dependency(image_+(steam_?0x8a90c0:0x8a5770),0x5d,steam_?
                     "7a71ca63aa71748b885197c808ebf41fab27af15562f7c4c65059b5ac134a3ec":
                     "7a406ff58d5f40d5f7e3a8f9061f9ecbe993f77f7591718639a6689a0468fe47") ||
@@ -3637,6 +3668,10 @@ public:
             auto base=image_+(steam_?0x3970:0);
             FestivalResult=base+0x794a77;
             festivalProperty=reinterpret_cast<decltype(festivalProperty)>(image_+(steam_?0x227d070:0x22796c0));
+            FestivalPanelNext=image_+(steam_?0x241bc91:0x24182e1);
+            FestivalPanelExit=image_+(steam_?0x241c3d4:0x2418a24);
+            FestivalTipNext=image_+(steam_?0x283fb1e:0x283c23e);
+            FestivalTipExit=image_+(steam_?0x283fd21:0x283c441);
             FestivalEffectManager=image_+(steam_?0x8a90c0:0x8a5770);
             FestivalEffectsNext=base+0x7933b1;
             FestivalEffectsExit=base+0x793705;

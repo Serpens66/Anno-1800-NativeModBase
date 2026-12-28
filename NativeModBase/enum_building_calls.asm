@@ -192,6 +192,13 @@ EXTERN ActiveFestivalProtection:PROC
 EXTERN FestivalDecorationOriginal:QWORD
 EXTERN FestivalDecorationNext:QWORD
 EXTERN ActiveFestivalDecoration:PROC
+EXTERN ActiveFestivalDisplay:PROC
+EXTERN FestivalPanelOriginal:QWORD
+EXTERN FestivalPanelNext:QWORD
+EXTERN FestivalPanelExit:QWORD
+EXTERN FestivalTipOriginal:QWORD
+EXTERN FestivalTipNext:QWORD
+EXTERN FestivalTipExit:QWORD
 EXTERN PinFestivalList:PROC
 EXTERN FestivalEffectsOriginal:QWORD
 EXTERN FestivalParadeOriginal:QWORD
@@ -1381,6 +1388,46 @@ FestivalEndRow PROC
 useStockEnd:
     jmp qword ptr [FestivalEndOriginal]
 FestivalEndRow ENDP
+
+FestivalPanel PROC
+    cmp word ptr [rdi+72h],25
+    jb stockPanel
+    movzx r13d,word ptr [rdi+72h]
+    mov ecx,r13d
+    ; Reuse the consumed area ID temporary. The original adds the
+    ; ordinal stride to RSI once, then loads the pair at +7Ch/+80h.
+    lea rdx,[rbp+148h]
+    call ActiveFestivalDisplay
+    test al,al
+    jz noPanel
+    mov rax,r13
+    shl rax,7
+    lea rsi,[rbp+0cch]
+    sub rsi,rax
+    jmp qword ptr [FestivalPanelNext]
+noPanel:
+    jmp qword ptr [FestivalPanelExit]
+stockPanel:
+    jmp qword ptr [FestivalPanelOriginal]
+FestivalPanel ENDP
+
+FestivalTip PROC
+    cmp word ptr [rbx+72h],25
+    jb stockTip
+    movzx ecx,word ptr [rbx+72h]
+    ; The two string helpers use at most four home slots until both
+    ; IDs have been consumed. The first local string starts at RSP+28h.
+    lea rdx,[rsp+20h]
+    call ActiveFestivalDisplay
+    test al,al
+    jz noTip
+    lea rdi,[rsp-5ch]
+    jmp qword ptr [FestivalTipNext]
+noTip:
+    jmp qword ptr [FestivalTipExit]
+stockTip:
+    jmp qword ptr [FestivalTipOriginal]
+FestivalTip ENDP
 
 FestivalEffects PROC
     cmp word ptr [r13+72h],25

@@ -2266,6 +2266,10 @@ The XML row reader 2277890 / 227B240 passes row +44h and +48h to 90840 with Fest
 | 24181D0 / 241BB80 | +D2h `4C 0F BF 6F 72 66 41 83 FD 18 0F 87` | +506h | +453h |
 | 283C1C0 / 283FAA0 | +5Ah `48 0F BF 7B 72 66 83 FF 18 0F 87` | +C3h | +EEh |
 
+In the first function RBP+148h supplied the earlier area ID and is unused after the ordinal load. RBP+150h holds the scaled row address and RBP+158h the TLS slot address used on exit. In the second function RSP+20h through +27h remain available through the icon load. The intervening name lookup and optional assignment at 4EEC0 do not use that space. The first local string starts at RSP+28h.
+
+A private offline probe on both builds sampled the name and icon together after address formation at 2418303 / 241BCB3 and before name lookup at 283C283 / 283FB63. Stadium15, position 25 and position 31 returned 4701/4712, 2525/2526 and 3131/3132 respectively in both windows. Positions 32 and FFFFh skipped both reads. With the supplemental lookup withdrawn, Stadium15 still returned both fields and position 31 skipped them. The first probe supplied a manager and simulated the secondary configuration getter. Neither probe rendered text or an icon.
+
 In the first function a second switch at +6FAh adds one to the ordinal and branches to +743h above 25 unsigned. The 26 bytes at +8ECh index six targets at +8D4h. Only ordinals 0–4 have distinct branches. Ordinals 5–24 share +743h. Compare the embedded table RVAs and destinations separately from the instruction bytes.
 
 Five other paths sign-extend manager +72h and shift by seven without a local festival bound at the load. At 7928CD / 79623D the row supplies the notification threshold and ID at scaled property offsets +48h and +40h. At 792B61 / 7964D1 and FB7511 / FBAEB1 the limit of four applies to the incident subscript at +54h. The festival ordinal is separate. Start and cleanup scale it at 794C8B / 7985FB and 795110 / 798A80 (`4C 0F BF 77 72 49 C1 E6 07`). The earlier guard on the explicit start cannot validate a value restored from an archive. These checks do not establish complete indirect coverage, rendering or gameplay.
