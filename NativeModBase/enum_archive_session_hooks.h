@@ -162,17 +162,20 @@ inline void Child(void* task) {
 inline const region::ActiveRegions* metaRegions(void* db,bool reading) {
     auto frame=Scope::top;
     if (!frame || !frame->outer || frame->db!=db || !frame->directory ||
-        !fixedSessions(*frame->directory) || !enabled() ||
-        frame->directory->receipt!=src::pass.published()) return nullptr;
+        !fixedSessions(*frame->directory) || !enabled()) return nullptr;
     auto& dir=*frame->directory;
     if (reading) {
         auto load=frame->outer->loading;
-        if (!load || !load->seen || load->invalid || load->path!=mode::Path::Saved ||
+        if (dir.receipt!=src::pass.published() || !load || !load->seen || load->invalid ||
+            load->path!=mode::Path::Saved ||
             load->world.directory.get()!=&dir || load->world.key.generation!=dir.generation) return nullptr;
     } else {
         auto save=frame->outer->saving;
+        // Manager already pinned this SP writer and its immutable ID table.
+        // Losing the XML receipt cannot change IDs in the open FileDB. This
+        // does not renew the world, authorize jobs or confirm the save.
         if (!save || save->directory.get()!=&dir || !frame->sessionContext ||
-            !stillActive(save->key,save->directory,dir.receipt) ||
+            save->key.generation!=dir.generation ||
             !save->writer.emittedFor(save->key,save->request,db,frame->sessionContext,save->snapshot)) return nullptr;
     }
     return &dir.regions->active;

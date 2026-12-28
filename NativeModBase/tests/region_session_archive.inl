@@ -806,7 +806,7 @@ int producerCases(Byte* jobImage,bool steamImage,const archive::Lease& directory
 // The outer write uses the real manager call window. On input supply the
 // manager scope around the same FileDB records, without a world bootstrap.
 int metaFields(Byte* base,bool steamImage,void* db,const archive::Lease& directory,Buffer* bytes,
-               bool invalidWrite=false,bool withdrawn=false) {
+               bool invalidWrite=false,bool withdrawn=false,bool validOnly=false) {
     namespace live=archive::live;
     auto settings=reinterpret_cast<void(*)(Settings*,void*)>(base+(steamImage?0x118a890:0x1186ef0));
     auto requirement=reinterpret_cast<void(*)(void*,void*,Requirement*)>(base+(steamImage?0x190cb40:0x1909180));
@@ -828,7 +828,7 @@ int metaFields(Byte* base,bool steamImage,void* db,const archive::Lease& directo
         requirement(db,nullptr,&source);
         codec.end(db);
         VERIFY(live::Scope::top->invalidRegion==invalidWrite && source.region==ordinal && values[2]==8 && values[3]==31);
-        if (withdrawn) return 0; // Only valid inputs in the early withdrawal case.
+        if (validOnly) return 0;
         // Deliberately malformed second input, isolated from the good row.
         codec.begin(db,"InvalidRequirements");
         codec.begin(db,"");
@@ -858,7 +858,13 @@ int metaFields(Byte* base,bool steamImage,void* db,const archive::Lease& directo
     load.world.key.generation++;
     VERIFY(!live::sessions::metaRegions(input,true));
     load.world.key.generation--;
-    // The withdrawn case reads back through the stock codecs alone.
+    // A pinned writer does not extend an expired reader's authority.
+    if (!withdrawn && validOnly) {
+        ++archive::src::pass.receipt;
+        VERIFY(!live::sessions::metaRegions(input,true));
+        --archive::src::pass.receipt;
+    }
+    // With delivery disabled, read through the stock codecs alone.
     VERIFY(live::sessions::metaRegions(input,true)==(withdrawn?nullptr:&directory->regions->active));
     Word values[4]{};
     Row row{0,0,8,4,values,{}};
@@ -876,7 +882,7 @@ int metaFields(Byte* base,bool steamImage,void* db,const archive::Lease& directo
     requirement(input,nullptr,&dest);
     codec.pop(input);
     VERIFY(!load.invalid && dest.region==(withdrawn?1:8) && dest.type==2 && dest.level==3 && dest.amount==17);
-    if (!withdrawn) {
+    if (!validOnly) {
         VERIFY(codec.open(input,"InvalidRequirements"));
         requirement(input,nullptr,&dest);
         codec.pop(input);
@@ -1032,8 +1038,11 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
     const Buffer noId(emptyData[0],emptyData[1]);
     reinterpret_cast<void(*)(void*)>(jobImage+0x98580)(emptyDb);
     VERIFY(noId!=expectedBytes && noId!=fixedLast);
-    for(bool numbered:{false,true}) for(unsigned path=0;path<(numbered?6u:4u);++path) {
-        const bool withdrawn=path==5;
+    Buffer goodMeta;
+    for(bool numbered:{false,true}) for(unsigned path=0;path<(numbered?7u:4u);++path) {
+        const bool withdrawn=path>=5;
+        const bool disabled=path==5;
+        const bool validOnly=path==1 || withdrawn;
         const archive::Lease currentDir=numbered?fixedDir:directory;
         const auto currentSnapshot=numbered?missing:snap;
         namespace hooks=archive::live::sessions;
@@ -1103,7 +1112,8 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
                 // Unlike path 2, withdraw before either the meta fields or
                 // the worker tickets. The original manager still runs.
                 if (withdrawn) ++archive::src::pass.receipt;
-                VERIFY(!metaFields(jobImage,steamImage,outerDb,currentDir,nullptr,path==4,withdrawn));
+                if (disabled) archive::src::enabled=false;
+                VERIFY(!metaFields(jobImage,steamImage,outerDb,currentDir,nullptr,path==4,disabled,validOnly));
             }
             worker_test::Blocking barrier;
             worker_test::blocking=&barrier;
@@ -1224,7 +1234,10 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             reinterpret_cast<void(*)(void*)>(jobImage+0x993e0)(outerDb);
             auto data=archive::read<Byte**>(outerDb,0x58);
             Buffer records(data[0],data[1]);
-            VERIFY(!metaFields(jobImage,steamImage,outerDb,currentDir,&records,false,withdrawn));
+            if (path==1) goodMeta=records;
+            if (withdrawn) VERIFY((records==goodMeta)==!disabled);
+            if (path==6) archive::src::pass.receipt=directory->receipt;
+            VERIFY(!metaFields(jobImage,steamImage,outerDb,currentDir,&records,false,disabled,validOnly));
         }
         reinterpret_cast<void(*)(void*)>(jobImage+0x98580)(outerDb);
         put(request,0x78,+db);
@@ -1255,7 +1268,8 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             reinterpret_cast<void(*)(void*)>(jobImage+0x53fe0)(fixture.nodes[i]+0x18);
             release(retained[i]);
         }
-        if(withdrawn) std::puts("Early withdrawal: map 31, active 8/31 -> FFFF, requirement 8 -> 1, both session IDs absent, native success");
+        if(path==6) std::puts("Early withdrawal: fixed meta bytes retained, active 8/31, requirement 8, both session IDs absent");
+        if(disabled) std::puts("Disabled delivery: map 31, active 8/31 -> FFFF, requirement 8 -> 1, both session IDs absent, native success");
         if(path==4) std::puts("Meta Region: invalid ordinal rejected, native success preserved, session join unconfirmed");
         if(!path && numbered) std::puts("Session jobs: no host field, fixed IDs 35 and 12");
         if(!path) std::puts("Session jobs: native 32-slot enumeration, both workers completed before list insertion");
