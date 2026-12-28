@@ -13,6 +13,7 @@ struct ProfileFlags {
 // One fresh value per profile cache rebuild. Copy only predicates. The
 // native ordered GUID lists remain the source of the default profile.
 class ProfileTable {
+    friend class ProfileBuild;
     std::array<ProfileFlags,candidates.count> rows_{};
 
     static constexpr unsigned index(uint16_t id) noexcept {
