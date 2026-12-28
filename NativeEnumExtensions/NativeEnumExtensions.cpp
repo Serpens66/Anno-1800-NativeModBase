@@ -1,5 +1,8 @@
 #include "unique_types_api.h"
 #include "module_parent_api.h"
+#ifdef NEE_FIXED_REGION_TRIAL
+#include "fixed_menu_callback.h"
+#endif
 
 static_assert(NMB_FIXED_UNIQUE_COUNT == 89);
 static_assert(NMB_FIXED_EXCLUSIVE_COUNT == 65450);
@@ -8,6 +11,24 @@ static_assert(NMB_FIXED_TREE_COUNT == 236);
 static_assert(NMB_FIXED_ITEM_COUNT == 21);
 
 namespace {
+#ifdef NEE_FIXED_REGION_TRIAL
+uint32_t __cdecl ReceiveFixedMenu(const NmbEvent* event,void*) noexcept {
+    // Success is the synchronous record submission, never a policy vote.
+    if (event && event->size>=sizeof *event && event->sequence && event->capability &&
+        !std::strcmp(event->capability,NMB_CAP_FIXED_REGION_MENUS))
+        nee::FixedMenuCallback(event->payload,event->payload_size);
+    return NMB_VOTE_NONE;
+}
+
+bool RequestFixedMenus(const NmbApi* api) {
+    if (!api->find_capability || !api->subscribe) return false;
+    const auto* cap=api->find_capability(NMB_CAP_FIXED_REGION_MENUS);
+    return cap && cap->size>=sizeof *cap && cap->id && !std::strcmp(cap->id,NMB_CAP_FIXED_REGION_MENUS) &&
+        cap->state==NMB_CAP_PREPARED && cap->payload_version==NMB_ENUM_ARCHIVE_VERSION &&
+        cap->allowed_votes==NMB_VOTE_NONE && api->subscribe(cap->id,ReceiveFixedMenu,nullptr);
+}
+#endif
+
 int __cdecl Initialize(const NmbApi* api) {
     if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION) return 0;
     if (!api->begin_group || !api->submit_group || !api->log) return 0;
@@ -36,6 +57,12 @@ int __cdecl Initialize(const NmbApi* api) {
     const bool items = sockets && api->begin_group("items") &&
         api->submit_group(requestSockets() && NmbRequestFixedItems(api) ? 1 : 0);
     if (!items) api->log("serp.nativeenumextensions: ItemAllocation extension unavailable");
+#ifdef NEE_FIXED_REGION_TRIAL
+    const bool menus = trees && items && api->begin_group("region-menus") &&
+        api->submit_group(requestSockets() && NmbRequestFixedTrees(api) && NmbRequestFixedItems(api) &&
+                          RequestFixedMenus(api) ? 1 : 0);
+    if (!menus) api->log("serp.nativeenumextensions: fixed Region menus unavailable");
+#endif
     return parent ? 1 : 0;
 }
 

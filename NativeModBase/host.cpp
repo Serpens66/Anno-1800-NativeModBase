@@ -207,6 +207,13 @@ const NmbCapability* __cdecl FindCapability(const char* id) { return policies.fi
 int __cdecl SubscribePolicy(const char* id, NmbPolicy callback, void* user) {
     if (!moduleRegistration) return 0;
     if (id) {
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_TABLES)
+        if (!strcmp(id,NMB_CAP_FIXED_REGION_MENUS) &&
+            (!policies.requested_here(NMB_CAP_FIXED_TREES) || !policies.requested_here(NMB_CAP_FIXED_ITEMS))) {
+            if (auto group=policies.current_group()) group->reject("missing fixed Region prerequisites");
+            return 0;
+        }
+#endif
         const bool extra=!strcmp(id,NMB_CAP_FIXED_TREES) || !strcmp(id,NMB_CAP_FIXED_ITEMS);
         const bool sockets=extra || !strcmp(id,NMB_CAP_FIXED_SOCKETS);
         if (((sockets || !strcmp(id,NMB_CAP_FIXED_UNIQUE_TYPES)) && !policies.requested_here(NMB_CAP_MODULE_PARENT)) ||
@@ -515,6 +522,12 @@ void Initialize() {
          +[](const char*){return nmb::ModuleParentHooks();},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Area-scoped published mod types build-menu selection; live acceptance pending",NMB_VOTE_NONE},
 #ifdef NMB_FIXED_TABLES
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+        {NMB_CAP_FIXED_REGION_MENUS,+[](const char*,bool s,unsigned char* image) {
+             return nmb::enum_archive::live::sessions::dependencies(image,s);
+         },+[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
+         "Private fixed Region menus. Single-player.",NMB_VOTE_NONE},
+#endif
         {TreeCapability,nmb::enum_archive::live::prepareFixed,nmb::enum_archive::live::hooks,NMB_EVIDENCE_STATIC,
          "Fixed FreeAreaType and world-bound tree replay. Single-player.",NMB_VOTE_NONE},
         {SocketCapability,nmb::enum_sources::prepare,nmb::enum_sources::hooks,NMB_EVIDENCE_STATIC,
@@ -682,9 +695,28 @@ void Initialize() {
         socketCatalog=nmb::enum_sources::Catalog::makeFixed(base,steam,NMB_SOURCE_SOCKETS);
         if (!socketCatalog) unavailableEnum(SocketCapability);
     }
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+    // A single SDK group edits this native record. Content mods do not
+    // register or own individual Region slots.
+    const nmb::Group* menuGroup{};
+    unsigned menuCount{};
+    policies.visit_bindings([&](const nmb::Group& group,const char* cap) {
+        if (group.valid() && !strcmp(cap,NMB_CAP_FIXED_REGION_MENUS)) {
+            ++menuCount;
+            menuGroup=&group;
+        }
+    });
+    if (menuCount!=1 || !policies.wants(NMB_CAP_FIXED_REGION_MENUS) || !socketCatalog) {
+        activation.store(NMB_CAP_UNAVAILABLE);
+        Log("expected one fixed Region menu group\r\n");
+        return;
+    }
+    socketCatalog->menuModule=menuGroup->owner;
+#endif
     const auto fixedDemandMatches=[&] {
 #if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
-        return socketDemand() && socketCatalog && socketCatalog->regions.isFixed() &&
+        return menuGroup->valid() && policies.wants(NMB_CAP_FIXED_REGION_MENUS) &&
+            socketDemand() && socketCatalog && socketCatalog->regions.isFixed() &&
             sessionsAvailable && nmb::enum_sources::cache_group::allocations &&
             policies.wants(UniqueCapability) && policies.wants(TreeCapability) && policies.wants(NMB_CAP_FIXED_ITEMS);
 #else
@@ -1114,6 +1146,17 @@ void Initialize() {
     nmb::deliveryEnabled.store(true, std::memory_order_release);
 #ifdef NMB_FIXED_TABLES
     if (socketDemand()) {
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+        nmb::enum_sources::dispatch=[](const char* id,const void* payload,uint32_t size) noexcept -> uint64_t {
+            if (!id || strcmp(id,NMB_CAP_FIXED_REGION_MENUS) || ActivationState()!=NMB_CAP_ACTIVE) return 0;
+            nmb::EventScope scope(id);
+            if (!scope) return 0;
+            bool clean=false;
+            const auto sequence=++nextSequence;
+            policies.dispatch({sizeof(NmbEvent),size,id,sequence,payload},&clean);
+            return clean ? sequence : 0;
+        };
+#endif
         nmb::enum_sources::enabled.store(true,std::memory_order_release);
         Log("fixed enum tables ready before ToolOne\r\n");
     }
