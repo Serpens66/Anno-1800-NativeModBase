@@ -132,4 +132,32 @@ NegotiationTarget PROC
 stock:
     jmp qword ptr [NegotiationOriginal+8]
 NegotiationTarget ENDP
+
+; 10D28F0 / 10D6290 walks the owner's links and resolves the reverse
+; relationship on each peer. Keep R12W at 168 throughout the loop.
+EXTERN NegotiationRefreshNext:QWORD
+EXTERN NegotiationRefreshOriginal:QWORD
+NegotiationRefreshOwner PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    test rbx,rbx
+    jz stock
+    jmp qword ptr [NegotiationRefreshNext]
+stock:
+    jmp qword ptr [NegotiationRefreshOriginal]
+NegotiationRefreshOwner ENDP
+
+NegotiationRefreshPeer PROC
+    cmp r9w,170
+    jb stock
+    cmp r9w,191
+    ja stock
+    test rax,rax
+    jz stock
+    jmp qword ptr [NegotiationRefreshNext+8]
+stock:
+    jmp qword ptr [NegotiationRefreshOriginal+8]
+NegotiationRefreshPeer ENDP
 END
