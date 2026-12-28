@@ -88,6 +88,7 @@ void *RosterOriginal{},*RosterBranch{},*ProgressOriginal{},*ProgressLookup{},*In
 void *RelationAdmitOriginal{},*RelationProfileOriginal{},*RelationLookup{},*RelationCheck{},*RelationAdvance{};
 void *SelectionOriginal{},*SelectionPirate{},*SelectionThird{},*SelectionAppend{},*SelectionAdvance{};
 
+void *SelectionGridOriginal{},*SelectionGridLookup{},*SelectionGridAdvance{};
 void *SelectionRowOriginal[2]{},*SelectionRowBranch[2][4]{};
 unsigned SelectionRowKind(void* owner,uint16_t id) noexcept {
     nmb::participant::ProfileFlags flags;

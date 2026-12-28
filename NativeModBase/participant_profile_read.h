@@ -78,6 +78,8 @@ void VirtualListener4();
 void VirtualLoop();
 void SecondPartyAppend();
 void SelectionProfile();
+void SelectionGridProfile();
+extern void *SelectionGridOriginal,*SelectionGridLookup,*SelectionGridAdvance;
 void SelectionRowFirst();
 void SelectionRowSecond();
 extern void *SelectionRowOriginal[2],*SelectionRowBranch[2][4];

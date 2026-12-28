@@ -761,6 +761,38 @@ ENDM
 SELECTION_ROW SelectionRowFirst, 0
 SELECTION_ROW SelectionRowSecond, 1
 
+; 27EE840 / 27F2120 +FE. Only the exclusion lookup groups IDs.
+; The output still receives the original 40h-byte row. R11 is live
+; even across the game's leaf lookup, including the skip path.
+EXTERN SelectionGridOriginal:QWORD
+EXTERN SelectionGridLookup:QWORD
+EXTERN SelectionGridAdvance:QWORD
+SelectionGridProfile PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    mov edx,ecx
+    mov rcx,r13
+    call SelectionRowKind
+    mov r11,[rsp+88h]
+    test eax,eax
+    jz skip
+    movzx ecx,word ptr [rsi+36h]
+    cmp eax,3
+    je lookup
+    mov ecx,17 ; Pirate
+    cmp eax,1
+    je lookup
+    mov ecx,16 ; ThirdParty
+lookup:
+    jmp qword ptr [SelectionGridLookup]
+skip:
+    jmp qword ptr [SelectionGridAdvance]
+stock:
+    jmp qword ptr [SelectionGridOriginal]
+SelectionGridProfile ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC
