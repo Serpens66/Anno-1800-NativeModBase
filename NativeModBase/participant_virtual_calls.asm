@@ -3,6 +3,9 @@ EXTERN PartyTagOriginal:QWORD
 EXTERN PartyTagBranch:QWORD
 EXTERN PartyTagLookupOriginal:QWORD
 EXTERN PartyTagLookupNext:QWORD
+EXTERN PartyOfferOriginal:QWORD
+EXTERN PartyOfferNext:QWORD
+EXTERN PartyOfferReturn:QWORD
 EXTERN PartyPeerOriginal:QWORD
 EXTERN PartyPeerNext:QWORD
 EXTERN PartyPeerReturn:QWORD
@@ -46,6 +49,24 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+; E2DA80 +260. Permit the optional peer calculation for a
+; selected action only. Keep the existing option and message checks.
+PartyOfferPeer PROC
+    cmp r15w,170
+    jb stock
+    cmp r15w,191
+    ja stock
+    test rbx,rbx
+    jz stock
+    mov rax,[rsp+158h]
+    cmp rax,[PartyOfferReturn]
+    jne stock
+    mov eax,191
+    jmp qword ptr [PartyOfferNext]
+stock:
+    jmp qword ptr [PartyOfferOriginal]
+PartyOfferPeer ENDP
+
 ; E2FCE0 +72. Only the candidate check from E2C0B0 can widen
 ; the peer bound. Keep both original relation searches and the masks.
 PartyActionPeer PROC

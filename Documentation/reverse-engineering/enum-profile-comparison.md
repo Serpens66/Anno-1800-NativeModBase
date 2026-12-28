@@ -1685,6 +1685,14 @@ Local participant/party_choice.inl and build-choice2-tests.log continue both thr
 
 The registry of participants, relationship data, rule and clock are prepared. Configuration access, mode service, temporary parameter object, allocator and random selection are simulated. No claim for multiple candidates, actual send, missing game, persistence or live effect.
 
+### ParticipantID party message header
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and original byte checks show calls at E2E4B3 / E31E53 and 14F60A7 / 14F9A67 to E2DA80 / E31420. The header starts with two WORDs from the owner's +A8 and peer DX. The first 18h-byte entry starts with the action WORD followed by the same sender and peer IDs. Only after the message predicate and option byte allow it does +260 (`B8 A8 00 00 00 66 44 3B F8 0F 87 9D 04 00 00`) limit R15W to 168 for an optional calculation. Allow 170–191 for return E2E4B8 / E31E58 at RSP+158 with a valid game in RBX. Continue through the original key, registry and blocked checks. The main handoff at +714 is independent of this bound.
+
+Local participant/party_offer.inl and build-offer1-tests.log continue both three-argument callbacks and compare an unrelated direct invocation. Per image, 1,809 headers and first entries checked at handoff with 155 optional calls, including 128 extra calls while enabled. Tested senders 8, 170 and 191 with different valid peers at 168 and 170–191, disabled option, alternate message predicate and activation withdrawal. Allocation counters balanced.
+
+The lab simulates configuration, parameter objects, first entry allocation and copy, the +78 mask predicate, calculation and random services. It keeps the result below the next-entry threshold. E258D0 / E29270 and the alternative output at 10CCCC0 / 10D0660 are intercepted. No proof of additional entries, actual delivery, persistence or visible effects.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

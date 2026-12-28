@@ -33,6 +33,7 @@ bool HostileProfile(void* owner,uint16_t id,bool excludePirates) noexcept {
     return nmb::participant::readers.read(owner,id,flags) && (!excludePirates || !flags.pirate);
 }
 
+void *PartyOfferOriginal{},*PartyOfferNext{},*PartyOfferReturn{};
 void *PartyPeerOriginal{},*PartyPeerNext{},*PartyPeerReturn{};
 void *PartyActionReturn[4]{};
 void *PartyTagOriginal{},*PartyTagBranch{},*PartyTagLookupOriginal{},*PartyTagLookupNext{},*PartyTagReturn{};
