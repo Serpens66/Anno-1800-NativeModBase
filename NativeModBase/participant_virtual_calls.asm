@@ -1,4 +1,7 @@
 option casemap:none
+EXTERN SecondGateOriginal:QWORD
+EXTERN SecondGateBranch:QWORD
+EXTERN IsNonSecondOwner:PROC
 EXTERN ThirdOriginal:QWORD
 EXTERN ThirdAllow:QWORD
 EXTERN ThirdCheck:QWORD
@@ -28,6 +31,40 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+; C1A920 +47. Players already returned false. Resume at the original
+; JNE with ZF set only for a present non-SecondParty owner.
+NonSecondOwner PROC
+    cmp r8w,170
+    jb stock
+    cmp r8w,191
+    ja stock
+    mov rcx,r9
+    movzx edx,r8w
+    call IsNonSecondOwner
+    cmp al,1
+    jmp qword ptr [SecondGateBranch]
+stock:
+    jmp qword ptr [SecondGateOriginal]
+NonSecondOwner ENDP
+
+; 244150 +4F. The original getter needs R8 after the JE. The local
+; result buffer at +20h is unused until the later insertion call.
+SecondPartyCollect PROC
+    cmp r9w,170
+    jb stock
+    cmp r9w,191
+    ja stock
+    mov [rsp+20h],r8
+    mov rcx,rdx
+    movzx edx,r9w
+    call IsSecondParty
+    mov r8,[rsp+20h]
+    test al,al
+    jmp qword ptr [SecondGateBranch+8]
+stock:
+    jmp qword ptr [SecondGateOriginal+8]
+SecondPartyCollect ENDP
+
 ; 2F4980, 2F60A0 and 2F6490 after their state-2 relationship check.
 ; The original GUID lookup still needs the cache and the real owner ID.
 THIRD_GATE MACRO name, idx, ownerWord

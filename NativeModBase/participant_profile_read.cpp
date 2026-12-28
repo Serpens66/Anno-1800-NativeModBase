@@ -33,6 +33,13 @@ bool HostileProfile(void* owner,uint16_t id,bool excludePirates) noexcept {
     return nmb::participant::readers.read(owner,id,flags) && (!excludePirates || !flags.pirate);
 }
 
+void *SecondGateOriginal[2]{},*SecondGateBranch[2]{};
+bool IsNonSecondOwner(void* owner,uint16_t id) noexcept {
+    nmb::participant::ProfileFlags flags;
+    // The inverse predicate must also reject an unbound or absent row.
+    return nmb::participant::readers.read(owner,id,flags) && !flags.secondParty;
+}
+
 void *ThirdOriginal[3]{},*ThirdAllow[3]{},*ThirdCheck[3]{},*ThirdReject[3]{};
 unsigned ThirdPartyRoute(void* owner,uint16_t id) noexcept {
     nmb::participant::ProfileFlags flags;
