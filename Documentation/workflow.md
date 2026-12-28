@@ -7,4 +7,6 @@
 5. Validate structure and both exact profiles offline, inject meaningful failure cases, test unrelated consumers independently and preserve actual logs. A static match or successful registration is not live activation or a fixed bug.
 6. Stage only validated local artifacts in ignored output. Live game/save/multiplayer tests, installation and publication are distinct authorized steps. Record unresolved gates rather than broadening completion claims.
 
+For discovery during steps 1 and 2, check [Anno Asset Browser maps and analysis tools](reference/anno-asset-browser.md). Use [anno_research examples and measured limits](reference/anno-asset-browser.md#run-anno_research) for paired builds, direct callers and XML readers. Record relevant leads separately from verified results.
+
 Maintain findings through [maintenance](maintenance.md); use [native contract](templates/native-contract.md) and [finding record](templates/finding.md) checklists. Historical native receipts remain immutable and byte-bound.

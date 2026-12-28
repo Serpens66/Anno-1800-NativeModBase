@@ -7,6 +7,7 @@ Verified on 2026-12-13 against the configured repository origins and public GitH
 | Local workspace name | Public source | Entry points |
 | --- | --- | --- |
 | Native | [Anno-1800-NativeModBase](https://github.com/Serpens66/Anno-1800-NativeModBase) | [Documentation](https://github.com/Serpens66/Anno-1800-NativeModBase/blob/main/Documentation/README.md), [host and SDK](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeModBase), [NativeFixes](https://github.com/Serpens66/Anno-1800-NativeModBase/tree/main/NativeFixes) |
+| Native/Others/anno-asset-browser (optional, ignored) | [Gosolceser1/anno-asset-browser](https://github.com/Gosolceser1/anno-asset-browser) | [Native research guide](anno-asset-browser.md), [upstream index](https://github.com/Gosolceser1/anno-asset-browser/blob/main/docs/README.md) |
 | SharedMods | [Shared mods and ordinary modding guides](https://github.com/Serpens66/Anno-1800-SharedMods-for-Modders-) | [Documentation](https://github.com/Serpens66/Anno-1800-SharedMods-for-Modders-/blob/main/Documentation/README.md) |
 | Anno-1800-Mods | [Serp's mod collection](https://github.com/Serpens66/Anno-1800-Mods) | [Published tree](https://github.com/Serpens66/Anno-1800-Mods/tree/master), including recommended, retired and work-in-progress examples |
 | BugFixes | [Community bug fixes](https://github.com/anno-mods/BugFixes) | [Published tree](https://github.com/anno-mods/BugFixes/tree/main); separate from this repository's NativeFixes consumer |
