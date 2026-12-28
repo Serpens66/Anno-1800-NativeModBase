@@ -26,6 +26,9 @@ class StartupGroup {
                 !slot(steam_?0x8d380b:0x8cfebb,5) || !slot(steam_?0x8d3669:0x8cfd19,5) ||
                 !slot(steam_?0x8d3858:0x8cff08,5)) return false;
         }
+#ifdef NMB_FIXED_REGION_TRIAL
+        if (!slot(steam_?0x148f7a0:0x148bde0,10)) return false;
+#endif
         for (auto& edge:edges) if (!slot(edge[steam_],5)) return false;
         for (auto v:{steam_?0x50eb2f0:0x50e7c60,steam_?0x50ecba8:0x50e9518})
             if (!slot(v+0xa8,8) || !slot(v+0x108,8)) return false;

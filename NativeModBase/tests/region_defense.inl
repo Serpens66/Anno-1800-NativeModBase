@@ -276,6 +276,79 @@ Byte* allocateForFactory(size_t size) {
     if (size!=24 || inserted>=40) std::abort();
     return setNodes[inserted++];
 }
+int sessionLinks(Byte* base,bool isSteam,Byte* directory,void** methods) {
+    // The real +200 getter selects 1008. The second Region asset also
+    // reports ordinal 8 but is not the winner of the manager lookup.
+    static Byte assets[5][64]{},info[5][32]{},links[5][32]{},regions[2][64]{},data[2][32]{};
+    static constexpr uint32_t ids[]{0x80000008u,600,601,602,603};
+    for (unsigned j=0;j<5;++j) {
+        bind(assets[j],3,info[j]);
+        put(info[j],0x10,ids[j]);
+        put(assets[j],10,uint16_t{0x2c0});
+        put(assets[j],0x18,+links[j]);
+        put(assets[j],0x28,uint64_t{2});
+        put(links[j],0x10,j==2?1009u:1008u);
+    }
+    for (unsigned j=0;j<2;++j) {
+        bind(regions[j],0x2bf,data[j]);
+        put(data[j],0x18,uint16_t{8});
+    }
+    // 602 lacks a Session property, 603 is absent from the GUID lookup.
+    put(assets[3],0x28,uint64_t{1});
+    static Byte* list[]{assets[0],assets[1],assets[2],assets[3],assets[4],nullptr,assets[0]};
+    static Byte** range[2]{};
+    static bool live,withdraw;
+    static uint32_t interrupt;
+    const auto priorLookup=methods[3],priorRange=methods[5];
+    methods[3]=reinterpret_cast<void*>(+[](void*,uint32_t guid)->void* {
+        if (guid==interrupt) live=false;
+        if (guid==1008 || guid==1009) return regions[guid-1008];
+        for (unsigned j=0;j<4;++j) if (ids[j]==guid) return assets[j];
+        return nullptr;
+    });
+    methods[5]=reinterpret_cast<void*>(+[](const void*,uint32_t key)->const Byte* {
+        if (key!=0x2c0) std::abort();
+        if (withdraw) live=false;
+        return reinterpret_cast<const Byte*>(range);
+    });
+    const auto& layout=isSteam?sessions::steamLayout:sessions::ubisoftLayout;
+    auto registry=children::read<const void*>(base,layout.registry);
+    auto current=[] {return live;};
+    auto collect=[&]{return sessions::mod4Sessions(base,isSteam,registry,directory,current);};
+    live=true;
+    withdraw=false;
+    interrupt=0;
+    range[0]=range[1]=nullptr;
+    auto empty=collect();
+    VERIFY(empty && empty->empty());
+    range[0]=list+1;
+    range[1]=list;
+    VERIFY(!collect());
+    range[0]=list;
+    range[1]=list+std::size(list);
+    VERIFY(!sessions::mod4Sessions(base,isSteam,nullptr,directory,current));
+    VERIFY(!sessions::mod4Sessions(base,isSteam,registry,nullptr,current));
+    auto linked=collect();
+    VERIFY(linked && linked->size()==2 && linked->front()==600 && linked->back()==ids[0]);
+    put(data[0],0x18,uint16_t{31});
+    empty=collect();
+    VERIFY(empty && empty->empty() && linked->size()==2);
+    put(data[0],0x18,uint16_t{8});
+    withdraw=true;
+    VERIFY(!collect() && !live);
+    withdraw=false;
+    for (auto id:{600u,1008u}) {
+        live=true;
+        interrupt=id;
+        VERIFY(!collect() && !live);
+    }
+    interrupt=0;
+    live=true;
+    VERIFY(collect()==linked);
+    methods[3]=priorLookup;
+    methods[5]=priorRange;
+    return 0;
+}
 int sessionSet(Byte* base,bool isSteam,Byte* directory,void** methods) {
     static Byte entryAsset[64]{},entryData[32]{};
     uint32_t ids[40]{};
@@ -429,6 +502,8 @@ int factory(const nmb_test::OfflineImage& file,bool isSteam,void** methods) {
         }
         VERIFY(count==allocated && owner[7]==0xaa && owner[0x48]==0xaa);
     }
+    build(256u,guids,first);
+    VERIFY(sessionLinks(base,isSteam,directory,methods)==0);
     VERIFY(sessionSet(base,isSteam,directory,methods)==0);
     VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK && MH_Uninitialize()==MH_OK);
     DWORD old{},ignored{};

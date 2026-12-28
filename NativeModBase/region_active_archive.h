@@ -4,6 +4,7 @@
 #include <span>
 #include <cstring>
 #include <optional>
+#include <vector>
 
 namespace nmb::region {
 // Private routes for MapGeneratorSettings, ActiveRegions and AI requirements.
@@ -266,6 +267,8 @@ struct ArchiveProjection {
     ActiveRegions active;
     // The remaining names exist only to interpret this world's save data.
     uint32_t registered{};
+    // Only numeric identities cross from the pinned registry to save workers.
+    std::vector<uint32_t> mod4Sessions{};
     const NmbRegionAddition* editable(uint16_t ordinal) const noexcept {
         if (registered>names.count || names.count>names.rows.size() ||
             ordinal<8 || ordinal>=8+registered || !active.outgoing(ordinal)) return nullptr;

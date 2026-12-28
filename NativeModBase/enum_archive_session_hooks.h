@@ -223,6 +223,26 @@ inline void RegionRow(void* db,uint16_t* ordinal) {
         if (site(pc,0x148bdef,0x148f7af)) {
             if (auto route=SessionWrites::Frame::construction(db)) {
                 SetLastError(error);
+#ifdef NMB_FIXED_REGION_TRIAL
+                // The exact LEA at this call supplies context+C0. An absent
+                // Session link also caches 8. Keep its stock empty group.
+                if (route->names.isFixed() && !enabled()) {
+                    SessionWrites::Frame::rejectField(db);
+                    SetLastError(error);
+                    return regionRow(db,ordinal);
+                }
+                if (*ordinal==8 && route->names.isFixed()) {
+                    using C=off::RegionConstructionContext;
+                    static_assert(C::cachedRegion.offset==C::sessionGuid.offset+sizeof(uint32_t));
+                    uint32_t guid{};
+                    std::memcpy(&guid,reinterpret_cast<const Byte*>(ordinal)-sizeof guid,sizeof guid);
+                    if (!guid || !std::binary_search(route->mod4Sessions.begin(),route->mod4Sessions.end(),guid)) {
+                        SetLastError(error);
+                        return regionRow(db,ordinal);
+                    }
+                }
+                SetLastError(error);
+#endif
                 if (!route->active.writeConstruction(codec,regionRow,db,ordinal))
                     SessionWrites::Frame::rejectField(db);
                 return;
@@ -420,6 +440,11 @@ inline bool dependencies(Byte* base,bool s) {
     if (!base) return false;
     for (auto& edge:edges)
         if (!src::direct(base,edge[s],edge[2+s])) return false;
+#ifdef NMB_FIXED_REGION_TRIAL
+    Byte field[10]{};
+    if (!unique_types::read(base+(s?0x148f7a0:0x148bde0),field,sizeof field) ||
+        std::memcmp(field,"\x49\x8d\x97\xc0\0\0\0\x48\x8b\xcf",sizeof field)) return false;
+#endif
     // The session group trampoline branches here on a null manager.
     Byte terminal{};
     if (!unique_types::read(base+(s?0x739c6b:0x7363ab),&terminal,1) || terminal!=0xc3) return false;

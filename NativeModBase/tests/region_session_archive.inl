@@ -12,8 +12,13 @@ extern "C" Byte SessionOuter(void*,void*,void*,void*);
 extern "C" void SessionOuterExit();
 extern "C" void SessionRegion(void*,void*,Word*);
 extern "C" void SessionRegionExit();
-void constructionAt(void* pc,void* db,Word& ordinal) {
-    SessionRegion(static_cast<Byte*>(pc)-15,db,&ordinal);
+void constructionAt(void* pc,void* db,Word& ordinal,uint32_t session=0) {
+    struct Context { Byte prefix[0xbc]; uint32_t guid; Word value,guard; };
+    static_assert(offsetof(Context,value)==0xc0);
+    Context context{{},session,ordinal,0x7654};
+    SessionRegion(static_cast<Byte*>(pc)-15,db,&context.value);
+    if (context.guid!=session || context.guard!=0x7654) std::abort();
+    ordinal=context.value;
 }
 thread_local std::function<void(void*,void*,void*)> managerBody;
 thread_local std::function<Byte(void*,void*)> worldBody;
@@ -439,7 +444,7 @@ void serialize(void* self,void* db,void* context) {
     if(Writes::Frame::current(db,active->world(),active->receipt())!=route) std::abort();
     if(rendezvous) rendezvous->arrive_and_wait();
     codec.begin(db,"Region");
-    constructionAt(constructionWrite,db,value);
+    constructionAt(constructionWrite,db,value,archive::read<uint32_t>(self,8));
     if(value!=localOrdinal || Writes::Frame::current(db,active->world(),active->receipt())!=route) std::abort();
     codec.end(db);
 }
@@ -1000,7 +1005,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
     auto fixed=nmb::region::ActiveRegions::makeFixed(jobImage,steamImage,&fixedNames);
     VERIFY(fixed);
     fixedDir->regions=std::make_shared<nmb::region::ArchiveProjection>(
-        nmb::region::ArchiveProjection{fixedNames,*fixed,fixedNames.count});
+        nmb::region::ArchiveProjection{fixedNames,*fixed,fixedNames.count,{180024u}});
     auto trialCatalog=archive::src::Catalog::makeFixed(jobImage,steamImage,NMB_SOURCE_SOCKETS_TREES_ITEMS);
     VERIFY(trialCatalog && trialCatalog->trees);
     trialCatalog->regions=fixedNames;
@@ -1039,8 +1044,14 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
     reinterpret_cast<void(*)(void*)>(jobImage+0x98580)(emptyDb);
     VERIFY(noId!=expectedBytes && noId!=fixedLast);
     Buffer goodMeta;
-    for(bool numbered:{false,true}) for(unsigned path=0;path<(numbered?7u:4u);++path) {
-        const bool withdrawn=path>=5;
+    for(bool numbered:{false,true}) for(unsigned path=0;path<(numbered?8u:4u);++path) {
+        const bool withdrawn=path==5 || path==6; // Disable delivery or change only the XML receipt.
+        const bool missingLink=path==7;
+        if (missingLink) {
+            auto other=std::make_shared<nmb::region::ArchiveProjection>(*fixedDir->regions);
+            other->mod4Sessions={180024u+65536u}; // same low WORD, different Session
+            fixedDir->regions=std::move(other);
+        }
         const bool disabled=path==5;
         const bool validOnly=path==1 || withdrawn;
         const archive::Lease currentDir=numbered?fixedDir:directory;
@@ -1111,7 +1122,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
                 VERIFY(io::InitialManager(outerDb,codec.lookup));
                 // Unlike path 2, withdraw before either the meta fields or
                 // the worker tickets. The original manager still runs.
-                if (withdrawn) ++archive::src::pass.receipt;
+                if (path==6) ++archive::src::pass.receipt;
                 if (disabled) archive::src::enabled=false;
                 VERIFY(!metaFields(jobImage,steamImage,outerDb,currentDir,nullptr,path==4,disabled,validOnly));
             }
@@ -1119,7 +1130,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             worker_test::blocking=&barrier;
             put(group,0,&barrier.ready);
             put(group,8,&barrier.mutex);
-            worker_test::Dispatch state{&fixture,withdrawn?archive::WorldKey{}:key,owner,
+            worker_test::Dispatch state{&fixture,disabled?archive::WorldKey{}:key,owner,
                 jobImage,jobImage+(steamImage?0x73f859:0x73bf99),retained,path==1};
             worker_test::dispatch=&state;
             auto enumerate=archive::read<void(*)(void*,void*,Byte)>(table,0x1a8);
@@ -1161,7 +1172,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
                 put(fixture.sessions[1],0x20,5u);
                 owner[0x78]=0;
                 SessionCall(start-12,owner);
-                VERIFY(owner[0x78]==1 && managerFrame.phase==(withdrawn?Phase::Failed:Phase::Waiting) &&
+                VERIFY(owner[0x78]==1 && managerFrame.phase==(disabled?Phase::Failed:Phase::Waiting) &&
                        archive::read<void*>(sessionSlot,0)==previousSession &&
                        archive::read<void*>(metaSlot,0)==previousSimulation &&
                        state.count==2 && retained[0] && retained[1] &&
@@ -1175,11 +1186,11 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             alignas(16) Byte otherOwner[0x80]{},otherGroup[0x20]{};
             put(otherOwner,0x48,+otherGroup);
             reinterpret_cast<void(*)(void*)>(jobImage+0xb31f0)(otherGroup);
-            VERIFY(managerFrame.phase==(withdrawn?Phase::Failed:Phase::Waiting));
+            VERIFY(managerFrame.phase==(disabled?Phase::Failed:Phase::Waiting));
             {
                 adapter::Scope nested;
                 SessionCall(joined-12,otherOwner);
-                VERIFY(nested.phase==Phase::Idle && managerFrame.phase==(withdrawn?Phase::Failed:Phase::Waiting));
+                VERIFY(nested.phase==Phase::Idle && managerFrame.phase==(disabled?Phase::Failed:Phase::Waiting));
             }
             // Force a real blocking wait. The signal cannot race ahead of
             // SleepConditionVariableCS since the waiting thread holds the lock.
@@ -1193,7 +1204,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             SessionCall(joined-12,path==3?otherOwner:owner);
             if(signal.joinable()) signal.join();
             VERIFY(barrier.entered==state.delay && !archive::read<unsigned>(group,16));
-            const auto expectedPhase=path<2 || path==4?Phase::Joined:Phase::Failed;
+            const auto expectedPhase=path<2 || path==4 || missingLink?Phase::Joined:Phase::Failed;
             VERIFY(managerFrame.phase==expectedPhase);
             put(group,0,uintptr_t{});
             put(group,8,uintptr_t{});
@@ -1215,7 +1226,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             if(source!=loader || arg!=pair || ++writers!=1) std::abort();
             SessionOuter(managerCall,outerDb,context,worker_test::simulation);
             auto root=adapter::Scope::top;
-            if(GetLastError()!=142 || !root || !root->saving || root->saving->sessionsConfirmed!=(path<2))
+            if(GetLastError()!=142 || !root || !root->saving || root->saving->sessionsConfirmed!=(path<2 || missingLink))
                 std::abort();
             SetLastError(413);
             return 1;
@@ -1223,7 +1234,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         writeLog=nullptr;
         VERIFY(SessionOuter(outerCall,loader,pair,nullptr)==1);
         VERIFY(GetLastError()==413 && managers==1 && writers==1 && !adapter::Scope::top && writeLog &&
-               !std::strcmp(writeLog,path<2?(numbered?"enum sessions joined without host field":
+               !std::strcmp(writeLog,path<2 || missingLink?(numbered?"enum sessions joined without host field":
                    "enum archive emitted before children"):"enum archive write incomplete"));
         managerBody={};
         worldBody={};
@@ -1264,11 +1275,12 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             // The first worker writes ordinal 31, the second writes 8.
             const auto& expected=numbered?(i?expectedBytes:fixedLast):(i?otherBytes:expectedBytes);
             // Compare the entire member, including the empty value group.
-            VERIFY(Buffer(data[0],data[1])==(withdrawn?noId:expected));
+            VERIFY(Buffer(data[0],data[1])==(disabled || (missingLink && i)?noId:expected));
             reinterpret_cast<void(*)(void*)>(jobImage+0x53fe0)(fixture.nodes[i]+0x18);
             release(retained[i]);
         }
-        if(path==6) std::puts("Early withdrawal: fixed meta bytes retained, active 8/31, requirement 8, both session IDs absent");
+        if(path==6) std::puts("Early withdrawal: fixed meta bytes retained, active 8/31, requirement 8, session IDs 35/12");
+        if(missingLink) std::puts("Missing Session link: cached 8 remains empty, ID 35 retained");
         if(disabled) std::puts("Disabled delivery: map 31, active 8/31 -> FFFF, requirement 8 -> 1, both session IDs absent, native success");
         if(path==4) std::puts("Meta Region: invalid ordinal rejected, native success preserved, session join unconfirmed");
         if(!path && numbered) std::puts("Session jobs: no host field, fixed IDs 35 and 12");

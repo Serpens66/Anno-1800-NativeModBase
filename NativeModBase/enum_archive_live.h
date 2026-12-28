@@ -1,6 +1,9 @@
 #pragma once
 #include "enum_archive_session_jobs.h"
 #include "enum_archive_session.h"
+#ifdef NMB_FIXED_REGION_TRIAL
+#include "region_session_links.h"
+#endif
 
 namespace nmb::enum_archive::live {
 using Byte=src::Byte;
@@ -372,11 +375,32 @@ inline bool sessionBatch(SessionJobs& jobs,bool joining,const void* caller,const
     auto save=frame && frame->outer ? frame->outer->saving : nullptr;
     if (!save || !save->directory || frame->directory!=save->directory.get() || !frame->db) return false;
     const auto receipt=save->directory->receipt;
-    const bool isActive=stillActive(save->key,save->directory,receipt);
+    bool isActive=stillActive(save->key,save->directory,receipt);
+#ifdef NMB_FIXED_REGION_TRIAL
+    if (fixedSessions(*save->directory) && !enabled()) isActive=false;
+#endif
     if (joining) return jobs.join(caller,waited,ownerToken,save->key,receipt,save->writer,save->request,
                                   frame->db,context) && isActive;
-    return isActive && !waited && jobs.begin(caller,ownerToken,save->key,save->directory,receipt,save->writer,
-                                            save->request,frame->db,context,save->snapshot);
+    auto directory=save->directory;
+    if (!isActive) {
+#ifdef NMB_FIXED_REGION_TRIAL
+        // Keep only the frozen Region codec of this open SP writer. The
+        // workers get no tree projection or editable world. Even if the
+        // receipt is restored before Wait this batch cannot confirm a save.
+        if (!enabled() || !fixedSessions(*directory) || !frame->sessionContext ||
+            context!=frame->sessionContext) return false;
+        frame->invalidRegion=true;
+        auto fields=std::make_shared<Directory>();
+        fields->generation=directory->generation;
+        fields->receipt=receipt;
+        fields->regions=directory->regions;
+        directory=std::move(fields);
+#else
+        return false;
+#endif
+    }
+    return !waited && jobs.begin(caller,ownerToken,save->key,std::move(directory),receipt,save->writer,
+                                 save->request,frame->db,context,save->snapshot);
 }
 inline Lease stage(WorldKey key,sd::MetaField input,region::RegionTable* trial=nullptr,
                    src::AllocationTable* allocations=nullptr,src::FreeAreaTable* trees=nullptr,
@@ -433,8 +457,19 @@ inline Lease stageSelected(WorldKey key,const sd::MetaField& input) {
             if (!routes || (!selected->menuModule.empty() && !ValidModuleId(selected->menuModule))) return {};
             result->recordOwner=selected->menuModule;
             result->menuRegistry=registry;
-            result->regions=std::make_shared<region::ArchiveProjection>(
+            auto projection=std::make_shared<region::ArchiveProjection>(
                 region::ArchiveProjection{selected->regions,*routes,selected->regions.count});
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+            const auto cache=image+(steam?region::children::steam:region::children::ubisoft).manager;
+            const auto manager=read<const void*>(cache,0);
+            auto linked=[&] {
+                return src::selectionActive(receipt) && src::publishedCatalog()==selected;
+            };
+            auto links=region::sessions::mod4Sessions(image,steam,reinterpret_cast<const void*>(registry),manager,linked);
+            if (!links || !linked()) return {};
+            projection->mod4Sessions=std::move(*links);
+#endif
+            result->regions=std::move(projection);
         }
         if (selected->trees) {
             auto trees=std::make_shared<FreeAreaProjection>();
