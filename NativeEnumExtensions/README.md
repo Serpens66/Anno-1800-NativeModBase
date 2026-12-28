@@ -78,6 +78,14 @@ On Ubisoft 34203 the Mod4 settlement in area 10883 reached index 2 with three ro
       </Mod4>
     </ModOp>
 
+The private path-color test uses the following group on 140057. A zero color is valid. The original drawing code requires both the highlight and path to be enabled. The offline test observes the parameters at the renderer boundary.
+
+    <ModOp Type="add" GUID="140057" Path="/Values/StreetOverlayFeature/FactorySelection/CurrentTargetHighlight/RegionPathColors">
+      <Mod4><PathColor>-256</PathColor></Mod4>
+    </ModOp>
+
+The private harbor reader keeps AutoSpawnProps and AutoSpawnPropsFlat separate under 142306. Both lists support inheritance and can be cleared independently. The offline reader checks the lifetime of the two lists. Spawning and takeover behavior require separate tests.
+
 ## Offline evidence
 
 The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves.

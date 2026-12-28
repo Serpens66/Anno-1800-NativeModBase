@@ -11,6 +11,8 @@
 #include "region_workforce_xml.h"
 #include "region_festival_xml.h"
 #include "region_happiness_xml.h"
+#include "region_harbor_rows.h"
+#include "region_overlay_rows.h"
 #include "region_filter_xml.h"
 #include "region_guid_lists.h"
 #include "region_general_incident.h"
@@ -73,6 +75,8 @@ public:
     workforce::Catalog workforce;
     festivals::Catalog festivals;
     happiness::Catalog happiness;
+    harbor::Catalog harborProps;
+    overlay::Catalog overlay;
     filters::Catalog<false> itemFilters,articles,states,setBuffs,transferShips,craftFilters;
     lists::Catalog craftItems,commuters;
     filters::Colors colors;
@@ -88,7 +92,7 @@ public:
 #ifdef NMB_ENUM_REGION_TRIAL
         ,ornaments(image,steam,names),priorities(image,steam,names_),defenses(image,steam,names_),supplements(image,steam,names_),
          specialists(image,steam,names_),workforce(image,steam,names_),festivals(image,steam,names_),
-         happiness(image,steam,names_),
+         happiness(image,steam,names_),harborProps(image,steam,names_),overlay(image,steam,names_),
          itemFilters(image,steam,names_),
          articles(image,steam,names_,anno1800::game::RegionIslandSettledNewsTracker::regionSettledArticles.offset,
                   "RegionSettledArticles","Article",steam?0x642ac24:0x64259f4),

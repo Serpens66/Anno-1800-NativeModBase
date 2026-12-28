@@ -456,6 +456,15 @@ NMB_FIELD(attractivity, 0x58, ptr)
 NMB_FIELD(population, 0xF8, ptr)
 NMB_END()
 
+NMB_LAYOUT(RegionHarborPropFeature, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(autoSpawnProps, 0x10, b384)
+NMB_END()
+
+NMB_LAYOUT(RegionStreetOverlayFeature, Both, "enum-region-specification-20261215.md")
+NMB_FIELD(regionPathColors, 0xB8, b32)
+NMB_FIELD(pathTexture, 0xD8, ptr)
+NMB_END()
+
 NMB_LAYOUT(RegionHappinessFeature, Both, "enum-region-expansion-20261215.md")
 NMB_FIELD(attractivenessRegions, 0x40, b320)
 NMB_END()

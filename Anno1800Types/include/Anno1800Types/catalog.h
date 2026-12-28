@@ -3620,7 +3620,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionHappinessFeat
                                                  : Layout<Tag>{Hash, 0x180};
     inline static constexpr Field<Tag,std::array<std::byte,320>> attractivenessRegions{layout, 0x40}; // b320
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionHarborPropFeature {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3921,7 +3921,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionShortageNotif
                                                  : Layout<Tag>{Hash, 0xC};
     inline static constexpr Field<Tag,std::uint32_t> excludedRegions{layout, 0x8}; // u32
 };
-// enums.def | Both | enum-region-specification-20261215.md
+// region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionStreetOverlayFeature {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;

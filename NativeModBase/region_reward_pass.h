@@ -45,6 +45,7 @@ private:
     Ticket current_;
 #ifdef NMB_ENUM_REGION_TRIAL
     std::array<std::shared_ptr<const RewardCatalog::Seed>,2> seeds_{};
+    std::optional<overlay::Seed> overlaySeed_;
     bool regionalStarted_{};
 #endif
     Selection selection_{};
@@ -118,6 +119,7 @@ public:
         current_=std::make_shared<RewardCatalog>(image,steam_,names);
 #ifdef NMB_ENUM_REGION_TRIAL
         current_->restoreDefaults(seeds_);
+        if (overlaySeed_ && current_->fixedRegions()) current_->overlay.restore(*overlaySeed_);
 #endif
         return current_;
     }
@@ -130,6 +132,17 @@ public:
     }
     // Even an unexpected writer can mutate the static matrix. Discard
     // both the retained seed and this pass's working copy before entry.
+    void withdrawOverlay(const Ticket& writer={}) {
+        std::lock_guard lock(mutex_);
+        overlaySeed_.reset();
+        if (current_) current_->overlay.resetDefaults(current_==writer);
+    }
+    void rememberOverlay(const Ticket& ticket) {
+        if (!ticket || !ticket->fixedRegions()) return;
+        auto seed=ticket->overlay.snapshot();
+        std::lock_guard lock(mutex_);
+        if (ticket==current_) overlaySeed_=seed;
+    }
     void withdrawDefaults(generation::Source kind) {
         std::lock_guard lock(mutex_);
         seeds_[static_cast<size_t>(kind)].reset();

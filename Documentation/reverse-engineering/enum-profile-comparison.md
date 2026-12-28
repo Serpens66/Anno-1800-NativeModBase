@@ -586,6 +586,45 @@ AreaHappiness serialization AB1CC0/AB5660 passes +A4 as citySizeIndex, default m
 
 In enum_pools both original writers ran with synthetic session and population callbacks. With current level ten the two rows required levels six and twelve at populations one and five. Cached index one retained level twelve after population dropped. A physically allocated third control row with level seventeen beyond the two-row logical end produced minus seven times the region factor for cached index two across all eight regions. This control never accessed unallocated memory. Missing Region yielded contribution eight via ordinal one. Ordinals 8, 31, 8000 hex and FFFF preserved all receiver bytes. This establishes behavior under supplied states, not that any particular save has a stale index or that every load reaches this writer before validation.
 
+## Harbor lists and street path colors on Ubisoft 34203 and Steam 34201
+
+HarborPropFeature (asset 142306, property 19F) stores eight pairs of
+DWORD vectors at +10 with stride 30h. Reset at 2268110/226BAC0 and read
+at 2268200/226BBB0 resolve their parents separately. Return sites are
+766690C/1834B6AC and 76677AE/1834E5EE. The read body runs from
+7667790/1834E5D0 through the return at +1B4. The single-row reader
+2267420/226ADD0 accepts a distinct inherited row in R8. Each list has
+its own InheritedIndex. An absent outer group preserves the reset.
+Assignment 20A63A0/20A9D50 and destruction 20D0C50/20D4600 keep the
+temporary vectors on the game allocator. The common row is at
+6424F48/642A178. The manager at 796D70/79A6E0 uses both lists. The
+takeover routine at B0D650/B10FF0 compares only the regular one.
+
+StreetOverlayFeature (140057, property 1B7) stores FactorySelection at
++70 and its CurrentTargetHighlight at +A8. Eight DWORDs start at +B8.
+PathTexture follows at +D8. Reset at 20EBFA0/20EF950 leaves the colors
+alone without a parent. Read at 20EC1A0/20EFB50 copies FactorySelection
+even when the group is absent. The two parent return sites are
+73E7F67/FC907B7 and 20EC1C8/20EFB78. The defaults reader at
+20EAD20/20EE6D0 returns to 20EBC68/20EF618. The scalar, target rows and
+factory rows occupy separate static locations. A later registry can
+reuse them without reading the XML again.
+
+C74900/C782A0 checks the path flag and walks the list at manager+208.
+The GUID at node+14 must match before C74D32/C786D2 reads the WORD at
++10. Both images start that selection with `48 0F BF 48 10 66 83 F9 07`.
+Stock rejects values above seven. C74D49/C786E9 expects AARRGGBB in
+ECX and the highlight address in RDX. It derives RGBA by division by
+255 and passes the four floats at +38 through +44 to 711720/714A00.
+The no-draw branch rejoins at C74E0E/C787AE.
+
+The local trial-host probes harbor_check.inl, overlay_check.inl and
+path_draw.inl use supplied XML services and a substitute renderer.
+They exercise original readers, parent lookup, cloning, destruction,
+the GUID walk and draw parameters. The private image temporarily needs
+writable scratch operands during reset and copying. The probes restore
+them before leaving. No actual rendered frame is established here.
+
 ## Regional happiness calculation on Ubisoft 34203 and Steam 34201
 
 The resolved Region path at AB3FC8/AB7968 begins with

@@ -124,6 +124,16 @@ public:
         std::lock_guard lock(mutex_);
         defaults_=row;
     }
+    // Only the two static path-color rows survive a fixed registry rebuild.
+    std::optional<Rows> snapshot(const Byte* p) const requires std::is_same_v<Row,uint32_t> {
+        std::lock_guard lock(mutex_);
+        if (auto rows=find(p)) return *rows;
+        return {};
+    }
+    void restore(const Byte* p,const Rows& rows) requires std::is_same_v<Row,uint32_t> {
+        std::lock_guard lock(mutex_);
+        records_[p]=Entry{++serial_,rows};
+    }
     void reset(const Byte* p,const Byte* parent) { capture(p,parent,nullptr,nullptr); }
     void decode(const Byte* p,const Byte* parent,Byte* input) {
         PoolCursor cursor(input);

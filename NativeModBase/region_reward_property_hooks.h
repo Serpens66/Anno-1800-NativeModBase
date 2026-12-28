@@ -68,6 +68,7 @@ struct ConfigField {
         using Field=std::remove_reference_t<decltype(std::declval<RewardCatalog&>().*Member)>;
         if constexpr (std::is_same_v<Field,SpecialistCatalog> || std::is_same_v<Field,workforce::Catalog> ||
                       std::is_same_v<Field,happiness::Catalog> ||
+                      std::is_same_v<Field,harbor::Catalog> || std::is_same_v<Field,overlay::Catalog> ||
                       std::is_same_v<Field,filters::Colors> || std::is_same_v<Field,lists::Catalog> || std::is_same_v<Field,filters::Catalog<false,4>> ||
                       std::is_same_v<Field,filters::Catalog<false>> || std::is_same_v<Field,filters::Catalog<true>> ||
                       std::is_same_v<Field,festivals::Catalog> || std::is_same_v<Field,incidents::Catalog> ||
@@ -523,6 +524,43 @@ extern "C" void RegionalHappiness(Byte* receiver,const Byte* feature,unsigned or
         std::memcpy(receiver+State::citySizeIndex.offset,&next->index,sizeof next->index);
     std::memcpy(receiver+State::requiredLevel.offset,&next->required,sizeof next->required);
     std::memcpy(receiver+State::attractiveness.offset,&next->contribution,sizeof next->contribution);
+}
+using HarborProps=FilterHooks<&RewardCatalog::harborProps>;
+using Overlay=FilterHooks<&RewardCatalog::overlay>;
+extern "C" {
+    void SelectPathColor();
+    inline void (*PathColorOriginal)(){};
+    inline Byte *PathColorDraw{},*PathColorSkip{};
+}
+// A zero DWORD is a valid transparent color. Keep success outside the
+// packed channels so the original conversion can consume the low DWORD.
+extern "C" uint64_t RegionalPathColor(const Byte* highlight,unsigned ordinal) {
+    RewardPass::NativeError error;
+    if (!highlight) return 0;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return 0;
+    constexpr auto offset=anno1800::game::RegionStreetOverlayFeature::regionPathColors.offset-0x10;
+    auto color=ticket->overlay.get(highlight-offset,ordinal);
+    return color && pinGameplay(pass)==ticket ? (uint64_t{1}<<32)|*color : 0;
+}
+using OverlayField=ConfigField<&RewardCatalog::overlay>;
+inline void (*overlayDefaults)(Byte*,Byte*){};
+inline Byte *factoryDefault{},*factoryReturn{};
+__declspec(noinline) inline void OverlayDefaults(Byte* p,Byte* xml) {
+    if (p!=factoryDefault) return overlayDefaults(p,xml);
+    RewardPass::NativeError error;
+    auto pass=current();
+    auto ticket=_ReturnAddress()==factoryReturn?OverlayField::active(pass):RewardPass::Ticket{};
+    if (pass) pass->withdrawOverlay(ticket);
+    SetLastError(error.value);
+    overlayDefaults(p,xml);
+    error.value=GetLastError();
+    if (ticket && OverlayField::active(pass)==ticket && xml && xml[0x91]) {
+        PrivateCursor cursor(xml);
+        ticket->overlay.defaults(cursor.local);
+        pass->rememberOverlay(ticket);
+    } else if (ticket) ticket->overlay.resetDefaults();
 }
 using Happiness=FilterHooks<&RewardCatalog::happiness>;
 using Ships=FilterHooks<&RewardCatalog::transferShips>;
@@ -1337,6 +1375,10 @@ class Group final {
 #ifdef NMB_ENUM_REGION_TRIAL
             if (rva==0xab3fc8) { before=0; entry=Guard::Entry::Eight; }
             if (rva==0x2266e10) entry=Guard::Entry::Eight;
+            if (rva==0xc74d32) before=0;
+            if (rva==0x20ec1a0) entry=Guard::Entry::Six;
+            if (rva==0x2268110 || rva==0x2268200 || rva==0x22683b0 ||
+                rva==0x20ebfa0 || rva==0x20ec640) entry=Guard::Entry::RelativeJump;
             if (rva==0x2267170) entry=Guard::Entry::RelativeJump;
             if (rva==0x212a630) before=0;
             if (rva==0x212a300 || rva==0x212a3e0) entry=Guard::Entry::RelativeJump;
@@ -1436,6 +1478,7 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva==0xc74d32) target=image_+0xc786d2;
             if (steam_ && rva==0xab3fc8) target=image_+0xab7968;
             if (steam_ && (rva==0x10142bd || rva==0x10144e4 || rva==0x1014dae)) target=image_+rva+0x39a0;
             if (steam_ && (rva==0x8a9800 || rva==0x8aa749 || rva==0x8ab286 || rva==0x8ab65c)) target=image_+rva+0x3950;
@@ -1702,6 +1745,81 @@ class Group final {
                 Byte* entry{};
                 return Guard::read(table+8*index,&entry,8) && entry==address(rva);
             };
+            auto tableHarborProps=image_+(steam_?0x52ed450:0x52e6288);
+            if (!dependency(tableHarborProps,0x48,nullptr) ||
+                !signalSlot(tableHarborProps,0,0x22680a0) ||
+                !add(0x22680a0,0x62,
+                    "bf5111d37095a48857cbce84e0cb1e339e6a1fbf744ee92fd52aa1f54bf862c4",
+                    "c2333fc94f23e4864d4314c59b2a9f144086df9393e1925a330b30e4804ab1ee",
+                    "enum.harbor.drop",HarborProps::Drop,HarborProps::drop) ||
+                !signalSlot(tableHarborProps,3,0x2268110) ||
+                !add(0x2268110,0x9,
+                    "dca7926c8a9590c63a8f7cc9fa68bbeb7893dc279d1e6e7693b748e39abf6960",
+                    "1e8eb1648626be9f1ac5d530f2a3e0321e447e90ab6dcc0c7b928ca9ec9204f9",
+                    "enum.harbor.reset",HarborProps::Reset,HarborProps::reset) ||
+                !signalSlot(tableHarborProps,1,0x2268200) ||
+                !add(0x2268200,0x9,
+                    "c3fc8a8877f3cd2d33d5fb49d281103627af3d5977a2de2299d95db913a02696",
+                    "5d3668aea7bae5789cf6c7b693a88b946f3930bd493cede3d1533b5bdf1759f7",
+                    "enum.harbor.read",HarborProps::Read,HarborProps::read) ||
+                !add(0x22683b0,0x9,
+                    "d7d4f950a61b48d10dceb47944273c69ca47a8678519322bb5569f2e44c7acb8",
+                    "af7f09f15a98b7a18ead6e9637c51ef19dba10b846d665b307fadd558e10d5e5",
+                    "enum.harbor.parent",HarborProps::Parent,HarborProps::parent) ||
+                !signalSlot(tableHarborProps,8,0x2268430) ||
+                !add(0x2268430,0xe4,
+                    "b3ec1273ae38fbd65ab6914735d4557d5a78144987f47b6c2579fc45a3387df3",
+                    "a6fdc150988c33caa1783c82d0843755fc631a0395bb497cd6c9fe3c3ac85c72",
+                    "enum.harbor.clone",HarborProps::Clone,HarborProps::clone) ||
+                !dependency(image_+(steam_?0x226add0:0x2267420),0x9ae,steam_?
+                    "5ebe9af29776af5166511811ae5fcc5424656921e35eac18cdaacf5af65459bc":
+                    "06f91d02c0f719170fe12199d37c882131a7deb86dafb5b0392d881af097fd18") ||
+                !dependency(image_+(steam_?0x20d4600:0x20d0c50),0x24,steam_?
+                    "9a5a7d74a7c2d6ba98d764788c2880ca9ec96a72d7f084500d66911dd629c079":
+                    "99a5e58f04d3ba6416c3282a5db150b32913649eef64ae262b9ca1deec0e5929") ||
+                !dependency(image_+(steam_?0x1834b690:0x76668f0),0xf3,steam_?
+                    "d31aa835a3023d53a0ad19b1063cc4b57a7630888331ea61a0cce4f6c25c5f34":
+                    "01b7facecd1c3bd882585408e6d55724c3e5d4c4092d03b1c994cf6109d3da53") ||
+                !dependency(image_+(steam_?0x1834e5d0:0x7667790),0x1b5,steam_?
+                    "78dc4c1c8bee37f69a634c62d921a48d3046ac80785c4bb8c936c644145cc373":
+                    "86e4ea4af7fdb848544afb4e3c26eba45043fa599020f297d05cb51de1a6c694")) return false;
+            auto tableOverlay=image_+(steam_?0x52c1318:0x52bde78);
+            if (!dependency(tableOverlay,0x48,nullptr) ||
+                !add(0xc74d32,0x11f,
+                    "5d58feaba9673e745498403831fecae70844651c7bc20b1ef213afe2e7926a4f",
+                    "300216fa0d39d780a35c2b4d36b3b235457aab7897cb00af6055845ecbe3cdc0",
+                    "enum.overlay.color",SelectPathColor,PathColorOriginal) ||
+                !signalSlot(tableOverlay,0,0x20ebf00) ||
+                !add(0x20ebf00,0x34,
+                    "fe0fc120eb673b7c9b582c99c9173b8b09c452c03a615bf7827726ea4dbc4c62",
+                    "37ab8f2a54c1589299a22eb630db5f995e6ab86b93d14c34a2563eda16fdf609",
+                    "enum.overlay.drop",Overlay::Drop,Overlay::drop) ||
+                !signalSlot(tableOverlay,3,0x20ebfa0) ||
+                !add(0x20ebfa0,0x9,
+                    "786368c83ee265be45dcc0dbe65903e3a3899bf4acc05b4ac6d1384dab761562",
+                    "4612fe5fee6684ec2a9e6418c77a548357e2fa23837bb6df5f4c42ad6a46eb9e",
+                    "enum.overlay.reset",Overlay::Reset,Overlay::reset) ||
+                !signalSlot(tableOverlay,1,0x20ec1a0) ||
+                !add(0x20ec1a0,0x498,
+                    "bb81020fdea9f1d3513ddb615e98aacfdc4ee3b61d23605fb5d73cef551e230d",
+                    "5fe5f6ca411f3e473e93404fc0dc6ad952b753f363b58e476366c1d55556f848",
+                    "enum.overlay.read",Overlay::Read,Overlay::read) ||
+                !add(0x20ec640,0x9,
+                    "b3c9d7b336925ae7fcef65a502052c58328937313787963a3b863c242a8af69f",
+                    "290790766e3e06030acbb647a1909651fe23a80b30e7bbf25904a6c8470b0ac9",
+                    "enum.overlay.parent",Overlay::Parent,Overlay::parent) ||
+                !signalSlot(tableOverlay,8,0x20ec6c0) ||
+                !add(0x20ec6c0,0x1b5,
+                    "d958dc48139237e07d217e77ca33091eafa0cee811a7c61f615e2c1474d3c823",
+                    "3d6078d968c454c97e537047a94d56982176749cbd47cecaa830952ef055d939",
+                    "enum.overlay.clone",Overlay::Clone,Overlay::clone) ||
+                !add(0x20ead20,0x63f,
+                    "8e0e75aa737a8cf8506afc2a581d93d8cc5ab32cd9e30ad0df276d85a78c7ae0",
+                    "9ed4d77416f7e9a834cf5ed309d97908261f64009798a0337e5c51de2bdc2132",
+                    "enum.overlay.defaults",OverlayDefaults,overlayDefaults) ||
+                !dependency(image_+(steam_?0xfc907a0:0x73e7f50),steam_?0x1fe:0x20e,steam_?
+                    "6919d8d23d656e05d6cee8c6c8eba6582e05cb064dfad9803726864c83cd7d3e":
+                    "e0172fe7a11ebdb0bb3ee3391759627110449f5450eedfeff294b81370b87959")) return false;
             auto tableHappiness=image_+(steam_?0x52ed220:0x52e6238);
             if (!dependency(tableHappiness,0x48,nullptr) ||
                 !add(0xab3fc8,0x1ae,
@@ -3258,6 +3376,14 @@ public:
         CommuterSecondNext=image_+(steam_?0x26964df:0x2692bff);
         expandCraft=reinterpret_cast<decltype(expandCraft)>(image_+(steam_?0xadde40:0xada4a0));
         HappinessDone=image_+(steam_?0xab7b0a:0xab416a);
+        HarborProps::afterResetParent=image_+(steam_?0x1834b6ac:0x766690c);
+        HarborProps::afterReadParent=image_+(steam_?0x1834e5ee:0x76677ae);
+        Overlay::afterResetParent=image_+(steam_?0xfc907b7:0x73e7f67);
+        Overlay::afterReadParent=image_+(steam_?0x20efb78:0x20ec1c8);
+        PathColorDraw=image_+(steam_?0xc786e9:0xc74d49);
+        PathColorSkip=image_+(steam_?0xc787ae:0xc74e0e);
+        factoryDefault=image_+(steam_?0x6423fc0:0x641ed90);
+        factoryReturn=image_+(steam_?0x20ef618:0x20ebc68);
         Happiness::afterResetParent=image_+(steam_?0x226a707:0x2266d57);
         Happiness::afterReadParent=image_+(steam_?0x226a7eb:0x2266e3b);
         Ships::afterResetParent=image_+(steam_?0xfd04537:0x746d4a7);

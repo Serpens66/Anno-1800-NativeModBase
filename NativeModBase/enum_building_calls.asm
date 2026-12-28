@@ -34,6 +34,10 @@ EXTERN NestedPoolReject:QWORD
 EXTERN IslandOverlapOriginal:QWORD
 EXTERN IslandOverlapTest:QWORD
 EXTERN IslandOverlapReject:QWORD
+EXTERN RegionalPathColor:PROC
+EXTERN PathColorOriginal:QWORD
+EXTERN PathColorDraw:QWORD
+EXTERN PathColorSkip:QWORD
 EXTERN RegionalHappiness:PROC
 EXTERN HappinessOriginal:QWORD
 EXTERN HappinessDone:QWORD
@@ -556,6 +560,30 @@ SelectGhost PROC
 stockGhost:
     jmp qword ptr [GhostOriginal]
 SelectGhost ENDP
+
+; The GUID lookup has succeeded. Preserve the native path for all
+; stock and out-of-range values. RDX supplies the four drawing floats.
+SelectPathColor PROC
+    movzx ecx,word ptr [rax+10h]
+    cmp ecx,8
+    jb stockPath
+    cmp ecx,32
+    jae stockPath
+    mov edx,ecx
+    mov rcx,[rsi+18h]
+    sub rsp,20h
+    call RegionalPathColor
+    add rsp,20h
+    test rax,rax
+    jz missingPath
+    mov ecx,eax
+    mov rdx,[rsi+18h]
+    jmp qword ptr [PathColorDraw]
+missingPath:
+    jmp qword ptr [PathColorSkip]
+stockPath:
+    jmp qword ptr [PathColorOriginal]
+SelectPathColor ENDP
 
 ; AX would replace the Region pointer in RAX. Keep it intact for
 ; the stock path. The original epilogue restores RBP and R14.

@@ -11,15 +11,6 @@ NMB_LAYOUT(RegionRandomMapObject, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(mapGeneratorSlotCountOverride, 0x30, b576)
 NMB_END()
 
-NMB_LAYOUT(RegionHarborPropFeature, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(autoSpawnProps, 0x10, b384)
-NMB_END()
-
-NMB_LAYOUT(RegionStreetOverlayFeature, Both, "enum-region-specification-20261215.md")
-NMB_FIELD(regionPathColors, 0xB8, b32)
-NMB_FIELD(pathTexture, 0xD8, ptr)
-NMB_END()
-
 NMB_LAYOUT(RegionGuidGroup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(replacements, 0x0, b32)
 NMB_END()
