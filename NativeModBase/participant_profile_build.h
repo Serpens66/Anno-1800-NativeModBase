@@ -19,6 +19,7 @@ class ProfileBuild {
     void* const cache_;
     // Original stores are spaced by one full stock participant table.
     unsigned char flags_[3*stride+candidates.count]{};
+    bool present_[candidates.count]{};
     uint16_t pending_{};
     bool failed_{};
 

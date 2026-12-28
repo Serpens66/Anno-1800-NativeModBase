@@ -16,7 +16,7 @@ bool ProfileBuild::run(void* cache,Builder produce,bool admitEnabled,bool flagEn
     if (pass.failed_ || pass.pending_) return false;
     const auto flags=pass.flags_;
     for (unsigned i=0;i<candidates.count;++i)
-        result.rows_[i]={flags[i]!=0,flags[stride+i]!=0,flags[2*stride+i]!=0,flags[3*stride+i]!=0};
+        result.rows_[i]={flags[i]!=0,flags[stride+i]!=0,flags[2*stride+i]!=0,flags[3*stride+i]!=0,pass.present_[i]};
     return true;
 }
 }
@@ -36,6 +36,7 @@ extern "C" unsigned char* ProfileSlot(void* cache,uint16_t id,bool write) noexce
         pass->failed_=true;
         return nullptr;
     }
+    if (write) pass->present_[i]=true;
     pass->pending_=write?0:id;
     return pass->flags_+i;
 }

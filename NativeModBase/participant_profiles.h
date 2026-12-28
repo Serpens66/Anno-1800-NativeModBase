@@ -8,6 +8,7 @@ inline constexpr fixed_slots::Range candidates{21,170,22};
 
 struct ProfileFlags {
     bool secondParty{},virtualParticipant{},pirate{},thirdParty{};
+    bool present{}; // A real profile may have all four predicates clear.
 };
 
 // One fresh value per profile cache rebuild. Copy only predicates. The
@@ -29,6 +30,7 @@ public:
         const auto i=index(id);
         if (i>=rows_.size()) return false;
         auto& row=rows_[i];
+        row.present=true;
         row.secondParty|=type==1;
         row.virtualParticipant|=type==3;
         row.pirate|=hasPirateProperty;

@@ -19,7 +19,7 @@ bool ProfileReaders::read(const void* owner,uint16_t id,ProfileFlags& out) noexc
     std::shared_lock lock(mutex_);
     if (!owner || owner!=owner_) return false;
     const auto row=table_.find(id);
-    if (!row) return false;
+    if (!row || !row->present) return false;
     out=*row;
     return true;
 }
@@ -27,6 +27,12 @@ bool ProfileReaders::read(const void* owner,uint16_t id,ProfileFlags& out) noexc
 
 extern "C" {
 void *VirtualOriginal[6]{},*VirtualNext[6]{};
+void *SecondPartyOriginal{},*SecondPartyNext{};
+
+bool IsSecondParty(void* owner,uint16_t id) noexcept {
+    nmb::participant::ProfileFlags flags;
+    return nmb::participant::readers.read(owner,id,flags) && flags.secondParty;
+}
 
 bool IsVirtualParticipant(void* owner,uint16_t id) noexcept {
     nmb::participant::ProfileFlags flags;

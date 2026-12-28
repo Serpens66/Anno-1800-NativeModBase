@@ -9,6 +9,9 @@ void VirtualListener2();
 void VirtualListener3();
 void VirtualListener4();
 void VirtualLoop();
+void SecondPartyAppend();
+extern void *SecondPartyOriginal,*SecondPartyNext;
+bool IsSecondParty(void* owner,uint16_t id) noexcept;
 extern void *VirtualOriginal[6],*VirtualNext[6];
 bool IsVirtualParticipant(void* owner,uint16_t id) noexcept;
 }

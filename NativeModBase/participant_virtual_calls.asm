@@ -2,6 +2,9 @@ option casemap:none
 EXTERN VirtualOriginal:QWORD
 EXTERN VirtualNext:QWORD
 EXTERN IsVirtualParticipant:PROC
+EXTERN SecondPartyOriginal:QWORD
+EXTERN SecondPartyNext:QWORD
+EXTERN IsSecondParty:PROC
 .code
 ; The original WORD is in BX for listeners, DX for the four-step loop.
 ; RAX has already fallen back to 8. No volatile result survives the JNE.
@@ -27,4 +30,24 @@ VIRTUAL_CHECK VirtualListener2,2,bx
 VIRTUAL_CHECK VirtualListener3,3,bx
 VIRTUAL_CHECK VirtualListener4,4,bx
 VIRTUAL_CHECK VirtualLoop,5,dx
+
+; 73C5C0 / 73FE80 +2B. Keep the frame and object across the helper
+; in the two incoming argument slots above the original 28h allocation.
+SecondPartyAppend PROC
+    cmp r8w,170
+    jb stock
+    cmp r8w,191
+    ja stock
+    mov [rsp+30h],rcx
+    mov [rsp+38h],rdx
+    mov rcx,r9
+    movzx edx,r8w
+    call IsSecondParty
+    mov rcx,[rsp+30h]
+    mov rdx,[rsp+38h]
+    test al,al
+    jmp qword ptr [SecondPartyNext]
+stock:
+    jmp qword ptr [SecondPartyOriginal]
+SecondPartyAppend ENDP
 END
