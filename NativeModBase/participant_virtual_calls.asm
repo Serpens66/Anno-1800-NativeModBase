@@ -13,6 +13,7 @@ EXTERN PartyPeerNext:QWORD
 EXTERN PartyPeerReturn:QWORD
 EXTERN PartyActionReturn:QWORD
 EXTERN PartyTagReturn:QWORD
+EXTERN ScopeStatusReturn:QWORD
 EXTERN PartyRefreshOriginal:QWORD
 EXTERN PartyRefreshLookup:QWORD
 EXTERN PartyEventOriginal:QWORD
@@ -124,13 +125,15 @@ stock:
 PartyTagFilter ENDP
 
 ; E2E580 +23 after the game check. Admit the tag builder and the
-; two scoped/direct action pairs. Keep the key save and registry checks.
+; two scoped/direct action pairs and the scope status reader.
 PartyTagLookup PROC
     cmp cx,170
     jb stock
     cmp cx,191
     ja stock
     mov rax,[rsp+28h]
+    cmp rax,[ScopeStatusReturn]
+    je admit
     cmp rax,[PartyTagReturn]
     je admit
     cmp rax,[PartyActionReturn]
@@ -1199,6 +1202,50 @@ skip:
 stock:
     jmp qword ptr [ScopeListOriginal]
 ScopeListProfile ENDP
+
+; 84E1E0 / 851B30 +12E. Preserve the same cache and owner for
+; the first GUID lookup. The previous call's fifth argument is dead.
+EXTERN ScopeStatusOriginal:QWORD
+EXTERN ScopeStatusNext:QWORD
+ScopeStatusProfile PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    mov [rsp+20h],rcx
+    call ThirdPartyRoute
+    mov rcx,[rsp+20h]
+    movzx edx,word ptr [rdi]
+    cmp eax,2
+    sete al
+    test al,al
+    jmp qword ptr [ScopeStatusNext]
+stock:
+    jmp qword ptr [ScopeStatusOriginal]
+ScopeStatusProfile ENDP
+
+; 258DB60 / 25914D0 +DE4. AX already contains the fallback index.
+; Recover the original owner from the saved row, then rebuild the setter target.
+EXTERN ScopeDisplayOriginal:QWORD
+EXTERN ScopeDisplayNext:QWORD
+ScopeDisplayProfile PROC
+    mov rdx,[rsp+68h]
+    movzx edx,word ptr [rdx+4eh]
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    mov rcx,r8
+    call ThirdPartyRoute
+    xor edx,edx
+    cmp eax,2
+    sete dl
+    mov rcx,[r13+98h]
+    add rcx,1528h
+    jmp qword ptr [ScopeDisplayNext]
+stock:
+    jmp qword ptr [ScopeDisplayOriginal]
+ScopeDisplayProfile ENDP
 
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.

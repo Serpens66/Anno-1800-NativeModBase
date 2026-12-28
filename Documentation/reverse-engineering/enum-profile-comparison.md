@@ -1953,6 +1953,14 @@ At +A6 (44 0F B6 84 11 BB 11 00 00) stock ThirdParty falls back to zero. A selec
 
 Local participant/scope_list.inl and build-scope2-tests.log exercise the enclosing original function with 25 real directory keys from the creation fixture, a miss and a disabled participant. Per image 209,520 cases with 20,742 appends to reserved space. Includes inactive context, group match and mismatch, empty and unbound profiles, stock and deactivation, pointer and TLS checks. Prepared services, map and rules. No output reallocation or live interface tested.
 
+### ParticipantID scope status
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c twin and refs, five paired direct callers and both original fragments at 84E1E0 / 851B30. In the mode-two path a WORD from record+4Eh identifies the owner. FFFF skips the status checks. TLS+1574h supplies the viewer to E2E580 / E31F20. Only the return to +EF is added to the private lookup allowlist. E26650 / E29FF0 accepts self or status 2. Result byte 3 receives the inverse. The ThirdParty test at +12E (44 38 84 08 BB 11 00 00) uses index zero above 168. A match queries the first profile GUID through 203F100 / 2042AB0. Byte 7 is clear when the resolved property has byte +10h set.
+
+Separate display path 258DB60 / 25914D0, five direct jumps and one call. The area lookup at +12C saves its result at RSP+68h. At +DE4 (42 0F B6 94 00 BB 11 00 00) the private check recovers the owner WORD rather than reusing the fallback index. 2D2F090 / 2D32970 updates the byte at +270h of the target reached via +98h then +1528h. Equal values avoid change notification.
+
+Local participant/scope_status.inl and build-status2-tests.log test 93,120 combinations per image, 23,296 verified GUID requests and 46,560 changes. The test exercises the status function with prepared mode and services, original viewer lookup, relationship, GUID and setter. Direct calls outside the allowlist still reject extra viewers. Only +DB6 to before +DF2 of the display function ran with a prepared row and zero fallback. Property services and UI notifications substituted. No complete display refresh, rendering or live gameplay tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
