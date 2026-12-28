@@ -793,6 +793,31 @@ stock:
     jmp qword ptr [SelectionGridOriginal]
 SelectionGridProfile ENDP
 
+; 27ECD50 / 27F0630 +21F. DX is the participant, CX the independent
+; key of the selected object. Keep the key for both store and compare.
+EXTERN SelectionKeyOriginal:QWORD
+EXTERN SelectionKeyStore:QWORD
+EXTERN SelectionKeySkip:QWORD
+SelectionKeyProfile PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    sub rsp,30h
+    mov [rsp+20h],rcx
+    mov rcx,r8
+    call ThirdPartyRoute
+    mov rcx,[rsp+20h]
+    add rsp,30h
+    cmp eax,1
+    jne skip
+    jmp qword ptr [SelectionKeyStore]
+skip:
+    jmp qword ptr [SelectionKeySkip]
+stock:
+    jmp qword ptr [SelectionKeyOriginal]
+SelectionKeyProfile ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC
