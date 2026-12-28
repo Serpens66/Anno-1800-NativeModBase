@@ -2328,6 +2328,18 @@ The reader at 263DDD0/26416B0 requires the lock and a nonzero R14W. At 263DECF/2
 
 Offline, both builds drew 36 slots per run across Moderate and Extra0 with stable and growing movie counts. Peer seven changed the last building to 903 in Extra0 and 904 in Moderate. Negative, nine and INT_MAX indices, a change from eight to nine during lookup and a switch from Region 222 to 221 were rejected. With no controller transform, 321.75 and 654.5 became 321 and 654. Moderate retained 41 and 73. The 880-byte FileDB round trip retained independent pins for peers zero and seven and the changed regional wheel. The profile, movie, event recorder and controller were synthetic. Actual clicks, network delivery, concurrent mutation and exception unwinding across the assembly adapters remain unverified.
 
+### Shared wheel coordinates and the zero pair
+
+In the original Ubisoft 34203 and Steam 34201 images, the placement routine at 263DA00/26412E0 takes the widget in RCX and signed X/Y in EDX/R8D. Both 2FCh-byte bodies match after normalizing external relative targets. A scan of executable sections found three direct rel32 calls in each image.
+
+- 23CBBA5/23CF555 forwards two DWORDs from RBX when 263DD00/26415E0 returns zero. This query returns zero without a profile and otherwise reads the shared lock byte at 62D0910/62D5BE0.
+- 263DEDA/26417BA applies the selected row when the global lock is set and R14W is nonzero.
+- 263E2EF/2641BCF supplies the two halved dimensions from the object returned by 23C3DE0/23C7790.
+
+After the UI and asset checks, +8C tests X and +91 tests Y. Only (0, 0) loads both shared DWORDs at 5F06F08/5F0BEE8 and the following four bytes (initial image values 100 and 150). The two loads at +95/+9C start with 44 8B 35 and 8B 2D. The routine uses dimensions at +3E0/+3E4 of the movie object and transformed margins from +D8 through +E4 of the resolved property. At +229 it selects each lower limit if the coordinate is below that limit, otherwise the smaller of the coordinate and upper limit. At +244/+24A it writes the result back to the same shared pair (89 3D and 89 1D), before the drawing call at +26C and the position call at +2A5.
+
+These shared coordinates have no region or peer index. A zero row can therefore reuse an earlier position. The scan covers direct references with verified instruction boundaries inside unwind ranges. It cannot rule out indirect writes. The saved row, shared pair and final screen position are separate observations. A correct nonzero row alone does not establish the movie dimensions, transformed limits or last caller during a live session change.
+
 ### Product mask and production region eligibility
 
 Ubisoft 34203 and Steam 34201 have two separate product checks. The ItemFiltersScene call at 275E627/2761F07 and the RegionGoodFilter candidate call at 245FE48/24637F8 use the production list. Further direct calls to the same entry occur at 184F18C/1852B4C, 184F2FD/1852CBD, 184F312/1852CD2 and 261627B/2619B5B. The mask calls at 184F3A1/1852D61 and 184F5A5/1852F65 use a separate jump stub. This direct search covers decoded instructions in unwind ranges. It does not rule out indirect dispatch.

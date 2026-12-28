@@ -290,3 +290,7 @@ The object foundations chapter calls the TLS +15A8 object session-facing. It is 
 ### Construction menu region limit
 
 The first scene can read a list while the [visibility selector](../reverse-engineering/enum-profile-comparison.md#construction-category-lists-and-visibility) rejects region 8 in Vanilla. The [paired trial](../reverse-engineering/enum-profile-comparison.md#paired-visibility-selector-and-category-state) reaches both callers and computes a parent state from a prepared child. Live tabs and selectable buildings remain unverified.
+
+### Right-click wheel after a session change
+
+The [placement routine](../reverse-engineering/enum-profile-comparison.md#shared-wheel-coordinates-and-the-zero-pair) can reuse a previous position for a zero pair and constrains even a nonzero pair. A live discrepancy between the stored position and the visible center requires the actual caller sequence and movie bounds at the time of the change. The static comparison does not identify which call produced the final position.
