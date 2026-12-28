@@ -60,6 +60,22 @@ The private commuter vehicle test reads additional rows in 141647. For a region 
       <Mod4><WorkforceTransferShip>101743</WorkforceTransferShip></Mod4>
     </ModOp>
 
+The private XML reader also accepts separate attractiveness rules in 141576. The following example illustrates one threshold. Omitting the group inherits the parent or uses the disabled default. A parentless reset on its own leaves the previous rules intact. The gameplay calculation for additional regions is still pending.
+
+    <ModOp Type="add" GUID="141576" Path="/Values/HappinessFeature/AttractivenessConfig/Region">
+      <Mod4>
+        <FeatureEnabled>1</FeatureEnabled>
+        <CitySizes>
+          <Item>
+            <Population>15000000</Population>
+            <Amount>150</Amount>
+            <RequiredAttractivenessLevel>Fair</RequiredAttractivenessLevel>
+          </Item>
+        </CitySizes>
+        <HappinessPerAttractivenessLevelDif>3</HappinessPerAttractivenessLevelDif>
+      </Mod4>
+    </ModOp>
+
 ## Offline evidence
 
 The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves.

@@ -424,6 +424,18 @@ NMB_LAYOUT(RegionCraftingPopup, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(itemFilterPerRegion, 0x24, b32)
 NMB_END()
 
+NMB_LAYOUT(RegionHappinessFeature, Both, "enum-region-expansion-20261215.md")
+NMB_FIELD(attractivenessRegions, 0x40, b320)
+NMB_END()
+
+NMB_LAYOUT(RegionAttractivenessRow, Both, "enum-region-expansion-20261215.md")
+NMB_FIELD(featureEnabled, 0x0, u8)
+NMB_FIELD(citySizesBegin, 0x8, ptr)
+NMB_FIELD(citySizesEnd, 0x10, ptr)
+NMB_FIELD(citySizesCapacity, 0x18, ptr)
+NMB_FIELD(happinessPerAttractivenessLevelDif, 0x20, f32)
+NMB_END()
+
 NMB_LAYOUT(RegionWorkforceTransferFeature, Both, "enum-region-specification-20261215.md")
 NMB_FIELD(transferShipForRegion, 0x10, b32)
 NMB_END()

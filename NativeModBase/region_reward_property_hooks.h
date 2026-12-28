@@ -67,6 +67,7 @@ struct ConfigField {
     static RewardPass::Ticket invalidation(RewardPass* pass) {
         using Field=std::remove_reference_t<decltype(std::declval<RewardCatalog&>().*Member)>;
         if constexpr (std::is_same_v<Field,SpecialistCatalog> || std::is_same_v<Field,workforce::Catalog> ||
+                      std::is_same_v<Field,happiness::Catalog> ||
                       std::is_same_v<Field,filters::Colors> || std::is_same_v<Field,lists::Catalog> || std::is_same_v<Field,filters::Catalog<false,4>> ||
                       std::is_same_v<Field,filters::Catalog<false>> || std::is_same_v<Field,filters::Catalog<true>> ||
                       std::is_same_v<Field,festivals::Catalog> || std::is_same_v<Field,incidents::Catalog> ||
@@ -466,6 +467,7 @@ extern "C" {
     inline void (*CommuterSecondOriginal)(){};
     inline Byte *CommuterSecondNext{};
 }
+using Happiness=FilterHooks<&RewardCatalog::happiness>;
 using Ships=FilterHooks<&RewardCatalog::transferShips>;
 extern "C" {
     void SelectTransferStart();
@@ -1276,6 +1278,8 @@ class Group final {
             unsigned before=rva==0x23650f0?0u:5u;
             auto entry=Guard::Entry::Five;
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (rva==0x2266e10) entry=Guard::Entry::Eight;
+            if (rva==0x2267170) entry=Guard::Entry::RelativeJump;
             if (rva==0x212a630) before=0;
             if (rva==0x212a300 || rva==0x212a3e0) entry=Guard::Entry::RelativeJump;
             if (rva==0x10142bd || rva==0x10144e4) { before=0; entry=Guard::Entry::Eight; }
@@ -1639,6 +1643,44 @@ class Group final {
                 Byte* entry{};
                 return Guard::read(table+8*index,&entry,8) && entry==address(rva);
             };
+            auto tableHappiness=image_+(steam_?0x52ed220:0x52e6238);
+            if (!dependency(tableHappiness,0x48,nullptr) ||
+                !signalSlot(tableHappiness,0,0x2266ca0) ||
+                !add(0x2266ca0,0x34,
+                    "2fd245fd9ac34dbca467aac7b3f0b099324c4202e4c4ae76e2ca05f675ad0b9a",
+                    "9c2e13434882512f273dd6d0c17130627fd085a1b8660334199824fdd2ca926a",
+                    "enum.happiness.drop",Happiness::Drop,Happiness::drop) ||
+                !signalSlot(tableHappiness,3,0x2266d40) ||
+                !add(0x2266d40,0xc5,
+                    "fa33f79719b0b123240fe97bdbdcfe50faf0b046c0b030f90abf5551980fd5f5",
+                    "fa33f79719b0b123240fe97bdbdcfe50faf0b046c0b030f90abf5551980fd5f5",
+                    "enum.happiness.reset",Happiness::Reset,Happiness::reset) ||
+                !signalSlot(tableHappiness,1,0x2266e10) ||
+                !add(0x2266e10,0x358,
+                    "ef075b13bfd9c3545ec2b65054c719bd1ae05de8ea1d0bebd6a3c97d9fc8ad08",
+                    "0513e63cee0dc315c210a269d5c2f371c84a29de70357938d157040e261e5f33",
+                    "enum.happiness.read",Happiness::Read,Happiness::read) ||
+                !add(0x2267170,0x9,
+                    "8eb99b023eba6fe6fef1b2a1f14ded17a081bb9de156a0a3ad9976e807328e24",
+                    "5aebe40edf652b735193bbdb236068e2f46c576bc0c2a8043c0be2fd9be079c9",
+                    "enum.happiness.parent",Happiness::Parent,Happiness::parent) ||
+                !signalSlot(tableHappiness,8,0x22671f0) ||
+                !add(0x22671f0,0x108,
+                    "361de46633f5852e2ce913c947f6d61c403c71b2bea4430b18faeff539c19da0",
+                    "ed22a55647ad9d45b72d9f8e3d9c228e1be2c3993e8b540e68df9dee0a7bc109",
+                    "enum.happiness.clone",Happiness::Clone,Happiness::clone) ||
+                !dependency(image_+(steam_?0x183494e0:0x7665fa0),steam_?0x8b:0x85,steam_?
+                    "5d59e6f4e38cf9d34f3ecad8e81a8bcc06e712d32bbb31bcccdb32a63ee17613":
+                    "4a25a168541c89a6e13727e89c3afb334b3682b5a6353b05285ff6755801f6f3") ||
+                !dependency(image_+(steam_?0x2269800:0x2265e50),0x549,steam_?
+                    "fb4a2b660f3dbfc6850d929d999c47e5c5b11af53f1a714bc80794a05140eb3a":
+                    "93efbbb5f43ca1d0c95d9254c8795cc3c298c472f167784f9ae064062d5b06f9") ||
+                !dependency(image_+(steam_?0x1d01670:0x1cfdcb0),0x16,steam_?
+                    "0c37c8f5bb61e7313d6f6e366d56aafce795b4370f7205e5a9be28a019b8cbb4":
+                    "6f6d898bbc4a1b219830072425ee45a1b52508c1a7ac5a5e3f9b3340515bf893") ||
+                !dependency(image_+(steam_?0x22f2d70:0x22ef3c0),0x227,steam_?
+                    "4ba9051a0bfcdccfecc9bcec3486b0843b3d334ce1393010742470d87a13dd71":
+                    "2d33b10e0c23041c7f8dbca23a28117fefe5ee74ec4489d625ea34508a6f06de")) return false;
             auto tableShips=image_+(steam_?0x52bfd78:0x52bc320);
             if (!dependency(tableShips,0x48,nullptr) ||
                 !signalSlot(tableShips,0,0x212a290) ||
@@ -3152,6 +3194,8 @@ public:
         CommuterFirstNext=image_+(steam_?0x2695a5b:0x269217b);
         CommuterSecondNext=image_+(steam_?0x26964df:0x2692bff);
         expandCraft=reinterpret_cast<decltype(expandCraft)>(image_+(steam_?0xadde40:0xada4a0));
+        Happiness::afterResetParent=image_+(steam_?0x226a707:0x2266d57);
+        Happiness::afterReadParent=image_+(steam_?0x226a7eb:0x2266e3b);
         Ships::afterResetParent=image_+(steam_?0xfd04537:0x746d4a7);
         Ships::afterReadParent=image_+(steam_?0xfd04cfd:0x746eacd);
         auto transferCode=image_+(steam_?0x39a0:0);

@@ -3204,7 +3204,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionAsset {
                                                  : Layout<Tag>{Hash, 0x1A};
     inline static constexpr Field<Tag,std::uint16_t> regionId{layout, 0x18}; // u16
 };
-// enums.def | Both | enum-region-expansion-20261215.md
+// region.def | Both | enum-region-expansion-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionAttractivenessRow {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;
@@ -3603,7 +3603,7 @@ template<const char (&Hash)[65], bool Paired = false> struct RegionGuidGroup {
                                                  : Layout<Tag>{Hash, 0x20};
     inline static constexpr Field<Tag,std::array<std::byte,32>> replacements{layout, 0x0}; // b32
 };
-// enums.def | Both | enum-region-expansion-20261215.md
+// region.def | Both | enum-region-expansion-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionHappinessFeature {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
     struct Tag;

@@ -85,18 +85,6 @@ NMB_LAYOUT(RegionShortageNotificationRow, Both, "enum-region-specification-20261
 NMB_FIELD(excludedRegions, 0x8, u32)
 NMB_END()
 
-NMB_LAYOUT(RegionHappinessFeature, Both, "enum-region-expansion-20261215.md")
-NMB_FIELD(attractivenessRegions, 0x40, b320)
-NMB_END()
-
-NMB_LAYOUT(RegionAttractivenessRow, Both, "enum-region-expansion-20261215.md")
-NMB_FIELD(featureEnabled, 0x0, u8)
-NMB_FIELD(citySizesBegin, 0x8, ptr)
-NMB_FIELD(citySizesEnd, 0x10, ptr)
-NMB_FIELD(citySizesCapacity, 0x18, ptr)
-NMB_FIELD(happinessPerAttractivenessLevelDif, 0x20, f32)
-NMB_END()
-
 NMB_LAYOUT(ParticipantSelection, Both, "enum-participant-specification-20261215.md")
 NMB_FIELD(messageArcheType, 0x40, u16)
 NMB_END()

@@ -586,6 +586,42 @@ AreaHappiness serialization AB1CC0/AB5660 passes +A4 as citySizeIndex, default m
 
 In enum_pools both original writers ran with synthetic session and population callbacks. With current level ten the two rows required levels six and twelve at populations one and five. Cached index one retained level twelve after population dropped. A physically allocated third control row with level seventeen beyond the two-row logical end produced minus seven times the region factor for cached index two across all eight regions. This control never accessed unallocated memory. Missing Region yielded contribution eight via ordinal one. Ordinals 8, 31, 8000 hex and FFFF preserved all receiver bytes. This establishes behavior under supplied states, not that any particular save has a stale index or that every load reaches this writer before validation.
 
+## Stored city size and regional property lifetime on Ubisoft 34203 and Steam 34201
+
+The archive at 796640/799FB0 skips region 3 at 79667F/799FEF. A present
+HappinessData group on load calls AB1AE0/AB5480 at 7966CC/79A03C to
+initialize the index to -1. The next call at 7966DC/79A04C dispatches
+serialization via 7D2030/7D5990 and slot +10. Owner changes at 796710/79A080
+also check region +12A9 and can construct a fresh instance. During a tick
+AB277F/AB611F calls the formula, then AB2787/AB6127 calls AB39D0/AB7370
+without checking for a result. An early return can therefore leave a
+restored contribution in effect. The disabled branch at AB3FFE/AB799E
+clears the contribution and preserves the index and required level.
+
+Three Old World areas (8514, 8578, 8642) in the local development save
+`ModDrafts/EnumLab/out/fixed-b2-live/wood4.a7s` had index 2 and required
+level ID 7. A shortened list of length two would not contain that index.
+Areas 8323 and 10883 in session 1500009863 had no stored index. These
+are observed inputs, with no shortened-list failure induced in the game.
+
+HappinessFeature has a 180h-byte allocation at 2266BF0/226A5A0 construction
+and a vtable at 52E6238/52ED220. The parent getter 2267170/226AB20 jumps
+to 7665FA0/183494E0. Reset 2266D40/226A6F0 gets the parent at return PC
+2266D57/226A707. With a parent it copies the regional rows. Without one
+it writes only five States DWORDs, leaving the existing regions alone.
+The full XML reader resolves the parent again at return PC 2266E3B/226A7EB.
+It copies the inherited or default region table even when AttractivenessConfig
+is absent. The single-row default at 6424DB8/6429FE8 is disabled with an
+empty list and zero factor. Clone 22671F0/226ABA0 deep-copies lists.
+The deleting destructor 2266CA0/226A650 delegates to 2266CE0/226A690.
+
+The single-row reader ends in a jump to 90960. A missing factor can return
+zero after successful list processing. Each inherited index is checked
+against the separate source vector before selecting the item. Game vector
+assignment 22EF3C0/22F2D70 takes the vector address and two source pointers.
+The row destructor 1CFDCB0/1D01670 passes row+8 to ECE50/EDDD0. A borrowed
+source must never be destroyed as a game-owned destination.
+
 ## Happiness configuration and single-region input, 2026-12-25
 
 The [regional owner audit](enum-region-expansion-20261215.md) is supplemented by paired decoding of the property reader at 2266E10/226A7C0 through 2267168/226AB18 exclusive. It selects parent+40 or the eight-row default from 22668C0/226A270. Regional copy 2266670/226A020 jumps to 7665670/183483F0. Reset 2266610/2269FC0 jumps to 7663310/18346D50. Both copy the nested lists through 22EF3C0/22F2D70. The latter was matched by the actual calls and the full split span, since its first unwind record has two Steam candidates.
