@@ -896,6 +896,31 @@ stock:
     jmp qword ptr [ThirdOwnerOriginal]
 ThirdOwnerProfile ENDP
 
+; 243EC9A / 244264A. Only the ThirdParty arm resolves a GUID.
+; Keep the exact owner returned in AX for the native profile lookup.
+EXTERN ThirdActionOriginal:QWORD
+EXTERN ThirdActionLookup:QWORD
+EXTERN ThirdActionSkip:QWORD
+ThirdActionProfile PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    sub rsp,30h
+    mov [rsp+20h],ax
+    movzx edx,ax
+    call ThirdPartyRoute
+    cmp eax,2
+    movzx eax,word ptr [rsp+20h]
+    lea rsp,[rsp+30h]
+    je lookup
+    jmp qword ptr [ThirdActionSkip]
+lookup:
+    jmp qword ptr [ThirdActionLookup]
+stock:
+    jmp qword ptr [ThirdActionOriginal]
+ThirdActionProfile ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC
