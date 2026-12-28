@@ -991,6 +991,58 @@ stock:
     jmp qword ptr [StageRoleOriginal]
 StageRoleProfile ENDP
 
+; 8B7310 / 8BAC60. Replace every use of the temporary presence bytes
+; together. The original zero fill covers three QWORDs at RSP+40h.
+; RAX and R15 are sign extended. Unsigned bounds also exclude negatives.
+EXTERN FightPresenceNext:QWORD
+FightMark PROC
+    cmp rax,191
+    ja skip
+    cmp eax,169
+    je skip
+    bts qword ptr [rsp+40h],rax
+skip:
+    jmp qword ptr [FightPresenceNext]
+FightMark ENDP
+
+FightRead PROC
+    xor ebp,ebp
+    cmp r15,191
+    ja done
+    bt qword ptr [r13],r15
+    setc bpl
+done:
+    jmp qword ptr [FightPresenceNext+8]
+FightRead ENDP
+
+; +243. Only marked keys enter the lookup. The leaf at +24E preserves
+; ECX for the owner comparison at +253. Bit 169 is never set.
+FightCandidate PROC
+    mov ecx,191
+    bt qword ptr [rsp+40h],rax
+    setc dl
+    test dl,dl
+    jmp qword ptr [FightPresenceNext+16]
+FightCandidate ENDP
+
+FightLimit PROC
+    cmp ebp,192
+    jmp qword ptr [FightPresenceNext+24]
+FightLimit ENDP
+
+; Both exits require a successful FightRead on this unchanged R15.
+FightClear PROC
+    btr qword ptr [r13],r15
+    jmp qword ptr [FightPresenceNext+32]
+FightClear ENDP
+
+FightRetain PROC
+    xor ebp,ebp
+    bt qword ptr [r13],r15
+    setc bpl
+    jmp qword ptr [FightPresenceNext+40]
+FightRetain ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC

@@ -89,6 +89,7 @@ void *RelationAdmitOriginal{},*RelationProfileOriginal{},*RelationLookup{},*Rela
 void *SelectionOriginal{},*SelectionPirate{},*SelectionThird{},*SelectionAppend{},*SelectionAdvance{};
 
 void *PartyDispatchOriginal{},*PartyDispatchAccept{},*PartyDispatchNext{};
+void *FightPresenceNext[6]{};
 void *StageRoleOriginal{},*StageRolePlayers{},*StageRoleIndividual{};
 void *ThirdAreaOriginal{},*ThirdAreaLookup{},*ThirdAreaSkip{};
 void *ThirdActionOriginal{},*ThirdActionLookup{},*ThirdActionSkip{};

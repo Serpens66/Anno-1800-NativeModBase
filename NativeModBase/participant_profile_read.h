@@ -78,6 +78,14 @@ void VirtualListener4();
 void VirtualLoop();
 void SecondPartyAppend();
 void SelectionProfile();
+// Install all six together before a fight update can run.
+void FightMark();
+void FightRead();
+void FightCandidate();
+void FightLimit();
+void FightClear();
+void FightRetain();
+extern void *FightPresenceNext[6];
 void StageRoleProfile();
 extern void *StageRoleOriginal,*StageRolePlayers,*StageRoleIndividual;
 void PartyDispatchProfile();
