@@ -1455,6 +1455,20 @@ Two original routines ran against synthetic data before helper substitution in p
 
 In contrast, 73C5C0 / 73FE80 tests the SecondParty byte at FC0 after an unsigned bound of 168. With two alternating byte patterns and a third marking only Neutral, three sweeps of all 65,536 WORDs per image confirmed that values above 168 use byte 8. When selected, the callback appended the original object's GUID to a preallocated list. This does not register a new participant or exercise a live session.
 
+Six readers of Virtual at +1069 use Neutral (8) for the flag only when the unsigned input exceeds 168. Five receive a participant WORD in DX and compare the indexed byte with zero at +2F (`42 80 BC 00 69 10 00 00 00`). A set flag skips all calls. Otherwise, when owner +60 holds a listener, its slot +10 receives a pointer to the original WORD. A nonzero AL invokes the following call with the original owner and WORD.
+
+| Reader Ubisoft / Steam | Follow-up Ubisoft / Steam |
+| --- | --- |
+| 9D88D0 / 9DC220 | 9DB330 / 9DEC80 |
+| 9D9460 / 9DCDB0 | 9DB9B0 / 9DF300 |
+| F6CB40 / F704E0 | F6D1E0 / F70B80 |
+| 69441F0 / F3E2600 | 7C7270 / 7CABE0 |
+| 69C91D0 / F47B480 | 9DB170 / 9DEAC0 |
+
+E4FD30 / E536D0 reads the WORD from the object at owner +8, offset +A8. The same comparison at +30 skips directly to +67 on a set flag. The other path crosses a separate unwind range at +3E, calls E505A0 / E53F40 and then E51AD0 / E55470 with indices 0 through 3. These indices are independent of the participant ID.
+
+Local participant/build-virtual-tests.log exercises all six original branches for every WORD on both images with alternating, inverted and Neutral-only tables. Listener absent, rejecting and accepting cases use synthetic data. The seven downstream functions were replaced by argument and ordering checks. No actual action execution or in-game object lifetime was tested.
+
 The original builder 203EA90 / 2042440 ran with ten synthetic profile assets in forward and reverse order followed by an empty enumeration. The test supplied registry slot +28 and the Standard, Profile and Pirate getters. It prepared the same 169 existing rows with empty GUID lists before each pass. The native builder cleared all four classification arrays and ORed the profile flags. The check covered every byte in each array and sampled adjacent bytes on both images. Position 168 accumulated four GUIDs and all four flags in both orders. Its default changed from 104 to 107. Only the Human profile at position zero supplied GUID 101. FFFF was skipped. The empty pass cleared the flags. This fixture does not test native map cleanup, allocation or list growth. The indexed stores at 203EDBD / 204276D and the following three operations have no local upper bound. See the [cache lifecycle](enum-participant-statechains-20261215.md).
 
 A second run started with an empty map header at F60. In each input order the original builder inserted five sorted keys 0, 1, 8, 149 and 168 with capacity eight. Six GUIDs at 168 survived in input order. In the forward pass the fifth GUID arrived before inserting the lower keys. The outer rows and external GUID arrays used separate test allocators. Native 20A5950 / 20A9300 released the external list and cleared counts. The fixture released the outer buffer. Both allocation counts returned to zero. See local participant/build-growth-tests.log. Allocation failure, native cache destruction and an actual asset reload remain untested.
