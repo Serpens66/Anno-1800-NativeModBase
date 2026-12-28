@@ -470,10 +470,11 @@ struct Fixture {
         put(owner,0x10,+head);
         put(owner,0x20,+results);
         for(unsigned i=0;i<2;++i) {
-            put(simulation,0x48+(i+1)*8,+sessions[i]);
+            const auto slot=uint16_t(i?63:1);
+            put(simulation,0x48+slot*8,+sessions[i]);
             put(indexes[i],8,i?+indexes[0]:+sentinel);
             put(indexes[i],16,180023u+i);
-            put(indexes[i],20,uint16_t(i+1));
+            put(indexes[i],20,slot);
             put(sessions[i],0,+sessionTable);
             put(sessions[i],8,180023u+i);
             put(sessions[i],0x18,+simulation);
@@ -1044,9 +1045,10 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
     reinterpret_cast<void(*)(void*)>(jobImage+0x98580)(emptyDb);
     VERIFY(noId!=expectedBytes && noId!=fixedLast);
     Buffer goodMeta;
-    for(bool numbered:{false,true}) for(unsigned path=0;path<(numbered?8u:4u);++path) {
-        const bool withdrawn=path==5 || path==6; // Disable delivery or change only the XML receipt.
-        const bool missingLink=path==7;
+    for(bool numbered:{false,true}) for(unsigned path=0;path<(numbered?10u:4u);++path) {
+        // 6 before the fields, 7 before the manager, 8 before the writer.
+        const bool withdrawn=path>=5 && path<=8;
+        const bool missingLink=path==9;
         if (missingLink) {
             auto other=std::make_shared<nmb::region::ArchiveProjection>(*fixedDir->regions);
             other->mod4Sessions={180024u+65536u}; // same low WORD, different Session
@@ -1224,6 +1226,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         };
         worldBody=[&](void* source,void* arg)->Byte {
             if(source!=loader || arg!=pair || ++writers!=1) std::abort();
+            if (path==7) ++archive::src::pass.receipt;
             SessionOuter(managerCall,outerDb,context,worker_test::simulation);
             auto root=adapter::Scope::top;
             if(GetLastError()!=142 || !root || !root->saving || root->saving->sessionsConfirmed!=(path<2 || missingLink))
@@ -1232,6 +1235,17 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             return 1;
         };
         writeLog=nullptr;
+        if (path==8) {
+            ++archive::src::pass.receipt;
+            VERIFY(!adapter::stillActive(key,currentDir,currentDir->receipt) && adapter::exportBound(key,currentDir));
+            auto wrong=key;
+            ++wrong.generation;
+            VERIFY(!adapter::exportBound(wrong,currentDir));
+            wrong=key;
+            wrong.selected.control=loader+3;
+            VERIFY(!adapter::exportBound(wrong,currentDir) &&
+                   !adapter::exportBound(key,std::make_shared<archive::Directory>(*currentDir)));
+        }
         VERIFY(SessionOuter(outerCall,loader,pair,nullptr)==1);
         VERIFY(GetLastError()==413 && managers==1 && writers==1 && !adapter::Scope::top && writeLog &&
                !std::strcmp(writeLog,path<2 || missingLink?(numbered?"enum sessions joined without host field":
@@ -1247,7 +1261,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             Buffer records(data[0],data[1]);
             if (path==1) goodMeta=records;
             if (withdrawn) VERIFY((records==goodMeta)==!disabled);
-            if (path==6) archive::src::pass.receipt=directory->receipt;
+            if (withdrawn && !disabled) archive::src::pass.receipt=directory->receipt;
             VERIFY(!metaFields(jobImage,steamImage,outerDb,currentDir,&records,false,disabled,validOnly));
         }
         reinterpret_cast<void(*)(void*)>(jobImage+0x98580)(outerDb);
@@ -1279,12 +1293,12 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             reinterpret_cast<void(*)(void*)>(jobImage+0x53fe0)(fixture.nodes[i]+0x18);
             release(retained[i]);
         }
-        if(path==6) std::puts("Early withdrawal: fixed meta bytes retained, active 8/31, requirement 8, session IDs 35/12");
+        if(withdrawn && !disabled) std::printf("Early withdrawal %u: fixed meta bytes retained, active 8/31, requirement 8, session IDs 35/12\n",path);
         if(missingLink) std::puts("Missing Session link: cached 8 remains empty, ID 35 retained");
         if(disabled) std::puts("Disabled delivery: map 31, active 8/31 -> FFFF, requirement 8 -> 1, both session IDs absent, native success");
         if(path==4) std::puts("Meta Region: invalid ordinal rejected, native success preserved, session join unconfirmed");
         if(!path && numbered) std::puts("Session jobs: no host field, fixed IDs 35 and 12");
-        if(!path) std::puts("Session jobs: native 32-slot enumeration, both workers completed before list insertion");
+        if(!path) std::puts("Session jobs: native 64-slot enumeration at 1 and 63, both workers completed before list insertion");
         if(path==1) std::puts("Session jobs: second worker completed during native blocking wait");
         if(path==3) std::puts("Session jobs: stale receipt and foreign wait rejected");
     }

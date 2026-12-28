@@ -647,6 +647,21 @@ __declspec(noinline) inline void Loaded(void* loader) {
     SetLastError(result);
 }
 
+// XML withdrawal may precede the outer save or its manager call. A
+// previously confirmed SP world still owns its immutable snapshot until
+// beginWorld retires it. Only export it for this exact selected pair.
+inline bool exportBound(WorldKey key,const Lease& directory) {
+    if (!directory) return false;
+#ifdef NMB_FIXED_REGION_TRIAL
+    if (fixedSessions(*directory)) {
+        if (!enabled()) return false;
+        std::lock_guard lock(guard);
+        return active && active->directory==directory && active->matches(key,directory->receipt);
+    }
+#endif
+    return stillActive(key,directory,directory->receipt);
+}
+
 __declspec(noinline) inline uint8_t WriteWorld(void* loader,void* request) {
     // Scope all exits, including pass-through writes from a nested caller.
     Scope::Mask mask;
@@ -654,7 +669,7 @@ __declspec(noinline) inline uint8_t WriteWorld(void* loader,void* request) {
     auto error=GetLastError();
     auto view=currentArchive();
     auto key=view.directory ? exporting(loader,view.key) : WorldKey{};
-    const bool bound=view.directory && key==view.key && stillActive(key,view.directory,view.directory->receipt);
+    const bool bound=key==view.key && exportBound(key,view.directory);
     if (!bound || !view.snapshot) {
         if (!bound) log("enum archive skipped unbound write");
         SetLastError(error);
@@ -707,7 +722,7 @@ __declspec(noinline) inline void Manager(void* manager,void* db,void* context) {
     } else if (auto save=parent->saving; save && site(pc,0xa8a89f,0xa8e23f)) {
         auto key=exporting(const_cast<void*>(save->key.loader),save->key);
         frame.db=db;
-        if (key.manager==manager && stillActive(key,save->directory,save->directory->receipt) &&
+        if (key.manager==manager && exportBound(key,save->directory) &&
             save->writer.enter(key,save->request,db,context) &&
             save->writer.writeBeforeChildren(key,save->request,db,context,codec.lookup,
                 reinterpret_cast<native::BlobWriter>(image+0xb1840))) {
