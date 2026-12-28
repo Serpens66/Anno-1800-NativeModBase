@@ -683,8 +683,14 @@ void Initialize() {
         if (!socketCatalog) unavailableEnum(SocketCapability);
     }
     const auto fixedDemandMatches=[&] {
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+        return socketDemand() && socketCatalog && socketCatalog->regions.isFixed() &&
+            sessionsAvailable && nmb::enum_sources::cache_group::allocations &&
+            policies.wants(UniqueCapability) && policies.wants(TreeCapability) && policies.wants(NMB_CAP_FIXED_ITEMS);
+#else
         return !socketDemand() || (socketCatalog && sessionsAvailable==policies.wants(TreeCapability) &&
             bool(nmb::enum_sources::cache_group::allocations)==policies.wants(NMB_CAP_FIXED_ITEMS));
+#endif
     };
 #endif
     if (socketDemand()) {
@@ -771,7 +777,17 @@ void Initialize() {
 #endif
         socketCatalog=std::make_shared<nmb::enum_sources::Catalog>();
 #endif
-#if defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_TABLES)
+        // The private combined startup fixture must never report a partial
+        // set as a six-category activation. No shipping Region request yet.
+        if (!sessionsAvailable || !nmb::enum_sources::cache_group::allocations ||
+            !nmb::region::RegionTable::makeFixed(base,steam,socketCatalog->regions)) {
+            activation.store(NMB_CAP_UNAVAILABLE);
+            Log("fixed regional trial incomplete before hook creation\r\n");
+            return;
+        }
+        socketCatalog->sourceMode=NMB_SOURCE_SOCKETS_TREES_ITEMS;
+#elif defined(NMB_ENUM_REWARD_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
         // The controlled fixture supplies no ItemAllocation or FreeAreaType.
         socketCatalog->sourceMode=NMB_SOURCE_ALL;
 #elif defined(NMB_ENUM_TREES)
@@ -1025,6 +1041,12 @@ void Initialize() {
             status=MH_OK;
         } else status=MH_UNKNOWN;
     }
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_TABLES)
+    if (status==MH_OK && !fixedDemandMatches()) {
+        phase="fixed_region_trial_withdrawn";
+        status=MH_UNKNOWN;
+    }
+#endif
 #ifdef NMB_ENUM_SOCKETS
     if (status==MH_OK && socketDemand() && nmb::enum_sources::cache_group::walks) {
         phase="enum_reward_walk_activation_failed";

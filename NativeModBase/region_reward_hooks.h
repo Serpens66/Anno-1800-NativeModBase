@@ -115,8 +115,21 @@ public:
             (candidate_ && !candidate_->ready())) return false;
         for (const auto& spec:targets()) if (!registry.require(spec)) return false;
         registered_=true;
-        if (candidate_) pending_=&registry;
+        pending_=&registry;
         return true;
+    }
+    // The Region group may already own the complete resolver by the
+    // time the optional allocation display has passed its own checks.
+    bool attachAdjustment(const HookRegistry& registry,Byte* image,bool steam,Candidate::Target& slot) {
+        if (!registered_ || ready() || candidate_ || pending_!=&registry ||
+            !specs_[1].target || sites_!=profiles_[steam] || specs_[0].target!=image+sites_[0].rva ||
+            !unreserved(registry) || !check(Phase::Original)) return false;
+        if (candidate_.emplace(image,steam,&slot).ready()) return true;
+        candidate_.reset();
+        return false;
+    }
+    bool adjusted(const HookRegistry& registry) const noexcept {
+        return adjusted_ && (ready() || pending_==&registry) && unreserved(registry) && check(Phase::Enabled);
     }
     bool unchanged() const noexcept {return registered_ && !adjusted_ && check(Phase::Original);}
     bool prepared() const noexcept {return registered_ && check(Phase::Created);}

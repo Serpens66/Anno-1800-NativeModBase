@@ -5,6 +5,9 @@
 #include "free_area_consumers.h"
 #include "free_area_loader.h"
 #include "item_allocation_hook_check.h"
+#if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
+#include "enum_region_fields.h"
+#endif
 
 namespace nmb::free_area {
 // Private trial. Keep the extra rows outside the native Region. No
@@ -101,7 +104,16 @@ public:
         if (owner_ || !image || &registry==&reserved || !TreeLoader::sites(image,steam)) return false;
         auto pending=registry,claims=reserved;
         table_=image+(steam?0x52ef7a0:0x52ec070);
-        specs_=TreeLoader::specs(image,steam);
+#if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
+        // The RegionID capture wraps the same native read and its virtual
+        // reset. Never install a second reader when the cache owns this one.
+        constexpr TreeLoader::Adapter adapter=enum_sources::regional_fields::regionId;
+#else
+        constexpr TreeLoader::Adapter adapter=nullptr;
+#endif
+        specs_=TreeLoader::specs<adapter>(image,steam);
+        if constexpr (adapter!=nullptr)
+            if (!sharedEntry(registry,reserved,specs_.back())) return false;
         removal_={{
             {"FreeAreaType.Remove",image+(steam?0x8d4870:0x8d0f20),reinterpret_cast<void*>(remove),reinterpret_cast<void**>(&remove_),5,0x5d5},
             {"FreeAreaType.Cell",image+(steam?0x402460:0x3ff0e0),reinterpret_cast<void*>(cell),reinterpret_cast<void**>(&cell_),5,0x5b},
@@ -115,7 +127,7 @@ public:
         }
         claims.reserve(table_,0,72);
         if (claims.rejection() || !consumers_.stage(registry,pending,claims,image,steam,current) ||
-            !TreeLoader::require(pending,image,steam,loaderRows,log,Consumers::loading,lifecycle)) return false;
+            !TreeLoader::require<adapter>(pending,image,steam,loaderRows,log,Consumers::loading,lifecycle)) return false;
         registry=std::move(pending);
         reserved=std::move(claims);
         image_=image;

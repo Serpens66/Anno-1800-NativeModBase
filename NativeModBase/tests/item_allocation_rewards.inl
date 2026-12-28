@@ -386,8 +386,12 @@ int draw(Byte* image,bool steamBuild,Seed seed,Byte* bell,const Weights& isolate
     VERIFY(!plan.reserve(conflict) && MH_Initialize()==MH_OK);
     if (joint) {
         auto& routes=regional::routes.emplace(image,steamBuild,pool_test::resolvePool,regional::nativeResolve,
-            regional::get,regional::original,regional::guardRegion,regional::nativeRegion,slot);
+            regional::get,regional::original,regional::guardRegion,regional::nativeRegion);
         VERIFY(!routes.prepare(conflict) && routes.prepare(registry) && registry.hooks().size()==3);
+        VERIFY(!routes.attachAdjustment(conflict,image,steamBuild,*slot) &&
+               !routes.attachAdjustment(registry,image,!steamBuild,*slot) &&
+               routes.attachAdjustment(registry,image,steamBuild,*slot) &&
+               !routes.attachAdjustment(registry,image,steamBuild,*slot));
         VERIFY(!plan.reserve(registry) && routes.installAdjustment(registry)==MH_ERROR_UNSUPPORTED_FUNCTION);
         VERIFY(registry.create_all([](const nmb::HookSpec& spec) {
             return MH_CreateHook(spec.target,spec.detour,spec.original)==MH_OK;
@@ -429,7 +433,7 @@ int draw(Byte* image,bool steamBuild,Seed seed,Byte* bell,const Weights& isolate
         VERIFY(VirtualProtect(slot,sizeof *slot,PAGE_READWRITE,&previous));
         VERIFY(!routes.publish(&registry) && !routes.ready());
         VERIFY(VirtualProtect(slot,sizeof *slot,previous,&discard));
-        VERIFY(routes.publish(&registry) && routes.ready() && !routes.publish(&registry));
+        VERIFY(routes.adjusted(registry) && routes.publish(&registry) && routes.ready() && !routes.publish(&registry));
         regional::forward=true;
     }
     auto tls=*reinterpret_cast<uintptr_t*>(__readgsqword(0x58));
@@ -464,14 +468,8 @@ int draw(Byte* image,bool steamBuild,Seed seed,Byte* bell,const Weights& isolate
         // Region 31 selects the linked pool, whose two leaves then use
         // the allocation adjustments from this same resolver invocation.
         nmb::region::RegionTable names;
-        for (unsigned i=0;i<24;++i) {
-            NmbRegionAddition row{"Creator",""};
-            sprintf_s(row.name,"Extra%u",i);
-            row.id=uint16_t(12+i);
-            row.ordinal=uint16_t(8+i);
-            VERIFY(names.append(&row,1));
-        }
-        Node group{0,"RewardPools"},last{0,"Extra23"},number{0,"RewardPool","190130"};
+        VERIFY(nmb::region::RegionTable::makeFixed(image,steamBuild,names));
+        Node group{0,"RewardPools"},last{0,"Mod27"},number{0,"RewardPool","190130"};
         auto saved=root.child;
         root.child=&group;
         group.child=&last;

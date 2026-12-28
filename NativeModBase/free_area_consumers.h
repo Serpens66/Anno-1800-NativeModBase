@@ -4,8 +4,22 @@
 #include "enum_cache_scheduler.h"
 #include "enum_archive_live.h"
 #include "place_context.h"
+#if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
+#include "enum_reward_draw.h"
+#endif
 
 namespace nmb::free_area {
+// A shared entry must already belong to the cache in both registries.
+// The subsequent require() also checks detour, original slot and guards.
+inline bool sharedEntry(const HookRegistry& registry,const HookRegistry& claims,const HookSpec& spec) {
+    auto present=[&](const HookRegistry& source) {
+        for (auto& h:source.hooks())
+            if (h.target==spec.target) return !std::strcmp(h.id,spec.id);
+        return false;
+    };
+    return present(registry) && present(claims);
+}
+
 // Both XML readers require an active worker for the current selection.
 class Consumers {
     using Guard=item_allocation::HookCheck;
@@ -177,7 +191,13 @@ public:
         if(!CellPlan::requireCount(counter,image,steam,count,count_)) return false;
         const auto& region=(steam?nmb::place::Steam:nmb::place::Ubisoft).regionProperty;
         specs_={{
+#if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
+            // RewardHooks::regionView already routes the tree return PCs.
+            {"enum.reward.region",image+region.rva,reinterpret_cast<void*>(enum_sources::draw::Region),
+                reinterpret_cast<void**>(&enum_sources::draw::regionGetter),5,region.size},
+#else
             {"FreeAreaType.Region",image+region.rva,reinterpret_cast<void*>(regionProperty),reinterpret_cast<void**>(&region_),5,region.size},
+#endif
             {"FreeAreaType.Property",image+(steam?0x202a690:0x2026ce0),reinterpret_cast<void*>(property),reinterpret_cast<void**>(&getter_),5,0xfd},
             counter.hooks().front(),
             {"FreeAreaType.Neighbor",image+(steam?0xd76890:0xd72ef0),reinterpret_cast<void*>(neighbor),reinterpret_cast<void**>(&neighbor_),5,0x130},
@@ -187,6 +207,9 @@ public:
             {"FreeAreaType.Reader",image+(steam?0x22474a0:0x2243af0),reinterpret_cast<void*>(read),reinterpret_cast<void**>(&reader_),5,0x347},
             {}
         }};
+#if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
+        if (!enum_sources::draw::routes || !sharedEntry(pending,claims,specs_.front())) return false;
+#endif
         for(size_t i=0;i+1<specs_.size();++i)
             if(!pending.require(specs_[i]) || !claims.require(specs_[i])) return false;
         slot_.reset(static_cast<CellPlan::Target*>(enum_storage::allocate(image,sizeof(CellPlan::Target))));

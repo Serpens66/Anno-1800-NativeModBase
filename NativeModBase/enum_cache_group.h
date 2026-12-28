@@ -97,10 +97,10 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
     return true;
 }
 inline bool prepareAllocations(HookRegistry& registry,HookRegistry& claims,Byte* imageBase,bool steamProfile) {
-    if(owner!=&registry || !cache || allocations || draw::routes) return false;
+    if(owner!=&registry || !cache || allocations) return false;
     auto prior=registry;
     auto reserved=claims;
-    if(!allocations.emplace().stage(registry,reserved,imageBase,steamProfile)) {
+    if(!allocations.emplace().stage(registry,reserved,imageBase,steamProfile,draw::routes?&*draw::routes:nullptr)) {
         registry=std::move(prior);
         allocations.reset();
         return false;
