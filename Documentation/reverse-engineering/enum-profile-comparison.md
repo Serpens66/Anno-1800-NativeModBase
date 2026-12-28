@@ -1709,6 +1709,14 @@ The 98 calls and one jump occupy 81 unwind ranges. Of 99 sites, 87 have matching
 
 Matching was checked in address order for this revision. It does not by itself establish the meaning of relocated dependencies, the set of reachable keys, indirect references, or permission to widen any additional caller.
 
+### ParticipantID party value selection
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs reports four direct calls per image to 10CBBF0 / 10CF590, including E2DDD6 / E31776 and 10CC10D / 10CFAAD. Both originals begin by clearing five outputs. At +81 (`66 45 3B C2 0F 87 AE 00 00 00`) R8W is the target at message +2. The two eight-way switches at +420 and +440 choose the source instead only for a non-player source and player target. At +194 (`66 41 3B D2 0F 87 6C 02 00 00`) DX is the source. Keep R10W at 168, allowing the saved extra keys into +8B and +19E separately with a non-null game in RBP.
+
+For each 18h-byte entry, the selected property supplies a DWORD weight at +20h plus 12 times the action ordinal. The two weighted sums are divided by the nonzero total. The second average cannot exceed the first and message byte +10h forces equality. The original component, asset, blocked flag and UID requirements still apply.
+
+Local participant/party_values.inl and build-values3-tests.log cover 39,270 checks per build including 9,132 two-entry calculations with different components, 1:1 or 1:3 weights, staged activation and withdrawal. The initial expectation missed the upper clamp. Lower, higher and forced-equal cases are covered now. Property getter and three per-entry computations are simulated, relationship map empty. No claim for real per-entry evaluation, integration with the message builder, missing game, persistence or live effects.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

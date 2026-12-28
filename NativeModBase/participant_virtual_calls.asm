@@ -3,6 +3,8 @@ EXTERN PartyTagOriginal:QWORD
 EXTERN PartyTagBranch:QWORD
 EXTERN PartyTagLookupOriginal:QWORD
 EXTERN PartyTagLookupNext:QWORD
+EXTERN PartyValueOriginal:QWORD
+EXTERN PartyValueLookup:QWORD
 EXTERN PartyOfferOriginal:QWORD
 EXTERN PartyOfferNext:QWORD
 EXTERN PartyOfferReturn:QWORD
@@ -49,6 +51,26 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+; 10CBBF0 / 10CF590. Both WORDs are already on the stack.
+; The original player switches decide whether to use the second
+; lookup. Never carry a widened limit into that second comparison.
+PARTY_VALUE MACRO name, idx, key
+LOCAL stock
+name PROC
+    cmp key,170
+    jb stock
+    cmp key,191
+    ja stock
+    test rbp,rbp
+    jz stock
+    jmp qword ptr [PartyValueLookup + 8*idx]
+stock:
+    jmp qword ptr [PartyValueOriginal + 8*idx]
+name ENDP
+ENDM
+PARTY_VALUE PartyValueTarget,0,r8w
+PARTY_VALUE PartyValueSource,1,dx
+
 ; E2DA80 +260. Permit the optional peer calculation for a
 ; selected action only. Keep the existing option and message checks.
 PartyOfferPeer PROC
