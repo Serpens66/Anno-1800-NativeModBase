@@ -1564,6 +1564,14 @@ For the six empty nativeLabelCandidates lists in the historical ledger, the [Ubi
 
 These six calls share the parser used for IsChildOf. On each image the private filter binds seven return addresses before activation. The archive call at 25B714/25EA04 is excluded. Local participant/build-ai5-tests.log exercises the six XML calls and the archive call directly through their AX stores with supplied tokens, prior values and owner buffers. 546 checks per image include all 22 new names, Mod20, [NONE], Mod43 and Mod021 before, during and after permission. Full XML binders for those six calls and exceptional exits remain untested.
 
+### ParticipantID music state mapping
+
+The [earlier Ubisoft layout](enum-participant-specification-20261215.md) is consistent with Steam. The anno_research tag and twin probes (b7f674c as above) suggested 22D5B70/22D9520. The first 2Dh bytes alone have two normalized matches. Joining the three original ranges at +0, +2D and +132 through +266 and checking both label strings and all three participant table references identifies the nested ThirdPartyStateMapping reader. Local participant/music.py also checks seven paired lifetime ranges. Owner copy 22D8300/22DBCB0 passes subviews at +98 to 22D5ED0/22D9880. Their direct jumps reach identical 181-byte bodies at 7773A90/1849B280. These copy 169 DWORDs followed by the fields starting at +2A4 through the QWORD at +2D8.
+
+If the group is absent, the nested XML reader leaves its array alone. Otherwise it initializes each cell from R8 or a default, then processes ThirdParty_StateChoice if present. At +104 the loop ends at 169 (81 FF A9 00 00 00 0F 82 53 FF FF FF). The DWORD at +2A4 is ThirdParty_StateGroup. TimeoutAfterThirdPartyMusicPlay follows at +2A8.
+
+Local participant/build-mu2-tests.log uses prepared XML nodes, a zero default stub and native nested reader and copy. With no group all 169 prefilled values remained 1900. With a group, Mod20 accepted 800 and explicit zero. A missing row and a present row without a choice both retained 1168 from the parent. Without a parent Mod20 accepted 707. Mod21 had no effect. The group value was 413 in the result and copy, 404 in the parent. Outer reset, default initialization, real audio selection and additional rows are outside this test.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
