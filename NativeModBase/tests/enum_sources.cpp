@@ -1,5 +1,6 @@
 #include "offline_image.h"
 #include "../profiles.h"
+#define NMB_FIXED_REGION_TRIAL
 #include "../enum_archive_live.h"
 #include "../enum_archive_session_hooks.h"
 #include "../enum_archive_session.h"

@@ -802,6 +802,83 @@ int producerCases(Byte* jobImage,bool steamImage,const archive::Lease& directory
     }
     return 0;
 }
+// The outer write uses the real manager call window. On input supply the
+// manager scope around the same FileDB records, without a world bootstrap.
+int metaFields(Byte* base,bool steamImage,void* db,const archive::Lease& directory,Buffer* bytes,bool invalidWrite=false) {
+    namespace live=archive::live;
+    auto settings=reinterpret_cast<void(*)(Settings*,void*)>(base+(steamImage?0x118a890:0x1186ef0));
+    auto requirement=reinterpret_cast<void(*)(void*,void*,Requirement*)>(base+(steamImage?0x190cb40:0x1909180));
+    if (!bytes) {
+        Word values[]{1,7,8,31};
+        Row row{73,0,8,4,values,{}};
+        Settings object{0,2,3,31,8,5,8,9,10,3,0,1234,17,0,&row,&row+1,&row+1,2,1,{}};
+        VERIFY(live::sessions::metaRegions(db,false)==&directory->regions->active);
+        {
+            live::Scope nested;
+            VERIFY(!live::sessions::metaRegions(db,false));
+        }
+        codec.begin(db,"MapGeneratorSettings");
+        settings(&object,db);
+        codec.end(db);
+        codec.begin(db,"Requirements");
+        const Word ordinal=invalidWrite?32:8;
+        Requirement source{ordinal,0,2,3,0,17};
+        requirement(db,nullptr,&source);
+        codec.end(db);
+        VERIFY(live::Scope::top->invalidRegion==invalidWrite && source.region==ordinal && values[2]==8 && values[3]==31);
+        // Deliberately malformed second input, isolated from the good row.
+        codec.begin(db,"InvalidRequirements");
+        codec.begin(db,"");
+        codec.begin(db,"Region");
+        Word outside=36;
+        codec.field(db,"id",&outside,1);
+        codec.end(db);
+        codec.end(db);
+        codec.end(db);
+        return 0;
+    }
+    alignas(16) Byte input[0xd8]{};
+    reinterpret_cast<void*(*)(void*)>(base+0x982f0)(input);
+    auto parse=reinterpret_cast<bool(*)(void*,const void*,uint32_t)>(base+0x99120);
+    VERIFY(parse(input,bytes->data(),uint32_t(bytes->size())) && codec.open(input,"MetaGameManager"));
+    live::Loading load;
+    load.path=archive::mode::Path::Saved;
+    load.seen=true;
+    load.world.key.generation=directory->generation;
+    load.world.directory=directory;
+    live::Scope parent;
+    parent.loading=&load;
+    live::Scope frame;
+    frame.db=input;
+    frame.directory=directory.get();
+    VERIFY(!live::sessions::metaRegions(db,true) && !live::sessions::metaRegions(input,false));
+    load.world.key.generation++;
+    VERIFY(!live::sessions::metaRegions(input,true));
+    load.world.key.generation--;
+    VERIFY(live::sessions::metaRegions(input,true)==&directory->regions->active);
+    Word values[4]{};
+    Row row{0,0,8,4,values,{}};
+    Settings result{};
+    result.begin=&row;
+    result.end=result.capacity=&row+1;
+    VERIFY(codec.open(input,"MapGeneratorSettings"));
+    settings(&result,input);
+    codec.pop(input);
+    VERIFY(!load.invalid && result.region==31 && row.profile==73 && row.count==4 &&
+           values[0]==1 && values[1]==7 && values[2]==8 && values[3]==31);
+    VERIFY(codec.open(input,"Requirements"));
+    Requirement dest{};
+    requirement(input,nullptr,&dest);
+    codec.pop(input);
+    VERIFY(!load.invalid && dest.region==8 && dest.type==2 && dest.level==3 && dest.amount==17);
+    VERIFY(codec.open(input,"InvalidRequirements"));
+    requirement(input,nullptr,&dest);
+    codec.pop(input);
+    VERIFY(load.invalid && dest.region==1 && !live::sessions::metaRegions(input,true));
+    codec.pop(input);
+    reinterpret_cast<void(*)(void*)>(base+0x98580)(input);
+    return 0;
+}
 // Use the original job constructor, counter and completed wait. The test
 // supplies the owner, nonblocking group storage and submission order.
 int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,const Buffer& expectedBytes,const Buffer& otherBytes,const Buffer& fixedLast) {
@@ -930,7 +1007,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
     io::Writer occupied(key,pair,io::RequestPair(pair),missing,io::Writer::Policy::AllowMissing);
     VERIFY(occupied.enter(key,pair,db,context) &&
            !occupied.writeBeforeChildren(key,pair,db,context,codec.lookup,nullptr));
-    for(bool numbered:{false,true}) for(unsigned path=0;path<4;++path) {
+    for(bool numbered:{false,true}) for(unsigned path=0;path<(numbered?5u:4u);++path) {
         const archive::Lease currentDir=numbered?fixedDir:directory;
         const auto currentSnapshot=numbered?missing:snap;
         namespace hooks=archive::live::sessions;
@@ -995,7 +1072,10 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             VERIFY(managerFrame.db==outerDb && managerFrame.directory==currentDir.get() &&
                    managerFrame.sessionContext==context && managerFrame.outer->saving &&
                    managerFrame.outer->saving->writer.emittedFor(key,pair,outerDb,context,currentSnapshot));
-            if (numbered) VERIFY(io::InitialManager(outerDb,codec.lookup));
+            if (numbered) {
+                VERIFY(io::InitialManager(outerDb,codec.lookup));
+                VERIFY(!metaFields(jobImage,steamImage,outerDb,currentDir,nullptr,path==4));
+            }
             worker_test::Blocking barrier;
             worker_test::blocking=&barrier;
             put(group,0,&barrier.ready);
@@ -1073,7 +1153,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             SessionCall(joined-12,path==3?otherOwner:owner);
             if(signal.joinable()) signal.join();
             VERIFY(barrier.entered==state.delay && !archive::read<unsigned>(group,16));
-            const auto expectedPhase=path<2?Phase::Joined:Phase::Failed;
+            const auto expectedPhase=path<2 || path==4?Phase::Joined:Phase::Failed;
             VERIFY(managerFrame.phase==expectedPhase);
             put(group,0,uintptr_t{});
             put(group,8,uintptr_t{});
@@ -1110,6 +1190,12 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         adapter::write=oldWrite;
         adapter::meta=oldMeta;
         codec.end(outerDb);
+        if (numbered && path<2) {
+            reinterpret_cast<void(*)(void*)>(jobImage+0x993e0)(outerDb);
+            auto data=archive::read<Byte**>(outerDb,0x58);
+            Buffer records(data[0],data[1]);
+            VERIFY(!metaFields(jobImage,steamImage,outerDb,currentDir,&records));
+        }
         reinterpret_cast<void(*)(void*)>(jobImage+0x98580)(outerDb);
         put(request,0x78,+db);
         put(request,0x80,db+1);
@@ -1137,6 +1223,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             reinterpret_cast<void(*)(void*)>(jobImage+0x53fe0)(fixture.nodes[i]+0x18);
             release(retained[i]);
         }
+        if(path==4) std::puts("Meta Region: invalid ordinal rejected, native success preserved, session join unconfirmed");
         if(!path && numbered) std::puts("Session jobs: no host field, fixed IDs 35 and 12");
         if(!path) std::puts("Session jobs: native 32-slot enumeration, both workers completed before list insertion");
         if(path==1) std::puts("Session jobs: second worker completed during native blocking wait");

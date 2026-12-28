@@ -341,6 +341,7 @@ struct Scope {
     // stack frame with workers or inherit it across nested managers.
     enum class Phase { Idle, Enumerating, Waiting, Joined, Failed };
     Phase phase{};
+    bool invalidRegion{};
     const void* sessionContext{};
     const Byte* sessionOwner{};
     std::unique_ptr<SessionJobs> jobs;
@@ -669,7 +670,7 @@ __declspec(noinline) inline void Manager(void* manager,void* db,void* context) {
     meta(manager,db,context);
     if (frame.sessionContext) {
         auto result=GetLastError();
-        parent->saving->sessionsConfirmed=frame.phase==Scope::Phase::Joined;
+        parent->saving->sessionsConfirmed=frame.phase==Scope::Phase::Joined && !frame.invalidRegion;
         frame.jobs.reset();
         SetLastError(result);
     }
@@ -712,6 +713,9 @@ inline const Entry entries[]{
 };
 struct Check { size_t u,s; const char* bytes; };
 inline constexpr Check helpers[]{
+#ifdef NMB_FIXED_REGION_TRIAL
+    {0x99720,0x99720,"\x48\x89\x5c\x24\x08\x48\x89\x6c\x24\x10\x48\x89\x74\x24\x18\x57"},
+#endif
     {0x98f20,0x98f20,"\x48\x89\x5c\x24\x10\x48\x89\x74\x24\x18\x57\x48\x83\xec\x40\x48"},
     {0x99860,0x99860,"\x48\x89\x5c\x24\x08\x48\x89\x6c\x24\x10\x48\x89\x74\x24\x18\x57"},
     {0x98ec0,0x98ec0,"\x48\x89\x5c\x24\x10\x48\x89\x74\x24\x18\x57\x48\x83\xec\x20\x48"},

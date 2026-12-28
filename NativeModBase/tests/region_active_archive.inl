@@ -183,7 +183,7 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     // retain the original SessionRole tail and matching epilogue.
     VERIFY(hook(isSteam?0x148f7b7:0x148bdf7,base+(isSteam?0x14900ad:0x148c6ed)));
     requirementPC=base+(isSteam?0x1466b80:0x14631c0);
-    VERIFY(hook(isSteam?0xbdb720:0xbd7d80,requirementField,reinterpret_cast<void**>(&direct)));
+    auto requirementTarget=base+(isSteam?0xbdb720:0xbd7d80);
     mapPC=base+0x1186f61+shift;
     integer=reinterpret_cast<List::Integer>(base+0x99720);
     VERIFY(hook(isSteam?0x7d4930:0x7d0fc0,mapField,reinterpret_cast<void**>(&numeric)));
@@ -552,10 +552,13 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
     adapter::steam=previousProfile;
     adapter::codec=previousCodec;
     auto rowTarget=base+(isSteam?0xbd8a80:0xbd50e0);
-    for(auto pc:{constructionRead,constructionWrite,static_cast<void*>(rowTarget)}) {
+    for(auto pc:{constructionRead,constructionWrite,static_cast<void*>(rowTarget),static_cast<void*>(requirementTarget)}) {
         VERIFY(MH_DisableHook(pc)==MH_OK && MH_RemoveHook(pc)==MH_OK);
     }
     sessionHooks::regionRow=nullptr;
+    sessionHooks::requirement=nullptr;
+    VERIFY(hook(requirementTarget-base,requirementField,reinterpret_cast<void**>(&direct)));
+    VERIFY(MH_EnableHook(requirementTarget)==MH_OK);
     originalRow=nullptr;
     VERIFY(hook(rowTarget-base,item,reinterpret_cast<void**>(&originalRow)));
     VERIFY(MH_EnableHook(rowTarget)==MH_OK);

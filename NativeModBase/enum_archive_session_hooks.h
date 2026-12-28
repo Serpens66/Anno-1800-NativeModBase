@@ -156,11 +156,67 @@ inline void Child(void* task) {
     SetLastError(error);
 }
 
+#ifdef NMB_FIXED_REGION_TRIAL
+// Only the synchronous manager may lend its selected projection. Session
+// jobs use separate FileDBs, even when they run on the submitting thread.
+inline const region::ActiveRegions* metaRegions(void* db,bool reading) {
+    auto frame=Scope::top;
+    if (!frame || !frame->outer || frame->db!=db || !frame->directory ||
+        !fixedSessions(*frame->directory) || !enabled() ||
+        frame->directory->receipt!=src::pass.published()) return nullptr;
+    auto& dir=*frame->directory;
+    if (reading) {
+        auto load=frame->outer->loading;
+        if (!load || !load->seen || load->invalid || load->path!=mode::Path::Saved ||
+            load->world.directory.get()!=&dir || load->world.key.generation!=dir.generation) return nullptr;
+    } else {
+        auto save=frame->outer->saving;
+        if (!save || save->directory.get()!=&dir || !frame->sessionContext ||
+            !stillActive(save->key,save->directory,dir.receipt) ||
+            !save->writer.emittedFor(save->key,save->request,db,frame->sessionContext,save->snapshot)) return nullptr;
+    }
+    return &dir.regions->active;
+}
+inline void rejectMetaRegion(bool reading) {
+    if (reading) Scope::top->outer->loading->invalid=true;
+    else Scope::top->invalidRegion=true;
+    log("enum archive invalid Region field");
+}
+inline region::ActiveRegions::Numeric requirement{};
+inline void Requirement(void* db,const char* key,uint16_t* value,uint16_t fallback) {
+    auto error=GetLastError();
+    if (image && site(_ReturnAddress(),0x14631c0,0x1466b80) && db && value && key &&
+        fallback==1 && !std::strcmp(key,"Region")) {
+        const bool reading=read<uint8_t>(db,off::FileDb::reading.offset)!=0;
+        if (auto routes=metaRegions(db,reading)) {
+            SetLastError(error);
+            auto integer=reinterpret_cast<region::ActiveRegions::Integer>(image+0x99720);
+            if (!(reading ? routes->readRequirement(codec,integer,db,*value) :
+                  routes->writeRequirement(codec,requirement,db,*value))) rejectMetaRegion(reading);
+            return;
+        }
+    }
+    SetLastError(error);
+    requirement(db,key,value,fallback);
+}
+#endif
 inline region::ActiveRegions::Original regionRow{};
 inline void RegionRow(void* db,uint16_t* ordinal) {
     auto error=GetLastError();
     auto pc=_ReturnAddress();
     if (image && db && ordinal) {
+#ifdef NMB_FIXED_REGION_TRIAL
+        const bool importing=site(pc,0x1190cf9,0x1194699);
+        if ((importing || site(pc,0x1191636,0x1194fd6)) &&
+            importing==bool(read<uint8_t>(db,off::FileDb::reading.offset))) {
+            if (auto routes=metaRegions(db,importing)) {
+                SetLastError(error);
+                if (!(importing ? routes->read(codec,regionRow,db,ordinal) :
+                      routes->write(codec,regionRow,db,ordinal))) rejectMetaRegion(importing);
+                return;
+            }
+        }
+#endif
         if (site(pc,0x148bdef,0x148f7af)) {
             if (auto route=SessionWrites::Frame::construction(db)) {
                 SetLastError(error);
@@ -308,6 +364,9 @@ inline void Deserialize(void* manager,void* db,void* context) {
 }
 
 inline const Entry targets[]{
+#ifdef NMB_FIXED_REGION_TRIAL
+    target(0xbd7d80,0xbdb720,"\x48\x89\x5c\x24\x10\x48\x89\x74\x24\x18\x57\x48\x83\xec\x20\x80","enum.meta.requirement",Requirement,requirement),
+#endif
     target(0x72a340,0x72dc00,"\x4c\x89\x44\x24\x18\x48\x89\x54\x24\x10\x48\x89\x4c\x24\x08\x55","enum.session.restore",Restore<false>,restore),
     target(0x72a060,0x72d920,"\x48\x89\x5c\x24\x08\x48\x89\x74\x24\x10\x4c\x89\x44\x24\x18\x55","enum.session.restorePath",Restore<true>,restorePath),
     target(0x72b090,0x72e950,"\x4c\x89\x44\x24\x18\x48\x89\x54\x24\x10\x48\x89\x4c\x24\x08\x55","enum.session.parse",Parse,parse),
@@ -325,6 +384,11 @@ inline const Entry targets[]{
     target(0xbd50e0,0xbd8a80,"\x48\x89\x74\x24\x10\x57\x48\x83\xec\x20\x48\x8b\xfa\x4c\x8b\xc2","enum.session.regionRow",RegionRow,regionRow),
 };
 inline constexpr unsigned edges[][4]{
+#ifdef NMB_FIXED_REGION_TRIAL
+    {0x1190cf4,0x1194694,0xbd50e0,0xbd8a80},
+    {0x1191631,0x1194fd1,0xbd50e0,0xbd8a80},
+    {0x14631bb,0x1466b7b,0xbd7d80,0xbdb720},
+#endif
     {0x72eae7,0x7323a7,0x72a060,0x72d920},
     {0x72a167,0x72da27,0x72b090,0x72e950},
     {0x72eb35,0x7323f5,0x72a340,0x72dc00},
