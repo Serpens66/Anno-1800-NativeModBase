@@ -1455,6 +1455,12 @@ Two original routines ran against synthetic data before helper substitution in p
 
 In contrast, 73C5C0 / 73FE80 tests the SecondParty byte at FC0 after an unsigned bound of 168. With two alternating byte patterns and a third marking only Neutral, three sweeps of all 65,536 WORDs per image confirmed that values above 168 use byte 8. When selected, the callback appended the original object's GUID to a preallocated list. This does not register a new participant or exercise a live session.
 
+Two WORDs on the same owner select an object. Setter 9B7900 / 9BB250 uses the signed 16-byte row search at 9B4760 / 9B80B0 on the range at +30/+38. On a hit it writes +72 (`66 89 7B 72`). On a miss it keeps that WORD. Byte +90 records whether the effective value differs from +70. Even 169 and 192 can be set if explicitly present. One direct setter call is 1831C5C / 183561C. A separate path at 9B2CD0 / 9B6620, event value 4, bounds a source index at 15, then looks up a distinct WORD. When the index matches +200 of that source and the membership test succeeds for a changed value, it writes both +72 and +70 at 9B2FE8 / 9B6938. This does not equate the index with a participant ID.
+
+9B9300 / 9BCC50 selects +70 when DL is nonzero and +72 otherwise. The limit at +17 (`B9 A8 00 00 00`) rejects unsigned WORDs above 168 before the two searches. 9DC170 / 9DFAC0 finds the row. Its QWORD at +8 must differ from the value at 62BC4D8 / 62C17A8. A second lookup at 901C70 / 9055C0 uses that key in the directory derived from 62D0988 / 62D5C58. A missing row, missing key or nonzero object byte +AA returns null.
+
+Local participant/build-ctx2-tests.log covers all WORD inputs with 191 supplied rows excluding 169 and then seven rows with three distinct result objects. Original limits were tested before and after a private override for 170 through 191. Both fields then resolved 170 and 191 separately and rejected 169 and 192 even with supplied keys. Disabling the object for 170 did not disable 191. Fixtures supply sorted rows and a single bucket. This is not a test of normal map population, local control, extra player slots or downstream consumers.
+
 The selection at 27F3EC0 / 27F77A0 takes a result buffer in RDX. With a supplied context it first appends the current WORD at TLS +1574. The list starts at context +E8 through the pointer at lookup result +10. Each node supplies its WORD at +10. The three byte comparisons (`42 80 BC 00`, displacement, zero) have different fallback indices.
 
 | Relative site | Field | Above 168 | Result when set |
