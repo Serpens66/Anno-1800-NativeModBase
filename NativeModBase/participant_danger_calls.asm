@@ -53,6 +53,7 @@ GridLayer ENDP
 EXTERN ThreatOriginal:QWORD
 EXTERN ThreatNext:QWORD
 EXTERN ThreatReturn:QWORD
+EXTERN PartyRemovalReturn:QWORD
 ThreatSelector PROC
     movzx eax,word ptr [rsp+0f0h]
     cmp ax,169
@@ -80,7 +81,14 @@ ThreatSource PROC
     ja stock
     mov rax,[rsp+48h]
     cmp rax,[ThreatReturn]
+    je admit
+    ; 1080BD1 / 1084571 checks whether the existing relationship
+    ; vetoes removal. Do not widen unrelated callers or a null game.
+    cmp rax,[PartyRemovalReturn]
     jne stock
+    test rcx,rcx
+    jz stock
+admit:
     mov eax,191
     jmp qword ptr [ThreatNext+24]
 stock:
