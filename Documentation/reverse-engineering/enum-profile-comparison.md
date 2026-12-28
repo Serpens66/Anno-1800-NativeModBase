@@ -1423,6 +1423,26 @@ A separate compatibility experiment kept the original owner call and used FileDB
 
 For each image, 195 inputs (empty, all 169, all 192 and each single physical bit) times two sale states, two writers and two readers gave 1,560 reads. The stock owner recovered its original permissions and the following marker in both formats. With no additional rights or with sale off, the two writers produced identical bytes. On active sales the test reconstructed the high bits in a local copy and re-encoded the extended cases byte for byte. It treated an absent field as zero even for a full old mask. On inactive sales it set all additional bits after the owner reset. These are fixture assumptions. The old 169 digits alone cannot express whether newly introduced participants should be included. No in-game purchase, malformed extension data or preservation by a stock re-save was tested.
 
+#### ParticipantID scope and wider masks
+
+The local participant/test.cpp fixture ran the following original code before installing any test helpers in each pinned image. It verified that the TLS offsets 1568 through 1587 fell inside its own thread-local byte array. Addresses are Ubisoft / Steam RVAs.
+
+- EC7F0 / ED770, EC870 / ED7F0, 688AE90 / 68A5A40 and the jump alias 21B050 / 21E3F0 each processed all 65,536 saved WORDs with their complement as current value. Only decimal 169 skipped the write to TLS+1574. The other values include FFFF and out-of-domain ordinals. Restoring a WORD does not validate an identity.
+- ECC90 / EDC10 entered two nested scopes. EC6F0 / ED670 and EC770 / ED6F0 restored them in reverse order. The 192 cases per image combine two inputs from {0, 8, 168, 169, 170, 191, 192, FFFF hex} with a null, type 7 or ordinary inner context. Null and type 7 cleared both context pointers. The flag at TLS+1570 changed only with the manually supplied active flag. The saved context was restored even when 169 skipped the participant write.
+- 21B0B0 / 21E450 saved each of the eight inputs and installed FFFF. A saved pointer of one skipped context restoration independently of the participant. These direct calls do not exercise game-thread initialization, exception dispatch or all inline cleanup paths. See the [scope inventory](enum-participant-specification-20261215.md).
+
+A follow-up archive experiment used the complete old mask as the default for additional permissions. With all 169 low bits set the absent DWORD means all 22 high permissions. Otherwise it means none. A stored zero can therefore restrict a full low mask to its original buyers. 1,584 reads per build include the previous combinations plus a single missing low bit at either end and a full low mask with only bit 191 added. Re-encoding every active offer after the experimental read reproduced the input bytes. These checks cover valid fields in an isolated FileDB group, with additional bits reconstructed locally.
+
+The paired width check (local participant/width.py) matched 39 selected normalized ranges and compared individual byte windows in a separate seller. The two pool allocation methods were disambiguated by their constructor calls. With 169 reserved, the first extra position is 170. The following limits describe contiguous bit positions, not approved identity counts.
+
+| New positions | Physical words | Layout constraints on both profiles |
+| --- | --- | --- |
+| 170 through 191 (22) | 3 | Mask size 24 bytes. Profile builder 203EA90 / 2042440 sign-extends the WORD at +2C and indexes four adjacent 169-byte arrays at FC0, 1069, 1112 and 11BB. Even position 170 overlaps the next array or exceeds the last. |
+| 170 through 255 (86) | 4 | An inline fourth QWORD reaches the Season field at +200, Sellable pool index at +40 and Attacker coordinates at +60. See 2385ECF / 238987F, CD0342 / CD3CE2 and CF45E7 / CF7F87. The Sellable and Attacker slot strides are 48 and A0 hex at CD02CA / CD3C6A and CC63FA / CC9D9A. |
+| 170 through 256 (87) | 5 | In 6BC41B0 / F620E20 the temporary masks start at stack offsets 70 and 90 hex. Five words at those offsets overlap each other and the XMM6 save area at B0. XMM6 is restored before mask creation at 6BC4307 / F620F7F, so address overlap alone does not establish a live register conflict. Four words fit the spacing but the original clears and copies cover only three. |
+
+Both seller bodies span six adjacent unwind ranges. The guard at 6BC43AC / F621027 is `48 81 FF A9 00 00 00`. The two builds differ before the bit shift. The identical copy window starts at 6BC43D3 / F621047 and the setter calls at 6BC43FF / F621073 target DABE50 / DAF7F0. This comparison checks selected instructions and destinations, not identical whole bodies. The [mask lifetime audit](enum-participant-mask-width-20261215.md) describes the additional copy, destruction, pool and caller obligations for wider inline layouts. Separate storage would require its own lifetime and access checks. No wider owner ran in the game.
+
 ### Area keys across two saved worlds
 
 The two pinned images above ran the original FileDB parser at 99120 and group reader at 99350 over two complete, unmodified Ubisoft single-player data members. Local disposable inputs in ModDrafts/EnumLab/out, SHA-256 of the extracted members
