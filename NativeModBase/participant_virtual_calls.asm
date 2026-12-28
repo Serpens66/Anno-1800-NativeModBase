@@ -3,6 +3,7 @@ EXTERN PartyTagOriginal:QWORD
 EXTERN PartyTagBranch:QWORD
 EXTERN PartyTagLookupOriginal:QWORD
 EXTERN PartyTagLookupNext:QWORD
+EXTERN PartyActionReturn:QWORD
 EXTERN PartyTagReturn:QWORD
 EXTERN PartyRefreshOriginal:QWORD
 EXTERN PartyRefreshLookup:QWORD
@@ -58,8 +59,8 @@ stock:
     jmp qword ptr [PartyTagOriginal]
 PartyTagFilter ENDP
 
-; E2E580 +23 after the game check. Limit the change to the tag
-; builder. The original key save and registry checks follow.
+; E2E580 +23 after the game check. Admit the tag builder and the
+; two scoped/direct action pairs. Keep the key save and registry checks.
 PartyTagLookup PROC
     cmp cx,170
     jb stock
@@ -67,7 +68,16 @@ PartyTagLookup PROC
     ja stock
     mov rax,[rsp+28h]
     cmp rax,[PartyTagReturn]
+    je admit
+    cmp rax,[PartyActionReturn]
+    je admit
+    cmp rax,[PartyActionReturn+8]
+    je admit
+    cmp rax,[PartyActionReturn+16]
+    je admit
+    cmp rax,[PartyActionReturn+24]
     jne stock
+admit:
     mov eax,191
     jmp qword ptr [PartyTagLookupNext]
 stock:

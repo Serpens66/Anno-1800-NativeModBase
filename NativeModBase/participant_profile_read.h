@@ -10,6 +10,7 @@ void HostileFilter();
 void HostileObject();
 extern void *HostileOriginal[3],*HostileNext[4];
 bool HostileProfile(void* owner,uint16_t id,bool excludePirates) noexcept;
+extern void *PartyActionReturn[4];
 void PartyTagFilter();
 void PartyTagLookup();
 extern void *PartyTagOriginal,*PartyTagBranch,*PartyTagLookupOriginal,*PartyTagLookupNext,*PartyTagReturn;

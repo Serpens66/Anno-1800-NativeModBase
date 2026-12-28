@@ -1664,6 +1664,19 @@ E2E580 / E31F20 has 20 references per image. After its game checks, +23 (`B8 A8 
 
 Local participant/party_tag.inl, context.asm and build-tag2-tests.log cover 4,830 calls per image with 190 entries. Players 0–7, IDs 168–192, absent or mismatched profiles, direct lookup, blocked participants, missing UID, property types 1 and 2, withdrawal. Session, area, configuration lookup and property access simulated. The lab captures zero or one entry at +512 and returns through the original epilogue at +1753. No allocation, subsequent processing, audible output or semantic identification of 39h verified.
 
+### ParticipantID party action callbacks
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and original byte checks locate four data references at 511DB08, 511DA68, 511DB48, 511DA08 / 5121198, 51210F8, 51211D8, 5121098. For the lookup described above, additionally admit these four returns for 170–191.
+
+| Callback RVAs | Return offset | Input WORDs and destination |
+| --- | --- | --- |
+| D875B0 / D8AF50 and D876B0 / D8B050 | +68 scoped, +12 direct | Look up +1A. Pass +18 and +1C to E2E210 / E31BB0. |
+| D878E0 / D8B280 and D879E0 / D8B380 | +68 scoped, +12 direct | Look up +18. Pass +1A to E2D330 / E30CD0. |
+
+Scoped callbacks use ECC90 / EDC10 with message +20. The participant at TLS +1574 is restored unless its saved value was 169. Session and associated pointer use +1580 and +1568. The original code restores the temporary byte at +1570 when it changed it. E2D330 / E30CD0 builds a one-element list for E2D3A0 / E30D40. First WORD FFFF leaves the previous list in place. Otherwise the tested inline list at component +70 receives that WORD with size 1 at +80.
+
+Local participant/party_actions.inl and build-act2-tests.log cover 7,200 calls per build with 1,200 captured destinations. Prior IDs 8, 169, 170 and 191, separate context IDs 180 or 181, peer 170 or 191, type 7, blocked, missing UID, missing component, inactive and withdrawn limits. Another 200 calls with the original second setter produced 138 single-entry writes and preserved adjacent bytes. Prepared objects. No growth, dispatch through an actual game queue, execution of E2E210 or live effect verified.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
