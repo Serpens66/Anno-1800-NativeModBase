@@ -88,6 +88,13 @@ void *RosterOriginal{},*RosterBranch{},*ProgressOriginal{},*ProgressLookup{},*In
 void *RelationAdmitOriginal{},*RelationProfileOriginal{},*RelationLookup{},*RelationCheck{},*RelationAdvance{};
 void *SelectionOriginal{},*SelectionPirate{},*SelectionThird{},*SelectionAppend{},*SelectionAdvance{};
 
+void *SelectionRowOriginal[2]{},*SelectionRowBranch[2][4]{};
+unsigned SelectionRowKind(void* owner,uint16_t id) noexcept {
+    nmb::participant::ProfileFlags flags;
+    if (!nmb::participant::readers.read(owner,id,flags)) return 0;
+    return flags.pirate?1u:flags.thirdParty?2u:3u;
+}
+
 void* SelectProfile(void* owner,uint16_t id) noexcept {
     nmb::participant::ProfileFlags flags;
     if (!nmb::participant::readers.read(owner,id,flags)) return SelectionAdvance;

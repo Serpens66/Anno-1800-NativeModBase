@@ -734,6 +734,33 @@ stock:
     jmp qword ptr [SelectionOriginal]
 SelectionProfile ENDP
 
+; 27F0F90 and 27F1420 +71. The first list element comes from TLS,
+; before the builder groups the remaining nodes. CX is already saved.
+; Both non-pirate row paths need the object in RCX. Skip missing rows
+; without incrementing the output count in R13D.
+EXTERN SelectionRowKind:PROC
+EXTERN SelectionRowOriginal:QWORD
+EXTERN SelectionRowBranch:QWORD
+SELECTION_ROW MACRO name,idx
+LOCAL stock
+name PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    xchg rcx,rdx
+    call SelectionRowKind
+    mov eax,eax
+    lea rdx,SelectionRowBranch+idx*32
+    mov rcx,[r15]
+    jmp qword ptr [rdx+rax*8]
+stock:
+    jmp qword ptr [SelectionRowOriginal+idx*8]
+name ENDP
+ENDM
+SELECTION_ROW SelectionRowFirst, 0
+SELECTION_ROW SelectionRowSecond, 1
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC
