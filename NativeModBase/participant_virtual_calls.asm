@@ -14,6 +14,7 @@ EXTERN PartyPeerReturn:QWORD
 EXTERN PartyActionReturn:QWORD
 EXTERN PartyTagReturn:QWORD
 EXTERN ScopeStatusReturn:QWORD
+EXTERN MilitaryReturn:QWORD
 EXTERN PartyRefreshOriginal:QWORD
 EXTERN PartyRefreshLookup:QWORD
 EXTERN PartyEventOriginal:QWORD
@@ -132,6 +133,9 @@ PartyTagLookup PROC
     cmp cx,191
     ja stock
     mov rax,[rsp+28h]
+    ; B147B0 / B18150 +93. Previous owner's diplomacy list.
+    cmp rax,[MilitaryReturn]
+    je admit
     cmp rax,[ScopeStatusReturn]
     je admit
     cmp rax,[PartyTagReturn]
@@ -1273,6 +1277,24 @@ TAKEOVER_GATE TakeoverOwnerRole,1,bx,rcx
 TAKEOVER_GATE ChangedOwnerRole,2,<word ptr [rdi+4eh]>,rdx
 TAKEOVER_GATE PriorOwnerRole,3,r14w,rsi
 TAKEOVER_GATE DamageSourceRole,4,di,r8
+TAKEOVER_GATE MilitaryShareRole,5,r14w,rcx
+
+; The pirate owner takes a separate exit before the share checks.
+EXTERN MilitaryPirateOriginal:QWORD
+EXTERN MilitaryPirateNext:QWORD
+MilitaryPirateRole PROC
+    cmp di,170
+    jb stock
+    cmp di,191
+    ja stock
+    movzx edx,di
+    mov r8d,1
+    call MatchesPirateProfile
+    test al,al
+    jmp qword ptr [MilitaryPirateNext]
+stock:
+    jmp qword ptr [MilitaryPirateOriginal]
+MilitaryPirateRole ENDP
 
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.

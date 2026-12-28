@@ -55,6 +55,7 @@ EXTERN ThreatNext:QWORD
 EXTERN ThreatReturn:QWORD
 EXTERN PartyRemovalReturn:QWORD
 EXTERN PartyValueReturn:QWORD
+EXTERN MilitaryReturn:QWORD
 EXTERN NegotiationReturns:QWORD
 EXTERN NegotiationOriginal:QWORD
 EXTERN NegotiationLookup:QWORD
@@ -92,6 +93,11 @@ ThreatSource PROC
     je requireGame
     ; E3094D / E342ED reads the action 15 source's timed peer rows.
     cmp rax,[PartyValueReturn]
+    je requireGame
+    ; B147B0 / B18150. Positive share component and area key.
+    cmp rax,[MilitaryReturn+8]
+    je requireGame
+    cmp rax,[MilitaryReturn+16]
     je requireGame
     cmp rax,[NegotiationReturns]
     je requireGame
