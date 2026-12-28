@@ -21,6 +21,7 @@ bool fixedNames() {
     return check(unique,21,109,38) && check(exclusive,21,65470,80) &&
         check(overlap,21,65529,26) && check(trees,11,246,20) &&
         check(items,21,41,43) && check(regions,4,27,8) && firstRegionId==12 &&
+        check(festivals,1,7,25) && firstFestivalId==58 &&
         !unique.name(0,shortName) && !shortName[0];
 }
 

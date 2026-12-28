@@ -1248,7 +1248,7 @@ extern "C" {
 }
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
 inline auto activeFestivalRows(const Byte* property) {
-    auto pass=current();
+    auto pass=nmb::festivals::FestivalPublished.load(std::memory_order_acquire)?current():nullptr;
     auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
     return ticket?ticket->festivals.rows(property):nullptr;
 }
@@ -1359,6 +1359,7 @@ extern "C" bool ActiveFestivalValues(const Byte* property,unsigned ordinal,Byte*
     return true;
 }
 extern "C" int ChooseFestival(const Byte* property,unsigned ordinal,Byte* manager,const Byte* generator) {
+    if (!nmb::festivals::FestivalPublished.load(std::memory_order_acquire)) return -2;
     RewardPass::NativeError error;
     auto pass=current();
     auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
@@ -3123,6 +3124,7 @@ class Group final {
                     "d04bceb6ce42fb7cf30364c5921aa79c159cf18c69eb3c9444549831d61dc389":
                     "f1530def364478d14c52ee1c8653a7455a67f63c9b02e0f7904071a4d853a20d") ||
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+                (nmb::festivals::staged && (
                 !dependency(image_+(steam_?0x205b910:0x2057f60),0x154,steam_?
                     "15167e4d76aa00cf999b64fd7936f2354b63db9c40067158a9bd99748ece839d":
                     "1378993ec50d61f93410bcdd5ad5b53721cc47067412ff39cc336a9c014fbd06") ||
@@ -3239,7 +3241,7 @@ class Group final {
                     "e0a62d764f2d8db0b16c167f4baab9ee31dbd1246f9492cfde38fb9a4afc1e4b",
                     "enum.festival.end",FestivalEndRow,FestivalEndOriginal) ||
                 !dependency(image_+(steam_?0x1fa95d0:0x1fa5c20),0x5d,
-                    "1601115bb8685990422a88d124fcfebdff6d81ef7d1b574eb6db8ce008ad8747") ||
+                    "1601115bb8685990422a88d124fcfebdff6d81ef7d1b574eb6db8ce008ad8747"))) ||
 #endif
                 !dependency(image_+(steam_?0x798000:0x794690),0x1ee,steam_?
                     "809b5136e7d28fa158484cd3b32060ad2945d31e18c480423ddadbf746284e83":

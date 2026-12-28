@@ -65,6 +65,13 @@ int __cdecl Initialize(const NmbApi* api) {
         api->submit_group(requestSockets() && NmbRequestFixedTrees(api) && NmbRequestFixedItems(api) &&
                           RequestFixedMenus(api) ? 1 : 0);
     if (!menus) api->log("serp.nativeenumextensions: fixed Region menus unavailable");
+#ifdef NEE_FIXED_FESTIVAL_TRIAL
+    static_assert(NMB_FIXED_FESTIVAL_COUNT == 7);
+    // The existing menu group remains the only menu receiver.
+    const bool festivals = menus && api->begin_group("festivals") &&
+        api->submit_group(NmbRequestFixedFestivals(api) ? 1 : 0);
+    if (!festivals) api->log("serp.nativeenumextensions: fixed FestivalType unavailable");
+#endif
 #endif
     return parent ? 1 : 0;
 }

@@ -1,13 +1,25 @@
 #pragma once
 #include "fixed_enum_slots.h"
+#include <atomic>
 #include <cstdint>
 #include <cstring>
 #include <windows.h>
 
 namespace nmb::festivals {
-// Private test-host range. Keep it out of the public SDK until the active
-// row consumers, save paths and both selection loops support these slots.
-inline constexpr fixed_slots::Range candidates{1,25,7};
+inline constexpr auto candidates=fixed_slots::festivals;
+static_assert(candidates.firstOrdinal==25 && fixed_slots::firstFestivalId==58);
+// Serialized host setup decides before creating any hook. The historical
+// offline harness exercises all consumers without a fixed SDK module.
+#ifdef NMB_FIXED_TABLES
+inline bool staged{};
+// MASM reads this byte directly on x64. Unlike the preflight decision it
+// remains zero if hook activation stops before the fixed catalog is live.
+extern "C" { inline std::atomic<uint8_t> FestivalPublished{}; }
+static_assert(sizeof(FestivalPublished)==1 && FestivalPublished.is_always_lock_free);
+#else
+inline constexpr bool staged=true;
+extern "C" { inline std::atomic<uint8_t> FestivalPublished{1}; }
+#endif
 static_assert(candidates.firstOrdinal+candidates.count==32);
 
 // Observe the two split returns only while the original AllowedFestivals

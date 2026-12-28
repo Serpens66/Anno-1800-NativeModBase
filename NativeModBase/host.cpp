@@ -523,6 +523,11 @@ void Initialize() {
          "Area-scoped published mod types build-menu selection; live acceptance pending",NMB_VOTE_NONE},
 #ifdef NMB_FIXED_TABLES
 #if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+        {NMB_CAP_FIXED_FESTIVALS,+[](const char*,bool,unsigned char*) {return true;},
+         +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Fixed FestivalType Mod1 to Mod7 with the regional festival tables. Single-player.",NMB_VOTE_NONE},
+#endif
         {NMB_CAP_FIXED_REGION_MENUS,+[](const char*,bool s,unsigned char* image) {
              return nmb::enum_archive::live::sessions::dependencies(image,s);
          },+[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC,
@@ -711,8 +716,28 @@ void Initialize() {
         combined->menuModule=menuGroup->owner;
         namespace cache=nmb::enum_sources::cache_group;
         auto previous=hooks,claims=reserved;
-        if (!cache::prepare(hooks,base,steam,true,true)) return false;
-        if (!cache::reserve(hooks,reserved) || !cache::prepareAllocations(hooks,reserved,base,steam) ||
+        const auto prepareReaders=[&] {
+            if (!cache::prepare(hooks,base,steam,true,true)) return false;
+            if (cache::reserve(hooks,reserved)) return true;
+            // reserve only commits its claims on success.
+            cache::discardStaged();
+            hooks=previous;
+            return false;
+        };
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+        nmb::festivals::staged=policies.wants(NMB_CAP_FIXED_FESTIVALS);
+#endif
+        if (!prepareReaders()) {
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (!nmb::festivals::staged) return false;
+            nmb::festivals::staged=false;
+            unavailableEnum(NMB_CAP_FIXED_FESTIVALS);
+            if (!menuGroup->valid() || !prepareReaders()) return false;
+#else
+            return false;
+#endif
+        }
+        if (!cache::prepareAllocations(hooks,reserved,base,steam) ||
             !sessionGroup.stage(hooks,reserved,base,steam,true) ||
             !treeGroup.stage(hooks,reserved,base,steam,ModuleLog)) {
             cache::discardStaged();
@@ -726,6 +751,12 @@ void Initialize() {
         return true;
     };
     const bool regionsActive=policies.wants(NMB_CAP_FIXED_REGION_MENUS) && stageRegions();
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+    if (!regionsActive) {
+        nmb::festivals::staged=false;
+        if (policies.wants(NMB_CAP_FIXED_FESTIVALS)) unavailableEnum(NMB_CAP_FIXED_FESTIVALS);
+    }
+#endif
     if (!regionsActive && policies.wants(NMB_CAP_FIXED_REGION_MENUS)) {
         unavailableEnum(NMB_CAP_FIXED_REGION_MENUS);
         Log("ERROR fixed Region preflight failed, retrying independent categories\r\n");
@@ -739,6 +770,9 @@ void Initialize() {
     }
     const auto fixedDemandMatches=[&] {
 #if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+        if (nmb::festivals::staged!=policies.wants(NMB_CAP_FIXED_FESTIVALS)) return false;
+#endif
         if (regionsActive) return menuGroup->valid() && policies.wants(NMB_CAP_FIXED_REGION_MENUS) &&
             socketDemand() && socketCatalog && socketCatalog->regions.isFixed() &&
             sessionsAvailable && nmb::enum_sources::cache_group::allocations &&
@@ -1179,6 +1213,10 @@ void Initialize() {
         };
 #endif
         nmb::enum_sources::enabled.store(true,std::memory_order_release);
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+        if (nmb::festivals::staged)
+            nmb::festivals::FestivalPublished.store(1,std::memory_order_release);
+#endif
         Log("fixed enum tables ready before ToolOne\r\n");
     }
 #else

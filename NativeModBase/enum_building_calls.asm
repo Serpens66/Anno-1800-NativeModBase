@@ -193,6 +193,7 @@ EXTERN FestivalDecorationOriginal:QWORD
 EXTERN FestivalDecorationNext:QWORD
 EXTERN ActiveFestivalDecoration:PROC
 EXTERN FestivalToken:PROC
+EXTERN FestivalPublished:BYTE
 EXTERN FestivalActionOriginal:QWORD
 EXTERN FestivalConditionOriginal:QWORD
 EXTERN FestivalActionNext:QWORD
@@ -1407,6 +1408,8 @@ FestivalEndRow ENDP
 ; The seven appended IDs 58..64 mirror ordinals 25..31 with a delta of 33.
 ; Keep the original table for every stock entry, including its ID gaps.
 FestivalDefault PROC
+    cmp byte ptr [FestivalPublished],0
+    je stockDefault
     cmp si,25
     jb stockDefault
     cmp si,31
@@ -1420,6 +1423,8 @@ stockDefault:
 FestivalDefault ENDP
 
 FestivalRead PROC
+    cmp byte ptr [FestivalPublished],0
+    je stockRead
     cmp r12w,58
     jb stockRead
     cmp r12w,64
@@ -1431,6 +1436,8 @@ stockRead:
 FestivalRead ENDP
 
 FestivalWrite PROC
+    cmp byte ptr [FestivalPublished],0
+    je stockWrite
     movzx eax,word ptr [r8]
     cmp eax,25
     jb stockWrite
@@ -1445,6 +1452,8 @@ FestivalWrite ENDP
 ; A stock name and [NONE] already bypass both miss sites. Only a
 ; four-byte name can match. Follow the reader's small-string layout.
 FestivalAction PROC
+    cmp byte ptr [FestivalPublished],0
+    je stockAction
     cmp qword ptr [rsp+30h],4
     jne stockAction
     lea rcx,[rsp+20h]
@@ -1460,6 +1469,8 @@ stockAction:
 FestivalAction ENDP
 
 FestivalCondition PROC
+    cmp byte ptr [FestivalPublished],0
+    je stockCondition
     cmp qword ptr [rsp+30h],4
     jne stockCondition
     lea rcx,[rsp+20h]

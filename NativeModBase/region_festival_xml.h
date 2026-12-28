@@ -32,6 +32,7 @@ class Catalog final {
 
     static bool matches(const Byte* property,const Masks& masks) {
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+        if (!nmb::festivals::staged) return !memcmp(property+0xcc0,masks.data(),32);
         // The extra bits live only in the companion. Retain the identity
         // check against all eight untouched original words.
         uint32_t stock[8]{};
@@ -69,7 +70,7 @@ class Catalog final {
                 masks=*parent;
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
                 inherited=entries_.at(source).rows;
-                if (!inherited) return;
+                if (nmb::festivals::staged && !inherited) return;
 #endif
             } else {
                 // Both native branches have already initialized this cell.
@@ -77,28 +78,33 @@ class Catalog final {
                 memcpy(&common,common_,4);
                 masks.fill(common);
             }
-#ifndef NMB_ENUM_FESTIVAL_TRIAL
-            memcpy(masks.data(),target+0xcc0,32);
+#ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (!nmb::festivals::staged)
 #endif
+                memcpy(masks.data(),target+0xcc0,32);
         }
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
-        auto rows=nmb::festivals::Rows::read(image_,steam_,xml,inherited);
-        if (!rows || (xml && !cursor->restored())) return;
-        if (xml && enter_(xml,"FestivalsPerRegion",0)) {
-            for (unsigned j=0;j<8+names_.count;++j) {
-                auto name=j<8?RegionTable::fixed[j]:names_.rows[j-8].name;
-                if (!enter_(xml,name,0)) continue;
-                if (!nmb::festivals::MaskRead::decode(image_,steam_,masks[j],xml) ||
-                    !replacements::XmlColumns::leave(xml)) return;
+        std::shared_ptr<const nmb::festivals::Rows> rows;
+        if (nmb::festivals::staged) {
+            rows=nmb::festivals::Rows::read(image_,steam_,xml,inherited);
+            if (!rows || (xml && !cursor->restored())) return;
+            if (xml && enter_(xml,"FestivalsPerRegion",0)) {
+                for (unsigned j=0;j<8+names_.count;++j) {
+                    auto name=j<8?RegionTable::fixed[j]:names_.rows[j-8].name;
+                    if (!enter_(xml,name,0)) continue;
+                    if (!nmb::festivals::MaskRead::decode(image_,steam_,masks[j],xml) ||
+                        !replacements::XmlColumns::leave(xml)) return;
+                }
+                if (!replacements::XmlColumns::leave(xml) || !cursor->restored()) return;
             }
-#else
+        } else
+#endif
         if (xml) {
             for (unsigned j=0;j<names_.count;++j) {
                 if (!enter_(xml,names_.rows[j].name,0)) continue;
                 reinterpret_cast<void(*)(uint32_t*,Byte*)>(code_+0x2278960)(&masks[8+j],xml);
                 if (!replacements::XmlColumns::leave(xml)) return;
             }
-#endif
             if (!replacements::XmlColumns::leave(xml) || !cursor->restored()) return;
         }
         std::lock_guard lock(mutex_);
@@ -122,10 +128,9 @@ public:
     void decode(const Byte* target,const Byte* parent,Byte* xml) {
         PoolCursor cursor(xml);
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
-        capture(target,parent,xml,&cursor);
-#else
-        if (enter_(xml,"FestivalsPerRegion",0)) capture(target,parent,xml,&cursor);
+        if (nmb::festivals::staged) return capture(target,parent,xml,&cursor);
 #endif
+        if (enter_(xml,"FestivalsPerRegion",0)) capture(target,parent,xml,&cursor);
     }
     void retire(const Byte* target) {
         std::lock_guard lock(mutex_);

@@ -22,11 +22,15 @@ inline std::optional<region::property_hooks::Group> properties;
 #ifdef NMB_ENUM_REGION_TRIAL
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
 inline std::array<void*,252> rewardSites{};
+inline size_t rewardSiteCount() noexcept {return festivals::staged?rewardSites.size():233u;}
 #else
 inline std::array<void*,233> rewardSites{};
 #endif
 #else
 inline std::array<void*,6> rewardSites{};
+#endif
+#ifndef NMB_ENUM_FESTIVAL_TRIAL
+inline size_t rewardSiteCount() noexcept {return rewardSites.size();}
 #endif
 inline std::optional<region::walks::Group> walks;
 inline std::optional<regional_fields::Group> regional;
@@ -40,6 +44,7 @@ inline size_t firstRange{},endRange{};
 // Only before hook creation. No trampoline or callback has been published.
 inline void discardStaged() {
     owner=nullptr;
+    rewardSites.fill(nullptr);
     allocations.reset();
     text.configEntry=nullptr;
     labels={};
@@ -84,7 +89,7 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
         }
         auto& routes=text.routes.emplace(imageBase,steamProfile,ia::TextRouting<text>::callbacks(),text.originals);
         cache.emplace(routes);
-        const auto expected=offset+workers.size()+(regionalRewards?rewardSites.size()+4:0);
+        const auto expected=offset+workers.size()+(regionalRewards?rewardSiteCount()+4:0);
         if (registry.hooks().size()!=expected || !routes.prepare(registry) ||
             !routes.prepareColumns<labels,weights,fields>() ||
             (regionalFields && (!regionalRewards || !regional.emplace(imageBase,steamProfile).prepare(registry) ||
@@ -101,7 +106,7 @@ inline bool prepare(HookRegistry& registry,Byte* imageBase,bool steamProfile,
         throw;
     }
     for (size_t i=0;i<workers.size();++i) workers[i]=registry.hooks()[offset+i].target;
-    if (properties) for (size_t i=0;i<rewardSites.size();++i)
+    if (properties) for (size_t i=0;i<rewardSiteCount();++i)
         rewardSites[i]=registry.hooks()[offset+workers.size()+i].target;
     firstRange=prior.reservations().size();
     endRange=registry.reservations().size();

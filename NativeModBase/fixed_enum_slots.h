@@ -38,4 +38,7 @@ inline constexpr Range trees{11,20,NMB_FIXED_TREE_COUNT};
 inline constexpr Range items{21,43,NMB_FIXED_ITEM_COUNT};
 inline constexpr Range regions{4,8,NMB_FIXED_REGION_COUNT};
 inline constexpr std::uint32_t firstRegionId=12;
+// Availability still requires the separate festival capability.
+inline constexpr Range festivals{1,25,NMB_FIXED_FESTIVAL_COUNT};
+inline constexpr std::uint32_t firstFestivalId=58;
 }
