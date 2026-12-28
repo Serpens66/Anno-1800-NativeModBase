@@ -45,6 +45,7 @@ private:
     inline static Source source_{};
     inline static Log log_{};
     inline static Allowed allowed_{};
+    inline static Allowed lifecycle_{};
     inline static Byte* image_{};
     inline static bool steam_{};
     // Do not call the resolver a second time. Only these two native returns
@@ -72,23 +73,24 @@ private:
            _ReturnAddress()==image_+(steam_?0x2365005:0x2361655)) return reset_(property);
         auto error=GetLastError();
         auto pass=current();
+        const bool tracked=pass && (!lifecycle_ || lifecycle_());
         uintptr_t result{};
         bool published=false;
         {
             TreeLoader frame(pass.get(),property);
-            if(pass && property) {
+            if(tracked && property) {
                 try { frame.capture_.emplace(*pass,property); }
                 catch(const std::bad_alloc&) { frame.valid_=false; }
             }
             SetLastError(error);
             result=reset_(property);
             error=GetLastError();
-            if(frame.valid_ && frame.capture_ && frame.seen_==1) {
+            if(frame.valid_ && frame.capture_ && frame.seen_==1 && (!lifecycle_ || lifecycle_())) {
                 try { published=bool(frame.capture_->finishReset(frame.parent_.get())); }
                 catch(const std::bad_alloc&) {}
             }
         }
-        if(pass && !published) log_("FreeAreaType: reset Region tree rows unavailable");
+        if(tracked && !published) log_("FreeAreaType: reset Region tree rows unavailable");
         pass.reset();
         SetLastError(error);
         return result;
@@ -102,15 +104,19 @@ private:
     static Byte* clone(const Byte* property,void* owner) {
         auto error=GetLastError();
         auto pass=current();
-        auto source=pass?pass->find(property):nullptr;
+        const bool tracked=pass && (!lifecycle_ || lifecycle_());
+        auto source=tracked?pass->find(property):nullptr;
         SetLastError(error);
         auto result=clone_(property,owner);
         error=GetLastError();
         if(pass && result && current()==pass) {
-            bool copied=false;
-            try { copied=pass->clone(result,source); }
-            catch(const std::bad_alloc&) {}
-            if(!copied) log_("FreeAreaType: cloned Region tree rows unavailable");
+            if(!tracked || (lifecycle_ && !lifecycle_())) pass->retire(result);
+            else {
+                bool copied=false;
+                try { copied=pass->clone(result,source); }
+                catch(const std::bad_alloc&) {}
+                if(!copied) log_("FreeAreaType: cloned Region tree rows unavailable");
+            }
         }
         source.reset();
         pass.reset();
@@ -174,7 +180,8 @@ public:
         }};
     }
     template<Adapter adapt=nullptr>
-    static bool require(HookRegistry& registry,Byte* image,bool steam,Source source,Log log,Allowed allowed=nullptr) {
+    static bool require(HookRegistry& registry,Byte* image,bool steam,Source source,Log log,
+                        Allowed allowed=nullptr,Allowed lifecycle=nullptr) {
         if(!source || !log || !sites(image,steam) || source_) return false;
         const auto entries=specs<adapt>(image,steam);
         // Reservations also cover providers without a physical entry hook.
@@ -188,6 +195,7 @@ public:
         source_=source;
         log_=log;
         allowed_=allowed;
+        lifecycle_=lifecycle;
         image_=image;
         steam_=steam;
         return true;

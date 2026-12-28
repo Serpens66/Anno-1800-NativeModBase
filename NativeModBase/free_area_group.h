@@ -58,6 +58,29 @@ class LoaderGroup {
         if (!enum_sources::enabled.load(std::memory_order_acquire)) return {};
         return enum_sources::pass.treeRows();
     }
+    static enum_sources::TreeRows loaderRows() noexcept {
+        // Even a temporarily disabled writer must retire stale addresses.
+        auto table=enum_sources::catalog.load();
+        return table && table->fixed ? enum_sources::pass.treeRows() : current();
+    }
+    // Fixed ordinals already exist during the stock load. Their existence
+    // authorizes neither a Region reset nor a clone of an untracked asset.
+    static bool lifecycle() noexcept {
+        namespace src=enum_sources;
+        auto table=src::catalog.load();
+        if (!table || !table->fixed) return true;
+        if (!src::enabled.load(std::memory_order_acquire)) return false;
+        if (Consumers::loading()) return true;
+        // Standalone copies after publication still belong to this cache.
+        // A foreign loader masks lookupTicket even on the same thread.
+        namespace sch=src::scheduler;
+        auto owner=sch::propertyOwner();
+        if (!owner) return false;
+        auto ticket=owner->lookupTicket();
+        if (!ticket) return false;
+        auto cache=sch::field<Byte*>(sch::base,sch::steam?0x62da320:0x62d5050);
+        return cache && owner->pin(ticket,sch::sample(cache));
+    }
     bool clear(const HookRegistry& registry) const {
         if (!Guard::available(registry,specs_,nullptr,false) ||
             !Guard::available(registry,removal_,nullptr,false)) return false;
@@ -92,7 +115,7 @@ public:
         }
         claims.reserve(table_,0,72);
         if (claims.rejection() || !consumers_.stage(registry,pending,claims,image,steam,current) ||
-            !TreeLoader::require(pending,image,steam,current,log,Consumers::loading)) return false;
+            !TreeLoader::require(pending,image,steam,loaderRows,log,Consumers::loading,lifecycle)) return false;
         registry=std::move(pending);
         reserved=std::move(claims);
         image_=image;
