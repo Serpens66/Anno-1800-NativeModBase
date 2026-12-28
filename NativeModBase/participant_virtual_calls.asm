@@ -7,6 +7,11 @@ EXTERN SecondPartyNext:QWORD
 EXTERN IsSecondParty:PROC
 EXTERN SelectionOriginal:QWORD
 EXTERN SelectProfile:PROC
+EXTERN RelationAdmitOriginal:QWORD
+EXTERN RelationProfileOriginal:QWORD
+EXTERN RelationLookup:QWORD
+EXTERN RelationCheck:QWORD
+EXTERN RelationAdvance:QWORD
 .code
 ; The original WORD is in BX for listeners, DX for the four-step loop.
 ; RAX has already fallen back to 8. No volatile result survives the JNE.
@@ -77,4 +82,35 @@ SelectionProfile PROC
 stock:
     jmp qword ptr [SelectionOriginal]
 SelectionProfile ENDP
+
+; E31B90 / E35530. Install the +185 flag gate before widening
+; the +79 check. Remove in reverse order after all lists have drained.
+RelationAdmit PROC
+    cmp di,170
+    jb stock
+    cmp di,191
+    ja stock
+    jmp qword ptr [RelationLookup]
+stock:
+    jmp qword ptr [RelationAdmitOriginal]
+RelationAdmit ENDP
+
+; The original flag access uses RDI directly, without a second limit.
+; The original frame already has shadow space. RDI, RSI and RBX survive.
+RelationProfile PROC
+    cmp di,170
+    jb stock
+    cmp di,191
+    ja skip
+    mov rcx,rax
+    movzx edx,di
+    call IsSecondParty
+    test al,al
+    jz skip
+    jmp qword ptr [RelationCheck]
+skip:
+    jmp qword ptr [RelationAdvance]
+stock:
+    jmp qword ptr [RelationProfileOriginal]
+RelationProfile ENDP
 END

@@ -1513,6 +1513,14 @@ The insertion path calls 20AB720 / 20AF0D0. It can move a 32-byte row even when 
 
 The two build bodies have the same relative positions at these sites. At +101 (`66 41 83 FE FF`) R14W holds the participant. Only the zero arm later reads the profile through RAX to check Human0. A nonzero accepted ID enters the map path at +11D. At +324 (`66 41 83 7F 20 01`) RSI has been restored to the cache and RBX points at cache plus ordinal. The four ORs use that base with displacements FC0, 1112, 1069 and 11BB in execution order. The Pirate getter uses R12 as the asset. The next iteration starts at +36E (`49 83 C5 08`). A failure at the second site would already leave the GUID in the map.
 
+### ParticipantID relation membership and key list
+
+E31B90 / E35530 copies 16-byte rows with 9DC0B0 / 9DFA00 from the owner map at +30. At +79 (`66 41 3B FD 0F 87 5E 01 00 00`) DI above 168 skips to +1E1. After lookup by ID and directory key, status +AA and Profile checks, +185 (`80 BC 07 C0 0F 00 00 00`) indexes the SecondParty byte with the original signed RDI and cache in RAX. There is no second bound here. Widening only the first test would read another table. A set byte and all eight cases 0–7 reach +1A1. A successful predicate on the component at participant +10 appends the copied row's QWORD key. The temporary map is released at the end.
+
+E288F0 / E2C290 has identical first A6h bytes through the last return. The predicate accepts the component owner's own WORD (+8 then +A8) and otherwise hashes both bytes into buckets at +F8 with mask +110. It compares the full WORD at node +10. This predicate alone does not impose the list's limit.
+
+Local participant/build-relation-tests.log checks 25 owners against 25 IDs with empty and one-entry tables. With prepared flags the original list selected only qualifying keys at 0 and 168. In build-relation2-tests.log the private paired sites ran with the flag reader installed first. Each image returned 300 ordered lists over six phases including stock, partial activation, missing binding, all additional SecondParty flags, sparse flags and unbinding. Prepared components use one bucket and the output has room for 25 keys. No real diplomacy state, hash collisions, output growth, allocation failure or concurrent mutation was tested.
+
 ### ParticipantID profile XML fields
 
 On Ubisoft 34203 / Steam 34201, properties-toolone.xml lines 54204 and 54317 correspond to two WORDs in the B0h Profile property. The constructor 2338D40 / 233C6F0 installs the table 52ED330 / 52F0D30. Reset at slot +18 (2338EA0 / 233C850) inherits +2C and +A4 or begins with FFFF and zero. The resolver 233A790 / 233E140 follows the owning asset's +40 link and can follow a second link. The getter 20243E0 / 2027D90 looks up property 2DB. The clone at 233A810 / 233E1C0 copies both fields. The destructor is 2338E00 / 233C7B0 and the deleting entry is 2338DC0 / 233C770.
