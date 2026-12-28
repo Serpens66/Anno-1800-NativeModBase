@@ -786,6 +786,10 @@ extern "C" {
     void CheckIslandOverlap();
     inline void (*IslandOverlapOriginal)(){};
     inline Byte *IslandOverlapTest{},*IslandOverlapReject{};
+    static_assert(anno1800::game::RegionNewspaperBalancing::activeInRegion.offset==0x178);
+    void CheckNewspaper();
+    inline void (*NewspaperOriginal)(){};
+    inline Byte *NewspaperReturn{};
     void CheckProductMask();
     void CheckProductionRegion();
     inline void (*ProductMaskOriginal)(){},(*ProductionRegionOriginal)(){};
@@ -1430,6 +1434,7 @@ class Group final {
 #ifdef NMB_ENUM_REGION_TRIAL
             if (rva==0xab3fc8) { before=0; entry=Guard::Entry::Eight; }
             if (rva==0x2266e10) entry=Guard::Entry::Eight;
+            if (rva==0x9afef6) { before=0; entry=Guard::Entry::Newspaper; }
             if (rva==0x7970a0) { before=0; entry=Guard::Entry::HarborLists; }
             if (rva==0xb0d6f8) { before=0; entry=Guard::Entry::HarborLimit; }
             if (rva==0xb0d729) { before=0; entry=Guard::Entry::Seven; }
@@ -1536,6 +1541,7 @@ class Group final {
 #endif
             auto target=address(rva);
 #ifdef NMB_ENUM_REGION_TRIAL
+            if (steam_ && rva==0x9afef6) target=image_+0x9b3846;
             if (steam_ && (rva==0x796d70 || rva==0x7970a0)) target=image_+rva+0x3970;
             if (steam_ && (rva==0xb0d650 || rva==0xb0d6f8 || rva==0xb0d729)) target=image_+rva+0x39a0;
             if (steam_ && rva==0xc74d32) target=image_+0xc786d2;
@@ -1805,6 +1811,20 @@ class Group final {
                 Byte* entry{};
                 return Guard::read(table+8*index,&entry,8) && entry==address(rva);
             };
+            // The session index leaf must preserve the property in R10.
+            if (!add(0x9afef6,0x23,
+                    "413a300b1d4d8b47eeefb59e831c91b0c83efcd1e784efabcd05b84c2934d10f",
+                    "413a300b1d4d8b47eeefb59e831c91b0c83efcd1e784efabcd05b84c2934d10f",
+                    "enum.newspaper.active",selection::CheckNewspaper,selection::NewspaperOriginal) ||
+                !dependency(image_+(steam_?0x9b37e0:0x9afe90),0x66,steam_?
+                    "9d02c7d731e38a4d8f76ceaef4a35af6c7a27d61238de496b5e32eb31061bc45":
+                    "6525dedd9c7555a3471bf5dc9adedc726008627e37cbb6b67aee6068735e691f") ||
+                !dependency(image_+(steam_?0x203d950:0x2039fa0),0x85,steam_?
+                    "08d79e64df27985398220ec7fd9baf924949017873e4315f1fa37df9aeca28f7":
+                    "08d79e64df27985398220ec7fd9baf924949017873e4315f1fa37df9aeca28f7") ||
+                !dependency(image_+(steam_?0x9dd250:0x9d9900),0x2e,steam_?
+                    "6af204351a361045054c6522e192722aa59ca5df067e25fa1c7b4a150a644820":
+                    "ebbb311a21e46694c15bc240c17cc249dd10517bcf78e0bb9800efcac2fcf635")) return false;
             auto tableHarborManager=image_+(steam_?0x50d70d8:0x50d3a48);
             if (!dependency(tableHarborManager+8,8,nullptr) ||
                 !mapSlot(tableHarborManager,1,0x796d70,0x79a6e0)) return false;
@@ -3459,6 +3479,7 @@ public:
         CommuterSecondNext=image_+(steam_?0x26964df:0x2692bff);
         expandCraft=reinterpret_cast<decltype(expandCraft)>(image_+(steam_?0xadde40:0xada4a0));
         HappinessDone=image_+(steam_?0xab7b0a:0xab416a);
+        selection::NewspaperReturn=image_+(steam_?0x9b3863:0x9aff13);
         HarborListsNext=image_+(steam_?0x79aa25:0x7970b5);
         HarborEnd=image_+(steam_?0x79ae92:0x797522);
         HarborLookup=image_+(steam_?0xb110a2:0xb0d702);

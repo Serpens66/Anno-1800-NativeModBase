@@ -830,6 +830,24 @@ The shared helper 9D9900/9DD250 has four direct relative callers in the bounded 
 
 Paired private-image tests exercise all 65,536 ordinal values, individual bits, disabled registration, absent GUIDs, setup suppression, missing assets and missing properties. Synthetic setup, registry and index records are used. A matching manager address alone does not establish a stable live index or object lifetime. Concurrent mutation, real newspaper generation and live installation remain open.
 
+The key passed in EDX is the **session GUID**. During index construction
+20385A0/203BF50 calls 72D4010/FB4AD30. The latter enumerates property
+2C0, takes the key from Standard +10 at 72D4099/FB4ADB9 and resolves
+Session +10 at 72D40B1/FB4ADD1 as a Region GUID. The WORD at property
+2BF +18 reaches the row at 72D421E/FB4AF2E without the query's limit.
+2038250/203BC00 clears the index.
+
+The fixed catalog uses a single lookup. At 9AFEF6/9B3846 the original
+bytes are `66 83 F8 07 77 15`. For AX 8 through 31 the adapter tests
+the DWORD at R10 +178 before any call, requires a published Region
+asset and returns AL through 9AFF13/9B3863. All other values take the
+original branch. The paired fixedIndex probe exercises the native query
+with synthetic sorted rows including two sessions for the same Region,
+Mod3, Mod4, Mod27, 32, FFFF, absent keys, setup suppression, missing
+asset and registry withdrawal. This checks eligibility only. The stock
+140066 mask names Moderate, Colony01 and Africa. An enabled bit alone
+does not supply articles.
+
 ### Region building index
 
 Correction to the historical [mask audit](enum-region-mask-width-20261215.md) at line 221. The entire 8B-byte query at 2039DC0/203D770 is identical. Both 2039E26 and 203D7D6 compare R8D with **DWORD** +50 only when the tag is nonzero. The tag is token bits 32 through 39. Token bits 40 through 63 and payload +54 through +57 do not participate. The comparison order is +5C (tag), +5D, +69, +62, +63 (four byte arguments), then the conditional DWORD. The first matching row returns its GUID even when zero. DX above seven returns zero before indexing.

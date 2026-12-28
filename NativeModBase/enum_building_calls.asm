@@ -106,6 +106,8 @@ EXTERN ArticleNext:QWORD
 EXTERN StateNext:QWORD
 EXTERN RegisteredOverlap:PROC
 EXTERN RegisteredProductRegion:PROC
+EXTERN NewspaperOriginal:QWORD
+EXTERN NewspaperReturn:QWORD
 EXTERN ProductMaskOriginal:QWORD
 EXTERN ProductionRegionOriginal:QWORD
 EXTERN ProductMaskTest:QWORD
@@ -959,6 +961,25 @@ noOverlap:
 stockOverlap:
     jmp qword ptr [IslandOverlapOriginal]
 CheckIslandOverlap ENDP
+
+; AX is the session's region. Consume volatile R10 before calling C++.
+; The query already owns the shadow space and returns only AL.
+CheckNewspaper PROC
+    cmp ax,8
+    jb paperStock
+    cmp ax,32
+    jae paperStock
+    movzx ecx,ax
+    bt dword ptr [r10+178h],ecx
+    jnc paperNo
+    call RegisteredProductRegion
+    jmp qword ptr [NewspaperReturn]
+paperNo:
+    xor eax,eax
+    jmp qword ptr [NewspaperReturn]
+paperStock:
+    jmp qword ptr [NewspaperOriginal]
+CheckNewspaper ENDP
 
 ; The native mask predicate sign-extends the WORD to RBX. Reject
 ; unsupported values before its bounds error and retain the property in R8.
