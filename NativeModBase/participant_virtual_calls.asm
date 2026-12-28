@@ -445,6 +445,29 @@ EXTERN EconomyCreateCache:QWORD
 EXTERN EconomyCreateDefaultsNext:QWORD
 EXTERN EconomyCreateGuidNext:QWORD
 EXTERN EconomyCreateGuidReturn:QWORD
+EXTERN EconomyLoadOriginal:QWORD
+EXTERN EconomyLoadBranch:QWORD
+; On a missing component only. The saved WORD belongs to the manager
+; frame and is the constructor argument even when no profile sets the flag.
+EconomyLoadFactory PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    mov rcx,[EconomyCreateCache]
+    mov rcx,[rcx]
+    movzx edx,dx
+    call IsSecondParty
+    lea rdx,[rbp+6fh]
+    test al,al
+    jnz second
+    jmp qword ptr [EconomyLoadBranch]
+second:
+    jmp qword ptr [EconomyLoadBranch+8]
+stock:
+    jmp qword ptr [EconomyLoadOriginal]
+EconomyLoadFactory ENDP
+
 EconomyCreateBegin PROC
     cmp r14w,170
     jb stock

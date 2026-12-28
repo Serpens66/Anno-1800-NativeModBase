@@ -33,6 +33,8 @@ void PartyScopeNews();
 void PartyScopeExists();
 void PartyScopeRecord();
 extern void *PartyScopeOriginal[4],*PartyScopeNext[4],*PartyScopeStop[2],*PartyScopeReturn[3];
+void EconomyLoadFactory();
+extern void *EconomyLoadOriginal,*EconomyLoadBranch[2];
 void EconomyCreateBegin();
 void EconomyCreateFactory();
 void EconomyCreateDefaults();
