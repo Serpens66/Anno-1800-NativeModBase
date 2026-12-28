@@ -48,4 +48,42 @@ GridLayer PROC
 stock:
     jmp qword ptr [GridOriginal]
 GridLayer ENDP
+
+; CFB3D0 / CFED70 direct selector, group budget and scoped source lookup.
+EXTERN ThreatOriginal:QWORD
+EXTERN ThreatNext:QWORD
+EXTERN ThreatReturn:QWORD
+ThreatSelector PROC
+    movzx eax,word ptr [rsp+0f0h]
+    cmp ax,169
+    jb stock
+    je invalid
+    cmp ax,0ffffh
+    je stock
+    cmp ax,191
+    ja invalid
+    mov ecx,191
+    jmp qword ptr [ThreatNext]
+invalid:
+    jmp qword ptr [ThreatNext+8]
+stock:
+    jmp qword ptr [ThreatOriginal]
+ThreatSelector ENDP
+ThreatCount PROC
+    mov dword ptr [rsp+20h],191
+    jmp qword ptr [ThreatNext+16]
+ThreatCount ENDP
+ThreatSource PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    mov rax,[rsp+48h]
+    cmp rax,[ThreatReturn]
+    jne stock
+    mov eax,191
+    jmp qword ptr [ThreatNext+24]
+stock:
+    jmp qword ptr [ThreatOriginal+16]
+ThreatSource ENDP
 END
