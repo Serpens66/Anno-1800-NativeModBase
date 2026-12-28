@@ -56,8 +56,7 @@ public:
     static std::unique_ptr<SpecialistRows> parse(unsigned char* image,bool steam,unsigned char* reader,
         const RegionTable& names,const SpecialistRows* parent=nullptr) {
         if (!image || !reader || !reader[0x91]) return {};
-        RegionTable checked;
-        if (!names.count || !checked.append(names.rows.data(),names.count)) return {};
+        if (!names.validForXml()) return {};
         auto code=image+(steam?0x39b0:0);
         if (parent) {
             if (parent->code_!=code || parent->names_.count!=names.count) return {};

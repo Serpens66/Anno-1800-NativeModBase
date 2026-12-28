@@ -27,20 +27,46 @@ struct RegionTable {
             if (length>sizeof actual || !unique_types::read(table+i*sizeof text,&text,sizeof text) ||
                 !unique_types::read(text,actual,length) || memcmp(actual,fixed[i],length)) return false;
         }
+        const auto& catalog=canonicalFixed();
+        if (catalog.count!=catalog.rows.size()) return false;
+        output=catalog;
+        return true;
+    }
+
+private:
+    static const RegionTable& canonicalFixed() noexcept {
         // Only these generated entries are ownerless. Keep append strict
         // for data supplied by a historical registration callback.
-        RegionTable next{};
-        for (auto& row:next.rows) {
-            memcpy(row.name,"Mod",3);
-            auto end=std::to_chars(row.name+3,row.name+sizeof row.name-1,4u+next.count);
-            if (end.ec!=std::errc{}) return false;
-            *end.ptr=0;
-            row.ordinal=static_cast<uint16_t>(8+next.count);
-            row.id=static_cast<uint16_t>(12+next.count);
-            ++next.count;
-        }
-        output=next;
-        return true;
+        static const RegionTable catalog=[] {
+            RegionTable next{};
+            for (auto& row:next.rows) {
+                memcpy(row.name,"Mod",3);
+                auto end=std::to_chars(row.name+3,row.name+sizeof row.name-1,4u+next.count);
+                if (end.ec!=std::errc{}) return RegionTable{};
+                *end.ptr=0;
+                row.ordinal=static_cast<uint16_t>(8+next.count);
+                row.id=static_cast<uint16_t>(12+next.count);
+                ++next.count;
+            }
+            return next;
+        }();
+        return catalog;
+    }
+
+public:
+    // Recheck the immutable XML snapshot without rereading the stock
+    // image for every property. Never infer fixed mode from a single row.
+    bool isFixed() const noexcept {
+        const auto& catalog=canonicalFixed();
+        return count==rows.size() && count==catalog.count &&
+            !memcmp(rows.data(),catalog.rows.data(),rows.size()*sizeof rows[0]);
+    }
+
+    bool validForXml() const noexcept {
+        if (!count) return false;
+        if (!rows[0].owner[0]) return isFixed();
+        RegionTable checked;
+        return checked.append(rows.data(),count);
     }
 
     bool matchesPrefix(const RegionTable& prefix) const noexcept {

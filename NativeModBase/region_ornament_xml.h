@@ -60,12 +60,10 @@ public:
     // immutable registration generation throughout the inheritance chain.
     static std::unique_ptr<OrnamentRow> parse(Byte* image,bool isSteam,Byte* reader,
         const RegionTable& names,uint16_t ordinal,const OrnamentRow* parent=nullptr) {
-        if (!image || !reader || !reader[0x91] || names.count>names.rows.size() ||
-            ordinal<8 || ordinal-8u>=names.count) return {};
+        if (!image || !reader || !reader[0x91] || ordinal<8 || ordinal-8u>=names.count ||
+            !names.validForXml()) return {};
         auto code=image+(isSteam?0x39b0:0);
         auto& name=names.rows[ordinal-8];
-        if (name.ordinal!=ordinal || !name.name[0] || !memchr(name.name,0,sizeof name.name) ||
-            !name.owner[0] || !memchr(name.owner,0,sizeof name.owner) || name.id!=ordinal+4u) return {};
         if (parent) {
             // Different worlds can reuse a numeric slot for different claims.
             const auto& prior=parent->identity_;

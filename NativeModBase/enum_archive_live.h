@@ -409,6 +409,14 @@ inline Lease stageSelected(WorldKey key,const sd::MetaField& input) {
         } else if (input.status!=sd::FieldStatus::Missing || !input.bytes.empty()) return {};
         result->generation=key.generation;
         result->receipt=receipt;
+        // Only the private Region trial currently supplies this table.
+        // Match every XML row before handing the routes to a session job.
+        if (selected->regions.count) {
+            auto routes=region::ActiveRegions::makeFixed(image,steam,&selected->regions);
+            if (!routes) return {};
+            result->regions=std::make_shared<region::ArchiveProjection>(
+                region::ArchiveProjection{selected->regions,*routes,selected->regions.count});
+        }
         if (selected->trees) {
             auto trees=std::make_shared<FreeAreaProjection>();
             trees->registered=trees->names=selected->trees;

@@ -635,6 +635,41 @@ int items(const nmb_test::OfflineImage& file,bool steam,bool expanded,Byte* cont
         VERIFY(checkPool(full->forSelector(),31,9,4000) && checkPool(full->forSelector(),31,7,4100));
         VERIFY(checkPool(full->forSelector(),8,6,7200) && checkPool(full->forSelector(),31,6,0));
         VERIFY(checkPool(full->forSelector(),8,7,0) && checkPool(full->forSelector(),30,9,0));
+
+        // Reuse the two XML lists with the fixed catalog. Only Mod4 and
+        // Mod27 have data. Mod28 must not populate the adjacent slot.
+        names={};
+        VERIFY(RegionTable::makeFixed(file.base,steam,names));
+        extra.name="Mod27";
+        north.name="Mod4";
+        regions.child=&extra;
+        group.child=&second;
+        stock[0].guid=5000;
+        auto numbered=parse();
+        VERIFY(numbered);
+        regions.child=nullptr;
+        auto inheritedFixed=parse(numbered.get());
+        VERIFY(inheritedFixed);
+        auto lists=inheritedFixed->snapshot(fixed);
+        VERIFY(checkPool(lists->forSelector(),7,6,5000) && checkPool(lists->forSelector(),8,6,7200));
+        VERIFY(checkPool(lists->forSelector(),31,7,4100) && checkPool(lists->forSelector(),30,7,0));
+        regions.child=&extra;
+        extra.name="Mod28";
+        auto outside=parse();
+        VERIFY(outside);
+        auto limited=outside->snapshot(fixed);
+        VERIFY(checkPool(limited->forSelector(),31,7,0) && checkPool(limited->forSelector(),8,6,7200));
+        names.rows.back().name[4]='8';
+        VERIFY(!parse());
+        names.rows.back().name[4]='7';
+        --names.count;
+        VERIFY(!parse());
+        ++names.count;
+        ++names.rows[1].id;
+        VERIFY(!parse());
+        --names.rows[1].id;
+        strcpy_s(names.rows[1].owner,"creator");
+        VERIFY(!parse());
         VERIFY(child_test::issued-allocated==child_test::released-freed && child_test::intact());
         root.child=nullptr;
         root.name="Extra";

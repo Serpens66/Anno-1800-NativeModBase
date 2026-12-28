@@ -1677,23 +1677,45 @@ static int fixedCatalog(nmb_test::OfflineImage& file,bool steam) {
     es::enabled=true;
     VERIFY(es::publishedCatalog()==selected);
     ea::WorldKey cold{1,loader,manager,{&a,&control}};
-    VERIFY(live::stageSelected(cold,missing));
+    auto stock=live::stageSelected(cold,missing);
+    VERIFY(stock && !stock->regions);
+    auto regional=std::make_shared<es::Catalog>(*selected);
+    VERIFY(nmb::region::RegionTable::makeFixed(base,steam,regional->regions));
+
     auto previous=es::pass.treeRows();
     live::ArchiveView before;
     uint64_t generation=1;
-    for(auto world:{&a,&b,&a}) {
+    const auto regular=selected;
+    for (auto current:{regular,regional}) for (auto world:{&a,&b,&a}) {
+        if (selected!=current) {
+            VERIFY(putRegistry(&a) && es::publishedCatalog()==selected && live::stageSelected(cold,missing));
+            es::catalog.store(current);
+            VERIFY(!es::publishedCatalog() && !live::stageSelected(cold,missing));
+            selected=current;
+        }
         ea::WorldKey key{++generation,loader,manager,{world,&control}};
         VERIFY(previous);
         es::pass.begin();
         VERIFY(!es::publishedCatalog() && !es::pass.treeRows() && !ea::live::stageSelected(key,missing));
         VERIFY(!before.permitsTree(*previous,255) && !es::pass.claimRestore());
+        if (before.directory) VERIFY(!live::stillActive(before.key,before.directory,before.directory->receipt));
         VERIFY(putRegistry(world));
         es::finishSelection();
         auto rows=es::pass.treeRows();
         VERIFY(es::publishedCatalog()==selected && rows && rows!=previous && rows->definitions()==selected->trees);
         auto dir=ea::live::stageSelected(key,missing);
         VERIFY(dir && dir->receipt==es::pass.published() && dir->generation==generation && dir->freeAreas &&
-               dir->envelope.empty() && dir->recordOwner.empty() && !dir->count && !dir->regions);
+               dir->envelope.empty() && dir->recordOwner.empty() && !dir->count &&
+               bool(dir->regions)==(selected==regional));
+        if (dir->regions) {
+            VERIFY(dir->regions->registered==24 && dir->regions->names.matchesPrefix(selected->regions));
+            for (uint16_t pos=8;pos<32;++pos) {
+                uint16_t decoded{};
+                VERIFY(dir->regions->active.outgoing(pos)==pos+4 &&
+                       dir->regions->active.incoming(uint16_t(pos+4),decoded) && decoded==pos);
+            }
+            VERIFY(!dir->regions->active.outgoing(32));
+        }
         std::array<uint8_t,256> input{},output{};
         for(size_t i=0;i<input.size();++i) input[i]=static_cast<uint8_t>(i);
         VERIFY(dir->freeAreas->translate(input,output,true) && output==input);
@@ -1708,20 +1730,33 @@ static int fixedCatalog(nmb_test::OfflineImage& file,bool steam) {
         VERIFY(live::beginWorld(generation) && live::stageWorld(pending) &&
                live::beginLoaded(key)==pending && live::finishLoaded(pending,key));
         before=live::currentArchive();
-        VERIFY(!before.snapshot && before.permitsTree(*rows,255) && !before.permitsTree(*previous,255));
+        VERIFY(before.directory==dir && !before.snapshot && before.permitsTree(*rows,255) && !before.permitsTree(*previous,255));
         std::vector<uint8_t> foreign{7,0,9};
         auto retained=ea::live::stageSelected(key,{sd::FieldStatus::Present,0,0,foreign});
         VERIFY(retained && retained->envelope==foreign && !ea::live::stageSelected(key,{}));
         VERIFY(putRegistry(nullptr) && !ea::live::stageSelected(key,missing));
         previous=rows;
     }
+    VERIFY(putRegistry(&a));
+    for (unsigned invalid=0;invalid<3;++invalid) {
+        auto wrong=std::make_shared<es::Catalog>(*selected);
+        if (!invalid) --wrong->regions.count;
+        else if (invalid==1) ++wrong->regions.rows.back().id;
+        else wrong->regions.rows.front().name[3]='5';
+        es::pass.begin();
+        es::catalog.store(wrong);
+        es::finishSelection();
+        VERIFY(!es::publishedCatalog() && !live::stageSelected(cold,missing) &&
+               !nmb::region::ActiveRegions::makeFixed(base,steam,&wrong->regions));
+    }
+    VERIFY(putRegistry(nullptr));
     VERIFY(!es::dispatch && plan.matches() && !strcmp(plan.table->text[126],"Mod109"));
     es::enabled=false;
     es::pass.begin();
     es::catalog.store(nullptr);
     VERIFY(live::beginWorld(generation+1));
     VERIFY(MH_Uninitialize()==MH_OK);
-    std::puts("Fixed catalog: four modes, A/B/A loader generations, 256 tree values and foreign bytes");
+    std::puts("Fixed catalog: four modes, A/B/A worlds, 24 Region routes, 256 tree values and foreign bytes");
     return 0;
 }
 int wmain(int argc,wchar_t** argv) {

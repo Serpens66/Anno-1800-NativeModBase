@@ -139,13 +139,7 @@ class Catalog final {
                 sourceTicket=it->second.ticket;
             } else if (mode==Mode::Assign) return false;
         }
-        if (!code_ || !names_.count || names_.count>names_.rows.size()) return false;
-        for (size_t j=0;j<names_.count;++j) {
-            auto& name=names_.rows[j];
-            if (name.ordinal!=8+j || name.id!=12+j || !name.name[0] ||
-                !memchr(name.name,0,sizeof name.name) || !name.owner[0] ||
-                !memchr(name.owner,0,sizeof name.owner)) return false;
-        }
+        if (!code_ || !names_.validForXml()) return false;
         if (mode==Mode::Decode && (!prior || !reader || !reader[0x91])) return false;
         auto initial=reader?pointer(reader,0x20):0;
         auto depth=reader?pointer(reader,16)-pointer(reader,8):0;

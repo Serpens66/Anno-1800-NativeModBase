@@ -35,9 +35,11 @@ public:
 
     // A fixed save needs no per-world assignment. Derive every wire ID
     // from the same verified catalog as the XML readers.
-    static std::optional<ActiveRegions> makeFixed(const unsigned char* image,bool steam) noexcept {
+    static std::optional<ActiveRegions> makeFixed(const unsigned char* image,bool steam,
+                                                  const RegionTable* expected=nullptr) noexcept {
         RegionTable table;
-        if (!RegionTable::makeFixed(image,steam,table)) return {};
+        if (!RegionTable::makeFixed(image,steam,table) ||
+            (expected && (expected->count!=table.count || !table.matchesPrefix(*expected)))) return {};
         ActiveRegions result;
         for (const auto& row:table.rows)
             result.rows_[result.count_++]={row.id,row.ordinal,row.ordinal,1};

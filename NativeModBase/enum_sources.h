@@ -659,7 +659,8 @@ inline std::atomic<void(*)(Stage,const Byte*) noexcept> observer{};
 // Publish before the first ToolOne pass, including launches with no
 // modded reload. A later sort invalidates all property addresses.
 inline bool publishFixed(uint64_t token,const std::shared_ptr<const Catalog>& table,uintptr_t registry) {
-    if (!token || !table || !table->fixed || !installed || !installed->written ||
+    if (!token || !table || !table->fixed || (table->regions.count && !table->regions.isFixed()) ||
+        !installed || !installed->written ||
         installed->base!=image || installed->count!=unique_types::maxCount || !installed->matches()) return false;
     TreeRows rows;
     if (table->trees) rows=std::make_shared<free_area::Trees::Pass>(table->trees);

@@ -17,8 +17,8 @@ public:
     static std::unique_ptr<RegionalRewards> decode(Byte* image,bool steam,Byte* reader,
         const RegionTable& names,const Byte* property,const RegionalRewards* parent) {
         if (!image || !reader || !reader[0x91] || !property) return {};
-        RegionTable checked;
-        if (names.count && !checked.append(names.rows.data(),names.count)) return {};
+        const RegionTable checked=names;
+        if (checked.count && !checked.validForXml()) return {};
         auto code=image+(steam?0x39b0:0);
         auto source=reinterpret_cast<const Byte*(*)(const Byte*)>(code+0x2365070)(property);
         if (source==property || source!=(parent?parent->property_:nullptr)) return {};
