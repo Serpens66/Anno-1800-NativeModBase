@@ -1505,6 +1505,14 @@ The insertion path calls 20AB720 / 20AF0D0. It can move a 32-byte row even when 
 
 The two build bodies have the same relative positions at these sites. At +101 (`66 41 83 FE FF`) R14W holds the participant. Only the zero arm later reads the profile through RAX to check Human0. A nonzero accepted ID enters the map path at +11D. At +324 (`66 41 83 7F 20 01`) RSI has been restored to the cache and RBX points at cache plus ordinal. The four ORs use that base with displacements FC0, 1112, 1069 and 11BB in execution order. The Pirate getter uses R12 as the asset. The next iteration starts at +36E (`49 83 C5 08`). A failure at the second site would already leave the GUID in the map.
 
+### ParticipantID profile XML fields
+
+On Ubisoft 34203 / Steam 34201, properties-toolone.xml lines 54204 and 54317 correspond to two WORDs in the B0h Profile property. The constructor 2338D40 / 233C6F0 installs the table 52ED330 / 52F0D30. Reset at slot +18 (2338EA0 / 233C850) inherits +2C and +A4 or begins with FFFF and zero. The resolver 233A790 / 233E140 follows the owning asset's +40 link and can follow a second link. The getter 20243E0 / 2027D90 looks up property 2DB. The clone at 233A810 / 233E1C0 copies both fields. The destructor is 2338E00 / 233C7B0 and the deleting entry is 2338DC0 / 233C770.
+
+Reader slot +8 at 23390E0 / 233CA90 calls 77B40 at +23C for ParticipantID. It scans 169 names inline with 51370 folding. On exhaustion, +344 reloads the inherited value (`44 0F B7 AD 20 01 00 00`) with the token still at RBP-38. At +34C it reloads R14 and stores R13W at +2C (`66 45 89 6E 2C`). IsChildOf calls 77B40 at +1377 and the shared parser 2138410 / 213BDC0 at +1388 with the token at RBP+48 and inherited DX. The return at +138D stores AX at +A4. Extending only the shared conversion would leave the first field unchanged.
+
+Local ModDrafts/EnumLab/out/participant/build-px3-tests.log uses prepared XML nodes, ASCII folding and test allocation with the original parent lookup on both images. Mod20 and Neutral give 168 and 8. Missing fields and unknown Mod21 and Mod42 inherit both values. Explicit [NONE] gives FFFF. A separate private test of the two sites checks 22 pairs, mixed case, invalid spellings and inherited 170 and 191 in a clone after source destruction. This does not cover other XML callers, archive mapping or live profile registration.
+
 ### Area keys across two saved worlds
 
 The two pinned images above ran the original FileDB parser at 99120 and group reader at 99350 over two complete, unmodified Ubisoft single-player data members. Local disposable inputs in ModDrafts/EnumLab/out, SHA-256 of the extracted members
