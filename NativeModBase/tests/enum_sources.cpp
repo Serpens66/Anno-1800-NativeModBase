@@ -1725,15 +1725,20 @@ static int fixedCatalog(nmb_test::OfflineImage& file,bool steam) {
         auto pending=std::make_shared<ea::World>();
         pending->key=key;
         pending->directory=dir;
+        pending->frozen=live::freezeWorld(*dir);
         pending->job=job;
         pending->state=ea::World::State::Consumed;
         VERIFY(live::beginWorld(generation) && live::stageWorld(pending) &&
                live::beginLoaded(key)==pending && live::finishLoaded(pending,key));
         before=live::currentArchive();
-        VERIFY(before.directory==dir && !before.snapshot && before.permitsTree(*rows,255) && !before.permitsTree(*previous,255));
+        VERIFY(before.directory==dir && bool(before.snapshot)==bool(dir->regions) &&
+               before.permitsTree(*rows,255) && !before.permitsTree(*previous,255));
+        if (before.snapshot) VERIFY(before.snapshot->field==sd::FieldStatus::Missing && before.snapshot->bytes.empty());
         std::vector<uint8_t> foreign{7,0,9};
         auto retained=ea::live::stageSelected(key,{sd::FieldStatus::Present,0,0,foreign});
         VERIFY(retained && retained->envelope==foreign && !ea::live::stageSelected(key,{}));
+        auto preserved=live::freezeWorld(*retained);
+        VERIFY(preserved && preserved->field==sd::FieldStatus::Present && preserved->bytes==foreign);
         VERIFY(putRegistry(nullptr) && !ea::live::stageSelected(key,missing));
         previous=rows;
     }

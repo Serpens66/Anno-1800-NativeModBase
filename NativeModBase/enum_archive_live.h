@@ -435,6 +435,19 @@ inline Lease stageSelected(WorldKey key,const sd::MetaField& input) {
     return result;
 }
 
+inline bool fixedSessions(const Directory& dir) noexcept {
+    return dir.regions && !dir.opaque && dir.recordOwner.empty() &&
+        dir.regions->registered==24 && dir.regions->names.isFixed();
+}
+inline std::shared_ptr<const sd::Snapshot> freezeWorld(const Directory& dir) {
+    if (dir.envelope.empty() && !fixedSessions(dir)) return {};
+    auto frozen=std::make_shared<sd::Snapshot>();
+    frozen->generation=frozen->id=dir.generation;
+    frozen->field=dir.envelope.empty()?sd::FieldStatus::Missing:sd::FieldStatus::Present;
+    frozen->bytes=dir.envelope;
+    return frozen;
+}
+
 __declspec(noinline) inline void Finalize(void* loader) {
     // Even an unqualified nested callback must not borrow the outer
     // manager's FileDB or the in-progress session queue.
@@ -467,14 +480,7 @@ __declspec(noinline) inline void Finalize(void* loader) {
         if (!load.invalid && w.directory && after==w.key && !w.queue.empty() &&
             read<uint8_t>(loader,off::MetaGameLoader::ready.offset)==1 &&
             w.directory->receipt==src::pass.published()) {
-            if (!w.directory->envelope.empty()) {
-                auto frozen=std::make_shared<sd::Snapshot>();
-                frozen->generation=after.generation;
-                frozen->id=after.generation;
-                frozen->field=sd::FieldStatus::Present;
-                frozen->bytes=w.directory->envelope;
-                w.frozen=std::move(frozen);
-            }
+            w.frozen=freezeWorld(*w.directory);
             log(stageWorld(std::make_shared<World>(std::move(w))) ?
                 "enum archive staged for session queue" : "enum archive discarded superseded world");
         } else log("enum archive rejected incomplete world");
@@ -604,7 +610,9 @@ __declspec(noinline) inline uint8_t WriteWorld(void* loader,void* request) {
         SetLastError(error);
         return write(loader,request);
     }
-    native::Writer writer(key,request,native::RequestPair(request),view.snapshot);
+    using Policy=native::Writer::Policy;
+    native::Writer writer(key,request,native::RequestPair(request),view.snapshot,
+        view.directory->envelope.empty() && fixedSessions(*view.directory)?Policy::AllowMissing:Policy::RequireField);
     Saving saving{key,request,writer,view.directory,view.snapshot};
     Scope frame;
     frame.saving=&saving;
@@ -613,7 +621,8 @@ __declspec(noinline) inline uint8_t WriteWorld(void* loader,void* request) {
     const auto result=GetLastError();
     const bool requireJoin=view.directory->regions || view.directory->freeAreas;
     log(ok && writer.completed() && (!requireJoin || saving.sessionsConfirmed)
-        ? "enum archive emitted before children" : "enum archive write incomplete");
+        ? (view.snapshot->field==sd::FieldStatus::Missing ? "enum sessions joined without host field" :
+           "enum archive emitted before children") : "enum archive write incomplete");
     SetLastError(result);
     return ok;
 }

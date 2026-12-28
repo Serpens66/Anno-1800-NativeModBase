@@ -62,23 +62,27 @@ inline bool OpenManager(std::span<const uint8_t> bytes,uint32_t group) {
 // both dictionaries once the original serializer starts scheduling jobs.
 // The caller owns an immutable snapshot outside FileDB. A failed postcheck
 // is a failed request, never permission to retry against this buffer.
-inline bool AppendMeta(void* db,Lookup lookup,BlobWriter write,std::span<const uint8_t> payload) {
-    if (!lookup || !write || payload.empty() || payload.size()>MaxEnvelopeBytes) return false;
+inline bool InitialManager(void* db,Lookup lookup) {
+    if (!lookup) return false;
     const auto bytes=Written(db);
     if (bytes.size()!=8) return false;
     auto groups=read<void*>(db,off::FileDb::groups.offset);
     auto fields=read<void*>(db,off::FileDb::fields.offset);
     if (!groups || !fields || dictionary(lookup,fields,HostName)!=UINT32_MAX ||
         !OpenManager(bytes,dictionary(lookup,groups,ManagerName))) return false;
-    const auto next=read<uint16_t>(fields,off::FileDbDictionary::nextId.offset);
-    if (next!=0x8001) return false;
-    const auto start=bytes.size();
+    return read<uint16_t>(fields,off::FileDbDictionary::nextId.offset)==0x8001;
+}
+
+inline bool AppendMeta(void* db,Lookup lookup,BlobWriter write,std::span<const uint8_t> payload) {
+    if (!write || payload.empty() || payload.size()>MaxEnvelopeBytes || !InitialManager(db,lookup)) return false;
+    constexpr size_t start=8;
+    constexpr uint16_t next=0x8001;
     const auto end=payload.data()+payload.size();
     const FileDbBuffer view{payload.data(),end,end};
     write(db,HostName,&view);
     // Reacquire after a possible reallocation.
     const auto result=Written(db);
-    fields=read<void*>(db,off::FileDb::fields.offset);
+    auto fields=read<void*>(db,off::FileDb::fields.offset);
     if (!fields || result.size()!=start+8+((payload.size()+7)&~size_t{7})) return false;
     const auto key=dictionary(lookup,fields,HostName);
     return key==next && read<uint32_t>(result.data(),start)==payload.size() &&

@@ -804,7 +804,7 @@ int producerCases(Byte* jobImage,bool steamImage,const archive::Lease& directory
 }
 // Use the original job constructor, counter and completed wait. The test
 // supplies the owner, nonblocking group storage and submission order.
-int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,const Buffer& expectedBytes,const Buffer& otherBytes) {
+int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,const Buffer& expectedBytes,const Buffer& otherBytes,const Buffer& fixedLast) {
     namespace io=archive::native;
     namespace store=nmb::save_data;
     alignas(16) Byte loader[0x140]{},request[0x88]{},db[0xd8]{},context[0x30]{};
@@ -902,7 +902,37 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         // No join on this deliberate cancellation. The next iteration must
         // be able to reuse the same storage even with unclaimed tickets.
     }
-    for(unsigned path=0;path<4;++path) {
+    auto fixedDir=std::make_shared<archive::Directory>();
+    fixedDir->generation=key.generation;
+    fixedDir->receipt=directory->receipt;
+    nmb::region::RegionTable fixedNames;
+    VERIFY(nmb::region::RegionTable::makeFixed(jobImage,steamImage,fixedNames));
+    auto fixed=nmb::region::ActiveRegions::makeFixed(jobImage,steamImage,&fixedNames);
+    VERIFY(fixed);
+    fixedDir->regions=std::make_shared<nmb::region::ArchiveProjection>(
+        nmb::region::ArchiveProjection{fixedNames,*fixed,fixedNames.count});
+    auto trialCatalog=archive::src::Catalog::makeFixed(jobImage,steamImage,NMB_SOURCE_SOCKETS_TREES_ITEMS);
+    VERIFY(trialCatalog && trialCatalog->trees);
+    trialCatalog->regions=fixedNames;
+    auto missing=archive::live::freezeWorld(*fixedDir);
+    VERIFY(missing && missing->field==store::FieldStatus::Missing && missing->bytes.empty());
+    io::Writer strict(key,pair,io::RequestPair(pair),missing);
+    VERIFY(!strict.enter(key,pair,db,context));
+    for(unsigned invalidSnapshot=0;invalidSnapshot<4;++invalidSnapshot) {
+        auto wrong=std::make_shared<store::Snapshot>(*missing);
+        if (!invalidSnapshot) wrong->field=store::FieldStatus::Unreadable;
+        if (invalidSnapshot==1) wrong->bytes.push_back(1);
+        if (invalidSnapshot==2) wrong->field=store::FieldStatus::Present;
+        if (invalidSnapshot==3) wrong->budget_rejected=true;
+        io::Writer rejected(key,pair,io::RequestPair(pair),wrong,io::Writer::Policy::AllowMissing);
+        VERIFY(!rejected.enter(key,pair,db,context));
+    }
+    io::Writer occupied(key,pair,io::RequestPair(pair),missing,io::Writer::Policy::AllowMissing);
+    VERIFY(occupied.enter(key,pair,db,context) &&
+           !occupied.writeBeforeChildren(key,pair,db,context,codec.lookup,nullptr));
+    for(bool numbered:{false,true}) for(unsigned path=0;path<4;++path) {
+        const archive::Lease currentDir=numbered?fixedDir:directory;
+        const auto currentSnapshot=numbered?missing:snap;
         namespace hooks=archive::live::sessions;
         alignas(16) Byte owner[0x80]{},control[0x30]{};
         auto group=control+16;
@@ -923,9 +953,9 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         auto previousReceipt=archive::src::pass.receipt.exchange(directory->receipt);
         auto previousWorld=std::exchange(adapter::active,std::make_shared<archive::World>());
         adapter::active->key=key;
-        adapter::active->directory=directory;
+        adapter::active->directory=currentDir;
         adapter::active->state=archive::World::State::Ready;
-        adapter::active->frozen=snap;
+        adapter::active->frozen=currentSnapshot;
         namespace mode=archive::mode;
         auto oldSites=std::exchange(mode::sites,steamImage?mode::Steam:mode::Ubisoft);
         auto oldImage=std::exchange(mode::image,jobImage);
@@ -933,7 +963,10 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         auto oldEnabled=archive::src::enabled.exchange(true);
         auto oldLog=std::exchange(archive::src::logLine,+[](const char* line){writeLog=line;});
         const std::string sourceOwner="session-test";
-        auto oldOwner=std::exchange(adapter::owner,&sourceOwner);
+        auto oldOwner=std::exchange(adapter::owner,numbered?nullptr:&sourceOwner);
+        auto oldCatalog=archive::src::catalog.load();
+        if (numbered) archive::src::catalog.store(trialCatalog);
+        VERIFY(adapter::enabled());
         auto oldCodec=std::exchange(adapter::codec,codec);
         put(setupManager,0x48,key.generation);
         put(setupManager,0x70,key.generation);
@@ -959,9 +992,10 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         auto exercise=[&]() -> int {
             VERIFY(adapter::Scope::top && adapter::Scope::top->outer);
             auto& managerFrame=*adapter::Scope::top;
-            VERIFY(managerFrame.db==outerDb && managerFrame.directory==directory.get() &&
+            VERIFY(managerFrame.db==outerDb && managerFrame.directory==currentDir.get() &&
                    managerFrame.sessionContext==context && managerFrame.outer->saving &&
-                   managerFrame.outer->saving->writer.emittedFor(key,pair,outerDb,context,snap));
+                   managerFrame.outer->saving->writer.emittedFor(key,pair,outerDb,context,currentSnapshot));
+            if (numbered) VERIFY(io::InitialManager(outerDb,codec.lookup));
             worker_test::Blocking barrier;
             worker_test::blocking=&barrier;
             put(group,0,&barrier.ready);
@@ -1069,7 +1103,8 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         writeLog=nullptr;
         VERIFY(SessionOuter(outerCall,loader,pair,nullptr)==1);
         VERIFY(GetLastError()==413 && managers==1 && writers==1 && !adapter::Scope::top && writeLog &&
-               !std::strcmp(writeLog,path<2?"enum archive emitted before children":"enum archive write incomplete"));
+               !std::strcmp(writeLog,path<2?(numbered?"enum sessions joined without host field":
+                   "enum archive emitted before children"):"enum archive write incomplete"));
         managerBody={};
         worldBody={};
         adapter::write=oldWrite;
@@ -1083,6 +1118,7 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
         mode::image=oldImage;
         adapter::codec=oldCodec;
         adapter::owner=oldOwner;
+        if (numbered) archive::src::catalog.store(oldCatalog);
         archive::src::logLine=oldLog;
         archive::src::enabled=oldEnabled;
         nmb::deliveryEnabled=oldDelivery;
@@ -1096,10 +1132,12 @@ int jobCases(Byte* jobImage,bool steamImage,const archive::Lease& directory,cons
             auto out=const_cast<void*>(result.object);
             reinterpret_cast<void(*)(void*)>(jobImage+0x993e0)(out);
             auto data=archive::read<Byte**>(out,0x58);
-            VERIFY(Buffer(data[0],data[1])==(i?otherBytes:expectedBytes));
+            // The first worker writes ordinal 31, the second writes 8.
+            VERIFY(Buffer(data[0],data[1])==(numbered?(i?expectedBytes:fixedLast):(i?otherBytes:expectedBytes)));
             reinterpret_cast<void(*)(void*)>(jobImage+0x53fe0)(fixture.nodes[i]+0x18);
             release(retained[i]);
         }
+        if(!path && numbered) std::puts("Session jobs: no host field, fixed IDs 35 and 12");
         if(!path) std::puts("Session jobs: native 32-slot enumeration, both workers completed before list insertion");
         if(path==1) std::puts("Session jobs: second worker completed during native blocking wait");
         if(path==3) std::puts("Session jobs: stale receipt and foreign wait rejected");

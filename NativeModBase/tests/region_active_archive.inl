@@ -290,23 +290,28 @@ int run(const nmb_test::OfflineImage& file,bool isSteam) {
         directory->regions=std::make_shared<ArchiveProjection>(ArchiveProjection{{},*left});
         // Independent expected bytes for the second session. Emit its
         // saved ID directly, without using the directory under test.
-        std::memset(db,0,sizeof db);
-        init(db);
-        db[0x40]=0; db[0x42]=1; db[0x78]=1;
-        integer(db,"SessionFileVersion",&version,0);
-        codec.begin(db,"GameSessionManager");
-        codec.begin(db,"Region");
-        codec.begin(db,"value");
-        Word secondId=65534;
-        codec.field(db,"id",&secondId,UINT16_MAX);
-        codec.end(db);
-        codec.end(db);
-        codec.end(db);
-        finish(db);
-        data=read<Byte**>(db,0x58);
-        Buffer otherBytes(data[0],data[1]);
-        dispose(db);
-        VERIFY(otherBytes!=bytes && !session_test::jobCases(base,isSteam,directory,bytes,otherBytes));
+        auto sessionBytes=[&](Word lastId) {
+            std::memset(db,0,sizeof db);
+            init(db);
+            db[0x40]=0; db[0x42]=1; db[0x78]=1;
+            integer(db,"SessionFileVersion",&version,0);
+            codec.begin(db,"GameSessionManager");
+            codec.begin(db,"Region");
+            codec.begin(db,"value");
+            codec.field(db,"id",&lastId,UINT16_MAX);
+            codec.end(db);
+            codec.end(db);
+            codec.end(db);
+            finish(db);
+            data=read<Byte**>(db,0x58);
+            Buffer result(data[0],data[1]);
+            dispose(db);
+            return result;
+        };
+        auto otherBytes=sessionBytes(65534);
+        VERIFY(sessionBytes(12)==bytes);
+        auto fixedLast=sessionBytes(35);
+        VERIFY(otherBytes!=bytes && !session_test::jobCases(base,isSteam,directory,bytes,otherBytes,fixedLast));
         auto parent=handoff.begin(wrapper,key,directory,17);
         VERIFY(parent && !handoff.begin(wrapper,key,directory,17));
         struct Closure { Byte* table; void* owner; uint32_t guid,pad; };

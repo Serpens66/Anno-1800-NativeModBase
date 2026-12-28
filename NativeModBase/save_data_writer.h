@@ -77,13 +77,15 @@ class Writer {
         return {read<void*>(request_.object,off::SaveRequest::dataArchive.offset),
                 read<void*>(request_.object,off::SaveRequest::dataArchiveControl.offset)};
     }
-    void validate() noexcept {
+    void validate(bool allowMissing=false) noexcept {
         const auto& owner=owner_;
         if (owner.generation && owner.loader && owner.manager && owner.selected &&
             Selected(owner.loader)==owner.selected && request_ && snapshot_ && snapshot_->id &&
             snapshot_->generation==owner.generation && !snapshot_->budget_rejected &&
-            snapshot_->field==FieldStatus::Present && !snapshot_->bytes.empty() &&
-            snapshot_->bytes.size()<=MaxEnvelopeBytes && !read<uint8_t>(request_.object,off::SaveRequest::ready.offset))
+            ((snapshot_->field==FieldStatus::Present && !snapshot_->bytes.empty() &&
+              snapshot_->bytes.size()<=MaxEnvelopeBytes) ||
+             (allowMissing && snapshot_->field==FieldStatus::Missing && snapshot_->bytes.empty())) &&
+            !read<uint8_t>(request_.object,off::SaveRequest::ready.offset))
             state_=State::Ready;
     }
 public:
@@ -91,9 +93,11 @@ public:
         : owner_(owner),request_(RequestPair(request)),snapshot_(admission.consume(owner,request_)) { validate(); }
     // A generation-constant directory requires no owner-thread capture.
     // Bind this invocation to the concrete pair before the original takes it.
-    Writer(WorldKey owner,const void* request,Pair expected,std::shared_ptr<const Snapshot> immutable) noexcept
+    enum class Policy { RequireField, AllowMissing };
+    Writer(WorldKey owner,const void* request,Pair expected,std::shared_ptr<const Snapshot> immutable,
+           Policy policy=Policy::RequireField) noexcept
         : owner_(owner),request_(RequestPair(request)),snapshot_(std::move(immutable)) {
-        if (request_==expected) validate();
+        if (request_==expected) validate(policy==Policy::AllowMissing);
     }
     Writer(const Writer&)=delete;
     Writer& operator=(const Writer&)=delete;
@@ -112,7 +116,11 @@ public:
         if (previous!=State::Inside || context!=context_ || !matches(now,request,db,context) ||
             db!=archive_.object || slot()!=archive_) return false;
         state_=State::Appending;
-        if (!AppendMeta(db,lookup,write,snapshot_->bytes) || state_!=State::Appending) {
+        // Fixed Region IDs need a qualified session batch even when
+        // there are no host records. Leave both dictionaries untouched.
+        const bool ok=snapshot_->field==FieldStatus::Missing ? InitialManager(db,lookup) :
+            AppendMeta(db,lookup,write,snapshot_->bytes);
+        if (!ok || state_!=State::Appending) {
             state_=State::Rejected;
             return false;
         }
