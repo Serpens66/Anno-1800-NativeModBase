@@ -436,6 +436,84 @@ ECONOMY_READ EconomyReadExists, 0
 ECONOMY_READ EconomyReadValue, 1
 ECONOMY_READ EconomyReadSum, 2
 
+; 99A830 / 99E180. Snapshot the profile before changing TLS or inserting
+; an empty owner. R15D is free until the factory choice. Keep 8 on the
+; ordinary path because its cleanup flags use this exact value.
+EXTERN EconomyCreateOriginal:QWORD
+EXTERN EconomyCreateBranch:QWORD
+EXTERN EconomyCreateCache:QWORD
+EXTERN EconomyCreateDefaultsNext:QWORD
+EXTERN EconomyCreateGuidNext:QWORD
+EXTERN EconomyCreateGuidReturn:QWORD
+EconomyCreateBegin PROC
+    cmp r14w,170
+    jb stock
+    cmp r14w,191
+    ja stock
+    mov [rsp+20h],rcx
+    mov rcx,[EconomyCreateCache]
+    mov rcx,[rcx]
+    movzx edx,r14w
+    call SecondPartyRoute
+    mov rcx,[rsp+20h]
+    test eax,eax
+    jz reject
+    mov r15d,8
+    cmp eax,2
+    jne stock
+    mov r15d,1
+stock:
+    jmp qword ptr [EconomyCreateOriginal]
+reject:
+    jmp qword ptr [EconomyCreateBranch]
+EconomyCreateBegin ENDP
+
+EconomyCreateFactory PROC
+    cmp r14w,170
+    jb stock
+    cmp r14w,191
+    ja stock
+    lea rdx,[rbp+6fh]
+    cmp r15d,1
+    je second
+    jmp qword ptr [EconomyCreateBranch+8]
+second:
+    jmp qword ptr [EconomyCreateBranch+16]
+stock:
+    jmp qword ptr [EconomyCreateOriginal+8]
+EconomyCreateFactory ENDP
+
+EconomyCreateDefaults PROC
+    cmp r14w,170
+    jb stock
+    cmp r14w,191
+    ja stock
+    xor esi,esi
+    cmp r15d,1
+    sete sil
+    jmp qword ptr [EconomyCreateDefaultsNext]
+stock:
+    jmp qword ptr [EconomyCreateOriginal+16]
+EconomyCreateDefaults ENDP
+
+; The shared GUID resolver must retain its stock bound for other callers.
+EconomyCreateGuid PROC
+    mov eax,168
+    cmp dx,170
+    jb done
+    cmp dx,191
+    ja done
+    test rcx,rcx
+    jz done
+    mov rax,[rsp+28h]
+    cmp rax,[EconomyCreateGuidReturn]
+    mov eax,168
+    jne done
+    mov eax,191
+done:
+    jmp qword ptr [EconomyCreateGuidNext]
+EconomyCreateGuid ENDP
+
 ; 2F4980, 2F60A0 and 2F6490 after their state-2 relationship check.
 ; The original GUID lookup still needs the cache and the real owner ID.
 THIRD_GATE MACRO name, idx, ownerWord
