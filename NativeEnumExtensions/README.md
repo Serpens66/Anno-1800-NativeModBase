@@ -31,6 +31,28 @@ Local fixtures and independent save readers are in `ModDrafts/EnumLab/out/fixed-
 - In the Old World the lumberjack used `<FreeAreaType>Mod11</FreeAreaType>` with a matching `<Mod11>` entry under Region/Trees. The New World used Mod246. After loading, building a second kiln and switching back, 52 of 68 New World cells retained byte 255, 16 cleared and 17 were added. Neither region showed a conversion from an extended byte to 1 in that comparison. In a separate Old World run without the content mod, 216 of 234 Mod11 cells retained byte 20, four cleared and 14 changed to 1. All 14 had new or changed growth timestamps. Replanting is plausible, but the intermediate state is unknown.
 - In two copies of the same harbor save, the frigate kept Ship, SailShip and Warship. Adding Mod41 to SocketAllocation allowed the Mod41 cannon and rejected Mod21. With Mod21 instead, both sockets rejected the Mod41 cannon and the Mod21 cannon worked alongside the stock ensign. The ship filter found the two items using separate search terms and displayed the configured labels. The Mod41 item survived removal and reactivation of the content mod. On the same salvager at the same quest site, weights 0/1 awarded item 191855. Reloading and applying +1 to Mod21 and −1 to Mod41 via buff 112905 awarded 191854.
 
+## Fixed Region trial on Ubisoft 34203
+
+Only the private six-category host was tested here. It defines Mod4–Mod27 at positions 8–31 with IDs 12–35. A number alone creates no session. Use a separate Region asset, map template and session. The local Region and map fixtures inherit from 5000000 and 110933 respectively. The session uses the SessionModerate template alongside 110934. These examples belong to separate fields.
+
+    <RegionID>Mod4</RegionID>
+    <TemplateRegion>Mod4</TemplateRegion>
+    <AssociatedRegions>Moderate;Mod4</AssociatedRegions>
+
+Keep all applicable existing mask entries. Supply generator data, session access and construction categories for the new region. A visible icon can still lack a placement preview. For example, add the marketplace destination to its existing replacement group on 2001270.
+
+    <ModOp Type="add" GUID="2001270" Path="/Values/GlobalConfig/GUIDRegionReplacements/Item/GUIDGroup[Moderate/AssetGUID='1010372']">
+      <Mod4><AssetGUID>1010372</AssetGUID></Mod4>
+    </ModOp>
+
+The test also supplied destinations for 1000178, 1010343 and 1010371. To show warehouse goods, it added a Mod4 row with ProductFilter 500514 and ItemFilter 501516 under 25000231 ObjectmenuKontorScene/Regions and a Mod4 row with Filter 500514 under 485 ItemFiltersScene/RegionFilter. Stock indices stayed intact.
+
+Local reproduction uses `ModDrafts/EnumLab/out/fixed-b2-live/README.md` and the adjacent `fixed-b2-fixture`, `fixed-b2-ui` and `fixed-b2-high` directories. Use separate disposable copies for each endpoint. The variants reuse test GUIDs. Never load one with the other installed. Generate the map, save, replace Travel with Found, save the ship and replace Found with Costs. The test waives selected material costs. Found a trading post, build a market, drag a residence to a pin, switch to the Old World and back, save and reload. Build through the restored pin.
+
+- Mod4 produced Wood and Timber. The warehouse displayed six Wood and four Timber, then five of each after returning. Manual and automatic saves retained the menu edits for player 0 and ID 12. The locked wheel opened at the saved position on cold load but appeared near the upper left after switching in both regions. The cause is open.
+- Mod27 retained position 31 and menu ID 35 in `port27.a7s` and the subsequent session backup. The third left pin held 1010343. The backup added that residence to the trading post and market in area 10883.
+- Run `region_check.py` and `region_objects.py` on local copies. Session GUID 1500009863 had session ID 3 in these trials. No additional ConstructionAI groups or ActiveRegions entries were present in that session. Their extended IDs have only offline coverage. Steam 34201 has offline coverage only.
+
 ## Offline evidence
 
 The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves.
