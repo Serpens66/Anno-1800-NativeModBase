@@ -6,7 +6,7 @@
 
 namespace nee {
 // The host pins one world and verifies the displayed Region asset. The
-// private consumer receives only its fixed name, peer and copied values.
+// consumer receives only its fixed name, peer and copied values.
 inline bool FixedMenuCallback(const void* payload,uint32_t size) noexcept {
     try {
         if (!payload) return false;
@@ -35,14 +35,14 @@ inline bool FixedMenuCallback(const void* payload,uint32_t size) noexcept {
         if (!end || end-pin.name<4 || std::memcmp(pin.name,"Mod",3) || pin.name[3]=='0') return false;
         uint32_t number{};
         auto parsed=std::from_chars(pin.name+3,end,number);
-        if (parsed.ec!=std::errc{} || parsed.ptr!=end || number<4 || number>27) return false;
+        if (parsed.ec!=std::errc{} || parsed.ptr!=end || !nmb::fixed_slots::regions.contains(number)) return false;
 
         saved::Bytes bytes(pass.bytes),output;
         if (pass.copy_record(pass.bytes?bytes.data():nullptr,pass.bytes)!=1) return false;
         std::optional<std::span<const uint8_t>> input;
         if (pass.bytes) input=bytes;
         // Mod4 is ordinal 8 and FileDB ID 12. The two are not interchangeable.
-        const auto id=number+8;
+        const auto id=nmb::fixed_slots::firstRegionId+(number-nmb::fixed_slots::regions.firstNumber);
         if (size==sizeof menu) {
             saved::RegionMenu result;
             auto apply=[&](saved::RegionMenu& value,bool exists) {

@@ -55,8 +55,6 @@ Local reproduction uses `ModDrafts/EnumLab/out/fixed-b2-live/README.md` and the 
 - A fresh Mod27 copy saved as `assoc27` and reloaded before writing `again27` retained ID 35 for 28 participants and ID 1 for 34 in the Old World. Check both using `transfer_check.py`. Earlier trial saves with empty AssociatedRegion values cannot supply the lost ID.
 - Run `region_check.py` and `region_objects.py` on local copies. Session GUID 1500009863 had session ID 3 in these trials. No additional ConstructionAI groups or ActiveRegions entries were present in that session. Their extended IDs have only offline coverage. Steam 34201 has offline coverage only.
 
-For a shorter city-size list in an extra region, an invalid saved index is recomputed from current population. A valid stage keeps the normal progression rules. The stock regions use the original calculation. In the local `fixed-b2-happiness` test a change from three stages to one took Luttengraven from index 2 to 0 and changed the contribution from −6 to −3. The eight Old World records retained their values.
-
 The newspaper's ActiveInRegion mask (140066) must explicitly include a new region. Its session must resolve to a loaded Region asset. This condition alone does not generate an article.
 
 The private commuter vehicle test reads additional rows in 141647. For a region using the same vehicle as the Old World, the following XML supplies its GUID. The test covers selection for the route and ship update. It does not establish a pier connection or measure transferred workforce in play.
@@ -98,7 +96,15 @@ The private harbor reader keeps AutoSpawnProps and AutoSpawnPropsFlat separate u
       </Mod4>
     </ModOp>
 
+## Adding a category
+
+Use the shared [fixed slot ranges](../NativeModBase/fixed_enum_slots.h) for every new category. Continue the existing ModN sequence. For a category without Mod slots, check both builds for a free Mod1 name first. Add a range only after auditing its consumers, sentinel values and storage. Preserve published numbers when extending it. Check the first and last names, the first unsupported number and stock controls in both builds. Verify persistence separately wherever the game stores a value.
+
+ParticipantID, FestivalType, DifficultyCategory, GenericPopup, AttackType and AttackableType have no additional slots in this build. ParticipantID must preserve the special ordinal 169. Region-specific festival settings use the existing FestivalType values.
+
 ## Offline evidence
+
+The `enum_descriptor` test checks every additional ModN spelling in the six ranges against independently specified endpoints. The regular DLL requests only fixed tables, parent selection and fixed menu edits. Registration and owner-directory tests build separately.
 
 The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves.
 

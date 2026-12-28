@@ -7,10 +7,11 @@
 namespace nmb::region {
 struct RegionTable {
     static constexpr const char* fixed[]{"Meta","Moderate","Colony01","Arctic","Africa","Mod1","Mod2","Mod3"};
-    std::array<NmbRegionAddition,24> rows{};
+    std::array<NmbRegionAddition,fixed_slots::regions.count> rows{};
+    static_assert(std::size(fixed)==fixed_slots::regions.firstOrdinal);
     uint32_t count{};
 
-    // Private fixed catalog. Only a verified stock prefix may precede the
+    // Fixed catalog. Only a verified stock prefix may precede the
     // extra 24 mask bits. FileDB IDs skip 5 through 8, XML ordinals do not.
     static bool makeFixed(const unsigned char* image,bool steam,RegionTable& output) noexcept {
         if (!image || output.count) return false;
@@ -40,12 +41,9 @@ private:
         static const RegionTable catalog=[] {
             RegionTable next{};
             for (auto& row:next.rows) {
-                memcpy(row.name,"Mod",3);
-                auto end=std::to_chars(row.name+3,row.name+sizeof row.name-1,4u+next.count);
-                if (end.ec!=std::errc{}) return RegionTable{};
-                *end.ptr=0;
-                row.ordinal=static_cast<uint16_t>(8+next.count);
-                row.id=static_cast<uint16_t>(12+next.count);
+                if (!fixed_slots::regions.name(next.count,row.name)) return RegionTable{};
+                row.ordinal=static_cast<uint16_t>(fixed_slots::regions.firstOrdinal+next.count);
+                row.id=static_cast<uint16_t>(fixed_slots::firstRegionId+next.count);
                 ++next.count;
             }
             return next;

@@ -77,10 +77,11 @@ private:
         size_t ordinal=exclusive_?Names::exclusiveFirst:Names::overlapFirst;
         if(auto count=names_.fixedCount(exclusive_)) {
             auto number=candidate(token);
-            if(number>=21 && number-21<count) {
+            const auto& range=exclusive_?fixed_slots::exclusive:fixed_slots::overlap;
+            if(range.contains(number) && number-range.firstNumber<count) {
+                const auto index=number-range.firstNumber;
                 char name[9];
-                Names::groupName(name,number);
-                if(!compare(token,name)) group_=static_cast<uint16_t>(ordinal+number-21);
+                if(range.name(index,name) && !compare(token,name)) group_=static_cast<uint16_t>(ordinal+index);
             }
         } else for(const auto& row:exclusive_?names_.exclusive():names_.overlap()) {
             if(!compare(token,row.name.c_str())) {

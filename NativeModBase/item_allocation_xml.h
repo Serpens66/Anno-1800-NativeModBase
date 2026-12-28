@@ -13,8 +13,8 @@ using Byte=unsigned char;
 using Addition=NmbItemAllocationAddition;
 struct Overlap { std::string owner,name; };
 
-// One checked process table per pinned asset pass. Save ordinals have
-// already been translated by the module before reaching this boundary.
+// Fixed names retain their ordinals across asset passes. The historical
+// source fixture supplies its translated rows separately.
 class Names {
     std::array<Addition,21> rows_{};
     std::vector<Overlap> overlap_,exclusive_;
@@ -28,12 +28,11 @@ public:
         return allocationNames(image,steam,tail,false);
     }
     static std::shared_ptr<const Names> fixedAllocations(Byte* image,bool steam) {
-        std::array<Addition,21> rows{};
+        static_assert(fixed_slots::items.firstOrdinal==43 && fixed_slots::items.count==21);
+        std::array<Addition,fixed_slots::items.count> rows{};
         for (size_t i=0;i<rows.size();++i) {
-            char key[9];
-            groupName(key,21+i);
-            memcpy(rows[i].name,key,strlen(key)+1);
-            rows[i].ordinal=static_cast<uint16_t>(43+i);
+            if (!fixed_slots::items.name(i,rows[i].name)) return {};
+            rows[i].ordinal=static_cast<uint16_t>(fixed_slots::items.firstOrdinal+i);
             rows[i].id=static_cast<uint16_t>(57+i);
         }
         return allocationNames(image,steam,rows,true);
@@ -118,11 +117,10 @@ public:
     size_t groupCount(bool exclusive) const noexcept {
         return fixedCount(exclusive)+(exclusive?exclusive_:overlap_).size();
     }
-    static void groupName(char (&out)[9],size_t number) noexcept {
-        memcpy(out,"Mod",3);
-        auto converted=std::to_chars(out+3,out+8,number);
-        *converted.ptr=0;
-    }
+    static_assert(fixed_slots::exclusive.firstOrdinal==exclusiveFirst &&
+                  fixed_slots::exclusive.count==fixedExclusiveLimit);
+    static_assert(fixed_slots::overlap.firstOrdinal==overlapFirst &&
+                  fixed_slots::overlap.count==overlapLimit);
     static std::shared_ptr<const Names> withExclusive(Byte* image,bool steam,
             const std::shared_ptr<const Names>& allocations,std::span<const Overlap> extra) {
         return withGroups(image,steam,allocations,extra,true);
@@ -295,7 +293,7 @@ public:
             if(xml.enter(reader,"ExclusiveGroupText",0)) {
                 for(size_t i=0;i<names->groupCount(true);++i) {
                     char key[9];
-                    if(names->fixedCount(true)) Names::groupName(key,21+i);
+                    if(names->fixedCount(true) && !fixed_slots::exclusive.name(i,key)) return {};
                     const auto name=names->fixedCount(true)?key:names->exclusive()[i].name.c_str();
                     if(!xml.enter(reader,name,0)) continue;
                     auto value=result->cell(static_cast<uint16_t>(Names::exclusiveFirst+i));

@@ -1,6 +1,7 @@
 #pragma once
 #include "region_menus.h"
 #include "enum_archive_api.h"
+#include "fixed_enum_slots.h"
 
 namespace nee::saved::menu_wire {
 inline std::uint32_t Checksum(std::span<const std::uint8_t> bytes) {
@@ -32,7 +33,10 @@ inline bool ValidMenu(const Directory* regions,const SavedMenu* previous,const S
     if (row.peer>=RegionMenus::peers || (previous &&
         std::pair{previous->peer,previous->regionId}>=std::pair{row.peer,row.regionId})) return false;
     // An absent legacy directory denotes fixed IDs, never Vanilla slots.
-    if (!regions) return row.regionId>=12 && row.regionId<12+RegionMapping::Width-RegionMenus::first;
+    static_assert(nmb::fixed_slots::regions.firstOrdinal==RegionMenus::first &&
+                  nmb::fixed_slots::regions.count==RegionMapping::Width-RegionMenus::first);
+    if (!regions) return row.regionId>=nmb::fixed_slots::firstRegionId &&
+        row.regionId-nmb::fixed_slots::firstRegionId<nmb::fixed_slots::regions.count;
     return std::any_of(regions->begin(),regions->end(),[&](const auto& r){ return r.id==row.regionId; });
 }
 

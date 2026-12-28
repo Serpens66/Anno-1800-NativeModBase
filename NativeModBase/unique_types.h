@@ -1,5 +1,5 @@
 #pragma once
-#include "unique_types_api.h"
+#include "fixed_enum_slots.h"
 #include "enum_storage.h"
 #include "hook_diagnostics.h"
 #include <MinHook.h>
@@ -73,6 +73,7 @@ inline constexpr const char* names[]{"None","VisitorHarbor","Monument01","Headqu
 inline constexpr uint16_t ids[]{0,1,2,7,17,18,21,30,33,34,36,37,38,39,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66};
 // The existing cmp r/m, imm8 instructions sign-extend their operand.
 inline constexpr uint16_t baseCount=38, maxCount=127;
+static_assert(fixed_slots::unique.firstOrdinal==baseCount && fixed_slots::unique.count==maxCount-baseCount);
 struct Addition { const char* name; uint16_t id; };
 struct Original { const char* text[baseCount]; uint16_t id[baseCount]; };
 struct Tables {
@@ -176,9 +177,7 @@ struct Plan {
         char tokens[maxCount-baseCount][8]{};
         for (unsigned i=0;i<additions;++i) {
             auto& name=tokens[i];
-            memcpy(name,"Mod",3);
-            auto result=std::to_chars(name+3,name+sizeof(name)-1,21u+i);
-            if (result.ec!=std::errc{}) return false;
+            if (!fixed_slots::unique.name(i,name)) return false;
             rows[i]={name,static_cast<uint16_t>(ids[baseCount-1]+1+i)};
         }
         return build({rows,additions});

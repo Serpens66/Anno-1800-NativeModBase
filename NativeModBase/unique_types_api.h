@@ -35,6 +35,7 @@ static inline int NmbRequestUniqueTypes(const NmbApi* api) {
 #define NMB_FIXED_OVERLAP_COUNT 65509u
 #define NMB_FIXED_TREE_COUNT 236u
 #define NMB_FIXED_ITEM_COUNT 21u
+#define NMB_FIXED_REGION_COUNT 24u
 
 static inline int NmbRequestFixedTable(const NmbApi* api,const char* id) {
     const NmbCapability* cap;

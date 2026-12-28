@@ -9,6 +9,9 @@ static_assert(NMB_FIXED_EXCLUSIVE_COUNT == 65450);
 static_assert(NMB_FIXED_OVERLAP_COUNT == 65509);
 static_assert(NMB_FIXED_TREE_COUNT == 236);
 static_assert(NMB_FIXED_ITEM_COUNT == 21);
+#ifdef NEE_FIXED_REGION_TRIAL
+static_assert(NMB_FIXED_REGION_COUNT == 24);
+#endif
 
 namespace {
 #ifdef NEE_FIXED_REGION_TRIAL

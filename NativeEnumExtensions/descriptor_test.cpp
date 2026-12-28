@@ -1,8 +1,29 @@
-#include "unique_types_api.h"
+#include "fixed_enum_slots.h"
+#include <string>
 #include "module_parent_api.h"
 #include "enum_archive_api.h"
 
 namespace {
+// Independent expectations for the published XML spelling and position.
+bool fixedNames() {
+    using namespace nmb::fixed_slots;
+    auto check=[](Range range,unsigned first,unsigned last,unsigned ordinal) {
+        char name[9]{};
+        if (range.firstOrdinal!=ordinal || range.count!=last-first+1 ||
+            range.contains(first-1) || range.contains(last+1)) return false;
+        for (auto number=first;number<=last;++number) {
+            if (!range.contains(number) || !range.name(number-first,name) ||
+                name!="Mod"+std::to_string(number)) return false;
+        }
+        return !range.name(range.count,name) && !name[0];
+    };
+    char shortName[5]{};
+    return check(unique,21,109,38) && check(exclusive,21,65470,80) &&
+        check(overlap,21,65529,26) && check(trees,11,246,20) &&
+        check(items,21,41,43) && check(regions,4,27,8) && firstRegionId==12 &&
+        !unique.name(0,shortName) && !shortName[0];
+}
+
 enum Feature : unsigned { Parent=1, Types=2, Sockets=4, Trees=8, Items=16, Menus=32,
     Base=Parent|Types|Sockets|Trees|Items, All=Base|Menus };
 struct Group { const char* name; unsigned feature,required; };
@@ -75,6 +96,7 @@ int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) {
 
 int wmain(int argc, wchar_t** argv) {
     if (argc != 2) return 1;
+    if (!fixedNames()) return 19;
     auto dll = LoadLibraryW(argv[1]);
     if (!dll) return 2;
     auto entry = GetProcAddress(dll, "NativeModDescribe");

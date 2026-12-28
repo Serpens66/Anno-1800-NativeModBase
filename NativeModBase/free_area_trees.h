@@ -47,13 +47,16 @@ private:
     }
 public:
     static std::shared_ptr<const Names> fixed(Byte* image,bool steam) {
-        static_assert(first==20 && limit==236);
+        static_assert(first==fixed_slots::trees.firstOrdinal && limit==fixed_slots::trees.count);
         if(!stockMatches(image,steam)) return {};
         auto names=std::shared_ptr<Names>(new Names(image,steam));
         names->tail_.reserve(limit);
         // Mod11 occupies tile value 20 even when no content mod uses it.
-        for(size_t i=0;i<limit;++i)
-            names->tail_.push_back({{},"Mod"+std::to_string(11+i)});
+        for(size_t i=0;i<limit;++i) {
+            char name[9];
+            if (!fixed_slots::trees.name(i,name)) return {};
+            names->tail_.push_back({{},name});
+        }
         return names;
     }
     static std::shared_ptr<const Names> create(Byte* image,bool steam,std::span<const Entry> extra) {
