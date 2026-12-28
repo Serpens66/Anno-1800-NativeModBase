@@ -29,6 +29,16 @@ extern "C" {
 void *VirtualOriginal[6]{},*VirtualNext[6]{};
 void *SecondPartyOriginal{},*SecondPartyNext{};
 
+void *SelectionOriginal{},*SelectionPirate{},*SelectionThird{},*SelectionAppend{},*SelectionAdvance{};
+
+void* SelectProfile(void* owner,uint16_t id) noexcept {
+    nmb::participant::ProfileFlags flags;
+    if (!nmb::participant::readers.read(owner,id,flags)) return SelectionAdvance;
+    if (flags.pirate) return SelectionPirate;
+    if (flags.thirdParty) return SelectionThird;
+    return flags.secondParty?SelectionAppend:SelectionAdvance;
+}
+
 bool IsSecondParty(void* owner,uint16_t id) noexcept {
     nmb::participant::ProfileFlags flags;
     return nmb::participant::readers.read(owner,id,flags) && flags.secondParty;

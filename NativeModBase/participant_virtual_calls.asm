@@ -5,6 +5,8 @@ EXTERN IsVirtualParticipant:PROC
 EXTERN SecondPartyOriginal:QWORD
 EXTERN SecondPartyNext:QWORD
 EXTERN IsSecondParty:PROC
+EXTERN SelectionOriginal:QWORD
+EXTERN SelectProfile:PROC
 .code
 ; The original WORD is in BX for listeners, DX for the four-step loop.
 ; RAX has already fallen back to 8. No volatile result survives the JNE.
@@ -50,4 +52,29 @@ SecondPartyAppend PROC
 stock:
     jmp qword ptr [SecondPartyOriginal]
 SecondPartyAppend ENDP
+
+; 27F3EC0 / 27F77A0 +1C5. For extra nodes choose the original
+; Pirate, ThirdParty, append or advance arm from one stable row.
+; The loop needs R8, R9, R10 and the signed ID in RDX across the call.
+SelectionProfile PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    sub rsp,40h
+    mov [rsp+20h],rdx
+    mov [rsp+28h],r8
+    mov [rsp+30h],r9
+    mov [rsp+38h],r10
+    mov rcx,r8
+    call SelectProfile
+    mov rdx,[rsp+20h]
+    mov r8,[rsp+28h]
+    mov r9,[rsp+30h]
+    mov r10,[rsp+38h]
+    add rsp,40h
+    jmp rax
+stock:
+    jmp qword ptr [SelectionOriginal]
+SelectionProfile ENDP
 END
