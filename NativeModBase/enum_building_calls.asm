@@ -192,6 +192,12 @@ EXTERN ActiveFestivalProtection:PROC
 EXTERN FestivalDecorationOriginal:QWORD
 EXTERN FestivalDecorationNext:QWORD
 EXTERN ActiveFestivalDecoration:PROC
+EXTERN FestivalDefaultOriginal:QWORD
+EXTERN FestivalReadOriginal:QWORD
+EXTERN FestivalWriteOriginal:QWORD
+EXTERN FestivalDefaultNext:QWORD
+EXTERN FestivalReadNext:QWORD
+EXTERN FestivalWriteNext:QWORD
 EXTERN FindFestivalEffect:PROC
 EXTERN FestivalScanOriginal:QWORD
 EXTERN FestivalScanHit:QWORD
@@ -1392,6 +1398,44 @@ FestivalEndRow PROC
 useStockEnd:
     jmp qword ptr [FestivalEndOriginal]
 FestivalEndRow ENDP
+
+; The seven appended IDs 58..64 mirror ordinals 25..31 with a delta of 33.
+; Keep the original table for every stock entry, including its ID gaps.
+FestivalDefault PROC
+    cmp si,25
+    jb stockDefault
+    cmp si,31
+    ja stockDefault
+    xor edi,edi
+    mov [rbp-59h],edi
+    lea r12d,[rsi+33]
+    jmp qword ptr [FestivalDefaultNext]
+stockDefault:
+    jmp qword ptr [FestivalDefaultOriginal]
+FestivalDefault ENDP
+
+FestivalRead PROC
+    cmp r12w,58
+    jb stockRead
+    cmp r12w,64
+    ja stockRead
+    lea edi,[r12-33]
+    jmp qword ptr [FestivalReadNext]
+stockRead:
+    jmp qword ptr [FestivalReadOriginal]
+FestivalRead ENDP
+
+FestivalWrite PROC
+    movzx eax,word ptr [r8]
+    cmp eax,25
+    jb stockWrite
+    cmp eax,31
+    ja stockWrite
+    add eax,33
+    jmp qword ptr [FestivalWriteNext]
+stockWrite:
+    jmp qword ptr [FestivalWriteOriginal]
+FestivalWrite ENDP
 
 FestivalScan PROC
     cmp si,24

@@ -1211,6 +1211,11 @@ extern "C" {
     inline Byte* FestivalContinue{};
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
     inline Byte* FestivalResult{};
+    void FestivalDefault();
+    void FestivalRead();
+    void FestivalWrite();
+    inline void (*FestivalDefaultOriginal)(){},(*FestivalReadOriginal)(){},(*FestivalWriteOriginal)(){};
+    inline Byte *FestivalDefaultNext{},*FestivalReadNext{},*FestivalWriteNext{};
     void FestivalScan();
     inline void (*FestivalScanOriginal)(){};
     inline Byte *FestivalScanHit{},*FestivalScanMiss{};
@@ -1670,6 +1675,9 @@ class Group final {
             // The festival reader touches reset and ends one byte before
             // the resolver. Neither can use MinHook's patch-above form.
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (rva==0x1928314 || rva==0x19285c1 || rva==0x19285d6) before=0;
+            if (rva==0x19285c1) entry=Guard::Entry::Seven;
+            if (rva==0x19285d6) entry=Guard::Entry::Eight;
             if (rva==0x1093454) { before=0; entry=Guard::Entry::Seven; }
             if (rva==0x792f00) { before=0; entry=Guard::Entry::FestivalStart; }
             if (rva==0x24182a2 || rva==0x283c21a) before=0;
@@ -1731,6 +1739,8 @@ class Group final {
             if (steam_ && (rva==0x1872380 || rva==0x18724ba)) target=image_+rva+0x39c0;
             if (steam_ && (rva==0xabac59 || rva==0xabde8a)) target=image_+rva+0x39a0;
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (steam_ && (rva==0x1928314 || rva==0x19285c1 || rva==0x19285d6))
+                target=image_+rva+0x39c0;
             if (steam_ && rva==0x1093454) target=image_+0x1096df4;
             if (steam_ && rva==0x792f00) target=image_+0x796870;
             if (steam_ && rva==0x24182a2) target=image_+0x241bc52;
@@ -3098,6 +3108,20 @@ class Group final {
                     "d04bceb6ce42fb7cf30364c5921aa79c159cf18c69eb3c9444549831d61dc389":
                     "f1530def364478d14c52ee1c8653a7455a67f63c9b02e0f7904071a4d853a20d") ||
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+                !dependency(image_+(steam_?0x192bca0:0x19282e0),0x34,
+                    "e76ce6dc9809c0684e3209873b1f1847b521260e3a6da87c91fb05488c2cd472") ||
+                !add(0x1928314,0x2ad,
+                    "fae9e58260134723b2f632a207ac359675660f02eb01af08bbf5454da890da5e",
+                    "63481bb69762ecc6f4ca257cddd395c452e1b4cac31dedf44d76d4810b1d4b8b",
+                    "enum.festival.archive.default",FestivalDefault,FestivalDefaultOriginal) ||
+                !add(0x19285c1,0x15,
+                    "05a33a741099af7e9860de11caa3bffe26459dabd28059d2bb4aaca2229852c4",
+                    "05a33a741099af7e9860de11caa3bffe26459dabd28059d2bb4aaca2229852c4",
+                    "enum.festival.archive.read",FestivalRead,FestivalReadOriginal) ||
+                !add(0x19285d6,0x43,
+                    "818755ecfe4f7d6bd1998fa628c6b119f640ce610b4e909fea87432e3df43975",
+                    "47f9200ecef1c3c41e005f6c8f12c038075418afc89c2969918513c30a3d11ba",
+                    "enum.festival.archive.write",FestivalWrite,FestivalWriteOriginal) ||
                 !dependency(image_+(steam_?0x1096890:0x1092ef0),0x564,steam_?
                     "6550fe079e9ecedd0762963651974b5995049d3de9b215a32847f9456afa496b":
                     "14e76016ab94c7ef10929a10d6d77528f0c1407840f68e8a4c41aad3459af304") ||
@@ -3706,6 +3730,10 @@ public:
             auto base=image_+(steam_?0x3970:0);
             FestivalResult=base+0x794a77;
             festivalProperty=reinterpret_cast<decltype(festivalProperty)>(image_+(steam_?0x227d070:0x22796c0));
+            auto archive=image_+(steam_?0x39c0:0);
+            FestivalDefaultNext=archive+0x192831d;
+            FestivalReadNext=archive+0x19285ca;
+            FestivalWriteNext=archive+0x19285e4;
             FestivalScanHit=image_+(steam_?0x1096e03:0x1093463);
             FestivalScanMiss=image_+(steam_?0x1096cdf:0x109333f);
             acceptedFestival=reinterpret_cast<ExplicitFestival>(base+0x792f06);
