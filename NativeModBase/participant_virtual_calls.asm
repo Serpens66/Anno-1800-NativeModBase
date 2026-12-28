@@ -436,6 +436,28 @@ ECONOMY_READ EconomyReadExists, 0
 ECONOMY_READ EconomyReadValue, 1
 ECONOMY_READ EconomyReadSum, 2
 
+; 75A210 / 75DAD0 +74. The stock clamp would classify new keys
+; as Neutral. Reuse the caller's first home slot until the callback
+; writes its WORD there. The native frame supplies aligned call space.
+EXTERN UnlockSelectorOriginal:QWORD
+EXTERN UnlockSelectorBranch:QWORD
+UnlockSelectorProfile PROC
+    cmp r9w,170
+    jb stock
+    cmp r9w,191
+    ja stock
+    mov [rbp+67h],r9d
+    mov edx,r9d
+    call SecondPartyRoute
+    mov r9d,[rbp+67h]
+    ; Missing profile ends iteration. The game selects the group key.
+    mov eax,eax
+    lea rdx,UnlockSelectorBranch
+    jmp qword ptr [rdx+rax*8]
+stock:
+    jmp qword ptr [UnlockSelectorOriginal]
+UnlockSelectorProfile ENDP
+
 ; 9BE380 / 9C1CD0 and 9BE2C0 / 9C1C10. Enable both follow-up
 ; lookups before the existence check and keep them through the last callback.
 EXTERN UnlockQueryNext:QWORD

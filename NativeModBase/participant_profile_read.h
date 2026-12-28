@@ -33,6 +33,8 @@ void PartyScopeNews();
 void PartyScopeExists();
 void PartyScopeRecord();
 extern void *PartyScopeOriginal[4],*PartyScopeNext[4],*PartyScopeStop[2],*PartyScopeReturn[3];
+void UnlockSelectorProfile();
+extern void *UnlockSelectorOriginal,*UnlockSelectorBranch[3];
 void UnlockQueryExists();
 void UnlockQueryValue();
 void UnlockChangeValue();
