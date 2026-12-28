@@ -1407,6 +1407,14 @@ The isolated test ran 346 original FileDB cases per profile with local heap and 
 - With default 8, ordinal 169 wrote no readable WORD. The participant reader returned 8. A DWORD of 190 was confirmed by the integer reader and also yielded participant 8.
 - Raw WORDs 191, FFFF and 8000 hex yielded default 8. Decimal 190, 69 and 12 yielded ordinals 168, 12 and 13. This covers one scalar codec, leaving mask, saved-scope and other embedded participant formats separate.
 
+#### ParticipantID outer archive group
+
+Ubisoft 34203 / Steam 34201. The named group at 234D80 / 238070 receives the archive, key, WORD pointer and default. It writes through 25B7E0 / 25EAD0 (`66 44 89 4C 24 20` at entry). When reading an existing group, 25BB20 / 25EE10 tries that scalar first. Equality with the default permits a nested `value` group containing a DWORD `value` via 2327E0 / 235AD0. Only its low WORD survives (`0F B7 44 24 58` at +50). If still equal, 25AED0 / 25E1C0 can read a string named `ParticipantID` through 2138410 / 213BDC0. The loop skips index 2. A result equal to the original default can also reach 2467C0 / 249AB0 which tries the nested `value` group with default FFFF, then the current group if the result is FFFF. Only a result other than FFFF replaces the previous value. A missing outer group directly assigns the supplied default.
+
+Local ModDrafts/EnumLab/out/participant/build-outer5-tests.log checks 13 cases each for defaults 8, 169, 170, 191 and FFFF on both images. ID 69 wins over numeric 191 and Mod20. The ID for Neutral with default 8 permits numeric 192 to win. Numeric 170 wins over Mod20 unless the default is 170. Numeric 169 survives and 100BF hex yields 191. These legacy numeric inputs bypass the ID table. They do not prove valid participant keys. The original string reader accepts Mod20 and leaves Mod21 at the default.
+
+The test replaces the unavailable formatter at 50D00 only for `unknown(%i)` with arguments 170 and 191. The original default-name helper 21384C0 / 213BE70 also distinguishes 169 (`count`) and FFFF (`invalid`). A separate private substitution at the inner scalar alone checked 965 named group round trips and a following marker on each build. It uses 99860 and archive IDs 191 through 212. No change to legacy numeric or string interpretation, no complete save manager or game test.
+
 #### ParticipantID season and sale masks
 
 The [mask owner inventory](enum-participant-mask-width-20261215.md) describes the Ubisoft layouts. The paired check in local EnumLab participant/season.py covers 29 runtime-function ranges including split bodies. It compares normalized instructions, selected targets and twelve exact byte windows. It checks three short ranges by adjacency to their paired neighbours. RVAs below use Ubisoft / Steam order.
