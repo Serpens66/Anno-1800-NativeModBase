@@ -1,4 +1,8 @@
 option casemap:none
+EXTERN PartyEventOriginal:QWORD
+EXTERN PartyEventAllow:QWORD
+EXTERN PartyEventSkip:QWORD
+EXTERN MatchesPartyEvent:PROC
 EXTERN SecondGateOriginal:QWORD
 EXTERN SecondGateBranch:QWORD
 EXTERN IsNonSecondOwner:PROC
@@ -31,6 +35,45 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+; B82D30 +E5 and 10809D0 +14B. Both paths test SecondParty,
+; player and Pirate in order. Only the first needs the matching node
+; and callback frame in R8 and R11 after the original player helper.
+PARTY_EVENT MACRO name, idx, cache, key
+LOCAL stock, skip
+name PROC
+    cmp key,170
+    jb stock
+    cmp key,191
+    ja stock
+    IF idx EQ 0
+        sub rsp,30h
+        mov [rsp+20h],r8
+        mov [rsp+28h],r11
+    ENDIF
+    mov rcx,cache
+    movzx edx,key
+    call MatchesPartyEvent
+    IF idx EQ 0
+        mov r8,[rsp+20h]
+        mov r11,[rsp+28h]
+        add rsp,30h
+    ENDIF
+    test al,al
+    jz skip
+    IF idx EQ 1
+        ; With no manager the removal arm forwards the incoming null R9.
+        xor r9d,r9d
+    ENDIF
+    jmp qword ptr [PartyEventAllow + 8*idx]
+skip:
+    jmp qword ptr [PartyEventSkip + 8*idx]
+stock:
+    jmp qword ptr [PartyEventOriginal + 8*idx]
+name ENDP
+ENDM
+PARTY_EVENT PartyEventCreate,0,r10,bx
+PARTY_EVENT PartyEventUpdate,1,r13,di
+
 ; C1A920 +47. Players already returned false. Resume at the original
 ; JNE with ZF set only for a present non-SecondParty owner.
 NonSecondOwner PROC

@@ -1630,6 +1630,16 @@ The callback addressed at 5069D48 / 506D398 ignores a null node +8, accepts play
 
 Local participant/second_gates.inl and build-sgate1-tests.log cover every WORD over two stock and five private passes per image. The 458,752 predicate results and 1,835,008 callback invocations include missing profiles, wrong cache, unbinding and differing getter values. Only 170–191 use the companion. Missing extra rows reject both paths. Insertion captured at entry. Callback dispatch, alternate getter, downstream use, unwinding and live behavior remain unverified.
 
+### ParticipantID party events
+
+Ubisoft 34203 / Steam 34201, RVAs. Local anno_research b7f674c refs and original byte checks confirm the tail jump at BC3F34 / BC78D4 to B82D30 / B866D0 and callback references 106B9E4 and 106BA6B / 106F384 and 106F40B to 10809D0 / 1084370. These are separate consumers. No delivery link between them is assumed.
+
+Both test SecondParty, human (203F220 / 2042BD0, exactly 0–7) and Pirate in order. The original two flag indices fall back to 8 above 168. Only 170–191 use a single bound snapshot and require a present row with either flag. The first comparison is `42 80 BC 10 C0 0F 00 00 00 75 27` at +E5 (R10/BX, accept +117, reject +1BE) and `42 80 BC 28 C0 0F 00 00 00 75 28` at +14B (R13/DI, accept +17E, reject +24B). Preserve R8 and R11 for the first path.
+
+The first path excludes self, finds both WORD keys via E30AA0 / E34440 and an inline lookup, then compares the signed difference against ±1000 times the float at rules +7C. Outside the interval, nonzero +74 or +78 selects the event. In reserved space E5EEE0 / E62880 initializes a B8-byte entry. The caller sets its type at +8, owner at +28 and other ID at +2A. The second callback reads two IDs and a state WORD. For a matching second owner, zero adds the first ID once to the +90 vector. With no participant manager, nonzero removes it if present and moves the tail. The notification at 107BC90 / 107F630 receives both IDs and the change direction.
+
+Local participant/party_events.inl and build-evt3-tests.log cover nine passes over every WORD per build. Prepared one-bucket maps, thresholds ±1000 and ±1001, 262,346 constructed entries, 2,359,296 main list updates including repeats, 225 boundary sets for mismatched keys, unrelated owner and self. Notification captured. Review restored null R9 on the no-manager removal arm. 9B4670 / 9B7FC0 rejects IDs above 168 before dereferencing the game pointer. Manager-dependent checks, storage growth, actual dispatch, unwinding and gameplay remain open.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

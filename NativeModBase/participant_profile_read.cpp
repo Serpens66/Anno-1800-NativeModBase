@@ -33,6 +33,13 @@ bool HostileProfile(void* owner,uint16_t id,bool excludePirates) noexcept {
     return nmb::participant::readers.read(owner,id,flags) && (!excludePirates || !flags.pirate);
 }
 
+void *PartyEventOriginal[2]{},*PartyEventAllow[2]{},*PartyEventSkip[2]{};
+bool MatchesPartyEvent(void* owner,uint16_t id) noexcept {
+    nmb::participant::ProfileFlags flags;
+    // The intermediate stock predicate accepts only players 0..7.
+    return nmb::participant::readers.read(owner,id,flags) && (flags.secondParty || flags.pirate);
+}
+
 void *SecondGateOriginal[2]{},*SecondGateBranch[2]{};
 bool IsNonSecondOwner(void* owner,uint16_t id) noexcept {
     nmb::participant::ProfileFlags flags;
