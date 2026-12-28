@@ -86,6 +86,8 @@ void FightLimit();
 void FightClear();
 void FightRetain();
 extern void *FightPresenceNext[6];
+void ScopeListProfile();
+extern void *ScopeListOriginal,*ScopeListNext,*ScopeListSkip;
 void ConditionAssetRole();
 void ConditionScopeRole();
 void ConditionTreeRole();

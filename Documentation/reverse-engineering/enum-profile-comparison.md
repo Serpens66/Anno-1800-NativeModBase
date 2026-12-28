@@ -1945,6 +1945,14 @@ Ubisoft 34203 / Steam 34201. Local anno_research b7f674c twin and refs, caller i
 
 Local participant/condition_roles.inl and build-cond3-tests.log cover 1,310,720 sets per image with 655,352 positive and 655,272 inverse matches. Both filter settings, all WORDs, missing bindings and deactivation. Additional two-node and skipped group checks. Prepared TLS and services, null property return, empty scope result list and existing node only. The final tree callback verifies the ID, group, truncated amount and flag. No new map insertion, actual callback effects or live gameplay tested.
 
+### ParticipantID scope list
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c twin gave no pair for 27D6870. The data references and slots at 5335760 / 5338BA8, original bytes across unwind fragments and enclosing calls identify 27D6870 / 27DA150. At 27A7A10 / 27AB2F0 the selected key supplies participant+0A8h or FFFF on miss or disabled object. The callback receives it at +2Ah. The loop switches TLS+15A8 for enabled contexts and restores it before local destruction. AFA5B0 / AFDF50 keeps DX through the lookup and returns node+18h. The callback takes the owner at result+4Eh and rejects FFFF. 8810A0 / 8849F0 checks the group from bits 6–12 of the context key against the viewer configuration.
+
+At +A6 (44 0F B6 84 11 BB 11 00 00) stock ThirdParty falls back to zero. A selected key above 168 originally permits any otherwise qualifying row. The private check first restricts a selected 170–191 to its own rows including when evaluating stock owners. Extra owners require a prior group match and a present non-ThirdParty profile. Return to +AF or skip via +100. Selection misses still permit all eligible owners.
+
+Local participant/scope_list.inl and build-scope2-tests.log exercise the enclosing original function with 25 real directory keys from the creation fixture, a miss and a disabled participant. Per image 209,520 cases with 20,742 appends to reserved space. Includes inactive context, group match and mismatch, empty and unbound profiles, stock and deactivation, pointer and TLS checks. Prepared services, map and rules. No output reallocation or live interface tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

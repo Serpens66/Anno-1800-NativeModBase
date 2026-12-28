@@ -1167,6 +1167,39 @@ stock:
     jmp qword ptr [ConditionRoleOriginal+16]
 ConditionTreeRole ENDP
 
+; 27D6870 / 27DA150 +A6. An explicit extra filter must constrain
+; stock rows too. Preserve the prior group check in AL on stock rows.
+EXTERN ScopeListOriginal:QWORD
+EXTERN ScopeListNext:QWORD
+EXTERN ScopeListSkip:QWORD
+ScopeListProfile PROC
+    cmp word ptr [rsi+2ah],170
+    jb owner
+    cmp word ptr [rsi+2ah],191
+    ja owner
+    cmp di,word ptr [rsi+2ah]
+    jne skip
+owner:
+    cmp di,170
+    jb stock
+    cmp di,191
+    ja stock
+    test al,al
+    jz skip
+    mov rcx,rdx
+    movzx edx,di
+    call ThirdPartyRoute
+    cmp eax,1
+    jne skip
+    xor r8d,r8d
+    mov r9d,168
+    jmp qword ptr [ScopeListNext]
+skip:
+    jmp qword ptr [ScopeListSkip]
+stock:
+    jmp qword ptr [ScopeListOriginal]
+ScopeListProfile ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC
