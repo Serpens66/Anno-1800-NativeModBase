@@ -1,5 +1,5 @@
 #include "saved_directory.h"
-#include "region_menus.h"
+#include "menu_wire.h"
 #include "free_area_mapping.h"
 #include "overlap_mapping.h"
 #include "exclusive_mapping.h"
@@ -122,27 +122,9 @@ struct Table {
     }
 };
 
-std::uint32_t Checksum(std::span<const std::uint8_t> bytes) {
-    // Detect damaged but otherwise well-formed names and numbers.
-    std::uint32_t crc = 0xffffffff;
-    for (auto byte : bytes) {
-        crc ^= byte;
-        for (unsigned bit = 0; bit < 8; ++bit)
-            crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320u : 0u);
-    }
-    return ~crc;
-}
-
-void Put(Bytes& bytes, std::uint32_t value) {
-    for (int i = 0; i < 4; ++i) bytes.push_back(static_cast<std::uint8_t>(value >> (8 * i)));
-}
-
-// Each caller first checks the remaining length of the complete fixed part.
-std::uint32_t Word(std::span<const std::uint8_t> bytes) {
-    std::uint32_t value = 0;
-    for (int i = 0; i < 4; ++i) value |= static_cast<std::uint32_t>(bytes[i]) << (8 * i);
-    return value;
-}
+using menu_wire::Checksum;
+using menu_wire::Put;
+using menu_wire::Word;
 
 std::optional<Numbers> ByOrdinal(const std::vector<Numbers>& values, std::uint32_t ordinal, std::uint32_t first) {
     if (ordinal < first || ordinal - first >= values.size()) return std::nullopt;
@@ -295,19 +277,14 @@ namespace {
 // later must never force existing menu data out of the record.
 static_assert(NMB_ENUM_RECORD_LIMIT==NMB_SAVE_DATA_MAX_MODULE_BYTES);
 constexpr std::uint32_t WithMenus=3;
-constexpr size_t MenuLimit=RegionMenus::peers*(RegionMapping::Width-RegionMenus::first);
+using menu_wire::MenuLimit;
 constexpr size_t MenuBudget(bool allocations,bool trees) {
     // Versions 1/2/4/5 reserve their worst-case directory size. Versions 6 and 7
     // use the actual encoded size instead because the WORD range exceeds 1 MiB.
     return NMB_ENUM_RECORD_LIMIT-(trees ? TreeBytes : allocations ? AllBytes : CombinedBytes)-20;
 }
-constexpr size_t ButtonBytes=5, RowBytes=24+9*ButtonBytes;
-
-bool ValidMenu(const Directory& regions,const SavedMenu* previous,const SavedMenu& row) {
-    if (row.peer>=RegionMenus::peers || (previous &&
-        std::pair{previous->peer,previous->regionId}>=std::pair{row.peer,row.regionId})) return false;
-    return std::any_of(regions.begin(),regions.end(),[&](const auto& r){ return r.id==row.regionId; });
-}
+using menu_wire::ButtonBytes;
+using menu_wire::RowBytes;
 }
 
 bool LegacyMenusFit(std::span<const SavedMenu> menus,bool allocations,bool trees) {
@@ -324,42 +301,14 @@ Status EncodeWorld(const Directory& unique,const Directory& regions,
     Bytes directory;
     if (auto status=EncodeAll(unique,regions,reserved,directory,allocations,freeAreas,overlaps,exclusives); status!=Status::Ok) return status;
     const size_t budget=overlaps.empty() && exclusives.empty() ? MenuBudget(!allocations.empty(),!freeAreas.empty()) : DirectoryLimit-directory.size();
-    size_t remaining=budget;
-    const SavedMenu* previous=nullptr;
-    for (const auto& row:menus) {
-        if (!ValidMenu(regions,previous,row)) return Status::InvalidEntry;
-        previous=&row;
-        if (remaining<RowBytes) return Status::Full;
-        remaining-=RowBytes;
-        for (auto size:{row.value.left.size(),row.value.right.size()}) {
-            if (size>remaining/ButtonBytes) return Status::Full;
-            remaining-=size*ButtonBytes;
-        }
-    }
+    size_t used{};
+    if (auto status=menu_wire::Measure(menus,&regions,budget,used); status!=Status::Ok) return status;
     Bytes bytes{'N','E','E',0};
-    bytes.reserve(20+directory.size()+budget-remaining);
+    bytes.reserve(20+directory.size()+used);
     Put(bytes,WithMenus);
     Put(bytes,static_cast<std::uint32_t>(directory.size()));
     bytes.insert(bytes.end(),directory.begin(),directory.end());
-    Put(bytes,static_cast<std::uint32_t>(menus.size()));
-    for (const auto& row:menus) {
-        const auto& value=row.value;
-        Put(bytes,row.peer);
-        Put(bytes,row.regionId);
-        Put(bytes,static_cast<std::uint32_t>(value.lockPosition));
-        Put(bytes,static_cast<std::uint32_t>(value.lockPosition>>32));
-        Put(bytes,static_cast<std::uint32_t>(value.left.size()));
-        Put(bytes,static_cast<std::uint32_t>(value.right.size()));
-        auto write=[&](const auto& buttons) {
-            for (const auto& button:buttons) {
-                Put(bytes,button.building);
-                bytes.push_back(button.productionChain);
-            }
-        };
-        write(value.buttons);
-        write(value.left);
-        write(value.right);
-    }
+    menu_wire::Write(bytes,menus);
     Put(bytes,Checksum(bytes));
     output.swap(bytes);
     return Status::Ok;
@@ -388,34 +337,8 @@ Status DecodeWorld(std::span<const std::uint8_t> bytes,Reserved reserved,
     if (radii.empty() && groups.empty() && bytes.size()-20-length>MenuBudget(!items.empty(),!trees.empty())) return Status::Malformed;
     auto count=Word(bytes.subspan(12+length));
     bytes=bytes.subspan(16+length,bytes.size()-20-length);
-    if (!count || count>MenuLimit || count>bytes.size()/RowBytes) return Status::Malformed;
     std::vector<SavedMenu> rows;
-    rows.reserve(count);
-    for (std::uint32_t i=0;i<count;++i) {
-        if (bytes.size()<RowBytes) return Status::Malformed;
-        SavedMenu row{Word(bytes),Word(bytes.subspan(4)),{}};
-        if (!ValidMenu(areas,i?&rows.back():nullptr,row)) return Status::InvalidEntry;
-        auto& value=row.value;
-        value.lockPosition=Word(bytes.subspan(8)) |
-            (static_cast<std::uint64_t>(Word(bytes.subspan(12)))<<32);
-        const auto left=Word(bytes.subspan(16)), right=Word(bytes.subspan(20));
-        const size_t available=(bytes.size()-RowBytes)/ButtonBytes;
-        if (left>available || right>available-left) return Status::Malformed;
-        bytes=bytes.subspan(24);
-        value.left.resize(left);
-        value.right.resize(right);
-        auto read=[&](auto& buttons) {
-            for (auto& button:buttons) {
-                button={Word(bytes),bytes[4]};
-                bytes=bytes.subspan(ButtonBytes);
-            }
-        };
-        read(value.buttons);
-        read(value.left);
-        read(value.right);
-        rows.push_back(std::move(row));
-    }
-    if (!bytes.empty()) return Status::Malformed;
+    if (auto status=menu_wire::Read(bytes,count,&areas,rows); status!=Status::Ok) return status;
     unique.swap(families);
     regions.swap(areas);
     if (allocations) allocations->swap(items);

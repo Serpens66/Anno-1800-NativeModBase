@@ -1,5 +1,6 @@
 #include "test_unique_names.h"
 #include "region_menus.h"
+#include "fixed_region_menus.h"
 #include "free_area_mapping.h"
 #include "overlap_mapping.h"
 #include "exclusive_mapping.h"
@@ -262,6 +263,131 @@ void Menus() {
     Require(EncodeWorld(sample,{},{},base,encoded)==Status::Ok &&
             DecodeWorld(encoded,base,u,r,restored)==Status::Ok && u==sample && r.empty() && restored.empty(),
             "old format retained menus");
+}
+
+void FixedMenuEdits() {
+    Bytes world;
+    auto create=[](RegionMenu& value,bool exists) {
+        if (exists) return false;
+        value.buttons[8]={962,0x80};
+        value.left={{964,1}};
+        value.right={{966,0}};
+        return true;
+    };
+    Require(!UpdateFixedMenu(std::nullopt,0,12,false,create,world) &&
+            !UpdateFixedMenu(std::span<const uint8_t>{},0,12,true,create,world) &&
+            !UpdateFixedMenu(std::nullopt,16,12,true,create,world) &&
+            !UpdateFixedMenu(std::nullopt,0,36,true,create,world) && world.empty(),"invalid first menu");
+    Require(UpdateFixedMenu(std::nullopt,15,35,true,create,world) &&
+            UpdateFixedMenu(world,0,35,true,create,world) &&
+            UpdateFixedMenu(world,15,12,true,create,world),"first and ordered insertion");
+    const auto original=world;
+    auto apply=[&](PinEdit edit) {
+        return UpdateFixedMenu(world,15,35,false,[&](RegionMenu& value,bool exists){
+            return exists && edit.apply(value);
+        },world);
+    };
+    Require(!apply({15,31,true,1,{999,1}}) && world==original,"invalid fixed pin");
+    Require(apply({15,31,true,0,{901,0}}) && apply({15,31,false,0,{902,1}}) &&
+            apply({15,31,false,8,{903,0},MenuAction::Button}) &&
+            apply({15,31,false,0,{},MenuAction::Position,0x8000000000000001ull}),"fixed edits");
+    std::vector<SavedMenu> before,after;
+    Require(DecodeFixedMenus(original,before)==Status::Ok && DecodeFixedMenus(world,after)==Status::Ok &&
+            after.size()==3 && after[2].peer==15 && after[2].regionId==35,"fixed reload");
+    before[2].value.left[0]={901,0};
+    before[2].value.right[0]={902,1};
+    before[2].value.buttons[8].building=903;
+    before[2].value.lockPosition=0x8000000000000001ull;
+    Require(before==after,"fixed peer and region isolation");
+    const auto edited=world;
+    Require(apply({15,31,true,0,{901,0}}) && world==edited,"fixed no-op");
+    auto damaged=edited;
+    damaged.back()^=1;
+    Require(!UpdateFixedMenu(damaged,0,12,true,create,world) && world==edited,"fixed edit on damaged world");
+}
+
+void FixedMenus() {
+    // Independent Python struct.pack("<IIQII", ...) + 9 wheel buttons,
+    // left and right pins ("<IB"), with zlib.crc32 over header and rows.
+    const auto golden=Hex(
+        "4e45454d0100000002000000010000000c00000033221100bbaa998801000000010000000000000000"
+        "000000000000000000000000000000000000000000000000000000000000000000000067452381ffc2"
+        "03000080c4030000010f0000000c000000000000000000000000000000000000000000000000000000"
+        "0000000000000000000000000000000000000000000000000000000000000000000000000004a50ba9");
+    RegionMenu menu{0x8899aabb00112233ull};
+    menu.buttons[8]={0x81234567u,0xff};
+    menu.left={{962,0x80}};
+    menu.right={{964,1}};
+    const std::vector<SavedMenu> records{{1,12,menu},{15,12,{}}};
+    Bytes encoded;
+    std::vector<SavedMenu> restored;
+    Require(EncodeFixedMenus(records,encoded)==Status::Ok && encoded==golden,"fixed menu bytes");
+    Require(DecodeFixedMenus(golden,restored)==Status::Ok && restored==records,"fixed menu decode");
+    auto reject=[&](std::span<const uint8_t> bytes) {
+        Require(DecodeFixedMenus(bytes,restored)!=Status::Ok && restored==records,"bad fixed menu changed output");
+    };
+    auto rejectRows=[&](std::span<const SavedMenu> rows) {
+        Require(EncodeFixedMenus(rows,encoded)!=Status::Ok && encoded==golden,"bad fixed rows changed output");
+    };
+    for (size_t i=0;i<golden.size();++i) {
+        reject(std::span(golden).first(i));
+        auto bytes=golden;
+        bytes[i]^=1;
+        reject(bytes);
+    }
+    reject(Hex("4e45454d0100000000000000063f7c9e"));
+    rejectRows({});
+    auto put=[](Bytes& bytes,size_t offset,uint32_t value) {
+        for (size_t i=0;i<4;++i) bytes.at(offset+i)=uint8_t(value>>(8*i));
+    };
+    // Valid independent checksums, including reversed and duplicate keys.
+    struct Change { size_t offset; uint32_t value,crc; };
+    for (Change change:std::array<Change,12>{{{0,0x0045454e,0xf9b6a735},{4,2,0x8eedf7c8},
+            {8,1,0xc211dd96},{8,385,0xfa856ebe},{12,16,0x9b3b913a},{16,11,0x580e81b7},
+            {16,36,0x4a05508b},{28,UINT32_MAX,0xee18a5f5},{32,UINT32_MAX,0xa7a35555},
+            {91,0,0xf11c2616},{91,1,0x24195a6a},{111,1,0x26538a17}}}) {
+        auto bytes=golden;
+        put(bytes,change.offset,change.value);
+        put(bytes,bytes.size()-4,change.crc);
+        reject(bytes);
+    }
+    auto invalid=records;
+    for (auto row:std::array<SavedMenu,5>{{{0,12,{}},{1,12,{}},{16,12,{}},{15,11,{}},{15,36,{}}}}) {
+        invalid.back()=row;
+        rejectRows(invalid);
+    }
+    std::vector<SavedMenu> all;
+    for (uint32_t peer=0;peer<16;++peer) for (uint32_t id=12;id<=35;++id) {
+        all.push_back({peer,id,{}});
+        all.back().value.buttons[0]={peer*100+id,uint8_t(id)};
+    }
+    Bytes full;
+    std::vector<SavedMenu> decoded;
+    Require(EncodeFixedMenus(all,full)==Status::Ok && full.size()==16+384*69 &&
+            DecodeFixedMenus(full,decoded)==Status::Ok && decoded==all,"all fixed menu keys");
+    all.push_back({16,12,{}});
+    rejectRows(all);
+
+    // Five rows reach the exact limit. Four rows with 14 more pins
+    // exceed it by one byte, despite a correct length and checksum.
+    constexpr size_t limit=1024*1024;
+    std::vector<SavedMenu> large;
+    for (uint32_t id=12;id<=16;++id) large.push_back({0,id,{}});
+    large.back().value.left.resize(209643);
+    Require(EncodeFixedMenus(large,full)==Status::Ok && full.size()==limit &&
+            DecodeFixedMenus(full,decoded)==Status::Ok && decoded==large,"fixed menu byte limit");
+    Require(Bytes(full.end()-4,full.end())==Hex("23031ef5"),"fixed menu limit checksum");
+    large.pop_back();
+    large.back().value.left.resize(209657);
+    rejectRows(large);
+    Bytes over(limit+1);
+    put(over,0,0x4d45454e);
+    put(over,4,1);
+    put(over,8,4);
+    for (uint32_t i=0;i<4;++i) put(over,12+69*i+4,12+i);
+    put(over,12+69*3+16,209657);
+    put(over,over.size()-4,0x3d519f19);
+    reject(over);
 }
 
 void Allocations() {
@@ -544,7 +670,7 @@ void Capacity() {
 }
 
 int main() {
-    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); Allocations(); Trees(); Overlaps(); Exclusives(); Capacity(); }
+    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); FixedMenus(); FixedMenuEdits(); Allocations(); Trees(); Overlaps(); Exclusives(); Capacity(); }
     catch (const std::exception& e) { std::fprintf(stderr,"%s\n",e.what()); return 1; }
     return 0;
 }
