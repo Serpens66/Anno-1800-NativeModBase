@@ -33,6 +33,13 @@ bool HostileProfile(void* owner,uint16_t id,bool excludePirates) noexcept {
     return nmb::participant::readers.read(owner,id,flags) && (!excludePirates || !flags.pirate);
 }
 
+void *ThirdOriginal[3]{},*ThirdAllow[3]{},*ThirdCheck[3]{},*ThirdReject[3]{};
+unsigned ThirdPartyRoute(void* owner,uint16_t id) noexcept {
+    nmb::participant::ProfileFlags flags;
+    if (!nmb::participant::readers.read(owner,id,flags)) return 0;
+    return flags.thirdParty?2u:1u;
+}
+
 void *PirateGateOriginal[2]{},*PirateGateApply[2]{},*PirateGateSkip[2]{};
 bool MatchesPirateProfile(void* owner,uint16_t id,bool pirate) noexcept {
     nmb::participant::ProfileFlags flags;

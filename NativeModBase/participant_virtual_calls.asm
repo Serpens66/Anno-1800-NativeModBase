@@ -1,4 +1,9 @@
 option casemap:none
+EXTERN ThirdOriginal:QWORD
+EXTERN ThirdAllow:QWORD
+EXTERN ThirdCheck:QWORD
+EXTERN ThirdReject:QWORD
+EXTERN ThirdPartyRoute:PROC
 EXTERN PirateGateOriginal:QWORD
 EXTERN PirateGateApply:QWORD
 EXTERN PirateGateSkip:QWORD
@@ -23,6 +28,40 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+; 2F4980, 2F60A0 and 2F6490 after their state-2 relationship check.
+; The original GUID lookup still needs the cache and the real owner ID.
+THIRD_GATE MACRO name, idx, ownerWord
+LOCAL stock, reject, allow
+name PROC
+    cmp ownerWord,170
+    jb stock
+    cmp ownerWord,191
+    ja stock
+    sub rsp,30h
+    mov [rsp+20h],rcx
+    movzx edx,ownerWord
+    mov [rsp+28h],edx
+    call ThirdPartyRoute
+    mov rcx,[rsp+20h]
+    mov edx,[rsp+28h]
+    add rsp,30h
+    test eax,eax
+    jz reject
+    cmp eax,1
+    je allow
+    jmp qword ptr [ThirdCheck + 8*idx]
+allow:
+    jmp qword ptr [ThirdAllow + 8*idx]
+reject:
+    jmp qword ptr [ThirdReject + 8*idx]
+stock:
+    jmp qword ptr [ThirdOriginal + 8*idx]
+name ENDP
+ENDM
+THIRD_GATE ThirdPartyArea,0,dx
+THIRD_GATE ThirdPartyObject,1,bp
+THIRD_GATE ThirdPartyNotify,2,dx
+
 ; CEE210 +1F0 and CF4AF0 +CF. Immediately after the owner getter,
 ; AX still holds the real ID and RBX the profile cache. Both callers
 ; already reserve call space and keep their live values in nonvolatiles.
