@@ -1,4 +1,5 @@
 #include "../save_data_meta.h"
+#include "../participant_buyers.h"
 
 #include <cstddef>
 #include <cstdio>
@@ -14,6 +15,49 @@ void Check(bool ok, const char* description) {
 }
 
 int __cdecl Register(NmbSaveDataLoad, NmbSaveDataCapture, void*) { return 1; }
+
+void CheckBuyers() {
+    using nmb::participant::Buyers;
+    using nmb::save_data::FieldStatus;
+    constexpr Buyers::Mask original{UINT64_MAX,UINT64_MAX,0x1ffffffffffULL};
+    constexpr Buyers::Mask everyone{UINT64_MAX,UINT64_MAX,0xfffffdffffffffffULL};
+    auto bits=original;
+    Check(Buyers::restore(bits,true,FieldStatus::Missing,{}) && bits==everyone,
+          "all previous buyers include the additional positions except 169");
+    for (unsigned i=0;i<169;++i) {
+        auto restricted=original;
+        restricted[i/64]^=uint64_t{1}<<(i%64);
+        bits=restricted;
+        Check(Buyers::restore(bits,true,FieldStatus::Missing,{}) && bits==restricted,
+              "an old restriction grants no additional rights");
+    }
+    const uint8_t zero[4]{},invalid[]{0,0,0x40,0};
+    bits=original;
+    Check(Buyers::restore(bits,true,FieldStatus::Present,zero) && bits==original,
+          "explicit zero overrides all previous buyers");
+    Check(!Buyers::restore(bits,true,FieldStatus::Unreadable,{}) &&
+          !Buyers::restore(bits,true,FieldStatus::Present,invalid) &&
+          !Buyers::restore(bits,true,FieldStatus::Missing,zero) && bits==original,
+          "reject malformed permissions without granting rights");
+    Check(Buyers::restore(bits,false,FieldStatus::Missing,{}) && bits==everyone,
+          "inactive offer resets to all buyers");
+    const uint8_t allExtra[]{0xff,0xff,0x3f,0};
+    auto restricted=original;
+    restricted[0]^=1;
+    bits=restricted;
+    Check(!Buyers::restore(bits,false,FieldStatus::Present,allExtra) && bits==restricted,
+          "inactive offer requires the native reset even with all additional rights");
+    bits=everyone;
+    uint32_t written=UINT32_MAX;
+    auto record=+[](void* db,const char*,uint32_t* value,uint32_t fallback) {
+        if (*value!=fallback) *static_cast<uint32_t*>(db)=*value;
+    };
+    Check(Buyers::write(&written,record,true,everyone) && written==UINT32_MAX &&
+          Buyers::write(&written,record,true,original) && written==0,
+          "only explicit restrictions need a field for a full old mask");
+    bits[2]=UINT64_MAX;
+    Check(!Buyers::write(&written,record,true,bits) && !written,"reject participant 169");
+}
 
 void CheckMeta() {
     using namespace nmb::save_data;
@@ -109,6 +153,7 @@ void CheckFileDbRead() {
 int main() {
     using namespace nmb::save_data;
     CheckMeta();
+    CheckBuyers();
     CheckFileDbRead();
     const Records source{{"a.mod", {7, {0, 0x80, 0xff}}}, {"b.mod", {1, {}}}};
     std::vector<uint8_t> encoded;
