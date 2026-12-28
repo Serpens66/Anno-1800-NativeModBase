@@ -358,12 +358,48 @@ PartyScopeRecord PROC
     ja stock
     mov rax,[rsp]
     cmp rax,[PartyScopeReturn+8]
+    je admit
+    cmp rax,[PartyScopeReturn+16]
     jne stock
+admit:
     jmp qword ptr [PartyScopeNext+24]
 stock:
     mov eax,168
     jmp qword ptr [PartyScopeOriginal+24]
 PartyScopeRecord ENDP
+
+; 99B300 / 99EC50. Leave BX at 169 for the saved TLS selector.
+; R8W bounds the first lookup only and is reset on the next iteration.
+EXTERN PartyTotalsOriginal:QWORD
+EXTERN PartyTotalsAccept:QWORD
+EXTERN PartyTotalsAdvance:QWORD
+EXTERN PartyTotalsCompare:QWORD
+PartyTotalsFilter PROC
+    cmp si,170
+    jb stock
+    cmp si,191
+    ja skip
+    movzx edx,si
+    call IsSecondParty
+    test al,al
+    jz skip
+    mov r8d,191
+    jmp qword ptr [PartyTotalsAccept]
+skip:
+    jmp qword ptr [PartyTotalsAdvance]
+stock:
+    jmp qword ptr [PartyTotalsOriginal]
+PartyTotalsFilter ENDP
+
+PartyTotalsLoop PROC
+    inc si
+    cmp si,169
+    jne compareId
+    inc si
+compareId:
+    cmp si,192
+    jmp qword ptr [PartyTotalsCompare]
+PartyTotalsLoop ENDP
 
 ; 2F4980, 2F60A0 and 2F6490 after their state-2 relationship check.
 ; The original GUID lookup still needs the cache and the real owner ID.
