@@ -1,6 +1,6 @@
 # Native discrepancies and unclosed contracts
 
-[Sellable permissions](../reverse-engineering/enum-profile-comparison.md#participantid-season-and-sale-masks) shift by 23 positions if a 192-digit high-first mask reaches the original 169-digit reader. Disabled sales reset the owner after serialization. No larger participant domain was activated.
+[Sellable permissions](../reverse-engineering/enum-profile-comparison.md#participantid-season-and-sale-masks) shift by 23 positions if a 192-digit high-first mask reaches the original 169-digit reader. Disabled sales reset the owner after serialization. The original owner tolerates a sibling DWORD in the tested group. A full old mask has no separate flag for future buyers. No larger participant domain was activated.
 
 [Cached Region eight](../reverse-engineering/enum-profile-comparison.md#fixed-region-membership-and-the-missing-session-value) can also mean a failed Session link. A published name and a set mask bit cannot distinguish the two. Live AI action and concurrent retirement remain open.
 
