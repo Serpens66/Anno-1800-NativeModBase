@@ -42,4 +42,18 @@ HostileObject PROC
 stock:
     jmp qword ptr [HostileOriginal+16]
 HostileObject ENDP
+
+; 10783F0 / 107BD90 +67. Only the source key, not the four-result limit.
+EXTERN HostileOwnerOriginal:QWORD
+EXTERN HostileOwnerNext:QWORD
+HostileOwner PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    mov ecx,191
+    jmp qword ptr [HostileOwnerNext]
+stock:
+    jmp qword ptr [HostileOwnerOriginal]
+HostileOwner ENDP
 END

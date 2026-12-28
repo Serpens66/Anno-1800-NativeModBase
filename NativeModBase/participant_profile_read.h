@@ -3,6 +3,8 @@
 #include <shared_mutex>
 
 extern "C" {
+void HostileOwner();
+extern void *HostileOwnerOriginal,*HostileOwnerNext;
 void HostileLoop();
 void HostileFilter();
 void HostileObject();
