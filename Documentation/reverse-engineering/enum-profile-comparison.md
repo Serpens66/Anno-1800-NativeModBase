@@ -2304,6 +2304,14 @@ On Ubisoft 34203 / Steam 34201 the area callback at 8131EE / 816B3E calls 793340
 
 In a private offline host on both builds, position 31 yielded effects 9123 and 9124 and wagon bytes 12 and 11 in XML order. A simulated parade call nested another effect traversal and checked the retained row after withdrawing access. Further calls with access withdrawn reached neither list. The probe substituted the effect body and parade service. It did not test actual buffs, routes, rendering or allocation beyond the inline wagon capacity.
 
+### Explicit festival start and reverse effect lookup
+
+On Ubisoft 34203 / Steam 34201 the action call at 153F43E / 1542DFE passes the manager in RCX and the requested WORD in DX to 792F00 / 796870. Both 5Ah-byte functions start with `66 83 FA 18 77 53`. Values above 24 go to RET at +59h. The accepted path begins at +6h before the prologue. It clears +48h and +40h. For an active festival it calls 795740 / 7990B0 then 7950A0 / 798A10 with EDX zero. It copies +4Ch to +48h and calls the [shared start](#festival-start-and-end-scalars) with the requested WORD and validity byte 1. This explicit path does not run the regional draw.
+
+The other direct call at 1093514 / 1096EB4 follows an effect search. At 1093430 / 1096DD0 SI starts at zero, EDI holds the requested DWORD and R12 holds the property. The advance at 1093454 / 1096DF4 (`66 FF C6 66 83 FE 19`) follows an empty list or a complete miss. A match goes to 1093463 / 1096E03. After all 25 misses the original moves to the next input at 109333F / 1096CDF. Between match and start it checks the area, manager, a separate property and timing data. The end time write requires the current type to match SI after the call.
+
+Two independent offline windows on both builds used simulated surroundings. Direct requests for 4, 25, 31 and 24 yielded totals 500, 513, 537 and 500. Requests for 32, 8000h, FFFFh and 31 with access withdrawn preserved 25 and both timer fields. In the search window 9123 and 9124 selected 31. With 9123 also in row 24, it selected 24 even after withdrawing the supplemental lookup. This window stopped at match or miss. Neither test executed the complete action or the timed effect caller.
+
 ### Festival mask word boundary
 
 In 794690 / 798000 RCX is the festival manager, RDX the property, R8W the ordinal and R9 the mask pointer. The signed ordinal selects a DWORD by logical right shift of five at +30h (`48 C1 E8 05 41 8B 04 81 44 0F A3 D0`). The low five bits select the bit within that word. +9Fh scales the row by 80h and reads RequiredUnlock at scaled property offset +B0h. The two caller loops stop at 25 at 7949B6 / 798326 and 794A33 / 7983A3 (`83 FF 19`).

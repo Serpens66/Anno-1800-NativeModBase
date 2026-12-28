@@ -47,6 +47,15 @@ public:
         return i<view_.rows.size()?view_.rows[i].bytes:nullptr;
     }
 
+    // Continue only after all 25 native lists missed. Like the native
+    // loop, the first ordinal with a matching effect wins.
+    unsigned findEffect(uint32_t guid) const noexcept {
+        for (unsigned i=0;i<lists_.size();++i)
+            for (auto value:lists_[i].effects)
+                if (value==guid) return candidates.firstOrdinal+i;
+        return UINT16_MAX;
+    }
+
     int choose(Byte* image,bool steam,Byte* manager,const Byte* property,
                uint32_t mask,const Byte* generator) const {
         using Weight=int(*)(Byte*,const void*,uint16_t,const uint32_t*);

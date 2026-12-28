@@ -5,7 +5,7 @@
 namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
-    enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,TransferRoute,Newspaper,HarborLists,HarborLimit,PopupLong,PopupShort,RelativeJump };
+    enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,TransferRoute,Newspaper,HarborLists,HarborLimit,PopupLong,PopupShort,RelativeJump,FestivalStart };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -53,6 +53,13 @@ struct HookCheck {
             memcpy(saved,prefix,3);
             saved[3]=0x74;
             saved[4]=distance;
+        } else if (entry==Entry::FestivalStart) {
+            // CMP DX,24 / JA to the final RET. MinHook keeps byte 5 in place.
+            const Byte prefix[]{0x66,0x83,0xfa,0x18,0x76,0x0e};
+            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+6,target+0x59) ||
+                !jump(trampoline+20,target+6)) return false;
+            memcpy(saved,prefix,4);
+            saved[4]=0x77;
         } else if (entry==Entry::Newspaper) {
             // Short JA after CMP AX,7. Its displacement remains at target+5.
             const Byte prefix[]{0x66,0x83,0xf8,0x07,0x76,0x0e};

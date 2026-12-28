@@ -192,6 +192,10 @@ EXTERN ActiveFestivalProtection:PROC
 EXTERN FestivalDecorationOriginal:QWORD
 EXTERN FestivalDecorationNext:QWORD
 EXTERN ActiveFestivalDecoration:PROC
+EXTERN FindFestivalEffect:PROC
+EXTERN FestivalScanOriginal:QWORD
+EXTERN FestivalScanHit:QWORD
+EXTERN FestivalScanMiss:QWORD
 EXTERN ActiveFestivalDisplay:PROC
 EXTERN FestivalPanelOriginal:QWORD
 EXTERN FestivalPanelNext:QWORD
@@ -1388,6 +1392,23 @@ FestivalEndRow PROC
 useStockEnd:
     jmp qword ptr [FestivalEndOriginal]
 FestivalEndRow ENDP
+
+FestivalScan PROC
+    cmp si,24
+    jne stockScan
+    mov rcx,r12
+    mov edx,edi
+    call FindFestivalEffect
+    cmp eax,32
+    jae scanMiss
+    mov esi,eax
+    jmp qword ptr [FestivalScanHit]
+scanMiss:
+    mov esi,25
+    jmp qword ptr [FestivalScanMiss]
+stockScan:
+    jmp qword ptr [FestivalScanOriginal]
+FestivalScan ENDP
 
 FestivalPanel PROC
     cmp word ptr [rdi+72h],25

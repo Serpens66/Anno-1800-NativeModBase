@@ -1211,6 +1211,9 @@ extern "C" {
     inline Byte* FestivalContinue{};
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
     inline Byte* FestivalResult{};
+    void FestivalScan();
+    inline void (*FestivalScanOriginal)(){};
+    inline Byte *FestivalScanHit{},*FestivalScanMiss{};
     void FestivalPanel();
     void FestivalTip();
     inline void (*FestivalPanelOriginal)(){},(*FestivalTipOriginal)(){};
@@ -1268,6 +1271,26 @@ extern "C" const Byte* PinFestivalList(unsigned ordinal) noexcept {
     *active=activeFestivalRows(property);
     return *active?(*active)->get(ordinal):nullptr;
 }
+}
+extern "C" unsigned FindFestivalEffect(const Byte* property,uint32_t guid) noexcept {
+    RewardPass::NativeError error;
+    auto rows=activeFestivalRows(property);
+    return rows?rows->findEffect(guid):UINT16_MAX;
+}
+using ExplicitFestival=void(*)(Byte*,uint16_t);
+inline ExplicitFestival explicitFestival{},acceptedFestival{};
+inline void StartFestival(Byte* manager,uint16_t ordinal) {
+    if (ordinal<25 || ordinal>=32) return explicitFestival(manager,ordinal);
+    // The accepted path clears timers and can end a running festival.
+    // Reject missing supplemental data before either change.
+    auto property=festivalProperty();
+    if (!property) return;
+    RewardPass::NativeError error;
+    auto rows=activeFestivalRows(property);
+    if (!rows || !rows->get(ordinal)) return;
+    SetLastError(error.value);
+    acceptedFestival(manager,ordinal);
+    error.value=GetLastError();
 }
 extern "C" bool ActiveFestivalDisplay(unsigned ordinal,Byte* out) noexcept {
     if (ordinal>=32) return false;
@@ -1647,6 +1670,8 @@ class Group final {
             // The festival reader touches reset and ends one byte before
             // the resolver. Neither can use MinHook's patch-above form.
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (rva==0x1093454) { before=0; entry=Guard::Entry::Seven; }
+            if (rva==0x792f00) { before=0; entry=Guard::Entry::FestivalStart; }
             if (rva==0x24182a2 || rva==0x283c21a) before=0;
             if (rva==0x793340 || rva==0x793374 || rva==0x7954a0 || rva==0x7954e5) before=0;
             if (rva==0x7954e5) entry=Guard::Entry::Six;
@@ -1706,6 +1731,8 @@ class Group final {
             if (steam_ && (rva==0x1872380 || rva==0x18724ba)) target=image_+rva+0x39c0;
             if (steam_ && (rva==0xabac59 || rva==0xabde8a)) target=image_+rva+0x39a0;
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (steam_ && rva==0x1093454) target=image_+0x1096df4;
+            if (steam_ && rva==0x792f00) target=image_+0x796870;
             if (steam_ && rva==0x24182a2) target=image_+0x241bc52;
             if (steam_ && rva==0x283c21a) target=image_+0x283fafa;
             if (steam_ && (rva==0x793340 || rva==0x793374 || rva==0x7954a0 || rva==0x7954e5))
@@ -3071,6 +3098,17 @@ class Group final {
                     "d04bceb6ce42fb7cf30364c5921aa79c159cf18c69eb3c9444549831d61dc389":
                     "f1530def364478d14c52ee1c8653a7455a67f63c9b02e0f7904071a4d853a20d") ||
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+                !dependency(image_+(steam_?0x1096890:0x1092ef0),0x564,steam_?
+                    "6550fe079e9ecedd0762963651974b5995049d3de9b215a32847f9456afa496b":
+                    "14e76016ab94c7ef10929a10d6d77528f0c1407840f68e8a4c41aad3459af304") ||
+                !add(0x1093454,0x265,
+                    "3cc3c9560f0d776c5edd22559e919471599cf2187ff96474d11a2197be5f7246",
+                    "5922ac8d0372a1dad67e95f6c839c212734aecb5e722bbcbfaebd0c9f1f53cd9",
+                    "enum.festival.scan",FestivalScan,FestivalScanOriginal) ||
+                !add(0x792f00,0x5a,
+                    "de2abd0ae6a37f5ab44b6c48eb2b2e740d3f4ce9359d7b67b9c86711c25329da",
+                    "de2abd0ae6a37f5ab44b6c48eb2b2e740d3f4ce9359d7b67b9c86711c25329da",
+                    "enum.festival.explicit",StartFestival,explicitFestival) ||
                 !dependency(image_+(steam_?0x241bb80:0x24181d0),0xd2,steam_?
                     "68692772ada59b91f68d1d90dcf6687a884534996bb0fa0e566738e349039fda":
                     "50366b6fe37e9db78d0cd7af8e6a97735a66e42df20439dbbe0175fad20574bd") ||
@@ -3668,6 +3706,9 @@ public:
             auto base=image_+(steam_?0x3970:0);
             FestivalResult=base+0x794a77;
             festivalProperty=reinterpret_cast<decltype(festivalProperty)>(image_+(steam_?0x227d070:0x22796c0));
+            FestivalScanHit=image_+(steam_?0x1096e03:0x1093463);
+            FestivalScanMiss=image_+(steam_?0x1096cdf:0x109333f);
+            acceptedFestival=reinterpret_cast<ExplicitFestival>(base+0x792f06);
             FestivalPanelNext=image_+(steam_?0x241bc91:0x24182e1);
             FestivalPanelExit=image_+(steam_?0x241c3d4:0x2418a24);
             FestivalTipNext=image_+(steam_?0x283fb1e:0x283c23e);
