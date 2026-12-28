@@ -2292,6 +2292,14 @@ On Ubisoft 34203 / Steam 34201 the XML reader takes the address of row +7Ch at 2
 
 An offline probe stopped at +68h before the building lookup. On both builds ESI contained 4123 and 5123 for XML positions 25 and 31, respectively. Positions 4 and 24 in the fixture, invalid positions 32, 8000h and FFFFh and position 31 with access withdrawn all yielded zero. Rendering was outside this window.
 
+### Festival effect and wagon traversal
+
+On Ubisoft 34203 / Steam 34201 the area callback at 8131EE / 816B3E calls 793340 / 796CB0 with the manager at area +90h. After the active flag and the unsigned limit of 24 at +34h (`66 83 79 72 18`), 8A5770 / 8A90C0 reads the context from TLS +1580h and can return its +260h pointer. The two loads at +67h and +6Ch use scaled property offsets +60h and +68h. Each iteration at +A0h reads a DWORD, with the advance by four at +39Dh and the end pointer on the stack at +78h.
+
+7954A0 / 798E10 installs the area context before its active and ordinal checks. At +9Dh the wagon loop reads the range at scaled property +88h and +90h. Each WORD contributes its low byte to a local list. The call at +1CEh takes the list in R8 and the festival WORD as argument nine. In EEDF70 / EF1910 that argument is compared with 9 at +1AAh and +78Fh. The caller also special-cases 9 for timing. No count of festival types can be inferred from the 25 inline bytes used for wagons.
+
+In a private offline host on both builds, position 31 yielded effects 9123 and 9124 and wagon bytes 12 and 11 in XML order. A simulated parade call nested another effect traversal and checked the retained row after withdrawing access. Further calls with access withdrawn reached neither list. The probe substituted the effect body and parade service. It did not test actual buffs, routes, rendering or allocation beyond the inline wagon capacity.
+
 ### Festival mask word boundary
 
 In 794690 / 798000 RCX is the festival manager, RDX the property, R8W the ordinal and R9 the mask pointer. The signed ordinal selects a DWORD by logical right shift of five at +30h (`48 C1 E8 05 41 8B 04 81 44 0F A3 D0`). The low five bits select the bit within that word. +9Fh scales the row by 80h and reads RequiredUnlock at scaled property offset +B0h. The two caller loops stop at 25 at 7949B6 / 798326 and 794A33 / 7983A3 (`83 FF 19`).

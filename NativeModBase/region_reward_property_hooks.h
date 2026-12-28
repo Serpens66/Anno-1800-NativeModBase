@@ -1211,6 +1211,11 @@ extern "C" {
     inline Byte* FestivalContinue{};
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
     inline Byte* FestivalResult{};
+    void FestivalEffects();
+    void FestivalParade();
+    inline void (*FestivalEffectsOriginal)(){},(*FestivalParadeOriginal)(){};
+    inline Byte *FestivalEffectsNext{},*FestivalEffectsExit{},*FestivalParadeNext{},*FestivalParadeExit{};
+    inline Byte* FestivalEffectManager{};
     void FestivalDecoration();
     inline void (*FestivalDecorationOriginal)(){};
     inline Byte* FestivalDecorationNext{};
@@ -1232,6 +1237,34 @@ inline auto activeFestivalRows(const Byte* property) {
     return ticket?ticket->festivals.rows(property):nullptr;
 }
 inline const Byte* (*festivalProperty)(){};
+namespace festival_lists {
+using Lease=std::shared_ptr<const nmb::festivals::Rows>;
+inline thread_local Lease* active{};
+inline void (*effects)(Byte*){},(*parade)(Byte*){};
+
+// Each native traversal can call back into another manager. Hold its
+// immutable vector storage through the last iteration, even on withdrawal.
+inline void visit(Byte* manager,void (*original)(Byte*)) {
+    RewardPass::NativeError error;
+    struct Frame {
+        Lease held;
+        Lease* previous=std::exchange(active,&held);
+        ~Frame(){active=previous;}
+    } frame;
+    original(manager);
+    error.value=GetLastError();
+}
+inline void Effects(Byte* manager){visit(manager,effects);}
+inline void Parade(Byte* manager){visit(manager,parade);}
+extern "C" const Byte* PinFestivalList(unsigned ordinal) noexcept {
+    if (!active || *active || ordinal<25 || ordinal>=32) return nullptr;
+    auto property=festivalProperty();
+    if (!property) return nullptr;
+    RewardPass::NativeError error;
+    *active=activeFestivalRows(property);
+    return *active?(*active)->get(ordinal):nullptr;
+}
+}
 extern "C" uint32_t ActiveFestivalDecoration(unsigned ordinal) noexcept {
     if (ordinal>=32) return 0;
     auto property=festivalProperty();
@@ -1599,6 +1632,8 @@ class Group final {
             // The festival reader touches reset and ends one byte before
             // the resolver. Neither can use MinHook's patch-above form.
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (rva==0x793340 || rva==0x793374 || rva==0x7954a0 || rva==0x7954e5) before=0;
+            if (rva==0x7954e5) entry=Guard::Entry::Six;
             if (rva==0x794c8b || rva==0x795110 || rva==0x7928cd || rva==0x792b61 || rva==0x793ae8 || rva==0xfb7511) before=0;
 #endif
             if (rva==0x794984 || rva==0x22791c0 || rva==0x2279530 || rva==0xa66e92) before=0;
@@ -1655,6 +1690,8 @@ class Group final {
             if (steam_ && (rva==0x1872380 || rva==0x18724ba)) target=image_+rva+0x39c0;
             if (steam_ && (rva==0xabac59 || rva==0xabde8a)) target=image_+rva+0x39a0;
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+            if (steam_ && (rva==0x793340 || rva==0x793374 || rva==0x7954a0 || rva==0x7954e5))
+                target=image_+rva+0x3970;
             if (steam_ && (rva==0x794c8b || rva==0x795110 || rva==0x7928cd || rva==0x792b61 || rva==0x793ae8))
                 target=image_+rva+0x3970;
             if (steam_ && rva==0xfb7511) target=image_+0xfbaeb1;
@@ -3016,6 +3053,25 @@ class Group final {
                     "d04bceb6ce42fb7cf30364c5921aa79c159cf18c69eb3c9444549831d61dc389":
                     "f1530def364478d14c52ee1c8653a7455a67f63c9b02e0f7904071a4d853a20d") ||
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
+                !dependency(image_+(steam_?0x8a90c0:0x8a5770),0x5d,steam_?
+                    "7a71ca63aa71748b885197c808ebf41fab27af15562f7c4c65059b5ac134a3ec":
+                    "7a406ff58d5f40d5f7e3a8f9061f9ecbe993f77f7591718639a6689a0468fe47") ||
+                !add(0x793340,0x34,
+                    "14a73d8cb37593f49ed1343e36a1180bf1ebadeb20392e19ff3c68fa12e33d1d",
+                    "14a73d8cb37593f49ed1343e36a1180bf1ebadeb20392e19ff3c68fa12e33d1d",
+                    "enum.festival.effects",festival_lists::Effects,festival_lists::effects) ||
+                !add(0x793374,0x3ab,
+                    "c6709b56a2d07976d070f9480fbbdccfae3d16ff75ce3567154d1830de379faf",
+                    "e6c8cc0ae5197703e51c083608bbf6c016dc5ad8dee97dd3c725674851552d57",
+                    "enum.festival.effects.row",FestivalEffects,FestivalEffectsOriginal) ||
+                !add(0x7954a0,0x45,
+                    "d2d4b8b2db80111e092f2edb633c32c80507a88d35f556d01c1d006aa9a599d4",
+                    "4a6cef605df829139bfe44237cda8e47f3c67d3970f0935ec80c0192333b0dad",
+                    "enum.festival.parade",festival_lists::Parade,festival_lists::parade) ||
+                !add(0x7954e5,0x24c,
+                    "79d99f09b9a6c85d8f3538bfe9632e50413fee17890326cd55fe529b46d8a6a4",
+                    "9ee7ac9a23e2cde31eeba44d82794346c4d623ca885ebf97b0cd8e05647745c9",
+                    "enum.festival.parade.row",FestivalParade,FestivalParadeOriginal) ||
                 !dependency(image_+(steam_?0x227d070:0x22796c0),0x2c,steam_?
                     "9b495ae37a10df8dac18d9c3b0a1aecf74072e4f5278ee41dbbb9d524d44997c":
                     "d8783931a973b7759b9645a960cc530b5341d76e4ed0faa9498b6a5d0fb69b6e") ||
@@ -3581,6 +3637,11 @@ public:
             auto base=image_+(steam_?0x3970:0);
             FestivalResult=base+0x794a77;
             festivalProperty=reinterpret_cast<decltype(festivalProperty)>(image_+(steam_?0x227d070:0x22796c0));
+            FestivalEffectManager=image_+(steam_?0x8a90c0:0x8a5770);
+            FestivalEffectsNext=base+0x7933b1;
+            FestivalEffectsExit=base+0x793705;
+            FestivalParadeNext=base+0x795529;
+            FestivalParadeExit=base+0x7956b0;
             FestivalDecorationNext=base+0x793b28;
             FestivalWarningNext=base+0x7928d6;
             FestivalWarningSkip=base+0x7928fe;

@@ -21,7 +21,7 @@ inline std::array<void*,8> workers{};
 inline std::optional<region::property_hooks::Group> properties;
 #ifdef NMB_ENUM_REGION_TRIAL
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
-inline std::array<void*,239> rewardSites{};
+inline std::array<void*,243> rewardSites{};
 #else
 inline std::array<void*,233> rewardSites{};
 #endif

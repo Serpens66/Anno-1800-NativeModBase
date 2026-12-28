@@ -192,6 +192,14 @@ EXTERN ActiveFestivalProtection:PROC
 EXTERN FestivalDecorationOriginal:QWORD
 EXTERN FestivalDecorationNext:QWORD
 EXTERN ActiveFestivalDecoration:PROC
+EXTERN PinFestivalList:PROC
+EXTERN FestivalEffectsOriginal:QWORD
+EXTERN FestivalParadeOriginal:QWORD
+EXTERN FestivalEffectManager:QWORD
+EXTERN FestivalEffectsNext:QWORD
+EXTERN FestivalEffectsExit:QWORD
+EXTERN FestivalParadeNext:QWORD
+EXTERN FestivalParadeExit:QWORD
 EXTERN ActiveFestivalWarning:PROC
 EXTERN FestivalProtectOriginal:QWORD
 EXTERN FestivalProtectNext:QWORD
@@ -1373,6 +1381,45 @@ FestivalEndRow PROC
 useStockEnd:
     jmp qword ptr [FestivalEndOriginal]
 FestivalEndRow ENDP
+
+FestivalEffects PROC
+    cmp word ptr [r13+72h],25
+    jb stockEffects
+    cmp word ptr [r13+72h],32
+    jae noEffects
+    call qword ptr [FestivalEffectManager]
+    mov rbx,rax
+    test rax,rax
+    jz noEffects
+    movzx ecx,word ptr [r13+72h]
+    call PinFestivalList
+    test rax,rax
+    jz noEffects
+    mov rsi,[rax+28h]
+    mov rax,[rax+30h]
+    jmp qword ptr [FestivalEffectsNext]
+noEffects:
+    jmp qword ptr [FestivalEffectsExit]
+stockEffects:
+    jmp qword ptr [FestivalEffectsOriginal]
+FestivalEffects ENDP
+
+FestivalParade PROC
+    cmp word ptr [r13+72h],25
+    jb stockParade
+    movzx ecx,word ptr [r13+72h]
+    call PinFestivalList
+    test rax,rax
+    jz noParade
+    ; The original reads the wagon span at +88h and +90h relative
+    ; to the scaled property, including the 38h property header.
+    lea r12,[rax-38h]
+    jmp qword ptr [FestivalParadeNext]
+noParade:
+    jmp qword ptr [FestivalParadeExit]
+stockParade:
+    jmp qword ptr [FestivalParadeOriginal]
+FestivalParade ENDP
 
 FestivalDecoration PROC
     cmp word ptr [rbx+72h],25
