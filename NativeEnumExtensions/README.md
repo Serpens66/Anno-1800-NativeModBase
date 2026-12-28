@@ -21,9 +21,17 @@ For example, set the building family in one mod and the matching parent field on
 
 These are separate field examples. Keep the usual Area scope and compatible module definitions. Parent selection is automatic. Check the host report for the active capabilities before testing. Region is still confined to the private test host.
 
+## Ubisoft 34203 single-player checks
+
+Local fixtures and independent save readers are in `ModDrafts/EnumLab/out/fixed-live`. These checks use the regular extension with no enum directory in the save. Steam evidence is offline only.
+
+- The airport (962) had Mod21 and Mod109 in addition to its stock family. Both modules (964 and 966) could be built directly from the menu, demolished and rebuilt in either order. The three airport UniqueType IDs 41, 65 and 153 survived loading with and without NativeFixes, removing the family mod and reactivating it.
+- Two cannons using `<ExclusiveGroup>Mod65470</ExclusiveGroup>` rejected each other on a free socket in both directions. An ensign using Mod21 worked alongside either cannon. The standard rejection message was visible. Custom group labels were not confirmed in that panel. Both equipped items and three cargo items survived removal and reactivation of the test mod in this run.
+- A trade union and a post office using `<SocketScopeRadiusOverlapCategory>Mod65529</SocketScopeRadiusOverlapCategory>` blocked each other. A town hall using Mod21 was allowed in range. Moving the post office after reloading required demolishing the trade union first.
+
 ## Offline evidence
 
-The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves. Gameplay checks remain pending.
+The two `module_parent_fixed` tests start with Mod21 through Mod109 already present. Both pinned images resolve every new name through the UniqueType row and ModuleParentType readers and select the Area parent through the original menu with fixture services. Mod110 retains the previous field. The independent local probe `ModDrafts/EnumLab/out/save2/fixed.cpp` uses the original Type wrapper without the dynamic archive hook. All 127 ordinal/ID pairs round-trip, including 38/65 and 126/153. ID 154 and ordinal 127 do not select a family. This checks an isolated field, not a whole save. The fixed path does not migrate experimental saves.
 
 Fixed XML probes cover ItemAllocation Mod21–Mod41 (bits 43–63), SocketExclusiveGroup Mod21–Mod65470 (words 80–65529), SocketScopeRadiusOverlapCategory Mod21–Mod65529 (words 26–65534) and FreeAreaType Mod11–Mod246 (tile bytes 20–255). These are offline test ceilings. The two socket fields select one numeric candidate before the original name comparison. The label test reads three overrides in an otherwise empty extension, checks both sides of the signed index boundary and clones the property. A dense label projection uses 256 KiB for a full ItemConfig, with 65,450 key probes when the group is present. Measure real load cost before publishing the range. Fixed allocation fields and icons feed the 64-position selector tests. Text and reward fixtures still include synthetic names. The tree fixture checks both ends of the table and an unknown name using simulated reset and resolver events.
 
