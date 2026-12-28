@@ -92,6 +92,7 @@ void *PartyDispatchOriginal{},*PartyDispatchAccept{},*PartyDispatchNext{};
 void *FightPresenceNext[6]{};
 void *ScopeStatusOriginal{},*ScopeStatusNext{},*ScopeStatusReturn{};
 void *ScopeDisplayOriginal{},*ScopeDisplayNext{};
+void *IslandRoleOriginal{},*IslandRoleNext{},*RewardRoleOriginal{},*RewardRoleNext{};
 void *TakeoverOriginal[6]{},*TakeoverNext[6]{};
 void *MilitaryReturn[3]{},*MilitaryPirateOriginal{},*MilitaryPirateNext{};
 void *ScopeListOriginal{},*ScopeListNext{},*ScopeListSkip{};

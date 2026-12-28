@@ -1296,6 +1296,44 @@ stock:
     jmp qword ptr [MilitaryPirateOriginal]
 MilitaryPirateRole ENDP
 
+; 1178D50 / 117C6F0 +466. Keep the template and its key for
+; both the allowed path and the explicit participant set lookup.
+EXTERN IslandRoleOriginal:QWORD
+EXTERN IslandRoleNext:QWORD
+IslandTemplateRole PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    mov [rsp+20h],r10
+    call IsSecondParty
+    mov r10,[rsp+20h]
+    movzx edx,word ptr [rbp+798h]
+    xor r9d,r9d ; high byte of every extra ID
+    test al,al
+    jmp qword ptr [IslandRoleNext]
+stock:
+    jmp qword ptr [IslandRoleOriginal]
+IslandTemplateRole ENDP
+
+; F67600 / F6AFA0 +690. The player test still consumes ECX
+; when the current viewer is not a SecondParty.
+EXTERN RewardRoleOriginal:QWORD
+EXTERN RewardRoleNext:QWORD
+RewardViewerRole PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    xchg rcx,rdx
+    call IsSecondParty
+    movzx ecx,word ptr [r12+r13]
+    test al,al
+    jmp qword ptr [RewardRoleNext]
+stock:
+    jmp qword ptr [RewardRoleOriginal]
+RewardViewerRole ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC
