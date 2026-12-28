@@ -88,6 +88,7 @@ void *RosterOriginal{},*RosterBranch{},*ProgressOriginal{},*ProgressLookup{},*In
 void *RelationAdmitOriginal{},*RelationProfileOriginal{},*RelationLookup{},*RelationCheck{},*RelationAdvance{};
 void *SelectionOriginal{},*SelectionPirate{},*SelectionThird{},*SelectionAppend{},*SelectionAdvance{};
 
+void *SelectionDirectoryOriginal{},*SelectionDirectoryLookup{},*SelectionDirectorySkip{},*SelectionDirectoryGame{};
 void *SelectionKeyOriginal{},*SelectionKeyStore{},*SelectionKeySkip{};
 void *SelectionGridOriginal{},*SelectionGridLookup{},*SelectionGridAdvance{};
 void *SelectionRowOriginal[2]{},*SelectionRowBranch[2][4]{};

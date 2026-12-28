@@ -818,6 +818,43 @@ stock:
     jmp qword ptr [SelectionKeyOriginal]
 SelectionKeyProfile ENDP
 
+; 27ED3C0 / 27F0CA0 +1C2. Filter the profile and set the bound
+; together. R8W also controls the separate directory check at +214.
+EXTERN SelectionDirectoryOriginal:QWORD
+EXTERN SelectionDirectoryLookup:QWORD
+EXTERN SelectionDirectorySkip:QWORD
+EXTERN SelectionDirectoryGame:QWORD
+SelectionDirectoryProfile PROC
+    cmp si,170
+    jb stock
+    cmp si,191
+    ja stock
+    mov rcx,[rbp+70h]
+    movzx edx,si
+    call ThirdPartyRoute
+    test eax,eax
+    jz skip
+    cmp eax,1
+    je allow
+    cmp byte ptr [rbp+678h],0
+    jne skip
+allow:
+    ; The original +238 assumes a game whenever the second service
+    ; exists. Validate the same snapshot before replacing the row count.
+    mov rax,[SelectionDirectoryGame]
+    mov rax,[rax]
+    cmp rax,8
+    jbe skip
+    lea r14,[rax-8]
+    xor edx,edx
+    mov r8d,191
+    jmp qword ptr [SelectionDirectoryLookup]
+skip:
+    jmp qword ptr [SelectionDirectorySkip]
+stock:
+    jmp qword ptr [SelectionDirectoryOriginal]
+SelectionDirectoryProfile ENDP
+
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
 RelationAdmit PROC

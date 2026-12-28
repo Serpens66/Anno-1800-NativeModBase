@@ -78,6 +78,8 @@ void VirtualListener4();
 void VirtualLoop();
 void SecondPartyAppend();
 void SelectionProfile();
+void SelectionDirectoryProfile();
+extern void *SelectionDirectoryOriginal,*SelectionDirectoryLookup,*SelectionDirectorySkip,*SelectionDirectoryGame;
 void SelectionKeyProfile();
 extern void *SelectionKeyOriginal,*SelectionKeyStore,*SelectionKeySkip;
 void SelectionGridProfile();
