@@ -136,6 +136,9 @@ EXTERN PopulationContinue:QWORD
 EXTERN PopulationEmpty:QWORD
 EXTERN ExtraUnlock:PROC
 EXTERN ExtraPopulation:PROC
+EXTERN ExtraAreaUnlocks:PROC
+EXTERN AreaUnlockOriginal:QWORD
+EXTERN AreaUnlockExit:QWORD
 EXTERN ResolverOriginal:QWORD
 EXTERN ResolverContinue:QWORD
 EXTERN ResolverEmpty:QWORD
@@ -1078,6 +1081,23 @@ unlockMissing:
 unlockStock:
     jmp qword ptr [UnlockOriginal]
 UnlockRow ENDP
+
+AreaUnlockRow PROC
+    cmp cx,8
+    jb areaStock
+    movzx edx,cx
+    mov rcx,rbx
+    call ExtraAreaUnlocks
+    test rax,rax
+    jz areaMissing
+    ; The original loop forms both bounds from RBX+270h+A0h*CX.
+    lea rbx,[rax-270h]
+    xor ecx,ecx
+areaStock:
+    jmp qword ptr [AreaUnlockOriginal]
+areaMissing:
+    jmp qword ptr [AreaUnlockExit]
+AreaUnlockRow ENDP
 
 PopulationRow PROC
     cmp r15w,7

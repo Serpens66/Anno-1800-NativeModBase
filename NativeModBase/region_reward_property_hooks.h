@@ -907,6 +907,9 @@ namespace incident {
 extern "C" {
     void UnlockRow();
     void PopulationRow();
+    void AreaUnlockRow();
+    inline void (*AreaUnlockOriginal)(){};
+    inline Byte* AreaUnlockExit{};
     inline void (*UnlockOriginal)(){},(*PopulationOriginal)(){};
     inline Byte *UnlockContinue{},*PopulationContinue{},*PopulationEmpty{};
 }
@@ -942,9 +945,28 @@ struct PopulationFrame {
     inline static thread_local PopulationFrame* top{};
     std::shared_ptr<const general::Rows> held;
     PopulationFrame* previous=std::exchange(top,this);
-    Byte* child;
+    Byte* child{};
     ~PopulationFrame(){top=previous;}
 };
+// The area loop reads five vectors and calls back into the game between
+// cells. Keep this snapshot for the whole invocation, including nested calls.
+inline void (*updateArea)(Byte*){};
+inline void UpdateArea(Byte* area) {
+    RewardPass::NativeError error;
+    PopulationFrame frame;
+    updateArea(area);
+    error.value=GetLastError();
+}
+extern "C" const Byte* ExtraAreaUnlocks(const Byte* property,unsigned ordinal) noexcept {
+    RewardPass::NativeError error;
+    auto frame=PopulationFrame::top;
+    if (!frame || frame->child || frame->held || ordinal<8 || ordinal>=32) return nullptr;
+    auto pass=current();
+    auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
+    if (!ticket) return nullptr;
+    frame->held=ticket->general.pin(property);
+    return frame->held && pinGameplay(pass)==ticket?frame->held->data(ordinal):nullptr;
+}
 inline void Populate(Byte* child,uint32_t guid) {
     RewardPass::NativeError error;
     PopulationFrame frame;
@@ -955,7 +977,7 @@ inline void Populate(Byte* child,uint32_t guid) {
 extern "C" const Byte* ExtraPopulation(Byte* child,const Byte* property,unsigned ordinal) noexcept {
     RewardPass::NativeError error;
     auto frame=PopulationFrame::top;
-    if (!frame || frame->held || frame->child!=child || ordinal>=32 || !matches) return nullptr;
+    if (!child || !frame || frame->held || frame->child!=child || ordinal>=32 || !matches) return nullptr;
     auto pass=current();
     auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
     if (!ticket || !matches(ticket,child,ordinal)) return nullptr;
@@ -1261,6 +1283,8 @@ class Group final {
             if (rva==0x2373f50 || rva==0x2191920 || rva==0x21927f0) before=0;
             if (rva==0x2251650 || rva==0x18caf50) entry=Guard::Entry::RelativeJump;
             if (rva==0x2250060 || rva==0x6eb3400 || rva==0x89cba7) before=0;
+            if (rva==0x79c440) entry=Guard::Entry::Six;
+            if (rva==0x79c4e4) { before=0; entry=Guard::Entry::Nine; }
             if (rva==0x89cba7) entry=Guard::Entry::Eight;
             if (rva==0xabac59 || rva==0xabde8a) {
                 entry=Guard::Entry::Eight;
@@ -1313,6 +1337,7 @@ class Group final {
                            rva==0x24a67ab || rva==0x24a6b58 || rva==0x24a864d || rva==0x24ac641 || rva==0x24bafe0))
                 target=image_+rva+0x3970;
             if (steam_ && (rva==0x89b9a0 || rva==0x89cba7)) target=image_+rva+0x3950;
+            if (steam_ && (rva==0x79c440 || rva==0x79c4e4)) target=image_+rva+0x3970;
             if (steam_ && rva==0x18caf50) target=image_+0x18ce910;
             if (steam_ && rva==0x6eb3400) target=image_+0xf7fd478;
             if (steam_ && (rva==0x1872380 || rva==0x18724ba)) target=image_+rva+0x39c0;
@@ -2277,6 +2302,14 @@ class Group final {
                     "082c98bbc3ee7a177a7ae3f41cd493178a1ec5f5b959969db77b58bb498ba105",
                     "082c98bbc3ee7a177a7ae3f41cd493178a1ec5f5b959969db77b58bb498ba105",
                     "enum.general.unlock",incident::UnlockRow,incident::UnlockOriginal) ||
+                !add(0x79c440,0xa4,
+                    "5326fed3cd8c161a6b2fee0f8f860d44888a897041bf05705f2f772366bd6121",
+                    "e5dd948d88943d81527ec9c7b344a6a08972a648b74e0305e002cfeabf4f6f29",
+                    "enum.general.area",incident::UpdateArea,incident::updateArea) ||
+                !add(0x79c4e4,0x261,
+                    "cd168a0e7206a7b1ad4ea5fd990ae32843690c75f913468553fb803097a00997",
+                    "350af77a68c78f2dda6c47d495ea3a205f20ae62017f12a5f4e1307f42c4ffd0",
+                    "enum.general.area.row",incident::AreaUnlockRow,incident::AreaUnlockOriginal) ||
                 !add(0x18caf50,0x9,
                     "66dc985fa9245ffcc248e96910274a357a6379b756525a0542156cf7a028b190",
                     "c5e7a68a8798dbf6d9b572fb80247404e632759a17e2e290148279c679a60da2",
@@ -2926,6 +2959,7 @@ public:
             incident::base=image_;
             incident::steam=steam_;
             incident::UnlockContinue=image_+(steam_?0x8a050d:0x89cbbd);
+            incident::AreaUnlockExit=image_+(steam_?0x7a0089:0x79c719);
             incident::PopulationContinue=image_+(steam_?0xf7fd483:0x6eb340b);
             incident::PopulationEmpty=image_+(steam_?0xf7fd663:0x6eb3603);
             incident::ResolverContinue=image_+(steam_?0x1875e84:0x18724c4);
