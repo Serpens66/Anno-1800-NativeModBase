@@ -46,6 +46,7 @@ bool MatchesPartyEvent(void* owner,uint16_t id) noexcept {
     return nmb::participant::readers.read(owner,id,flags) && (flags.secondParty || flags.pirate);
 }
 
+void *PartyScopeOriginal[4]{},*PartyScopeNext[4]{},*PartyScopeStop[2]{},*PartyScopeReturn[2]{};
 void *SecondRouteOriginal[2]{},*SecondRouteAllow[2]{},*SecondRouteCheck[2]{},*SecondRouteReject[2]{};
 unsigned SecondPartyRoute(void* owner,uint16_t id) noexcept {
     nmb::participant::ProfileFlags flags;

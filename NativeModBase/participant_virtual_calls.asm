@@ -298,6 +298,73 @@ stock:
     jmp qword ptr [SecondRouteOriginal+8]
 SecondPartyComponent ENDP
 
+EXTERN PartyScopeOriginal:QWORD
+EXTERN PartyScopeNext:QWORD
+EXTERN PartyScopeStop:QWORD
+EXTERN PartyScopeReturn:QWORD
+; Both switches already admitted the eight players. The event also
+; needs the original participant and callback object for the TLS scope.
+PARTY_SCOPE MACRO name, idx
+LOCAL stock, reject
+name PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    IF idx EQ 0
+        ; Original frame +58h already holds saved RBX.
+        sub rsp,30h
+        mov [rsp+20h],rdx
+        mov [rsp+28h],r9
+    ENDIF
+    movzx edx,dx
+    call IsSecondParty
+    IF idx EQ 0
+        mov rdx,[rsp+20h]
+        mov r9,[rsp+28h]
+        add rsp,30h
+    ENDIF
+    test al,al
+    jz reject
+    jmp qword ptr [PartyScopeNext+idx*8]
+reject:
+    jmp qword ptr [PartyScopeStop+idx*8]
+stock:
+    jmp qword ptr [PartyScopeOriginal+idx*8]
+name ENDP
+ENDM
+PARTY_SCOPE PartyScopeEvent, 0
+PARTY_SCOPE PartyScopeNews, 1
+
+; 9D92B0 / 9DCC00 has one direct caller. The second lookup is
+; shared with a separate enumeration and must check its return site.
+PartyScopeExists PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    mov rcx,[rsp+28h]
+    cmp rcx,[PartyScopeReturn]
+    jne stock
+    jmp qword ptr [PartyScopeNext+16]
+stock:
+    jmp qword ptr [PartyScopeOriginal+16]
+PartyScopeExists ENDP
+
+PartyScopeRecord PROC
+    cmp r10w,170
+    jb stock
+    cmp r10w,191
+    ja stock
+    mov rax,[rsp]
+    cmp rax,[PartyScopeReturn+8]
+    jne stock
+    jmp qword ptr [PartyScopeNext+24]
+stock:
+    mov eax,168
+    jmp qword ptr [PartyScopeOriginal+24]
+PartyScopeRecord ENDP
+
 ; 2F4980, 2F60A0 and 2F6490 after their state-2 relationship check.
 ; The original GUID lookup still needs the cache and the real owner ID.
 THIRD_GATE MACRO name, idx, ownerWord
