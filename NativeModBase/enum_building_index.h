@@ -38,8 +38,36 @@ class Group {
     bool installed_{};
     // The original helper also serves non-Region domains. Replace only
     // this cached Building call, with the original DWORD mask argument.
-    static Byte allowsRegion(const void* mask,unsigned ordinal) noexcept {
-        return ordinal<32 && (scheduler::field<uint32_t>(mask,0)&(1u<<ordinal))!=0;
+    static Byte allowsRegion(const Byte* context,const void* mask) noexcept {
+        using C=anno1800::game::RegionConstructionContext;
+        region::RewardPass::NativeError error;
+        auto ordinal=scheduler::field<uint16_t>(context,C::cachedRegion.offset);
+        if (ordinal>=32 || !(scheduler::field<uint32_t>(mask,0)&(1u<<ordinal))) return 0;
+        if (ordinal<8) return 1;
+        auto selected=catalog.load();
+        if (!selected) return 0;
+        if (!selected->fixed) return 1;
+        auto& self=*active_;
+        auto ticket=self.published_.load();
+        if (!ticket || !ticket->fixedRegions() || !(self.indexed(ticket)&(1u<<ordinal))) return 0;
+        // The native runtime can fall back to a static owner. This test
+        // needs a Session link, not an already constructed AI child.
+        auto steamProfile=scheduler::steam;
+        auto cache=scheduler::field<const Byte*>(self.base_,self.profile_.cache);
+        auto revision=self.window_.generation();
+        auto valid=[&]{
+            return revision && self.window_.generation()==revision && self.published_.load()==ticket &&
+                   self.current()==ticket && cache && scheduler::field<const Byte*>(self.base_,self.profile_.cache)==cache;
+        };
+        if (!valid() || !scheduler::field<uint32_t>(context,C::sessionGuid.offset)) return 0;
+        namespace sessions=region::sessions;
+        sessions::Sessions registry(self.base_,steamProfile?sessions::steamLayout:sessions::ubisoftLayout);
+        auto confirm=[&](uint32_t guid,uint16_t index){
+            using Guid=uint32_t(*)(const Byte*,uint16_t);
+            auto resolve=reinterpret_cast<Guid>(self.base_+(steamProfile?region::children::steam:region::children::ubisoft).guid);
+            return index==ordinal && guid && valid() && resolve(cache,index)==guid;
+        };
+        return registry.cached(context,confirm,valid)==ordinal;
     }
     bool reserveReaders(HookRegistry& registry,bool steam) {
         cells_.reset(static_cast<Calls::Targets*>(enum_storage::allocate(base_,sizeof(Calls::Targets))));

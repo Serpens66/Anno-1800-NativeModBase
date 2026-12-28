@@ -1,5 +1,7 @@
 # Native discrepancies and unclosed contracts
 
+[Cached Region eight](../reverse-engineering/enum-profile-comparison.md#fixed-region-membership-and-the-missing-session-value) can also mean a failed Session link. A published name and a set mask bit cannot distinguish the two. Live AI action and concurrent retirement remain open.
+
 [Fixed Region archive tests](../reverse-engineering/enum-profile-comparison.md#fixed-region-ids-through-filedb) leave malformed numeric map fields and live world binding open. The numeric map field and nested ActiveRegions rows require separate handling.
 
 [Enum load order](../reverse-engineering/enum-profile-comparison.md) remains open for dynamic registrations. Two Ubisoft starts reached the sorted loader vector between two registry initializations. A null registry does not establish a lifetime fence. Session callbacks follow meta objects.

@@ -72,31 +72,40 @@ public:
     const unsigned char* bridge(uint32_t guid) const {
         return static_cast<const unsigned char*>(property(guid,layout_.bridge));
     }
-    template<class Confirm>
-    std::optional<uint16_t> resolve(uint32_t session,Confirm confirm) const {
-        auto source=property(session,layout_.session);
+    template<class Confirm,class Current>
+    std::optional<uint16_t> resolve(uint32_t session,Confirm confirm,Current valid) const {
+        auto source=property(session,layout_.session,valid);
         if (!source) return {};
         auto guid=read<uint32_t>(source,anno1800::game::RegionSessionProperty::regionGuid.offset);
-        auto region=property(guid,layout_.region);
+        auto region=property(guid,layout_.region,valid);
         if (!region) return {};
         auto index=read<uint16_t>(region,anno1800::game::RegionAsset::regionId.offset);
         if (index>=32 || (index>=8 && !confirm(guid,index))) return {};
         return index;
     }
 
+    template<class Confirm>
+    std::optional<uint16_t> resolve(uint32_t session,Confirm confirm) const {
+        return resolve(session,confirm,[]{return true;});
+    }
+
     // The AI's cached WORD can also be the missing-link sentinel.
     // Recheck the session and refuse a changed pair after callbacks.
-    template<class Confirm>
-    std::optional<uint16_t> cached(const void* context,Confirm confirm) const {
+    template<class Confirm,class Current>
+    std::optional<uint16_t> cached(const void* context,Confirm confirm,Current valid) const {
         using C=anno1800::game::RegionConstructionContext;
         if (!context) return {};
         auto guid=read<uint32_t>(context,C::sessionGuid.offset);
         auto index=read<uint16_t>(context,C::cachedRegion.offset);
         if (index>=32) return {};
-        auto current=resolve(guid,confirm);
-        if (!current || *current!=index || read<uint32_t>(context,C::sessionGuid.offset)!=guid ||
+        auto current=resolve(guid,confirm,valid);
+        if (!current || !valid() || *current!=index || read<uint32_t>(context,C::sessionGuid.offset)!=guid ||
             read<uint16_t>(context,C::cachedRegion.offset)!=index) return {};
         return index;
+    }
+    template<class Confirm>
+    std::optional<uint16_t> cached(const void* context,Confirm confirm) const {
+        return cached(context,confirm,[]{return true;});
     }
 };
 }

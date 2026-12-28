@@ -144,8 +144,8 @@ struct ListCalls {
         memcpy(out.data()+2,&rel,4);
         return true;
     }
-    // Keep the stock mask address and original return PC. MOVSX EDX
-    // consumes one byte less than MOVSX RDX, making room for CALL [RIP].
+    // Keep the original return PC and pass RCX unchanged. The Session
+    // GUID distinguishes a real ordinal eight from the missing-link value.
     using AiCode=std::array<Byte,20>;
     static constexpr unsigned aiSite(bool steamProfile) {return steamProfile?0x147f2cc:0x147b90c;}
     static constexpr AiCode originalAi(bool steamProfile) {
@@ -155,7 +155,8 @@ struct ListCalls {
     bool encodeAi(const Byte* at,AiCode& out) const noexcept {
         const auto delta=reinterpret_cast<intptr_t>(&(*cells)[10])-reinterpret_cast<intptr_t>(at+20);
         if (delta<INT32_MIN || delta>INT32_MAX) return false;
-        out={0x0f,0xbf,0x91,0xc0,0,0,0,0x48,0x8d,0x8b,0x6c,1,0,0,0xff,0x15};
+        // LEA RDX,[RBX+16C], padding, CALL [RIP+disp32].
+        out={0x48,0x8d,0x93,0x6c,1,0,0,0x90,0x90,0x90,0x90,0x90,0x90,0x90,0xff,0x15};
         const auto rel=static_cast<int32_t>(delta);
         memcpy(out.data()+16,&rel,4);
         return true;
