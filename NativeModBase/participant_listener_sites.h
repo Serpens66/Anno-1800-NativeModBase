@@ -16,6 +16,8 @@ struct ListenerSite {
     unsigned steamExtra=0;
     unsigned offset(bool steam) const noexcept {return before+(steam?steamExtra:0);}
 };
+// These adapters need no original call, but startup verifies the saved instructions.
+inline void *EconomyReadOriginal[3]{},*PartyTotalsLoopOriginal{};
 inline constexpr ListenerSite listenerSites[]{
     {"Participant.VirtualListener0",{0x9d88d0,0x9dc220},0x2f,0x3e,VirtualListener0,
      &VirtualOriginal[0],&VirtualNext[0],
@@ -359,6 +361,31 @@ inline constexpr ListenerSite listenerSites[]{
      &PartyScopeOriginal[0],&PartyScopeNext[0],
      {"6701349a800f69b0c2e9dffe52cc101720eae937d726ec332217cbeb484f872e","d4c8f05ea972d51ed2f6ad6d1127cab401dd21dc42848a515b27d51095b7842b"},
      {"80f161adc07a76fdfb033facd514279f2e1f5a7bfe6652857ed55908d3081193","a9cc3cb46ff5c0d0c6624a7ee4a09ef3b93c42ed6e74ba93550fc418476dab35"},
-     item_allocation::HookCheck::Entry::Eight,10}
+     item_allocation::HookCheck::Entry::Eight,10},
+    {"Participant.EconomyReadSum",{0x99aea0,0x99e7f0},0x3a,0x53,EconomyReadSum,
+     &EconomyReadOriginal[2],&EconomyReadNext[2],
+     {"5408d74fde6e4576dceb324d62221a54151776db92850f5fc199ed34041bfd17","5408d74fde6e4576dceb324d62221a54151776db92850f5fc199ed34041bfd17"},
+     {"929e958780111e6bfb5ec3d618eafdf5d4869b5189269c6ff11b1f1f480bf41b","929e958780111e6bfb5ec3d618eafdf5d4869b5189269c6ff11b1f1f480bf41b"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.EconomyReadValue",{0x9d9650,0x9dcfa0},0x1e,0x35,EconomyReadValue,
+     &EconomyReadOriginal[1],&EconomyReadNext[1],
+     {"598ba19d63dacd7dabeef35730398fe60f87821865324c319a888a88d5bffaeb","598ba19d63dacd7dabeef35730398fe60f87821865324c319a888a88d5bffaeb"},
+     {"ba9572c98ede02b98d8c71dc1dbfc267fee9ebd9130740ec0b7775b65835666b","ba9572c98ede02b98d8c71dc1dbfc267fee9ebd9130740ec0b7775b65835666b"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.EconomyReadExists",{0x9d9770,0x9dd0c0},0x1e,0x41,EconomyReadExists,
+     &EconomyReadOriginal[0],&EconomyReadNext[0],
+     {"598ba19d63dacd7dabeef35730398fe60f87821865324c319a888a88d5bffaeb","598ba19d63dacd7dabeef35730398fe60f87821865324c319a888a88d5bffaeb"},
+     {"fde4497da4bd73f0b86f919e748b458b3cb7ea18822da6d0d44a00ead3be71f2","fde4497da4bd73f0b86f919e748b458b3cb7ea18822da6d0d44a00ead3be71f2"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.PartyTotalsFilter",{0x99b300,0x99ec50},0x184,0x17e,PartyTotalsFilter,
+     &PartyTotalsOriginal,&PartyTotalsAccept,
+     {"40d1be5a841adcec57bb5d33369357fe98dca3af1f91d3f0d44a9b9de20885e8","9bec102c7b214a71d86d4a781ef09cdd8ccc87b8384c6beab2aa276c67118b1d"},
+     {"4331f94c61ef0f820a706f170ec2362c57e652377de7c7cbc721e0d976ae0057","4331f94c61ef0f820a706f170ec2362c57e652377de7c7cbc721e0d976ae0057"},
+     item_allocation::HookCheck::Entry::Seven,13},
+    {"Participant.PartyTotalsLoop",{0x99b602,0x99ef52},0x166,0x5c,PartyTotalsLoop,
+     &PartyTotalsLoopOriginal,&PartyTotalsCompare,
+     {"9787f8201f4e0f1c2d5c11f7344e9e28c5c24392bff5c4f0ddefb2eb121ad673","01afd21757fa86faad25ecb6928e61eac5a98dff3bc93481958ffa151b808b7c"},
+     {"02fa3c718edfd777c1bc668f1defd11b8dd502d42bee158080375ad5e5b24c9a","3594716cad6c90be3fcdea64fb8b49b648f374aaf70ecfaf78d13a7f6d887bcc"},
+     item_allocation::HookCheck::Entry::Six,6}
 };
 }

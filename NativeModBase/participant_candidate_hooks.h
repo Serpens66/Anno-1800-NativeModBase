@@ -96,6 +96,11 @@ public:
         if(!Guard::verify(news,code,0x2f,steam_?
             "d0cb3f07917dab8c7d7c3ceb10df595c0736ce92cc478fa724f3e14ab8f9462e":
             "4325d9f973540ba0216fab78a32f9eb5f1392cecc59774cbd5acdf3cdffad46c",Guard::Phase::Original))return false;
+        // Two additional return addresses admit the value reader only.
+        HookSpec value{"Participant.EconomyValue",image_+(steam_?0x99e880:0x99af30),nullptr,nullptr,0,0xa7};
+        if(!Guard::verify(value,code,0xa7,
+            "54a25e2d91c08b056b0f6f56c08fd12d04d75cb72a4ae0068d2c49b8ce650f93",
+            Guard::Phase::Original))return false;
         HookSpec ids{"Participant.StockIds",image_+(steam_?0x506d1b0:0x5069b60),nullptr,nullptr,0,338};
         HookSpec word{"Participant.Word",image_+0x99860,nullptr,nullptr,0,0x9d};
         if(!Guard::verify(ids,code,338,
@@ -271,6 +276,11 @@ public:
         auto eventScope=image+(steam?0x9f8d20:0x9f53d0);
         PartyScopeReturn[0]=eventScope+0xcd;PartyScopeReturn[1]=eventScope+0xda;
         PartyScopeStop[0]=eventScope+0x123;
+        auto totals=image+(steam?0x99ec50:0x99b300);
+        PartyScopeReturn[2]=totals+0x1dd;PartyTotalsAdvance=totals+0x468;
+        auto valueReader=image+(steam?0x99e880:0x99af30);
+        EconomyReadReturn[0]=image+(steam?0x99e7f0:0x99aea0)+0x12;
+        EconomyReadReturn[1]=valueReader+0x18;EconomyReadReturn[2]=valueReader+0x24;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

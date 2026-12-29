@@ -377,7 +377,6 @@ stock:
     mov eax,168
     jmp qword ptr [PartyScopeOriginal+24]
 PartyScopeRecord ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 99B300 / 99EC50. Leave BX at 169 for the saved TLS selector.
 ; R8W bounds the first lookup only and is reset on the next iteration.
@@ -447,7 +446,6 @@ ECONOMY_READ EconomyReadExists, 0
 ECONOMY_READ EconomyReadValue, 1
 ECONOMY_READ EconomyReadSum, 2
 
-ENDIF
 ; 75A210 / 75DAD0 +74. The stock clamp would classify new keys
 ; as Neutral. Reuse the caller's first home slot until the callback
 ; writes its WORD there. The native frame supplies aligned call space.
