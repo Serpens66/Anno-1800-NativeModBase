@@ -1,6 +1,7 @@
 #pragma once
 #include "participant_profile_build.h"
 #include "participant_children.h"
+#include "participant_scalar_ids.h"
 #include "participant_profile_read.h"
 #include "participant_xml_routes.h"
 #include "item_allocation_hook_check.h"
@@ -17,7 +18,15 @@ class CandidateHooks {
     using Guard=item_allocation::HookCheck;
     using Byte=unsigned char;
     static_assert(candidates.firstOrdinal==170 && candidates.count==22);
-    std::array<HookSpec,7> sites_{};
+    std::array<HookSpec,8> sites_{};
+    inline static void* scalarOriginal_{};
+    inline static const uint16_t* stockIds_{};
+    inline static void (*word_)(void*,const char*,uint16_t*,uint16_t){};
+    static void scalar(void*,void* archive,uint16_t* value,uint16_t fallback) {
+        // The archive mapping is fixed even when no profile is currently loaded.
+        ScalarIds ids(std::span<const uint16_t,169>{stockIds_,169});
+        ids.transfer(archive,word_,static_cast<Byte*>(archive)[0x40]!=0,*value,fallback);
+    }
     inline static void *metaOriginal_{},*sessionOriginal_{};
     bool steam_{};
     Byte* image_{};
@@ -77,7 +86,13 @@ public:
     bool verify(const HookRegistry& registry,Guard::Phase phase) const noexcept {
         if(!sites_[0].target || !Guard::available(registry,sites_,nullptr,false))return false;
         if(!profile_xml::verifyCallers(image_,steam_))return false;
-        Byte code[0x2c8]{};
+        Byte code[0x33b]{};
+        HookSpec ids{"Participant.StockIds",image_+(steam_?0x506d1b0:0x5069b60),nullptr,nullptr,0,338};
+        HookSpec word{"Participant.Word",image_+0x99860,nullptr,nullptr,0,0x9d};
+        if(!Guard::verify(ids,code,338,
+            "f46e0578d1ae9b1bc4af90cacc80c2b3ad0e7b19e0e6f9bba57425e044989d83",Guard::Phase::Original) ||
+           !Guard::verify(word,code,0x9d,
+            "eff5e2ffdf0f37dc09af0fde344579bfa672cc170192bdf25cf1503658f1218e",Guard::Phase::Original))return false;
         HookSpec clear{"Participant.ClearChildren",image_+(steam_?0x20a9360:0x20a59b0),nullptr,nullptr,0,0x5d};
         if(!Guard::verify(clear,code,0x5d,steam_?
             "44940f696b9399f6f01f625367202b8340431840b0cf79a1a7c62de038afe7bf":
@@ -90,6 +105,13 @@ public:
                     if(h.target==site.target && h.detour==site.detour && h.original==site.original &&
                        h.guarded_before==site.guarded_before && h.guarded_after==site.guarded_after)found=true;
                 if(!found || !*site.original)return false;
+            }
+            if(&site==&sites_[7]){
+                if(!Guard::verify(site,code,site.guarded_after,steam_?
+                    "7a2f4b4dab34fa90cd1d534227b79feb4cd03b7308c6da35ce2318b3e7a59c98":
+                    "099eb3abfaba32435a1b81462075da1cb48c1437e7146aa7c463ac8e40def9d7",
+                    phase,Guard::Entry::Six))return false;
+                continue;
             }
             if(&site==&sites_[6]){
                 if(!Guard::verify(site,code,site.guarded_after,steam_?
@@ -160,7 +182,9 @@ public:
             {"Participant.DefaultGuid",image+(steam?0x2042ab0:0x203f100),reinterpret_cast<void*>(defaultGuid),
              reinterpret_cast<void**>(&defaultOriginal_),5,0x115},
             {"Participant.Children",image+(steam?0x20427e0:0x203ee30),reinterpret_cast<void*>(links),
-             reinterpret_cast<void**>(&linksOriginal_),5,0x2c8}
+             reinterpret_cast<void**>(&linksOriginal_),5,0x2c8},
+            {"Participant.Scalar",image+(steam?0x25ead0:0x25b7e0),reinterpret_cast<void*>(scalar),
+             &scalarOriginal_,5,0x33b}
         }};
         if(!next.verify(pending,Guard::Phase::Original) || !Guard::available(claims,next.sites_,nullptr,false))return false;
         // A conflict at the second selector must not claim the first one.
@@ -169,6 +193,8 @@ public:
         pending=std::move(staged);
         claims=std::move(reserved);
         *this=next;
+        stockIds_=reinterpret_cast<const uint16_t*>(image+(steam?0x506d1b0:0x5069b60));
+        word_=reinterpret_cast<decltype(word_)>(image+0x99860);
         clearChildren_=reinterpret_cast<AutomaticChildren::Clear>(image+(steam?0x20a9360:0x20a59b0));
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;
