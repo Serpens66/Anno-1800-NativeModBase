@@ -57,6 +57,7 @@ EXTERN PartyRemovalReturn:QWORD
 EXTERN PartyValueReturn:QWORD
 EXTERN MilitaryReturn:QWORD
 EXTERN AreaCodeReturn:QWORD
+EXTERN PurchaseReturn:QWORD
 EXTERN NegotiationReturns:QWORD
 EXTERN NegotiationOriginal:QWORD
 EXTERN NegotiationLookup:QWORD
@@ -102,6 +103,9 @@ ThreatSource PROC
     je requireGame
     ; 2416870 / 241A220 +18D. Resolve the area owner for its asset.
     cmp rax,[AreaCodeReturn]
+    je requireGame
+    ; DAC980 / DB0320 +A5 checks the returned buyer before use.
+    cmp rax,[PurchaseReturn]
     je requireGame
     cmp rax,[NegotiationReturns]
     je requireGame

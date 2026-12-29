@@ -32,4 +32,26 @@ SaleBuyer PROC
 stock:
     jmp qword ptr [SaleOriginal+32]
 SaleBuyer ENDP
+
+; DAC980 / DB0320 +A5. Permission and a seller relation do not
+; guarantee a live buyer. Install before widening the permission test.
+EXTERN PurchaseOriginal:QWORD
+EXTERN PurchaseReject:QWORD
+PurchaseBuyer PROC
+    cmp word ptr [r14],170
+    jb stock
+    cmp word ptr [r14],191
+    ja stock
+    test rax,rax
+    jz reject
+    mov rcx,[rax+8]
+    test rcx,rcx
+    jz reject
+    cmp qword ptr [rcx+8],0
+    je reject
+stock:
+    jmp qword ptr [PurchaseOriginal]
+reject:
+    jmp qword ptr [PurchaseReject]
+PurchaseBuyer ENDP
 END
