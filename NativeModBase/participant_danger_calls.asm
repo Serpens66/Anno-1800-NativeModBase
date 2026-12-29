@@ -56,6 +56,7 @@ EXTERN ThreatReturn:QWORD
 EXTERN PartyRemovalReturn:QWORD
 EXTERN PartyValueReturn:QWORD
 EXTERN MilitaryReturn:QWORD
+EXTERN AreaCodeReturn:QWORD
 EXTERN NegotiationReturns:QWORD
 EXTERN NegotiationOriginal:QWORD
 EXTERN NegotiationLookup:QWORD
@@ -98,6 +99,9 @@ ThreatSource PROC
     cmp rax,[MilitaryReturn+8]
     je requireGame
     cmp rax,[MilitaryReturn+16]
+    je requireGame
+    ; 2416870 / 241A220 +18D. Resolve the area owner for its asset.
+    cmp rax,[AreaCodeReturn]
     je requireGame
     cmp rax,[NegotiationReturns]
     je requireGame

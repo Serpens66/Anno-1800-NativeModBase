@@ -2026,6 +2026,14 @@ E406D0 / E44070 +8E tests the participant at owner+8 then +A8h. Preserve the sep
 
 Each private image ran 1,310,720 key combinations across the flag, record and list windows, with 655,352 positive results each. The amount window tested 155,200 cases including below, equal and above threshold with 7,408 positive results. The owner resolver was substituted. Tests stop after the flag or record write, before the next amount operation and at the first list decision. No event delivery or later TLS decision tested.
 
+### ParticipantID area owner codes
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and paired original instructions identify 2416870 / 241A220. With a game, session configuration and cache, +D3 reads the area owner at +4Eh. FFFF yields 526C4BF5. With area+230h set, B07470 / B0AE10 compares the owner against game+72h for 57264168 or 5CE88839. Otherwise the session configuration byte +74h and equality to TLS +1574h select 51E2ED5B, 57EE3894 or 55567FAF before the role test.
+
+Players and SecondParty owners yield 54701B85. At +174 keep the owner in R9W and the game in R10. A present non-SecondParty extra reaches 9B4670 / 9B7FC0 via the additional return site +18D. Property 2CD or property 2DB with WORD 2 at +20h yields 5DB2664D. Missing extra profiles take the default 5EE39CD0. Original property readers are 20235E0 / 2026F90 and 20243E0 / 2027D90.
+
+The private +7D..+1DD window tested all nine codes in 116,400 cases per image including 9,610 role and 3,308 property hits. Original lookups used prepared participant and asset data. Direct participant lookup controls kept their original bound. The final TLS restoration and external display are outside the window. Of the 90 historical field candidates, 88 sites in 71 ranges now have private checks. The remaining two are the bounded legacy migration and a different object. This classification does not establish coverage of indirect callers or safe live activation.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

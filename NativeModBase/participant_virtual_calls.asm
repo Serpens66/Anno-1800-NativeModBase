@@ -1492,6 +1492,35 @@ stock:
     jmp qword ptr [EventRoleOriginal+16]
 EventRecordRole ENDP
 
+; 2416870 / 241A220 +174. Keep the game and area owner for
+; the asset path. Missing profiles use the original default code.
+EXTERN AreaCodeOriginal:QWORD
+EXTERN AreaCodeNext:QWORD
+EXTERN AreaCodeDefault:QWORD
+AreaCodeRole PROC
+    cmp r9w,170
+    jb stock
+    cmp r9w,191
+    ja stock
+    sub rsp,30h
+    mov [rsp+20h],r9
+    mov [rsp+28h],r10
+    mov rcx,rbx
+    movzx edx,r9w
+    call SecondPartyRoute
+    mov r9,[rsp+20h]
+    mov r10,[rsp+28h]
+    add rsp,30h
+    test eax,eax
+    jz unknown
+    cmp eax,1
+    jmp qword ptr [AreaCodeNext]
+unknown:
+    jmp qword ptr [AreaCodeDefault]
+stock:
+    jmp qword ptr [AreaCodeOriginal]
+AreaCodeRole ENDP
+
 ; The pirate owner takes a separate exit before the share checks.
 EXTERN MilitaryPirateOriginal:QWORD
 EXTERN MilitaryPirateNext:QWORD

@@ -97,6 +97,7 @@ void *IteratedRoleOriginal{},*IteratedRoleNext{};
 void *DropAreaOriginal{},*DropAreaNext{},*DropSourceOriginal{},*DropSourceNext{};
 void *ObjectRoleOriginal{},*ObjectRoleNext{},*ListRoleOriginal{},*ListRoleNext{},*ListRoleReturn{};
 void *EventRoleOriginal[3]{},*EventRoleNext[3]{};
+void *AreaCodeOriginal{},*AreaCodeNext{},*AreaCodeDefault{},*AreaCodeReturn{};
 void *CallbackRoleOriginal{},*CallbackRoleNext{};
 void *IslandRoleOriginal{},*IslandRoleNext{},*RewardRoleOriginal{},*RewardRoleNext{};
 void *TakeoverOriginal[9]{},*TakeoverNext[9]{};

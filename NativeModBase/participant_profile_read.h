@@ -110,6 +110,8 @@ void EventAmountRole();
 void EventRecordRole();
 void OtherOwnerRole();
 extern void *EventRoleOriginal[3],*EventRoleNext[3];
+void AreaCodeRole();
+extern void *AreaCodeOriginal,*AreaCodeNext,*AreaCodeDefault,*AreaCodeReturn;
 void ParticipantCallbackRole();
 extern void *CallbackRoleOriginal,*CallbackRoleNext;
 void IslandTemplateRole();
