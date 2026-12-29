@@ -2434,6 +2434,12 @@ Ubisoft 34203 / Steam 34201. The joint private startup protects 9A82E0 / 9ABC30 
 
 Local trial-host/b4-regioncity97-tests.log passes both versions with and without a blueprint subscriber. Each pass makes 968 original queries with a prepared sorted owner, directory and one regional node per test. Checks include 169 and 192 with supplied objects, disabled objects, missing components and missing owner for both endpoints. Local participant/build-candidate32-tests.log separately exercises incident iteration. No live incident generation established.
 
+### ParticipantID participant fight publication
+
+Ubisoft 34203 / Steam 34201. The six joint startup ranges cover 8B7310 / 8BAC60 through +566h without gaps. The +39Fh comparison and the near branch occupy all twelve bytes before +3ABh. The next guard starts at that store and hashes the entire 32-byte interval without a separate prefix. This is one temporary mask with no persistent layout change.
+
+Local trial-host/b4-regioncity98-tests.log checks both builds with and without a blueprint subscriber. Each pass uses a prepared owner, directory and clock. Seven modes for 25 by 25 keys yield 4,375 updates and 1,200 retained fights. All 65,345 invalid WORD keys are also exercised in external rows alongside 191 and 170. Local participant/build-candidate33-tests.log separately includes stock and disabled controls. Cleanup and finalization are simulated. No live fight or concurrent startup established.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

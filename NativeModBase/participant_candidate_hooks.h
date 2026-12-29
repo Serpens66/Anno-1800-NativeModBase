@@ -165,7 +165,7 @@ public:
                 const auto& route=listenerSites[&site-sites_.data()-listenerStart];
                 auto prefix=site;
                 prefix.target=image_+route.entry[steam_];
-                if(!Guard::verify(prefix,code,site.guarded_before,route.prefix[steam_],Guard::Phase::Original) ||
+                if((site.guarded_before && !Guard::verify(prefix,code,site.guarded_before,route.prefix[steam_],Guard::Phase::Original)) ||
                    !Guard::verify(site,code,route.after,route.suffix[steam_],phase,route.instruction))return false;
                 continue;
             }

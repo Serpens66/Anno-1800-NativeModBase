@@ -1005,8 +1005,6 @@ players:
 stock:
     jmp qword ptr [StageRoleOriginal]
 StageRoleProfile ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
-
 ; 8B7310 / 8BAC60. Replace every use of the temporary presence bytes
 ; together. The original zero fill covers three QWORDs at RSP+40h.
 ; RAX and R15 are sign extended. Unsigned bounds also exclude negatives.
@@ -1058,7 +1056,6 @@ FightRetain PROC
     setc bpl
     jmp qword ptr [FightPresenceNext+40]
 FightRetain ENDP
-ENDIF
 
 ; 261150 / 264440. Additional senders cannot be players. The loop
 ; keeps the two sender flags in its existing frame across recipients.
