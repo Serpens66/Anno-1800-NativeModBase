@@ -208,6 +208,44 @@ public:
 
 using MusicRows=ParticipantDwords<false>;
 using CharacterRows=ParticipantDwords<true>;
+// The static container survives warm XML passes. Accept its extra rows
+// only while the same image, fallback and native choices are still present.
+class MusicDefaults {
+    using Byte=unsigned char;
+    const Byte* slot_{};
+    uint32_t fallback_{};
+    std::array<uint32_t,169> stock_{};
+    MusicRows rows_;
+    static const Byte* slot(const Byte* image,bool steam) noexcept {
+        return image+(steam?0x642bd50:0x6426b20);
+    }
+public:
+    bool matches(const Byte* image,bool steam) const noexcept {
+        return image && slot_==slot(image,steam) &&
+               !memcmp(&fallback_,slot_,sizeof fallback_) &&
+               !memcmp(stock_.data(),slot_+0x10,sizeof stock_);
+    }
+    const MusicRows* get(const Byte* image,bool steam) const noexcept {
+        return matches(image,steam)?&rows_:nullptr;
+    }
+    // Called at the nested defaults reader, after native initialization
+    // and before the caller leaves ThirdPartyMusic.
+    bool capture(Byte* image,bool steam,const Byte* target,Byte* reader) {
+        slot_=nullptr;
+        if(!image || !reader || !reader[0x91])return false;
+        auto native=slot(image,steam);
+        if(target!=native+0x10)return false;
+        memcpy(&fallback_,native,sizeof fallback_);
+        memcpy(stock_.data(),target,sizeof stock_);
+        rows_=MusicRows::uniform(fallback_);
+        if(!rows_.read(image,reader,nullptr,fallback_))return false;
+        slot_=native;
+        if(matches(image,steam))return true;
+        slot_=nullptr;
+        return false;
+    }
+};
+
 using MusicCatalog=ParticipantCatalog<MusicRows>;
 using CharacterCatalog=ParticipantCatalog<CharacterRows>;
 }
