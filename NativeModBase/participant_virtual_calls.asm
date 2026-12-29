@@ -1880,4 +1880,18 @@ relationReady:
 relationDone:
     jmp qword ptr [DiplomaticNext+8]
 DiplomaticRelation ENDP
+
+EXTERN DiplomaticDecisionNext:QWORD
+; Both lookups compare against R12W. Keep the original bound if
+; either WORD is the reserved role, even for an extra counterpart.
+DiplomaticDecision PROC
+    mov r12d,168
+    cmp ax,169
+    je decisionReady
+    cmp word ptr [r14+2],169
+    je decisionReady
+    mov r12d,191
+decisionReady:
+    jmp qword ptr [DiplomaticDecisionNext]
+DiplomaticDecision ENDP
 END

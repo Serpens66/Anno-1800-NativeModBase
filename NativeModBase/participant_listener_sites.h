@@ -13,6 +13,8 @@ extern "C" {
     inline void *ReputationCoreOriginal[3]{},*ReputationCoreNext[3]{},*ReputationCoreReturn[3]{};
     void DiplomaticRoles();
     void DiplomaticRelation();
+    void DiplomaticDecision();
+    inline void *DiplomaticDecisionOriginal{},*DiplomaticDecisionNext{};
     inline void *DiplomaticOriginal[2]{},*DiplomaticNext[2]{},*DiplomaticFind{},*DiplomaticSourceReturn{};
     void ReputationActor();
     void ReputationTarget();
@@ -770,7 +772,12 @@ inline constexpr ListenerSite listenerSites[]{
      &DiplomaticOriginal[1],&DiplomaticNext[1],
      {"6cd9dd03a9093f0d48c69c88eab1b4f9e0b760aeb27c070dfde1b0e90df7aed5","6cd9dd03a9093f0d48c69c88eab1b4f9e0b760aeb27c070dfde1b0e90df7aed5"},
      {"9e7292aed1531b3f48a91feadc32c769a2782ee67fdf172294dc45b2dd6c4235","faebe8cc887efbf9a0705c9467228a993ecbcd54f2d985459f63310a4809426a"},
-     item_allocation::HookCheck::Entry::Seven,7}
+     item_allocation::HookCheck::Entry::Seven,7},
+    {"Participant.DiplomaticDecision",{0x10cb900,0x10cf2a0},0x5a,0x212,DiplomaticDecision,
+     &DiplomaticDecisionOriginal,&DiplomaticDecisionNext,
+     {"68c57aca43a477bb0df1c0c5f08413c5a73ad38d83263877eb6ea42f25555f47","bdd580ffa0f840b4ebf5e65c7ef1f52cbf9c117ae8b5b5b8e5c9c9f286052071"},
+     {"5e82000e3bd31b422646e8576164cc99cb5cd2cbec96c12e5c650f73cb45c975","5c1244450352021a8cb0022cfe8c2b1a7c93966bd3c7a66789b5a44bd78a87f2"},
+     item_allocation::HookCheck::Entry::Six,6}
 };
 
 // Pin unmodified callers and the relationship lookup used by the action.
