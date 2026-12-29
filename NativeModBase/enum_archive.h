@@ -65,6 +65,7 @@ struct FreeAreaProjection {
     }
 };
 
+using DifficultyValues=std::array<int16_t,NMB_FIXED_DIFFICULTY_COUNT>;
 struct Directory {
     uint64_t generation{},receipt{};
     std::vector<uint8_t> envelope;
@@ -76,6 +77,8 @@ struct Directory {
     std::shared_ptr<const region::ArchiveProjection> regions;
     std::shared_ptr<const AllocationProjection> allocations;
     std::shared_ptr<const FreeAreaProjection> freeAreas;
+    // Published with this world, independent of later menu snapshots.
+    std::optional<DifficultyValues> difficulty;
     uint16_t incoming(uint16_t id) const noexcept {
         for (uint32_t i=0;i<count;++i)
             if (routes[i].incoming && routes[i].saved_id==id) return routes[i].process_ordinal;

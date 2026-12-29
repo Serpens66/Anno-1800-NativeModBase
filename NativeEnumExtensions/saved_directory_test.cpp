@@ -2,6 +2,7 @@
 #include "region_menus.h"
 #include "fixed_region_menus.h"
 #include "fixed_menu_callback.h"
+#include "difficulty_callback.h"
 #include "free_area_mapping.h"
 #include "overlap_mapping.h"
 #include "exclusive_mapping.h"
@@ -454,6 +455,114 @@ void FixedMenuEdits() {
     Require(!UpdateFixedMenu(damaged,0,12,true,create,world) && world==edited,"fixed edit on damaged world");
 }
 
+void DifficultyCallbacks() {
+    static Bytes bytes;
+    static std::array<int16_t,NMB_FIXED_DIFFICULTY_COUNT> decoded;
+    NmbDifficultyRecord request{};
+    request.size=sizeof request;
+    request.version=NMB_ENUM_ARCHIVE_VERSION;
+    request.generation=2;
+    request.source_sequence=8;
+    request.mode=NMB_DIFFICULTY_NEW;
+    std::fill_n(request.choices,NMB_FIXED_DIFFICULTY_COUNT,int16_t{-1});
+    request.submit_record=[](const void* input,uint32_t count) {
+        const auto first=static_cast<const uint8_t*>(input);
+        bytes.assign(first,first+count);
+        return 1;
+    };
+    auto send=[&] { return nee::DifficultyCallback(&request,sizeof request); };
+    Require(!send() && bytes.empty(),"empty choice wrote record");
+    request.choices[0]=0;
+    request.choices[65]=32767;
+    request.choices[1]=-2;
+    Require(!send() && bytes.empty(),"negative selection");
+    request.choices[1]=-1;
+    Require(send() && !bytes.empty(),"fresh choices");
+    request.mode=NMB_DIFFICULTY_LOAD;
+    request.bytes=static_cast<uint32_t>(bytes.size());
+    request.copy_record=[](void* data,uint32_t count) {
+        if (count!=bytes.size()) return 0;
+        std::memcpy(data,bytes.data(),count);
+        return 1;
+    };
+    request.submit_choices=[](const int16_t* input,uint32_t count) {
+        if (count!=decoded.size()) return 0;
+        std::copy_n(input,count,decoded.begin());
+        return 1;
+    };
+    Require(!send(),"write enabled on load");
+    request.submit_record=nullptr;
+    Require(send() && std::equal(decoded.begin(),decoded.end(),request.choices),"choice callback roundtrip");
+    decoded.fill(-2);
+    bytes.back()^=1;
+    Require(!send() && decoded.front()==-2,"invalid checksum reached host");
+    Require(EncodeFixedMenus(std::array<SavedMenu,1>{{{0,12,{}}}},bytes)==Status::Ok,"menu fixture");
+    request.bytes=static_cast<uint32_t>(bytes.size());
+    Require(send() && std::all_of(decoded.begin(),decoded.end(),[](auto n){return n==-1;}),
+            "legacy menu produced implicit defaults");
+    request.reserved=1;
+    Require(!send(),"reserved field");
+}
+
+void DifficultyRecords() {
+    DifficultyChoices selected{},restored{};
+    selected.front()=uint16_t{0};
+    selected.back()=uint16_t{32767};
+    const auto golden=Hex("4e454543010000000200000001000042ff7fab34d490");
+    Bytes world;
+    std::vector<SavedMenu> rows;
+    Require(EncodeFixedRecord(selected,{},world)==Status::Ok && world==golden &&
+            DecodeFixedRecord(world,restored,rows)==Status::Ok && rows.empty() &&
+            restored==selected,"choices without menus");
+    auto create=[](RegionMenu& menu,bool exists) {
+        menu.left.push_back({962,1});
+        return !exists;
+    };
+    Require(UpdateFixedMenu(world,1,12,true,create,world) &&
+            DecodeFixedRecord(world,restored,rows)==Status::Ok && rows.size()==1 &&
+            restored==selected,"first region menu lost difficulty");
+    Bytes legacy;
+    Require(EncodeFixedMenus(rows,legacy)==Status::Ok &&
+            std::equal(legacy.begin(),legacy.end(),world.begin()+18),"changed menu encoding");
+    const auto original=world;
+    Require(UpdateFixedMenu(world,1,12,false,[](RegionMenu&,bool exists){return exists;},world) &&
+            world==original,"unchanged menu rewrote choices");
+    Require(UpdateFixedMenu(world,1,12,false,[](RegionMenu& v,bool){v.buttons[2]={964,0};return true;},world) &&
+            DecodeFixedRecord(world,restored,rows)==Status::Ok && restored==selected &&
+            rows.front().value.buttons[2].building==964,"region edit lost selections");
+    const auto previous=rows;
+    auto reject=[&](const Bytes& data) {
+        Bytes target=original;
+        Require(DecodeFixedRecord(data,restored,rows)!=Status::Ok && rows==previous &&
+                restored==selected && !UpdateFixedMenu(data,2,12,true,create,target) &&
+                target==original,"damaged input changed state");
+    };
+    for (size_t i=0;i<world.size();++i) {
+        reject(Bytes(world.begin(),world.begin()+i));
+        auto damaged=world;
+        damaged[i]^=1;
+        reject(damaged);
+    }
+    // A valid outer checksum must not hide invalid slots or a corrupt inner record.
+    struct Mutation { size_t offset; uint8_t value; };
+    for (auto [offset,value]:std::array<Mutation,10>{{
+            {4,2},{8,0},{8,67},{12,0},{12,66},{12,67},{14,128},{15,1},{15,0},{18,0}}}) {
+        auto damaged=world;
+        damaged[offset]=value;
+        damaged.resize(damaged.size()-4);
+        const auto checksum=menu_wire::Checksum(damaged);
+        menu_wire::Put(damaged,checksum);
+        reject(damaged);
+    }
+    Require(DecodeFixedRecord(legacy,restored,rows)==Status::Ok && restored==DifficultyChoices{} &&
+            EncodeFixedRecord(restored,rows,world)==Status::Ok && world==legacy,"legacy conversion");
+    selected[1]=uint16_t{32768};
+    Require(EncodeFixedRecord(selected,rows,world)==Status::InvalidEntry && world==legacy,"high index");
+    for (size_t i=0;i<selected.size();++i) selected[i]=static_cast<uint16_t>(i*499);
+    Require(EncodeFixedRecord(selected,rows,world)==Status::Ok && world.size()==214+legacy.size() &&
+            DecodeFixedRecord(world,restored,rows)==Status::Ok && restored==selected,"all 66 choices");
+}
+
 void FixedMenus() {
     // Independent Python struct.pack("<IIQII", ...) + 9 wheel buttons,
     // left and right pins ("<IB"), with zlib.crc32 over header and rows.
@@ -524,6 +633,10 @@ void FixedMenus() {
     large.back().value.left.resize(209643);
     Require(EncodeFixedMenus(large,full)==Status::Ok && full.size()==limit &&
             DecodeFixedMenus(full,decoded)==Status::Ok && decoded==large,"fixed menu byte limit");
+    DifficultyChoices choices{};
+    choices[0]=uint16_t{0};
+    Require(EncodeFixedRecord(choices,large,full)==Status::Full && full.size()==limit,
+            "difficulty record exceeded shared budget");
     Require(Bytes(full.end()-4,full.end())==Hex("23031ef5"),"fixed menu limit checksum");
     large.pop_back();
     large.back().value.left.resize(209657);
@@ -818,7 +931,7 @@ void Capacity() {
 }
 
 int main() {
-    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); FixedMenus(); FixedMenuEdits(); FixedMenuRequests(); Allocations(); Trees(); Overlaps(); Exclusives(); Capacity(); }
+    try { Wire(); Categories(); Validation(); Lifecycle(); InputDomain(); AllSlotPairs(); Menus(); FixedMenus(); DifficultyRecords(); DifficultyCallbacks(); FixedMenuEdits(); FixedMenuRequests(); Allocations(); Trees(); Overlaps(); Exclusives(); Capacity(); }
     catch (const std::exception& e) { std::fprintf(stderr,"%s\n",e.what()); return 1; }
     return 0;
 }

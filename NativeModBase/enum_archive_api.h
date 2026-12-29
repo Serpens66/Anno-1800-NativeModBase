@@ -20,6 +20,25 @@ enum { NMB_ENUM_STAGE=1, NMB_ENUM_CONFIRM=2, NMB_ENUM_PIN=3, NMB_ENUM_FIXED_MENU
    owner is empty and name is the canonical ModN. A missing record
    requires copy_record(NULL,0) before creating the first menu. */
 #define NMB_CAP_FIXED_REGION_MENUS "enum.region.fixed.menus.v1"
+/* A new single-player game supplies one index per fixed difficulty slot.
+   The receiver returns a nonempty module record. On load, copy the existing
+   record and return only the indices. Never change the bytes during load.
+   Missing records and fresh games without choices need no callback.
+   All arrays are in Mod1..Mod66 order. -1 means absent, zero is a choice.
+   Calls are synchronous and valid only inside this event. */
+#define NMB_CAP_FIXED_DIFFICULTY "enum.difficulty.fixed.v1"
+#define NMB_FIXED_DIFFICULTY_COUNT 66u
+enum { NMB_DIFFICULTY_NEW=1, NMB_DIFFICULTY_LOAD=2 };
+typedef struct NmbDifficultyRecord {
+    uint32_t size, version, mode, bytes;
+    uint64_t generation, source_sequence;
+    int16_t choices[NMB_FIXED_DIFFICULTY_COUNT];
+    uint32_t reserved;
+    int (__cdecl *copy_record)(void* output,uint32_t bytes);
+    int (__cdecl *submit_record)(const void* input,uint32_t bytes);
+    int (__cdecl *submit_choices)(const int16_t* indices,uint32_t count);
+} NmbDifficultyRecord;
+
 /* A full UniqueType process table or a conflicting owner may leave
    saved entries without a route. Keep the actual saved ordinal, including any resulting gap.
    Appended entries still form a contiguous suffix. */

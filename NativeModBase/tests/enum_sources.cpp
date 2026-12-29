@@ -2,6 +2,7 @@
 #include "../profiles.h"
 #define NMB_FIXED_REGION_TRIAL
 #include "../enum_archive_live.h"
+#include "../difficulty_record.h"
 #include "../enum_archive_session_hooks.h"
 #include "../enum_archive_session.h"
 #include "../enum_archive_session_writer.h"
@@ -827,6 +828,80 @@ int run(const live::ArchiveView& start) {
     return 0;
 }
 }
+int difficultyRecords() {
+    namespace ar=nmb::enum_archive;
+    namespace store=nmb::save_data;
+    static int recordFault;
+    static unsigned visits;
+    auto dispatch=[](const char* id,const void* ptr,uint32_t size) noexcept -> uint64_t {
+        ++visits;
+        if (std::strcmp(id,NMB_CAP_FIXED_DIFFICULTY) || size!=sizeof(NmbDifficultyRecord)) return 0;
+        const auto& r=*static_cast<const NmbDifficultyRecord*>(ptr);
+        if (r.size!=size || r.version!=1 || r.source_sequence!=8 || r.generation!=3 || r.reserved) return 0;
+        uint8_t bytes[]={13,0,66};
+        if (r.mode==NMB_DIFFICULTY_NEW) {
+            if (r.bytes || r.copy_record || r.submit_choices || !r.submit_record ||
+                r.choices[0]!=0 || r.choices[65]!=32767 || r.choices[1]!=-1) return 0;
+            if (recordFault==1) return 1;
+            if (!r.submit_record(bytes,sizeof bytes)) return 0;
+            if (recordFault==2) r.submit_record(bytes,sizeof bytes);
+            return recordFault==3?0:1;
+        }
+        if (r.mode!=NMB_DIFFICULTY_LOAD || r.bytes!=sizeof bytes || !r.copy_record ||
+            !r.submit_choices || r.submit_record) return 0;
+        ar::DifficultyValues values{};
+        values.fill(-1);
+        values.front()=0;
+        values.back()=32767;
+        if (recordFault==4) return r.submit_choices(values.data(),NMB_FIXED_DIFFICULTY_COUNT);
+        uint8_t copy[3]{};
+        if (!r.copy_record(copy,sizeof copy) || std::memcmp(copy,bytes,sizeof copy)) return 0;
+        if (recordFault==5) values[0]=-2;
+        if (recordFault==6) r.copy_record(copy,sizeof copy);
+        return r.submit_choices(values.data(),NMB_FIXED_DIFFICULTY_COUNT);
+    };
+    auto base=std::make_shared<ar::Directory>();
+    base->receipt=8;
+    base->generation=3;
+    store::Records foreign{{"other.module",{12,{17,8,2}}}};
+    VERIFY(store::Encode(foreign,base->envelope));
+    ar::Lease view=base;
+    ar::DifficultyValues values{};
+    values.fill(-1);
+    const auto run=[&](bool fresh) {
+        return ar::difficulty::stage(view,"test.module",fresh?&values:nullptr,dispatch);
+    };
+    for (bool fresh:{false,true}) {
+        view=base;
+        VERIFY(run(fresh) && !visits && view->difficulty==values && view->envelope==base->envelope);
+    }
+    values.front()=0;
+    values.back()=32767;
+    view=base;
+    for (recordFault=1;recordFault<=3;++recordFault) VERIFY(!run(true) && view==base);
+    recordFault=0;
+    VERIFY(run(true) && view->difficulty==values && !run(true));
+    store::Records result;
+    VERIFY(store::Decode(view->envelope,result) && result.size()==2 &&
+           result.at("other.module")==foreign.at("other.module") && result.at("test.module").version==1);
+    auto saved=std::make_shared<ar::Directory>(*base);
+    saved->envelope=view->envelope;
+    view=saved;
+    VERIFY(!run(true) && view==saved);
+    saved->recordOwner="other.module";
+    const auto before=visits;
+    VERIFY(!run(false) && view==saved && visits==before);
+    saved->recordOwner="test.module";
+    for (recordFault=4;recordFault<=6;++recordFault) VERIFY(!run(false) && view==saved);
+    recordFault=0;
+    VERIFY(run(false) && view->difficulty==values && view->envelope==saved->envelope);
+    result.at("test.module").version=2;
+    VERIFY(store::Encode(result,saved->envelope));
+    view=saved;
+    VERIFY(!run(false) && view==saved && !ar::difficulty::Exchange::active);
+    return 0;
+}
+
 int queueTest() {
     struct Request { void* descriptor; void* data; void* control; } request{};
     uintptr_t descriptor[10]{0,88};
@@ -1780,6 +1855,7 @@ int wmain(int argc,wchar_t** argv) {
     nmb_test::OfflineImage file;
     VERIFY(file.Load(argv[1],nmb::Profiles[steam].hash,true));
     if(fixed) return fixedCatalog(file,steam);
+    if (argc==3) VERIFY(difficultyRecords()==0);
     VERIFY(queueTest()==0);
     if(allocation) return allocation_test::run(file,steam,joint);
     if(index) return region_xml_test::index(file,steam,guarded || !wcscmp(argv[3],L"index"),guarded,withCalls);
