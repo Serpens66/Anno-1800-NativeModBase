@@ -75,23 +75,24 @@ using CityNameCatalog=ParticipantCatalog<CityNames>;
 
 // One scope per native region initialization. Hold one snapshot until
 // the last append and shuffle have returned, including recursive calls.
-class CityAssignment {
+template<class Source>
+class CityAssignmentScope {
 public:
     struct Row { const uint32_t *first,*last; uint16_t participant; };
     static_assert(offsetof(Row,participant)==16 && sizeof(Row)==24);
 private:
-    inline static thread_local CityAssignment* active_{};
-    CityAssignment* previous_;
-    const CityNameCatalog& catalog_;
+    inline static thread_local CityAssignmentScope* active_{};
+    CityAssignmentScope* previous_;
+    const Source& catalog_;
     const void* property_{};
     CityNames snapshot_;
     Row row_{};
 public:
-    explicit CityAssignment(const CityNameCatalog& catalog) noexcept
+    explicit CityAssignmentScope(const Source& catalog) noexcept
         :previous_(active_),catalog_(catalog) { active_=this; }
-    ~CityAssignment(){ active_=previous_; }
-    CityAssignment(const CityAssignment&)=delete;
-    CityAssignment& operator=(const CityAssignment&)=delete;
+    ~CityAssignmentScope(){ active_=previous_; }
+    CityAssignmentScope(const CityAssignmentScope&)=delete;
+    CityAssignmentScope& operator=(const CityAssignmentScope&)=delete;
 
     static const Row* next(const void* property,unsigned start) noexcept {
         auto pass=active_;
@@ -112,10 +113,12 @@ public:
         return nullptr;
     }
 };
+using CityAssignment=CityAssignmentScope<CityNameCatalog>;
 
 // The original set at owner+158h stores DWORDs by value. Finish the
 // stock lists before appending extras. Release the lock before insertion.
-inline bool collectCityNames(const CityNameCatalog& catalog,const void* property,void* set,
+template<class Source>
+inline bool collectCityNames(const Source& catalog,const void* property,void* set,
                              void* (*insert)(void*,void*,const uint32_t*)) {
     CityNames snapshot;
     if(!set || !insert || !catalog.snapshot(property,snapshot))return false;

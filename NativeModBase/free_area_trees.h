@@ -1,5 +1,8 @@
 #pragma once
 #include "region_pool_xml.h"
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+#include "participant_city_names.h"
+#endif
 #include <map>
 #include <mutex>
 #include <memory>
@@ -102,6 +105,10 @@ private:
     std::shared_ptr<const Names> names_;
     const Byte* property_;
     std::vector<Byte> storage_;
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+    // Both tables belong to the same Region property and resolver observations.
+    participant::CityNames cities_;
+#endif
     Trees(std::shared_ptr<const Names> names,const Byte* property)
         :names_(std::move(names)),property_(property),
          storage_(offset+(Names::first+names_->tail().size())*sizeof(Tree)) {}
@@ -149,6 +156,10 @@ private:
                 if(memcmp(result->at(i),from,sizeof(Tree))) return {};
             } else memcpy(result->at(i),from,sizeof(Tree));
         }
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+        result->cities_=parent?parent->cities_:participant::CityNames::defaults(image,names->steam());
+        if(reader && !result->cities_.readConfig(image,reader,result->cities_)) return {};
+#endif
         if(!reader) return result;
         using Decode=void(*)(void*,void*);
         auto read=reinterpret_cast<Decode>(image+(names->steam()?0x23637a0:0x235fdf0));
@@ -229,6 +240,14 @@ public:
             if(!rows || !rows->matches(property)) return {};
             return rows;
         }
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+        bool snapshot(const void* property,participant::CityNames& out) const noexcept {
+            auto rows=find(static_cast<const Byte*>(property));
+            if(!rows) return false;
+            out=rows->cities_;
+            return true;
+        }
+#endif
         // Native Clone returns a newly owned allocation. Only the extra
         // rows come from the source. The signed sentinel belongs to the copy.
         bool clone(const Byte* target,const std::shared_ptr<const Trees>& source) {
@@ -245,6 +264,9 @@ public:
             auto copy=std::unique_ptr<Trees>(new Trees(names_,target));
             memcpy(copy->at(0)-8,target+offset-8,8+stock);
             memcpy(copy->at(Names::first),source->storage_.data()+offset+stock,copy->storage_.size()-offset-stock);
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+            copy->cities_=source->cities_;
+#endif
             copy->pass_=this;
             copy->generation_=generation;
             generation->rows=std::move(copy);
