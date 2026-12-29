@@ -1286,6 +1286,8 @@ TAKEOVER_GATE MilitaryShareRole,5,r14w,rcx
 ; requires a player as the other party after the role check.
 TAKEOVER_GATE AttractivenessOwnerRole,6,bx,rcx
 TAKEOVER_GATE PreviousOwnerRole,7,r15w,r14
+; 1459D70 +373. DI already differs from the current owner.
+TAKEOVER_GATE OtherOwnerRole,8,di,r14
 
 ; 853210 / 856B60 +5B. The callback still needs the participant
 ; object and the high key byte for the two-byte hash lookup.
@@ -1434,6 +1436,61 @@ ListOwnerRole PROC
 stock:
     jmp qword ptr [ListRoleOriginal]
 ListOwnerRole ENDP
+
+; CF0AA0 +28E. AX still holds the owner before the original
+; sign extension replaces it with the fallback index.
+EXTERN EventRoleOriginal:QWORD
+EXTERN EventRoleNext:QWORD
+EventFlagRole PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    mov rcx,rdi
+    movzx edx,ax
+    call IsSecondParty
+    movzx r14d,r14b
+    test al,al
+    jmp qword ptr [EventRoleNext]
+stock:
+    jmp qword ptr [EventRoleOriginal]
+EventFlagRole ENDP
+
+; E406D0 +8E. Rebuild the zero and original amount for the absolute
+; difference check. The other participant is still restricted to players.
+EventAmountRole PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    sub rsp,30h
+    mov [rsp+20h],r8
+    xchg rcx,rdx
+    call IsSecondParty
+    mov r8,[rsp+20h]
+    add rsp,30h
+    xorps xmm0,xmm0
+    movaps xmm3,xmm6
+    test al,al
+    jmp qword ptr [EventRoleNext+8]
+stock:
+    jmp qword ptr [EventRoleOriginal+8]
+EventAmountRole ENDP
+
+; E549D0 +AD. The fallback constant is also stored at RSP+84h.
+EventRecordRole PROC
+    cmp bp,170
+    jb stock
+    cmp bp,191
+    ja stock
+    movzx edx,bp
+    call IsSecondParty
+    mov r8d,8
+    test al,al
+    jmp qword ptr [EventRoleNext+16]
+stock:
+    jmp qword ptr [EventRoleOriginal+16]
+EventRecordRole ENDP
 
 ; The pirate owner takes a separate exit before the share checks.
 EXTERN MilitaryPirateOriginal:QWORD

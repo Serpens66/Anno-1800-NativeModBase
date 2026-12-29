@@ -2018,6 +2018,14 @@ DBD680 / DC1020 reads the list key at row+10h and owner at +66h. Players bypass 
 
 Per image, 7,720 object checks included 3,684 asset requests. In 30,880 list cases, 9,534 additions and 5,906 removals were requested. The original owner lookup and relationship checks ran with permanent state 2 or an empty state range. Direct lookup controls retained the old bound. Owner resolution from the object was substituted and the asset service returned null. List mutations and processing after the loop were not executed.
 
+### ParticipantID event role inputs
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and both originals distinguish four uses of the same role byte. CF0AA0 / CF4440 +28E still has the resolved key in AX before replacing it with the sign-extended fallback index. Preserve the low flag byte for the original conditional clear and store at +2A7. E549D0 / E58370 +AD uses BP, with the player shortcut already taken for 0..7. The record includes the original BP at RSP+30h and the constant 8 from R8D at RSP+84h.
+
+E406D0 / E44070 +8E tests the participant at owner+8 then +A8h. Preserve the separate R8W player and reconstruct XMM3 from XMM6 and XMM0 from zero. The following comparison accepts equality with the single-precision 0.000001 threshold at 5509F44 / 550D424. The earlier type range 0..3 and the player limit stay intact. At 1459D70 / 145D730 +373, DI is an owner different from the comparison owner. A player or SecondParty reaches +517. Exhaustion reaches +38B where further TLS checks can still select +517.
+
+Each private image ran 1,310,720 key combinations across the flag, record and list windows, with 655,352 positive results each. The amount window tested 155,200 cases including below, equal and above threshold with 7,408 positive results. The owner resolver was substituted. Tests stop after the flag or record write, before the next amount operation and at the first list decision. No event delivery or later TLS decision tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
