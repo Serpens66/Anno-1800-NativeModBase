@@ -221,6 +221,29 @@ This complete ModOp changes the amount for Medium only. It leaves the selector, 
 
 This is a test of a built-in setting. The module does not award money. A menu selection can differ from the active game. A script that needs to know whether a game is new cannot safely infer it from elapsed time or a session change.
 
+### Identify a difficulty choice
+
+Use the XML name to find the category. For example, asset 2002450 has this entry under `Values/DifficultySettings/Descriptions`. This is a Vanilla excerpt for reference.
+
+```xml
+<StartCredits>
+  <Description>11026</Description>
+  <InfoTip>500792</InfoTip>
+</StartCredits>
+```
+
+Look up `11026` in the language file for the label. For the hint, find asset `500792` in `export_bin_infotips.xml` and follow its `TextGUID` to text `11610`. Looking for text `500792` misses the hint.
+
+To compare a saved value with a selection, find the field's dataset in `properties-toolone.xml`. For example, search for `SetupStartCredits` to find `DCStartCredits`. Then locate the saved ID in `datasets.xml` and count from zero in XML order. The category ID, the option ID and the position in the list can all differ.
+
+| XML choice | Dataset | Saved option ID | List position |
+| --- | --- | ---: | ---: |
+| `StartCredits` → `Medium` | `DCStartCredits` | 1 | 1 |
+| `InactiveCosts` → `Off` | `DCInactiveCosts` | 0 | 1 |
+| `Influence` → `Plenty` | `DCInfluence` | 1 | 0 |
+
+A [private Ubisoft check](../Documentation/reverse-engineering/popup-and-difficulty.md#comparing-active-choices-with-saved-ids) matched 31 active selections to the list positions of their saved IDs in one Creative game. That game used Plenty for StartCredits. The Medium example comes from the separate start money test above. `ThirdParty` and `DifficultyPreset` were outside that comparison. This build has no public Lua API for those checks.
+
 ### Check which popup handled a button
 
 This fragment goes inside an existing action list item. The test supplied its own definition of ResetConsoleOptionsConfirmation in asset 500115. Without that replacement the name denotes a built-in console dialog.
