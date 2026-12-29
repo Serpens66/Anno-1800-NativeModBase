@@ -1325,6 +1325,35 @@ stock:
     jmp qword ptr [StateRowOriginal]
 StateRowRole ENDP
 
+; 88C630 / 88FF80 +1D0. Both the skip and the dispatch path need
+; the row loop state. CL is false for every extra participant.
+EXTERN IteratedRoleOriginal:QWORD
+EXTERN IteratedRoleNext:QWORD
+IteratedPartyRole PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    sub rsp,40h
+    mov [rsp+20h],r8
+    mov [rsp+28h],r9
+    mov [rsp+30h],r10
+    mov [rsp+38h],r11
+    mov rcx,r10
+    call IsSecondParty
+    movzx r12d,al
+    mov r8,[rsp+20h]
+    mov r9,[rsp+28h]
+    mov r10,[rsp+30h]
+    mov r11,[rsp+38h]
+    add rsp,40h
+    movsx rdx,word ptr [r13]
+    xor ecx,ecx
+    jmp qword ptr [IteratedRoleNext]
+stock:
+    jmp qword ptr [IteratedRoleOriginal]
+IteratedPartyRole ENDP
+
 ; The pirate owner takes a separate exit before the share checks.
 EXTERN MilitaryPirateOriginal:QWORD
 EXTERN MilitaryPirateNext:QWORD

@@ -93,6 +93,7 @@ void *FightPresenceNext[6]{};
 void *ScopeStatusOriginal{},*ScopeStatusNext{},*ScopeStatusReturn{};
 void *ScopeDisplayOriginal{},*ScopeDisplayNext{};
 void *StateRowOriginal{},*StateRowNext{};
+void *IteratedRoleOriginal{},*IteratedRoleNext{};
 void *CallbackRoleOriginal{},*CallbackRoleNext{};
 void *IslandRoleOriginal{},*IslandRoleNext{},*RewardRoleOriginal{},*RewardRoleNext{};
 void *TakeoverOriginal[8]{},*TakeoverNext[8]{};

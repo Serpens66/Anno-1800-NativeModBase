@@ -97,6 +97,8 @@ void PriorOwnerRole();
 void DamageSourceRole();
 void StateRowRole();
 extern void *StateRowOriginal,*StateRowNext;
+void IteratedPartyRole();
+extern void *IteratedRoleOriginal,*IteratedRoleNext;
 void ParticipantCallbackRole();
 extern void *CallbackRoleOriginal,*CallbackRoleNext;
 void IslandTemplateRole();

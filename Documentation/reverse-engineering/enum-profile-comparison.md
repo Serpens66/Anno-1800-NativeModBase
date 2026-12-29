@@ -1998,6 +1998,12 @@ Ubisoft 34203 / Steam 34201, RVAs. Local anno_research b7f674c refs and slots le
 
 Per image, 1,318,440 private calls from 853170 / 856AC0 with prepared directories produced 655,192 flag changes. The separate +BE..+120 window used a supplied bypass flag and an existing tree node, with 659,132 writes in 1,322,300 cases. Covers missing profiles and disabling both gates. No state-2 callback, missing state row, tree insertion or full game event tested.
 
+### ParticipantID iterated party context
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and original bytes link 88B0C0 / 88EA10 +1C and 88B130 / 88EA80 +60 to the adapter 88EEA0 / 8927F0 for 88C630 / 88FF80. The loop switches TLS +1574h before selecting each row. At +1D0 a SecondParty needs the byte at RDI+82h, even when also a player. Other rows need a player ID. The private read preserves the dispatch index, mode, cache, sentinel and original key across the call. A zero mode reaches 88E420 / 891D70 with a sequential index. At +42E only a previous ID other than 169 is restored. Starting at 169 retains the first different ID even if its row is skipped.
+
+A private window from +124 through the completion write at +44D ran 31,040 ten-entry lists per image, checking 51,360 indexed dispatches and 86,880 service queries with their active IDs. Both service substitutes return null. The dispatch is recorded without running its body. No non-null continuation or live event tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
