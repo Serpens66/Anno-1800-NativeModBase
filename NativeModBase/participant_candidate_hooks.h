@@ -90,7 +90,7 @@ public:
     bool verify(const HookRegistry& registry,Guard::Phase phase) const noexcept {
         if(!sites_[0].target || !Guard::available(registry,sites_,nullptr,false))return false;
         if(!profile_xml::verifyCallers(image_,steam_))return false;
-        Byte code[0x1009]{};
+        Byte code[0x102e]{};
         // The rejected news path and eight switch table entries lie beyond the region filter.
         HookSpec news{"Participant.NewsExit",image_+(steam_?0xb8cde0:0xb89440)+0x54d,nullptr,nullptr,0,0x2f};
         if(!Guard::verify(news,code,0x2f,steam_?
@@ -257,6 +257,15 @@ public:
         ThirdAllow[0]=third+0x2f4ad9;ThirdReject[0]=third+0x2f4ab8;
         ThirdAllow[1]=third+0x2f61df;ThirdReject[1]=third+0x2f61e8;
         ThirdAllow[2]=third+0x2f664e;ThirdReject[2]=third+0x2f666e;
+        PartyEventSkip[0]=image+(steam?0xb866d0:0xb82d30)+0x1be;
+        PartyEventSkip[1]=image+(steam?0x1084370:0x10809d0)+0x24b;
+        PartyDispatchAccept=image+(steam?0xcb2ed0:0xcaf530)+0x151;
+        ThirdActionSkip=image+(steam?0x244264a:0x243ec9a)+0x45;
+        ThirdAreaSkip=image+(steam?0x2eeb840:0x2ee7f60)+0x1d7;
+        StageRolePlayers=image+(steam?0x8bbaf0:0x8b81a0)+0x33d;
+        ScopeListSkip=image+(steam?0x27da150:0x27d6870)+0x100;
+        auto unlock=image+(steam?0x75dad0:0x75a210);
+        UnlockSelectorBranch[1]=unlock+0x15a;UnlockSelectorBranch[2]=unlock+0x81;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

@@ -27,10 +27,6 @@ EXTERN MilitaryReturn:QWORD
 EXTERN ListRoleReturn:QWORD
 EXTERN PartyRefreshOriginal:QWORD
 EXTERN PartyRefreshLookup:QWORD
-EXTERN PartyEventOriginal:QWORD
-EXTERN PartyEventAllow:QWORD
-EXTERN PartyEventSkip:QWORD
-EXTERN MatchesPartyEvent:PROC
 EXTERN RelationAdmitOriginal:QWORD
 EXTERN RelationProfileOriginal:QWORD
 EXTERN RelationLookup:QWORD
@@ -166,6 +162,13 @@ ENDM
 PARTY_REFRESH PartyRefreshOwner,0,bp,rbx
 PARTY_REFRESH PartyRefreshLink,1,cx,rbp
 
+ELSE
+.code
+ENDIF
+EXTERN PartyEventOriginal:QWORD
+EXTERN PartyEventAllow:QWORD
+EXTERN PartyEventSkip:QWORD
+EXTERN MatchesPartyEvent:PROC
 ; B82D30 +E5 and 10809D0 +14B. Both paths test SecondParty,
 ; player and Pirate in order. Only the first needs the matching node
 ; and callback frame in R8 and R11 after the original player helper.
@@ -205,9 +208,6 @@ ENDM
 PARTY_EVENT PartyEventCreate,0,r10,bx
 PARTY_EVENT PartyEventUpdate,1,r13,di
 
-ELSE
-.code
-ENDIF
 EXTERN SecondGateOriginal:QWORD
 EXTERN SecondGateBranch:QWORD
 EXTERN ThirdOriginal:QWORD
@@ -447,6 +447,7 @@ ECONOMY_READ EconomyReadExists, 0
 ECONOMY_READ EconomyReadValue, 1
 ECONOMY_READ EconomyReadSum, 2
 
+ENDIF
 ; 75A210 / 75DAD0 +74. The stock clamp would classify new keys
 ; as Neutral. Reuse the caller's first home slot until the callback
 ; writes its WORD there. The native frame supplies aligned call space.
@@ -468,6 +469,7 @@ UnlockSelectorProfile PROC
 stock:
     jmp qword ptr [UnlockSelectorOriginal]
 UnlockSelectorProfile ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 9BE380 / 9C1CD0 and 9BE2C0 / 9C1C10. Enable both follow-up
 ; lookups before the existence check and keep them through the last callback.
@@ -896,7 +898,6 @@ insertKey:
 stock:
     jmp qword ptr [ThirdSetOriginal]
 ThirdSetProfile ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; D4D130 / D50AD0 +1CF. AX still holds the object's mode-zero
 ; owner. Restore RSI from the original split frame before the store.
@@ -1012,6 +1013,7 @@ players:
 stock:
     jmp qword ptr [StageRoleOriginal]
 StageRoleProfile ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 8B7310 / 8BAC60. Replace every use of the temporary presence bytes
 ; together. The original zero fill covers three QWORDs at RSP+40h.
@@ -1189,7 +1191,6 @@ ConditionTreeRole PROC
 stock:
     jmp qword ptr [ConditionRoleOriginal+16]
 ConditionTreeRole ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 27D6870 / 27DA150 +A6. An explicit extra filter must constrain
 ; stock rows too. Preserve the prior group check in AL on stock rows.
@@ -1223,6 +1224,7 @@ skip:
 stock:
     jmp qword ptr [ScopeListOriginal]
 ScopeListProfile ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 84E1E0 / 851B30 +12E. Preserve the same cache and owner for
 ; the first GUID lookup. The previous call's fifth argument is dead.
