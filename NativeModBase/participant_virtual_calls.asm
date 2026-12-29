@@ -1066,6 +1066,7 @@ FightRetain PROC
     setc bpl
     jmp qword ptr [FightPresenceNext+40]
 FightRetain ENDP
+ENDIF
 
 ; 261150 / 264440. Additional senders cannot be players. The loop
 ; keeps the two sender flags in its existing frame across recipients.
@@ -1140,8 +1141,6 @@ PirateListTest PROC
 skip:
     jmp qword ptr [PirateListSkip]
 PirateListTest ENDP
-
-ENDIF
 EXTERN ConditionRoleOriginal:QWORD
 EXTERN ConditionRoleNext:QWORD
 ; 990AF0 / 994440 +81. R8 still carries the asset. The first

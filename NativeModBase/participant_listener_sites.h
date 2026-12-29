@@ -293,6 +293,27 @@ inline constexpr ListenerSite listenerSites[]{
      &UnlockSelectorOriginal,&UnlockSelectorBranch[0],
      {"2591a2f62e2563395a7aa6a4fe75ba62cff50908649a4ef526d703eb6feb8187","72e92a52958b9e279edbe67e6a197e5499a14f32c0a752e65e8f5822e89093bd"},
      {"828b2ee09c5112bbcb57cd6d3b7d995a115e859bd5d4e2fdbd6edb6851e241d8","538c02287604a86706aa8d3f748a2c35b7d60da5b91e35411b38c0226f6494fe"},
-     item_allocation::HookCheck::Entry::Seven,412}
+     item_allocation::HookCheck::Entry::Seven,412},
+    // Each pair shares one function. Split at the next loop or mode so guards remain disjoint.
+    {"Participant.SessionRoleSender",{0x261150,0x264440},0xc1,0x4f,SessionRoleSender,
+     &SessionRoleOriginal[0],&SessionRoleNext[0],
+     {"bef68cc46c8765fd23f7a0eed6b3efc8ce3a70b75ca4da7f4c14aa8ce61a2071","16269b41dcb94f8599606833a4930f622e02c131897609e39c590f1ef1d47bdd"},
+     {"450d0badeb31c195473d560b0e5f1530cd60d0d22584731b9e474bfc15328360","8521f16c0045c2f7e32c5e3b8d756847b2dd26e985111321c381326afdc76357"},
+     item_allocation::HookCheck::Entry::Nine,9},
+    {"Participant.SessionRoleRecipient",{0x261260,0x264550},0x52,0x8aa,SessionRoleRecipient,
+     &SessionRoleOriginal[1],&SessionRoleNext[1],
+     {"36cdd426a226a15bc46f2057b0d3efa121fddd82eb92c0dbc24772626c818363","ced27b324105c705db5212fb3fdafd83a2e704e63ebd9b04a5bf7b1e4a5d230e"},
+     {"8ca0caef9755b57010fd12a15d03d2e84933a8ae397125b15af6b6ebbc10325e","473155dadaf103f61b097c45a1da828d75a3a4cd93ee1e9ba44a0f716af62ca5"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.PirateListOnly",{0x11834c0,0x1186e60},0x1c3,0xf,PirateListOnly,
+     &PirateListOriginal[0],&PirateListCopy,
+     {"f99eb89bac63dccb5971f0bead54736a29740b3d26069bcf5e58128815218290","c03fb1935675937ae3b74893dc6f94b8583107f7314d2ff6ee9371cc0ebf7703"},
+     {"a2597cd46c3804ccae4bea8025d4dacbb572b1dd646775d54aa0edb74b818acb","a2597cd46c3804ccae4bea8025d4dacbb572b1dd646775d54aa0edb74b818acb"},
+     item_allocation::HookCheck::Entry::Eight,73},
+    {"Participant.PirateListOther",{0x1183692,0x1187032},0x30,0x66e,PirateListOther,
+     &PirateListOriginal[1],&PirateListSkip,
+     {"851caaab777459e880cea3131f11bf362f3443e611a9a3635d2ab760d469a8b7","95756354bd84684410588785740203ad6e2e7c1b8027a5941217688b5eafa804"},
+     {"f32cf7ead6875934ca3b69213b95a194b38e1257ef1a9205f93ee0e75685db3b","c304f2845c3710b27e8646bef1ac61d2eec3c2b72763438c3531c990bdf04008"},
+     item_allocation::HookCheck::Entry::Eight,91}
 };
 }
