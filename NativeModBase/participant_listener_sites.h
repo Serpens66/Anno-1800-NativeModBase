@@ -734,6 +734,14 @@ struct LookupCaller {
 };
 inline void* MusicDefaultsReturn{};
 inline constexpr LookupCaller lookupCallers[]{
+    {{0x276e240,0x2771b20},0x704,0x3b8,&AreaOwnerReturn[3],
+     {"7620364d81c19e2554d59bab91ae1c005e36669600dcc72dfb4b56332eb7f51d","f87c433fc5f026b77160738d026e6e5b507dd41fd5b7aee1ecd3f8bf14494f3f"}},
+    {{0x27c1a70,0x27c5350},0x431,0xf0,&AreaOwnerReturn[0],
+     {"85385844cc72d02452fb9cb85ce3a63d5e497d76488b13926e98687322b96fc9","ade711aec3819979bd259c5121d0e535740343392b0e88dbd691b50718f65c76"}},
+    {{0x2417620,0x241afd0},0x1c6,0xb6,&AreaOwnerReturn[1],
+     {"e999dc37cfaa6460b8b5fdb2c7da0cb9f53e2f6e69465fca151620926cb17666","5245abf094655c2afb0295fed07478644ecc21b4cdab8841f4383e9e2d3e5d25"}},
+    {{0x24177f0,0x241b1a0},0x1c5,0xb6,&AreaOwnerReturn[2],
+     {"56ce8be4e9c190833b4fe246e059e13975e87b4c5457144a0acb4db1b72d1fb1","3260f1294a42c0a5ddfd962456b4d261c8c00f9377d1e33c9fa9d611c4a9fb50"}},
     {{0x22d6330,0x22d9ce0},0x61e,0x382,&MusicDefaultsReturn,
      {"38009b19d5cf704782e101015c37fa55aa46baeaad9f504832a0d6fa9857dd84","d990f4f9e316ad05f9d16af4c21613cdd3640cea423c7a46fc5702b331be150b"}},
     {{0xd875b0,0xd8af50},0xfb,0x68,&PartyActionReturn[0],

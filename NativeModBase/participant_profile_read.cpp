@@ -106,6 +106,7 @@ void *DropAreaOriginal{},*DropAreaNext{},*DropSourceOriginal{},*DropSourceNext{}
 void *ObjectRoleOriginal{},*ObjectRoleNext{},*ListRoleOriginal{},*ListRoleNext{},*ListRoleReturn{};
 void *EventRoleOriginal[3]{},*EventRoleNext[3]{};
 void *QuestBuyerGuidReturn{},*PurchaseGuidReturn{},*PurchaseStatsReturn[6]{},*PurchaseStatsNext{};
+void *AreaOwnerReturn[4]{};
 void *AreaCodeOriginal{},*AreaCodeNext{},*AreaCodeDefault{},*AreaCodeReturn{};
 void *CallbackRoleOriginal{},*CallbackRoleNext{};
 void *IslandRoleOriginal{},*IslandRoleNext{},*RewardRoleOriginal{},*RewardRoleNext{};

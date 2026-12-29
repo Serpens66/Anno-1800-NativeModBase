@@ -114,6 +114,7 @@ extern void *EventRoleOriginal[3],*EventRoleNext[3];
 void PurchaseStatsRole();
 extern void *QuestBuyerGuidReturn,*PurchaseGuidReturn,*PurchaseStatsReturn[6],*PurchaseStatsNext;
 void AreaCodeRole();
+extern void *AreaOwnerReturn[4];
 extern void *AreaCodeOriginal,*AreaCodeNext,*AreaCodeDefault,*AreaCodeReturn;
 void ParticipantCallbackRole();
 extern void *CallbackRoleOriginal,*CallbackRoleNext;
