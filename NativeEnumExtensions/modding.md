@@ -1,0 +1,205 @@
+# Using fixed Mod slots in Anno 1800
+
+Use a name such as `Mod21` directly in your XML. Choose the category by what you want the game to do. The table lists **additional** names in the regular module. The first and last names are inclusive. The linked examples use test values, which other mods may already use.
+
+| Goal | Category | Added range | Count | Capability in `NativeModBase/host.log` |
+| --- | --- | --- | ---: | --- |
+| [Build a module from the menu](#building-families) | UniqueType and ModuleParentType | Mod21–Mod109 | 89 | `enum.unique_type.fixed.v1` and `module_parent.area_mod_types` |
+| [Limit which items fit](#equipment-and-search) | ItemAllocation | Mod21–Mod41 | 21 | `enum.item_allocation.fixed.v1` |
+| [Keep two items apart](#exclusive-items) | SocketExclusiveGroup | Mod21–Mod65470 | 65,450 | `enum.sockets.fixed.v1` |
+| [Prevent overlapping influence areas](#building-radii) | SocketScopeRadiusOverlapCategory | Mod21–Mod65529 | 65,509 | `enum.sockets.fixed.v1` |
+| [Match a producer to trees](#forests) | FreeAreaType | Mod11–Mod246 | 236 | `enum.free_area.fixed.v1` |
+| [Add a region](#regions) | Region | Mod4–Mod27 | 24 | `enum.region.fixed.menus.v1` |
+| [Add a festival](#festivals) | FestivalType | Mod1–Mod7 | 7 | `enum.festival.fixed.v1` |
+
+## Before loading a save
+
+1. Close the game. With the [ASI loader](../ASILoader/README.md) set up, install the matching [host](../NativeModBase/README.md#enum-extensions-and-socket-support) in `scripts/NativeModBase.asi` and the module in `NativeModBase/modules/NativeEnumExtensions.dll`, relative to `Anno1800.exe`. NativeFixes is optional.
+2. Start the game and check the **current run** for `state=active` next to the capabilities you need. The host can activate only part of the list. If one is missing, resolve the reported problem and restart before loading an affected save. **Never load a running extra festival without festival support.**
+3. Work on a copy. Keep the matching extension enabled every time. Removing a data mod leaves its numbers defined but may remove content. Keep an earlier save in case restoring the mod cannot restore the lost data. There is no migration from the demo or dynamic development saves.
+
+**Coordinate with other authors.** Two mods using `Mod21` for UniqueType share one family. `Mod21` for ItemAllocation is independent. Publish the category and number you use, and keep that assignment stable. There is no `enums.xml` registration, owner check or conflict warning. The suffix is neither an asset GUID nor a save ID.
+
+The examples are independent excerpts from local single-player fixtures. Put the `ModOp` elements for your case inside one `<ModOps>` root in `data/config/export/main/asset/assets.xml`. Adapt the targets to your assets. Preserve existing list entries and check the final merged XML with your other mods active. See the [Anno 1800 ModOps guide](https://github.com/Serpens66/Anno-1800-SharedMods-for-Modders-/blob/main/Documentation/xml/modops.md).
+
+Gameplay observations below are from Ubisoft 21.35902.2.34203 single-player. Steam 21.35902.2.34201 has offline coverage only. Multiplayer is untested. The [test notes](README.md#ubisoft-34203-single-player-checks) identify the local fixtures and save comparisons.
+
+## Building families
+
+Add the family to the parent building. Here the airport keeps its original `AirshipPlatform` entry because supplying `Uniques` replaces the inherited list. A second mod can apply the last two operations to compatible modules.
+
+```xml
+<ModOp Type="add" GUID="962" Path="/Values/BuildingUnique">
+  <Uniques>
+    <Item><UniqueType>AirshipPlatform</UniqueType><UniqueScope>Area</UniqueScope></Item>
+    <Item><UniqueType>Mod21</UniqueType><UniqueScope>Area</UniqueScope></Item>
+    <Item><UniqueType>Mod109</UniqueType><UniqueScope>Area</UniqueScope></Item>
+  </Uniques>
+</ModOp>
+<ModOp Type="replace" GUID="964" Path="/Values/Building/ModuleParentType">
+  <ModuleParentType>Mod21</ModuleParentType>
+</ModOp>
+<ModOp Type="replace" GUID="966" Path="/Values/Building/ModuleParentType">
+  <ModuleParentType>Mod109</ModuleParentType>
+</ModOp>
+```
+
+The automatic lookup also covers the original Mod1–Mod20 families. Use `Area` scope and a compatible parent on the player's island. Supply menu entries and unlocks separately. With Empire of the Skies enabled, both modules found the same airport without manual parent selection. Without NativeFixes, the test built 964 first, reloaded, demolished both and rebuilt 966 first. With NativeFixes enabled, both modules could be rebuilt in the original order after loading.
+
+## Equipment and search
+
+Give the item one `Allocation` and include it in the container's `SocketAllocation`. This frigate keeps its three stock flags. The example changes eligibility only. It adds no equipment sockets.
+
+```xml
+<ModOp Type="replace" GUID="191855" Path="/Values/Item/Allocation">
+  <Allocation>Mod41</Allocation>
+</ModOp>
+<ModOp Type="add" GUID="100439" Path="/Values/ItemContainer">
+  <SocketAllocation>Ship;SailShip;Warship;Mod41</SocketAllocation>
+</ModOp>
+```
+
+For item search the test also supplied these labels and icons. Replace the sample texts and art with your own. The first matching icon row matters for a container with several flags.
+
+```xml
+<ModOp Type="add" GUID="6000017" Path="/Values/ItemConfig/AllocationText">
+  <Mod21><Text>100439</Text><ItemSearchText>17941</ItemSearchText></Mod21>
+  <Mod41><Text>100438</Text><ItemSearchText>112900</ItemSearchText></Mod41>
+</ModOp>
+<ModOp Type="addPrevSibling" GUID="6000017" Path="/Values/ItemConfig/AllocationIcons/Item[1]">
+  <Item>
+    <Allocation>Mod21</Allocation>
+    <AllocationIcon>data/ui/2kimages/main/3dicons/ships/icon_ship_frigatte.png</AllocationIcon>
+  </Item>
+  <Item>
+    <Allocation>Mod41</Allocation>
+    <AllocationIcon>data/ui/2kimages/main/3dicons/ships/icon_ship_schooner.png</AllocationIcon>
+  </Item>
+</ModOp>
+```
+
+In filter 501516 extend `ItemFilter/ItemCategories/Item/ItemTypes` for both category assets 18021 and 18022 with `;Mod21;Mod41`. Keep the rest of each list. The ship filter found both test items by separate search terms and displayed their icons. With both cannons' exclusion groups set to `None` for this test, only the matching cannon fit. Mod41 raised damage from 28 to 37, and the same item survived removing and restoring the data mod. A separate dive at the same quest site switched the reward from Mod41 to Mod21 when `DivingBellUpgrade/AllocationWeightUpgrade` changed their respective weights from 1/0 to 0/1.
+
+## Exclusive items
+
+Use the same `ExclusiveGroup` on items that should each fit alone but never together. Test this separately from the allocation example above. Both items must already fit the container.
+
+```xml
+<ModOp Type="replace" GUID="191854,191855" Path="/Values/Item/ExclusiveGroup">
+  <ExclusiveGroup>Mod65470</ExclusiveGroup>
+</ModOp>
+<ModOp Type="add" GUID="191596" Path="/Values/Item">
+  <ExclusiveGroup>Mod21</ExclusiveGroup>
+</ModOp>
+<ModOp Type="add" GUID="6000017" Path="/Values/ItemConfig/ExclusiveGroupText">
+  <Mod65470><Text>17941</Text></Mod65470>
+  <Mod21><Text>112900</Text></Mod21>
+</ModOp>
+```
+
+Each cannon blocked the other on a free socket, including the reverse order after loading. The ensign fit alongside either. The panel showed a generic rejection message. The custom labels were not confirmed there.
+
+## Building radii
+
+Use a shared category on buildings whose influence areas should exclude each other. Keep each building's radius and scope configured separately.
+
+```xml
+<ModOp Type="add" GUID="1010516" Path="/Values/ItemContainer">
+  <SocketScopeRadiusOverlapCategory>Mod65529</SocketScopeRadiusOverlapCategory>
+</ModOp>
+<ModOp Type="replace" GUID="3741" Path="/Values/ItemContainer/SocketScopeRadiusOverlapCategory">
+  <SocketScopeRadiusOverlapCategory>Mod65529</SocketScopeRadiusOverlapCategory>
+</ModOp>
+<ModOp Type="replace" GUID="100415" Path="/Values/ItemContainer/SocketScopeRadiusOverlapCategory">
+  <SocketScopeRadiusOverlapCategory>Mod21</SocketScopeRadiusOverlapCategory>
+</ModOp>
+```
+
+The trade union and post office blocked overlapping placement in either order. The town hall in range and the post office outside the radius were allowed. After loading, moving the post office into range worked only after demolishing the trade union.
+
+## Forests
+
+Pair the producer's `FreeAreaType` with a row of the same name under `Region/Trees`. Each row supplies a tree asset for that region. The two examples use different types so the two regions can be checked independently.
+
+```xml
+<ModOp Type="add" GUID="5000000" Path="/Values/Region/Trees">
+  <Mod11><GUID>100722</GUID><Prio>1</Prio><PlantPercent>100</PlantPercent></Mod11>
+</ModOp>
+<ModOp Type="add" GUID="1010266" Path="/Values/FreeAreaProductivity">
+  <FreeAreaType>Mod11</FreeAreaType>
+</ModOp>
+<ModOp Type="add" GUID="5000001" Path="/Values/Region/Trees">
+  <Mod246><GUID>100721</GUID><Prio>1</Prio><PlantPercent>100</PlantPercent></Mod246>
+</ModOp>
+<ModOp Type="add" GUID="101260" Path="/Values/FreeAreaProductivity">
+  <FreeAreaType>Mod246</FreeAreaType>
+</ModOp>
+```
+
+The lumberjacks grew trees in both regions. The kilns kept the stock `Lumberjack` type. After loading and placing an overlapping kiln in the New World, 52 of 68 Mod246 cells remained, 16 cleared and 17 new cells appeared. The distant kiln recorded 100% productivity and the overlapping one 86%. Building also consumes land, so the difference alone cannot isolate the effect of tree type.
+
+**Do not overwrite a forest save without the extension.** A control saved without the loader, extension or content mods retained none of 683 extended type assignments. Of those cells, 669 held type 1 and 14 were empty. With the extension active but the data mod removed, 14 Old World cells changed to type 1. Eleven acquired a growth timestamp and three had a different one. A separate comparison with the data mod active also found one change to type 1. The saves do not show whether those cells were replanted. See the [save comparisons](region-forest-checks.md).
+
+## Regions
+
+Use the same enum name on your Region and MapTemplate assets. In the Session, reference each asset by its own GUID. The three fragments below belong under `Values` on **three separate assets**. The GUIDs identify local test assets. Substitute your own.
+
+```xml
+<Region>
+  <RegionID>Mod4</RegionID>
+</Region>
+<MapTemplate>
+  <IsUsedByMapGenerator>0</IsUsedByMapGenerator>
+  <TemplateRegion>Mod4</TemplateRegion>
+</MapTemplate>
+<Session>
+  <Region>1500009861</Region>
+  <MapTemplate>1500009862</MapTemplate>
+</Session>
+```
+
+The test used an explicitly selected map. Supply compatible generator data, access to the session, construction categories and filters. Include `Mod4` in applicable `AssociatedRegions` lists and provide replacement destinations. For example, this operation lets the marketplace group resolve to its existing building in the extra region.
+
+```xml
+<ModOp Type="add" GUID="2001270" Path="/Values/GlobalConfig/GUIDRegionReplacements/Item/GUIDGroup[Moderate/AssetGUID='1010372']">
+  <Mod4><AssetGUID>1010372</AssetGUID></Mod4>
+</ModOp>
+```
+
+The regular build retained edited menus in Mod4 and allowed construction from a restored pin in Mod27 after switching sessions. An autosave retained the new house. The wheel can appear in the upper left despite correct saved coordinates. This also happened in a control without the loader. Stored commuter IDs alone do not prove workforce transfer. See the [regional examples and test limits](README.md#fixed-region-on-ubisoft-34203).
+
+## Festivals
+
+Add the definition to `FestivalTypes` and allow it in the appropriate `FestivalsPerRegion` row. Here `Mod4` names the **region** and `Mod7` names the **festival**. This assumes a configured extra region with no existing list. If the region already has a list, extend it while preserving its existing festivals, including any stadium entries.
+
+```xml
+<ModOp Type="add" GUID="141893" Path="/Values/IncidentFestival/FestivalTypes">
+  <Mod7>
+    <BonusAttractiveness>337</BonusAttractiveness>
+    <Effects><Item><Effect>141896</Effect></Item></Effects>
+    <Weight>25</Weight>
+    <FestivalName>20108</FestivalName>
+    <FestivalIcon>20105</FestivalIcon>
+  </Mod7>
+</ModOp>
+<ModOp Type="add" GUID="141893" Path="/Values/IncidentFestival/FestivalsPerRegion">
+  <Mod4><AllowedFestivals>Mod7</AllowedFestivals></Mod4>
+</ModOp>
+```
+
+The regional list controls the weighted draw. An explicit quest action with `<FestivalType>Mod7</FestivalType>` bypasses that draw. Check the region separately if you need to restrict such a start. Use the following values inside the respective action and condition definitions. The quest needs a valid island context. The condition below matches an active Mod7 festival. With CheckForActive set to 0, the game checks for inactivity and skips the type comparison.
+
+```xml
+<ActionStartFestival>
+  <FestivalType>Mod1</FestivalType>
+</ActionStartFestival>
+<ConditionFestival>
+  <CheckFestival>Mod7</CheckFestival>
+  <CheckForActive>1</CheckForActive>
+  <IgnoreType>0</IgnoreType>
+</ConditionFestival>
+```
+
+In the regular Ubisoft build, accelerated happiness ticks triggered Mod7 in Mod4 and Mod1 in the Old World. Both survived loading. In a separate test, the quest started Mod1 even in Mod4. The Mod1 condition fired, while the Mod7 condition waited through a save, reload and stop until a new draw selected Mod7. The banner used the configured name. The tooltip used the first effect. Normal expiry and stadium gameplay remain untested.
+
+In the private Ubisoft test, the regional draw selected Mod7 in Mod4. The bonus and effect survived loading, then the festival could be stopped. Mod1 in the Old World retained its effect after removal and reactivation of the content mod. Both examples reuse effect 141896, so the stock tooltip shows Beer Festival even with a different name. See [FestivalType checks and remaining limits](README.md#fixed-festivaltype) for the distinction between triggering a draw and reaching the happiness threshold naturally.
