@@ -2428,6 +2428,12 @@ Ubisoft 34203 / Steam 34201. The joint private host pairs the two AffectedPartic
 
 Local trial-host/b4-regioncity96-tests.log passes both versions with and without a blueprint subscriber. Each pass makes 300 activation and removal calls on XML masks, 2,568 ordered deliveries to simulated services and 102,592 UI decisions. The deliberately set sentinel is skipped. Local participant/build-candidate31-tests.log includes stock controls. The UI probe ends at one of three branches before rendering or reporting an error.
 
+### ParticipantID participant progress publication
+
+Ubisoft 34203 / Steam 34201. The joint private startup protects 9A82E0 / 9ABC30 +C6h before extending 9B7240 / 9BAB90 +28h and the roster. A level above five for 170 through 191 skips the signed index into six rows of stride 44h and advances at +172h. The progress key comparison uses the original exits +31h and +B7h. A missing owner for an extra key takes the stock rejection path.
+
+Local trial-host/b4-regioncity97-tests.log passes both versions with and without a blueprint subscriber. Each pass makes 968 original queries with a prepared sorted owner, directory and one regional node per test. Checks include 169 and 192 with supplied objects, disabled objects, missing components and missing owner for both endpoints. Local participant/build-candidate32-tests.log separately exercises incident iteration. No live incident generation established.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

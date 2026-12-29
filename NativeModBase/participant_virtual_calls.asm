@@ -1642,8 +1642,6 @@ skip:
 stock:
     jmp qword ptr [RosterOriginal]
 RosterProfile ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
-
 ; 9B7240 / 9BAB90 +28. The key is already saved on the stack.
 ; Both the sorted owner and directory must exist for the lookup.
 ProgressParticipant PROC
@@ -1671,7 +1669,6 @@ IncidentProgress PROC
 stock:
     jmp qword ptr [IncidentProgressOriginal]
 IncidentProgress ENDP
-ENDIF
 
 ; SeasonEffects +197h replaces INC R14W / MOV EAX,169. The first
 ; iteration always starts at zero. Skip the reserved bit even if set.
