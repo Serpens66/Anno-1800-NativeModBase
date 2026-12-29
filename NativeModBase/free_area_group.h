@@ -5,6 +5,9 @@
 #include "free_area_consumers.h"
 #include "free_area_loader.h"
 #include "item_allocation_hook_check.h"
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+#include "participant_city_hooks.h"
+#endif
 #if defined(NMB_ENUM_REGION_TRIAL) && defined(NMB_FIXED_REGION_TRIAL)
 #include "enum_region_fields.h"
 #endif
@@ -16,6 +19,9 @@ class LoaderGroup {
     using Guard=item_allocation::HookCheck;
     std::array<HookSpec,5> specs_{};
     Consumers consumers_;
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+    participant::CityHooks cities_;
+#endif
     Byte prefixes_[5][16]{};
     inline static TreeRemoval::Remove remove_{};
     inline static TreeRemoval::Cell cell_{};
@@ -95,6 +101,9 @@ class LoaderGroup {
     }
 public:
     bool owns(const void* target) const {
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+        if(owner_ && cities_.owns(target)) return true;
+#endif
         if (owner_ && consumers_.owns(target)) return true;
         if (owner_) for (auto& spec:removal_) if (target==spec.target) return true;
         if (owner_) for (auto& spec:specs_) if (target==spec.target) return true;
@@ -129,6 +138,9 @@ private:
         for (size_t i=0;i<specs_.size();++i) {
             if (!claims.require(specs_[i]) || !Guard::read(specs_[i].target,prefixes_[i],16)) return false;
         }
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+        if(!cities_.stage(pending,claims,image,steam,lifecycle)) return false;
+#endif
         claims.reserve(table_,0,72);
         if (claims.rejection() || !consumers_.stage(registry,pending,claims,image,steam,current) ||
             !TreeLoader::require<adapter>(pending,image,steam,loaderRows,log,Consumers::loading,lifecycle)) return false;
@@ -144,6 +156,9 @@ public:
     bool verify(const HookRegistry& registry,bool enabled) const {
         if (&registry!=owner_ || !clear(registry) || !consumers_.verify(registry,enabled) ||
             !verifyRemoval(steam_,enabled?Guard::Phase::Enabled:Guard::Phase::Created)) return false;
+#ifdef NMB_ENUM_CITY_NAMES_TRIAL
+        if(!cities_.verify(registry,steam_,enabled?Guard::Phase::Enabled:Guard::Phase::Created)) return false;
+#endif
         const void* slots[9]{};
         if (!Guard::read(table_,slots,sizeof slots) || slots[0]!=static_cast<Byte*>(specs_[1].target)-0x40 ||
             slots[1]!=specs_[4].target ||

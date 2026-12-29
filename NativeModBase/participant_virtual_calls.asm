@@ -1,4 +1,5 @@
 option casemap:none
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 EXTERN PartyTagOriginal:QWORD
 EXTERN PartyTagBranch:QWORD
 EXTERN PartyTagLookupOriginal:QWORD
@@ -1695,6 +1696,9 @@ seasonChecked:
     jmp qword ptr [SeasonBranch]
 SeasonUiLimit ENDP
 
+ELSE
+.code
+ENDIF
 ; After 169 stock vectors RSI points to Region+1108h. A failed
 ; property lookup reaches the same instruction with RSI zero.
 EXTERN CollectCityNames:PROC

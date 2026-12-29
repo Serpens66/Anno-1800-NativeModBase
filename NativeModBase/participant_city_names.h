@@ -83,22 +83,24 @@ public:
 private:
     inline static thread_local CityAssignmentScope* active_{};
     CityAssignmentScope* previous_;
-    const Source& catalog_;
+    const Source* catalog_;
     const void* property_{};
     CityNames snapshot_;
     Row row_{};
 public:
-    explicit CityAssignmentScope(const Source& catalog) noexcept
+    // A nested foreign loader must mask the outer assignment as well.
+    explicit CityAssignmentScope(const Source* catalog) noexcept
         :previous_(active_),catalog_(catalog) { active_=this; }
+    explicit CityAssignmentScope(const Source& catalog) noexcept :CityAssignmentScope(&catalog) {}
     ~CityAssignmentScope(){ active_=previous_; }
     CityAssignmentScope(const CityAssignmentScope&)=delete;
     CityAssignmentScope& operator=(const CityAssignmentScope&)=delete;
 
     static const Row* next(const void* property,unsigned start) noexcept {
         auto pass=active_;
-        if(!pass || !property || start<169 || start>191)return nullptr;
+        if(!pass || !pass->catalog_ || !property || start<169 || start>191)return nullptr;
         if(start==169){
-            if(pass->property_ || !pass->catalog_.snapshot(property,pass->snapshot_))return nullptr;
+            if(pass->property_ || !pass->catalog_->snapshot(property,pass->snapshot_))return nullptr;
             pass->property_=property;
             ++start;
         }
