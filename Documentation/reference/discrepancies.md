@@ -1,6 +1,6 @@
 # Native discrepancies and unclosed contracts
 
-[Popup responses and difficulty selections](../reverse-engineering/popup-and-difficulty.md) records a dropped incoming request with CloseOnSelectionChange, missing callback slots and a separate menu selection. A private reader delivered StartCredits and start type to both listeners across six Ubisoft worlds. Delivery before the first autosave and persistence of extra choices remain unverified. Returning failure after a write can leave a pending request or still allow submission. The menu observation covers the existing StartCredits row only.
+[Popup responses and difficulty selections](../reverse-engineering/popup-and-difficulty.md) records a dropped incoming request with CloseOnSelectionChange, missing callback slots and a separate menu selection. A private reader delivered StartCredits and start type to both listeners across six Ubisoft worlds. Delivery before the first autosave and persistence of extra choices remain unverified. Returning failure after a write can leave a pending request or still allow submission. Five of 31 saved IDs differed from the active list positions in one Creative game. ThirdParty and DifficultyPreset remain outside the direct field comparison. The menu observation covers the existing StartCredits row only.
 
 [Session view marks](../reverse-engineering/enum-profile-comparison.md#participantid-session-view-marks) distinguishes the unguarded session write from the bounded meta view. Live invocation remains open.
 

@@ -69,6 +69,22 @@ A private read-only experiment observed the ordinary single-player loader after 
 
 Both listeners received each world once in these traces. The first generation observed in each process was 2, so the number alone cannot identify a save across restarts. A delayed subscriber received the current state from the observer. This does not establish replay by a Vanilla event. The test did not cover failed loads, delivery before the first autosave, additional categories or a public API.
 
+### Comparing active choices with saved IDs
+
+The common getter at A6F780/A73120 reads 31 signed WORD fields. In private images of both builds, the menu and game getters returned distinct marker values from the preview and active structures at all 31 positions. ThirdParty (ordinal 10) takes the default branch. DifficultyPreset (ordinal 30) takes a separate path in the outer getters. Neither was included in the following comparison.
+
+On one Ubisoft Creative load, a private Lua reader reported all 31 direct values for the confirmed generation. A later listener confirmed StartCredits separately. For each category, follow the Setup field in properties-toolone.xml to its dataset in datasets.xml. Find the saved ID in the list and compare its zero-based position with the active value. The header and gamesetup parts agreed both before loading and in the session backup on exit. All 31 positions matched. These five raw IDs differed from their positions.
+
+| Category | Choice | Saved ID | Active position |
+| --- | --- | --- | --- |
+| InactiveCosts | Off | 0 | 1 |
+| Incidents | Easy | 1 | 0 |
+| VictoryConditionAllOrOne | Off | 2 | 0 |
+| VictoryConditionDiplomacy | Off | 1 | 0 |
+| Influence | Plenty | 1 | 0 |
+
+Use the dataset spelling `SkyscraperMaintentance` for the category and `SetupSkyscraperMaintenance` for its field. The additional saved field `SetupLoseConditionIslandHealth` has no corresponding direct entry in this comparison. The observation covers one choice per category. It does not establish visible order when an option is inverted.
+
 ### Which difficulty definition does the menu use?
 
 In the editor at 282E960/2832240 +B68 and summary at 2E1D080/2E20960 +4BD, lookup through 62D5060/62DA330 and virtual slot +18 selects asset 2002450. The getter 20163E0/2019D90 asks for property 507 through 209B5A0/209EF50. The original getters returned the replacement property after pointer substitution in both inline and sorted synthetic collections. They returned null for a missing key. The last XML read alone does not establish which property is in use.
