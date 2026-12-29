@@ -1694,4 +1694,18 @@ SeasonUiLimit PROC
 seasonChecked:
     jmp qword ptr [SeasonBranch]
 SeasonUiLimit ENDP
+
+; After 169 stock vectors RSI points to Region+1108h. A failed
+; property lookup reaches the same instruction with RSI zero.
+EXTERN CollectCityNames:PROC
+EXTERN CityNextRegion:QWORD
+CityCollect PROC
+    test rsi,rsi
+    jz cityAdvance
+    lea rdx,[rsi-1108h]
+    mov rcx,rbp
+    call CollectCityNames
+cityAdvance:
+    jmp qword ptr [CityNextRegion]
+CityCollect ENDP
 END
