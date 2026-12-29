@@ -2398,6 +2398,12 @@ Ubisoft 34203 / Steam 34201. The four callback returns in the party actions tabl
 
 Local trial-host/b4-regioncity85-tests.log and b4-regioncity86-tests.log with 500 hooks. In each cache state two callbacks using E2D330 / E30CD0 perform 200 checks and 138 writes on the prepared single-peer component. Each owner from 168 to 192 has a matching key and object. Only 168 and 170 through 191 receive writes. Peer FFFF preserves the original 9. Both callbacks restore the prepared thread state. Separate participant/build-candidate27-tests.log checks 7,200 callback conditions, 4,380 selection cases and 1,809 headers per image with simulated services. No live dispatch or complete offer claim.
 
+### ParticipantID participant unlock publication
+
+Ubisoft 34203 / Steam 34201. The common private host now stages both follow-up reads before the existence test at 9D7CF0 / 9DB640 +1Eh. The +6Eh return is in the pinned query at 9BE380 / 9C1CD0. Pin the separate change caller 9BE2C0 / 9C1C10 for its +5Eh return and the call at +68h to 9D8080 / 9DB9D0. The latter is a leaf through +BBh.
+
+Local trial-host/b4-regioncity87-tests.log. With 503 hooks, each of three passes per image tests 194 selectors, five states and two layouts, one complete and one containing only keys 8, 168, 170 and 191. In 1,940 cases the original visibility and unlock queries agree with the prepared state. With participant scope supplied by a simulated asset and property service, the original change callback makes 390 existing hidden entries visible. Every other row and the thread selector stay unchanged. A missing GUID makes no change. Unrelated direct existence checks keep the stock limit. No live unlock, notification or save claim.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

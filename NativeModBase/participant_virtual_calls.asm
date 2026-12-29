@@ -465,7 +465,6 @@ UnlockSelectorProfile PROC
 stock:
     jmp qword ptr [UnlockSelectorOriginal]
 UnlockSelectorProfile ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 9BE380 / 9C1CD0 and 9BE2C0 / 9C1C10. Enable both follow-up
 ; lookups before the existence check and keep them through the last callback.
@@ -511,7 +510,6 @@ UnlockChangeValue PROC
 resume:
     jmp qword ptr [UnlockQueryNext+16]
 UnlockChangeValue ENDP
-ENDIF
 
 ; 99A830 / 99E180. Snapshot the profile before changing TLS or inserting
 ; an empty owner. R15D is free until the factory choice. Keep 8 on the

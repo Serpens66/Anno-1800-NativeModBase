@@ -298,6 +298,7 @@ public:
         auto military=image+(steam?0xb18150:0xb147b0);
         MilitaryReturn[0]=military+0x93;MilitaryReturn[1]=military+0x110e;MilitaryReturn[2]=military+0x1839;
         for(auto& caller:lookupCallers)*caller.destination=image+caller.entry[steam]+caller.offset;
+        UnlockQueryReturn[0]=image+(steam?0x9c1cd0:0x9be380)+0x6e;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;
