@@ -12,23 +12,24 @@ extern "C" {
     void SessionCandidateNext();
     inline void *CandidateLoop{},*CandidateDone{},*SessionCandidateLoop{},*SessionCandidateDone{};
 }
-extern "C" bool CandidatePublished(unsigned id) noexcept {
-    namespace scheduler=enum_sources::scheduler;
-    const auto error=GetLastError();
-    auto owner=scheduler::field<enum_sources::Byte*>(scheduler::base,scheduler::steam?0x62da320:0x62d5050);
-    ProfileFlags flags;
-    const bool present=readers.read(owner,static_cast<uint16_t>(id),flags);
-    SetLastError(error);
-    return present;
-}
 class CandidateHooks {
     using Guard=item_allocation::HookCheck;
     using Byte=unsigned char;
     static_assert(candidates.firstOrdinal==170 && candidates.count==22);
-    std::array<HookSpec,5> sites_{};
+    std::array<HookSpec,6> sites_{};
     inline static void *metaOriginal_{},*sessionOriginal_{};
     bool steam_{};
     inline static ProfileBuild::Builder buildOriginal_{};
+    inline static uint32_t (*defaultOriginal_)(void*,uint16_t){};
+    static uint32_t defaultGuid(void* cache,uint16_t id) {
+        // A failed rebuild can leave GUIDs in native lists. Use the same
+        // missing-profile result for both selectors and other default lookups.
+        if(static_cast<unsigned>(id)-candidates.firstOrdinal<candidates.count){
+            ProfileFlags flags;
+            if(!readers.read(cache,id,flags))return 0;
+        }
+        return defaultOriginal_(cache,id);
+    }
     static void collect(void* cache) {
         namespace scheduler=enum_sources::scheduler;
         using Pass=region::RewardPass;
@@ -73,6 +74,13 @@ public:
                     if(h.target==site.target && h.detour==site.detour && h.original==site.original &&
                        h.guarded_before==site.guarded_before && h.guarded_after==site.guarded_after)found=true;
                 if(!found || !*site.original)return false;
+            }
+            if(&site==&sites_[5]){
+                if(!Guard::verify(site,code,site.guarded_after,steam_?
+                    "687f0d80fd3c8af8db0e9856dc254ee3e3aea3918118ebcd2b1fc002e3922203":
+                    "d64486b99d86ed06592ae311651e403404463e53ecd929b4749a1fee4c740547",
+                    phase,Guard::Entry::Eleven))return false;
+                continue;
             }
             if(&site==&sites_[4]){
                 if(!Guard::verify(site,code,site.guarded_after,steam_?
@@ -121,7 +129,9 @@ public:
             {"Participant.SessionCandidates",session+0x295,reinterpret_cast<void*>(SessionCandidateNext),&sessionOriginal_,0x295,0x29},
             {"Participant.ProfileAdmit",build+0x101,reinterpret_cast<void*>(ProfileAdmit),&ProfileAdmitOriginal,0,0x223},
             {"Participant.ProfileFlag",build+0x324,reinterpret_cast<void*>(ProfileFlag),&ProfileFlagOriginal,0,0x71},
-            {"Participant.ProfileBuild",build,reinterpret_cast<void*>(collect),reinterpret_cast<void**>(&buildOriginal_),5,0x101}
+            {"Participant.ProfileBuild",build,reinterpret_cast<void*>(collect),reinterpret_cast<void**>(&buildOriginal_),5,0x101},
+            {"Participant.DefaultGuid",image+(steam?0x2042ab0:0x203f100),reinterpret_cast<void*>(defaultGuid),
+             reinterpret_cast<void**>(&defaultOriginal_),5,0x115}
         }};
         if(!next.verify(pending,Guard::Phase::Original) || !Guard::available(claims,next.sites_,nullptr,false))return false;
         // A conflict at the second selector must not claim the first one.

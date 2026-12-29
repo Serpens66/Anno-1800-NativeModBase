@@ -2228,6 +2228,14 @@ Local trial-host/b4-regioncity16-tests.log checks 404 hooks per image, cold and 
 
 Six batches of 22,000 successful extra reads took 1.80 to 1.89 microseconds per read on the test host. This includes process-memory sampling and is not a game frame measurement. Check hot consumers before wider use. Separate participant/build-candidate10-tests.log passes both images with manual fixture binding and isolated loop tests. No game activation.
 
+### ParticipantID participant default guid guard
+
+Ubisoft 34203 / Steam 34201. Local participant/research-profile-default-u.log and -s.log from anno_research b7f674c refs, checked by participant/default_lookup.py and default_lookup.log, give the same 42 direct calls as a second scan of executable sections. All 42 targets and surrounding normalized instruction windows match. One pair has only four preceding instructions in the reported range. For 26 calls the whole normalized function also matches. The remaining 16 use local windows. This identifies the shared lookup, not all downstream semantics.
+
+The private host guards the entire 115h-byte routine at 203F100 / 2042AB0. Its first two instructions span eleven bytes. Only IDs 170 through 191 require a published profile for this cache. Failure returns zero, the original empty-list result at +B4h. On success the original code still selects the first GUID, including from external storage above four entries. This replaces the per-selector publication checks. Both source iterators still skip ordinal 169.
+
+Local trial-host/b4-regioncity17-tests.log checks 405 hooks, eight altered sites, 78 direct lookup results on each of three publications, a foreign cache with the same list addresses, an external five-element list and an empty list. Both selectors still return two stock rows on failed publication and 24 on retry. Only the two selectors and direct calls are exercised here. Direct accesses bypassing this getter and other uses of explicit GUIDs are outside the guard.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

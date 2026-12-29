@@ -45,11 +45,8 @@ ProfileFlag ENDP
 
 ; The candidate vector still spills at 169 entries. Extend only the
 ; source iterator and never visit the scope restore sentinel.
-IFDEF NMB_ENUM_CANDIDATES_TRIAL
-EXTERN CandidatePublished:PROC
-ENDIF
 ADVANCE_PROFILE MACRO procName, ordinal, again, finished
-    LOCAL candidateLimit, candidateMore, candidateEnd
+    LOCAL candidateLimit, candidateMore
     EXTERN again:QWORD
     EXTERN finished:QWORD
 procName PROC
@@ -58,22 +55,7 @@ procName PROC
     inc ordinal
 candidateLimit:
     cmp ordinal,192
-    jge candidateEnd
-IFDEF NMB_ENUM_CANDIDATES_TRIAL
-    ; A failed rebuild can leave GUIDs in the old native lists. Both
-    ; loops have outgoing argument space and no live volatile registers.
-    cmp ordinal,170
-    jb candidateMore
-    mov ecx,ordinal
-    call CandidatePublished
-    test al,al
-    jnz candidateMore
-    inc ordinal
-    jmp candidateLimit
-ELSE
-    jmp candidateMore
-ENDIF
-candidateEnd:
+    jl candidateMore
     jmp qword ptr [finished]
 candidateMore:
     jmp qword ptr [again]
