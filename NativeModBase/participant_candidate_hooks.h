@@ -3,6 +3,7 @@
 #include "participant_children.h"
 #include "participant_scalar_ids.h"
 #include "participant_profile_read.h"
+#include "participant_listener_sites.h"
 #include "participant_xml_routes.h"
 #include "item_allocation_hook_check.h"
 
@@ -20,7 +21,8 @@ class CandidateHooks {
     using Guard=item_allocation::HookCheck;
     using Byte=unsigned char;
     static_assert(candidates.firstOrdinal==170 && candidates.count==22);
-    std::array<HookSpec,9> sites_{};
+    static constexpr size_t listenerStart=9;
+    std::array<HookSpec,listenerStart+std::size(listenerSites)> sites_{};
     inline static void* scalarOriginal_{};
     inline static const uint16_t* stockIds_{};
     inline static void (*word_)(void*,const char*,uint16_t*,uint16_t){};
@@ -107,6 +109,14 @@ public:
                     if(h.target==site.target && h.detour==site.detour && h.original==site.original &&
                        h.guarded_before==site.guarded_before && h.guarded_after==site.guarded_after)found=true;
                 if(!found || !*site.original)return false;
+            }
+            if(&site>=sites_.data()+listenerStart){
+                const auto& route=listenerSites[&site-sites_.data()-listenerStart];
+                auto prefix=site;
+                prefix.target=image_+route.entry[steam_];
+                if(!Guard::verify(prefix,code,route.before,route.prefix[steam_],Guard::Phase::Original) ||
+                   !Guard::verify(site,code,route.after,route.suffix[steam_],phase,Guard::Entry::Nine))return false;
+                continue;
             }
             if(&site==&sites_[8]){
                 auto prefix=site;
@@ -202,6 +212,11 @@ public:
             {"Participant.Context",context+0x17,reinterpret_cast<void*>(ContextLimit),
              &ContextLimitOriginal,0x17,0xa5}
         }};
+        for(size_t i=0;i<std::size(listenerSites);++i){
+            const auto& route=listenerSites[i];
+            next.sites_[listenerStart+i]={route.name,image+route.entry[steam]+route.before,
+                reinterpret_cast<void*>(route.adapter),route.original,route.before,route.after};
+        }
         if(!next.verify(pending,Guard::Phase::Original) || !Guard::available(claims,next.sites_,nullptr,false))return false;
         // A conflict at the second selector must not claim the first one.
         auto staged=pending,reserved=claims;
@@ -212,6 +227,7 @@ public:
         stockIds_=reinterpret_cast<const uint16_t*>(image+(steam?0x506d1b0:0x5069b60));
         word_=reinterpret_cast<decltype(word_)>(image+0x99860);
         clearChildren_=reinterpret_cast<AutomaticChildren::Clear>(image+(steam?0x20a9360:0x20a59b0));
+        for(auto& route:listenerSites)*route.resume=image+route.entry[steam]+route.before+9;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

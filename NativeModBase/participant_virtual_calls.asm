@@ -1,4 +1,10 @@
 option casemap:none
+EXTERN VirtualOriginal:QWORD
+EXTERN VirtualNext:QWORD
+EXTERN IsVirtualParticipant:PROC
+EXTERN SecondPartyOriginal:QWORD
+EXTERN SecondPartyNext:QWORD
+EXTERN IsSecondParty:PROC
 IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 EXTERN PartyTagOriginal:QWORD
 EXTERN PartyTagBranch:QWORD
@@ -35,12 +41,6 @@ EXTERN PirateGateOriginal:QWORD
 EXTERN PirateGateApply:QWORD
 EXTERN PirateGateSkip:QWORD
 EXTERN MatchesPirateProfile:PROC
-EXTERN VirtualOriginal:QWORD
-EXTERN VirtualNext:QWORD
-EXTERN IsVirtualParticipant:PROC
-EXTERN SecondPartyOriginal:QWORD
-EXTERN SecondPartyNext:QWORD
-EXTERN IsSecondParty:PROC
 EXTERN SelectionOriginal:QWORD
 EXTERN SelectProfile:PROC
 EXTERN RelationAdmitOriginal:QWORD
@@ -683,6 +683,9 @@ ENDM
 PIRATE_GATE WarFlagOrientation,0
 PIRATE_GATE PirateOwnerAction,1
 
+ELSE
+.code
+ENDIF
 ; The original WORD is in BX for listeners, DX for the four-step loop.
 ; RAX has already fallen back to 8. No volatile result survives the JNE.
 VIRTUAL_CHECK MACRO name, idx, sourceWord
@@ -727,6 +730,8 @@ SecondPartyAppend PROC
 stock:
     jmp qword ptr [SecondPartyOriginal]
 SecondPartyAppend ENDP
+
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 27F3EC0 / 27F77A0 +1C5. For extra nodes choose the original
 ; Pirate, ThirdParty, append or advance arm from one stable row.
@@ -1695,9 +1700,6 @@ SeasonUiLimit PROC
 seasonChecked:
     jmp qword ptr [SeasonBranch]
 SeasonUiLimit ENDP
-
-ELSE
-.code
 ENDIF
 ; After 169 stock vectors RSI points to Region+1108h. A failed
 ; property lookup reaches the same instruction with RSI zero.
