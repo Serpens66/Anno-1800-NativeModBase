@@ -7,6 +7,11 @@ EXTERN IsVirtualParticipant:PROC
 EXTERN SecondPartyOriginal:QWORD
 EXTERN SecondPartyNext:QWORD
 EXTERN IsSecondParty:PROC
+EXTERN RelationAdmitOriginal:QWORD
+EXTERN RelationProfileOriginal:QWORD
+EXTERN RelationLookup:QWORD
+EXTERN RelationCheck:QWORD
+EXTERN RelationAdvance:QWORD
 IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 EXTERN PartyTagOriginal:QWORD
 EXTERN PartyTagBranch:QWORD
@@ -27,11 +32,6 @@ EXTERN MilitaryReturn:QWORD
 EXTERN ListRoleReturn:QWORD
 EXTERN PartyRefreshOriginal:QWORD
 EXTERN PartyRefreshLookup:QWORD
-EXTERN RelationAdmitOriginal:QWORD
-EXTERN RelationProfileOriginal:QWORD
-EXTERN RelationLookup:QWORD
-EXTERN RelationCheck:QWORD
-EXTERN RelationAdvance:QWORD
 EXTERN ProgressOriginal:QWORD
 EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
@@ -344,7 +344,6 @@ stock:
 name ENDP
 ENDM
 PARTY_SCOPE PartyScopeNews, 1
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 PARTY_SCOPE PartyScopeEvent, 0
 
 ; 9D92B0 / 9DCC00 has one direct caller. The second lookup is
@@ -378,6 +377,7 @@ stock:
     mov eax,168
     jmp qword ptr [PartyScopeOriginal+24]
 PartyScopeRecord ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 99B300 / 99EC50. Leave BX at 169 for the saved TLS selector.
 ; R8W bounds the first lookup only and is reset on the next iteration.
@@ -1592,7 +1592,6 @@ RewardViewerRole PROC
 stock:
     jmp qword ptr [RewardRoleOriginal]
 RewardViewerRole ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
@@ -1625,7 +1624,6 @@ stock:
     jmp qword ptr [RelationProfileOriginal]
 RelationProfile ENDP
 
-ENDIF
 EXTERN RosterOriginal:QWORD
 EXTERN RosterBranch:QWORD
 ; 9B75D0 / 9BAF20 +D9. DX is the original key, RAX the stock

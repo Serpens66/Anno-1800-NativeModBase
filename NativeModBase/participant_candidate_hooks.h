@@ -266,6 +266,11 @@ public:
         ScopeListSkip=image+(steam?0x27da150:0x27d6870)+0x100;
         auto unlock=image+(steam?0x75dad0:0x75a210);
         UnlockSelectorBranch[1]=unlock+0x15a;UnlockSelectorBranch[2]=unlock+0x81;
+        RelationAdvance=image+(steam?0xe35530:0xe31b90)+0x1e1;
+        HostileNext[2]=image+(steam?0xe309b0:0xe2d010)+0x206;
+        auto eventScope=image+(steam?0x9f8d20:0x9f53d0);
+        PartyScopeReturn[0]=eventScope+0xcd;PartyScopeReturn[1]=eventScope+0xda;
+        PartyScopeStop[0]=eventScope+0x123;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;
