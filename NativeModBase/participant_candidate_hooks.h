@@ -247,6 +247,16 @@ public:
         SelectionDirectoryGame=image+(steam?0x62d5bf0:0x62d0920);
         SelectionDirectorySkip=image+(steam?0x27f0ca0:0x27ed3c0)+0xfcf;
         ThirdSetDone=image+(steam?0xf72a27b:0x6d556b4)+32;
+        auto membership=image+(steam?0x1404710:0x1400d50);
+        auto component=image+(steam?0x10913f0:0x108da50);
+        SecondRouteAllow[0]=membership+0x8b;SecondRouteReject[0]=membership+0xb1;
+        SecondRouteAllow[1]=component+0x4e;SecondRouteReject[1]=component+0x163;
+        PirateGateSkip[0]=image+(steam?0xcf1bb0:0xcee210)+0x2af;
+        PirateGateSkip[1]=image+(steam?0xcf8490:0xcf4af0)+0x264;
+        auto third=image+(steam?0x32f0:0);
+        ThirdAllow[0]=third+0x2f4ad9;ThirdReject[0]=third+0x2f4ab8;
+        ThirdAllow[1]=third+0x2f61df;ThirdReject[1]=third+0x2f61e8;
+        ThirdAllow[2]=third+0x2f664e;ThirdReject[2]=third+0x2f666e;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

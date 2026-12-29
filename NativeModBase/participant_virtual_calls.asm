@@ -31,16 +31,6 @@ EXTERN PartyEventOriginal:QWORD
 EXTERN PartyEventAllow:QWORD
 EXTERN PartyEventSkip:QWORD
 EXTERN MatchesPartyEvent:PROC
-EXTERN SecondGateOriginal:QWORD
-EXTERN SecondGateBranch:QWORD
-EXTERN ThirdOriginal:QWORD
-EXTERN ThirdAllow:QWORD
-EXTERN ThirdCheck:QWORD
-EXTERN ThirdReject:QWORD
-EXTERN PirateGateOriginal:QWORD
-EXTERN PirateGateApply:QWORD
-EXTERN PirateGateSkip:QWORD
-EXTERN MatchesPirateProfile:PROC
 EXTERN RelationAdmitOriginal:QWORD
 EXTERN RelationProfileOriginal:QWORD
 EXTERN RelationLookup:QWORD
@@ -215,6 +205,19 @@ ENDM
 PARTY_EVENT PartyEventCreate,0,r10,bx
 PARTY_EVENT PartyEventUpdate,1,r13,di
 
+ELSE
+.code
+ENDIF
+EXTERN SecondGateOriginal:QWORD
+EXTERN SecondGateBranch:QWORD
+EXTERN ThirdOriginal:QWORD
+EXTERN ThirdAllow:QWORD
+EXTERN ThirdCheck:QWORD
+EXTERN ThirdReject:QWORD
+EXTERN PirateGateOriginal:QWORD
+EXTERN PirateGateApply:QWORD
+EXTERN PirateGateSkip:QWORD
+EXTERN MatchesPirateProfile:PROC
 ; C1A920 +47. Players already returned false. Resume at the original
 ; JNE with ZF set only for a present non-SecondParty owner.
 NonSecondOwner PROC
@@ -305,10 +308,6 @@ reject:
 stock:
     jmp qword ptr [SecondRouteOriginal+8]
 SecondPartyComponent ENDP
-
-ELSE
-.code
-ENDIF
 EXTERN PartyScopeOriginal:QWORD
 EXTERN PartyScopeNext:QWORD
 EXTERN PartyScopeStop:QWORD
@@ -622,6 +621,7 @@ admit:
 done:
     jmp qword ptr [EconomyCreateGuidNext]
 EconomyCreateGuid ENDP
+ENDIF
 
 ; 2F4980, 2F60A0 and 2F6490 after their state-2 relationship check.
 ; The original GUID lookup still needs the cache and the real owner ID.
@@ -682,8 +682,6 @@ name ENDP
 ENDM
 PIRATE_GATE WarFlagOrientation,0
 PIRATE_GATE PirateOwnerAction,1
-
-ENDIF
 ; The original WORD is in BX for listeners, DX for the four-step loop.
 ; RAX has already fallen back to 8. No volatile result survives the JNE.
 VIRTUAL_CHECK MACRO name, idx, sourceWord
@@ -1141,6 +1139,7 @@ skip:
     jmp qword ptr [PirateListSkip]
 PirateListTest ENDP
 
+ENDIF
 EXTERN ConditionRoleOriginal:QWORD
 EXTERN ConditionRoleNext:QWORD
 ; 990AF0 / 994440 +81. R8 still carries the asset. The first
@@ -1190,6 +1189,7 @@ ConditionTreeRole PROC
 stock:
     jmp qword ptr [ConditionRoleOriginal+16]
 ConditionTreeRole ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 27D6870 / 27DA150 +A6. An explicit extra filter must constrain
 ; stock rows too. Preserve the prior group check in AL on stock rows.
@@ -1552,6 +1552,7 @@ MilitaryPirateRole PROC
 stock:
     jmp qword ptr [MilitaryPirateOriginal]
 MilitaryPirateRole ENDP
+ENDIF
 
 ; 1178D50 / 117C6F0 +466. Keep the template and its key for
 ; both the allowed path and the explicit participant set lookup.
@@ -1590,6 +1591,7 @@ RewardViewerRole PROC
 stock:
     jmp qword ptr [RewardRoleOriginal]
 RewardViewerRole ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; E31B90 / E35530. Install the +185 flag gate before widening
 ; the +79 check. Remove in reverse order after all lists have drained.
