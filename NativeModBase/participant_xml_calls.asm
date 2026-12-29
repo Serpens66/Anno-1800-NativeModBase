@@ -18,16 +18,23 @@ ProfileFallback ENDP
 
 EXTERN ComputerFallbackOriginal:QWORD
 EXTERN ComputerWrite:QWORD
-; Computer has its own inline loop and a different inherited default.
-; On success rejoin at XOR EBX,EBX before the ID and logo writes.
-ComputerFallback PROC
+EXTERN QuestBuyerFallbackOriginal:QWORD
+EXTERN QuestBuyerWrite:QWORD
+; Both exhausted loops keep the token at RSP+20h and select R12W.
+; Resume separately at XOR EBX,EBX (Computer) or XOR ESI,ESI (quest).
+INLINE_ID MACRO name, original, resume
+LOCAL stock
+name PROC
     lea rcx,[rsp+20h]
     call ExtraProfileToken
     test ax,ax
     jz stock
     movzx r12d,ax
-    jmp qword ptr [ComputerWrite]
+    jmp qword ptr [resume]
 stock:
-    jmp qword ptr [ComputerFallbackOriginal]
-ComputerFallback ENDP
+    jmp qword ptr [original]
+name ENDP
+ENDM
+INLINE_ID ComputerFallback, ComputerFallbackOriginal, ComputerWrite
+INLINE_ID QuestBuyerFallback, QuestBuyerFallbackOriginal, QuestBuyerWrite
 END

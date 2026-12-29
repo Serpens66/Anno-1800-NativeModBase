@@ -524,6 +524,7 @@ EXTERN EconomyCreateDefaultsNext:QWORD
 EXTERN EconomyCreateGuidNext:QWORD
 EXTERN EconomyCreateGuidReturn:QWORD
 EXTERN PurchaseGuidReturn:QWORD
+EXTERN QuestBuyerGuidReturn:QWORD
 EXTERN EconomyLoadOriginal:QWORD
 EXTERN EconomyLoadBranch:QWORD
 ; On a missing component only. The saved WORD belongs to the manager
@@ -611,6 +612,8 @@ EconomyCreateGuid PROC
     cmp rax,[EconomyCreateGuidReturn]
     je admit
     cmp rax,[PurchaseGuidReturn]
+    je admit
+    cmp rax,[QuestBuyerGuidReturn]
     mov eax,168
     jne done
 admit:

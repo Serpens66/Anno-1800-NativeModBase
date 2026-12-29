@@ -4,6 +4,7 @@
 #include <intrin.h>
 
 extern "C" {
+void *QuestBuyerFallbackOriginal{},*QuestBuyerWrite{};
 void *ComputerFallbackOriginal{},*ComputerWrite{};
 void *ProfileFallbackOriginal{},*ProfileWrite{};
 }

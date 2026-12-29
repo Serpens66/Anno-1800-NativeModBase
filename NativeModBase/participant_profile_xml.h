@@ -4,6 +4,8 @@
 #include <cstdint>
 
 extern "C" {
+void QuestBuyerFallback();
+extern void *QuestBuyerFallbackOriginal,*QuestBuyerWrite;
 void ComputerFallback();
 extern void *ComputerFallbackOriginal,*ComputerWrite;
 void ProfileFallback();
