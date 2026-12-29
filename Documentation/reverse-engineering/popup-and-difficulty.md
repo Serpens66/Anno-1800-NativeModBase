@@ -1,0 +1,51 @@
+# Popup responses and difficulty selections
+
+29 December 2026. Static checks use the two original EXEs identified in [Lookup foundations](lookup-foundations.md#evidence-and-boundary), Ubisoft 34203 and Steam 34201. Paired addresses are RVAs in that order. Addresses, offsets and strides are hexadecimal. GUIDs, counts and ordinals are decimal. Game observations use only the Ubisoft single player executable, with XML test content and no native module. No Steam runtime or multiplayer claims.
+
+## GenericPopup
+
+Dataset 307 and asset 500115 have the same 67 names in order. Neither defines a ModN. Name pointers at 52CE1E0/52D1B50 and WORD IDs at 51D8910/51DBAE0 are distinct. Ordinals 7, 8 and 9 have IDs 32, 31 and 7. Maximum ID is 94. The name writer 21432F0/2146CA0 treats ordinal 67 as count and FFFF as invalid. The translation at 1BCFB50/1BD3510 searches the 67 IDs. Gaps do not establish free storage.
+
+The getter 201D9E0/2021390 selects property 0x271. The property constructor 2253800/22571B0 builds 67 rows starting at +10 with stride 28. The next address +A88 holds ErrorPopups, followed by ErrorCategories at +F68. The XML reader 2253D30/22576E0 resets inherited defaults through 2253970/2257320 and reads individual named rows. The clone 22542C0/2257C70 copies owned vectors. The visitor 2253C60/2257610 visits button Actions. A shallow copy cannot establish independent lifetimes.
+
+| Source | XML reader and WORD offset | Response path |
+| --- | --- | --- |
+| ActionTriggerPopup/PopupType | 205B1F0/205EBA0 +10 | 1543A30/15473F0 supplies an empty callable to 355E50/359140. The action does not wait for a reply. |
+| Building/MoveConfirmationPopup | 20775A0/207AF50 +1C | B2C9F0/B30390 checks MoveConfirmation at +1B. Slots 0 and 1 lead to B2CEA0/B30840 and B5D650/B60FF0. Ordinal 41 has a separate suppression check. |
+| QuestConfig invitation cancellation | 2348FC0/234C970 +4 | 9C7230/9CAB80 searches 140496, last matching quest GUID wins. TriggerAbortPopupNet carries the instance and type. DF09D0/DF4370 sets two callbacks. 1521450/1524E10 looks up the quest again and takes the abort or return path. |
+| ScenarioMetaInfo/ScenarioResetPopupType | 237CD70/2380720 +218 | 2551CA0/2555610 supplies only slot 0. 25B7FD0/25BB940 uses the captured GUID and writes one to +7C of the selected record. |
+
+The manager's vector path 355F90/359280 first runs 356AA0/359D90. If it removes a CloseOnSelectionChange entry, the caller branches from +2A to +29F and drops the incoming request. Otherwise 356D60/35A050 builds the entry and checks the WORD ordinal against 66. The shortcut search at 355300/3585F0 takes the first matching substring on the top entry.
+
+355680/358970 removes the top entry before running the local Command, dispatching Actions and calling a populated callback slot. A negative button index skips those operations. OldSavegame (ordinal 56) has a special rule. A third button uses index 2 and does not create a third callback. The sender 357550/35A840 and receiver 3577F0/35AAE0 read the property row independently using a signed ordinal, excluding only FFFF before indexing. The message carries a WORD type and DWORD index without an instance key. The receiver reaches 9905F0/993F40 and the action runner. A displayed button, its command, an executed action and the result at a native caller are four separate observations.
+
+### Ubisoft controls
+
+On five loads of the same creative save, two delayed requests used ResetConsoleOptionsConfirmation (A) and NotImplemented (B). Click pairs 0/1, 1/2, 2/0, then Return/Escape and Escape/Return produced exactly the expected ten command markers. Escape chose 1. There was no separate window close icon. In reverse order B0 A1 B2 A0 B1 A2 each request was logged immediately before dispatch, and each command was followed by one distinct ActionExecuteScript marker. The second A received two quick clicks and yielded one action. These observations do not measure callback counts or guarantee protection against late inputs.
+
+With A unpaused and CloseOnSelectionChange enabled, the first B request closed A without a marker. Neither dialog appeared in seven successive samples over six seconds. Only the repeated B request eight seconds after the first produced a usable dialog. This reproduces the early return with existing types.
+
+For a farmer residence (1010343) bound to B, cancel retained its location and confirm moved it to the destination. The third button ran its XML action and left the house in place during the reverse move. That observation does not establish a native cancel response. Invitation cancellation and scenario reset still need gameplay evidence.
+
+## DifficultyCategory
+
+Dataset 416 has 33 names without ModN. StartCredits is ordinal 15, dataset ID 2. Passing ordinal 2 to the selection getter addresses Fertility. In 2002450, Descriptions starts at +630 with stride 8. After 33 entries comes PointsNeeded. OptionOrder, FixedForCampaign and FixedForCreativeMode start at +780, +900 and +95C with byte stride. The scene reader 21BB0A0/21BEA50 stores the category as a WORD at +2. The menu at 282E960/2832240 uses the options in 500679 for page position and reads the separate description, inversion and lock fields. None of these five XML bindings allocates a selection.
+
+The three dispatchers A6E8B0/A72250, A70350/A73CF0 and A6F780/A73120 select names, points and current choices. StartCredits has three separate DCStartCredits rows at +2D8 with stride 20 and a WORD in DifficultySetup at +2C. A6F8D0/A73270 writes the choice. The Lua binding GetDifficultySelection at 1784950/1788310 reaches A6F710/A730B0 for the editable setup at manager +58. A6F6A0/A73040 reads the active setup at +38. 353440/356730 copies the former to the latter via 352520/355810. An empty text result can become zero, which is also a valid choice. ThirdParty and DifficultyPreset are exceptional cases in the common getter.
+
+At 99A830/99E180 the active selection selects a start product vector at +2E0 with stride 20 between choices. Within a vector each product and amount pair occupies 8 bytes. For product 1010017 an additional conditional minimum can raise the amount. At +3ED the virtual call receives product and amount. The profile copy at 218A40/21BDE0 +308 uses the active setup. The archive path through 217840/21ABE0 and 21D4630/21D7FE0 processes SetupStartCredits separately.
+
+### New game or load
+
+On ordinary new and saved paths A85CD0/A89670 and A86A50/A8A3F0 pass different optional arguments to A86B80/A8A520. A86FA0/A8A940 sets loader +8 pending and +9 according to whether +80 is zero. A85A60/A89400 clears pending and calls A8D790/A91130 with the new-game indicator at +9. The initial autosave can precede a later script poll. A late subscriber can miss the first event, see [Owner change and loading](lookup-foundations.md#owner-change-and-loading). Session entry, short game time and absent mod data cannot distinguish these cases reliably.
+
+### Ubisoft comparison
+
+Two new free games used seed 4735, the advanced preset, the same portrait and flag, flagship, standard trading post and hidden map. Changing only product 1010017 in StartCredits/Medium from 50000 to 51234 changed the displayed and saved balance by 1234. In all seven inspected files the header path CorporationProfile/Difficulty/SetupStartCredits/value/id held bytes 01 00. In data, the MetaGameManager/EconomyManager/Pair with ParticipantID/value/id 0 contained one MetaEconomy/StrgLrg pair, product 1010017 and a signed 32-bit amount.
+
+| Files | Amount |
+| --- | ---: |
+| Baseline manual save and autosave, then a separate save after loading with the control enabled | 50000 |
+| Control manual save and autosave, then a separate save without the control and a session backup after enabling it again | 51234 |
+
+These values are observations for this single-product state. They do not specify a general storage decoder, persistence of additional choices or the first safe time for Lua to read a newly loaded game.

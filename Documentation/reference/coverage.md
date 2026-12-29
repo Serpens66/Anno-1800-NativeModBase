@@ -1,5 +1,7 @@
 # Native coverage and current work
 
+[Popup responses and difficulty selections](../reverse-engineering/popup-and-difficulty.md) pairs all four GenericPopup callers, the separate Actions path and the editable and active difficulty getters. Ubisoft controls include a building move, a dropped popup request and the same Medium choice in seven saves with two different coin balances.
+
 [ParticipantID masks](../reverse-engineering/enum-profile-comparison.md#participantid-season-and-sale-masks) cover 29 paired Season ranges and 776 original Sellable FileDB cases and 1,560 optional-field reads per build. [Participant scope and mask width](../reverse-engineering/enum-profile-comparison.md#participantid-scope-and-wider-masks) adds four restoration entries, nested scopes, 1,584 follow-up reads and paired layout limits.
 
 [Session view marks](../reverse-engineering/enum-profile-comparison.md#participantid-session-view-marks) covers the local array and preserved row keys on both builds.

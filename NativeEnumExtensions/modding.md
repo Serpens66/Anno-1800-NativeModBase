@@ -203,3 +203,37 @@ The regional list controls the weighted draw. An explicit quest action with `<Fe
 In the regular Ubisoft build, accelerated happiness ticks triggered Mod7 in Mod4 and Mod1 in the Old World. Both survived loading. In a separate test, the quest started Mod1 even in Mod4. The Mod1 condition fired, while the Mod7 condition waited through a save, reload and stop until a new draw selected Mod7. The banner used the configured name. The tooltip used the first effect. Normal expiry and stadium gameplay remain untested.
 
 In the private Ubisoft test, the regional draw selected Mod7 in Mod4. The bonus and effect survived loading, then the festival could be stopped. Mod1 in the Old World retained its effect after removal and reactivation of the content mod. Both examples reuse effect 141896, so the stock tooltip shows Beer Festival even with a different name. See [FestivalType checks and remaining limits](README.md#fixed-festivaltype) for the distinction between triggering a draw and reaching the happiness threshold naturally.
+
+## Controls using existing names
+
+**GenericPopup and DifficultyCategory have no extra slots in this build.** The following controls use existing names. Do not copy the disposable popup replacements into a published mod.
+
+### Check the chosen start money
+
+This complete ModOp changes the amount for Medium only. It leaves the selector, points and other amounts alone. A new Ubisoft game on seed 4735 started with 51,234 instead of 50,000. Both choices were saved as Medium. Loading either save with the opposite mod configuration retained its balance.
+
+```xml
+<ModOp Type="replace" GUID="2002450" Path="/Values/DifficultySettings/StartCredits/Medium/StartProducts/Item[MetaProduct='1010017']/amount">
+  <amount>51234</amount>
+</ModOp>
+```
+
+This is a test of a built-in setting. The module does not award money. A menu selection can differ from the active game. A script that needs to know whether a game is new cannot safely infer it from elapsed time or a session change.
+
+### Check which popup handled a button
+
+This fragment goes inside an existing action list item. The test supplied its own definition of ResetConsoleOptionsConfirmation in asset 500115. Without that replacement the name denotes a built-in console dialog.
+
+```xml
+<Action>
+  <Template>ActionTriggerPopup</Template>
+  <Values>
+    <Action/>
+    <ActionTriggerPopup>
+      <PopupType>ResetConsoleOptionsConfirmation</PopupType>
+    </ActionTriggerPopup>
+  </Values>
+</Action>
+```
+
+ActionTriggerPopup opens a dialog without a return callback. Put the intended response in the appropriate button's Actions. In the test, ConfirmPopup and CancelPopup selected different buttons. A third button labelled Close executed its own action. It did not supply an extra response to the building move caller. When CloseOnSelectionChange removed an open dialog, the incoming request was lost. Avoid relying on an immediate replacement opening successfully. See [the controls and limits](../Documentation/reverse-engineering/popup-and-difficulty.md).
