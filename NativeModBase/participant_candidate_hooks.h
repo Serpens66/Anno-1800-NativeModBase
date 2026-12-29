@@ -1,5 +1,7 @@
 #pragma once
 #include "participant_profile_build.h"
+#include "blueprint_api.h"
+#include "blueprint_hooks.h"
 #include "participant_children.h"
 #include "participant_scalar_ids.h"
 #include "participant_profile_read.h"
@@ -91,6 +93,26 @@ public:
         if(!sites_[0].target || !Guard::available(registry,sites_,nullptr,false))return false;
         if(!profile_xml::verifyCallers(image_,steam_))return false;
         Byte code[0x1364]{};
+        // The first 16 bytes belong to the built-in danger capability. Accept
+        // either its exact registered entry or the untouched prologue.
+        auto producer=image_+(steam_?0xcfed70:0xcfb3d0);
+        HookSpec entry{"Participant.DangerEntry",producer,nullptr,nullptr,0,16};
+        auto entryPhase=Guard::Phase::Original;
+        for(auto& hook:registry.hooks()){
+            auto range=guarded_range(hook);
+            auto start=reinterpret_cast<uintptr_t>(producer);
+            if(!range)return false;
+            if(range->begin>=start+16 || range->end<=start)continue;
+            auto allowed=BlueprintHooks(NMB_CAP_DANGER_ACTIVATION);
+            if(allowed.size()!=1 || hook.target!=producer || allowed[0].target!=producer ||
+               hook.detour!=allowed[0].detour || hook.original!=allowed[0].original ||
+               hook.guarded_before!=allowed[0].guarded_before || hook.guarded_after!=16)return false;
+            entry=hook;
+            entryPhase=phase;
+        }
+        if(!Guard::verify(entry,code,16,
+            "8a4b2185adc6b965f83791f60b6f3022ff531dbad0cf169dfb8e6b51bfc21768",
+            entryPhase,Guard::Entry::Seven))return false;
         // The rejected news path and eight switch table entries lie beyond the region filter.
         HookSpec news{"Participant.NewsExit",image_+(steam_?0xb8cde0:0xb89440)+0x54d,nullptr,nullptr,0,0x2f};
         if(!Guard::verify(news,code,0x2f,steam_?
@@ -301,6 +323,9 @@ public:
         UnlockQueryReturn[0]=image+(steam?0x9c1cd0:0x9be380)+0x6e;
         auto negotiation=image+(steam?0x10cf9f0:0x10cc050);
         NegotiationReturns[0]=negotiation+0x28c;NegotiationReturns[1]=negotiation+0x2a9;
+        DangerReturn=image+(steam?0xcff3d0:0xcfba30)+0x442;
+        auto threat=image+(steam?0xcfed70:0xcfb3d0);
+        ThreatNext[1]=threat+0x633;ThreatReturn=threat+0x433;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

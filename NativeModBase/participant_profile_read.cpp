@@ -35,9 +35,8 @@ bool ProfileReaders::read(const void* owner,uint16_t id,ProfileFlags& out) noexc
 
 extern "C" {
 #ifdef NMB_ENUM_CITY_NAMES_TRIAL
-// Shared assembler also checks these return sites. Keep them unbound
-// until the corresponding consumers are installed in the joint host.
-void *ThreatReturn{},*PurchaseReturn{};
+// Keep the purchase caller disabled until its buyer check is installed.
+void *PurchaseReturn{};
 #endif
 void *HostileOwnerOriginal{},*HostileOwnerNext{};
 void *HostileOriginal[3]{},*HostileNext[4]{};

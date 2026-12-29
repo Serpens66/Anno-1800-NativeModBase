@@ -12,6 +12,14 @@ extern "C" {
     void NegotiationRefreshPeer();
     inline void *NegotiationOriginal[2]{},*NegotiationLookup[2]{},*NegotiationReturns[2]{};
     inline void *NegotiationRefreshOriginal[2]{},*NegotiationRefreshNext[2]{},*PartyValueReturn{};
+    void DangerLayer();
+    void DangerRead();
+    void DangerWrite();
+    void GridLayer();
+    void ThreatSelector();
+    void ThreatCount();
+    inline void *DangerOriginal[3]{},*DangerNext[3]{},*DangerReturn{};
+    inline void *GridOriginal{},*GridNext{},*ThreatReturn{};
     void ThreatSource();
     inline void *ThreatOriginal[3]{},*ThreatNext[4]{},*PartyRemovalReturn{};
 }
@@ -507,6 +515,36 @@ inline constexpr ListenerSite listenerSites[]{
      &PartyTagLookupOriginal,&PartyTagLookupNext,
      {"0296a5e61aca7f6587700a242d598dd30d6181f6be279c205b0ebb19611d85dd","1c1bac7f1104d7b5666d8f96877ef1d9762a3d717cc9dc5c7164f22f5517e85d"},
      {"bf5f9d3019d3562b50f9b8a9ab47ac52d09ee768fa8280c015331681fc430eab","a3b6c0d0ca3845dec1a4fa08f6ae7627e8a096d3f9094d1b12869ee8c1d99146"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.DangerWrite",{0xd65010,0xd689b0},0xb,0x4f,DangerWrite,
+     &DangerOriginal[2],&DangerNext[2],
+     {"ffc43a8ddf2ea48a72e211ef4809ef72debbb13ad2886382efec5e7e44fa66e7","ffc43a8ddf2ea48a72e211ef4809ef72debbb13ad2886382efec5e7e44fa66e7"},
+     {"3361f90660c499f2fe17b62bad0e08d583d518f3ae9cc198db5056381d6a4105","24db69f2902ab9c25b0cc2fa08402301616cb6b451e8e01d83e9866873761834"},
+     item_allocation::HookCheck::Entry::Seven,7},
+    {"Participant.DangerRead",{0xcfbc50,0xcff5f0},0x1ae,0x9f,DangerRead,
+     &DangerOriginal[1],&DangerNext[1],
+     {"a10aad5484350a648f1630babedde2fcee30cd25ed1cafed3bc521c316f9f702","e3b02afe3ebb2af62412ac5cb9652bee89d9c3ec5483ab4309ab7b6b505a1824"},
+     {"f3dab086c061ffd037c774cecf7ff58b96fdd051fb55f85db613b4d09141c965","d360528d62d75a6a1975f096dac29adbd1a2c475d46848d6d0562275d70c55a9"},
+     item_allocation::HookCheck::Entry::Seven,7},
+    {"Participant.DangerLayer",{0xcfba30,0xcff3d0},0x45,0x1db,DangerLayer,
+     &DangerOriginal[0],&DangerNext[0],
+     {"ebd905929db8f7f0598f40c7c083dcdc6e9314983b7d7f2d45402372b5e6b886","ebd905929db8f7f0598f40c7c083dcdc6e9314983b7d7f2d45402372b5e6b886"},
+     {"5b8a98f9ae6961875a47afc4994dd666b1c25d09aabed4c1cd69a6eb0934ebb1","b4c6e78c208893e13b6580e8b08c7d9aa6ee2dfc23d20c25593094271e9ae892"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.GridLayer",{0x106b8d0,0x106f270},0x8a,0xcb,GridLayer,
+     &GridOriginal,&GridNext,
+     {"38e5bce21291fbea0ef8dc4836165a6e9d0cfa2cc6604922f8e2d056daaeb97e","c501e138cbe4301e76625d3246ff9f462dcdf1231569951394f3ff58071ad90f"},
+     {"2e2704160bbee2bafe284c62f80b5fb5a1845252d776394b084017b080448e30","4c5d01bbe8df1be50f1bea8b5f4f47060a22501cb80450d8ce6270713742204d"},
+     item_allocation::HookCheck::Entry::Six,6},
+    {"Participant.ThreatCount",{0xcfb80c,0xcff1ac},0x1e,0x204,ThreatCount,
+     &ThreatOriginal[1],&ThreatNext[2],
+     {"77349ada82d4e7296ad3e5e33b28994b19d7fa5495860335c33bc9c33f4340e7","77349ada82d4e7296ad3e5e33b28994b19d7fa5495860335c33bc9c33f4340e7"},
+     {"3e566897047572a301c3a6dc32eb96cbf1f5a3a07484defe5ed9d2b5100cdae6","2194e047e4cdf89e76dd7616d288b1d94c3324d0af7281e8dffd5ada865320e4"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.ThreatSelector",{0xcfb3e0,0xcfed80},0x3c2,0x6a,ThreatSelector,
+     &ThreatOriginal[0],&ThreatNext[0],
+     {"632a0bf16671e28222a4098fdca58eda1bacd430e4f294ff43836f030fddd293","7f565072bc877e21e515cd0fb106eaed790852d6df3d054f0f307136e9bfedd8"},
+     {"f259c2ff440599710264d7e365d0e63e5e459c86b5a344cdf1f384e4ef767fc9","d7074c9773a94b46263fa02bf51b7921ac1e57e9d4f8034a1fb647966e4f186c"},
      item_allocation::HookCheck::Entry::Five,5},
     {"Participant.ThreatSource",{0x9b4670,0x9b7fc0},0x17,0xcb,ThreatSource,
      &ThreatOriginal[2],&ThreatNext[3],
