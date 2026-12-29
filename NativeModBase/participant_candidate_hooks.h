@@ -1,5 +1,6 @@
 #pragma once
 #include "participant_profile_build.h"
+#include "participant_children.h"
 #include "participant_profile_read.h"
 #include "participant_xml_routes.h"
 #include "item_allocation_hook_check.h"
@@ -16,7 +17,7 @@ class CandidateHooks {
     using Guard=item_allocation::HookCheck;
     using Byte=unsigned char;
     static_assert(candidates.firstOrdinal==170 && candidates.count==22);
-    std::array<HookSpec,6> sites_{};
+    std::array<HookSpec,7> sites_{};
     inline static void *metaOriginal_{},*sessionOriginal_{};
     bool steam_{};
     Byte* image_{};
@@ -30,6 +31,14 @@ class CandidateHooks {
             if(!readers.read(cache,id,flags))return 0;
         }
         return defaultOriginal_(cache,id);
+    }
+    inline static AutomaticChildren::Clear clearChildren_{};
+    inline static void (*linksOriginal_)(Byte*){};
+    static void links(Byte* cache) {
+        auto error=GetLastError();
+        AutomaticChildren::prune(cache,clearChildren_);
+        SetLastError(error);
+        linksOriginal_(cache);
     }
     static void collect(void* cache) {
         namespace scheduler=enum_sources::scheduler;
@@ -68,7 +77,12 @@ public:
     bool verify(const HookRegistry& registry,Guard::Phase phase) const noexcept {
         if(!sites_[0].target || !Guard::available(registry,sites_,nullptr,false))return false;
         if(!profile_xml::verifyCallers(image_,steam_))return false;
-        Byte code[0x295]{};
+        Byte code[0x2c8]{};
+        HookSpec clear{"Participant.ClearChildren",image_+(steam_?0x20a9360:0x20a59b0),nullptr,nullptr,0,0x5d};
+        if(!Guard::verify(clear,code,0x5d,steam_?
+            "44940f696b9399f6f01f625367202b8340431840b0cf79a1a7c62de038afe7bf":
+            "0f6d8dd5e82d3728a8130390ef19e06aa413409ac6c4bc9e31573d8c3719d0c7",
+            Guard::Phase::Original))return false;
         for(auto& site:sites_){
             if(phase!=Guard::Phase::Original){
                 bool found=false;
@@ -76,6 +90,12 @@ public:
                     if(h.target==site.target && h.detour==site.detour && h.original==site.original &&
                        h.guarded_before==site.guarded_before && h.guarded_after==site.guarded_after)found=true;
                 if(!found || !*site.original)return false;
+            }
+            if(&site==&sites_[6]){
+                if(!Guard::verify(site,code,site.guarded_after,steam_?
+                    "268c69cb9068a92f949a183cc428f422d8a09f38c81447b6b56bbc5af1374aaf":
+                    "cfe7d24b672a037e184240b6ea7c3d9a3bfb12dc6fecca701c38ab040dc3fb5c",phase))return false;
+                continue;
             }
             if(&site==&sites_[5]){
                 if(!Guard::verify(site,code,site.guarded_after,steam_?
@@ -138,7 +158,9 @@ public:
             {"Participant.ProfileFlag",build+0x324,reinterpret_cast<void*>(ProfileFlag),&ProfileFlagOriginal,0,0x71},
             {"Participant.ProfileBuild",build,reinterpret_cast<void*>(collect),reinterpret_cast<void**>(&buildOriginal_),5,0x101},
             {"Participant.DefaultGuid",image+(steam?0x2042ab0:0x203f100),reinterpret_cast<void*>(defaultGuid),
-             reinterpret_cast<void**>(&defaultOriginal_),5,0x115}
+             reinterpret_cast<void**>(&defaultOriginal_),5,0x115},
+            {"Participant.Children",image+(steam?0x20427e0:0x203ee30),reinterpret_cast<void*>(links),
+             reinterpret_cast<void**>(&linksOriginal_),5,0x2c8}
         }};
         if(!next.verify(pending,Guard::Phase::Original) || !Guard::available(claims,next.sites_,nullptr,false))return false;
         // A conflict at the second selector must not claim the first one.
@@ -147,6 +169,7 @@ public:
         pending=std::move(staged);
         claims=std::move(reserved);
         *this=next;
+        clearChildren_=reinterpret_cast<AutomaticChildren::Clear>(image+(steam?0x20a9360:0x20a59b0));
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;
         SessionCandidateLoop=session+0x90;SessionCandidateDone=session+0x2a2;
