@@ -107,6 +107,10 @@ public:
             "f46e0578d1ae9b1bc4af90cacc80c2b3ad0e7b19e0e6f9bba57425e044989d83",Guard::Phase::Original) ||
            !Guard::verify(word,code,0x9d,
             "eff5e2ffdf0f37dc09af0fde344579bfa672cc170192bdf25cf1503658f1218e",Guard::Phase::Original))return false;
+        for(auto& caller:lookupCallers){
+            HookSpec spec{"Participant.LookupCaller",image_+caller.entry[steam_],nullptr,nullptr,0,caller.length};
+            if(!Guard::verify(spec,code,caller.length,caller.hash[steam_],Guard::Phase::Original))return false;
+        }
         HookSpec clear{"Participant.ClearChildren",image_+(steam_?0x20a9360:0x20a59b0),nullptr,nullptr,0,0x5d};
         if(!Guard::verify(clear,code,0x5d,steam_?
             "44940f696b9399f6f01f625367202b8340431840b0cf79a1a7c62de038afe7bf":
@@ -293,6 +297,7 @@ public:
         AreaCodeReturn=areaCode+0x18d;AreaCodeDefault=areaCode+0x1d7;
         auto military=image+(steam?0xb18150:0xb147b0);
         MilitaryReturn[0]=military+0x93;MilitaryReturn[1]=military+0x110e;MilitaryReturn[2]=military+0x1839;
+        for(auto& caller:lookupCallers)*caller.destination=image+caller.entry[steam]+caller.offset;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

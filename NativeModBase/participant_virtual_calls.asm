@@ -56,6 +56,7 @@ name ENDP
 ENDM
 PARTY_VALUE PartyValueTarget,0,r8w
 PARTY_VALUE PartyValueSource,1,dx
+ENDIF
 
 ; E2DA80 +260. Permit the optional peer calculation for a
 ; selected action only. Keep the existing option and message checks.
@@ -92,7 +93,6 @@ PartyActionPeer PROC
 stock:
     jmp qword ptr [PartyPeerOriginal]
 PartyActionPeer ENDP
-ENDIF
 
 ; C47420 +42B. Player IDs bypass this test. Only BX remains
 ; live across the predicate in addition to the nonvolatile frame.

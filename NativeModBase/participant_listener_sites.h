@@ -456,6 +456,16 @@ inline constexpr ListenerSite listenerSites[]{
      {"b8eb15f349cb90509ad7b6a2d8523dc35a83ca594a42eacb698c8cbe53b38ad3","763ca4dc1d60b8f23b3873dacaabbc35cfa7ebde1ab2c9bf535dbf305c43f86f"},
      {"fa72d6a61fc294729b8c0e16ec059f35b15b21d6c3eee693f223a4a864a4f644","532a4ff41a41fc31d73903e5bd0bf6fb42516443b652687ebc66325016abb818"},
      item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.PartyOfferPeer",{0xe2da80,0xe31420},0x260,0x52f,PartyOfferPeer,
+     &PartyOfferOriginal,&PartyOfferNext,
+     {"80879b25f0c356b21990681a7f9f054c5ce6d9949a7ded403bfe43781348577a","d764d5544ef4633b43ac35e2f1ac35b34e0eff7edb7c06fc324538a11cb4b54a"},
+     {"3aa3b3ade6ea3f12ac5f316d1775224f805ee8ab3c5625dbc1e7d60df64e8424","b901453af39e9a8cfca5a6e3890e03702af189825e68e962a67f94ce9d62bdab"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.PartyActionPeer",{0xe2fce0,0xe33680},0x72,0x1e6,PartyActionPeer,
+     &PartyPeerOriginal,&PartyPeerNext,
+     {"de7f6718b5d6f99337f3aff8562c8f9e118854b90d743f8fcfaf7fb4aa083f88","e79bf4b817ff1a7e29e880c204fe7818eb93761a1152785d043bb4d8a17dd6d9"},
+     {"03faaed814a13e309e997f329b08081b1466c4fba0444743d15adc7e5a4dbecb","abc83270b54f19824c326fa40f88aa4e1a47d9987131a301866c4c2f3c06226a"},
+     item_allocation::HookCheck::Entry::Five,5},
     {"Participant.PartyTagLookup",{0xe2e580,0xe31f20},0x23,0xa3,PartyTagLookup,
      &PartyTagLookupOriginal,&PartyTagLookupNext,
      {"0296a5e61aca7f6587700a242d598dd30d6181f6be279c205b0ebb19611d85dd","1c1bac7f1104d7b5666d8f96877ef1d9762a3d717cc9dc5c7164f22f5517e85d"},
@@ -466,5 +476,27 @@ inline constexpr ListenerSite listenerSites[]{
      {"5156bd7980a15a574bd0f9be7ab103f4f9156b212e2bd05d7d34255ab033e5d9","5156bd7980a15a574bd0f9be7ab103f4f9156b212e2bd05d7d34255ab033e5d9"},
      {"53ec7104705d2f86ca55a00d770fd7f23958a47e145d3d799fd34ee45f73eea2","403ac0b08f372a46fb4a8bf4204453b63611d3c918002d153f6812ac3b7ab684"},
      item_allocation::HookCheck::Entry::Five,5}
+};
+
+// These callers have no entry hook of their own. Pin their bodies before
+// admitting a return address to a shared lookup.
+struct LookupCaller {
+    unsigned entry[2],length,offset;
+    void** destination;
+    const char* hash[2];
+};
+inline constexpr LookupCaller lookupCallers[]{
+    {{0xd875b0,0xd8af50},0xfb,0x68,&PartyActionReturn[0],
+     {"6dc745c1cd6046637ac07b153e4035fa3d492365a0c71ee8486b5dfbb8945139","ca47a04eb408805f2e0404f8aa2dc0d772a86f01f51f191f4334bf8d36fa355f"}},
+    {{0xd876b0,0xd8b050},0x33,0x12,&PartyActionReturn[1],
+     {"8670b092b42abe1bba85bf9fb90b99c72da5675a40705cb5bdbda5357ac6aa51","8670b092b42abe1bba85bf9fb90b99c72da5675a40705cb5bdbda5357ac6aa51"}},
+    {{0xd878e0,0xd8b280},0xf6,0x68,&PartyActionReturn[2],
+     {"c1e3174b99e9b8cd86162078be8f3e617f6400fe70380e0b74ee44799c900898","be0ab96cd8e1254983d112141e7203373aee7ec5805fdcce3b70a94d1895fcf6"}},
+    {{0xd879e0,0xd8b380},0x2e,0x12,&PartyActionReturn[3],
+     {"1909e5161b22b406c3019c238595bb1cd6ad0535f728339b9471cec453a3eee2","1909e5161b22b406c3019c238595bb1cd6ad0535f728339b9471cec453a3eee2"}},
+    {{0xe2c0b0,0xe2fa50},0x28b,0x173,&PartyPeerReturn,
+     {"f7de507d516c29ae19dec9a94cdf4ca07f9cc278dd4ec0500de249e1b9354033","9feb968b9b2f86374eac8d7d5efb3037b36c0bcec99a0a24099faca044089564"}},
+    {{0xe2e210,0xe31bb0},0x361,0x2a8,&PartyOfferReturn,
+     {"4b73c4dc45502db74c581c591ed14e996ad46aeeb86f035d790162934948472b","339b291a4ee3c6cee7204c86591d296b7392ce4aa946b2b50074d9817bbe9894"}}
 };
 }
