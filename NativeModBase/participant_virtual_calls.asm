@@ -15,6 +15,7 @@ EXTERN PartyActionReturn:QWORD
 EXTERN PartyTagReturn:QWORD
 EXTERN ScopeStatusReturn:QWORD
 EXTERN MilitaryReturn:QWORD
+EXTERN ListRoleReturn:QWORD
 EXTERN PartyRefreshOriginal:QWORD
 EXTERN PartyRefreshLookup:QWORD
 EXTERN PartyEventOriginal:QWORD
@@ -125,8 +126,8 @@ stock:
     jmp qword ptr [PartyTagOriginal]
 PartyTagFilter ENDP
 
-; E2E580 +23 after the game check. Admit the tag builder and the
-; two scoped/direct action pairs and the scope status reader.
+; E2E580 +23 after the game check. Widen only the audited return
+; sites below. Direct calls retain the original limit.
 PartyTagLookup PROC
     cmp cx,170
     jb stock
@@ -135,6 +136,9 @@ PartyTagLookup PROC
     mov rax,[rsp+28h]
     ; B147B0 / B18150 +93. Previous owner's diplomacy list.
     cmp rax,[MilitaryReturn]
+    je admit
+    ; DBD680 / DC1020 +15D. Owner of the current list row.
+    cmp rax,[ListRoleReturn]
     je admit
     cmp rax,[ScopeStatusReturn]
     je admit
@@ -1395,6 +1399,41 @@ DropSourceRole PROC
 stock:
     jmp qword ptr [DropSourceOriginal]
 DropSourceRole ENDP
+
+; DB0E30 / DB47D0 +51. Missing profiles take the same reset exit
+; as SecondParty owners. Only a known inverse match continues.
+EXTERN ObjectRoleOriginal:QWORD
+EXTERN ObjectRoleNext:QWORD
+ObjectOwnerRole PROC
+    cmp word ptr [rbx+14h],170
+    jb stock
+    cmp word ptr [rbx+14h],191
+    ja stock
+    mov rcx,rdx
+    movzx edx,word ptr [rbx+14h]
+    call IsNonSecondOwner
+    cmp al,1
+    jmp qword ptr [ObjectRoleNext]
+stock:
+    jmp qword ptr [ObjectRoleOriginal]
+ObjectOwnerRole ENDP
+
+; DBD680 / DC1020 +122. The selected owner becomes the
+; diplomacy lookup key at +155. The player shortcut stays intact.
+EXTERN ListRoleOriginal:QWORD
+EXTERN ListRoleNext:QWORD
+ListOwnerRole PROC
+    cmp dx,170
+    jb stock
+    cmp dx,191
+    ja stock
+    call IsSecondParty
+    movsx rdx,word ptr [rdi+66h]
+    test al,al
+    jmp qword ptr [ListRoleNext]
+stock:
+    jmp qword ptr [ListRoleOriginal]
+ListOwnerRole ENDP
 
 ; The pirate owner takes a separate exit before the share checks.
 EXTERN MilitaryPirateOriginal:QWORD

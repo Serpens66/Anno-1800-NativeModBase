@@ -95,6 +95,7 @@ void *ScopeDisplayOriginal{},*ScopeDisplayNext{};
 void *StateRowOriginal{},*StateRowNext{};
 void *IteratedRoleOriginal{},*IteratedRoleNext{};
 void *DropAreaOriginal{},*DropAreaNext{},*DropSourceOriginal{},*DropSourceNext{};
+void *ObjectRoleOriginal{},*ObjectRoleNext{},*ListRoleOriginal{},*ListRoleNext{},*ListRoleReturn{};
 void *CallbackRoleOriginal{},*CallbackRoleNext{};
 void *IslandRoleOriginal{},*IslandRoleNext{},*RewardRoleOriginal{},*RewardRoleNext{};
 void *TakeoverOriginal[8]{},*TakeoverNext[8]{};
