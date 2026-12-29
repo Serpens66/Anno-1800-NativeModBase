@@ -4,22 +4,30 @@
 namespace nmb::participant {
 ProfileReaders readers;
 
-void ProfileReaders::bind(const void* owner,const ProfileTable& table) {
+void ProfileReaders::bind(const void* owner,const ProfileTable& table,
+                          std::shared_ptr<const void> generation,Ready ready) {
     std::unique_lock lock(mutex_);
+    if (bool(generation)!=bool(ready) || (ready && !ready(generation.get(),owner))) return;
+    generation_=std::move(generation);
+    ready_=ready;
     owner_=owner;
     table_=table;
 }
 
 void ProfileReaders::unbind(const void* owner) {
     std::unique_lock lock(mutex_);
-    if (owner_==owner) owner_=nullptr;
+    if (owner_==owner) {
+        owner_=nullptr;
+        generation_.reset();
+        ready_=nullptr;
+    }
 }
 
 bool ProfileReaders::read(const void* owner,uint16_t id,ProfileFlags& out) noexcept {
     std::shared_lock lock(mutex_);
     if (!owner || owner!=owner_) return false;
     const auto row=table_.find(id);
-    if (!row || !row->present) return false;
+    if (!row || !row->present || (ready_ && !ready_(generation_.get(),owner))) return false;
     out=*row;
     return true;
 }

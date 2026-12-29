@@ -1,6 +1,7 @@
 #pragma once
 #include "participant_profiles.h"
 #include <shared_mutex>
+#include <memory>
 
 extern "C" {
 void HostileOwner();
@@ -180,8 +181,14 @@ class ProfileReaders {
     std::shared_mutex mutex_;
     const void* owner_{};
     ProfileTable table_;
+    // Readiness checks only publication and cache identities. It must
+    // never call game code or acquire another lock.
+    using Ready=bool(*)(const void*,const void*) noexcept;
+    std::shared_ptr<const void> generation_;
+    Ready ready_{};
 public:
-    void bind(const void* owner,const ProfileTable& table);
+    void bind(const void* owner,const ProfileTable& table,
+              std::shared_ptr<const void> generation={},Ready ready=nullptr);
     void unbind(const void* owner);
     bool read(const void* owner,uint16_t id,ProfileFlags& out) noexcept;
 };

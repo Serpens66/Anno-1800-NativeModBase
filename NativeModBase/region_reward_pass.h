@@ -28,10 +28,20 @@ public:
         enum class State {Loading,Ready,Retired};
         std::atomic<State> state_{State::Loading};
         const Selection selection_;
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+        Sample publishedSample_{};
+#endif
         explicit Access(Selection selection):selection_(selection) {}
     public:
         bool writing() const noexcept;
         bool published() const noexcept;
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+        bool matches(const Sample& s) const noexcept {
+            return published() && s.cache==publishedSample_.cache && s.owner==s.cache &&
+                s.worker==publishedSample_.worker && s.registry==publishedSample_.registry &&
+                s.local==s.registry && !s.issued && !s.done;
+        }
+#endif
     };
     using Companion=std::shared_ptr<const Access>;
     struct Job {
@@ -192,7 +202,12 @@ public:
         if (!selection_.valid() || !same(s) || !registry_ || s.registry!=registry_ || s.local!=registry_ || s.issued || s.done)
             return false;
         ready_=ticket->finish();
-        if (access_ && ready_) access_->state_.store(Access::State::Ready);
+        if (access_ && ready_) {
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+            access_->publishedSample_=s;
+#endif
+            access_->state_.store(Access::State::Ready);
+        }
         return bool(ready_);
     }
     // The scheduler already owns a native job and its buffer before
@@ -516,6 +531,12 @@ public:
         std::lock_guard lock(mutex_);
         return ready_ && selection_.valid()?current_:Ticket{};
     }
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+    Companion publishedAccess(const Ticket& ticket) {
+        std::lock_guard lock(mutex_);
+        return ticket && ticket==current_ && access_ && access_->published()?access_:Companion{};
+    }
+#endif
     RewardCatalog::Lease pin(const Ticket& ticket,const Sample& s) {
         std::lock_guard lock(mutex_);
         // On reload the worker drops its registry before the global

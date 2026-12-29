@@ -1,5 +1,7 @@
 #pragma once
 #include "participant_profile_build.h"
+#include "participant_profile_read.h"
+#include "enum_cache_scheduler.h"
 #include "item_allocation_hook_check.h"
 
 namespace nmb::participant {
@@ -10,13 +12,52 @@ extern "C" {
     void SessionCandidateNext();
     inline void *CandidateLoop{},*CandidateDone{},*SessionCandidateLoop{},*SessionCandidateDone{};
 }
+extern "C" bool CandidatePublished(unsigned id) noexcept {
+    namespace scheduler=enum_sources::scheduler;
+    const auto error=GetLastError();
+    auto owner=scheduler::field<enum_sources::Byte*>(scheduler::base,scheduler::steam?0x62da320:0x62d5050);
+    ProfileFlags flags;
+    const bool present=readers.read(owner,static_cast<uint16_t>(id),flags);
+    SetLastError(error);
+    return present;
+}
 class CandidateHooks {
     using Guard=item_allocation::HookCheck;
     using Byte=unsigned char;
     static_assert(candidates.firstOrdinal==170 && candidates.count==22);
-    std::array<HookSpec,4> sites_{};
+    std::array<HookSpec,5> sites_{};
     inline static void *metaOriginal_{},*sessionOriginal_{};
     bool steam_{};
+    inline static ProfileBuild::Builder buildOriginal_{};
+    static void collect(void* cache) {
+        namespace scheduler=enum_sources::scheduler;
+        using Pass=region::RewardPass;
+        auto error=GetLastError();
+        auto active=scheduler::binding.load(std::memory_order_acquire);
+        auto ticket=active?active->worker().lookupTicket():Pass::Ticket{};
+        auto owner=static_cast<Byte*>(cache);
+        auto access=ticket?active->worker().publishedAccess(ticket):Pass::Companion{};
+        readers.unbind(cache);
+        if(!access || !active->worker().pin(ticket,scheduler::sample(owner))){
+            SetLastError(error);
+            buildOriginal_(cache);
+            return;
+        }
+        ProfileTable flags;
+        SetLastError(error);
+        const bool ok=ProfileBuild::run(cache,buildOriginal_,true,true,flags);
+        error=GetLastError();
+        if(ok && active->worker().pin(ticket,scheduler::sample(owner)))
+            readers.bind(cache,flags,access,[](const void* p,const void* current) noexcept {
+                auto token=static_cast<const Pass::Access*>(p);
+                if(!token->published())return false;
+                const auto saved=GetLastError();
+                const bool valid=token->matches(scheduler::sample(static_cast<Byte*>(const_cast<void*>(current))));
+                SetLastError(saved);
+                return valid;
+            });
+        SetLastError(error);
+    }
 public:
     bool owns(const void* p) const noexcept {
         for(auto& site:sites_)if(p && site.target==p)return true;
@@ -33,6 +74,12 @@ public:
                        h.guarded_before==site.guarded_before && h.guarded_after==site.guarded_after)found=true;
                 if(!found || !*site.original)return false;
             }
+            if(&site==&sites_[4]){
+                if(!Guard::verify(site,code,site.guarded_after,steam_?
+                    "21087cc746623294cf92ad2ec1bdf63ca98e620fbcc68223863d1fa66c81bd9b":
+                    "091c471b6db62e8647f0f22787dcc8d94630caa0515eb40eec619107e09d1216",phase))return false;
+                continue;
+            }
             if(&site==&sites_[3]){
                 if(!Guard::verify(site,code,site.guarded_after,
                    "1095380265049dad493055bcf864664271ae1f604964c36b643b43767dfc5e48",
@@ -44,10 +91,7 @@ public:
             prefix.target=static_cast<Byte*>(site.target)-site.guarded_before;
             if(&site==&sites_[2]){
                 // Admit and flag split the same builder into adjacent ranges.
-                if(!Guard::verify(prefix,code,site.guarded_before,steam_?
-                    "21087cc746623294cf92ad2ec1bdf63ca98e620fbcc68223863d1fa66c81bd9b":
-                    "091c471b6db62e8647f0f22787dcc8d94630caa0515eb40eec619107e09d1216",Guard::Phase::Original) ||
-                   !Guard::verify(site,code,site.guarded_after,steam_?
+                if(!Guard::verify(site,code,site.guarded_after,steam_?
                     "2f8d676f82d98a409076d89d2117f2d3e297f6fdbc50bb995a8d6040ba56b183":
                     "b42abcb8b2c88f42eea5d7f4e059f7d006f3c0158cee4582ce3ea324ed7d62b3",phase))return false;
                 continue;
@@ -75,8 +119,9 @@ public:
         next.sites_={{
             {"Participant.MetaCandidates",meta+0x26d,reinterpret_cast<void*>(CandidateNext),&metaOriginal_,0x26d,0x2e},
             {"Participant.SessionCandidates",session+0x295,reinterpret_cast<void*>(SessionCandidateNext),&sessionOriginal_,0x295,0x29},
-            {"Participant.ProfileAdmit",build+0x101,reinterpret_cast<void*>(ProfileAdmit),&ProfileAdmitOriginal,0x101,0x223},
-            {"Participant.ProfileFlag",build+0x324,reinterpret_cast<void*>(ProfileFlag),&ProfileFlagOriginal,0,0x71}
+            {"Participant.ProfileAdmit",build+0x101,reinterpret_cast<void*>(ProfileAdmit),&ProfileAdmitOriginal,0,0x223},
+            {"Participant.ProfileFlag",build+0x324,reinterpret_cast<void*>(ProfileFlag),&ProfileFlagOriginal,0,0x71},
+            {"Participant.ProfileBuild",build,reinterpret_cast<void*>(collect),reinterpret_cast<void**>(&buildOriginal_),5,0x101}
         }};
         if(!next.verify(pending,Guard::Phase::Original) || !Guard::available(claims,next.sites_,nullptr,false))return false;
         // A conflict at the second selector must not claim the first one.
