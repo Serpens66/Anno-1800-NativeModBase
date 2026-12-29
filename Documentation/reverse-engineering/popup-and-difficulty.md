@@ -1,6 +1,6 @@
 # Popup responses and difficulty selections
 
-29 December 2026. Static checks use the two original EXEs identified in [Lookup foundations](lookup-foundations.md#evidence-and-boundary), Ubisoft 34203 and Steam 34201. Paired addresses are RVAs in that order. Addresses, offsets and strides are hexadecimal. GUIDs, counts and ordinals are decimal. Game observations use only the Ubisoft single player executable, with XML test content. The Lua, setup and menu observations below used private native probes. No Steam runtime or multiplayer claims.
+29 December 2026. Static checks use the two original EXEs identified in [Lookup foundations](lookup-foundations.md#evidence-and-boundary), Ubisoft 34203 and Steam 34201. Paired addresses are RVAs in that order. Addresses, offsets and strides are hexadecimal. GUIDs, counts and ordinals are decimal. Game observations use only the Ubisoft single player executable, with XML test content. The initial Lua, setup and menu observations used private native probes. The object exchange check also used the integrated host. No Steam runtime or multiplayer claims.
 
 ## GenericPopup
 
@@ -92,6 +92,14 @@ In the editor at 282E960/2832240 +B68 and summary at 2E1D080/2E20960 +4BD, looku
 For StartCredits the editor reads InfoTip at +B87 and Description at +BE3. The two numbers serve different purposes. In assets.xml, 500792 identifies StartCreditsInfoTip. In export_bin_infotips.xml its TextGUID is 11610. Description 11026 and text 11610 resolve in texts_german.xml. Looking up 500792 as a string incorrectly rejected this row.
 
 A Ubisoft probe inspected the current property after Vanilla built the list for ordinal 15. It found the expected four and two extra test labels on both visits to Start Conditions, including a return from Victory Conditions. The registry pointer and captured definition matched on recheck. The German hint was visible on StartCredits. This covered neither a new visible row nor concurrent registry replacement, a language switch or the summary at runtime.
+
+### Why the start menu can lose a custom selection
+
+A successful template application is ambiguous. In both original images, the mode screen can apply the campaign, sandbox or Creative template. It can also keep the current template. Calls to the display function at 2792E40/2796720 return to 7989842/1865B1AA, 798ACBB/1865E1F2 and 2792BE7/27964C7 respectively. Those three sites indicate mode selection. Other calls refresh the display. The common single-player start path applies the template again through 340070/343360 with return address 79A2DCA/18681AAC. This call alone does not indicate a new menu visit.
+
+The setup manager's virtual slots +168 and +170 pair a backup with a restore. Check the original vtables at 50BACE0/50BE370. In 3435D0/3468C0 the game saves active data at +318 and pending data at +328, then replaces both pending objects at +50 and +58. Never dereference their earlier addresses after the call. The pending writer is 342060/345350. In 3438E0/346BD0 the pending reader 342D80/346070 checks the buffer pair at +328/+330, reads both objects and advances the revision at +47A. Failure branches at +A5 and +B9 skip that increment. The active reader is 342900/345BF0. The buffers are released before return. The later promotion uses the newly prepared objects.
+
+In the Ubisoft sandbox, the menu revision was 4, template reapplication advanced it to 5 and promotion saw 6. The manager, mode and XML source stayed the same while both object addresses changed. The integrated comparison followed the paired replacement and checked two independent selections through the first autosave, reload, a save without the module record and another reload. These extra choices were stored in the host's existing module field. This does not establish that the Vanilla setup stream can carry arbitrary additional fields or that Lua runs before the first autosave.
 
 ### Setup transfer and save failure boundaries
 
