@@ -6,6 +6,7 @@
 #include <intrin.h>
 #ifdef NMB_ENUM_PARTICIPANT_TRIAL
 #include "participant_inline_fields.h"
+#include "participant_season.h"
 #endif
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
 #include "festival_mask.h"
@@ -35,8 +36,14 @@ class Tokens {
         }
         return result;
     }
+#ifdef NMB_ENUM_PARTICIPANT_TRIAL
+    friend void* participant::profile_xml::ParticipantSplitDispatch(
+        const void*,void*,uintptr_t,int*,void*,uintptr_t);
+    static void* split(const void* input,void* out,uintptr_t unused,int* cursor,void* caller) {
+#else
     static void* split(const void* input,void* out,uintptr_t unused,int* cursor) {
         auto caller=_ReturnAddress();
+#endif
         auto result=split_(input,out,unused,cursor);
         if (result) {
             region::xml::Capture::token(game_,caller,result);
@@ -62,12 +69,14 @@ public:
         if (game_.compare && game_.compare!=compare) return false;
 #ifdef NMB_ENUM_PARTICIPANT_TRIAL
         auto entry=participant::profile_xml::ParticipantTextEntry;
+        auto splitEntry=participant::profile_xml::ParticipantSplitEntry;
 #else
         auto entry=text;
+        auto splitEntry=split;
 #endif
         if (!registry.require({"enum.xml.text",image+ubisoft.text,reinterpret_cast<void*>(entry),
             reinterpret_cast<void**>(&text_),0,0x121}) ||
-            !registry.require({"enum.xml.split",image+limitUbisoft.split,reinterpret_cast<void*>(split),
+            !registry.require({"enum.xml.split",image+limitUbisoft.split,reinterpret_cast<void*>(splitEntry),
             reinterpret_cast<void**>(&split_),0,0x10f})) return false;
         // The enclosing plan may still reject a late field hook. Do
         // not retain its image after the temporary registry is discarded.
