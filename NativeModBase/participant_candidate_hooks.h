@@ -1,7 +1,7 @@
 #pragma once
 #include "participant_profile_build.h"
 #include "participant_profile_read.h"
-#include "enum_cache_scheduler.h"
+#include "participant_xml_routes.h"
 #include "item_allocation_hook_check.h"
 
 namespace nmb::participant {
@@ -19,6 +19,7 @@ class CandidateHooks {
     std::array<HookSpec,6> sites_{};
     inline static void *metaOriginal_{},*sessionOriginal_{};
     bool steam_{};
+    Byte* image_{};
     inline static ProfileBuild::Builder buildOriginal_{};
     inline static uint32_t (*defaultOriginal_)(void*,uint16_t){};
     static uint32_t defaultGuid(void* cache,uint16_t id) {
@@ -66,6 +67,7 @@ public:
     }
     bool verify(const HookRegistry& registry,Guard::Phase phase) const noexcept {
         if(!sites_[0].target || !Guard::available(registry,sites_,nullptr,false))return false;
+        if(!profile_xml::verifyCallers(image_,steam_))return false;
         Byte code[0x295]{};
         for(auto& site:sites_){
             if(phase!=Guard::Phase::Original){
@@ -115,12 +117,17 @@ public:
                    "56f45d6b9925f80757dd5a0fc633b4f86acb254a62088ee3d90ba3a6a0692c73",
                    phase,meta?Guard::Entry::Six:Guard::Entry::Seven))return false;
         }
+        if(phase==Guard::Phase::Enabled){
+            profile_xml::compareName=reinterpret_cast<profile_xml::Compare>(image_+0x50c20);
+            profile_xml::allowNames.store(true,std::memory_order_release);
+        }
         return true;
     }
     bool stage(HookRegistry& pending,HookRegistry& claims,Byte* image,bool steam) {
         if(!image || &pending==&claims || sites_[0].target)return false;
         CandidateHooks next;
         next.steam_=steam;
+        next.image_=image;
         auto meta=image+(steam?0x9b6380:0x9b2a30);
         auto session=image+(steam?0x2637a0:0x2604b0);
         auto build=image+(steam?0x2042440:0x203ea90);
