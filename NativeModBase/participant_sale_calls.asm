@@ -54,4 +54,35 @@ stock:
 reject:
     jmp qword ptr [PurchaseReject]
 PurchaseBuyer ENDP
+
+; C52A80 / C56420 +39. Only inspect the outer return address after
+; matching the C52990 dispatcher with its known 48h stack frame.
+EXTERN PurchaseStatsReturn:QWORD
+EXTERN PurchaseStatsNext:QWORD
+PurchaseStatsRole PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    mov rax,[rsp+58h]
+    cmp rax,[PurchaseStatsReturn]
+    jne stock
+    mov rax,[rsp+0a8h]
+    cmp rax,[PurchaseStatsReturn+8]
+    je admit
+    cmp rax,[PurchaseStatsReturn+16]
+    je admit
+    cmp rax,[PurchaseStatsReturn+24]
+    je admit
+    cmp rax,[PurchaseStatsReturn+32]
+    je admit
+    cmp rax,[PurchaseStatsReturn+40]
+    jne stock
+admit:
+    mov eax,191
+    jmp qword ptr [PurchaseStatsNext]
+stock:
+    mov eax,168
+    jmp qword ptr [PurchaseStatsNext]
+PurchaseStatsRole ENDP
 END

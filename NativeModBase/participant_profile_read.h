@@ -110,6 +110,8 @@ void EventAmountRole();
 void EventRecordRole();
 void OtherOwnerRole();
 extern void *EventRoleOriginal[3],*EventRoleNext[3];
+void PurchaseStatsRole();
+extern void *PurchaseGuidReturn,*PurchaseStatsReturn[6],*PurchaseStatsNext;
 void AreaCodeRole();
 extern void *AreaCodeOriginal,*AreaCodeNext,*AreaCodeDefault,*AreaCodeReturn;
 void ParticipantCallbackRole();
