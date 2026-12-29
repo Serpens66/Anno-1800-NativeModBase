@@ -56,6 +56,7 @@ EXTERN ThreatReturn:QWORD
 EXTERN PartyRemovalReturn:QWORD
 EXTERN PartyValueReturn:QWORD
 EXTERN MilitaryReturn:QWORD
+EXTERN DiplomaticSourceReturn:QWORD
 EXTERN AreaOwnerReturn:QWORD
 EXTERN AreaCodeReturn:QWORD
 EXTERN PurchaseReturn:QWORD
@@ -104,6 +105,9 @@ ThreatSource PROC
     je requireGame
     ; 2416870 / 241A220 +18D. Resolve the area owner for its asset.
     cmp rax,[AreaCodeReturn]
+    je requireGame
+    ; ActionExecuteDiplomaticAction checks the component and the relation.
+    cmp rax,[DiplomaticSourceReturn]
     je requireGame
     ; Current area panel, portrait and profile label. All accept a
     ; missing owner. Other requests still use the original bound.

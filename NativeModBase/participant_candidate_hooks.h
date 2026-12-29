@@ -324,6 +324,7 @@ public:
         word_=reinterpret_cast<decltype(word_)>(image+0x99860);
         clearChildren_=reinterpret_cast<AutomaticChildren::Clear>(image+(steam?0x20a9360:0x20a59b0));
         for(auto& route:listenerSites)*route.resume=image+route.entry[steam]+route.offset(steam)+route.continuation;
+        DiplomaticSourceReturn=image+(steam?0xa9fcb0:0xa9c310)+0xe6;
         ReputationCoreReturn[0]=image+(steam?0xe344d0:0xe30b30)+0x2ca;
         ReputationCoreReturn[1]=image+(steam?0xf712950+0x118:0x6d36000+0x127);
         ReputationCoreReturn[2]=image+(steam?0xf712950+0x130:0x6d36000+0x13f);

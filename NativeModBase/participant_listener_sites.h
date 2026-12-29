@@ -11,6 +11,9 @@ extern "C" {
     void ReputationClock();
     void ReputationDelta();
     inline void *ReputationCoreOriginal[3]{},*ReputationCoreNext[3]{},*ReputationCoreReturn[3]{};
+    void DiplomaticRoles();
+    void DiplomaticRelation();
+    inline void *DiplomaticOriginal[2]{},*DiplomaticNext[2]{},*DiplomaticFind{},*DiplomaticSourceReturn{};
     void ReputationActor();
     void ReputationTarget();
     inline void *ReputationActorOriginal{},*ReputationActorNext{},*ReputationActionReturn{};
@@ -757,11 +760,20 @@ inline constexpr ListenerSite listenerSites[]{
      &ReputationCoreOriginal[2],&ReputationCoreNext[2],
      {"91e1afa20a4f5c9214c3ec696c4b16a856cf70532589ee348e361581aee2ffc8","910d676d1c23bbb5c8384b04e043b4f2d3c00ae97686a77091b2c9b72c58f7e7"},
      {"e2af39ca5f03a1c94118df6416864e6ce1f437021e42ed04862d14c481c834eb","b24dc7dbc4cb2116e6f086b440bba49875bad67172d4103460d8e5be57b54d60"},
-     item_allocation::HookCheck::Entry::Five,5,0x36,0xca}
+     item_allocation::HookCheck::Entry::Five,5,0x36,0xca},
+    {"Participant.DiplomaticRoles",{0xa9c310,0xa9fcb0},0x76,0x70,DiplomaticRoles,
+     &DiplomaticOriginal[0],&DiplomaticNext[0],
+     {"0589c1424043f52fcda7a0259f04686a29acc9383b8c97a94fb5e940dc0a79bc","7af41d50b5e105cf81c2703f6fbb719e44ca9c45f87e2165675f650c89879dd1"},
+     {"bfcf7a125ce3c83bcdd9e26427f952effa94f3046573db4d9e8135d2ed94af07","3d3d6ce91e8b96677b8dfaf9407e6aed1627f2ddcc36f93073d142e29956a9ac"},
+     item_allocation::HookCheck::Entry::Six,6},
+    {"Participant.DiplomaticRelation",{0xa9c3f6,0xa9fd96},0x9,0x439,DiplomaticRelation,
+     &DiplomaticOriginal[1],&DiplomaticNext[1],
+     {"6cd9dd03a9093f0d48c69c88eab1b4f9e0b760aeb27c070dfde1b0e90df7aed5","6cd9dd03a9093f0d48c69c88eab1b4f9e0b760aeb27c070dfde1b0e90df7aed5"},
+     {"9e7292aed1531b3f48a91feadc32c769a2782ee67fdf172294dc45b2dd6c4235","faebe8cc887efbf9a0705c9467228a993ecbcd54f2d985459f63310a4809426a"},
+     item_allocation::HookCheck::Entry::Seven,7}
 };
 
-// These callers have no entry hook of their own. Pin their bodies before
-// admitting a return address to a shared lookup.
+// Pin unmodified callers and the relationship lookup used by the action.
 struct LookupCaller {
     unsigned entry[2],length,offset;
     void** destination;
@@ -769,6 +781,8 @@ struct LookupCaller {
 };
 inline void* MusicDefaultsReturn{};
 inline constexpr LookupCaller lookupCallers[]{
+    {{0xe30aa0,0xe34440},0x84,0,&DiplomaticFind,
+     {"1f3ac2f6f5a23b7ddc8ad8e35791b33327b10103451d119eae201f2eeca2916c","1f3ac2f6f5a23b7ddc8ad8e35791b33327b10103451d119eae201f2eeca2916c"}},
     {{0x276e240,0x2771b20},0x704,0x3b8,&AreaOwnerReturn[3],
      {"7620364d81c19e2554d59bab91ae1c005e36669600dcc72dfb4b56332eb7f51d","f87c433fc5f026b77160738d026e6e5b507dd41fd5b7aee1ecd3f8bf14494f3f"}},
     {{0x27c1a70,0x27c5350},0x431,0xf0,&AreaOwnerReturn[0],

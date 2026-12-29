@@ -1840,4 +1840,44 @@ ENDM
 REP_OWNER ReputationWrite,0,rsi,0
 REP_OWNER ReputationClock,1,rdi,40h
 REP_OWNER ReputationDelta,2,rbx,50h
+
+EXTERN DiplomaticNext:QWORD
+EXTERN DiplomaticFind:QWORD
+; Both unsigned bounds use R14W. The target hole is checked below
+; after the native source lookup, before logging or any action.
+DiplomaticRoles PROC
+    mov r14d,168
+    cmp di,169
+    je rolesDone
+    mov r14d,191
+rolesDone:
+    jmp qword ptr [DiplomaticNext]
+DiplomaticRoles ENDP
+
+; The original mode-1 eligibility check can dereference a missing
+; relationship. For a new participant require the forward key first.
+DiplomaticRelation PROC
+    mov r15,[rax+10h]
+    test r15,r15
+    jz relationDone
+    cmp si,169
+    je relationAbsent
+    ja requireRelation
+    cmp di,170
+    jb relationReady
+requireRelation:
+    cmp qword ptr [r15+18h],0
+    je relationAbsent
+    mov rcx,r15
+    movzx edx,si
+    call qword ptr [DiplomaticFind]
+    test rax,rax
+    jnz relationReady
+relationAbsent:
+    xor r15d,r15d
+relationReady:
+    test r15,r15
+relationDone:
+    jmp qword ptr [DiplomaticNext+8]
+DiplomaticRelation ENDP
 END
