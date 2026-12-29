@@ -1,15 +1,18 @@
 #pragma once
 #include "participant_profile_read.h"
+#include "item_allocation_hook_check.h"
 
 namespace nmb::participant {
-// Each original nine-byte CMP feeds the next conditional branch. Pin
-// both halves of the complete caller, including the loop's second range.
+// Pin both halves of each range. The trade panel and newspaper
+// have adjacent ranges owned by the regional filters.
 struct ListenerSite {
     const char* name;
     unsigned entry[2],before,after;
     void (*adapter)();
     void **original,**resume;
     const char *prefix[2],*suffix[2];
+    item_allocation::HookCheck::Entry instruction=item_allocation::HookCheck::Entry::Nine;
+    unsigned continuation=9;
 };
 inline constexpr ListenerSite listenerSites[]{
     {"Participant.VirtualListener0",{0x9d88d0,0x9dc220},0x2f,0x3e,VirtualListener0,
@@ -39,6 +42,15 @@ inline constexpr ListenerSite listenerSites[]{
     {"Participant.SecondPartyAppend",{0x73c5c0,0x73fe80},0x2b,0x3e,SecondPartyAppend,
      &SecondPartyOriginal,&SecondPartyNext,
      {"192ddd4b0e58f115dca4cc9c84fa1dfdbd170bf0a4aaa3fe62f8d27ffb61bbb3","192ddd4b0e58f115dca4cc9c84fa1dfdbd170bf0a4aaa3fe62f8d27ffb61bbb3"},
-     {"ad13527028badaac9a02fc82ee5512a94cd47f320d19c0e539acc8392b0c6801","1416a2ca79d323140ec618c67842d21c1bed9ee974aaefea516e1759e07796c0"}}
+     {"ad13527028badaac9a02fc82ee5512a94cd47f320d19c0e539acc8392b0c6801","1416a2ca79d323140ec618c67842d21c1bed9ee974aaefea516e1759e07796c0"}},
+    {"Participant.ScopeDisplay",{0x258e916,0x2592286},0x2e,0x1b1,ScopeDisplayProfile,
+     &ScopeDisplayOriginal,&ScopeDisplayNext,
+     {"f52e5ded6a8fc3fada36ad3093b85d42216498ec488d1aa7b91abbc299289bb2","2f4a170b7c642b1090cfb89ce64c1e1f16314e014072b0447a3dcadbff5eedc4"},
+     {"4c304a7a9205972e9bf099a956e5af7c2dd290561d5827b87f70be816735016a","160d8e44fd98555f43c1a236410ff080fdb0298545a0ebf261497afefca5e1f8"}},
+    {"Participant.ScopeNews",{0xb89440,0xb8cde0},0x63,0x10e,PartyScopeNews,
+     &PartyScopeOriginal[1],&PartyScopeNext[1],
+     {"784444cb5b54a243e75f0cb6668522231dd552c1d5a87d40e36442b70eef6060","3b6c2c51527951473e295b1660cf5fcfed992b6d04c70750507ba807648cc9f1"},
+     {"76cb60ebfb1ceb224f84a7bd1ce2a4924bf8598137f554cb80c5552194ec6e94","297441542af7b439f35fa26821df7ab212eb2d3acfcd6c0cd357372b7eee2f95"},
+     item_allocation::HookCheck::Entry::Eight,14}
 };
 }

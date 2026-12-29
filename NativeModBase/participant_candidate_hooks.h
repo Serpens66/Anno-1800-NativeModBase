@@ -91,6 +91,11 @@ public:
         if(!sites_[0].target || !Guard::available(registry,sites_,nullptr,false))return false;
         if(!profile_xml::verifyCallers(image_,steam_))return false;
         Byte code[0x33b]{};
+        // The rejected news path and eight switch table entries lie beyond the region filter.
+        HookSpec news{"Participant.NewsExit",image_+(steam_?0xb8cde0:0xb89440)+0x54d,nullptr,nullptr,0,0x2f};
+        if(!Guard::verify(news,code,0x2f,steam_?
+            "d0cb3f07917dab8c7d7c3ceb10df595c0736ce92cc478fa724f3e14ab8f9462e":
+            "4325d9f973540ba0216fab78a32f9eb5f1392cecc59774cbd5acdf3cdffad46c",Guard::Phase::Original))return false;
         HookSpec ids{"Participant.StockIds",image_+(steam_?0x506d1b0:0x5069b60),nullptr,nullptr,0,338};
         HookSpec word{"Participant.Word",image_+0x99860,nullptr,nullptr,0,0x9d};
         if(!Guard::verify(ids,code,338,
@@ -115,7 +120,7 @@ public:
                 auto prefix=site;
                 prefix.target=image_+route.entry[steam_];
                 if(!Guard::verify(prefix,code,route.before,route.prefix[steam_],Guard::Phase::Original) ||
-                   !Guard::verify(site,code,route.after,route.suffix[steam_],phase,Guard::Entry::Nine))return false;
+                   !Guard::verify(site,code,route.after,route.suffix[steam_],phase,route.instruction))return false;
                 continue;
             }
             if(&site==&sites_[8]){
@@ -227,7 +232,8 @@ public:
         stockIds_=reinterpret_cast<const uint16_t*>(image+(steam?0x506d1b0:0x5069b60));
         word_=reinterpret_cast<decltype(word_)>(image+0x99860);
         clearChildren_=reinterpret_cast<AutomaticChildren::Clear>(image+(steam?0x20a9360:0x20a59b0));
-        for(auto& route:listenerSites)*route.resume=image+route.entry[steam]+route.before+9;
+        for(auto& route:listenerSites)*route.resume=image+route.entry[steam]+route.before+route.continuation;
+        PartyScopeStop[1]=image+(steam?0xb8cde0:0xb89440)+0x54d;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

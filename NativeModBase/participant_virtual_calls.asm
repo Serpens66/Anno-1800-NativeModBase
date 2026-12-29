@@ -1,4 +1,5 @@
 option casemap:none
+EXTERN ThirdPartyRoute:PROC
 EXTERN VirtualOriginal:QWORD
 EXTERN VirtualNext:QWORD
 EXTERN IsVirtualParticipant:PROC
@@ -36,7 +37,6 @@ EXTERN ThirdOriginal:QWORD
 EXTERN ThirdAllow:QWORD
 EXTERN ThirdCheck:QWORD
 EXTERN ThirdReject:QWORD
-EXTERN ThirdPartyRoute:PROC
 EXTERN PirateGateOriginal:QWORD
 EXTERN PirateGateApply:QWORD
 EXTERN PirateGateSkip:QWORD
@@ -310,6 +310,9 @@ stock:
     jmp qword ptr [SecondRouteOriginal+8]
 SecondPartyComponent ENDP
 
+ELSE
+.code
+ENDIF
 EXTERN PartyScopeOriginal:QWORD
 EXTERN PartyScopeNext:QWORD
 EXTERN PartyScopeStop:QWORD
@@ -345,8 +348,9 @@ stock:
     jmp qword ptr [PartyScopeOriginal+idx*8]
 name ENDP
 ENDM
-PARTY_SCOPE PartyScopeEvent, 0
 PARTY_SCOPE PartyScopeNews, 1
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
+PARTY_SCOPE PartyScopeEvent, 0
 
 ; 9D92B0 / 9DCC00 has one direct caller. The second lookup is
 ; shared with a separate enumeration and must check its return site.
@@ -683,8 +687,6 @@ ENDM
 PIRATE_GATE WarFlagOrientation,0
 PIRATE_GATE PirateOwnerAction,1
 
-ELSE
-.code
 ENDIF
 ; The original WORD is in BX for listeners, DX for the four-step loop.
 ; RAX has already fallen back to 8. No volatile result survives the JNE.
@@ -1245,6 +1247,7 @@ stock:
     jmp qword ptr [ScopeStatusOriginal]
 ScopeStatusProfile ENDP
 
+ENDIF
 ; 258DB60 / 25914D0 +DE4. AX already contains the fallback index.
 ; Recover the original owner from the saved row, then rebuild the setter target.
 EXTERN ScopeDisplayOriginal:QWORD
@@ -1267,6 +1270,7 @@ ScopeDisplayProfile PROC
 stock:
     jmp qword ptr [ScopeDisplayOriginal]
 ScopeDisplayProfile ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; The original branches test SecondParty. Preserve their polarity and
 ; separate player checks. These paths continue with nonvolatile inputs.

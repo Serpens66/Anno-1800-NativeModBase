@@ -1859,9 +1859,16 @@ class Group final {
                 !dependency(image_+(steam_?0x25914d0:0x258db60),0x1ec,steam_?
                     "21c3cf009ef0e24dca2af3c4e1f4225ade6650450189abd1b8d6a723e9501b7b":
                     "ba2035a9fc7c48cb31c72d12b9bf0f2051d1e94a9ad1f5fbc740b234662ee2a2") ||
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+                // The participant display owns the remaining [DB6h,F95h) of this panel.
+                !add(0x258dd4c,0xbca,
+                    "c80cee5412ab02de991be385c7ac00584659a1c6abbe48b72b4ea4fd1f205404",
+                    "b3735886c39776c85eedba10be713a4df3480d78eb438fb9cf69e2202b81c1f4",
+#else
                 !add(0x258dd4c,0xda9,
                     "e3a25aaa22ec4ef812a0060c5acf90edac5fb1e21672b1bea814a29ace0db8a1",
                     "ae60221562b483dc25926b5e30d9202a8b42f8722abd7dabcbda8efb7a7b3149",
+#endif
                     "enum.filter.trade.select",SelectTradeFilter,TradeFilterOriginal)) return false;
             if (!dependency(image_+(steam_?0x52eba10:0x52e4a78),0x48,nullptr) ||
                 !mapSlot(image_+(steam_?0x52eba10:0x52e4a78),0,0x2299850) ||
