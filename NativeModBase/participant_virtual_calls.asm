@@ -1725,4 +1725,21 @@ CityAssign PROC
 cityStock:
     jmp qword ptr [CityAssignStock]
 CityAssign ENDP
+
+; Mode 3 already reserves the outgoing shadow space for the sound call.
+EXTERN MusicNext:QWORD
+EXTERN MusicChoice:PROC
+MusicRead PROC
+    cmp rax,169
+    jb vanilla
+    mov rcx,rbx
+    movzx edx,ax
+    call MusicChoice
+    mov edx,[rbx+33ch]
+    mov r8d,eax
+    jmp qword ptr [MusicNext]
+vanilla:
+    mov r8d,[rbx+rax*4+98h]
+    jmp qword ptr [MusicNext]
+MusicRead ENDP
 END

@@ -7,6 +7,8 @@ namespace nmb::participant {
 // Pin both halves of each range. The trade panel and newspaper
 // have adjacent ranges owned by the regional filters.
 extern "C" {
+    void MusicRead();
+    inline void *MusicOriginal{},*MusicNext{};
     void NegotiationSource();
     void NegotiationTarget();
     void NegotiationRefreshOwner();
@@ -708,7 +710,12 @@ inline constexpr ListenerSite listenerSites[]{
      &UnlockQueryOriginal[0],&UnlockQueryNext[0],
      {"598ba19d63dacd7dabeef35730398fe60f87821865324c319a888a88d5bffaeb","598ba19d63dacd7dabeef35730398fe60f87821865324c319a888a88d5bffaeb"},
      {"d4b19c6092a809d04e8c643bdc5f801fcebea8ec0bb46c8268716e4036d4eba5","d4b19c6092a809d04e8c643bdc5f801fcebea8ec0bb46c8268716e4036d4eba5"},
-     item_allocation::HookCheck::Entry::Five,5}
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.MusicDispatch",{0xc4cce0,0xc50680},0xe8,0x56,MusicRead,
+     &MusicOriginal,&MusicNext,
+     {"7a3216965f257766bd118fcbd383bae82393e78e6a413609ff010c65b867df36","cae921b4d11d0b891f9fa9248dcaf0a1f5a22db699cedd762404270afe9be1a5"},
+     {"1e981c9569d4551a01e6f05a43fda6a7aed75e5eefc47ab9fa240224a38432be","750e55db1a538e616aed6bd02b7a7e4ed8c98d0156fc6a11d8bb556573558fd5"},
+     item_allocation::HookCheck::Entry::Eight,8}
 };
 
 // These callers have no entry hook of their own. Pin their bodies before

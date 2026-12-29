@@ -100,4 +100,15 @@ struct MusicPropertyHooks {
         return {site.name,base+site.rva[isSteam],adapters[index],originals[index],5,site.length};
     }
 };
+
+extern "C" unsigned MusicChoice(const unsigned char* property,uint16_t id) noexcept {
+    region::RewardPass::NativeError error;
+    if(id<170 || id>191)return 0;
+    namespace hooks=region::property_hooks;
+    auto pass=hooks::current();
+    auto ticket=pass && hooks::pinGameplay?hooks::pinGameplay(pass):region::RewardPass::Ticket{};
+    MusicRows rows;
+    return ticket && ticket->music.snapshot(property,rows) && hooks::pinGameplay(pass)==ticket
+         ? rows.choice(id):0;
+}
 }
