@@ -1708,4 +1708,26 @@ CityCollect PROC
 cityAdvance:
     jmp qword ptr [CityNextRegion]
 CityCollect ENDP
+
+; The stock loop ends at 169. Reuse its body for nonempty additional
+; rows, including the original shuffle and counter initialization.
+EXTERN NextCityAssignment:PROC
+EXTERN CityAssignStock:QWORD
+EXTERN CityAssignRow:QWORD
+CityAssign PROC
+    cmp esi,169
+    jb cityStock
+    mov rcx,r15
+    mov edx,esi
+    call NextCityAssignment
+    test rax,rax
+    jz cityStock
+    movzx esi,word ptr [rax+10h]
+    mov [rbp+77h],si
+    ; The original body reads only [RDI+130h] and [RDI+138h].
+    lea rdi,[rax-130h]
+    jmp qword ptr [CityAssignRow]
+cityStock:
+    jmp qword ptr [CityAssignStock]
+CityAssign ENDP
 END

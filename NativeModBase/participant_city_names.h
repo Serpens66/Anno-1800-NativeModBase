@@ -73,6 +73,46 @@ public:
 };
 using CityNameCatalog=ParticipantCatalog<CityNames>;
 
+// One scope per native region initialization. Hold one snapshot until
+// the last append and shuffle have returned, including recursive calls.
+class CityAssignment {
+public:
+    struct Row { const uint32_t *first,*last; uint16_t participant; };
+    static_assert(offsetof(Row,participant)==16 && sizeof(Row)==24);
+private:
+    inline static thread_local CityAssignment* active_{};
+    CityAssignment* previous_;
+    const CityNameCatalog& catalog_;
+    const void* property_{};
+    CityNames snapshot_;
+    Row row_{};
+public:
+    explicit CityAssignment(const CityNameCatalog& catalog) noexcept
+        :previous_(active_),catalog_(catalog) { active_=this; }
+    ~CityAssignment(){ active_=previous_; }
+    CityAssignment(const CityAssignment&)=delete;
+    CityAssignment& operator=(const CityAssignment&)=delete;
+
+    static const Row* next(const void* property,unsigned start) noexcept {
+        auto pass=active_;
+        if(!pass || !property || start<169 || start>191)return nullptr;
+        if(start==169){
+            if(pass->property_ || !pass->catalog_.snapshot(property,pass->snapshot_))return nullptr;
+            pass->property_=property;
+            ++start;
+        }
+        if(pass->property_!=property)return nullptr;
+        for(;start<=191;++start){
+            auto id=static_cast<uint16_t>(start);
+            auto names=pass->snapshot_.names(id);
+            if(!names || names->empty())continue;
+            pass->row_={names->data(),names->data()+names->size(),id};
+            return &pass->row_;
+        }
+        return nullptr;
+    }
+};
+
 // The original set at owner+158h stores DWORDs by value. Finish the
 // stock lists before appending extras. Release the lock before insertion.
 inline bool collectCityNames(const CityNameCatalog& catalog,const void* property,void* set,
