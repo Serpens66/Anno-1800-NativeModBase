@@ -12,7 +12,6 @@ EXTERN RelationProfileOriginal:QWORD
 EXTERN RelationLookup:QWORD
 EXTERN RelationCheck:QWORD
 EXTERN RelationAdvance:QWORD
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 EXTERN PartyTagOriginal:QWORD
 EXTERN PartyTagBranch:QWORD
 EXTERN PartyTagLookupOriginal:QWORD
@@ -37,6 +36,7 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 ; 10CBBF0 / 10CF590. Both WORDs are already on the stack.
 ; The original player switches decide whether to use the second
 ; lookup. Never carry a widened limit into that second comparison.
@@ -92,6 +92,7 @@ PartyActionPeer PROC
 stock:
     jmp qword ptr [PartyPeerOriginal]
 PartyActionPeer ENDP
+ENDIF
 
 ; C47420 +42B. Player IDs bypass this test. Only BX remains
 ; live across the predicate in addition to the nonvolatile frame.
@@ -162,9 +163,6 @@ ENDM
 PARTY_REFRESH PartyRefreshOwner,0,bp,rbx
 PARTY_REFRESH PartyRefreshLink,1,cx,rbp
 
-ELSE
-.code
-ENDIF
 EXTERN PartyEventOriginal:QWORD
 EXTERN PartyEventAllow:QWORD
 EXTERN PartyEventSkip:QWORD
@@ -1221,7 +1219,6 @@ skip:
 stock:
     jmp qword ptr [ScopeListOriginal]
 ScopeListProfile ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 84E1E0 / 851B30 +12E. Preserve the same cache and owner for
 ; the first GUID lookup. The previous call's fifth argument is dead.
@@ -1244,7 +1241,6 @@ stock:
     jmp qword ptr [ScopeStatusOriginal]
 ScopeStatusProfile ENDP
 
-ENDIF
 ; 258DB60 / 25914D0 +DE4. AX already contains the fallback index.
 ; Recover the original owner from the saved row, then rebuild the setter target.
 EXTERN ScopeDisplayOriginal:QWORD
@@ -1504,7 +1500,6 @@ EventRecordRole PROC
 stock:
     jmp qword ptr [EventRoleOriginal+16]
 EventRecordRole ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 2416870 / 241A220 +174. Keep the game and area owner for
 ; the asset path. Missing profiles use the original default code.
@@ -1551,7 +1546,6 @@ MilitaryPirateRole PROC
 stock:
     jmp qword ptr [MilitaryPirateOriginal]
 MilitaryPirateRole ENDP
-ENDIF
 
 ; 1178D50 / 117C6F0 +466. Keep the template and its key for
 ; both the allowed path and the explicit participant set lookup.

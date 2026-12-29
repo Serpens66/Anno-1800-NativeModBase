@@ -1,8 +1,11 @@
 option casemap:none
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 EXTERN DangerOriginal:QWORD
 EXTERN DangerNext:QWORD
 EXTERN DangerReturn:QWORD
+ENDIF
 .code
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 ; Only the two participant-keyed layers. The shared fallback key is separate.
 DangerLayer PROC
     cmp bx,170
@@ -48,6 +51,7 @@ GridLayer PROC
 stock:
     jmp qword ptr [GridOriginal]
 GridLayer ENDP
+ENDIF
 
 ; CFB3D0 / CFED70 direct selector, group budget and scoped source lookup.
 EXTERN ThreatOriginal:QWORD
@@ -59,6 +63,7 @@ EXTERN MilitaryReturn:QWORD
 EXTERN AreaCodeReturn:QWORD
 EXTERN PurchaseReturn:QWORD
 EXTERN NegotiationReturns:QWORD
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 EXTERN NegotiationOriginal:QWORD
 EXTERN NegotiationLookup:QWORD
 ThreatSelector PROC
@@ -81,6 +86,7 @@ ThreatCount PROC
     mov dword ptr [rsp+20h],191
     jmp qword ptr [ThreatNext+16]
 ThreatCount ENDP
+ENDIF
 ThreatSource PROC
     cmp dx,170
     jb stock
@@ -120,6 +126,7 @@ admit:
 stock:
     jmp qword ptr [ThreatOriginal+16]
 ThreatSource ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 10CC050 / 10CF9F0. The entry may have different IDs from the
 ; message header. Preserve both key slots and the stock lookup order.
@@ -174,4 +181,5 @@ NegotiationRefreshPeer PROC
 stock:
     jmp qword ptr [NegotiationRefreshOriginal+8]
 NegotiationRefreshPeer ENDP
+ENDIF
 END

@@ -90,7 +90,7 @@ public:
     bool verify(const HookRegistry& registry,Guard::Phase phase) const noexcept {
         if(!sites_[0].target || !Guard::available(registry,sites_,nullptr,false))return false;
         if(!profile_xml::verifyCallers(image_,steam_))return false;
-        Byte code[0x102e]{};
+        Byte code[0x1364]{};
         // The rejected news path and eight switch table entries lie beyond the region filter.
         HookSpec news{"Participant.NewsExit",image_+(steam_?0xb8cde0:0xb89440)+0x54d,nullptr,nullptr,0,0x2f};
         if(!Guard::verify(news,code,0x2f,steam_?
@@ -285,6 +285,13 @@ public:
         EconomyCreateBranch[2]=create+0x92;EconomyCreateGuidReturn=create+0x301;
         EconomyCreateCache=image+(steam?0x62da320:0x62d5050);
         EconomyLoadBranch[1]=image+(steam?0x99cd80:0x999430)+0x85b+0x2c;
+        PartyTagReturn=image+(steam?0xc4adc0:0xc47420)+0x442;
+        ListRoleReturn=image+(steam?0xdc1020:0xdbd680)+0x15d;
+        ScopeStatusReturn=image+(steam?0x851b30:0x84e1e0)+0xef;
+        auto areaCode=image+(steam?0x241a220:0x2416870);
+        AreaCodeReturn=areaCode+0x18d;AreaCodeDefault=areaCode+0x1d7;
+        auto military=image+(steam?0xb18150:0xb147b0);
+        MilitaryReturn[0]=military+0x93;MilitaryReturn[1]=military+0x110e;MilitaryReturn[2]=military+0x1839;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

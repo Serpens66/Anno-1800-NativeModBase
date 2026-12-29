@@ -5,6 +5,10 @@
 namespace nmb::participant {
 // Pin both halves of each range. The trade panel and newspaper
 // have adjacent ranges owned by the regional filters.
+extern "C" {
+    void ThreatSource();
+    inline void *ThreatOriginal[3]{},*ThreatNext[4]{};
+}
 struct ListenerSite {
     const char* name;
     unsigned entry[2],before,after;
@@ -411,6 +415,51 @@ inline constexpr ListenerSite listenerSites[]{
      &EconomyCreateOriginal[0],&EconomyCreateBranch[0],
      {"d87f8d00e10e71b49b827d52e99381443b8e3d8ff9d8a877db5b85c5c01f6c37","d87f8d00e10e71b49b827d52e99381443b8e3d8ff9d8a877db5b85c5c01f6c37"},
      {"12dd2cfa47c1eddc0092753ac3c8287bf75d46fdb495b5a3ff9e3c9dd60a2e00","12dd2cfa47c1eddc0092753ac3c8287bf75d46fdb495b5a3ff9e3c9dd60a2e00"},
-     item_allocation::HookCheck::Entry::Eight,993}
+     item_allocation::HookCheck::Entry::Eight,993},
+    {"Participant.PartyTagFilter",{0xc47420,0xc4adc0},0x42b,0x1364,PartyTagFilter,
+     &PartyTagOriginal,&PartyTagBranch,
+     {"27b44802838ce73b84d6d08289689dea54d4e633a47b388b8fc7cab7e3b865fb","c6bd07e56f5de40f41ecd7bc3d721f24829a9eba2b627d0e2445f6f3703ce95b"},
+     {"5d92f0806d97ab760c922bc4398c82f44e8e9612cca0e869a67f09c2e25fa3bf","008207ed3045de2887e4fdf09af1abc7d30f0ac42074d825b6d40f10e5b2287e"},
+     item_allocation::HookCheck::Entry::Nine,9},
+    {"Participant.PartyRefreshLink",{0xe29490,0xe2ce30},0x6a,0xcf,PartyRefreshLink,
+     &PartyRefreshOriginal[1],&PartyRefreshLookup[1],
+     {"1fa78365012af3ddac9ed04ddc4f28490cd86de501be187eef3489e01d9e71b8","69ff77404fe453a5f48eabc193234a2f2e4f1456aee1c7511046aacd4ffc89b3"},
+     {"7febbbb3861956661b1a4851b902bf12356390b5630b48e28e2c9db848c22501","c8393189e08bf13a305e1cf2b66edc43b21721f13140c1474e84adde555cd53d"},
+     item_allocation::HookCheck::Entry::ParticipantRefresh,10},
+    {"Participant.ListOwnerRole",{0xdbd680,0xdc1020},0x122,0x5b2,ListOwnerRole,
+     &ListRoleOriginal,&ListRoleNext,
+     {"06c6e75159a7ebdf45668ef893f2b4e7f90aaf0c685f2ac1544abf1858d1578b","4f4316ce3c7f393785d884c35fba58a286fdadc1255f9ea70a9d45265a382ddc"},
+     {"92456561c2b357dad5b0d86a99cc7fee7063ae852f43dbd2745830640f6f36da","7a1116f1a49d04fa469e89feac73e90fbf0a79e7db4627389a5c79d0a7b45367"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.ScopeStatusProfile",{0x84e1e0,0x851b30},0x12e,0xb8,ScopeStatusProfile,
+     &ScopeStatusOriginal,&ScopeStatusNext,
+     {"dd2524114c54d8bbb3a7d0d03fe2f727a75efa7711965ccb230fc47c1b45c34e","652f9b57224544178fd478599fe2a59889a1aa46be3d9c09fcfcd8dbcb115b26"},
+     {"60a1d0163c5c5ec6f5b263eb9befe45d7fcf947183d84d95efdbc9afca52b9a3","3bf877732c0a075e19ce4df23d16f0c3ecb153b6d5c4aed13ab5a23ab7a1f821"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.AreaCodeRole",{0x2416870,0x241a220},0x174,0xe7,AreaCodeRole,
+     &AreaCodeOriginal,&AreaCodeNext,
+     {"9040d5c4c6e26c2497e36dc2aee985a60c1f01ec455fe1eafea75a7c4023e5f1","b725165a248892b207e6c2d7671dbbe43bb04d03bf7254f890d2594caf423f6e"},
+     {"28df9b03d07e382a95f8c24607fe00cbe30542bbf5fe87155bd5fe9996103b28","56feae8f808f20116ae4303871f751f83394499bbe2ef4f20ca5332a2ae8329b"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.MilitaryPirateRole",{0xb147b0,0xb18150},0x259,0x8b7,MilitaryPirateRole,
+     &MilitaryPirateOriginal,&MilitaryPirateNext,
+     {"c25018e658713da9a5a76e9b04409510c37a86d733044f587f5e3da153ec9abc","5f1a533d1cbf0166e9e3e08d2859b4002813c4550c9d9b767dc43da3bd3aefc1"},
+     {"2d081e269d555e493ac3cd7883ab46ad2ce4ec7072378ce3fb72c9a26e83c3d9","eec16c44fcf25eae56b16981c72297e26db4553fe0fc5e0eacce0eba99d61d1b"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.MilitaryShareRole",{0xb152c0,0xb18c60},0xcfa,0x130,MilitaryShareRole,
+     &TakeoverOriginal[5],&TakeoverNext[5],
+     {"b8eb15f349cb90509ad7b6a2d8523dc35a83ca594a42eacb698c8cbe53b38ad3","763ca4dc1d60b8f23b3873dacaabbc35cfa7ebde1ab2c9bf535dbf305c43f86f"},
+     {"fa72d6a61fc294729b8c0e16ec059f35b15b21d6c3eee693f223a4a864a4f644","532a4ff41a41fc31d73903e5bd0bf6fb42516443b652687ebc66325016abb818"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.PartyTagLookup",{0xe2e580,0xe31f20},0x23,0xa3,PartyTagLookup,
+     &PartyTagLookupOriginal,&PartyTagLookupNext,
+     {"0296a5e61aca7f6587700a242d598dd30d6181f6be279c205b0ebb19611d85dd","1c1bac7f1104d7b5666d8f96877ef1d9762a3d717cc9dc5c7164f22f5517e85d"},
+     {"bf5f9d3019d3562b50f9b8a9ab47ac52d09ee768fa8280c015331681fc430eab","a3b6c0d0ca3845dec1a4fa08f6ae7627e8a096d3f9094d1b12869ee8c1d99146"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.ThreatSource",{0x9b4670,0x9b7fc0},0x17,0xcb,ThreatSource,
+     &ThreatOriginal[2],&ThreatNext[3],
+     {"5156bd7980a15a574bd0f9be7ab103f4f9156b212e2bd05d7d34255ab033e5d9","5156bd7980a15a574bd0f9be7ab103f4f9156b212e2bd05d7d34255ab033e5d9"},
+     {"53ec7104705d2f86ca55a00d770fd7f23958a47e145d3d799fd34ee45f73eea2","403ac0b08f372a46fb4a8bf4204453b63611d3c918002d153f6812ac3b7ab684"},
+     item_allocation::HookCheck::Entry::Five,5}
 };
 }
