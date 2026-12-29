@@ -1767,4 +1767,36 @@ musicDone:
     mov rbx,[rsp+40h]
     jmp qword ptr [MusicMapNext]
 MusicExtend ENDP
+
+; The two lookups each require a game, a directory and an active participant.
+; Leave the subsequent unsigned comparisons in place, including the hole at 169.
+EXTERN ReputationActorNext:QWORD
+EXTERN ReputationTargetNext:QWORD
+EXTERN ReputationActionReturn:QWORD
+ReputationActor PROC
+    mov eax,168
+    test rbx,rbx
+    jz actorDone
+    cmp r14w,170
+    jb actorDone
+    mov eax,191
+actorDone:
+    jmp qword ptr [ReputationActorNext]
+ReputationActor ENDP
+
+; Only the XML action is audited. Seven pushes and 230h local bytes.
+ReputationTarget PROC
+    mov eax,168
+    test rbx,rbx
+    jz targetDone
+    cmp si,170
+    jb targetDone
+    mov rax,[rsp+268h]
+    cmp rax,[ReputationActionReturn]
+    mov eax,168
+    jne targetDone
+    mov eax,191
+targetDone:
+    jmp qword ptr [ReputationTargetNext]
+ReputationTarget ENDP
 END

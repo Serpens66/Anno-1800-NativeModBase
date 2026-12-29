@@ -7,6 +7,10 @@ namespace nmb::participant {
 // Pin both halves of each range. The trade panel and newspaper
 // have adjacent ranges owned by the regional filters.
 extern "C" {
+    void ReputationActor();
+    void ReputationTarget();
+    inline void *ReputationActorOriginal{},*ReputationActorNext{},*ReputationActionReturn{};
+    inline void *ReputationTargetOriginal{},*ReputationTargetNext{};
     void MusicRead();
     void MusicExtend();
     inline void *MusicMapOriginal{},*MusicMapNext{},*MusicMapInsert{};
@@ -722,6 +726,16 @@ inline constexpr ListenerSite listenerSites[]{
      &MusicMapOriginal,&MusicMapNext,
      {"4594a2e5627632f5959605bea880074abb03e7c075b11684ea8c23e289818591","6bdbe66232e54fe45d18a25573c4628aa944c12257d08b08a1128f8902db07ea"},
      {"b7c144c95b91e2f61ff1b75821cc12d385f405f894e36318b5211dbf9160a3c5","b7c144c95b91e2f61ff1b75821cc12d385f405f894e36318b5211dbf9160a3c5"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.ReputationActor",{0xa92bd0,0xa96570},0x95,0x4b1,ReputationActor,
+     &ReputationActorOriginal,&ReputationActorNext,
+     {"bfd5265833b31f966dc07cc6304aba19659c2bc5c61494aea807f067889ca5c0","54c7c85bce7e353be390dd3751ad34f5d6d91077307cb34c7c3b66dbf4dd213c"},
+     {"89d5f138724a9a8fc140e4ced7dfdf5814d8958d0efb5fe1a987bddd799e64d3","ff1d12d34c55dabf665c2b5109301254a11171a111b0a3523b5e8c7b33dcca89"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.ReputationTarget",{0xe30b30,0xe344d0},0x220,0xc5,ReputationTarget,
+     &ReputationTargetOriginal,&ReputationTargetNext,
+     {"d38b72700c2dbe834c9f8aef263e661ba6f1237d44b61f21ec48e3654e51807e","0cc9443d70b523910bca81ebc273dfc6371ebf2b197bf5668811cbcc36c51b75"},
+     {"5cd10acd45b824accbacce2cad3104d772b9781b88e91c2fbd28a76ea12b1c63","93d8839d2ccdd2fab3fc9d20655fc4dc8b8881fb1c2ea4592e2a445c6b883860"},
      item_allocation::HookCheck::Entry::Five,5}
 };
 
