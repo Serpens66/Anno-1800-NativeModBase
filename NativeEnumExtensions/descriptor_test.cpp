@@ -1,7 +1,7 @@
 #include "fixed_enum_slots.h"
 #include <string>
 #include "module_parent_api.h"
-#include "enum_archive_api.h"
+#include "difficulty_api.h"
 
 namespace {
 // Independent expectations for the published XML spelling and position.
@@ -22,12 +22,12 @@ bool fixedNames() {
         check(overlap,21,65529,26) && check(trees,11,246,20) &&
         check(items,21,41,43) && check(regions,4,27,8) && firstRegionId==12 &&
         check(festivals,1,7,25) && firstFestivalId==58 &&
-        check(popups,1,60,67) && firstPopupId==95 &&
+        check(popups,1,60,67) && firstPopupId==95 && check(difficulty,1,66,33) &&
         !unique.name(0,shortName) && !shortName[0];
 }
 
 enum Feature : unsigned { Parent=1, Types=2, Sockets=4, Trees=8, Items=16, Menus=32,
-    Festivals=64, Popups=128, Base=Parent|Types|Sockets|Trees|Items, Regional=Base|Menus, All=Regional|Festivals|Popups };
+    Festivals=64, Popups=128, Difficulty=256, Base=Parent|Types|Sockets|Trees|Items, Regional=Base|Menus, All=Regional|Festivals|Popups|Difficulty };
 struct Group { const char* name; unsigned feature,required; };
 constexpr Group groups[]{
     {"module-parent",Parent,Parent},
@@ -37,7 +37,8 @@ constexpr Group groups[]{
     {"items",Items,Parent|Types|Sockets|Items},
     {"region-menus",Menus,Regional},
     {"festivals",Festivals,Festivals},
-    {"popups",Popups,Popups}
+    {"popups",Popups,Popups},
+    {"difficulty",Difficulty,Base|Difficulty}
 };
 NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_MODULE_PARENT,1,NMB_VOTE_NONE,0,0,nullptr},
@@ -47,7 +48,8 @@ NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_ITEMS,1,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_REGION_MENUS,NMB_ENUM_ARCHIVE_VERSION,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_FESTIVALS,1,NMB_VOTE_NONE,0,0,nullptr},
-    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_POPUPS,1,NMB_VOTE_NONE,0,0,nullptr}
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_POPUPS,1,NMB_VOTE_NONE,0,0,nullptr},
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_DIFFICULTY,1,NMB_VOTE_NONE,0,0,nullptr}
 };
 unsigned active{},pending{},rejectIn{},rejectBit{Parent};
 bool unexpectedRequest{},legacyOnly{},legacyId{},missingMenu{},missingFestivals{};
@@ -117,7 +119,8 @@ int wmain(int argc, wchar_t** argv) {
     if (!mod->id || std::strcmp(mod->id, "serp.nativeenumextensions") || !mod->version) return 5;
     if (mod->min_abi > NMB_ABI_VERSION || mod->max_abi < NMB_ABI_VERSION) return 6;
     if (!mod->init || mod->init(nullptr)) return 7;
-    NmbApi incomplete{};
+    NmbApiWithDifficulty extended{};
+    auto& incomplete=extended.prefix.prefix.prefix.prefix.base;
     incomplete.size = sizeof(incomplete);
     incomplete.version = NMB_ABI_VERSION;
     if (mod->init(&incomplete)) return 8;
@@ -138,14 +141,21 @@ int wmain(int argc, wchar_t** argv) {
     legacyId=true;
     if (!check(Parent|Popups)) return 16;
     legacyId=false;
+    if (!check(All^Difficulty)) return 21;
+    incomplete.size=sizeof extended;
+    incomplete.activation_state=[]() -> uint32_t { return NMB_CAP_ACTIVE; };
+    incomplete.group_status=[](uint64_t) -> uint32_t { return NMB_GROUP_ACTIVE; };
+    NmbDifficultyApiV1 table{sizeof table,NMB_DIFFICULTY_VERSION,
+        [](int32_t,NmbDifficultyResult*) -> int { return 0; }};
+    extended.difficulty=&table;
     missingMenu=true;
-    if (!check(Base|Popups)) return 17;
+    if (!check(Base|Popups|Difficulty)) return 17;
     missingMenu=false;
     missingFestivals=true;
-    if (!check(Regional|Popups)) return 20;
+    if (!check(Regional|Popups|Difficulty)) return 20;
     missingFestivals=false;
     constexpr unsigned fallback[]{Popups,Parent|Popups,Parent|Types|Popups,
-        (Base^Trees)|Popups,(Base^Items)|Popups,Base|Popups,Regional|Popups,All^Popups};
+        (Base^Trees)|Popups,(Base^Items)|Popups,Base|Popups|Difficulty,Regional|Popups|Difficulty,All^Popups,All^Difficulty};
     static_assert(sizeof(fallback)/sizeof(*fallback)==sizeof(caps)/sizeof(*caps));
     for (auto& cap:caps) {
         const auto index=&cap-caps;
@@ -169,7 +179,14 @@ int wmain(int argc, wchar_t** argv) {
     for (const auto& dependency:groups) {
         if (!(dependency.feature & Regional)) continue;
         rejectBit=dependency.feature;
-        if (!check(Base|Popups)) return 18;
+        if (!check(Base|Popups|Difficulty)) return 18;
+    }
+    rejectIn=0;
+    rejectIn=Difficulty;
+    for (const auto& dependency:groups) {
+        if (!(dependency.feature & Base)) continue;
+        rejectBit=dependency.feature;
+        if (!check(All^Difficulty)) return 22;
     }
     rejectIn=0;
     if (!check(All)) return 14;

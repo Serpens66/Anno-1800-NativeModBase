@@ -12,6 +12,7 @@ Use a name such as `Mod21` directly in your XML. Choose the category by what you
 | [Add a region](#regions) | Region | Mod4–Mod27 | 24 | `enum.region.fixed.menus.v1` |
 | [Add a festival](#festivals) | FestivalType | Mod1–Mod7 | 7 | `enum.festival.fixed.v1` |
 | [Show a dialog](#popup-dialogs) | GenericPopup | Mod1–Mod60 | 60 | `enum.generic_popup.fixed.v1` |
+| [Add setup choices](#difficulty-options) | DifficultyCategory | Mod1–Mod66 | 66 | `enum.difficulty.fixed.v1` |
 
 ## Before loading a save
 
@@ -205,9 +206,108 @@ In the regular Ubisoft build, accelerated happiness ticks triggered Mod7 in Mod4
 
 In the private Ubisoft test, the regional draw selected Mod7 in Mod4. The bonus and effect survived loading, then the festival could be stopped. Mod1 in the Old World retained its effect after removal and reactivation of the content mod. Both examples reuse effect 141896, so the stock tooltip shows Beer Festival even with a different name. See [FestivalType checks and remaining limits](README.md#fixed-festivaltype) for the distinction between triggering a draw and reaching the happiness threshold naturally.
 
+## Difficulty options
+
+Use `DifficultyCategory` slots `Mod1` through `Mod66` for additional **Choice** rows. The example uses familiar Vanilla labels and hints to make both rows easy to find under **Starting Conditions**. The first row says Mineral Deposits and the second says Hostile Takeover. Picking either has no built-in effect on the game. Your Lua code decides what the choice means. The extra rows add no difficulty points.
+
+### Add two rows
+
+Use the following as a complete `assets.xml` or merge its five operations into your own root. Replace the sample texts and hint assets before publishing.
+
+```xml
+<ModOps>
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/Descriptions">
+    <Mod1>
+      <Description>11062</Description>
+      <InfoTip>500788</InfoTip>
+      <DefaultIndex>1</DefaultIndex>
+      <Choices>
+        <Item><ValueName>11034</ValueName></Item>
+        <Item><ValueName>11035</ValueName></Item>
+        <Item><ValueName>11036</ValueName></Item>
+      </Choices>
+    </Mod1>
+    <Mod66>
+      <Description>11056</Description>
+      <InfoTip>500780</InfoTip>
+      <DefaultIndex>0</DefaultIndex>
+      <Choices>
+        <Item><ValueName>11054</ValueName></Item>
+        <Item><ValueName>11055</ValueName></Item>
+      </Choices>
+    </Mod66>
+  </ModOp>
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/OptionOrder">
+    <Mod1><HasInvertedOptions>1</HasInvertedOptions></Mod1>
+    <Mod66><HasInvertedOptions>0</HasInvertedOptions></Mod66>
+  </ModOp>
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/FixedForCampaign">
+    <Mod1><Fixed>0</Fixed></Mod1>
+    <Mod66><Fixed>1</Fixed></Mod66>
+  </ModOp>
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/FixedForCreativeMode">
+    <Mod1><Fixed>1</Fixed></Mod1>
+    <Mod66><Fixed>0</Fixed></Mod66>
+  </ModOp>
+  <ModOp Type="add" GUID="500679" Path="/Values/DifficultySettingsScene/AdvancedPages/Item[PageName='15121']/Options">
+    <Item><EntryType>Choice</EntryType><DifficultySetting>Mod1</DifficultySetting></Item>
+    <Item><EntryType>Choice</EntryType><DifficultySetting>Mod66</DifficultySetting></Item>
+  </ModOp>
+</ModOps>
+```
+
+- In asset `2002450`, `Description` and each `ValueName` are localized text GUIDs. `InfoTip` is the GUID of an InfoTip asset. Supply a nonempty list and a valid `DefaultIndex`. Omitting the index selects the first item.
+- In scene `500679`, append one `Choice` per row. The order here controls the order on page `15121`. Do not replace the existing list. The example keeps all four original rows.
+- **The first item is 0.** Mod1 maps Sparse, Medium and Plenty to 0, 1 and 2. Mod66 maps On and Off to 0 and 1. `HasInvertedOptions` changes the control direction. It does not change those indices.
+- **Append new options at the end.** Saved choices use the list position. Removing, inserting or moving existing items can change the meaning of older saves. For an intermediate difficulty, append the new item and give its index an intermediate effect in Lua.
+- `FixedForCampaign` locks Mod66 at On in campaign setup. `FixedForCreativeMode` locks Mod1 at Medium in Creative setup. These flags lock the default. They do not define additional default indices.
+- For a missing row, look for `DifficultyCategory` and the slot name in `NativeModBase/host.log`. For example, a two-item list with `DefaultIndex` 2 produces `DefaultIndex outside Choices`. The host hides that row and leaves the other choices usable.
+
+### What the single-player tests covered
+
+In the Ubisoft test, both labels and InfoTips appeared on the starting conditions page. A deliberately broken third row was hidden. The valid rows survived a page change. Campaign and Creative setup each locked the requested row. These two checks ended in the menu.
+
+In a new sandbox game, Plenty and Off reached Lua as indices 2 and 1. Three autosaves and the session backup contained the same pair. Loading the first autosave, then an older Creative save without this record, then a later sandbox autosave gave the pair, two missing values, then the pair again. Both early and late listeners received each game once. Steam was checked offline. The separate setup preset files, every possible page layout and multiplayer are outside these tests.
+
+### Read the result in Lua
+
+Include [difficulty.lua](difficulty.lua) once in your Lua environment before subscribing. One way to bundle it into a single script is to put the entire file inside the function below. Start that script from your mod's game-loaded trigger. The first call creates the shared `g_NeeDifficulty` table. Later calls return the same table in that Lua state. The DLL must be installed in the standard directory described above.
+
+```lua
+local function loadDifficulty()
+    -- Paste the contents of difficulty.lua here.
+end
+
+local difficulty = loadDifficulty()
+if not difficulty or g_MyModDifficultySubscription then return end
+g_MyModDifficultySubscription = difficulty.onGameLoaded(function(game)
+    local level = game.get("Mod1")
+    local takeover = game.get("Mod66")
+    if level == nil or takeover == nil then return end
+    if game.NewGame then
+        -- Apply your own new-game rules here.
+    else
+        -- Restore any per-load state here.
+    end
+end)
+```
+
+Replace the example global with your own unique name. Keep the listener short and synchronous. Schedule longer work separately with `system.start`. Calling the returned function unsubscribes that listener. Clear your global afterwards if you intend to subscribe again.
+
+| Call or field | Result |
+| --- | --- |
+| `difficulty.onGameLoaded(callback)` | One notification per confirmed game for this subscription, including the current game if you subscribe late. Delivery occurs on a later poll. |
+| `game.NewGame` | `true` for a new game and `false` when loading a save. |
+| `game.Generation` | A process-local number for this load. Never use it as a save identifier. |
+| `game.get("Mod1")` | The index for this game, or `nil` if unavailable or the game changed. |
+| `difficulty.current()` | A snapshot with the same fields as the event, or `nil` before confirmation or during teardown. |
+| `difficulty.get("StartCredits")` | The active index and generation, or `nil` and a diagnostic. The [Vanilla example](#identify-a-difficulty-choice) explains the difference between positions and saved IDs. |
+
+Use the exact XML spelling. The script lists the 31 direct Vanilla names it can read. `ThirdParty` and `DifficultyPreset` have no direct index here. An old save without a recorded ModN selection returns `nil`. Do not replace it silently with the current default. The stored indices share the module record with Region menus. An event does not guarantee that your own Lua effects run before the first autosave.
+
 ## Controls using existing names
 
-**DifficultyCategory has no extra slots in this build.** The controls below use Vanilla values. For new popup names, see [Popup dialogs](#popup-dialogs). Do not copy the disposable popup replacements into a published mod.
+The controls below use Vanilla values. For new popup names, see [Popup dialogs](#popup-dialogs). Do not copy the disposable popup replacements into a published mod.
 
 ### Check the chosen start money
 
@@ -242,7 +342,7 @@ To compare a saved value with a selection, find the field's dataset in `properti
 | `InactiveCosts` → `Off` | `DCInactiveCosts` | 0 | 1 |
 | `Influence` → `Plenty` | `DCInfluence` | 1 | 0 |
 
-A [private Ubisoft check](../Documentation/reverse-engineering/popup-and-difficulty.md#comparing-active-choices-with-saved-ids) matched 31 active selections to the list positions of their saved IDs in one Creative game. That game used Plenty for StartCredits. The Medium example comes from the separate start money test above. `ThirdParty` and `DifficultyPreset` were outside that comparison. This build has no public Lua API for those checks.
+A [private Ubisoft check](../Documentation/reverse-engineering/popup-and-difficulty.md#comparing-active-choices-with-saved-ids) matched 31 active selections to the list positions of their saved IDs in one Creative game. That game used Plenty for StartCredits. The Medium example comes from the separate start money test above. `ThirdParty` and `DifficultyPreset` were outside that comparison. See [Read the result in Lua](#read-the-result-in-lua) for the active selection.
 
 ### Check which popup handled a button
 

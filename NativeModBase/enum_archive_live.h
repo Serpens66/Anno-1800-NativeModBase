@@ -11,6 +11,9 @@ using Unary=void(*)(void*);
 using Codec=void(*)(void*,void*,void*);
 using Append=void(*)(void*,void*,void*,uint8_t);
 using Write=uint8_t(*)(void*,void*);
+// Optional publication step. Only a private candidate can cross the callback.
+using StageChoices=bool(*)(Lease&,const mode::Epoch&) noexcept;
+inline StageChoices stageChoices{};
 inline Unary finalize{},execute{},start{},loaded{};
 inline Append append{};
 inline Write write{};
@@ -530,6 +533,20 @@ __declspec(noinline) inline void Finalize(void* loader) {
         if (!load.invalid && w.directory && after==w.key && !w.queue.empty() &&
             read<uint8_t>(loader,off::MetaGameLoader::ready.offset)==1 &&
             w.directory->receipt==src::pass.published()) {
+            if (stageChoices) {
+                auto withChoices=w.directory;
+                const bool ok=stageChoices(withChoices,epoch);
+                const auto now=mode::singlePlayer();
+                if (now.id!=epoch.id || now.path!=epoch.path || now.stamp!=epoch.stamp ||
+                    identify(loader)!=w.key || read<uint8_t>(loader,off::MetaGameLoader::ready.offset)!=1 ||
+                    w.directory->receipt!=src::pass.published()) {
+                    log("enum archive discarded changed world during difficulty callback");
+                    SetLastError(result);
+                    return;
+                }
+                if (ok) w.directory=std::move(withChoices);
+                else log("difficulty choices unavailable for this world");
+            }
             w.frozen=freezeWorld(*w.directory);
             log(stageWorld(std::make_shared<World>(std::move(w))) ?
                 "enum archive staged for session queue" : "enum archive discarded superseded world");

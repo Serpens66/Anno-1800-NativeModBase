@@ -1,5 +1,9 @@
 #include "unique_types_api.h"
 #include "module_parent_api.h"
+#include "difficulty_api.h"
+#include "difficulty_callback.h"
+#include "lua_snapshot.h"
+#include <atomic>
 #ifdef NEE_FIXED_REGION_TRIAL
 #include "fixed_menu_callback.h"
 #endif
@@ -14,6 +18,23 @@ static_assert(NMB_FIXED_REGION_COUNT == 24);
 #endif
 
 namespace {
+std::atomic<const NmbApi*> difficultyHost{};
+uint64_t difficultyGroup{};
+
+uint32_t __cdecl ReceiveDifficulty(const NmbEvent* event,void*) noexcept {
+    if (event && event->size>=sizeof *event && event->sequence && event->capability &&
+        !std::strcmp(event->capability,NMB_CAP_FIXED_DIFFICULTY))
+        nee::DifficultyCallback(event->payload,event->payload_size);
+    return NMB_VOTE_NONE;
+}
+
+bool RequestDifficulty(const NmbApi* api) {
+    if (!api->find_capability || !api->subscribe) return false;
+    const auto* cap=api->find_capability(NMB_CAP_FIXED_DIFFICULTY);
+    return cap && cap->size>=sizeof *cap && cap->id && !std::strcmp(cap->id,NMB_CAP_FIXED_DIFFICULTY) &&
+        cap->state==NMB_CAP_PREPARED && cap->payload_version==NMB_ENUM_ARCHIVE_VERSION &&
+        cap->allowed_votes==NMB_VOTE_NONE && api->subscribe(cap->id,ReceiveDifficulty,nullptr);
+}
 #ifdef NEE_FIXED_REGION_TRIAL
 uint32_t __cdecl ReceiveFixedMenu(const NmbEvent* event,void*) noexcept {
     // Success is the synchronous record submission, never a policy vote.
@@ -78,6 +99,14 @@ int __cdecl Initialize(const NmbApi* api) {
     const bool popups = api->begin_group("popups") &&
         api->submit_group(NmbRequestFixedPopups(api) ? 1 : 0);
     if (!popups) api->log("serp.nativeenumextensions: fixed GenericPopup unavailable");
+    // The archive comes with trees. A missing Region menu must not disable choices.
+    const auto token=trees && items && NmbGetDifficulty(api) && api->activation_state && api->group_status
+        ? api->begin_group("difficulty") : 0;
+    if (token && api->submit_group(requestSockets() && NmbRequestFixedTrees(api) &&
+            NmbRequestFixedItems(api) && RequestDifficulty(api) ? 1 : 0)) {
+        difficultyGroup=token;
+        difficultyHost.store(api,std::memory_order_release);
+    } else api->log("serp.nativeenumextensions: fixed DifficultyCategory unavailable");
     return parent || popups ? 1 : 0;
 }
 
@@ -87,4 +116,19 @@ const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
 
 extern "C" __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe() {
     return &module;
+}
+
+// Loading the DLL through Lua alone cannot authorize an inactive module.
+extern "C" __declspec(dllexport) int __cdecl NeeDifficultyV1(nee::difficulty::State* L) noexcept {
+    const auto api=difficultyHost.load(std::memory_order_acquire);
+    if (!api || api->activation_state()!=NMB_CAP_ACTIVE ||
+        api->group_status(difficultyGroup)!=NMB_GROUP_ACTIVE) return 0;
+    const auto table=NmbGetDifficulty(api);
+    if (!table) return 0;
+    return nee::difficulty::query(L,[table](int ordinal,nee::difficulty::Result& out) noexcept {
+        NmbDifficultyResult value{};
+        if (!table->read(ordinal,&value)) return false;
+        out={value.generation,value.fresh,value.selection};
+        return true;
+    });
 }

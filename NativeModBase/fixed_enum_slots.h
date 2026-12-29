@@ -1,5 +1,6 @@
 #pragma once
 #include "unique_types_api.h"
+#include "enum_archive_api.h"
 #include <charconv>
 #include <cstddef>
 #include <cstdint>
@@ -43,4 +44,5 @@ inline constexpr Range festivals{1,25,NMB_FIXED_FESTIVAL_COUNT};
 inline constexpr std::uint32_t firstFestivalId=58;
 inline constexpr Range popups{1,67,NMB_FIXED_POPUP_COUNT};
 inline constexpr std::uint32_t firstPopupId=95;
+inline constexpr Range difficulty{1,33,NMB_FIXED_DIFFICULTY_COUNT};
 }

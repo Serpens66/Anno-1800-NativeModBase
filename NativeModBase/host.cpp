@@ -30,6 +30,7 @@
 #if defined(NMB_ENUM_SOCKETS) && !defined(NMB_ENUM_CACHE_TRIAL)
 #define NMB_FIXED_TABLES
 #include "popup_table.h"
+#include "difficulty_provider.h"
 #ifndef NMB_ENUM_TREES
 #define NMB_ENUM_TREES
 #endif
@@ -315,6 +316,15 @@ size_t LoadModules(const fs::path& directory) {
     withMatch.prefix.place = prepared(NMB_CAP_PLACE,NMB_PLACE_VERSION) ? &nmb::place::table : nullptr;
     withMatch.match = &nmb::match::table;
     offered = &withMatch.prefix.prefix.prefix.base;
+#ifdef NMB_FIXED_TABLES
+    static NmbApiWithDifficulty withDifficulty{};
+    if (prepared(NMB_CAP_FIXED_DIFFICULTY,NMB_ENUM_ARCHIVE_VERSION)) {
+        withDifficulty.prefix=withMatch;
+        withDifficulty.prefix.prefix.prefix.prefix.base.size=sizeof withDifficulty;
+        withDifficulty.difficulty=&nmb::difficulty::provider::table;
+        offered=&withDifficulty.prefix.prefix.prefix.prefix.base;
+    }
+#endif
     for (const auto& path : paths) {
         HMODULE module = LoadLibraryExW(path.c_str(), nullptr,
             LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
@@ -523,6 +533,8 @@ void Initialize() {
          +[](const char*){return nmb::ModuleParentHooks();},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Area-scoped published mod types build-menu selection; live acceptance pending",NMB_VOTE_NONE},
 #ifdef NMB_FIXED_TABLES
+        {NMB_CAP_FIXED_DIFFICULTY,nmb::difficulty::provider::preflight,nmb::difficulty::provider::hooks,
+         NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Fixed DifficultyCategory Mod1 to Mod66. Single-player.",NMB_VOTE_NONE},
         {NMB_CAP_FIXED_POPUPS,nmb::popups::prepare,
          +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Fixed GenericPopup Mod1 to Mod60. Single-player.",NMB_VOTE_NONE},
@@ -898,6 +910,35 @@ void Initialize() {
 #endif
         reserved.reserve(base+(steam ? 0xa67effu : 0xa645afu),0,5);
 #ifdef NMB_FIXED_TABLES
+    // Only the accepted callback group may interpret its own module record.
+    namespace choices=nmb::difficulty::provider;
+    const nmb::Group* difficultyGroup{};
+    if (policies.wants(NMB_CAP_FIXED_DIFFICULTY)) {
+        unsigned receivers{};
+        policies.visit_bindings([&](const nmb::Group& group,const char* cap) {
+            if (group.valid() && !strcmp(cap,NMB_CAP_FIXED_DIFFICULTY)) {
+                ++receivers;
+                difficultyGroup=&group;
+            }
+        });
+        unsigned dependencies{};
+        policies.visit_bindings([&](const nmb::Group& group,const char* cap) {
+            if (&group==difficultyGroup && (!strcmp(cap,NMB_CAP_MODULE_PARENT) ||
+                !strcmp(cap,UniqueCapability) || !strcmp(cap,SocketCapability) ||
+                !strcmp(cap,TreeCapability) || !strcmp(cap,NMB_CAP_FIXED_ITEMS))) ++dependencies;
+        });
+        auto claims=reserved;
+        bool ok=receivers==1 && dependencies==5 && sessionsAvailable && socketCatalog &&
+            (socketCatalog->menuModule.empty() || socketCatalog->menuModule==difficultyGroup->owner) &&
+            nmb::difficulty::claim(base,steam,hooks,&claims);
+        if (ok) {
+            for (const auto& spec:choices::hooks(nullptr).subspan(nmb::difficulty::Entries::total))
+                claims.require(spec);
+            ok=!claims.rejection();
+        }
+        if (ok) reserved=std::move(claims);
+        else unavailableEnum(NMB_CAP_FIXED_DIFFICULTY);
+    }
     const auto& regional=nmb::enum_sources::cache_group::regional;
     const auto* associated=regional?&regional->specs[1]:nullptr;
     if (policies.wants(NMB_CAP_FIXED_POPUPS)) {
@@ -945,6 +986,11 @@ void Initialize() {
         return;
     }
 #ifdef NMB_FIXED_TABLES
+    if (policies.wants(NMB_CAP_FIXED_DIFFICULTY) &&
+        !nmb::difficulty::claim(base,steam,hooks,nullptr,choices::owned())) {
+        reportCapabilities("difficulty_ownership_rejected");
+        return;
+    }
     if (policies.wants(NMB_CAP_FIXED_POPUPS) && !nmb::popups::claim(base,steam,hooks,nullptr,associated)) {
         reportCapabilities("popup_ownership_rejected");
         return;
@@ -1193,6 +1239,20 @@ void Initialize() {
 #endif
 #endif
 #ifdef NMB_FIXED_TABLES
+    if (status==MH_OK && policies.wants(NMB_CAP_FIXED_DIFFICULTY)) {
+        phase="fixed_difficulty_startup_failed";
+        nmb::difficulty::Entries entries;
+        nmb::difficulty::Plan plan(base,steam,entries);
+        status=entries.bind(base,steam,choices::owned()) && plan.build()
+            ? NmbStartupEdit(plan.apply,&plan) : MH_ERROR_MEMORY_ALLOC;
+        if (status==MH_OK && nmb::difficulty::owner::activate(base,steam,plan)) {
+            Log("DifficultyCategory installed before registry publication; 99 entries ready\r\n");
+        } else if (!plan.written_ && plan.restored_ && status!=MH_UNKNOWN) {
+            unavailableEnum(NMB_CAP_FIXED_DIFFICULTY);
+            Log("DifficultyCategory unavailable; startup edit rejected\r\n");
+            status=fixedDemandMatches()?MH_OK:MH_UNKNOWN;
+        } else status=MH_UNKNOWN;
+    }
     if (status==MH_OK && policies.wants(NMB_CAP_FIXED_POPUPS)) {
         phase="fixed_popup_startup_failed";
         nmb::popups::Plan popup{base,steam};
@@ -1237,12 +1297,19 @@ void Initialize() {
     activation.store(NMB_CAP_ACTIVE, std::memory_order_release);
     if (policies.wants(NMB_CAP_PLACE) && policies.wants(SocketCapability))
         nmb::place::services.extraPlanter=nmb::enum_sources::extraPlanter;
+#ifdef NMB_FIXED_TABLES
+    if (difficultyGroup && difficultyGroup->active() && policies.wants(NMB_CAP_FIXED_DIFFICULTY)) {
+        choices::receiver=difficultyGroup;
+        nmb::enum_archive::live::stageChoices=choices::stage;
+    }
+#endif
     nmb::deliveryEnabled.store(true, std::memory_order_release);
 #ifdef NMB_FIXED_TABLES
     if (socketDemand()) {
-#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
-        if (regionsActive) nmb::enum_sources::dispatch=[](const char* id,const void* payload,uint32_t size) noexcept -> uint64_t {
-            if (!id || strcmp(id,NMB_CAP_FIXED_REGION_MENUS) || ActivationState()!=NMB_CAP_ACTIVE) return 0;
+        if (regionsActive || choices::receiver) nmb::enum_sources::dispatch=[](const char* id,const void* payload,uint32_t size) noexcept -> uint64_t {
+            if (!id || ActivationState()!=NMB_CAP_ACTIVE) return 0;
+            if (strcmp(id,NMB_CAP_FIXED_REGION_MENUS) &&
+                (strcmp(id,NMB_CAP_FIXED_DIFFICULTY) || !choices::receiver || !choices::receiver->active())) return 0;
             nmb::EventScope scope(id);
             if (!scope) return 0;
             bool clean=false;
@@ -1250,7 +1317,6 @@ void Initialize() {
             policies.dispatch({sizeof(NmbEvent),size,id,sequence,payload},&clean);
             return clean ? sequence : 0;
         };
-#endif
         nmb::enum_sources::enabled.store(true,std::memory_order_release);
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
         if (nmb::festivals::staged)

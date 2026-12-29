@@ -2,7 +2,7 @@
 
 ## Fixed slots
 
-Start with the [modder guide](modding.md) for installation, the activation log, XML examples for all eight categories and save precautions. The historical registration examples at the end of this file apply only to earlier builds.
+Start with the [modder guide](modding.md) for installation, the activation log, XML examples for all nine categories and save precautions. The historical registration examples at the end of this file apply only to earlier builds.
 
 Experimental single-player module for Ubisoft 34203 and Steam 34201. Use the matching [host](../NativeModBase/README.md#enum-extensions-and-socket-support) on every load. Test on copies of Vanilla saves. Saves from the earlier demo and dynamic builds have no migration path. The current module ignores `enums.xml`.
 
@@ -18,6 +18,9 @@ Use the numbered value directly in the existing XML field. Two mods using the sa
 | Region | Mod4–Mod27 | 8–31, save IDs 12–35 |
 | FestivalType | Mod1–Mod7 | 25–31, action and condition IDs 58–64 |
 | GenericPopup | Mod1–Mod60 | 67–126, action IDs 95–154 |
+| DifficultyCategory | Mod1–Mod66 | 33–98, XML choices indexed from 0 |
+
+For [difficulty options](modding.md#difficulty-options), install the matching host and include [difficulty.lua](difficulty.lua) in your content mod. The module stores selections and reports the confirmed game to Lua. Your script supplies the effects.
 
 For example, set the building family in one mod and the matching parent field on a compatible module in another.
 
