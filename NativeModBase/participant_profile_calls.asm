@@ -42,4 +42,20 @@ stock:
 skip:
     jmp qword ptr [ProfileAdvance]
 ProfileFlag ENDP
+
+; The candidate vector still spills at 169 entries. Extend only the
+; source iterator and never visit the scope restore sentinel.
+EXTERN CandidateLoop:QWORD
+EXTERN CandidateDone:QWORD
+CandidateNext PROC
+    cmp ebp,169
+    jne candidateLimit
+    inc ebp
+candidateLimit:
+    cmp ebp,192
+    jl candidateMore
+    jmp qword ptr [CandidateDone]
+candidateMore:
+    jmp qword ptr [CandidateLoop]
+CandidateNext ENDP
 END
