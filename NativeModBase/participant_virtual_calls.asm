@@ -1894,4 +1894,21 @@ DiplomaticDecision PROC
 decisionReady:
     jmp qword ptr [DiplomaticDecisionNext]
 DiplomaticDecision ENDP
+
+EXTERN DiplomaticPeerNext:QWORD
+; ExecuteNegotiation resolves the same peer again for a new counteroffer.
+; Preserve the separate native failure paths and the reserved WORD.
+DIPLOMATIC_PEER MACRO name,idx,role,limitReg
+LOCAL ready
+name PROC
+    mov limitReg,168
+    cmp role,169
+    je ready
+    mov limitReg,191
+ready:
+    jmp qword ptr [DiplomaticPeerNext+8*idx]
+name ENDP
+ENDM
+DIPLOMATIC_PEER DiplomaticExecutePeer,0,dx,eax
+DIPLOMATIC_PEER DiplomaticCounterPeer,1,ax,ecx
 END

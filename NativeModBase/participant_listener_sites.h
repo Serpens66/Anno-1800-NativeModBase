@@ -13,6 +13,9 @@ extern "C" {
     inline void *ReputationCoreOriginal[3]{},*ReputationCoreNext[3]{},*ReputationCoreReturn[3]{};
     void DiplomaticRoles();
     void DiplomaticRelation();
+    void DiplomaticExecutePeer();
+    void DiplomaticCounterPeer();
+    inline void *DiplomaticPeerOriginal[2]{},*DiplomaticPeerNext[2]{};
     void DiplomaticDecision();
     inline void *DiplomaticDecisionOriginal{},*DiplomaticDecisionNext{};
     inline void *DiplomaticOriginal[2]{},*DiplomaticNext[2]{},*DiplomaticFind{},*DiplomaticSourceReturn{};
@@ -777,7 +780,17 @@ inline constexpr ListenerSite listenerSites[]{
      &DiplomaticDecisionOriginal,&DiplomaticDecisionNext,
      {"68c57aca43a477bb0df1c0c5f08413c5a73ad38d83263877eb6ea42f25555f47","bdd580ffa0f840b4ebf5e65c7ef1f52cbf9c117ae8b5b5b8e5c9c9f286052071"},
      {"5e82000e3bd31b422646e8576164cc99cb5cd2cbec96c12e5c650f73cb45c975","5c1244450352021a8cb0022cfe8c2b1a7c93966bd3c7a66789b5a44bd78a87f2"},
-     item_allocation::HookCheck::Entry::Six,6}
+     item_allocation::HookCheck::Entry::Six,6},
+    {"Participant.DiplomaticExecutePeer",{0xe258d0,0xe29270},0x2da,0x5c4,DiplomaticExecutePeer,
+     &DiplomaticPeerOriginal[0],&DiplomaticPeerNext[0],
+     {"255e9ce4dbc4113ef05ddc67f54d8ce369837ab60f6ab848ab0daa85fd342590","2cb21b51515ad6e659f78fa58c7b3f7467434defda5950a6d16c0869cd417dc2"},
+     {"c9fe16133f08330de41deb400c6b3283e08ce5b21ecc0c93810c0de3fb227b2b","9879c45520411f144270082695ab0c86f4be97c7bf51973eaa08a011c39c5752"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.DiplomaticCounterPeer",{0xe2616e,0xe29b0e},0x26,0x208,DiplomaticCounterPeer,
+     &DiplomaticPeerOriginal[1],&DiplomaticPeerNext[1],
+     {"a4df9bdf707f5a7b00efb0e1ef94b96cd2a1d9339b00a20034f91ae081c5e08e","e6c14e7a7b1d3fb880506d2466340a24db0c83cb53722845ffb1797f7ba809e3"},
+     {"0a0a9463d2e3f1ad9f3484b134c28389305ab9b0ac82986ab02cd2b739fbfd23","ec15a10b30f99e3b6201b7f7700dac75e6ebcfdba7df04d24c5700fb658b7fcd"},
+     item_allocation::HookCheck::Entry::Five,5}
 };
 
 // Pin unmodified callers and the relationship lookup used by the action.
