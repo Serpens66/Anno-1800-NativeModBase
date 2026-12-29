@@ -36,7 +36,6 @@ EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
 EXTERN IncidentAdvance:QWORD
 .code
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 ; 10CBBF0 / 10CF590. Both WORDs are already on the stack.
 ; The original player switches decide whether to use the second
 ; lookup. Never carry a widened limit into that second comparison.
@@ -56,7 +55,6 @@ name ENDP
 ENDM
 PARTY_VALUE PartyValueTarget,0,r8w
 PARTY_VALUE PartyValueSource,1,dx
-ENDIF
 
 ; E2DA80 +260. Permit the optional peer calculation for a
 ; selected action only. Keep the existing option and message checks.

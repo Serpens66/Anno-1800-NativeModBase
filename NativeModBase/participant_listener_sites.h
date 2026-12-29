@@ -6,6 +6,12 @@ namespace nmb::participant {
 // Pin both halves of each range. The trade panel and newspaper
 // have adjacent ranges owned by the regional filters.
 extern "C" {
+    void NegotiationSource();
+    void NegotiationTarget();
+    void NegotiationRefreshOwner();
+    void NegotiationRefreshPeer();
+    inline void *NegotiationOriginal[2]{},*NegotiationLookup[2]{},*NegotiationReturns[2]{};
+    inline void *NegotiationRefreshOriginal[2]{},*NegotiationRefreshNext[2]{},*PartyValueReturn{};
     void ThreatSource();
     inline void *ThreatOriginal[3]{},*ThreatNext[4]{},*PartyRemovalReturn{};
 }
@@ -457,6 +463,36 @@ inline constexpr ListenerSite listenerSites[]{
      {"b8eb15f349cb90509ad7b6a2d8523dc35a83ca594a42eacb698c8cbe53b38ad3","763ca4dc1d60b8f23b3873dacaabbc35cfa7ebde1ab2c9bf535dbf305c43f86f"},
      {"fa72d6a61fc294729b8c0e16ec059f35b15b21d6c3eee693f223a4a864a4f644","532a4ff41a41fc31d73903e5bd0bf6fb42516443b652687ebc66325016abb818"},
      item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.NegotiationRefreshPeer",{0x10d29ba,0x10d635a},0x35,0x138,NegotiationRefreshPeer,
+     &NegotiationRefreshOriginal[1],&NegotiationRefreshNext[1],
+     {"2b385476eabde11d1f0cba9e544f9c0b7455516695265b11f0e5c730774cda31","2439bd26d8dd1a231e2d64e943de4f223a84a68fd7f356ed6be1122949063600"},
+     {"674defbff626581a51badfc830430e959bd9f4cd111d004f0af7b5e779a7de4f","34f94428faebb1943d6e8d63d8530d89a13b4828871cf6244bcc48965e134fa3"},
+     item_allocation::HookCheck::Entry::ReversePeer,10},
+    {"Participant.NegotiationRefreshOwner",{0x10d28f0,0x10d6290},0x27,0xa3,NegotiationRefreshOwner,
+     &NegotiationRefreshOriginal[0],&NegotiationRefreshNext[0],
+     {"0c7f200b945b25a780001d08ee0bbfe1dce73212f759182c601229e93c08b3d7","7013d3ac37f913403cebf40337760515e1a8076af7ed3625da42e2466c8be281"},
+     {"8afcb9824a4c5aea5e3acc9bb3ed386c382090a8c83e486cba5e7f2bf173aeef","41ddf5568f128b48ee56a732a334d41e6ecdd3b394513c291b679b40b072a698"},
+     item_allocation::HookCheck::Entry::ReverseOwner,10},
+    {"Participant.PartyValueSource",{0x10cbd31,0x10cf6d1},0x53,0x2cc,PartyValueSource,
+     &PartyValueOriginal[1],&PartyValueLookup[1],
+     {"31b756fc704c893eb0c7a0d6d8ef3345fef26a3aa2603f54c81c33c8196abe12","dc88b3849907ac6c9d6083663b066253039e4f7550f33ba31ad238cd7e80b0ea"},
+     {"17bf959fed8abb5f0238b44c0cd781076b8344c6a6eac6b06b7b815577da4aad","437d8dacaf795755f82265a6d8d846a66d82cb902fb3f718b11162c73fc4d782"},
+     item_allocation::HookCheck::Entry::ValueSource,10},
+    {"Participant.PartyValueTarget",{0x10cbbf0,0x10cf590},0x81,0xc0,PartyValueTarget,
+     &PartyValueOriginal[0],&PartyValueLookup[0],
+     {"6ce0d152a335f04578f30af3c949447dacab4df1e1ba7cf5d53dae4250b49a12","4b1a87e3bd72904ed166582cd8af0b0ff497d8640de3f146aeb9dfab9d5e356f"},
+     {"af3d19497b7b2d8444c42877387899eef5ccab664b59fb4c885cc2b400d445c2","dc3b5f80c8b7fa07e1b5ce059c8f7706fb84e4d49928e5a9a7444938c1a6d7e2"},
+     item_allocation::HookCheck::Entry::ValueTarget,10},
+    {"Participant.NegotiationTarget",{0x10cc5a4,0x10cff44},0x5c,0x1f0,NegotiationTarget,
+     &NegotiationOriginal[1],&NegotiationLookup[1],
+     {"f29275b1bf480da8ac0f4f58a5b15f952a9939f16c20ce7a8df7304c35ad148c","a8fa080d2a8d81b3f9622d6c8e972ce308434e3d0b6cdf5b52b3cc51edf88415"},
+     {"f6755745f8cda9cc8f89672664358649475cb2da2eb0c22cb8677f151bc2d21c","439ac995d2b1780dd52b0dadcb3c749e43d17bb5d871c623bf49f5004a1c9ed7"},
+     item_allocation::HookCheck::Entry::Five,15},
+    {"Participant.NegotiationSource",{0x10cc050,0x10cf9f0},0x4ee,0x66,NegotiationSource,
+     &NegotiationOriginal[0],&NegotiationLookup[0],
+     {"dd69c20ca0575402b9a7cad24c40223e0846e5a806a4a809579ae1f04c649683","d70906700411a2f87c05bc978d72dd7584a402f98e7a50f1c1b3ac6ef408687c"},
+     {"c15b32569c66741098f427c829f4a64be68c2c28ce738483b89565b2db773896","9b9391a1066ea8cae1b6a6e5f9ab673af04a865da8a3e7a49133aa9eee25f837"},
+     item_allocation::HookCheck::Entry::NegotiationKey,9},
     {"Participant.PartyOfferPeer",{0xe2da80,0xe31420},0x260,0x52f,PartyOfferPeer,
      &PartyOfferOriginal,&PartyOfferNext,
      {"80879b25f0c356b21990681a7f9f054c5ce6d9949a7ded403bfe43781348577a","d764d5544ef4633b43ac35e2f1ac35b34e0eff7edb7c06fc324538a11cb4b54a"},
@@ -515,6 +551,8 @@ inline constexpr LookupCaller lookupCallers[]{
     {{0xe2e210,0xe31bb0},0x361,0x2a8,&PartyOfferReturn,
      {"4b73c4dc45502db74c581c591ed14e996ad46aeeb86f035d790162934948472b","339b291a4ee3c6cee7204c86591d296b7392ce4aa946b2b50074d9817bbe9894"}},
     {{0x9be2c0,0x9c1c10},0xbe,0x5e,&UnlockQueryReturn[1],
-     {"731fc6b51e3aa78ecdf547a5e029871af553493eb644637801821949e8d0d0db","1aa03775dc744b0a00ca75d420f1ed5442d7eb5319aebdecadf3f72fdd77d688"}}
+     {"731fc6b51e3aa78ecdf547a5e029871af553493eb644637801821949e8d0d0db","1aa03775dc744b0a00ca75d420f1ed5442d7eb5319aebdecadf3f72fdd77d688"}},
+    {{0xe30750,0xe340f0},0x348,0x1fd,&PartyValueReturn,
+     {"1b7a0d3200fc40c2431e29d352baf95d67f2a95d8938fc3db2108beb3a651e23","8d8bbaea39bccf240088d374f5928582ebee82b4720aac2de00acb381e82c071"}}
 };
 }

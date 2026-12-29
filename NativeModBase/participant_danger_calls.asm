@@ -63,9 +63,9 @@ EXTERN MilitaryReturn:QWORD
 EXTERN AreaCodeReturn:QWORD
 EXTERN PurchaseReturn:QWORD
 EXTERN NegotiationReturns:QWORD
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 EXTERN NegotiationOriginal:QWORD
 EXTERN NegotiationLookup:QWORD
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 ThreatSelector PROC
     movzx eax,word ptr [rsp+0f0h]
     cmp ax,169
@@ -126,7 +126,6 @@ admit:
 stock:
     jmp qword ptr [ThreatOriginal+16]
 ThreatSource ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 10CC050 / 10CF9F0. The entry may have different IDs from the
 ; message header. Preserve both key slots and the stock lookup order.
@@ -181,5 +180,4 @@ NegotiationRefreshPeer PROC
 stock:
     jmp qword ptr [NegotiationRefreshOriginal+8]
 NegotiationRefreshPeer ENDP
-ENDIF
 END

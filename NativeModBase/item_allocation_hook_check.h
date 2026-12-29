@@ -6,7 +6,8 @@ namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
     enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,TransferRoute,Newspaper,HarborLists,HarborLimit,PopupLong,PopupShort,RelativeJump,FestivalStart,
-                       ParticipantHostile,ParticipantRelation,ParticipantRecord,ParticipantCache,ParticipantRefresh,ParticipantOwner };
+                       ParticipantHostile,ParticipantRelation,ParticipantRecord,ParticipantCache,ParticipantRefresh,ParticipantOwner,
+                       ReversePeer,ReverseOwner,ValueSource,ValueTarget,NegotiationKey };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -74,20 +75,34 @@ struct HookCheck {
             memcpy(saved,prefix,3);
             saved[3]=0x74;
             saved[4]=0x24;
-        } else if (entry==Entry::ParticipantOwner) {
-            // CMP BP,R10W / JA skips the owner-side refresh.
-            const Byte prefix[]{0x66,0x41,0x3b,0xea,0x76,0x0e};
-            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+6,target+0xaf) ||
-                !jump(trampoline+20,target+10)) return false;
-            memcpy(saved,prefix,4);
-            saved[4]=0x0f;
-        } else if (entry==Entry::ParticipantRelation || entry==Entry::ParticipantRecord || entry==Entry::ParticipantRefresh) {
-            // CMP DI,R13W, CMP R10W,AX or CMP CX,R14W followed by a near JA.
-            const bool relation=entry==Entry::ParticipantRelation;
-            const bool refresh=entry==Entry::ParticipantRefresh;
-            const Byte prefix[]{0x66,Byte(relation||refresh?0x41:0x44),0x3b,Byte(relation?0xfd:refresh?0xce:0xd0),0x76,0x0e};
-            const auto distance=relation?0x168:refresh?0xa7:0x9b;
-            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+6,target+distance) ||
+        } else if (entry==Entry::NegotiationKey) {
+            // CMP AX,DX / JA. This comparison has no REX byte.
+            const Byte prefix[]{0x66,0x3b,0xc2,0x76,0x0e};
+            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+5,target+0x199) ||
+                !jump(trampoline+19,target+9)) return false;
+            memcpy(saved,prefix,3);
+            saved[3]=0x0f;
+            saved[4]=0x87;
+        } else if (entry==Entry::ParticipantRelation || entry==Entry::ParticipantRecord ||
+                   entry==Entry::ParticipantRefresh || entry==Entry::ParticipantOwner ||
+                   entry==Entry::ReversePeer || entry==Entry::ReverseOwner ||
+                   entry==Entry::ValueSource || entry==Entry::ValueTarget) {
+            // Four-byte WORD comparison and near JA. MinHook inverts the
+            // branch around an absolute jump. Pin registers and both exits.
+            struct Compare { Byte rex,operand; unsigned distance; } cmp;
+            switch(entry){
+                case Entry::ParticipantRelation: cmp={0x41,0xfd,0x168};break;
+                case Entry::ParticipantRecord:   cmp={0x44,0xd0,0x09b};break;
+                case Entry::ParticipantRefresh:  cmp={0x41,0xce,0x0a7};break;
+                case Entry::ParticipantOwner:    cmp={0x41,0xea,0x0af};break;
+                case Entry::ReversePeer:         cmp={0x45,0xcc,0x10b};break;
+                case Entry::ReverseOwner:        cmp={0x41,0xd4,0x208};break;
+                case Entry::ValueSource:         cmp={0x41,0xd2,0x276};break;
+                case Entry::ValueTarget:         cmp={0x45,0xc2,0x0b8};break;
+                default:return false;
+            }
+            const Byte prefix[]{0x66,cmp.rex,0x3b,cmp.operand,0x76,0x0e};
+            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+6,target+cmp.distance) ||
                 !jump(trampoline+20,target+10)) return false;
             memcpy(saved,prefix,4);
             saved[4]=0x0f;
