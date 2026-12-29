@@ -2114,6 +2114,14 @@ Ubisoft 34203 / Steam 34201. Local anno_research b7f674c (rust/research/src/twin
 
 The private shared split entry retains the original caller for all observers. Only those two returns can add bits 170 through 191 before the original search. No retained token or mask address. Local participant/build-season1-tests.log and trial-host/b4-shared5-tests.log cover 197 reads per probe on both profiles, including all 191 names together, missing and empty lists, invalid names, repeated tokens, stock-only control and surrounding storage. All 14 private startup tests passed. These prepared records do not establish season effect application or UI behavior.
 
+### ParticipantID season effect selection
+
+Ubisoft 34203 / Steam 34201. The b7f674c anno_research twin results for 8D5AF0 / 8D9440 and 263B470 / 263ED50 agree with the paired instructions. The session path resolves the asset from +58h and the property via 200F5E0 / 2012F90. Both unwind ranges through +1C3 use the same positions. The first index is zero. At +197 the private increment skips 169 and supplies 192 to both the termination comparison and the next bounds check. Set bits select the GUID range at +1D0. For each GUID, 261BD0 / 264EC0 looks up the WORD key in the session directory at +3E0 and passes the QWORD at node+14h to 886C20 / 88A570. A missing result skips delivery. A nonzero mode calls 2F07F0 / 2F3AE0 and zero calls 2F0930 / 2F3C20.
+
+At UI +796 the current WORD comes from TLS+1574h. The private +7A4 comparison admits 170 through 191 and retains the original unsigned branch to +907 for 169, negatives and overflow. The bit at +1E8 selects +7CF (consider effect GUIDs) or +8B9 (finish list).
+
+Local participant/build-season3-tests.log on each profile covers 600 original and extended calls from XML masks with bit 169 deliberately set, empty and two-GUID vectors, both modes, prepared directory and simulated object resolution including absent targets. The 4,608 ordered deliveries end at simulated effect services. Another 205,184 UI decisions run from +796 to the three exits with single bits and every WORD on an all-ones mask. This verifies selection only. Actual effects, error handling beyond +907 and displayed rows remain untested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

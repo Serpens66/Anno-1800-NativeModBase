@@ -1670,4 +1670,28 @@ IncidentProgress PROC
 stock:
     jmp qword ptr [IncidentProgressOriginal]
 IncidentProgress ENDP
+
+; SeasonEffects +197h replaces INC R14W / MOV EAX,169. The first
+; iteration always starts at zero. Skip the reserved bit even if set.
+EXTERN SeasonCompare:QWORD
+SeasonNext PROC
+    inc r14w
+    cmp r14w,169
+    jne seasonLimit
+    inc r14w
+seasonLimit:
+    mov eax,192
+    jmp qword ptr [SeasonCompare]
+SeasonNext ENDP
+
+; The UI uses a sign-extended TLS WORD. Keep the original unsigned JAE
+; and its error path for the reserved value, negatives and overflow.
+EXTERN SeasonBranch:QWORD
+SeasonUiLimit PROC
+    cmp rdx,169
+    je seasonChecked
+    cmp rdx,192
+seasonChecked:
+    jmp qword ptr [SeasonBranch]
+SeasonUiLimit ENDP
 END
