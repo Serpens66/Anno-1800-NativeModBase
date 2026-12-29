@@ -6,6 +6,7 @@
 #include <atomic>
 #ifdef NEE_FIXED_REGION_TRIAL
 #include "fixed_menu_callback.h"
+#include "tracker_callback.h"
 #endif
 
 static_assert(NMB_FIXED_UNIQUE_COUNT == 89);
@@ -39,8 +40,11 @@ bool RequestDifficulty(const NmbApi* api) {
 uint32_t __cdecl ReceiveFixedMenu(const NmbEvent* event,void*) noexcept {
     // Success is the synchronous record submission, never a policy vote.
     if (event && event->size>=sizeof *event && event->sequence && event->capability &&
-        !std::strcmp(event->capability,NMB_CAP_FIXED_REGION_MENUS))
-        nee::FixedMenuCallback(event->payload,event->payload_size);
+        !std::strcmp(event->capability,NMB_CAP_FIXED_REGION_MENUS)) {
+        if (event->payload_size==sizeof(NmbTrackerState))
+            nee::TrackerCallback(event->payload,event->payload_size);
+        else nee::FixedMenuCallback(event->payload,event->payload_size);
+    }
     return NMB_VOTE_NONE;
 }
 
@@ -111,7 +115,12 @@ int __cdecl Initialize(const NmbApi* api) {
     const bool battle = api->begin_group("battle") &&
         api->submit_group(NmbRequestFixedBattle(api) ? 1 : 0);
     if (!battle) api->log("serp.nativeenumextensions: fixed AttackType and AttackableType unavailable");
-    return parent || popups || battle ? 1 : 0;
+    static_assert(NMB_FIXED_QUEST_CATEGORY_COUNT==111 && NMB_FIXED_TRACKER_CATEGORY_COUNT==116 &&
+                  NMB_FIXED_BOOK_CATEGORY_COUNT==115);
+    const bool quests = api->begin_group("quests") &&
+        api->submit_group(NmbRequestFixedQuests(api) ? 1 : 0);
+    if (!quests) api->log("serp.nativeenumextensions: fixed QuestCategory, QuestTrackerCategory and QuestBookCategory unavailable");
+    return parent || popups || battle || quests ? 1 : 0;
 }
 
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,

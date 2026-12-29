@@ -2,7 +2,7 @@
 
 ## Fixed slots
 
-Start with the [modder guide](modding.md) for installation, the activation log, XML examples for all eleven categories and save precautions. The historical registration examples at the end of this file apply only to earlier builds.
+Start with the [modder guide](modding.md) for installation, the activation log, XML examples for all fourteen categories and save precautions. The historical registration examples at the end of this file apply only to earlier builds.
 
 Experimental single-player module for Ubisoft 34203 and Steam 34201. Use the matching [host](../NativeModBase/README.md#enum-extensions-and-socket-support) on every load. Test on copies of Vanilla saves. Saves from the earlier demo and dynamic builds have no migration path. The current module ignores `enums.xml`.
 
@@ -21,6 +21,11 @@ Use the numbered value directly in the existing XML field. Two mods using the sa
 | DifficultyCategory | Mod1–Mod66 | 33–98, XML choices indexed from 0 |
 | AttackType | Mod1–Mod122 | 6–127 |
 | AttackableType | Mod1–Mod27 | 5–31 |
+| QuestCategory | Mod1–Mod111 | 16–126 |
+| QuestTrackerCategory | Mod1–Mod116 | 11–126 |
+| QuestBookCategory | Mod1–Mod115 | 11–125 |
+
+[Quest groups](modding.md#quest-groups) share `enum.quests.fixed.v1`. Keep the matching host and module installed. A changed tracker preference adds a versioned wrapper to the existing save record. Earlier versions cannot read the wrapped data. See [tracker preferences](modding.md#quest-groups) before upgrading.
 
 [Attack rules](modding.md#attack-rules) use the shared capability `enum.battle.fixed.v1`. Both categories activate together. The target mask has 32 bits. The attack range keeps the highest ordinary index within a signed byte and preserves the separate AI all-types value.
 

@@ -32,6 +32,8 @@
 #include "popup_table.h"
 #include "difficulty_provider.h"
 #include "battle_table.h"
+#include "quest_table.h"
+#include "quest_archive.h"
 #ifndef NMB_ENUM_TREES
 #define NMB_ENUM_TREES
 #endif
@@ -538,6 +540,8 @@ void Initialize() {
          NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Fixed DifficultyCategory Mod1 to Mod66. Single-player.",NMB_VOTE_NONE},
         {NMB_CAP_FIXED_BATTLE,nmb::battle::prepare,nmb::battle::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Fixed AttackType Mod1 to Mod122 and AttackableType Mod1 to Mod27. Single-player.",NMB_VOTE_NONE},
+        {NMB_CAP_FIXED_QUESTS,nmb::quests::prepare,nmb::quests::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Fixed QuestCategory Mod1 to Mod111, QuestTrackerCategory Mod1 to Mod116 and QuestBookCategory Mod1 to Mod115. Single-player.",NMB_VOTE_NONE},
         {NMB_CAP_FIXED_POPUPS,nmb::popups::prepare,
          +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Fixed GenericPopup Mod1 to Mod60. Single-player.",NMB_VOTE_NONE},
@@ -952,6 +956,15 @@ void Initialize() {
             unavailableEnum(NMB_CAP_FIXED_BATTLE);
         }
     }
+    if (policies.wants(NMB_CAP_FIXED_QUESTS)) {
+        auto claims=reserved;
+        if (nmb::quests::claim(base,steam,hooks,&claims,bool(regional),policies.wants(NMB_CAP_FIXED_BATTLE)))
+            reserved=std::move(claims);
+        else {
+            Log("QuestCategory, QuestTrackerCategory and QuestBookCategory unavailable; conflicting host reservation\r\n");
+            unavailableEnum(NMB_CAP_FIXED_QUESTS);
+        }
+    }
     if (policies.wants(NMB_CAP_FIXED_POPUPS)) {
         auto claims=reserved;
         if (nmb::popups::claim(base,steam,hooks,&claims,associated)) reserved=std::move(claims);
@@ -1004,6 +1017,11 @@ void Initialize() {
     }
     if (policies.wants(NMB_CAP_FIXED_BATTLE) && !nmb::battle::claim(base,steam,hooks,nullptr,bool(regional))) {
         reportCapabilities("battle_ownership_rejected");
+        return;
+    }
+    if (policies.wants(NMB_CAP_FIXED_QUESTS) &&
+        !nmb::quests::claim(base,steam,hooks,nullptr,bool(regional),policies.wants(NMB_CAP_FIXED_BATTLE))) {
+        reportCapabilities("quests_ownership_rejected");
         return;
     }
     if (policies.wants(NMB_CAP_FIXED_POPUPS) && !nmb::popups::claim(base,steam,hooks,nullptr,associated)) {
@@ -1277,6 +1295,37 @@ void Initialize() {
         } else if (!plan.written_ && plan.restored_ && status!=MH_UNKNOWN) {
             unavailableEnum(NMB_CAP_FIXED_BATTLE);
             Log("AttackType and AttackableType unavailable; startup edit rejected\r\n");
+            status=fixedDemandMatches()?MH_OK:MH_UNKNOWN;
+        } else status=MH_UNKNOWN;
+    }
+    if (status==MH_OK && policies.wants(NMB_CAP_FIXED_QUESTS)) {
+        phase="fixed_quests_startup_failed";
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+        if (regionsActive) {
+            namespace tracker=nmb::quests::settings;
+            namespace world=nmb::enum_archive::live;
+            namespace player=nmb::region::property_hooks::selection;
+            tracker::load=[](uint8_t* bits) noexcept {
+                const auto view=world::currentArchive();
+                if (!bits || !player::soloMenuWorld(view)) return false;
+                const auto peer=player::menuPeer();
+                return peer && world::trackerState(view,*peer,bits);
+            };
+            tracker::save=[](unsigned slot,bool minimized) noexcept {
+                const auto view=world::currentArchive();
+                if (!player::soloMenuWorld(view)) return false;
+                const auto peer=player::menuPeer();
+                return peer && world::trackerState(view,*peer,nullptr,slot,minimized);
+            };
+        } else Log("Quest tracker persistence unavailable without fixed Region menus\r\n");
+#endif
+        nmb::quests::Plan plan(base,steam,patches);
+        status=plan.build()?NmbStartupEdit(plan.apply,&plan):MH_ERROR_MEMORY_ALLOC;
+        if (status==MH_OK && plan.matches()) {
+            Log("QuestCategory, QuestTrackerCategory and QuestBookCategory installed before registry publication; 127, 127 and 126 entries ready\r\n");
+        } else if (!plan.written_ && plan.restored_ && status!=MH_UNKNOWN) {
+            unavailableEnum(NMB_CAP_FIXED_QUESTS);
+            Log("QuestCategory, QuestTrackerCategory and QuestBookCategory unavailable; startup edit rejected\r\n");
             status=fixedDemandMatches()?MH_OK:MH_UNKNOWN;
         } else status=MH_UNKNOWN;
     }

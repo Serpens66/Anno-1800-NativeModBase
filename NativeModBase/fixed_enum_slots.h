@@ -46,5 +46,8 @@ inline constexpr Range popups{1,67,NMB_FIXED_POPUP_COUNT};
 inline constexpr std::uint32_t firstPopupId=95;
 inline constexpr Range attacks{1,6,NMB_FIXED_ATTACK_COUNT};
 inline constexpr Range attackables{1,5,NMB_FIXED_ATTACKABLE_COUNT};
+inline constexpr Range questCategories{1,16,NMB_FIXED_QUEST_CATEGORY_COUNT};
+inline constexpr Range trackerCategories{1,11,NMB_FIXED_TRACKER_CATEGORY_COUNT};
+inline constexpr Range bookCategories{1,11,NMB_FIXED_BOOK_CATEGORY_COUNT};
 inline constexpr Range difficulty{1,33,NMB_FIXED_DIFFICULTY_COUNT};
 }

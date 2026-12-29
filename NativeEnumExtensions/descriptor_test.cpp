@@ -23,12 +23,14 @@ bool fixedNames() {
         check(items,21,41,43) && check(regions,4,27,8) && firstRegionId==12 &&
         check(festivals,1,7,25) && firstFestivalId==58 &&
         check(attacks,1,122,6) && check(attackables,1,27,5) &&
+        check(questCategories,1,111,16) && check(trackerCategories,1,116,11) && check(bookCategories,1,115,11) &&
         check(popups,1,60,67) && firstPopupId==95 && check(difficulty,1,66,33) &&
         !unique.name(0,shortName) && !shortName[0];
 }
 
 enum Feature : unsigned { Parent=1, Types=2, Sockets=4, Trees=8, Items=16, Menus=32,
-    Festivals=64, Popups=128, Difficulty=256, Battle=512, Base=Parent|Types|Sockets|Trees|Items, Regional=Base|Menus, All=Regional|Festivals|Popups|Difficulty|Battle };
+    Festivals=64, Popups=128, Difficulty=256, Battle=512, Quests=1024, Base=Parent|Types|Sockets|Trees|Items,
+    Regional=Base|Menus, Independent=Popups|Battle|Quests, All=Regional|Festivals|Difficulty|Independent };
 struct Group { const char* name; unsigned feature,required; };
 constexpr Group groups[]{
     {"module-parent",Parent,Parent},
@@ -40,7 +42,8 @@ constexpr Group groups[]{
     {"festivals",Festivals,Festivals},
     {"popups",Popups,Popups},
     {"difficulty",Difficulty,Base|Difficulty},
-    {"battle",Battle,Battle}
+    {"battle",Battle,Battle},
+    {"quests",Quests,Quests}
 };
 NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_MODULE_PARENT,1,NMB_VOTE_NONE,0,0,nullptr},
@@ -52,10 +55,11 @@ NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_FESTIVALS,1,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_POPUPS,1,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_DIFFICULTY,1,NMB_VOTE_NONE,0,0,nullptr},
-    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_BATTLE,1,NMB_VOTE_NONE,0,0,nullptr}
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_BATTLE,1,NMB_VOTE_NONE,0,0,nullptr},
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_QUESTS,1,NMB_VOTE_NONE,0,0,nullptr}
 };
 unsigned active{},pending{},rejectIn{},rejectBit{Parent};
-bool unexpectedRequest{},legacyOnly{},legacyId{},missingMenu{},missingFestivals{};
+bool unexpectedRequest{},legacyOnly{},legacyId{},missingMenu{},missingFestivals{},missingQuests{};
 const Group* group{};
 uint64_t __cdecl Begin(const char* id) {
     if (group || !id) return 0;
@@ -86,12 +90,42 @@ const NmbCapability* __cdecl Find(const char* id) {
         if (strcmp(id,cap.id)) continue;
         if (missingMenu && !strcmp(id,NMB_CAP_FIXED_REGION_MENUS)) return nullptr;
         if (missingFestivals && !strcmp(id,NMB_CAP_FIXED_FESTIVALS)) return nullptr;
+        if (missingQuests && !strcmp(id,NMB_CAP_FIXED_QUESTS)) return nullptr;
         if (legacyOnly && &cap!=caps) return nullptr;
         return &cap;
     }
     // The menu capability does not require dynamic sources or the general archive.
     unexpectedRequest=true;
     return nullptr;
+}
+NmbPolicy menuPolicy{};
+bool trackerDispatch() {
+    if (!menuPolicy) return false;
+    static unsigned calls;
+    NmbTrackerState request{};
+    request.header={sizeof request,1,NMB_ENUM_FIXED_MENU,0,1,1,0,0,nullptr,
+        [](void* data,uint32_t bytes)->int {return ++calls==1 && !data && !bytes;},
+        nullptr,
+        [](const void* data,uint32_t bytes,const NmbEnumRoute* routes,uint32_t count)->int {
+            return ++calls==3 && !data && !bytes && !routes && !count;
+        }};
+    request.submit_bits=[](const uint8_t* bits,uint32_t count)->int {
+        if (++calls!=2 || !bits || count!=15) return 0;
+        for (unsigned i=0;i<count;++i) if (bits[i]) return 0;
+        return 1;
+    };
+    NmbEvent event{sizeof event,sizeof request,NMB_CAP_FIXED_REGION_MENUS,1,&request};
+    const auto ignored=[&] { return menuPolicy(&event,nullptr)==NMB_VOTE_NONE && !calls; };
+    request.header.phase=NMB_ENUM_PIN;
+    if (!ignored()) return false;
+    request.header.phase=NMB_ENUM_FIXED_MENU;
+    event.payload_size--;
+    if (!ignored()) return false;
+    event.payload_size++;
+    request.header.size--;
+    if (!ignored()) return false;
+    request.header.size++;
+    return menuPolicy(&event,nullptr)==NMB_VOTE_NONE && calls==3;
 }
 int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) {
     if (legacyId && !strcmp(id,NMB_CAP_FIXED_UNIQUE_TYPES)) { unexpectedRequest=true; return 0; }
@@ -100,6 +134,7 @@ int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) {
     const unsigned bit=groups[found-caps].feature;
     if ((pending & bit) || (bit==rejectBit && rejectIn==group->feature)) return 0;
     if (policy(nullptr,user)!=NMB_VOTE_NONE) return 0;
+    if (bit==Menus) menuPolicy=policy;
     pending|=bit;
     return 1;
 }
@@ -142,7 +177,7 @@ int wmain(int argc, wchar_t** argv) {
     if (!check(Parent)) return 9;
     legacyOnly=false;
     legacyId=true;
-    if (!check(Parent|Popups|Battle)) return 16;
+    if (!check(Parent|Independent)) return 16;
     legacyId=false;
     if (!check(All^Difficulty)) return 21;
     incomplete.size=sizeof extended;
@@ -152,14 +187,17 @@ int wmain(int argc, wchar_t** argv) {
         [](int32_t,NmbDifficultyResult*) -> int { return 0; }};
     extended.difficulty=&table;
     missingMenu=true;
-    if (!check(Base|Popups|Difficulty|Battle)) return 17;
+    if (!check(Base|Difficulty|Independent)) return 17;
     missingMenu=false;
     missingFestivals=true;
-    if (!check(Regional|Popups|Difficulty|Battle)) return 20;
+    if (!check(Regional|Difficulty|Independent)) return 20;
     missingFestivals=false;
-    constexpr unsigned fallback[]{Popups|Battle,Parent|Popups|Battle,Parent|Types|Popups|Battle,
-        (Base^Trees)|Popups|Battle,(Base^Items)|Popups|Battle,Base|Popups|Difficulty|Battle,
-        Regional|Popups|Difficulty|Battle,All^Popups,All^Difficulty,All^Battle};
+    missingQuests=true;
+    if (!check(All^Quests)) return 24;
+    missingQuests=false;
+    constexpr unsigned fallback[]{Independent,Parent|Independent,Parent|Types|Independent,
+        (Base^Trees)|Independent,(Base^Items)|Independent,Base|Difficulty|Independent,
+        Regional|Difficulty|Independent,All^Popups,All^Difficulty,All^Battle,All^Quests};
     static_assert(sizeof(fallback)/sizeof(*fallback)==sizeof(caps)/sizeof(*caps));
     for (auto& cap:caps) {
         const auto index=&cap-caps;
@@ -183,7 +221,7 @@ int wmain(int argc, wchar_t** argv) {
     for (const auto& dependency:groups) {
         if (!(dependency.feature & Regional)) continue;
         rejectBit=dependency.feature;
-        if (!check(Base|Popups|Difficulty|Battle)) return 18;
+        if (!check(Base|Difficulty|Independent)) return 18;
     }
     rejectIn=0;
     rejectIn=Difficulty;
@@ -193,6 +231,11 @@ int wmain(int argc, wchar_t** argv) {
         if (!check(All^Difficulty)) return 22;
     }
     rejectIn=0;
+    // A standalone quest request succeeds even without the shared XML readers' other clients.
+    for (auto& cap:caps) if (strcmp(cap.id,NMB_CAP_FIXED_QUESTS)) cap.state=NMB_CAP_UNAVAILABLE;
+    if (!check(Quests)) return 23;
+    for (auto& cap:caps) cap.state=NMB_CAP_PREPARED;
     if (!check(All)) return 14;
+    if (!trackerDispatch()) return 25;
     return mod->init(&incomplete)==0 && active==All && !group && !pending && !unexpectedRequest ? 0 : 15;
 }

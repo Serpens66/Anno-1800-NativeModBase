@@ -44,6 +44,11 @@ static inline int NmbRequestUniqueTypes(const NmbApi* api) {
 #define NMB_CAP_FIXED_BATTLE "enum.battle.fixed.v1"
 #define NMB_FIXED_ATTACK_COUNT 122u
 #define NMB_FIXED_ATTACKABLE_COUNT 27u
+/* Request all three quest domains at startup. Each has its own ModN positions. */
+#define NMB_CAP_FIXED_QUESTS "enum.quests.fixed.v1"
+#define NMB_FIXED_QUEST_CATEGORY_COUNT 111u
+#define NMB_FIXED_TRACKER_CATEGORY_COUNT 116u
+#define NMB_FIXED_BOOK_CATEGORY_COUNT 115u
 
 static inline int NmbRequestFixedTable(const NmbApi* api,const char* id) {
     const NmbCapability* cap;
@@ -65,6 +70,9 @@ static inline int NmbRequestFixedTrees(const NmbApi* api) {
 }
 static inline int NmbRequestFixedBattle(const NmbApi* api) {
     return NmbRequestFixedTable(api,NMB_CAP_FIXED_BATTLE);
+}
+static inline int NmbRequestFixedQuests(const NmbApi* api) {
+    return NmbRequestFixedTable(api,NMB_CAP_FIXED_QUESTS);
 }
 static inline int NmbRequestFixedPopups(const NmbApi* api) {
     return NmbRequestFixedTable(api,NMB_CAP_FIXED_POPUPS);

@@ -23,6 +23,7 @@ struct HostField { std::size_t offset; };
 #include "region.def"
 #include "place.def"
 #include "match.def"
+#include "quests.def"
 #undef NMB_END
 #undef NMB_FIELD
 #undef NMB_LAYOUT

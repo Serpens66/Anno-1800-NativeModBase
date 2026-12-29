@@ -169,11 +169,14 @@ bool reviseMenus(const ArchiveView view,Edit edit,bool keepIdentical=false) noex
                    row->second.bytes.size()>NMB_ENUM_RECORD_LIMIT) return false;
         std::vector<uint8_t> updated;
         if (!edit(MenuInput{dir->generation,dir->receipt,row->second.bytes},updated) ||
-            updated.empty() || updated.size()>NMB_ENUM_RECORD_LIMIT) return false;
+            updated.size()>NMB_ENUM_RECORD_LIMIT) return false;
         if (keepIdentical && updated==row->second.bytes) {
             std::scoped_lock lock(guard,src::pass.lock);
             return matches();
         }
+        // An identical empty read above never creates a record. Edits must
+        // still supply a complete, nonempty replacement.
+        if (updated.empty()) return false;
         // Encode into separate host storage before taking the locks again.
         row->second.bytes=std::move(updated);
         auto next=std::make_shared<sd::Snapshot>();

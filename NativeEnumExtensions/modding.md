@@ -15,6 +15,9 @@ Use a name such as `Mod21` directly in your XML. Choose the category by what you
 | [Add setup choices](#difficulty-options) | DifficultyCategory | Mod1–Mod66 | 66 | `enum.difficulty.fixed.v1` |
 | [Define a weapon group](#attack-rules) | AttackType | Mod1–Mod122 | 122 | `enum.battle.fixed.v1` |
 | [Define a target group](#attack-rules) | AttackableType | Mod1–Mod27 | 27 | `enum.battle.fixed.v1` |
+| [Classify a quest](#quest-groups) | QuestCategory | Mod1–Mod111 | 111 | `enum.quests.fixed.v1` |
+| [Group quests in the tracker](#quest-groups) | QuestTrackerCategory | Mod1–Mod116 | 116 | `enum.quests.fixed.v1` |
+| [Group quests in the book](#quest-groups) | QuestBookCategory | Mod1–Mod115 | 115 | `enum.quests.fixed.v1` |
 
 ## Before loading a save
 
@@ -268,6 +271,52 @@ Ubisoft 34203 used the regular module with eleven pirate objects and a player sh
 With automatic fire disabled, orders on the harbour building for Warship and Mod1, on Mod27 for HarbourTower and on Mod1 for Mod122 produced no corresponding primary or shot. Allowed orders then fired. With split permissions the primary group took no explosion damage. With matching permissions, splash reached Ship, Mod1 and Mod27 in separate runs. Selecting an enemy alone does not guarantee a shot. The HarbourTower test needed a short approach in one run.
 
 Both a live automatic attack and a saved player order resumed against the same Mod27 object after loading. The latter reduced its HP from 4,128 to 4,092 in the first observed salvo. The [native audit](../Documentation/reverse-engineering/paired-combat-types.md) and offline tests cover both builds. Invalid numbers, the full permission matrix and danger queries were checked offline. Steam gameplay, AI route choices, multiplayer and saves with missing definitions remain unverified.
+
+## Quest groups
+
+Check for `enum.quests.fixed.v1` before using any of the three categories. The two scene assignments affect every quest with that source category. To move one quest without moving the others, give it its own free QuestCategory first.
+
+This example assigns quest 151354 to **Mod111**. The tracker looks up Mod111 in its assignment table and displays group **Mod116**. The book independently looks up Mod111 and displays group **Mod115**. The two headings use existing text GUIDs from the test fixture. Replace the quest and text GUIDs for your mod.
+
+```xml
+<ModOps>
+  <ModOp Type="merge" GUID="151354" Path="/Values/Quest">
+    <QuestCategory>Mod111</QuestCategory>
+  </ModOp>
+  <ModOp Type="merge" GUID="500060" Path="/Values/QuestTrackerScene">
+    <QuestCategoryAssignment>
+      <Mod111><Category>Mod116</Category></Mod111>
+    </QuestCategoryAssignment>
+    <QuestCategories>
+      <Mod116>
+        <Icon>2415</Icon>
+        <CategoryHeadline>410040</CategoryHeadline>
+      </Mod116>
+    </QuestCategories>
+  </ModOp>
+  <ModOp Type="merge" GUID="500919" Path="/Values/QuestBookScene">
+    <QuestBookCategoryAssignment>
+      <Mod111><Category>Mod115</Category></Mod111>
+    </QuestBookCategoryAssignment>
+    <QuestBookCategories>
+      <Mod115><Text>6065</Text></Mod115>
+    </QuestBookCategories>
+  </ModOp>
+</ModOps>
+```
+
+- **Keeping existing groups.** Use `<Category>Optional</Category>` in both assignments for the usual side group. You can omit the two heading definitions in that case. For Sunken Treasures the tracker expects `SunkenTreasures` and the book expects `SunkenTreasure`.
+- **Missing assignments.** Specify both destinations. An omitted assignment can inherit an existing value or default to Main. An unrecognized name retains the previous value. Avoid `[NONE]` as a destination. The extended scene view redirects out-of-range destinations to Optional to keep the array index valid.
+- **Quest behavior.** Existing activation, objectives, tracker visibility and book visibility still apply. New categories do not grant campaign progression, special DLC behavior or RandomQuest sounds. The game resolves active quests against the installed definitions on load. Changing a mapping can regroup existing quests. Completed side quests can disappear from history.
+- **Evidence.** Both offline images passed the name and boundary tests. The scene tests check assignment and heading storage. In the Ubisoft single-player test, changing only QuestCategory moved the quest according to both assignments. Changing only the tracker or only the book left the other view unchanged. Both quests remained selectable after reopening the book and loading. Completing one removed its entry and left the other objective intact. No visible effect is established for Icon, QuestTypes/Name or QuestMinimaptoken. Keep a separate backup for these tests.
+
+### Remembering collapsed groups
+
+The tracker uses the same fixed group number for every quest in that group. Collapsing Mod1 applies to the whole group. Mod116 is independent. A new playthrough or an old save without tracker preferences starts with the additional groups expanded. A game saved while a group is collapsed can remember that preference for the current player even if the group later has no active quests. The quest book has its own assignments and does not use this flag.
+
+The Ubisoft 34203 test ran two quests together. The first used Mod1 in all three categories. The second used QuestCategory Mod111, tracker Mod116 and book Mod115. After a game restart Mod1 remained open and Mod116 remained closed. Both objectives retained their progress. Another save restored a closed Mod1 next to an open Vanilla Optional group. Offline tests cover every extra group. The live test does not measure scrolling or performance with all groups populated. Steam 34201 was checked offline only.
+
+Saving preferences requires the matching host and the active fixed Region menu provider (`enum.region.fixed.menus.v1`). The first change adds 252 bytes to the uncompressed module record (NEET v1). This size is fixed whether one group or all 116 groups are collapsed. Opening the tracker alone leaves an absent record absent. The eleven original preferences stay in their own game fields. Keep the current module installed when loading these saves. Older versions only understand NEEM and NEEC and cannot read the wrapped menu or difficulty data. Keep a backup from before the first change if you intend to revert.
 
 ## Difficulty options
 

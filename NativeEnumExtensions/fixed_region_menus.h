@@ -62,13 +62,58 @@ inline Status EncodeFixedRecord(const DifficultyChoices& choices,
     return Status::Ok;
 }
 
+// NEET v1 wraps at most one complete NEEM or NEEC. No nested tracker
+// records. Persist an all-clear row set after the last bit was cleared.
+using TrackerBits=std::array<std::uint8_t,NMB_TRACKER_BYTES>;
+using TrackerRows=std::array<TrackerBits,RegionMenus::peers>;
+static_assert(RegionMenus::peers==16 && NMB_TRACKER_BYTES==15 &&
+              nmb::fixed_slots::trackerCategories.count==116);
+inline constexpr size_t trackerPrefix=8+RegionMenus::peers*NMB_TRACKER_BYTES;
+
+inline Status EncodeFixedRecord(const DifficultyChoices& choices,std::span<const SavedMenu> menus,
+                                const std::optional<TrackerRows>& trackers,Bytes& output) {
+    if (!trackers) return EncodeFixedRecord(choices,menus,output);
+    Bytes previous;
+    if (!menus.empty() || choices!=DifficultyChoices{}) {
+        auto status=EncodeFixedRecord(choices,menus,previous);
+        if (status!=Status::Ok) return status;
+    }
+    if (previous.size()>NMB_ENUM_RECORD_LIMIT-trackerPrefix-4) return Status::Full;
+    Bytes bytes{'N','E','E','T'};
+    bytes.reserve(trackerPrefix+previous.size()+4);
+    menu_wire::Put(bytes,1);
+    for (const auto& row:*trackers) {
+        if (row.back()&0xf0) return Status::InvalidEntry;
+        bytes.insert(bytes.end(),row.begin(),row.end());
+    }
+    bytes.insert(bytes.end(),previous.begin(),previous.end());
+    menu_wire::Put(bytes,menu_wire::Checksum(bytes));
+    output.swap(bytes);
+    return Status::Ok;
+}
+
 inline Status DecodeFixedRecord(std::span<const std::uint8_t> bytes,
-                                DifficultyChoices& choices,std::vector<SavedMenu>& menus) {
+                                DifficultyChoices& choices,std::vector<SavedMenu>& menus,
+                                std::optional<TrackerRows>* trackers=nullptr) {
     using menu_wire::Word;
     if (bytes.size()<16 || bytes.size()>NMB_ENUM_RECORD_LIMIT) return Status::Malformed;
+    std::optional<TrackerRows> state;
+    if (Word(bytes)==0x5445454e) {
+        if (Word(bytes.subspan(4))!=1) return Status::UnsupportedVersion;
+        if (bytes.size()<trackerPrefix+4 ||
+            menu_wire::Checksum(bytes.first(bytes.size()-4))!=Word(bytes.last(4))) return Status::Malformed;
+        auto data=bytes.subspan(8);
+        for (auto& row:state.emplace()) {
+            std::copy_n(data.begin(),row.size(),row.begin());
+            if (row.back()&0xf0) return Status::InvalidEntry;
+            data=data.subspan(row.size());
+        }
+        bytes=bytes.subspan(trackerPrefix,bytes.size()-trackerPrefix-4);
+        if (!bytes.empty() && bytes.size()<16) return Status::Malformed;
+    }
     DifficultyChoices parsed{};
     std::vector<SavedMenu> rows;
-    if (Word(bytes)==0x4345454e) {
+    if (!bytes.empty() && Word(bytes)==0x4345454e) {
         if (Word(bytes.subspan(4))!=1) return Status::UnsupportedVersion;
         const auto count=Word(bytes.subspan(8));
         if (!count || count>parsed.size() || 3*count>bytes.size()-16 ||
@@ -87,6 +132,7 @@ inline Status DecodeFixedRecord(std::span<const std::uint8_t> bytes,
         auto status=DecodeFixedMenus(bytes,rows);
         if (status!=Status::Ok) return status;
     }
+    if (trackers) *trackers=state;
     choices=parsed;
     menus.swap(rows);
     return Status::Ok;
@@ -99,7 +145,8 @@ bool UpdateFixedMenu(std::optional<std::span<const std::uint8_t>> input,
                      std::uint32_t peer,std::uint32_t regionId,bool create,Apply apply,Bytes& output) {
     std::vector<SavedMenu> rows;
     DifficultyChoices choices{};
-    if (input && DecodeFixedRecord(*input,choices,rows)!=Status::Ok) return false;
+    std::optional<TrackerRows> trackers;
+    if (input && DecodeFixedRecord(*input,choices,rows,&trackers)!=Status::Ok) return false;
     SavedMenu key{peer,regionId,{}};
     if (!menu_wire::ValidMenu(nullptr,nullptr,key)) return false;
     auto row=std::lower_bound(rows.begin(),rows.end(),std::pair{peer,regionId},
@@ -115,6 +162,6 @@ bool UpdateFixedMenu(std::optional<std::span<const std::uint8_t>> input,
     }
     if (exists) row->value=std::move(key.value);
     else rows.insert(row,std::move(key));
-    return EncodeFixedRecord(choices,rows,output)==Status::Ok;
+    return EncodeFixedRecord(choices,rows,trackers,output)==Status::Ok;
 }
 }

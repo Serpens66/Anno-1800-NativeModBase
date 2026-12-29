@@ -1,10 +1,156 @@
 #include "region_menus.h"
+#include "tracker_callback.h"
+#include "difficulty_callback.h"
 #include "test_unique_names.h"
 #include <cstdio>
 
 #define CHECK(test) do { if (!(test)) { std::printf("failure line %d\n",__LINE__); return 1; } } while(false)
 
+namespace tracker_test {
+using namespace nee::saved;
+Bytes input,output;
+TrackerBits submitted{};
+unsigned step{},reject{};
+int __cdecl copy(void* data,uint32_t count) {
+    if (++step!=1 || reject==step || count!=input.size() || bool(data)!=bool(count)) return 0;
+    if (count) std::memcpy(data,input.data(),count);
+    return 1;
+}
+int __cdecl submit(const uint8_t* bits,uint32_t count) {
+    if (++step!=2 || reject==step || !bits || count!=15) return 0;
+    std::copy_n(bits,count,submitted.begin());
+    return 1;
+}
+int __cdecl freeze(const void* data,uint32_t count,const NmbEnumRoute* routes,uint32_t n) {
+    if (++step!=3 || reject==step || routes || n || bool(data)!=bool(count)) return 0;
+    output.resize(count);
+    if (count) std::memcpy(output.data(),data,count);
+    return 1;
+}
+bool invoke(unsigned peer=0,unsigned mode=0,unsigned slot=0,unsigned minimized=0) {
+    step=0;
+    submitted.fill(0xff);
+    NmbTrackerState event{};
+    event.header={sizeof event,1,NMB_ENUM_FIXED_MENU,0,1,1,input.empty()?0u:1u,
+        static_cast<uint32_t>(input.size()),nullptr,copy,nullptr,freeze};
+    event.peer=peer;
+    event.mode=mode;
+    event.slot=slot;
+    event.minimized=minimized;
+    event.submit_bits=submit;
+    const auto original=event;
+    return nee::TrackerCallback(&event,sizeof event) && step==3 &&
+        !std::memcmp(&event,&original,sizeof event);
+}
+int run() {
+    CHECK(invoke() && output.empty() && submitted==TrackerBits{});
+    CHECK(invoke(0,1) && output.empty());
+    CHECK(invoke(15,1,115,1) && submitted.back()==8);
+    Bytes golden(252);
+    std::memcpy(golden.data(),"NEET",4);
+    golden[4]=1;
+    golden[247]=8;
+    golden[248]=0x1b;
+    golden[249]=0xe7;
+    golden[250]=0x28;
+    golden[251]=0xd6;
+    CHECK(output==golden);
+    input=golden;
+    CHECK(invoke(15) && output==golden && submitted.back()==8);
+    CHECK(invoke(0) && output==golden && submitted==TrackerBits{});
+    CHECK(invoke(15,1,115,1) && output==golden);
+    CHECK(invoke(15,1,115,0) && submitted==TrackerBits{} && output.size()==252);
+    input=output;
+    CHECK(invoke(15) && submitted==TrackerBits{} && output==input);
+    for (unsigned peer=0;peer<16;++peer) {
+        TrackerBits expected{};
+        for (unsigned slot=0;slot<116;++slot) {
+            expected[slot/8]|=static_cast<uint8_t>(1u<<(slot%8));
+            CHECK(invoke(peer,1,slot,1) && submitted==expected);
+            input=output;
+        }
+    }
+    for (unsigned peer=0;peer<16;++peer) {
+        CHECK(invoke(peer) && output==input && submitted.back()==15);
+        for (unsigned i=0;i<14;++i) CHECK(submitted[i]==255);
+    }
+    CHECK(!invoke(16) && !step);
+    CHECK(!invoke(0,2) && !step);
+    CHECK(!invoke(0,0,1) && !step);
+    CHECK(!invoke(0,0,0,1) && !step);
+    CHECK(!invoke(0,1,116) && !step);
+    CHECK(!invoke(0,1,0,2) && !step);
+    for (reject=1;reject<=3;++reject) CHECK(!invoke(0,1,0,0) && step==reject && output==input);
+    reject=0;
+    auto damaged=[](Bytes bytes,bool repair) {
+        if (repair) {
+            bytes.resize(bytes.size()-4);
+            menu_wire::Put(bytes,menu_wire::Checksum(bytes));
+        }
+        input=bytes;
+        return !invoke() && step==1;
+    };
+    auto bad=golden;
+    bad[8]^=1;
+    CHECK(damaged(bad,false));
+    bad=golden;
+    bad[247]=16;
+    CHECK(damaged(bad,true));
+    bad=golden;
+    bad[4]=2;
+    CHECK(damaged(bad,true));
+    bad=golden;
+    bad.pop_back();
+    CHECK(damaged(bad,true));
+    bad=golden;
+    bad.insert(bad.begin()+248,golden.begin(),golden.end());
+    CHECK(damaged(bad,true));
+    std::vector<SavedMenu> rows{{1,12,{}}};
+    DifficultyChoices choices{};
+    for (unsigned variant=1;variant<=3;++variant) {
+        if (variant&2) choices[65]=std::uint16_t{0};
+        const auto menus=(variant&1)?rows:std::vector<SavedMenu>{};
+        CHECK(EncodeFixedRecord(choices,menus,input)==Status::Ok);
+        CHECK(invoke() && output==input && submitted==TrackerBits{});
+        CHECK(invoke(0,1,0,1) && output.size()==input.size()+252 &&
+              std::equal(input.begin(),input.end(),output.begin()+248));
+        input=output;
+        CHECK(UpdateFixedMenu(std::span<const uint8_t>(input),1,12,true,
+            [](RegionMenu& menu,bool){menu.lockPosition=42;return true;},output));
+        input=output;
+        CHECK(invoke() && submitted[0]==1 && output==input);
+        DifficultyChoices restored{};
+        std::vector<SavedMenu> parsed;
+        CHECK(DecodeFixedRecord(input,restored,parsed)==Status::Ok && restored==choices &&
+              parsed.size()==1 && parsed.front().value.lockPosition==42);
+        if (variant&2) {
+            NmbDifficultyRecord load{};
+            load.size=sizeof load;
+            load.version=1;
+            load.mode=NMB_DIFFICULTY_LOAD;
+            load.generation=load.source_sequence=1;
+            load.bytes=static_cast<uint32_t>(input.size());
+            load.copy_record=copy;
+            load.submit_choices=[](const int16_t* values,uint32_t count)->int {
+                return count==66 && values && values[65]==0 && values[0]==-1;
+            };
+            step=0;
+            CHECK(nee::DifficultyCallback(&load,sizeof load));
+        }
+        bad=input;
+        bad[bad.size()-5]^=1;
+        CHECK(damaged(bad,true));
+    }
+    for (unsigned id=13;id<=16;++id) rows.push_back({1,id,{}});
+    rows.back().value.left.resize(209643);
+    CHECK(EncodeFixedMenus(rows,input)==Status::Ok && input.size()==NMB_ENUM_RECORD_LIMIT);
+    CHECK(!invoke(0,1,0,1) && step==1);
+    return 0;
+}
+}
+
 int main() {
+    CHECK(tracker_test::run()==0);
     using namespace nee::saved;
     using R=RegionMapping;
     const Definition a{"one","Region","North"}, b{"two","Region","South"}, c{"three","Region","West"};

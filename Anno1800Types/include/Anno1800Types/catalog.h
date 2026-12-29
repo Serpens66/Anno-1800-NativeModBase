@@ -2223,6 +2223,14 @@ template<const char (&Hash)[65], bool Paired = false> struct GameThreadBlock {
     inline static constexpr Field<Tag,std::uintptr_t> context{layout, 0x1580}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> areaScope{layout, 0x15A8}; // ptr
 };
+// quests.def | Both | paired-quest-categories.md
+template<const char (&Hash)[65], bool Paired = false> struct GuiQuestProperty {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x108)
+                                                 : Layout<Tag>{Hash, 0x108};
+    inline static constexpr Field<Tag,std::array<std::byte,192>> tokens{layout, 0x48}; // b192
+};
 // scripting.def | Both | python-quest-unlock-events.md
 template<const char (&Hash)[65], bool Paired = false> struct GuidUnlockedEvent {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -3089,6 +3097,15 @@ template<const char (&Hash)[65], bool Paired = false> struct PythonVariableOptio
                                                  : Layout<Tag>{Hash, 0x11A};
     inline static constexpr Field<Tag,std::uint16_t> option{layout, 0x118}; // u16
 };
+// quests.def | Both | paired-quest-categories.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestBookSceneProperty {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x60)
+                                                 : Layout<Tag>{Hash, 0x60};
+    inline static constexpr Field<Tag,std::array<std::byte,44>> texts{layout, 0x10}; // b44
+    inline static constexpr Field<Tag,std::array<std::byte,32>> assignments{layout, 0x40}; // b32
+};
 // scripting.def | Both | python-quest-unlock-events.md
 template<const char (&Hash)[65], bool Paired = false> struct QuestCollectable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -3180,6 +3197,22 @@ template<const char (&Hash)[65], bool Paired = false> struct QuestParticipantPac
     inline static constexpr Field<Tag,std::uint8_t> present{layout, 0x0}; // u8
     inline static constexpr Field<Tag,std::uint16_t> participant{layout, 0x2}; // u16
 };
+// quests.def | Both | paired-quest-categories.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestPhoenixList {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
+    inline static constexpr Field<Tag,std::uintptr_t> model{layout, 0x20}; // ptr
+};
+// quests.def | Both | paired-quest-categories.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestPhoenixModel {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x2A0)
+                                                 : Layout<Tag>{Hash, 0x2A0};
+    inline static constexpr Field<Tag,std::uintptr_t> dataSource{layout, 0x298}; // ptr
+};
 // scripting.def | Both | python-quest-unlock-events.md
 template<const char (&Hash)[65], bool Paired = false> struct QuestRuntime {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -3187,6 +3220,16 @@ template<const char (&Hash)[65], bool Paired = false> struct QuestRuntime {
     inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x23C)
                                                  : Layout<Tag>{Hash, 0x23C};
     inline static constexpr Field<Tag,std::uint32_t> eventValue{layout, 0x238}; // u32
+};
+// quests.def | Both | paired-quest-categories.md
+template<const char (&Hash)[65], bool Paired = false> struct QuestTrackerSceneProperty {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xC8)
+                                                 : Layout<Tag>{Hash, 0xC8};
+    inline static constexpr Field<Tag,std::array<std::byte,32>> assignments{layout, 0x10}; // b32
+    inline static constexpr Field<Tag,std::array<std::byte,88>> headings{layout, 0x30}; // b88
+    inline static constexpr Field<Tag,std::array<std::byte,64>> names{layout, 0x88}; // b64
 };
 // region.def | Both | enum-region-specification-20261215.md
 template<const char (&Hash)[65], bool Paired = false> struct RegionAnimalBase {
@@ -5348,6 +5391,8 @@ using GameSetupRouting = detail::GameSetupRouting<profiles::ubisoft34203, true>;
 static_assert(GameSetupRouting::layout.extent > 0);
 using GameThreadBlock = detail::GameThreadBlock<profiles::ubisoft34203, true>;
 static_assert(GameThreadBlock::layout.extent > 0);
+using GuiQuestProperty = detail::GuiQuestProperty<profiles::ubisoft34203, true>;
+static_assert(GuiQuestProperty::layout.extent > 0);
 using GuidUnlockedEvent = detail::GuidUnlockedEvent<profiles::ubisoft34203, true>;
 static_assert(GuidUnlockedEvent::layout.extent > 0);
 using HappinessFeature = detail::HappinessFeature<profiles::ubisoft34203, true>;
@@ -5530,6 +5575,8 @@ using PythonUpgradeComponent = detail::PythonUpgradeComponent<profiles::ubisoft3
 static_assert(PythonUpgradeComponent::layout.extent > 0);
 using PythonVariableOptionsOwner = detail::PythonVariableOptionsOwner<profiles::ubisoft34203, true>;
 static_assert(PythonVariableOptionsOwner::layout.extent > 0);
+using QuestBookSceneProperty = detail::QuestBookSceneProperty<profiles::ubisoft34203, true>;
+static_assert(QuestBookSceneProperty::layout.extent > 0);
 using QuestCollectable = detail::QuestCollectable<profiles::ubisoft34203, true>;
 static_assert(QuestCollectable::layout.extent > 0);
 using QuestCondition = detail::QuestCondition<profiles::ubisoft34203, true>;
@@ -5546,8 +5593,14 @@ using QuestObjectiveContainer = detail::QuestObjectiveContainer<profiles::ubisof
 static_assert(QuestObjectiveContainer::layout.extent > 0);
 using QuestParticipantPacket = detail::QuestParticipantPacket<profiles::ubisoft34203, true>;
 static_assert(QuestParticipantPacket::layout.extent > 0);
+using QuestPhoenixList = detail::QuestPhoenixList<profiles::ubisoft34203, true>;
+static_assert(QuestPhoenixList::layout.extent > 0);
+using QuestPhoenixModel = detail::QuestPhoenixModel<profiles::ubisoft34203, true>;
+static_assert(QuestPhoenixModel::layout.extent > 0);
 using QuestRuntime = detail::QuestRuntime<profiles::ubisoft34203, true>;
 static_assert(QuestRuntime::layout.extent > 0);
+using QuestTrackerSceneProperty = detail::QuestTrackerSceneProperty<profiles::ubisoft34203, true>;
+static_assert(QuestTrackerSceneProperty::layout.extent > 0);
 using RegionAnimalBase = detail::RegionAnimalBase<profiles::ubisoft34203, true>;
 static_assert(RegionAnimalBase::layout.extent > 0);
 using RegionAsset = detail::RegionAsset<profiles::ubisoft34203, true>;
@@ -6347,6 +6400,8 @@ using GameSetupRouting = detail::GameSetupRouting<profiles::ubisoft34203>;
 static_assert(GameSetupRouting::layout.extent > 0);
 using GameThreadBlock = detail::GameThreadBlock<profiles::ubisoft34203>;
 static_assert(GameThreadBlock::layout.extent > 0);
+using GuiQuestProperty = detail::GuiQuestProperty<profiles::ubisoft34203>;
+static_assert(GuiQuestProperty::layout.extent > 0);
 using GuidUnlockedEvent = detail::GuidUnlockedEvent<profiles::ubisoft34203>;
 static_assert(GuidUnlockedEvent::layout.extent > 0);
 using HappinessFeature = detail::HappinessFeature<profiles::ubisoft34203>;
@@ -6529,6 +6584,8 @@ using PythonUpgradeComponent = detail::PythonUpgradeComponent<profiles::ubisoft3
 static_assert(PythonUpgradeComponent::layout.extent > 0);
 using PythonVariableOptionsOwner = detail::PythonVariableOptionsOwner<profiles::ubisoft34203>;
 static_assert(PythonVariableOptionsOwner::layout.extent > 0);
+using QuestBookSceneProperty = detail::QuestBookSceneProperty<profiles::ubisoft34203>;
+static_assert(QuestBookSceneProperty::layout.extent > 0);
 using QuestCollectable = detail::QuestCollectable<profiles::ubisoft34203>;
 static_assert(QuestCollectable::layout.extent > 0);
 using QuestCondition = detail::QuestCondition<profiles::ubisoft34203>;
@@ -6545,8 +6602,14 @@ using QuestObjectiveContainer = detail::QuestObjectiveContainer<profiles::ubisof
 static_assert(QuestObjectiveContainer::layout.extent > 0);
 using QuestParticipantPacket = detail::QuestParticipantPacket<profiles::ubisoft34203>;
 static_assert(QuestParticipantPacket::layout.extent > 0);
+using QuestPhoenixList = detail::QuestPhoenixList<profiles::ubisoft34203>;
+static_assert(QuestPhoenixList::layout.extent > 0);
+using QuestPhoenixModel = detail::QuestPhoenixModel<profiles::ubisoft34203>;
+static_assert(QuestPhoenixModel::layout.extent > 0);
 using QuestRuntime = detail::QuestRuntime<profiles::ubisoft34203>;
 static_assert(QuestRuntime::layout.extent > 0);
+using QuestTrackerSceneProperty = detail::QuestTrackerSceneProperty<profiles::ubisoft34203>;
+static_assert(QuestTrackerSceneProperty::layout.extent > 0);
 using RegionAnimalBase = detail::RegionAnimalBase<profiles::ubisoft34203>;
 static_assert(RegionAnimalBase::layout.extent > 0);
 using RegionAsset = detail::RegionAsset<profiles::ubisoft34203>;
@@ -7347,6 +7410,8 @@ using GameSetupRouting = detail::GameSetupRouting<profiles::steam34201>;
 static_assert(GameSetupRouting::layout.extent > 0);
 using GameThreadBlock = detail::GameThreadBlock<profiles::steam34201>;
 static_assert(GameThreadBlock::layout.extent > 0);
+using GuiQuestProperty = detail::GuiQuestProperty<profiles::steam34201>;
+static_assert(GuiQuestProperty::layout.extent > 0);
 using GuidUnlockedEvent = detail::GuidUnlockedEvent<profiles::steam34201>;
 static_assert(GuidUnlockedEvent::layout.extent > 0);
 using HappinessFeature = detail::HappinessFeature<profiles::steam34201>;
@@ -7529,6 +7594,8 @@ using PythonUpgradeComponent = detail::PythonUpgradeComponent<profiles::steam342
 static_assert(PythonUpgradeComponent::layout.extent > 0);
 using PythonVariableOptionsOwner = detail::PythonVariableOptionsOwner<profiles::steam34201>;
 static_assert(PythonVariableOptionsOwner::layout.extent > 0);
+using QuestBookSceneProperty = detail::QuestBookSceneProperty<profiles::steam34201>;
+static_assert(QuestBookSceneProperty::layout.extent > 0);
 using QuestCollectable = detail::QuestCollectable<profiles::steam34201>;
 static_assert(QuestCollectable::layout.extent > 0);
 using QuestCondition = detail::QuestCondition<profiles::steam34201>;
@@ -7545,8 +7612,14 @@ using QuestObjectiveContainer = detail::QuestObjectiveContainer<profiles::steam3
 static_assert(QuestObjectiveContainer::layout.extent > 0);
 using QuestParticipantPacket = detail::QuestParticipantPacket<profiles::steam34201>;
 static_assert(QuestParticipantPacket::layout.extent > 0);
+using QuestPhoenixList = detail::QuestPhoenixList<profiles::steam34201>;
+static_assert(QuestPhoenixList::layout.extent > 0);
+using QuestPhoenixModel = detail::QuestPhoenixModel<profiles::steam34201>;
+static_assert(QuestPhoenixModel::layout.extent > 0);
 using QuestRuntime = detail::QuestRuntime<profiles::steam34201>;
 static_assert(QuestRuntime::layout.extent > 0);
+using QuestTrackerSceneProperty = detail::QuestTrackerSceneProperty<profiles::steam34201>;
+static_assert(QuestTrackerSceneProperty::layout.extent > 0);
 using RegionAnimalBase = detail::RegionAnimalBase<profiles::steam34201>;
 static_assert(RegionAnimalBase::layout.extent > 0);
 using RegionAsset = detail::RegionAsset<profiles::steam34201>;

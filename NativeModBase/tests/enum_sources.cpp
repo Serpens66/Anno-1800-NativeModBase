@@ -2,6 +2,7 @@
 #include "../profiles.h"
 #define NMB_FIXED_REGION_TRIAL
 #include "../enum_archive_live.h"
+#include "../quest_archive.h"
 #include "../difficulty_record.h"
 #include "../enum_archive_session_hooks.h"
 #include "../enum_archive_session.h"
@@ -1842,7 +1843,51 @@ static int fixedCatalog(nmb_test::OfflineImage& file,bool steam) {
     std::puts("Fixed catalog: four modes, A/B/A worlds, 24 Region routes, 256 tree values and foreign bytes");
     return 0;
 }
+namespace tracker_test {
+namespace archive=nmb::enum_archive::live;
+static int scenario{};
+static NmbTrackerState borrowed{};
+static uint64_t dispatch(const char* id,const void* bytes,uint32_t size) noexcept {
+    if (strcmp(id,NMB_CAP_FIXED_REGION_MENUS) || size!=sizeof borrowed) return 0;
+    memcpy(&borrowed,bytes,size);
+    const auto& h=borrowed.header;
+    if (h.size!=size || h.phase!=NMB_ENUM_FIXED_MENU || h.generation!=17 ||
+        h.source_sequence!=19 || borrowed.peer!=15 || h.bytes>1) return 0;
+    uint8_t bits[NMB_TRACKER_BYTES]{};
+    uint8_t record{};
+    if (scenario==1) borrowed.submit_bits(bits,sizeof bits);
+    if (!h.copy_record(h.bytes?&record:nullptr,h.bytes)) return 0;
+    if (borrowed.mode==NMB_TRACKER_SET && scenario!=2) bits[14]=8;
+    if (scenario==3) bits[14]=16;
+    if (!borrowed.submit_bits(bits,sizeof bits)) return 0;
+    if (scenario==4) borrowed.submit_bits(bits,sizeof bits);
+    if (scenario==5) return 1;
+    if (borrowed.mode==NMB_TRACKER_SET || scenario==6) record=11;
+    if (!h.freeze(record?&record:nullptr,record?1:0,nullptr,0)) return 0;
+    return scenario!=7;
+}
+static int check() {
+    uint8_t prior=7;
+    auto run=[&](bool existing,bool write) {
+        archive::TrackerReply reply;
+        std::vector<uint8_t> result;
+        auto raw=std::span<const uint8_t>(&prior,existing?1:0);
+        if (!reply.exchange({17,19,raw},result,dispatch,15,write?1u:0u,write?115u:0u,write)) return false;
+        return write?(result.size()==1 && result.front()==11 && reply.bits.back()==8):
+            (result.size()==raw.size() && (!existing || result.front()==prior));
+    };
+    VERIFY(run(false,false) && run(true,false) && run(false,true) && run(true,true));
+    for (scenario=1;scenario<=7;++scenario) {
+        VERIFY(!run(true,scenario!=6));
+        VERIFY(!archive::TrackerReply::pending && !nmb::enum_archive::current);
+        VERIFY(!borrowed.submit_bits(&prior,1) && !borrowed.header.freeze(&prior,1,nullptr,0));
+    }
+    return 0;
+}
+}
+
 int wmain(int argc,wchar_t** argv) {
+    VERIFY(tracker_test::check()==0);
     const bool withCalls=argc==4 && !wcscmp(argv[3],L"index_calls");
     const bool guarded=withCalls || (argc==4 && !wcscmp(argv[3],L"index_guarded"));
     const bool index=argc==4 && (guarded || !wcscmp(argv[3],L"index") || !wcscmp(argv[3],L"index_original"));

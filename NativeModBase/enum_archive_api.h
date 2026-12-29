@@ -16,7 +16,7 @@
    The host owns the resulting immutable directory and numeric translations.
    Confirmation alone does not publish the world or permit saving. */
 enum { NMB_ENUM_STAGE=1, NMB_ENUM_CONFIRM=2, NMB_ENUM_PIN=3, NMB_ENUM_FIXED_MENU=4 };
-/* Fixed Region menus. Same three PIN payload sizes.
+/* Fixed Region menus. Three PIN sizes and optional tracker state.
    owner is empty and name is the canonical ModN. A missing record
    requires copy_record(NULL,0) before creating the first menu. */
 #define NMB_CAP_FIXED_REGION_MENUS "enum.region.fixed.menus.v1"
@@ -55,6 +55,20 @@ typedef struct NmbEnumArchive {
     int (__cdecl *extend)(const NmbEnumAddition* rows,uint32_t count);
     int (__cdecl *freeze)(const void* record,uint32_t bytes,const NmbEnumRoute* routes,uint32_t count);
 } NmbEnumArchive;
+
+/* Optional fourth NMB_ENUM_FIXED_MENU payload on the same single owner.
+   Both sizes must equal sizeof(NmbTrackerState). Peer is 0..15. READ
+   requires slot=minimized=0. SET addresses Mod1..Mod116 by index 0..115.
+   Call copy_record, submit_bits and freeze once each, synchronously, in
+   order. Return the resulting peer row, low bit first, 1 for minimized,
+   unused high bits zero. READ and unchanged SET preserve the exact bytes
+   (NULL,0 if absent). No routes or registration are allowed. */
+enum { NMB_TRACKER_READ=0, NMB_TRACKER_SET=1, NMB_TRACKER_BYTES=15 };
+typedef struct NmbTrackerState {
+    NmbEnumArchive header;
+    uint32_t peer, mode, slot, minimized;
+    int (__cdecl *submit_bits)(const uint8_t* bits,uint32_t bytes);
+} NmbTrackerState;
 
 /* Optional private CONFIRM trial only. The receiver supplies its complete
    world-local table, starting with the registered source prefix. The host

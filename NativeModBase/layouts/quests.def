@@ -1,0 +1,22 @@
+NMB_LAYOUT(QuestTrackerSceneProperty, Both, "paired-quest-categories.md")
+NMB_FIELD(assignments, 0x10, b32)
+NMB_FIELD(headings, 0x30, b88)
+NMB_FIELD(names, 0x88, b64)
+NMB_END()
+
+NMB_LAYOUT(QuestBookSceneProperty, Both, "paired-quest-categories.md")
+NMB_FIELD(texts, 0x10, b44)
+NMB_FIELD(assignments, 0x40, b32)
+NMB_END()
+
+NMB_LAYOUT(GuiQuestProperty, Both, "paired-quest-categories.md")
+NMB_FIELD(tokens, 0x48, b192)
+NMB_END()
+
+NMB_LAYOUT(QuestPhoenixList, Both, "paired-quest-categories.md")
+NMB_FIELD(model, 0x20, ptr)
+NMB_END()
+
+NMB_LAYOUT(QuestPhoenixModel, Both, "paired-quest-categories.md")
+NMB_FIELD(dataSource, 0x298, ptr)
+NMB_END()
