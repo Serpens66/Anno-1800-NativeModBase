@@ -1,6 +1,6 @@
 # Popup responses and difficulty selections
 
-29 December 2026. Static checks use the two original EXEs identified in [Lookup foundations](lookup-foundations.md#evidence-and-boundary), Ubisoft 34203 and Steam 34201. Paired addresses are RVAs in that order. Addresses, offsets and strides are hexadecimal. GUIDs, counts and ordinals are decimal. Game observations use only the Ubisoft single player executable, with XML test content. Only the final reader experiment used a private native module. No Steam runtime or multiplayer claims.
+29 December 2026. Static checks use the two original EXEs identified in [Lookup foundations](lookup-foundations.md#evidence-and-boundary), Ubisoft 34203 and Steam 34201. Paired addresses are RVAs in that order. Addresses, offsets and strides are hexadecimal. GUIDs, counts and ordinals are decimal. Game observations use only the Ubisoft single player executable, with XML test content. The Lua, setup and menu observations below used private native probes. No Steam runtime or multiplayer claims.
 
 ## GenericPopup
 
@@ -68,3 +68,22 @@ A private read-only experiment observed the ordinary single-player loader after 
 | 2 | Start Spare, load that game | (true, 2), (false, 2) |
 
 Both listeners received each world once in these traces. The first generation observed in each process was 2, so the number alone cannot identify a save across restarts. A delayed subscriber received the current state from the observer. This does not establish replay by a Vanilla event. The test did not cover failed loads, delivery before the first autosave, additional categories or a public API.
+
+### Which difficulty definition does the menu use?
+
+In the editor at 282E960/2832240 +B68 and summary at 2E1D080/2E20960 +4BD, lookup through 62D5060/62DA330 and virtual slot +18 selects asset 2002450. The getter 20163E0/2019D90 asks for property 507 through 209B5A0/209EF50. The original getters returned the replacement property after pointer substitution in both inline and sorted synthetic collections. They returned null for a missing key. The last XML read alone does not establish which property is in use.
+
+For StartCredits the editor reads InfoTip at +B87 and Description at +BE3. The two numbers serve different purposes. In assets.xml, 500792 identifies StartCreditsInfoTip. In export_bin_infotips.xml its TextGUID is 11610. Description 11026 and text 11610 resolve in texts_german.xml. Looking up 500792 as a string incorrectly rejected this row.
+
+A Ubisoft probe inspected the current property after Vanilla built the list for ordinal 15. It found the expected four and two extra test labels on both visits to Start Conditions, including a return from Victory Conditions. The registry pointer and captured definition matched on recheck. The German hint was visible on StartCredits. This covered neither a new visible row nor concurrent registry replacement, a language switch or the summary at runtime.
+
+### Setup transfer and save failure boundaries
+
+The setup reader at 340290/343580 increments the pending revision at +9A before parsing. The promotion at 353440/356730 copies the pending revision at manager +70 to +48 at +189 through +18D. A read-only Ubisoft trace saw a startup copy without world publication. Two subsequent loads showed revisions 4 and 6 after the setup manager read and 5 and 7 respectively at promotion. Each confirmed world retained its applied revision at save time. Neither a copy nor a specific revision increment proves a successful load. Both saves used the setup pair at request +68/+70, separate from the world pair at +78/+80. The probe wrote no additional data.
+
+A false return after writing cannot guarantee cancellation. The following is a static comparison of both originals with a modeled failure. No failure was injected into a running game.
+
+- A8A060/A8DA00 +8CD sets request byte +43. Forcing AL to zero on return at A89E9B/A8D83B would skip compression in A89E30/A8D7D0. The scheduler at A85A60/A89400 +1B0 overwrites RAX and still checks request +42. With +43 set and +42 clear, the same pending request skips both rebuilding and retirement on the next tick. A87830/A8B1D0 +17 and A8DCA0/A91640 +5E1 check the occupied loader slot +130 before another autosave and during teardown.
+- A87A10/A8B3B0 +296 discards the result and can still submit at +2DF, depending on a separate flag. A8C670/A90010 +251 checks AL and skips submission on failure. A88CB0/A8C650 +B0 calls the writer directly.
+
+The positive load checks in [Save publication](save-publication-audit.md) do not establish safe cancellation, release of queued jobs or preservation of a prior file on these paths.
