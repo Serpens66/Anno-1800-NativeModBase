@@ -263,7 +263,8 @@ public:
         ThirdAllow[1]=third+0x2f61df;ThirdReject[1]=third+0x2f61e8;
         ThirdAllow[2]=third+0x2f664e;ThirdReject[2]=third+0x2f666e;
         PartyEventSkip[0]=image+(steam?0xb866d0:0xb82d30)+0x1be;
-        PartyEventSkip[1]=image+(steam?0x1084370:0x10809d0)+0x24b;
+        auto eventUpdate=image+(steam?0x1084370:0x10809d0);
+        PartyEventSkip[1]=eventUpdate+0x24b;PartyRemovalReturn=eventUpdate+0x201;
         PartyDispatchAccept=image+(steam?0xcb2ed0:0xcaf530)+0x151;
         ThirdActionSkip=image+(steam?0x244264a:0x243ec9a)+0x45;
         ThirdAreaSkip=image+(steam?0x2eeb840:0x2ee7f60)+0x1d7;

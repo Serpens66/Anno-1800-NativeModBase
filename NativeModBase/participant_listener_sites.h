@@ -7,7 +7,7 @@ namespace nmb::participant {
 // have adjacent ranges owned by the regional filters.
 extern "C" {
     void ThreatSource();
-    inline void *ThreatOriginal[3]{},*ThreatNext[4]{};
+    inline void *ThreatOriginal[3]{},*ThreatNext[4]{},*PartyRemovalReturn{};
 }
 struct ListenerSite {
     const char* name;
@@ -260,9 +260,14 @@ inline constexpr ListenerSite listenerSites[]{
      {"30b426fa2706438927f56edcce6182fb0dd8377ca1274735beec19d42ac28ca2","30b426fa2706438927f56edcce6182fb0dd8377ca1274735beec19d42ac28ca2"},
      {"35b0274b9ac0011082592976a849b95d48fb2043ec4d628a2bd9b0dc9e5fa8f4","57c30b9742e7c6d6d8e3c6d0ab085d79af06743975d01269c0e12df0d2d92f67"},
      item_allocation::HookCheck::Entry::Nine,50},
-    {"Participant.PartyEventUpdate",{0x10809d0,0x1084370},0x14b,0x11e,PartyEventUpdate,
+    {"Participant.PartyRefreshOwner",{0x10809d0,0x1084370},0x78,0xaf,PartyRefreshOwner,
+     &PartyRefreshOriginal[0],&PartyRefreshLookup[0],
+     {"2eb8a885402808fabdae7caed052fba2223a760dd6a5420d144ef0c786d6ba7c","c2825d659c3dfd648aa906bd11bc6d6f9350497589409db056a30945dba41de6"},
+     {"e9d91e03de59120be2db82e9be9ff26a41d5a5380b4db5c03933a5489b39771d","0557a2a4a3974e48b125883b96c59dd215d6ad5082d0a6ec24fb35701c0be132"},
+     item_allocation::HookCheck::Entry::ParticipantOwner,10},
+    {"Participant.PartyEventUpdate",{0x1080af7,0x1084497},0x24,0x11e,PartyEventUpdate,
      &PartyEventOriginal[1],&PartyEventAllow[1],
-     {"d2e338fd9e7f061b507533384f73012a3e6db5ba5ae52be84b43a7954d289ff5","3d1c2672b7cc5ba71dfe10f3c78f76d27a2a59d8383f98970a2368767cbe9b1e"},
+     {"c1ac7dee25c06b9d8ca5add4cc0d1a5b6081c31a61e4cd6cb0b5960b92a13548","c1ac7dee25c06b9d8ca5add4cc0d1a5b6081c31a61e4cd6cb0b5960b92a13548"},
      {"73936aa33c666be9a6bdb399a5cffdb89bb767ea21788679e9ad6a9119989ca0","1b7e04e1b22f81b8ba356e4c5d43ee1271573643c7a7f9d0746f5a380c2f9ff7"},
      item_allocation::HookCheck::Entry::Nine,51},
     {"Participant.PartyDispatchProfile",{0xcaf530,0xcb2ed0},0x130,0x6ac,PartyDispatchProfile,

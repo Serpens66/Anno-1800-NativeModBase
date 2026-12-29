@@ -6,7 +6,7 @@ namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
     enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,TransferRoute,Newspaper,HarborLists,HarborLimit,PopupLong,PopupShort,RelativeJump,FestivalStart,
-                       ParticipantHostile,ParticipantRelation,ParticipantRecord,ParticipantCache,ParticipantRefresh };
+                       ParticipantHostile,ParticipantRelation,ParticipantRecord,ParticipantCache,ParticipantRefresh,ParticipantOwner };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -74,6 +74,13 @@ struct HookCheck {
             memcpy(saved,prefix,3);
             saved[3]=0x74;
             saved[4]=0x24;
+        } else if (entry==Entry::ParticipantOwner) {
+            // CMP BP,R10W / JA skips the owner-side refresh.
+            const Byte prefix[]{0x66,0x41,0x3b,0xea,0x76,0x0e};
+            if (!matches_bytes(trampoline,prefix) || !jump(trampoline+6,target+0xaf) ||
+                !jump(trampoline+20,target+10)) return false;
+            memcpy(saved,prefix,4);
+            saved[4]=0x0f;
         } else if (entry==Entry::ParticipantRelation || entry==Entry::ParticipantRecord || entry==Entry::ParticipantRefresh) {
             // CMP DI,R13W, CMP R10W,AX or CMP CX,R14W followed by a near JA.
             const bool relation=entry==Entry::ParticipantRelation;
