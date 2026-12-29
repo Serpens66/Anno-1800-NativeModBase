@@ -1,8 +1,5 @@
 #pragma once
 #include "region_reward_catalog.h"
-#ifdef NMB_ENUM_CANDIDATES_TRIAL
-#include "participant_music.h"
-#endif
 #include <utility>
 #include <atomic>
 
@@ -193,12 +190,19 @@ public:
         musicProvisional_=true;
         return true;
     }
-    bool musicDefaults(const Ticket& ticket,participant::MusicRows& result) {
+    bool currentMusic(const Ticket& ticket,uint64_t revision,std::unique_lock<std::mutex>& hold) {
+        // Keep the pass locked through the catalog commit, after all native calls.
+        hold=std::unique_lock<std::mutex>(mutex_);
+        return ticket && ticket==current_ && selection_.valid() && revision==musicRevision_ &&
+               musicDefaults_.matches(image_,steam_);
+    }
+    bool musicDefaults(const Ticket& ticket,participant::MusicRows& result,uint64_t* revision=nullptr) {
         std::lock_guard lock(mutex_);
         if(!ticket || ticket!=current_ || !selection_.valid())return false;
         auto rows=musicDefaults_.get(image_,steam_);
         if(!rows)return false;
         result=*rows;
+        if(revision)*revision=musicRevision_;
         return true;
     }
 #endif

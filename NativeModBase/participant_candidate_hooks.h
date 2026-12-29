@@ -7,7 +7,7 @@
 #include "participant_profile_read.h"
 #include "participant_listener_sites.h"
 #include "participant_buyers.h"
-#include "region_reward_property_hooks.h"
+#include "participant_music_hooks.h"
 #include <atomic>
 #include "participant_xml_routes.h"
 #include "item_allocation_hook_check.h"
@@ -26,7 +26,8 @@ class CandidateHooks {
     using Guard=item_allocation::HookCheck;
     using Byte=unsigned char;
     static_assert(candidates.firstOrdinal==170 && candidates.count==22);
-    static constexpr size_t listenerStart=11;
+    static constexpr size_t musicStart=11;
+    static constexpr size_t listenerStart=musicStart+std::size(MusicPropertyHooks::sites);
     std::array<HookSpec,listenerStart+std::size(listenerSites)> sites_{};
     inline static Byte* musicImage_{};
     inline static bool musicSteam_{};
@@ -190,6 +191,11 @@ public:
                    !Guard::verify(site,code,route.after,route.suffix[steam_],phase,route.instruction))return false;
                 continue;
             }
+            if(&site>=sites_.data()+musicStart){
+                const auto& range=MusicPropertyHooks::sites[&site-sites_.data()-musicStart];
+                if(!Guard::verify(site,code,range.length,range.hash[steam_],phase))return false;
+                continue;
+            }
             if(&site==&sites_[10]){
                 if(!Guard::verify(site,code,0x266,steam_?
                     "32740793099ca364ca6aa78df030d2946982286d43581b0f3d040a15a4f82f1e":
@@ -300,6 +306,8 @@ public:
             {"Participant.MusicRows",image+(steam?0x22d9520:0x22d5b70),reinterpret_cast<void*>(music),
              reinterpret_cast<void**>(&musicOriginal_),5,0x266}
         }};
+        for(size_t i=0;i<std::size(MusicPropertyHooks::sites);++i)
+            next.sites_[musicStart+i]=MusicPropertyHooks::spec(i,image,steam);
         for(size_t i=0;i<std::size(listenerSites);++i){
             const auto& route=listenerSites[i];
             next.sites_[listenerStart+i]={route.name,image+route.entry[steam]+route.offset(steam),
@@ -381,8 +389,8 @@ public:
         integer_=reinterpret_cast<Buyers::Integer>(image+0x99720);
         dictionary_=reinterpret_cast<save_data::native::Lookup>(image+0xb1f40);
         saleFault_=false;
-        musicImage_=image;
-        musicSteam_=steam;
+        MusicPropertyHooks::image=musicImage_=image;
+        MusicPropertyHooks::steam=musicSteam_=steam;
         auto purchase=image+(steam?0xdb0320:0xdac980);
         PurchaseReturn=purchase+0xa5;
         PurchaseGuidReturn=purchase+0x32b;

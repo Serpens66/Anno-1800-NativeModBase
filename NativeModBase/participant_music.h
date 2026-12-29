@@ -151,9 +151,10 @@ public:
     // The outer reader resets the property and resolves its parent again.
     // Preserve its own success flag even when the companion cannot publish.
     struct ReadResult { bool native{},published{}; };
-    template<class Resolve,class Read>
+    struct StableDefaults { bool operator()() const noexcept {return true;} };
+    template<class Resolve,class Read,class Validate=StableDefaults>
     ReadResult readConfig(unsigned char* image,unsigned char* property,unsigned char* reader,
-                          const Rows* defaults,Resolve resolve,Read original) {
+                          const Rows* defaults,Resolve resolve,Read original,Validate current={}) {
         const auto source=resolve(property);
         ReadResult result;
         if (!source && !defaults) {
@@ -179,7 +180,7 @@ public:
                 result.native=original(property,reader);
                 return result.native && node==at(0x20) && depth==at(16)-at(8) &&
                        resolve(property)==source && next.readConfig(image,reader,prior) &&
-                       resolve(property)==source;
+                       resolve(property)==source && (source || current());
             });
         if (!called) result.native=original(property,reader);
         return result;

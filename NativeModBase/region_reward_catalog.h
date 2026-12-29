@@ -1,5 +1,8 @@
 #pragma once
 #include "region_reward_pool.h"
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+#include "participant_music.h"
+#endif
 #ifdef NMB_ENUM_REGION_TRIAL
 #include "region_generation.h"
 #include "region_street_rows.h"
@@ -84,6 +87,9 @@ public:
     filters::Catalog<false,4> tradeFilters;
     incidents::Catalog incidents;
     general::Catalog general;
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+    participant::MusicCatalog music;
+#endif
     menu::Catalog<false> wheel;
     menu::Catalog<true> bar;
 #endif
