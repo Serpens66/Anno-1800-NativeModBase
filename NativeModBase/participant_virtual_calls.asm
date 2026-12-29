@@ -1354,6 +1354,48 @@ stock:
     jmp qword ptr [IteratedRoleOriginal]
 IteratedPartyRole ENDP
 
+; D8BD60 / D8F700 +143. The stack key is the area owner.
+; RAX already points at the fallback index for extra participants.
+EXTERN DropAreaOriginal:QWORD
+EXTERN DropAreaNext:QWORD
+DropAreaRole PROC
+    cmp word ptr [rsp+40h],170
+    jb stock
+    cmp word ptr [rsp+40h],191
+    ja stock
+    mov rcx,rdi
+    movzx edx,word ptr [rsp+40h]
+    call IsSecondParty
+    movzx r14d,al
+    jmp qword ptr [DropAreaNext]
+stock:
+    jmp qword ptr [DropAreaOriginal]
+DropAreaRole ENDP
+
+; D8E960 / D92300 +5C checks the source, not the area owner.
+; DX and R9W are inputs to the following validation.
+EXTERN DropSourceOriginal:QWORD
+EXTERN DropSourceNext:QWORD
+DropSourceRole PROC
+    cmp cx,170
+    jb stock
+    cmp cx,191
+    ja stock
+    sub rsp,30h
+    mov [rsp+20h],rdx
+    mov [rsp+28h],r9
+    movzx edx,cx
+    mov rcx,r8
+    call IsSecondParty
+    mov rdx,[rsp+20h]
+    mov r9,[rsp+28h]
+    add rsp,30h
+    test al,al
+    jmp qword ptr [DropSourceNext]
+stock:
+    jmp qword ptr [DropSourceOriginal]
+DropSourceRole ENDP
+
 ; The pirate owner takes a separate exit before the share checks.
 EXTERN MilitaryPirateOriginal:QWORD
 EXTERN MilitaryPirateNext:QWORD

@@ -2004,6 +2004,12 @@ Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and original bytes
 
 A private window from +124 through the completion write at +44D ran 31,040 ten-entry lists per image, checking 51,360 indexed dispatches and 86,880 service queries with their active IDs. Both service substitutes return null. The dispatch is recorded without running its body. No non-null continuation or live event tested.
 
+### ParticipantID airdrop roles
+
+Ubisoft 34203 / Steam 34201. Local anno_research b7f674c refs and both originals associate D8BD60 / D8F700 with ObjectsHitByAirdropEvent. After the coordinate lookup at +FD, the area WORD at +4E is retained at RSP+40h even when the profile index falls back to 8. The +143 SecondParty load goes to R14D for the +217 test. The GUID calls at +176 and +1CA are separate. At +E5F the area owner is reloaded and +E7B resolves the source from RSI. At +E8E, D8E960 / D92300 receives the source in CX, area owner in DX, area+4Ah in R8W when present and the mode in R9W. Only the source role is checked at +5C. DX must differ from FFFF, R8W copied to BX must be nonzero and the mode must be 1 or 2.
+
+Private tests join +102..+14C to +E5F with a supplied mode and source resolver. Across 194 keys on either side, five input variants, four role combinations and five binding or installation phases per image, 3,763,600 cases produced 1,796,440 positive area reads and 714,872 accepted source checks. The intervening GUID and effect processing is skipped. No continuation beyond +8C in the callee or actual drop tested.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
