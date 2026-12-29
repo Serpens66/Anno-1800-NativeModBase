@@ -6,7 +6,7 @@ namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
     enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,TransferRoute,Newspaper,HarborLists,HarborLimit,PopupLong,PopupShort,RelativeJump,FestivalStart,
-                       ParticipantHostile,ParticipantRelation,ParticipantRecord };
+                       ParticipantHostile,ParticipantRelation,ParticipantRecord,ParticipantCache };
     static bool read(const void* p,void* out,size_t size) noexcept {
         SIZE_T n{};
         return p && ReadProcessMemory(GetCurrentProcess(),p,out,size,&n) && n==size;
@@ -54,6 +54,18 @@ struct HookCheck {
             memcpy(saved,prefix,3);
             saved[3]=0x74;
             saved[4]=distance;
+        } else if (entry==Entry::ParticipantCache) {
+            // MinHook relocates the RIP-relative MOV. Recover its original
+            // displacement so the pinned body hash checks the exact cache slot.
+            if (!read(trampoline,saved,7) || !jump(trampoline+7,target+7) ||
+                saved[0]!=0x48 || saved[1]!=0x8b || (saved[2]!=0x0d && saved[2]!=0x15)) return false;
+            int32_t relocated{};
+            memcpy(&relocated,saved+3,4);
+            auto delta=reinterpret_cast<uintptr_t>(trampoline)+relocated-reinterpret_cast<uintptr_t>(target);
+            auto offset=static_cast<int32_t>(delta);
+            if (static_cast<uintptr_t>(offset)!=delta) return false;
+            memcpy(saved+3,&offset,4);
+            if (memcmp(saved+5,code+5,2)) return false;
         } else if (entry==Entry::ParticipantHostile) {
             // TEST R14B,R14B / JE to the diplomacy predicate.
             const Byte prefix[]{0x45,0x84,0xf6,0x75,0x0e};

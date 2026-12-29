@@ -17,7 +17,7 @@ struct ListenerSite {
     unsigned offset(bool steam) const noexcept {return before+(steam?steamExtra:0);}
 };
 // These adapters need no original call, but startup verifies the saved instructions.
-inline void *EconomyReadOriginal[3]{},*PartyTotalsLoopOriginal{};
+inline void *EconomyReadOriginal[3]{},*PartyTotalsLoopOriginal{},*EconomyCreateGuidOriginal{};
 inline constexpr ListenerSite listenerSites[]{
     {"Participant.VirtualListener0",{0x9d88d0,0x9dc220},0x2f,0x3e,VirtualListener0,
      &VirtualOriginal[0],&VirtualNext[0],
@@ -386,6 +386,31 @@ inline constexpr ListenerSite listenerSites[]{
      &PartyTotalsLoopOriginal,&PartyTotalsCompare,
      {"9787f8201f4e0f1c2d5c11f7344e9e28c5c24392bff5c4f0ddefb2eb121ad673","01afd21757fa86faad25ecb6928e61eac5a98dff3bc93481958ffa151b808b7c"},
      {"02fa3c718edfd777c1bc668f1defd11b8dd502d42bee158080375ad5e5b24c9a","3594716cad6c90be3fcdea64fb8b49b648f374aaf70ecfaf78d13a7f6d887bcc"},
-     item_allocation::HookCheck::Entry::Six,6}
+     item_allocation::HookCheck::Entry::Six,6},
+    {"Participant.EconomyCreateGuid",{0x9b6ca0,0x9ba5f0},0xa,0x9b,EconomyCreateGuid,
+     &EconomyCreateGuidOriginal,&EconomyCreateGuidNext,
+     {"274459ae1952cd6ed74053b8736eb1da61a0ec6a141da201abe08c5efd4983df","274459ae1952cd6ed74053b8736eb1da61a0ec6a141da201abe08c5efd4983df"},
+     {"b6e76900f925de00918dca92f58a501461cb513ebbe9f377baa783bc21462622","0188fabf392c0558f5f62542bfcc132436d5789d34de2d7d8a21017d0ba241f4"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.EconomyLoadFactory",{0x999430,0x99cd80},0x85b,0x3ab,EconomyLoadFactory,
+     &EconomyLoadOriginal,&EconomyLoadBranch[0],
+     {"5bfee87ffc808ceedd4524907a6ec5261d57349ad73bc17212e2ce282fd855de","ab9876261b134151327a9f02e6dceaf3b4fed6f1b71252bb1a0024628ea09bb4"},
+     {"7cae6f29d675353cb57518bcfe4d645ae57b39e19096de995c0cb06960ff1d44","29a9a5fcd5181ff99323f9da5662c3fd5297a0b577c519d69d3ac4e6c664ed1e"},
+     item_allocation::HookCheck::Entry::ParticipantCache,99},
+    {"Participant.EconomyCreateDefaults",{0x99aa42,0x99e392},0x41,0x209,EconomyCreateDefaults,
+     &EconomyCreateOriginal[2],&EconomyCreateDefaultsNext,
+     {"b85115f259ef419cd4dfc182dc54edbcf6cead10f2140f3af8cdefd5c7fe9ae5","19dfe2ea8dc2a3adab79fd1029f8bebd126428c382ebfa64d4965c4e504743c2"},
+     {"dd1fdab5216f86959ff33cea327e50f084def7cb4146715f33f27895a426610e","f06f91f34621620417715ab93b1d28d1072bfc74fb0691599f2167658f590620"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.EconomyCreateFactory",{0x99a880,0x99e1d0},0x11,0x1b1,EconomyCreateFactory,
+     &EconomyCreateOriginal[1],&EconomyCreateBranch[1],
+     {"9d3c3e8652612450b56055e6d232f091459dfa5c7308de45d16e142022927675","9d3c3e8652612450b56055e6d232f091459dfa5c7308de45d16e142022927675"},
+     {"603518893564bd7059b72ab25cb8c7d5c435dd53b17b7f26eb70c96e20bf5c72","4744afae4b2ab844fceb863c57786f27e5973c6979062b685cf1ed269c2f53e3"},
+     item_allocation::HookCheck::Entry::ParticipantCache,109},
+    {"Participant.EconomyCreateBegin",{0x99a830,0x99e180},0x44,0xc,EconomyCreateBegin,
+     &EconomyCreateOriginal[0],&EconomyCreateBranch[0],
+     {"d87f8d00e10e71b49b827d52e99381443b8e3d8ff9d8a877db5b85c5c01f6c37","d87f8d00e10e71b49b827d52e99381443b8e3d8ff9d8a877db5b85c5c01f6c37"},
+     {"12dd2cfa47c1eddc0092753ac3c8287bf75d46fdb495b5a3ff9e3c9dd60a2e00","12dd2cfa47c1eddc0092753ac3c8287bf75d46fdb495b5a3ff9e3c9dd60a2e00"},
+     item_allocation::HookCheck::Entry::Eight,993}
 };
 }

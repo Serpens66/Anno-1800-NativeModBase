@@ -2374,6 +2374,12 @@ Ubisoft 34203 / Steam 34201. Local anno_research b7f674c twin suggested all five
 
 Local trial-host/b4-regioncity76-tests.log. The private common host installs 483 hooks. All 65,536 selector values per state see the prepared signed pair only for 0 through 168 and 170 through 191. Both unrelated direct lookups reject all additional keys. This verifies reads independently of profile presence. The full update loop is exercised separately in participant/build-candidate23-tests.log with 8,106 checks, 3,654 raised maxima and separate source lifecycle checks on nine managers. No gameplay or save claim.
 
+### ParticipantID participant economic creation
+
+Ubisoft 34203 / Steam 34201. The common private host binds the resolver at 9B6CA0 / 9BA5F0 +Ah for the creation return +301h only. Purchase and quest returns remain unbound. The cache reads at 999430 / 99CD80 +85Bh and 99A830 / 99E180 +61h both address 62D5050 / 62DA320. MinHook c3fcafdc src/trampoline.c adjusts the signed displacement of these seven-byte RIP-relative loads. Reverse that adjustment, check the two bytes left in place and verify the full pinned suffix and continuation. Split creation at +50h and +212h. Stage defaults and factory before the initial role query.
+
+Local trial-host/b4-regioncity77-tests.log. Common host 488 hooks. In each pass 22 extra keys with three initial thread selectors find 63, 0 and 66 existing entries across the publication states. Unknown or unavailable profiles start with an empty table and leave it empty. Existing rows retain their pointers and only the sentinel selector changes on admission. The full creation and archive paths remain separate in participant/build-candidate24-tests.log with 12,159 checks and 24 manager cases per image, including 191 keys. No live economic simulation claim.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

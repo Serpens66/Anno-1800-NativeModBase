@@ -281,6 +281,10 @@ public:
         auto valueReader=image+(steam?0x99e880:0x99af30);
         EconomyReadReturn[0]=image+(steam?0x99e7f0:0x99aea0)+0x12;
         EconomyReadReturn[1]=valueReader+0x18;EconomyReadReturn[2]=valueReader+0x24;
+        auto create=image+(steam?0x99e180:0x99a830);
+        EconomyCreateBranch[2]=create+0x92;EconomyCreateGuidReturn=create+0x301;
+        EconomyCreateCache=image+(steam?0x62da320:0x62d5050);
+        EconomyLoadBranch[1]=image+(steam?0x99cd80:0x999430)+0x85b+0x2c;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

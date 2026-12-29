@@ -513,6 +513,7 @@ UnlockChangeValue PROC
 resume:
     jmp qword ptr [UnlockQueryNext+16]
 UnlockChangeValue ENDP
+ENDIF
 
 ; 99A830 / 99E180. Snapshot the profile before changing TLS or inserting
 ; an empty owner. R15D is free until the factory choice. Keep 8 on the
@@ -621,7 +622,6 @@ admit:
 done:
     jmp qword ptr [EconomyCreateGuidNext]
 EconomyCreateGuid ENDP
-ENDIF
 
 ; 2F4980, 2F60A0 and 2F6490 after their state-2 relationship check.
 ; The original GUID lookup still needs the cache and the real owner ID.
