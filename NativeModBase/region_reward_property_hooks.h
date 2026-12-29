@@ -1152,16 +1152,6 @@ inline const Byte* Message(uint16_t ordinal,uint16_t type) {
 }
 #ifdef NMB_ENUM_PARTICIPANT_TRIAL
 extern "C" {
-    void IncidentObject();
-    void IncidentArea();
-    void IncidentCondition();
-    void IncidentParticipant();
-    void IncidentAction();
-    void IncidentTarget();
-    void IncidentCandidate();
-    void IncidentAllowed();
-    inline void *PermissionOriginal[8]{},*PermissionNext[8]{};
-
     unsigned char ExtraIncidentPermission(const Byte* property,uint16_t id) noexcept {
         RewardPass::NativeError error;
         auto pass=current();

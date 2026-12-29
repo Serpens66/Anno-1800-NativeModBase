@@ -1,5 +1,6 @@
 #pragma once
 #include "participant_profile_read.h"
+#include "participant_incidents.h"
 #include "item_allocation_hook_check.h"
 
 namespace nmb::participant {
@@ -49,6 +50,7 @@ struct ListenerSite {
 inline void *UnlockQueryOriginal[3]{};
 inline void *EconomyReadOriginal[3]{},*PartyTotalsLoopOriginal{},*EconomyCreateGuidOriginal{};
 inline void *FightPresenceOriginal[6]{};
+namespace permission=region::property_hooks::incident;
 inline constexpr ListenerSite listenerSites[]{
     {"Participant.VirtualListener0",{0x9d88d0,0x9dc220},0x2f,0x3e,VirtualListener0,
      &VirtualOriginal[0],&VirtualNext[0],
@@ -87,6 +89,47 @@ inline constexpr ListenerSite listenerSites[]{
      {"784444cb5b54a243e75f0cb6668522231dd552c1d5a87d40e36442b70eef6060","3b6c2c51527951473e295b1660cf5fcfed992b6d04c70750507ba807648cc9f1"},
      {"76cb60ebfb1ceb224f84a7bd1ce2a4924bf8598137f554cb80c5552194ec6e94","297441542af7b439f35fa26821df7ab212eb2d3acfcd6c0cd357372b7eee2f95"},
      item_allocation::HookCheck::Entry::Eight,14},
+    // Steam builds the candidate GUID in EAX before moving it to EDX.
+    {"Participant.IncidentObject",{0x89a9e0,0x89e330},0x8a,0x9e,permission::IncidentObject,
+     &permission::PermissionOriginal[0],&permission::PermissionNext[0],
+     {"773a756434055e1e19a0c3fbc221d83ffa7df1c0bae3b7ad139971a8de4a14b1","7c8b5cb23a82edc56252f1aeb2d0e94412034e0a82ff48113251509cbd1e5bff"},
+     {"d342c4a3697155162dca00631b6e049416fd61e59cfba23b96a484280b070bae","ea80a36293397f6390ca28ce4fd6c228251a81be0c2cec1b590243b7d687c235"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.IncidentArea",{0x89ba80,0x89f3d0},0x286,0x31c,permission::IncidentArea,
+     &permission::PermissionOriginal[1],&permission::PermissionNext[1],
+     {"7781f956c2292c4631ac57e33f326748fc26ebc91f25904b609731dbc237846d","b62767cc75cdff0860f96190c7d0fd7fa90172b6a65e1d39426b575c843c4040"},
+     {"964f02204ca779efd356dd043bec6b5b86b474728d559b0bdc99e9eb0983e9c0","b57f117db002d910c358251625137b57082ea421d1222afde97fc892852e7e3f"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.IncidentCondition",{0x89c030,0x89f980},0x67,0x33a,permission::IncidentCondition,
+     &permission::PermissionOriginal[2],&permission::PermissionNext[2],
+     {"df4db79734ea86e8d05c726975ba633f8dd5fd2a827a0c3609128ec6305a1196","666406d94761efaa85ce686e85e225cf35a6713601f7156709fa95e1c432d709"},
+     {"867b891018af0f1c1ebb7ae4593f4db586935e7dae212d9b51895f91d3ae0f95","040869786bdbf7f66dd41ca010a1db9224ae828579d31917d32a0b56b7eba4e2"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.IncidentParticipant",{0x9a84a0,0x9abdf0},0x84,0x646,permission::IncidentParticipant,
+     &permission::PermissionOriginal[3],&permission::PermissionNext[3],
+     {"e0b4ba662710f214cbb3f831ad816b279cf7f15777bef37d966f73bad355fb83","10f5e4db6962620496de49db39b3d83b8e149b57c67d588f28f2c9105c65af5f"},
+     {"701695e9c04f3e5ec7cf00b8aa771ea2cf6e8fb35d370afe9a78f4150a387f42","c6e1008c408c696dce7a6d9030bc0276e1e71f5f3faad4efe9a7ba68648bd56f"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.IncidentAction",{0xdb0410,0xdb3db0},0x5c,0xde,permission::IncidentAction,
+     &permission::PermissionOriginal[4],&permission::PermissionNext[4],
+     {"ce504e425f0041ad0c475ead1f19891b4d62976839407a321d3bbf235e47ae27","f3b9979fb1208593d6a3b3f449166fec5205c8efc61cafc414ed7e16659af66c"},
+     {"6bfdb3265411bdad86d094375ceb78cf0d08238de63e845d08a725af34bb71e3","aa09a511d831225a34bb5ff1e4713eb9e52f56efba0949ee5306cb4a8c08cba7"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.IncidentTarget",{0x103c180,0x103fb20},0x63,0x156,permission::IncidentTarget,
+     &permission::PermissionOriginal[5],&permission::PermissionNext[5],
+     {"007e3420fbfce68cb400a2e084a5c68267821db099481d8eb888163bb66864ad","618922963f1d9f3c8bbc71164eb1833eae6ada04e008c6d5519ba6a6f745be8a"},
+     {"b0406a0366ffe902c2f6d96046b34cc912e97af9bd1fe771f0d31524798300f5","4ced73f9d63f0dd2b72d98b74db2e9c548a4c3a9e3a5dfb51428ab7a738c01a5"},
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.IncidentCandidate",{0x696d740,0xf410a10},0x4f,0x63,permission::IncidentCandidate,
+     &permission::PermissionOriginal[6],&permission::PermissionNext[6],
+     {"3627cb6afb72df23cd2bdadbe7563944c83aaf2a53d252ee3ef8fb146ab44a03","491ba1053d78e1cdbf42b3d7b12ccfe9e613a031627c2a6735def686fde925e1"},
+     {"c7558413c53f2ed8eb69543beb22df784074a94a18d8441e99a4a613ad4fa1a5","10e60cbf0eb31a917757a8339bcff905eb6ed8281d4800acf57230b4a4d034ba"},
+     item_allocation::HookCheck::Entry::Eight,8,1},
+    {"Participant.IncidentAllowed",{0x69b6570,0xf46c440},0x2e,0x16,permission::IncidentAllowed,
+     &permission::PermissionOriginal[7],&permission::PermissionNext[7],
+     {"f1c17987837939682076c014db164d3232aee5f3ead91c8c85dd3d1437c5a94d","91d2c5e1f80e1e490a8eefa8f06d2e09d5c49522cfb7663594dc2094e98d71a6"},
+     {"b3fd099257511f5e9d2e59dc30081271e81340daad1d1e1ec6b4b88ad55b2ba3","b3fd099257511f5e9d2e59dc30081271e81340daad1d1e1ec6b4b88ad55b2ba3"},
+     item_allocation::HookCheck::Entry::Eight,8},
     // Reject invalid levels before allowing extra IDs into the incident roster.
     {"Participant.IncidentProgress",{0x9a82e0,0x9abc30},0xc6,0xf9,IncidentProgress,
      &IncidentProgressOriginal,&IncidentAdvance,

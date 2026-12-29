@@ -1,6 +1,20 @@
 #pragma once
 #include "participant_profiles.h"
 
+namespace nmb::region::property_hooks::incident {
+extern "C" {
+    void IncidentObject();
+    void IncidentArea();
+    void IncidentCondition();
+    void IncidentParticipant();
+    void IncidentAction();
+    void IncidentTarget();
+    void IncidentCandidate();
+    void IncidentAllowed();
+    inline void *PermissionOriginal[8]{},*PermissionNext[8]{};
+}
+}
+
 namespace nmb::participant {
 // Stored with the existing GeneralIncidentConfiguration snapshot. Keep the
 // native 169 bytes and the following regional fields at their original offsets.

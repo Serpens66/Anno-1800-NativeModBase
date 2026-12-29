@@ -2440,6 +2440,12 @@ Ubisoft 34203 / Steam 34201. The six joint startup ranges cover 8B7310 / 8BAC60 
 
 Local trial-host/b4-regioncity98-tests.log checks both builds with and without a blueprint subscriber. Each pass uses a prepared owner, directory and clock. Seven modes for 25 by 25 keys yield 4,375 updates and 1,200 retained fights. All 65,345 invalid WORD keys are also exercised in external rows alongside 191 and 170. Local participant/build-candidate33-tests.log separately includes stock and disabled controls. Cleanup and finalization are simulated. No live fight or concurrent startup established.
 
+### ParticipantID participant permission publication
+
+Ubisoft 34203 / Steam 34201. The joint private host installs the eight ParticipantIncidents accesses with the roster and regional properties. At 696D740 / F410A10 +2Bh the two versions load a different DWORD. Ubisoft computes the GUID directly in EDX. Steam uses EAX then copies to EDX. Both yield 1E887Fh. The comparison at +4Fh / +50h uses RSI in both cases. Seven eight-byte comparisons consume flags and the last query returns AL.
+
+Local trial-host/b4-regioncity99-tests.log and b4-regioncity100-tests.log aborted because the fixture passed stock values to a partial comparison probe. Stock execution continues in the original method, bypassing the probe exit. The corrected b4-regioncity101-tests.log passes both versions with and without a blueprint subscriber. Per pass a prepared property and XML rows exercise the bound catalog. Seven inspection exits cover 336 decisions for 169 through 192 before and after retirement. The complete eighth method checks every WORD twice against a supplied registry. Human0 retains its original permission. Mod42 loses permission after retirement despite a retained snapshot. Separate b4-shared10-tests.log covers native reset, inheritance and clone. The seven full callers and live incidents remain open.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
