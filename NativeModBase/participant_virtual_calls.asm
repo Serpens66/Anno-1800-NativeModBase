@@ -41,15 +41,11 @@ EXTERN PirateGateOriginal:QWORD
 EXTERN PirateGateApply:QWORD
 EXTERN PirateGateSkip:QWORD
 EXTERN MatchesPirateProfile:PROC
-EXTERN SelectionOriginal:QWORD
-EXTERN SelectProfile:PROC
 EXTERN RelationAdmitOriginal:QWORD
 EXTERN RelationProfileOriginal:QWORD
 EXTERN RelationLookup:QWORD
 EXTERN RelationCheck:QWORD
 EXTERN RelationAdvance:QWORD
-EXTERN RosterOriginal:QWORD
-EXTERN RosterBranch:QWORD
 EXTERN ProgressOriginal:QWORD
 EXTERN ProgressLookup:QWORD
 EXTERN IncidentProgressOriginal:QWORD
@@ -733,7 +729,8 @@ stock:
     jmp qword ptr [SecondPartyOriginal]
 SecondPartyAppend ENDP
 
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
+EXTERN SelectionOriginal:QWORD
+EXTERN SelectProfile:PROC
 
 ; 27F3EC0 / 27F77A0 +1C5. For extra nodes choose the original
 ; Pirate, ThirdParty, append or advance arm from one stable row.
@@ -901,6 +898,7 @@ insertKey:
 stock:
     jmp qword ptr [ThirdSetOriginal]
 ThirdSetProfile ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; D4D130 / D50AD0 +1CF. AX still holds the object's mode-zero
 ; owner. Restore RSI from the original split frame before the store.
@@ -1624,6 +1622,9 @@ stock:
     jmp qword ptr [RelationProfileOriginal]
 RelationProfile ENDP
 
+ENDIF
+EXTERN RosterOriginal:QWORD
+EXTERN RosterBranch:QWORD
 ; 9B75D0 / 9BAF20 +D9. DX is the original key, RAX the stock
 ; fallback. Preserve the loop's cache, image base, bound and Neutral.
 RosterProfile PROC
@@ -1652,6 +1653,7 @@ skip:
 stock:
     jmp qword ptr [RosterOriginal]
 RosterProfile ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 9B7240 / 9BAB90 +28. The key is already saved on the stack.
 ; Both the sorted owner and directory must exist for the lookup.

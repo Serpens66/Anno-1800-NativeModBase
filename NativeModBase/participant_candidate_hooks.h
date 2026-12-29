@@ -90,7 +90,7 @@ public:
     bool verify(const HookRegistry& registry,Guard::Phase phase) const noexcept {
         if(!sites_[0].target || !Guard::available(registry,sites_,nullptr,false))return false;
         if(!profile_xml::verifyCallers(image_,steam_))return false;
-        Byte code[0x33b]{};
+        Byte code[0x1009]{};
         // The rejected news path and eight switch table entries lie beyond the region filter.
         HookSpec news{"Participant.NewsExit",image_+(steam_?0xb8cde0:0xb89440)+0x54d,nullptr,nullptr,0,0x2f};
         if(!Guard::verify(news,code,0x2f,steam_?
@@ -119,7 +119,7 @@ public:
                 const auto& route=listenerSites[&site-sites_.data()-listenerStart];
                 auto prefix=site;
                 prefix.target=image_+route.entry[steam_];
-                if(!Guard::verify(prefix,code,route.before,route.prefix[steam_],Guard::Phase::Original) ||
+                if(!Guard::verify(prefix,code,site.guarded_before,route.prefix[steam_],Guard::Phase::Original) ||
                    !Guard::verify(site,code,route.after,route.suffix[steam_],phase,route.instruction))return false;
                 continue;
             }
@@ -219,8 +219,8 @@ public:
         }};
         for(size_t i=0;i<std::size(listenerSites);++i){
             const auto& route=listenerSites[i];
-            next.sites_[listenerStart+i]={route.name,image+route.entry[steam]+route.before,
-                reinterpret_cast<void*>(route.adapter),route.original,route.before,route.after};
+            next.sites_[listenerStart+i]={route.name,image+route.entry[steam]+route.offset(steam),
+                reinterpret_cast<void*>(route.adapter),route.original,route.offset(steam),route.after};
         }
         if(!next.verify(pending,Guard::Phase::Original) || !Guard::available(claims,next.sites_,nullptr,false))return false;
         // A conflict at the second selector must not claim the first one.
@@ -232,8 +232,21 @@ public:
         stockIds_=reinterpret_cast<const uint16_t*>(image+(steam?0x506d1b0:0x5069b60));
         word_=reinterpret_cast<decltype(word_)>(image+0x99860);
         clearChildren_=reinterpret_cast<AutomaticChildren::Clear>(image+(steam?0x20a9360:0x20a59b0));
-        for(auto& route:listenerSites)*route.resume=image+route.entry[steam]+route.before+route.continuation;
+        for(auto& route:listenerSites)*route.resume=image+route.entry[steam]+route.offset(steam)+route.continuation;
         PartyScopeStop[1]=image+(steam?0xb8cde0:0xb89440)+0x54d;
+        auto selection=image+(steam?0x27f77a0:0x27f3ec0);
+        SelectionThird=selection+0x1f3;SelectionAppend=selection+0x225;SelectionAdvance=selection+0x265;
+        for(unsigned j=0;j<2;j++){
+            auto row=image+(steam?(j?0x27f4d00:0x27f4870):(j?0x27f1420:0x27f0f90));
+            SelectionRowBranch[j][0]=row+(j?0x436:0x413);
+            SelectionRowBranch[j][2]=row+(j?0x1e0:0x1cf);
+            SelectionRowBranch[j][3]=row+(j?0x31a:0x2fa);
+        }
+        SelectionGridAdvance=image+(steam?0x27f2120:0x27ee840)+0x213;
+        SelectionKeySkip=image+(steam?0x27f0630:0x27ecd50)+0x237;
+        SelectionDirectoryGame=image+(steam?0x62d5bf0:0x62d0920);
+        SelectionDirectorySkip=image+(steam?0x27f0ca0:0x27ed3c0)+0xfcf;
+        ThirdSetDone=image+(steam?0xf72a27b:0x6d556b4)+32;
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;
