@@ -1,12 +1,9 @@
 #include "participant_profile_xml.h"
 #include "participant_profiles.h"
 #include <Windows.h>
-#include <intrin.h>
 
 namespace nmb::participant::profile_xml {
 Compare compareName{};
-Parser parseName{};
-std::array<const void*,7> xmlReturns{};
 std::atomic_bool allowNames{false};
 
 struct Names {
@@ -16,16 +13,6 @@ struct Names {
     }
 };
 static const Names names;
-
-uint16_t parseXmlName(const void* token,uint16_t fallback) {
-    const auto caller=_ReturnAddress();
-    for (auto site:xmlReturns) {
-        if (!site || site!=caller) continue;
-        if (auto match=ExtraProfileToken(token)) return match;
-        break;
-    }
-    return parseName(token,fallback);
-}
 }
 
 extern "C" uint16_t ExtraProfileToken(const void* token) noexcept {

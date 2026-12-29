@@ -4,6 +4,9 @@
 #include "free_area_xml.h"
 #include "region_xml.h"
 #include <intrin.h>
+#ifdef NMB_ENUM_PARTICIPANT_TRIAL
+#include "participant_inline_fields.h"
+#endif
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
 #include "festival_mask.h"
 #endif
@@ -16,8 +19,14 @@ class Tokens {
     inline static void* (*split_)(const void*,void*,uintptr_t,int*){};
     inline static region::RegionTable::Conversion game_{};
 
+#ifdef NMB_ENUM_PARTICIPANT_TRIAL
+    friend unsigned char participant::profile_xml::ParticipantTextDispatch(
+        void*,const char*,void*,const participant::profile_xml::InlineFrame*);
+    static unsigned char text(void* reader,const char* key,void* out,void* caller) {
+#else
     static unsigned char text(void* reader,const char* key,void* out) {
         auto caller=_ReturnAddress();
+#endif
         auto result=text_(reader,key,out);
         if (result && out) {
             region::xml::Capture::regionText(game_,caller,out);
@@ -51,7 +60,12 @@ public:
         if (!image || text_ || split_) return false;
         auto compare=reinterpret_cast<decltype(game_.compare)>(image+ubisoft.compare);
         if (game_.compare && game_.compare!=compare) return false;
-        if (!registry.require({"enum.xml.text",image+ubisoft.text,reinterpret_cast<void*>(text),
+#ifdef NMB_ENUM_PARTICIPANT_TRIAL
+        auto entry=participant::profile_xml::ParticipantTextEntry;
+#else
+        auto entry=text;
+#endif
+        if (!registry.require({"enum.xml.text",image+ubisoft.text,reinterpret_cast<void*>(entry),
             reinterpret_cast<void**>(&text_),0,0x121}) ||
             !registry.require({"enum.xml.split",image+limitUbisoft.split,reinterpret_cast<void*>(split),
             reinterpret_cast<void**>(&split_),0,0x10f})) return false;

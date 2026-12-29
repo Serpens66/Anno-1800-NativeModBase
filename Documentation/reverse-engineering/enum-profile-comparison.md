@@ -2090,6 +2090,24 @@ Extension in participant/build-inlines8-tests.log. The same test now covers 48 s
 
 Consolidation in participant/build-inlines10-tests.log. The same 9,456 individual and 20 paired reads plus the separate Computer, quest buyer and profile fixtures run with the three private per-loop adapters removed. The shared entry now covers 51 return PCs. Additional pairs are 208EAE7 / 2092497 and 216BAF8 / 216F4A8 (R13+10h), and 2339321 / 233CCD1 (R14+2Ch). These use the actual property initializers and inheritance tests described above. The original XML getter still supplies IsChildOf to the separately checked shared parser. The earlier fallback adapters remain historical evidence only. ParticipantTextEntry uses 58h stack bytes including 20h shadow space, a 38h caller snapshot and unwind metadata. ParticipantTextDispatch is supplied by the offline lab.
 
+### ParticipantID shared xml participant entry
+
+Ubisoft 34203 / Steam 34201. The seven calls to 2138410 / 213BDC0 below take EDX from the destination WORD immediately after 77B40. Each stores AX to the same field. The pinned original sequences and both call targets were compared independently. Return PCs after the text read are:
+
+| Field | Ubisoft / Steam | Base and hex offset |
+| --- | --- | --- |
+| ParticipantMessageArcheType | 20AE90A / 20B22BA | R13+40 |
+| Captain | 21F8702 / 21FC0B2 | RSI+150 |
+| RequiredReputationParticipant | 231D54A / 2320EFA | RSI+E |
+| PopulationParticipant | 232F652 / 2333002 | RDI+198 |
+| PopulationAtWorkParticipant | 232F695 / 2333045 | RDI+19A |
+| IsChildOf | 233A45C / 233DE0C | R14+A4 |
+| ThirdPartyParticipant | 2355327 / 2358CD7 | RBX+24 |
+
+The private table now lists 58 calls across 46 methods. It no longer needs to intercept the parser, including its legacy archive caller. These sites are distinct from the initial 58 tag suggestions. The list field AffectedParticipants is excluded and the previously corrected RequiredReputationParticipant call is included. This is a count of physical sites, not a count of schema fields.
+
+Local participant/build-inlines13-tests.log covers all 58 with 11,426 individual and 24 paired reads per profile. An additional 546 direct controls on the original six companion conversion calls and the legacy archive call retain stock behavior outside text reads. The earlier parent and clone fixtures also pass. In trial-host/b4-shared3-tests.log all 14 startup tests pass. The private dispatcher gives the original caller to the existing region, allocation and free-area observers before supplying the participant fallback. The same 58-site probe runs in sockets, cold and fixedIndex. The regular configuration omits the participant entry. Local trial-host/b4-xmlreg-tests.log (86 integrated plus nine isolated consumer tests) and b4-xmlregjoin-tests.log (96 combined cases) verify that configuration. These are offline tests with prepared data. Full participant activation, real asset load order and gameplay remain open.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).
