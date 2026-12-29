@@ -3,15 +3,7 @@
 #include <atomic>
 #include <cstdint>
 
-extern "C" {
-void QuestBuyerFallback();
-extern void *QuestBuyerFallbackOriginal,*QuestBuyerWrite;
-void ComputerFallback();
-extern void *ComputerFallbackOriginal,*ComputerWrite;
-void ProfileFallback();
-extern void *ProfileFallbackOriginal,*ProfileWrite;
-uint16_t ExtraProfileToken(const void* token) noexcept;
-}
+extern "C" uint16_t ExtraProfileToken(const void* token) noexcept;
 
 namespace nmb::participant::profile_xml {
 using Parser=uint16_t(*)(const void*,uint16_t);

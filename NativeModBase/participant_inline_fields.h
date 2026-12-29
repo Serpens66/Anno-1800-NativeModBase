@@ -10,6 +10,8 @@ struct InlineFrame {
     void* bases[6];
     uintptr_t caller;
 };
+extern "C" unsigned char ParticipantTextEntry(void*,const char*,void*);
+extern "C" unsigned char ParticipantTextDispatch(void*,const char*,void*,const InlineFrame*);
 static_assert(offsetof(InlineFrame,caller)==48 && sizeof(InlineFrame)==56);
 struct InlineField {
     uint32_t ubisoft,steam;
@@ -32,6 +34,7 @@ inline constexpr InlineField inlineFields[]{
     {0x2056730,0x205a0e0,FieldBase::rdi,0x2a,"SpecifyParticipant"},
     {0x205732e,0x205acde,FieldBase::rsi,0x2a,"Owner"},
     {0x205746f,0x205ae1f,FieldBase::rsi,0x2e,"VisualSpawnOwner"},
+    {0x208eae7,0x2092497,FieldBase::r13,0x10,"AIParticipantID"},
     {0x2096004,0x20999b4,FieldBase::rsi,0x12,"SourceParticipant2"},
     {0x209615d,0x2099b0d,FieldBase::rsi,0x16,"TargetParticipant2"},
     {0x2104f88,0x2108938,FieldBase::r14,0x10,"TraderParticipant"},
@@ -42,6 +45,7 @@ inline constexpr InlineField inlineFields[]{
     {0x214ee39,0x21527e9,FieldBase::rdi,0x3a,"VisualObjectOwner"},
     {0x214f6de,0x215308e,FieldBase::rbx,0x14,"HPTargetOwner"},
     {0x2151abe,0x215546e,FieldBase::rsi,0x38,"CheckedParticipant"},
+    {0x216baf8,0x216f4a8,FieldBase::r13,0x10,"BuyerParticipant"},
     {0x2173a1d,0x21773cd,FieldBase::rbx,0x1a,"TargetOwnerParticipant"},
     {0x2173b77,0x2177527,FieldBase::rbx,0x1e,"ShipOwnerParticipant"},
     {0x2174123,0x2177ad3,FieldBase::rdi,0x20,"ShipOwner"},
@@ -62,6 +66,7 @@ inline constexpr InlineField inlineFields[]{
     {0x2310145,0x2313af5,FieldBase::rbx,0x1e,"TargetParticipantID"},
     {0x231f3a1,0x2322d51,FieldBase::rdi,0x12,"SourceParticipant"},
     {0x231f4f9,0x2322ea9,FieldBase::rdi,0x16,"TargetParticipant"},
+    {0x2339321,0x233ccd1,FieldBase::r14,0x2c,"ParticipantID"},
     {0x2340e91,0x2344841,FieldBase::r13,0x0,"ReputationParticipant"},
     {0x236908f,0x236ca3f,FieldBase::r12,0x208,"PaMSyArchetype"},
     {0x2377988,0x237b338,FieldBase::r14,0x24,"ItemTraderParticipant"},

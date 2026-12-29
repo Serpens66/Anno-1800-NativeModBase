@@ -3,12 +3,6 @@
 #include <Windows.h>
 #include <intrin.h>
 
-extern "C" {
-void *QuestBuyerFallbackOriginal{},*QuestBuyerWrite{};
-void *ComputerFallbackOriginal{},*ComputerWrite{};
-void *ProfileFallbackOriginal{},*ProfileWrite{};
-}
-
 namespace nmb::participant::profile_xml {
 Compare compareName{};
 Parser parseName{};
