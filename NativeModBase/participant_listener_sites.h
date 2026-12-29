@@ -20,6 +20,14 @@ extern "C" {
     void ThreatCount();
     inline void *DangerOriginal[3]{},*DangerNext[3]{},*DangerReturn{};
     inline void *GridOriginal{},*GridNext{},*ThreatReturn{};
+    void PurchaseBuyer();
+    void SaleInitial();
+    void SaleReset();
+    void SaleIndex();
+    void SaleSeller();
+    void SaleBuyer();
+    inline void *PurchaseOriginal{},*PurchaseReject{},*PurchaseReturn{},*PurchaseStatsOriginal{};
+    inline void *SaleOriginal[5]{},*SaleNext[5]{};
     void ThreatSource();
     inline void *ThreatOriginal[3]{},*ThreatNext[4]{},*PartyRemovalReturn{};
 }
@@ -546,6 +554,42 @@ inline constexpr ListenerSite listenerSites[]{
      {"632a0bf16671e28222a4098fdca58eda1bacd430e4f294ff43836f030fddd293","7f565072bc877e21e515cd0fb106eaed790852d6df3d054f0f307136e9bfedd8"},
      {"f259c2ff440599710264d7e365d0e63e5e459c86b5a344cdf1f384e4ef767fc9","d7074c9773a94b46263fa02bf51b7921ac1e57e9d4f8034a1fb647966e4f186c"},
      item_allocation::HookCheck::Entry::Five,5},
+    // Reject a missing buyer before widening eligibility or participant lookup.
+    {"Participant.PurchaseBuyer",{0xdac980,0xdb0320},0xa5,0x14b2,PurchaseBuyer,
+     &PurchaseOriginal,&PurchaseReject,
+     {"4abf77190e226a0944cae9ce5d432f4f2bd9029b992614a7760e4b12a0f4c95a","137e9abfc75ea39c7b1ead9a3f62647e1756d8e886f25aac968bc4682ce0c475"},
+     {"4a9c23c30becca10c0834c09ceb170751ef47b031dd17be12596a1173951e347","7130fd165013c856326b3b9a6d7d2efbac4ad6e7080752b34e8a0b50f643fca5"},
+     item_allocation::HookCheck::Entry::Eight,5271},
+    {"Participant.PurchaseStatsRole",{0xc52a80,0xc56420},0x39,0xdc,PurchaseStatsRole,
+     &PurchaseStatsOriginal,&PurchaseStatsNext,
+     {"d6133e094bae02fe8b489076e4d98b7662b612af0ff083c57b5bd8e482eae686","1a3faa03a8c971ebfb3b82b7ca4661f32e2c601556e20b6a7a54eb80447b4132"},
+     {"7b5d64bfec71fdd7f9039ba3f2071066656a3c1b456172174375f158c8950eec","184cbbab7b4fa8ab85e030e8c4f5150c39e180acb397286a1a949dae2af8501e"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.SaleSeller",{0xdabd5e,0xdaf6fe},0x21,0xc5,SaleSeller,
+     &SaleOriginal[3],&SaleNext[3],
+     {"6215968e4dd3189f791e29e197bf9dec8679e2d30b834340bd29d4ab2c88d747","f5ce4a4d2a29d8bd0172e706cdddab0894c432ac111eca89ad83a44ff6a5a2c4"},
+     {"cd156b0fa11ffe6694ce1c8d6efbfc318824cd7bd2c863929db2819946797a63","6f71fba934c082ebb1ef53b35ba0da20fc4b94e72a57d73ce06183893edb6e49"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.SaleIndex",{0xdabd26,0xdaf6c6},0x9,0x2f,SaleIndex,
+     &SaleOriginal[2],&SaleNext[2],
+     {"cfea47ba2450a95c1d13888214dab7502bd5888b8dd8c5203abf69c65b36ff23","cfea47ba2450a95c1d13888214dab7502bd5888b8dd8c5203abf69c65b36ff23"},
+     {"0ff4415045ff16fe86ae883f8a454a32ae4b0dad69a610a77a8e53ab43854e8e","0ff4415045ff16fe86ae883f8a454a32ae4b0dad69a610a77a8e53ab43854e8e"},
+     item_allocation::HookCheck::Entry::Seven,7},
+    {"Participant.SaleBuyer",{0xdabd10,0xdaf6b0},0xb,0xb,SaleBuyer,
+     &SaleOriginal[4],&SaleNext[4],
+     {"d5f217ad841fd7a80ecdab9ca55f95c7220f7d8944ce55215379908819106652","d5f217ad841fd7a80ecdab9ca55f95c7220f7d8944ce55215379908819106652"},
+     {"7c201dfb5a6aae8afc5737ef52d96398f8994ab9e494a67e1936913d97eba0c9","7c201dfb5a6aae8afc5737ef52d96398f8994ab9e494a67e1936913d97eba0c9"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.SaleInitial",{0xdaaae0,0xdae480},0x73,0x17,SaleInitial,
+     &SaleOriginal[0],&SaleNext[0],
+     {"c72c6c1189b88ab71f10947ba51b9023bb6610fd22ffc1f4d4f4eed31b72761b","626a4a28ff42122da69f13f6dc01ca94277e78f86e2b5f775b1a1ec5b3a8c903"},
+     {"2bb983996333449636022173d9a6a5e7e7a4c331f21d8ade772b4e393096b32b","2bb983996333449636022173d9a6a5e7e7a4c331f21d8ade772b4e393096b32b"},
+     item_allocation::HookCheck::Entry::Ten,10},
+    {"Participant.SaleReset",{0xdab560,0xdaef00},0x33f,0x27,SaleReset,
+     &SaleOriginal[1],&SaleNext[1],
+     {"f936b698d96d36e0c247da8e291fb62619012325b7f747ac87aa20a46046522c","6afe9ab04cb0b900d1f49190dcb400421f1e25021428a51bed5aeb4b64192ede"},
+     {"6d1e45f1cf48dfa3c5a3e5e3225e5e67dc1bfcec7947f852f81ccc6eb6f8882a","6d1e45f1cf48dfa3c5a3e5e3225e5e67dc1bfcec7947f852f81ccc6eb6f8882a"},
+     item_allocation::HookCheck::Entry::Ten,10},
     {"Participant.ThreatSource",{0x9b4670,0x9b7fc0},0x17,0xcb,ThreatSource,
      &ThreatOriginal[2],&ThreatNext[3],
      {"5156bd7980a15a574bd0f9be7ab103f4f9156b212e2bd05d7d34255ab033e5d9","5156bd7980a15a574bd0f9be7ab103f4f9156b212e2bd05d7d34255ab033e5d9"},
@@ -591,6 +635,10 @@ inline constexpr LookupCaller lookupCallers[]{
     {{0x9be2c0,0x9c1c10},0xbe,0x5e,&UnlockQueryReturn[1],
      {"731fc6b51e3aa78ecdf547a5e029871af553493eb644637801821949e8d0d0db","1aa03775dc744b0a00ca75d420f1ed5442d7eb5319aebdecadf3f72fdd77d688"}},
     {{0xe30750,0xe340f0},0x348,0x1fd,&PartyValueReturn,
-     {"1b7a0d3200fc40c2431e29d352baf95d67f2a95d8938fc3db2108beb3a651e23","8d8bbaea39bccf240088d374f5928582ebee82b4720aac2de00acb381e82c071"}}
+     {"1b7a0d3200fc40c2431e29d352baf95d67f2a95d8938fc3db2108beb3a651e23","8d8bbaea39bccf240088d374f5928582ebee82b4720aac2de00acb381e82c071"}},
+    {{0xc52990,0xc56330},0xe1,0xd9,&PurchaseStatsReturn[0],
+     {"6e9b6df5a7d61a861f77ee6065ae1cf78b63e8ac510c08dfd44d8073f1bb7aa0","77ba3239af9e731481c9c6847fb3138389d4b1198a0d9ce3c82754f826dbf7b5"}},
+    {{0xa38b20,0xa3c470},0x263,0x17c,&QuestBuyerGuidReturn,
+     {"d4f31e4ec92b964bc8f3e55917276752822219bc967b75e442de1c33dc591538","47336c33d9930ae911e9e99fbcca956911847270b5032fab22da183ae723c028"}}
 };
 }

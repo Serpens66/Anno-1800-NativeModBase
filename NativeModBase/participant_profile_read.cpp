@@ -34,10 +34,6 @@ bool ProfileReaders::read(const void* owner,uint16_t id,ProfileFlags& out) noexc
 }
 
 extern "C" {
-#ifdef NMB_ENUM_CITY_NAMES_TRIAL
-// Keep the purchase caller disabled until its buyer check is installed.
-void *PurchaseReturn{};
-#endif
 void *HostileOwnerOriginal{},*HostileOwnerNext{};
 void *HostileOriginal[3]{},*HostileNext[4]{};
 bool HostileProfile(void* owner,uint16_t id,bool excludePirates) noexcept {

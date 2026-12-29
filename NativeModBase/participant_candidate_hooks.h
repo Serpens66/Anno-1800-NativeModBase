@@ -6,6 +6,8 @@
 #include "participant_scalar_ids.h"
 #include "participant_profile_read.h"
 #include "participant_listener_sites.h"
+#include "participant_buyers.h"
+#include <atomic>
 #include "participant_xml_routes.h"
 #include "item_allocation_hook_check.h"
 
@@ -23,8 +25,20 @@ class CandidateHooks {
     using Guard=item_allocation::HookCheck;
     using Byte=unsigned char;
     static_assert(candidates.firstOrdinal==170 && candidates.count==22);
-    static constexpr size_t listenerStart=9;
+    static constexpr size_t listenerStart=10;
     std::array<HookSpec,listenerStart+std::size(listenerSites)> sites_{};
+    inline static void (*sellOriginal_)(Byte*,Byte*){};
+    inline static Buyers::Integer integer_{};
+    inline static save_data::native::Lookup dictionary_{};
+    inline static std::atomic_bool saleFault_{};
+    static void sell(Byte* body,Byte* db) {
+        sellOriginal_(body,db);
+        Buyers::Mask bits{};
+        memcpy(&bits,body+0x28,sizeof bits);
+        if(Buyers::after(db,integer_,dictionary_,body[0x10]!=0,bits))
+            memcpy(body+0x28,&bits,sizeof bits);
+        else saleFault_=true; // Sticky diagnostic for the private host, not a save transaction.
+    }
     inline static void* scalarOriginal_{};
     inline static const uint16_t* stockIds_{};
     inline static void (*word_)(void*,const char*,uint16_t*,uint16_t){};
@@ -85,6 +99,7 @@ class CandidateHooks {
         SetLastError(error);
     }
 public:
+    static bool saleFault() noexcept {return saleFault_.load();}
     bool owns(const void* p) const noexcept {
         for(auto& site:sites_)if(p && site.target==p)return true;
         return false;
@@ -92,7 +107,7 @@ public:
     bool verify(const HookRegistry& registry,Guard::Phase phase) const noexcept {
         if(!sites_[0].target || !Guard::available(registry,sites_,nullptr,false))return false;
         if(!profile_xml::verifyCallers(image_,steam_))return false;
-        Byte code[0x1364]{};
+        Byte code[0x14b2]{};
         // The first 16 bytes belong to the built-in danger capability. Accept
         // either its exact registered entry or the untouched prologue.
         auto producer=image_+(steam_?0xcfed70:0xcfb3d0);
@@ -152,6 +167,12 @@ public:
                 prefix.target=image_+route.entry[steam_];
                 if(!Guard::verify(prefix,code,site.guarded_before,route.prefix[steam_],Guard::Phase::Original) ||
                    !Guard::verify(site,code,route.after,route.suffix[steam_],phase,route.instruction))return false;
+                continue;
+            }
+            if(&site==&sites_[9]){
+                if(!Guard::verify(site,code,0x6c,steam_?
+                    "69b60492fd5aee38a5cb0bf62803a9a8c2d032add75163d0c25c9759a24c2f29":
+                    "66f7fcc7a31b815c4f180efa3dcbec672277fc6f0ac505af075dd02f91cc3835",phase))return false;
                 continue;
             }
             if(&site==&sites_[8]){
@@ -246,7 +267,9 @@ public:
             {"Participant.Scalar",image+(steam?0x25ead0:0x25b7e0),reinterpret_cast<void*>(scalar),
              &scalarOriginal_,5,0x33b},
             {"Participant.Context",context+0x17,reinterpret_cast<void*>(ContextLimit),
-             &ContextLimitOriginal,0x17,0xa5}
+             &ContextLimitOriginal,0x17,0xa5},
+            {"Participant.Sellable",image+(steam?0xdae5d0:0xdaac30),reinterpret_cast<void*>(sell),
+             reinterpret_cast<void**>(&sellOriginal_),5,0x6c}
         }};
         for(size_t i=0;i<std::size(listenerSites);++i){
             const auto& route=listenerSites[i];
@@ -326,6 +349,14 @@ public:
         DangerReturn=image+(steam?0xcff3d0:0xcfba30)+0x442;
         auto threat=image+(steam?0xcfed70:0xcfb3d0);
         ThreatNext[1]=threat+0x633;ThreatReturn=threat+0x433;
+        integer_=reinterpret_cast<Buyers::Integer>(image+0x99720);
+        dictionary_=reinterpret_cast<save_data::native::Lookup>(image+0xb1f40);
+        saleFault_=false;
+        auto purchase=image+(steam?0xdb0320:0xdac980);
+        PurchaseReturn=purchase+0xa5;
+        PurchaseGuidReturn=purchase+0x32b;
+        constexpr unsigned statsReturns[]{0x2a4,0x2b9,0x2cd,0x2e2,0x33f};
+        for(unsigned j=0;j<5;++j)PurchaseStatsReturn[j+1]=purchase+statsReturns[j];
         ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;

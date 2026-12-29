@@ -5,7 +5,7 @@
 namespace nmb::item_allocation {
 struct HookCheck {
     using Byte=unsigned char;
-    enum class Entry { Five,Six,Seven,Eight,Nine,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,TransferRoute,Newspaper,HarborLists,HarborLimit,PopupLong,PopupShort,RelativeJump,FestivalStart,
+    enum class Entry { Five,Six,Seven,Eight,Nine,Ten,Eleven,Visitor,Upgrade,Producer,RewardExpand,SessionGroup,ProductRegion,TransferRoute,Newspaper,HarborLists,HarborLimit,PopupLong,PopupShort,RelativeJump,FestivalStart,
                        ParticipantHostile,ParticipantRelation,ParticipantRecord,ParticipantCache,ParticipantRefresh,ParticipantOwner,
                        ReversePeer,ReverseOwner,ValueSource,ValueTarget,NegotiationKey };
     static bool read(const void* p,void* out,size_t size) noexcept {
@@ -151,7 +151,7 @@ struct HookCheck {
             saved[3]=0x0f;
             saved[4]=0x84;
         } else {
-            auto n=entry==Entry::Five?5u:entry==Entry::Six?6u:entry==Entry::Eight?8u:entry==Entry::Nine?9u:entry==Entry::Eleven?11u:7u;
+            auto n=entry==Entry::Five?5u:entry==Entry::Six?6u:entry==Entry::Eight?8u:entry==Entry::Nine?9u:entry==Entry::Ten?10u:entry==Entry::Eleven?11u:7u;
             if (!read(trampoline,saved,n) || !jump(trampoline+n,target+n) ||
                 memcmp(saved+5,code+5,n-5)) return false;
         }
@@ -185,7 +185,7 @@ struct HookCheck {
     template<size_t N>
     static bool verify(const HookSpec& spec,Byte (&code)[N],size_t length,const char* hash,
                        Phase phase,Entry entry=Entry::Five) noexcept {
-        if (length>N || length<(entry==Entry::Eleven?11u:9u) || !read(spec.target,code,length)) return false;
+        if (length>N || length<(entry==Entry::Ten?10u:entry==Entry::Eleven?11u:9u) || !read(spec.target,code,length)) return false;
         if (phase!=Phase::Original && !verifyEntry(spec,code,phase==Phase::Enabled,entry)) return false;
         Byte digest[32];
         if (BCryptHash(BCRYPT_SHA256_ALG_HANDLE,nullptr,0,code,static_cast<ULONG>(length),digest,sizeof digest)<0)
