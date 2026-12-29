@@ -10,6 +10,8 @@ namespace nmb::participant {
 // Offline staging only. Both selectors require the extended profile cache
 // and all downstream readers before they may run in a game.
 extern "C" {
+    void ContextLimit();
+    inline void *ContextLimitOriginal{},*ContextStore{};
     void CandidateNext();
     void SessionCandidateNext();
     inline void *CandidateLoop{},*CandidateDone{},*SessionCandidateLoop{},*SessionCandidateDone{};
@@ -18,7 +20,7 @@ class CandidateHooks {
     using Guard=item_allocation::HookCheck;
     using Byte=unsigned char;
     static_assert(candidates.firstOrdinal==170 && candidates.count==22);
-    std::array<HookSpec,8> sites_{};
+    std::array<HookSpec,9> sites_{};
     inline static void* scalarOriginal_{};
     inline static const uint16_t* stockIds_{};
     inline static void (*word_)(void*,const char*,uint16_t*,uint16_t){};
@@ -106,6 +108,17 @@ public:
                        h.guarded_before==site.guarded_before && h.guarded_after==site.guarded_after)found=true;
                 if(!found || !*site.original)return false;
             }
+            if(&site==&sites_[8]){
+                auto prefix=site;
+                prefix.target=static_cast<Byte*>(site.target)-site.guarded_before;
+                // Include both field loads and all three unwind ranges of the resolver.
+                if(!Guard::verify(prefix,code,site.guarded_before,
+                    "2e92c98a73b76d5953632fe05e8c7d9e33e94ea18249bc7d4eb904374f86c545",Guard::Phase::Original) ||
+                   !Guard::verify(site,code,site.guarded_after,steam_?
+                    "4f84cdeaa02f87a89788f03dc921765008bbbb923b4e6304d286458303b6b31d":
+                    "874a1c4d40747bd9e3839df24ef48a538609a6ec64047da5585a615e9f60aa30",phase))return false;
+                continue;
+            }
             if(&site==&sites_[7]){
                 if(!Guard::verify(site,code,site.guarded_after,steam_?
                     "7a2f4b4dab34fa90cd1d534227b79feb4cd03b7308c6da35ce2318b3e7a59c98":
@@ -173,6 +186,7 @@ public:
         auto meta=image+(steam?0x9b6380:0x9b2a30);
         auto session=image+(steam?0x2637a0:0x2604b0);
         auto build=image+(steam?0x2042440:0x203ea90);
+        auto context=image+(steam?0x9bcc50:0x9b9300);
         next.sites_={{
             {"Participant.MetaCandidates",meta+0x26d,reinterpret_cast<void*>(CandidateNext),&metaOriginal_,0x26d,0x2e},
             {"Participant.SessionCandidates",session+0x295,reinterpret_cast<void*>(SessionCandidateNext),&sessionOriginal_,0x295,0x29},
@@ -184,7 +198,9 @@ public:
             {"Participant.Children",image+(steam?0x20427e0:0x203ee30),reinterpret_cast<void*>(links),
              reinterpret_cast<void**>(&linksOriginal_),5,0x2c8},
             {"Participant.Scalar",image+(steam?0x25ead0:0x25b7e0),reinterpret_cast<void*>(scalar),
-             &scalarOriginal_,5,0x33b}
+             &scalarOriginal_,5,0x33b},
+            {"Participant.Context",context+0x17,reinterpret_cast<void*>(ContextLimit),
+             &ContextLimitOriginal,0x17,0xa5}
         }};
         if(!next.verify(pending,Guard::Phase::Original) || !Guard::available(claims,next.sites_,nullptr,false))return false;
         // A conflict at the second selector must not claim the first one.
@@ -196,6 +212,7 @@ public:
         stockIds_=reinterpret_cast<const uint16_t*>(image+(steam?0x506d1b0:0x5069b60));
         word_=reinterpret_cast<decltype(word_)>(image+0x99860);
         clearChildren_=reinterpret_cast<AutomaticChildren::Clear>(image+(steam?0x20a9360:0x20a59b0));
+        ContextStore=context+0x1c;
         ProfileAdvance=build+0x36e;
         CandidateLoop=meta+0x90;CandidateDone=meta+0x279;
         SessionCandidateLoop=session+0x90;SessionCandidateDone=session+0x2a2;

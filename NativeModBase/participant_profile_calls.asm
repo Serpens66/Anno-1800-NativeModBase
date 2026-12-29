@@ -64,4 +64,17 @@ ENDM
 
 ADVANCE_PROFILE CandidateNext, ebp, CandidateLoop, CandidateDone
 ADVANCE_PROFILE SessionCandidateNext, r14d, SessionCandidateLoop, SessionCandidateDone
+EXTERN ContextLimitOriginal:QWORD
+EXTERN ContextStore:QWORD
+; At +17 EAX is the zero-extended participant. Do not include hole 169.
+ContextLimit PROC
+    cmp ax,170
+    jb stock
+    cmp ax,191
+    ja stock
+    mov ecx,191
+    jmp qword ptr [ContextStore]
+stock:
+    jmp qword ptr [ContextLimitOriginal]
+ContextLimit ENDP
 END
