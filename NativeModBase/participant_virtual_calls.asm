@@ -1911,4 +1911,14 @@ name ENDP
 ENDM
 DIPLOMATIC_PEER DiplomaticExecutePeer,0,dx,eax
 DIPLOMATIC_PEER DiplomaticCounterPeer,1,ax,ecx
+EXTERN SessionViewNext:QWORD
+; Only stock IDs have a checkbox in the create list. The session row
+; still needs the full sign-extended key. TEST R14,R14 replaces flags.
+SessionViewMark PROC
+    cmp r15,168
+    ja viewRow
+    mov byte ptr [rbp+r15+1F0h],1
+viewRow:
+    jmp qword ptr [SessionViewNext]
+SessionViewMark ENDP
 END

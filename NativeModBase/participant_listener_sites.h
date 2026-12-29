@@ -16,6 +16,8 @@ extern "C" {
     void DiplomaticExecutePeer();
     void DiplomaticCounterPeer();
     inline void *DiplomaticPeerOriginal[2]{},*DiplomaticPeerNext[2]{};
+    void SessionViewMark();
+    inline void *SessionViewOriginal{},*SessionViewNext{};
     void DiplomaticDecision();
     inline void *DiplomaticDecisionOriginal{},*DiplomaticDecisionNext{};
     inline void *DiplomaticOriginal[2]{},*DiplomaticNext[2]{},*DiplomaticFind{},*DiplomaticSourceReturn{};
@@ -790,7 +792,11 @@ inline constexpr ListenerSite listenerSites[]{
      &DiplomaticPeerOriginal[1],&DiplomaticPeerNext[1],
      {"a4df9bdf707f5a7b00efb0e1ef94b96cd2a1d9339b00a20034f91ae081c5e08e","e6c14e7a7b1d3fb880506d2466340a24db0c83cb53722845ffb1797f7ba809e3"},
      {"0a0a9463d2e3f1ad9f3484b134c28389305ab9b0ac82986ab02cd2b739fbfd23","ec15a10b30f99e3b6201b7f7700dac75e6ebcfdba7df04d24c5700fb658b7fcd"},
-     item_allocation::HookCheck::Entry::Five,5}
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.SessionViewMark",{0x25f670,0x262960},0x5a6,0x88e,SessionViewMark,
+     &SessionViewOriginal,&SessionViewNext,
+     {"6b604fd5a266466b7c648b84a7fa9e350bfe803256c05af10841e337c7a9ccf4","2bd9be331c7eead6efb078c7e02b9b650f0f86dc3767273027523c3983a5a246"},
+     {"79efa40bd8a2fb432dec0bf18e064b5d1a90ba3c43794e0378d7a62eebed110c","f131efbc9c73d4817ea340f68bd6deb6eced7f06e79be52bf27ab54a8c2dd0db"}}
 };
 
 // Pin unmodified callers and the relationship lookup used by the action.
