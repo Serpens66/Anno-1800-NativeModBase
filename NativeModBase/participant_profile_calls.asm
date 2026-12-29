@@ -45,17 +45,23 @@ ProfileFlag ENDP
 
 ; The candidate vector still spills at 169 entries. Extend only the
 ; source iterator and never visit the scope restore sentinel.
-EXTERN CandidateLoop:QWORD
-EXTERN CandidateDone:QWORD
-CandidateNext PROC
-    cmp ebp,169
+ADVANCE_PROFILE MACRO procName, ordinal, again, finished
+    LOCAL candidateLimit, candidateMore
+    EXTERN again:QWORD
+    EXTERN finished:QWORD
+procName PROC
+    cmp ordinal,169
     jne candidateLimit
-    inc ebp
+    inc ordinal
 candidateLimit:
-    cmp ebp,192
+    cmp ordinal,192
     jl candidateMore
-    jmp qword ptr [CandidateDone]
+    jmp qword ptr [finished]
 candidateMore:
-    jmp qword ptr [CandidateLoop]
-CandidateNext ENDP
+    jmp qword ptr [again]
+procName ENDP
+ENDM
+
+ADVANCE_PROFILE CandidateNext, ebp, CandidateLoop, CandidateDone
+ADVANCE_PROFILE SessionCandidateNext, r14d, SessionCandidateLoop, SessionCandidateDone
 END
