@@ -101,14 +101,19 @@ struct MusicPropertyHooks {
     }
 };
 
-extern "C" unsigned MusicChoice(const unsigned char* property,uint16_t id) noexcept {
+inline MusicRows publishedMusic(const unsigned char* property) noexcept {
     region::RewardPass::NativeError error;
-    if(id<170 || id>191)return 0;
     namespace hooks=region::property_hooks;
     auto pass=hooks::current();
     auto ticket=pass && hooks::pinGameplay?hooks::pinGameplay(pass):region::RewardPass::Ticket{};
     MusicRows rows;
     return ticket && ticket->music.snapshot(property,rows) && hooks::pinGameplay(pass)==ticket
-         ? rows.choice(id):0;
+         ? rows:MusicRows{};
+}
+extern "C" unsigned MusicChoice(const unsigned char* property,uint16_t id) noexcept {
+    return publishedMusic(property).choice(id);
+}
+extern "C" unsigned MusicBits(const unsigned char* property) noexcept {
+    return publishedMusic(property).candidateBits();
 }
 }

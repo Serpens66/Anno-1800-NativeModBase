@@ -8,6 +8,8 @@ namespace nmb::participant {
 // have adjacent ranges owned by the regional filters.
 extern "C" {
     void MusicRead();
+    void MusicExtend();
+    inline void *MusicMapOriginal{},*MusicMapNext{},*MusicMapInsert{};
     inline void *MusicOriginal{},*MusicNext{};
     void NegotiationSource();
     void NegotiationTarget();
@@ -715,7 +717,12 @@ inline constexpr ListenerSite listenerSites[]{
      &MusicOriginal,&MusicNext,
      {"7a3216965f257766bd118fcbd383bae82393e78e6a413609ff010c65b867df36","cae921b4d11d0b891f9fa9248dcaf0a1f5a22db699cedd762404270afe9be1a5"},
      {"1e981c9569d4551a01e6f05a43fda6a7aed75e5eefc47ab9fa240224a38432be","750e55db1a538e616aed6bd02b7a7e4ed8c98d0156fc6a11d8bb556573558fd5"},
-     item_allocation::HookCheck::Entry::Eight,8}
+     item_allocation::HookCheck::Entry::Eight,8},
+    {"Participant.MusicExtend",{0x6a963b0,0xf5351f0},0x84,0x10,MusicExtend,
+     &MusicMapOriginal,&MusicMapNext,
+     {"4594a2e5627632f5959605bea880074abb03e7c075b11684ea8c23e289818591","6bdbe66232e54fe45d18a25573c4628aa944c12257d08b08a1128f8902db07ea"},
+     {"b7c144c95b91e2f61ff1b75821cc12d385f405f894e36318b5211dbf9160a3c5","b7c144c95b91e2f61ff1b75821cc12d385f405f894e36318b5211dbf9160a3c5"},
+     item_allocation::HookCheck::Entry::Five,5}
 };
 
 // These callers have no entry hook of their own. Pin their bodies before

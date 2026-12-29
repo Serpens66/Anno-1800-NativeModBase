@@ -22,6 +22,14 @@ public:
         return index<choices_.size()?choices_[index]:0;
     }
 
+    uint32_t candidateBits() const noexcept {
+        static_assert(candidates.firstOrdinal==170 && candidates.count<=32);
+        uint32_t bits{};
+        for(size_t i=0;i<choices_.size();++i)
+            if(choices_[i])bits|=uint32_t{1}<<i;
+        return bits;
+    }
+
     // The manager inserts only nonzero choices. Iterate a snapshot so
     // callbacks cannot mix configurations during one map rebuild.
     template<class Insert>

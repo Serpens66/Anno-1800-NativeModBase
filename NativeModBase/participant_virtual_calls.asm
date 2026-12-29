@@ -1742,4 +1742,29 @@ vanilla:
     mov r8d,[rbx+rax*4+98h]
     jmp qword ptr [MusicNext]
 MusicRead ENDP
+
+; After the stock loop RDI points to property+33Ch and EBX is 169.
+; Keep one snapshot in the now unused nonvolatile RDI. Reuse the
+; original insert call and its stack/unwind context for every extra key.
+EXTERN MusicMapNext:QWORD
+EXTERN MusicMapInsert:QWORD
+EXTERN MusicBits:PROC
+MusicExtend PROC
+    cmp ebx,169
+    jne musicPending
+    lea rcx,[rdi-33ch]
+    call MusicBits
+    mov edi,eax
+musicPending:
+    bsf ebx,edi
+    jz musicDone
+    btr edi,ebx
+    add ebx,170
+    sub rdi,4 ; original loop increments RDI before testing EBX
+    lea r8,[rsp+48h]
+    jmp qword ptr [MusicMapInsert]
+musicDone:
+    mov rbx,[rsp+40h]
+    jmp qword ptr [MusicMapNext]
+MusicExtend ENDP
 END

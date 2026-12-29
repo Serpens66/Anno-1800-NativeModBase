@@ -324,6 +324,7 @@ public:
         word_=reinterpret_cast<decltype(word_)>(image+0x99860);
         clearChildren_=reinterpret_cast<AutomaticChildren::Clear>(image+(steam?0x20a9360:0x20a59b0));
         for(auto& route:listenerSites)*route.resume=image+route.entry[steam]+route.offset(steam)+route.continuation;
+        MusicMapInsert=image+(steam?0xf5351f0:0x6a963b0)+0x60;
         PartyScopeStop[1]=image+(steam?0xb8cde0:0xb89440)+0x54d;
         auto selection=image+(steam?0x27f77a0:0x27f3ec0);
         SelectionThird=selection+0x1f3;SelectionAppend=selection+0x225;SelectionAdvance=selection+0x265;
