@@ -1,6 +1,6 @@
 # Native discrepancies and unclosed contracts
 
-[Popup responses and difficulty selections](../reverse-engineering/popup-and-difficulty.md) records a dropped incoming request with CloseOnSelectionChange, missing callback slots and a separate menu selection. Additional fixed rows, reliable Lua delivery to late subscribers and persistence of extra choices remain unverified.
+[Popup responses and difficulty selections](../reverse-engineering/popup-and-difficulty.md) records a dropped incoming request with CloseOnSelectionChange, missing callback slots and a separate menu selection. A private reader delivered StartCredits and start type to both listeners across six Ubisoft worlds. Delivery before the first autosave and persistence of extra choices remain unverified.
 
 [Session view marks](../reverse-engineering/enum-profile-comparison.md#participantid-session-view-marks) distinguishes the unguarded session write from the bounded meta view. Live invocation remains open.
 

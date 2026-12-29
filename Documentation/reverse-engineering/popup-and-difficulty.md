@@ -1,6 +1,6 @@
 # Popup responses and difficulty selections
 
-29 December 2026. Static checks use the two original EXEs identified in [Lookup foundations](lookup-foundations.md#evidence-and-boundary), Ubisoft 34203 and Steam 34201. Paired addresses are RVAs in that order. Addresses, offsets and strides are hexadecimal. GUIDs, counts and ordinals are decimal. Game observations use only the Ubisoft single player executable, with XML test content and no native module. No Steam runtime or multiplayer claims.
+29 December 2026. Static checks use the two original EXEs identified in [Lookup foundations](lookup-foundations.md#evidence-and-boundary), Ubisoft 34203 and Steam 34201. Paired addresses are RVAs in that order. Addresses, offsets and strides are hexadecimal. GUIDs, counts and ordinals are decimal. Game observations use only the Ubisoft single player executable, with XML test content. Only the final reader experiment used a private native module. No Steam runtime or multiplayer claims.
 
 ## GenericPopup
 
@@ -57,3 +57,14 @@ Two new free games used seed 4735, the advanced preset, the same portrait and fl
 | Control manual save and autosave, then a separate save without the control and a session backup after enabling it again | 51234 |
 
 These values are observations for this single-product state. They do not specify a general storage decoder, persistence of additional choices or the first safe time for Lua to read a newly loaded game.
+
+### Active selection in Lua on Ubisoft 34203
+
+A private read-only experiment observed the ordinary single-player loader after the host confirmed the current world. It checked the request generation, loader identity, completed state and the active setup pointer before delivering a result. The selection came from the signed WORD at active setup +2C for ordinal 15. The observer restricted results to 0 through 2. A second Lua listener subscribed after 20 coroutine yields in the first world of each process.
+
+| Process | Worlds in order | Observed (new game, StartCredits index) |
+| --- | --- | --- |
+| 1 | Load an existing save, start Medium, load its first autosave, reload the original | (false, 0), (true, 1), (false, 1), (false, 0) |
+| 2 | Start Spare, load that game | (true, 2), (false, 2) |
+
+Both listeners received each world once in these traces. The first generation observed in each process was 2, so the number alone cannot identify a save across restarts. A delayed subscriber received the current state from the observer. This does not establish replay by a Vanilla event. The test did not cover failed loads, delivery before the first autosave, additional categories or a public API.
