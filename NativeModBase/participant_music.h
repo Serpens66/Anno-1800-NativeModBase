@@ -5,11 +5,18 @@
 #include <unordered_map>
 
 namespace nmb::participant {
-// Private companion for the nested ThirdPartyStateMapping. The caller
-// supplies the matching parent or a snapshot of the native row default.
-class MusicRows {
+// Both tables hold one DWORD per participant. Keep separate types so
+// their defaults and property lifetimes cannot be mixed.
+template<bool Character>
+class ParticipantDwords {
     std::array<uint32_t,candidates.count> choices_{};
 public:
+    static ParticipantDwords uniform(uint32_t value) noexcept {
+        ParticipantDwords result;
+        result.choices_.fill(value);
+        return result;
+    }
+
     uint32_t choice(uint16_t id) const noexcept {
         const auto index=id-candidates.firstOrdinal;
         return index<choices_.size()?choices_[index]:0;
@@ -24,16 +31,18 @@ public:
         return true;
     }
 
-    // Start at MusicSoundConfig. The native reader copies the resolved
-    // parent or the complete ThirdPartyMusic default before entering XML.
+    // CharacterInteractionConfig reads the group directly. MusicSoundConfig
+    // first enters ThirdPartyMusic. Both start from resolved defaults.
     // Even an omitted group must replace stale choices on a second pass.
-    bool readConfig(unsigned char* image,unsigned char* reader,const MusicRows& inherited) {
+    bool readConfig(unsigned char* image,unsigned char* reader,const ParticipantDwords& inherited) {
         if (!image || !reader || !reader[0x91]) return false;
         using Xml=region::replacements::XmlColumns;
         auto enter=reinterpret_cast<decltype(Xml::enter)>(image+0x8c250);
         region::PoolCursor cursor(reader);
         auto next=inherited;
-        if (enter(reader,"ThirdPartyMusic",0)) {
+        if constexpr (Character) {
+            if (!next.read(image,reader,&inherited,0)) return false;
+        } else if (enter(reader,"ThirdPartyMusic",0)) {
             if (!next.read(image,reader,&inherited,0) || !Xml::leave(reader)) return false;
         }
         if (!cursor.restored()) return false;
@@ -41,21 +50,21 @@ public:
         return true;
     }
 
-    bool read(unsigned char* image,unsigned char* reader,const MusicRows* parent,uint32_t fallback) {
+    bool read(unsigned char* image,unsigned char* reader,const ParticipantDwords* parent,uint32_t fallback) {
         if (!image || !reader || !reader[0x91]) return false;
         using Xml=region::replacements::XmlColumns;
         auto enter=reinterpret_cast<decltype(Xml::enter)>(image+0x8c250);
         auto number=reinterpret_cast<decltype(Xml::number)>(image+0x90840);
         region::PoolCursor cursor(reader);
         // Missing group leaves the result of the outer reset unchanged.
-        if (!enter(reader,"ThirdPartyStateMapping",0)) return cursor.restored();
+        if (!enter(reader,Character?"MapParticipantArchetypeToPopulationLevel":"ThirdPartyStateMapping",0)) return cursor.restored();
         auto next=choices_;
         for (size_t i=0;i<next.size();++i) {
             next[i]=parent?parent->choices_[i]:fallback;
             char name[16]{};
             if (!candidates.name(i,name)) return false;
             if (enter(reader,name,0)) {
-                number(reader,"ThirdParty_StateChoice",&next[i]);
+                number(reader,Character?"PopulationLevel":"ThirdParty_StateChoice",&next[i]);
                 if (!Xml::leave(reader)) return false;
             }
         }
@@ -68,9 +77,10 @@ public:
 // One directory per XML generation. Invalidate destinations before native
 // mutation and remove entries before destruction or reuse. A pending read
 // may only publish if both its destination and source are still current.
-class MusicCatalog {
+template<class Rows>
+class ParticipantCatalog {
     struct Entry {
-        MusicRows rows;
+        Rows rows;
         uint64_t revision;
         bool ready;
     };
@@ -84,7 +94,7 @@ public:
         entries_.erase(property);
     }
 
-    bool snapshot(const void* property,MusicRows& result) const {
+    bool snapshot(const void* property,Rows& result) const {
         std::lock_guard lock(mutex_);
         auto it=entries_.find(property);
         if (it==entries_.end() || !it->second.ready) return false;
@@ -95,9 +105,9 @@ public:
     // Null source denotes the captured native default. A missing record
     // for a real parent is not equivalent to an empty default.
     template<class Read>
-    bool capture(const void* property,const void* source,const MusicRows& defaults,Read read) {
+    bool capture(const void* property,const void* source,const Rows& defaults,Read read) {
         if (!property) return false;
-        MusicRows prior=defaults;
+        Rows prior=defaults;
         uint64_t ticket,origin{};
         {
             std::lock_guard lock(mutex_);
@@ -113,7 +123,7 @@ public:
             catch (const std::bad_alloc&) { return false; }
         }
         // Native XML helpers can reenter. Never hold the lock across them.
-        MusicRows next=prior;
+        Rows next=prior;
         bool ok;
         try { ok=read(next,prior); }
         catch (...) {
@@ -143,7 +153,7 @@ public:
     struct ReadResult { bool native{},published{}; };
     template<class Resolve,class Read>
     ReadResult readConfig(unsigned char* image,unsigned char* property,unsigned char* reader,
-                          const MusicRows* defaults,Resolve resolve,Read original) {
+                          const Rows* defaults,Resolve resolve,Read original) {
         const auto source=resolve(property);
         ReadResult result;
         if (!source && !defaults) {
@@ -152,8 +162,8 @@ public:
             return result;
         }
         bool called=false;
-        result.published=capture(property,source,defaults?*defaults:MusicRows{},
-            [&](MusicRows& next,const MusicRows& prior){
+        result.published=capture(property,source,defaults?*defaults:Rows{},
+            [&](Rows& next,const Rows& prior){
                 called=true;
                 if (!reader || !reader[0x91]) {
                     result.native=original(property,reader);
@@ -182,11 +192,11 @@ public:
         if (!property || !source) return false;
         if (property==source) {
             assign();
-            MusicRows current;
+            Rows current;
             return snapshot(property,current);
         }
         bool called=false;
-        bool ok=capture(property,source,{},[&](MusicRows&,const MusicRows&){
+        bool ok=capture(property,source,{},[&](Rows&,const Rows&){
             called=true;
             assign();
             return true;
@@ -195,4 +205,9 @@ public:
         return ok;
     }
 };
+
+using MusicRows=ParticipantDwords<false>;
+using CharacterRows=ParticipantDwords<true>;
+using MusicCatalog=ParticipantCatalog<MusicRows>;
+using CharacterCatalog=ParticipantCatalog<CharacterRows>;
 }
