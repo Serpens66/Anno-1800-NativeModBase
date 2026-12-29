@@ -7,6 +7,7 @@
 #include "participant_profile_read.h"
 #include "participant_listener_sites.h"
 #include "participant_buyers.h"
+#include "region_reward_property_hooks.h"
 #include <atomic>
 #include "participant_xml_routes.h"
 #include "item_allocation_hook_check.h"
@@ -25,8 +26,28 @@ class CandidateHooks {
     using Guard=item_allocation::HookCheck;
     using Byte=unsigned char;
     static_assert(candidates.firstOrdinal==170 && candidates.count==22);
-    static constexpr size_t listenerStart=10;
+    static constexpr size_t listenerStart=11;
     std::array<HookSpec,listenerStart+std::size(listenerSites)> sites_{};
+    inline static Byte* musicImage_{};
+    inline static bool musicSteam_{};
+    inline static void (*musicOriginal_)(Byte*,Byte*,Byte*){};
+    __declspec(noinline) static void music(Byte* target,Byte* xml,Byte* source) {
+        using Pass=region::RewardPass;
+        if(target!=musicImage_+(musicSteam_?0x642bd60:0x6426b30))return musicOriginal_(target,xml,source);
+        Pass::NativeError error;
+        auto pass=region::property_hooks::current();
+        if(!pass)return musicOriginal_(target,xml,source);
+        const auto revision=pass->withdrawMusic();
+        auto ticket=!source && _ReturnAddress()==MusicDefaultsReturn && Pass::Load::initialRegistry(pass)
+                   ?Pass::Dispatch::producer(*pass):Pass::Ticket{};
+        SetLastError(error.value);
+        musicOriginal_(target,xml,source);
+        error.value=GetLastError();
+        if(!ticket || pass->capture()!=ticket || !Pass::Load::initialRegistry(pass))return;
+        MusicDefaults rows;
+        if(rows.capture(musicImage_,musicSteam_,target,xml))
+            pass->rememberMusic(ticket,revision,rows);
+    }
     inline static void (*sellOriginal_)(Byte*,Byte*){};
     inline static Buyers::Integer integer_{};
     inline static save_data::native::Lookup dictionary_{};
@@ -169,6 +190,12 @@ public:
                    !Guard::verify(site,code,route.after,route.suffix[steam_],phase,route.instruction))return false;
                 continue;
             }
+            if(&site==&sites_[10]){
+                if(!Guard::verify(site,code,0x266,steam_?
+                    "32740793099ca364ca6aa78df030d2946982286d43581b0f3d040a15a4f82f1e":
+                    "ad73bd6c6e42190bb400c750b5744ec3c30ba99a99b73e8fb62aab8bf8f5036f",phase,Guard::Entry::Six))return false;
+                continue;
+            }
             if(&site==&sites_[9]){
                 if(!Guard::verify(site,code,0x6c,steam_?
                     "69b60492fd5aee38a5cb0bf62803a9a8c2d032add75163d0c25c9759a24c2f29":
@@ -269,7 +296,9 @@ public:
             {"Participant.Context",context+0x17,reinterpret_cast<void*>(ContextLimit),
              &ContextLimitOriginal,0x17,0xa5},
             {"Participant.Sellable",image+(steam?0xdae5d0:0xdaac30),reinterpret_cast<void*>(sell),
-             reinterpret_cast<void**>(&sellOriginal_),5,0x6c}
+             reinterpret_cast<void**>(&sellOriginal_),5,0x6c},
+            {"Participant.MusicRows",image+(steam?0x22d9520:0x22d5b70),reinterpret_cast<void*>(music),
+             reinterpret_cast<void**>(&musicOriginal_),5,0x266}
         }};
         for(size_t i=0;i<std::size(listenerSites);++i){
             const auto& route=listenerSites[i];
@@ -352,6 +381,8 @@ public:
         integer_=reinterpret_cast<Buyers::Integer>(image+0x99720);
         dictionary_=reinterpret_cast<save_data::native::Lookup>(image+0xb1f40);
         saleFault_=false;
+        musicImage_=image;
+        musicSteam_=steam;
         auto purchase=image+(steam?0xdb0320:0xdac980);
         PurchaseReturn=purchase+0xa5;
         PurchaseGuidReturn=purchase+0x32b;

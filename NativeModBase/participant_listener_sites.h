@@ -718,7 +718,10 @@ struct LookupCaller {
     void** destination;
     const char* hash[2];
 };
+inline void* MusicDefaultsReturn{};
 inline constexpr LookupCaller lookupCallers[]{
+    {{0x22d6330,0x22d9ce0},0x61e,0x382,&MusicDefaultsReturn,
+     {"38009b19d5cf704782e101015c37fa55aa46baeaad9f504832a0d6fa9857dd84","d990f4f9e316ad05f9d16af4c21613cdd3640cea423c7a46fc5702b331be150b"}},
     {{0xd875b0,0xd8af50},0xfb,0x68,&PartyActionReturn[0],
      {"6dc745c1cd6046637ac07b153e4035fa3d492365a0c71ee8486b5dfbb8945139","ca47a04eb408805f2e0404f8aa2dc0d772a86f01f51f191f4334bf8d36fa355f"}},
     {{0xd876b0,0xd8b050},0x33,0x12,&PartyActionReturn[1],

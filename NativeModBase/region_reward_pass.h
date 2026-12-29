@@ -1,5 +1,8 @@
 #pragma once
 #include "region_reward_catalog.h"
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+#include "participant_music.h"
+#endif
 #include <utility>
 #include <atomic>
 
@@ -53,6 +56,12 @@ private:
     std::mutex mutex_;
     const bool steam_;
     Ticket current_;
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+    // Unlike property rows the native defaults can survive a warm reload.
+    participant::MusicDefaults musicDefaults_;
+    uint64_t musicRevision_{};
+    bool musicProvisional_{};
+#endif
 #ifdef NMB_ENUM_REGION_TRIAL
     std::array<std::shared_ptr<const RewardCatalog::Seed>,2> seeds_{};
     std::optional<overlay::Seed> overlaySeed_;
@@ -81,6 +90,12 @@ private:
     // retain the return value until the lock is released, as embedded
     // menu assets can reenter a property hook during destruction.
     Ticket clear() noexcept {
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+        // A failed pass may have changed only Mod rows. The stock matrix
+        // cannot distinguish those provisional values from a committed load.
+        if(musicProvisional_)musicDefaults_={};
+        musicProvisional_=false;
+#endif
         if (access_) access_->state_.store(Access::State::Retired);
         access_.reset();
         image_=nullptr;
@@ -163,6 +178,30 @@ public:
         if (ticket && ticket==current_) seeds_[static_cast<size_t>(kind)]=std::move(seed);
     }
 #endif
+#ifdef NMB_ENUM_CANDIDATES_TRIAL
+    uint64_t withdrawMusic() {
+        std::lock_guard lock(mutex_);
+        musicDefaults_={};
+        musicProvisional_=false;
+        return ++musicRevision_;
+    }
+    bool rememberMusic(const Ticket& ticket,uint64_t revision,const participant::MusicDefaults& rows) {
+        std::lock_guard lock(mutex_);
+        if(!ticket || ticket!=current_ || ready_ || !selection_.valid() || revision!=musicRevision_ ||
+           !rows.matches(image_,steam_))return false;
+        musicDefaults_=rows;
+        musicProvisional_=true;
+        return true;
+    }
+    bool musicDefaults(const Ticket& ticket,participant::MusicRows& result) {
+        std::lock_guard lock(mutex_);
+        if(!ticket || ticket!=current_ || !selection_.valid())return false;
+        auto rows=musicDefaults_.get(image_,steam_);
+        if(!rows)return false;
+        result=*rows;
+        return true;
+    }
+#endif
     void retire(const Ticket& ticket) {
         std::lock_guard lock(mutex_);
         if (ticket && ticket==current_) clear();
@@ -204,6 +243,7 @@ public:
         ready_=ticket->finish();
         if (access_ && ready_) {
 #ifdef NMB_ENUM_CANDIDATES_TRIAL
+            musicProvisional_=false;
             access_->publishedSample_=s;
 #endif
             access_->state_.store(Access::State::Ready);
