@@ -20,6 +20,9 @@ extern "C" {
     void ThreatCount();
     inline void *DangerOriginal[3]{},*DangerNext[3]{},*DangerReturn{};
     inline void *GridOriginal{},*GridNext{},*ThreatReturn{};
+    void SeasonNext();
+    void SeasonUiLimit();
+    inline void *SeasonOriginal{},*SeasonCompare{},*SeasonUiOriginal{},*SeasonBranch{};
     void PurchaseBuyer();
     void SaleInitial();
     void SaleReset();
@@ -554,6 +557,16 @@ inline constexpr ListenerSite listenerSites[]{
      {"632a0bf16671e28222a4098fdca58eda1bacd430e4f294ff43836f030fddd293","7f565072bc877e21e515cd0fb106eaed790852d6df3d054f0f307136e9bfedd8"},
      {"f259c2ff440599710264d7e365d0e63e5e459c86b5a344cdf1f384e4ef767fc9","d7074c9773a94b46263fa02bf51b7921ac1e57e9d4f8034a1fb647966e4f186c"},
      item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.SeasonNext",{0x8d5af0,0x8d9440},0x197,0x2c,SeasonNext,
+     &SeasonOriginal,&SeasonCompare,
+     {"0b5d3b515ca2d9afe0642799c742b20fd7f22ffbe67fc115f9008283a553655f","6e89878f1d374f95ca18cea556823296cac0291b4184100ea0a6a6c2078184df"},
+     {"36264aa113b5cc0e9a89b7ab861a7d643356354a327cc6da2fb951d544265fcb","36264aa113b5cc0e9a89b7ab861a7d643356354a327cc6da2fb951d544265fcb"},
+     item_allocation::HookCheck::Entry::Nine,9},
+    {"Participant.SeasonUiLimit",{0x263b470,0x263ed50},0x7a4,0x169,SeasonUiLimit,
+     &SeasonUiOriginal,&SeasonBranch,
+     {"934bef4592ef44bd17563fb9c88ad7bfc6e4b8edf6de4101022d751837808ac7","1d59916f66dd561de2afecf391f03c73ff3b07f4326c414129f34854011d13f2"},
+     {"3147e447cd33ee86da7f46172e88223d3fad41273a64264a76988d74d44f9ea9","3ccb0d9a3e4337277cb9d8be7bec17ef5027d3e3411c769ec7d2729e89d036da"},
+     item_allocation::HookCheck::Entry::Seven,7},
     // Reject a missing buyer before widening eligibility or participant lookup.
     {"Participant.PurchaseBuyer",{0xdac980,0xdb0320},0xa5,0x14b2,PurchaseBuyer,
      &PurchaseOriginal,&PurchaseReject,

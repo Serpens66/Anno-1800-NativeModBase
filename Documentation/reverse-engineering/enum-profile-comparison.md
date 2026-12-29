@@ -2422,6 +2422,12 @@ Ubisoft 34203 / Steam 34201. The private joint startup checks both complete purc
 
 DAAC30 / DAE5D0 runs first, followed by the extension in the same FileDB group. Local trial-host/b4-regioncity95-tests.log passes both builds with and without a blueprint subscriber. Each of three passes writes six nested offers and reads them in a different order. Full, explicit stock only, empty, mixed, endpoints only and disabled offers preserve the expected three words and adjacent pool index. Local participant/build-candidate30-tests.log separately checks stock archives, 6,948 buyer decisions and 23,280 prepared purchases per build. A sticky diagnostic detects a failed extension transfer but cannot cancel a save. No proof of live purchase, quest completion or file publication.
 
+### ParticipantID participant season publication
+
+Ubisoft 34203 / Steam 34201. The joint private host pairs the two AffectedParticipants token returns with the original 8D5AF0 / 8D9440 iteration and 263B470 / 263ED50 UI selection described above. Startup checks both unwind ranges through +1C3h and the UI method through +90Dh. Resume at +1A0h and +7ABh respectively.
+
+Local trial-host/b4-regioncity96-tests.log passes both versions with and without a blueprint subscriber. Each pass makes 300 activation and removal calls on XML masks, 2,568 ordered deliveries to simulated services and 102,592 UI decisions. The deliberately set sentinel is skipped. Local participant/build-candidate31-tests.log includes stock controls. The UI probe ends at one of three branches before rendering or reporting an error.
+
 ### ParticipantID attack selection
 
 CFB3D0/CFED70 saves the selector WORD from R8W. At +3D2 (B9 A8 00 00 00) it limits direct CFBA30/CFF3D0 calls to 0 through 168. Higher selectors go through source lookup 9B4670/9B7FC0 at +42E and the current hostile list at +470. Ten of 13 direct transfers examined set R8D to -1. Three forward a variable selector. The list count at +45A (C7 44 24 20 A9 00 00 00) is independent of the direct selector limit. The source lookup's +17 (B8 A8 00 00 00) checks DX. Its stack at that point has three pushes and a 30h reservation. The private widening checks the return address at RSP+48h for this specific caller (+433).

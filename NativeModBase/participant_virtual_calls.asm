@@ -1671,6 +1671,7 @@ IncidentProgress PROC
 stock:
     jmp qword ptr [IncidentProgressOriginal]
 IncidentProgress ENDP
+ENDIF
 
 ; SeasonEffects +197h replaces INC R14W / MOV EAX,169. The first
 ; iteration always starts at zero. Skip the reserved bit even if set.
@@ -1695,7 +1696,6 @@ SeasonUiLimit PROC
 seasonChecked:
     jmp qword ptr [SeasonBranch]
 SeasonUiLimit ENDP
-ENDIF
 ; After 169 stock vectors RSI points to Region+1108h. A failed
 ; property lookup reaches the same instruction with RSI zero.
 EXTERN CollectCityNames:PROC
