@@ -40,6 +40,10 @@ static inline int NmbRequestUniqueTypes(const NmbApi* api) {
 #define NMB_FIXED_FESTIVAL_COUNT 7u
 #define NMB_CAP_FIXED_POPUPS "enum.generic_popup.fixed.v1"
 #define NMB_FIXED_POPUP_COUNT 60u
+/* One MilitaryFeature owns both domains. Their activation is indivisible. */
+#define NMB_CAP_FIXED_BATTLE "enum.battle.fixed.v1"
+#define NMB_FIXED_ATTACK_COUNT 122u
+#define NMB_FIXED_ATTACKABLE_COUNT 27u
 
 static inline int NmbRequestFixedTable(const NmbApi* api,const char* id) {
     const NmbCapability* cap;
@@ -58,6 +62,9 @@ static inline int NmbRequestFixedSockets(const NmbApi* api) {
 }
 static inline int NmbRequestFixedTrees(const NmbApi* api) {
     return NmbRequestFixedTable(api,NMB_CAP_FIXED_TREES);
+}
+static inline int NmbRequestFixedBattle(const NmbApi* api) {
+    return NmbRequestFixedTable(api,NMB_CAP_FIXED_BATTLE);
 }
 static inline int NmbRequestFixedPopups(const NmbApi* api) {
     return NmbRequestFixedTable(api,NMB_CAP_FIXED_POPUPS);

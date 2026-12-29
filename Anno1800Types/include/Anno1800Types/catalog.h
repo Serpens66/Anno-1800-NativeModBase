@@ -1483,7 +1483,7 @@ template<const char (&Hash)[65], bool Paired = false> struct CombatProjectile {
     inline static constexpr Field<Tag,std::uint16_t> effectClassification{layout, 0x98}; // u16
     inline static constexpr Field<Tag,std::array<std::byte,12>> muzzleStart{layout, 0xA0}; // b12
     inline static constexpr Field<Tag,std::array<std::byte,16>> initialOrientation{layout, 0xAC}; // b16
-    inline static constexpr Field<Tag,std::uint32_t> movementState{layout, 0xBC}; // u32
+    inline static constexpr Field<Tag,std::uint8_t> movementState{layout, 0xBC}; // u8
     inline static constexpr Field<Tag,float> speed{layout, 0xC8}; // f32
     inline static constexpr Field<Tag,std::array<std::byte,12>> direction{layout, 0xCC}; // b12
     inline static constexpr Field<Tag,std::array<std::byte,12>> refreshedTarget{layout, 0xD8}; // b12
@@ -4629,6 +4629,14 @@ template<const char (&Hash)[65], bool Paired = false> struct ToolOneWorker {
                                                  : Layout<Tag>{Hash, 0x48};
     inline static constexpr Field<Tag,std::uintptr_t> registry{layout, 0x40}; // ptr
 };
+// combat.def | Both | paired-combat-types.md
+template<const char (&Hash)[65], bool Paired = false> struct ToolOneXmlStream {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x92)
+                                                 : Layout<Tag>{Hash, 0x92};
+    inline static constexpr Field<Tag,std::uint8_t> reading{layout, 0x91}; // u8
+};
 // simulation.def | Both | trigger-registration.md
 template<const char (&Hash)[65], bool Paired = false> struct TriggerConfig {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5840,6 +5848,8 @@ using ToolOneDataHelper = detail::ToolOneDataHelper<profiles::ubisoft34203, true
 static_assert(ToolOneDataHelper::layout.extent > 0);
 using ToolOneWorker = detail::ToolOneWorker<profiles::ubisoft34203, true>;
 static_assert(ToolOneWorker::layout.extent > 0);
+using ToolOneXmlStream = detail::ToolOneXmlStream<profiles::ubisoft34203, true>;
+static_assert(ToolOneXmlStream::layout.extent > 0);
 using TriggerConfig = detail::TriggerConfig<profiles::ubisoft34203, true>;
 static_assert(TriggerConfig::layout.extent > 0);
 using TriggerCreator = detail::TriggerCreator<profiles::ubisoft34203, true>;
@@ -6837,6 +6847,8 @@ using ToolOneDataHelper = detail::ToolOneDataHelper<profiles::ubisoft34203>;
 static_assert(ToolOneDataHelper::layout.extent > 0);
 using ToolOneWorker = detail::ToolOneWorker<profiles::ubisoft34203>;
 static_assert(ToolOneWorker::layout.extent > 0);
+using ToolOneXmlStream = detail::ToolOneXmlStream<profiles::ubisoft34203>;
+static_assert(ToolOneXmlStream::layout.extent > 0);
 using TriggerConfig = detail::TriggerConfig<profiles::ubisoft34203>;
 static_assert(TriggerConfig::layout.extent > 0);
 using TriggerCreator = detail::TriggerCreator<profiles::ubisoft34203>;
@@ -7835,6 +7847,8 @@ using ToolOneDataHelper = detail::ToolOneDataHelper<profiles::steam34201>;
 static_assert(ToolOneDataHelper::layout.extent > 0);
 using ToolOneWorker = detail::ToolOneWorker<profiles::steam34201>;
 static_assert(ToolOneWorker::layout.extent > 0);
+using ToolOneXmlStream = detail::ToolOneXmlStream<profiles::steam34201>;
+static_assert(ToolOneXmlStream::layout.extent > 0);
 using TriggerConfig = detail::TriggerConfig<profiles::steam34201>;
 static_assert(TriggerConfig::layout.extent > 0);
 using TriggerCreator = detail::TriggerCreator<profiles::steam34201>;

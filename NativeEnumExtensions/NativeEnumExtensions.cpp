@@ -107,7 +107,11 @@ int __cdecl Initialize(const NmbApi* api) {
         difficultyGroup=token;
         difficultyHost.store(api,std::memory_order_release);
     } else api->log("serp.nativeenumextensions: fixed DifficultyCategory unavailable");
-    return parent || popups ? 1 : 0;
+    static_assert(NMB_FIXED_ATTACK_COUNT==122 && NMB_FIXED_ATTACKABLE_COUNT==27);
+    const bool battle = api->begin_group("battle") &&
+        api->submit_group(NmbRequestFixedBattle(api) ? 1 : 0);
+    if (!battle) api->log("serp.nativeenumextensions: fixed AttackType and AttackableType unavailable");
+    return parent || popups || battle ? 1 : 0;
 }
 
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,

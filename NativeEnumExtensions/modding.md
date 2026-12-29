@@ -13,6 +13,8 @@ Use a name such as `Mod21` directly in your XML. Choose the category by what you
 | [Add a festival](#festivals) | FestivalType | Mod1–Mod7 | 7 | `enum.festival.fixed.v1` |
 | [Show a dialog](#popup-dialogs) | GenericPopup | Mod1–Mod60 | 60 | `enum.generic_popup.fixed.v1` |
 | [Add setup choices](#difficulty-options) | DifficultyCategory | Mod1–Mod66 | 66 | `enum.difficulty.fixed.v1` |
+| [Define a weapon group](#attack-rules) | AttackType | Mod1–Mod122 | 122 | `enum.battle.fixed.v1` |
+| [Define a target group](#attack-rules) | AttackableType | Mod1–Mod27 | 27 | `enum.battle.fixed.v1` |
 
 ## Before loading a save
 
@@ -205,6 +207,67 @@ The regional list controls the weighted draw. An explicit quest action with `<Fe
 In the regular Ubisoft build, accelerated happiness ticks triggered Mod7 in Mod4 and Mod1 in the Old World. Both survived loading. In a separate test, the quest started Mod1 even in Mod4. The Mod1 condition fired, while the Mod7 condition waited through a save, reload and stop until a new draw selected Mod7. The banner used the configured name. The tooltip used the first effect. Normal expiry and stadium gameplay remain untested.
 
 In the private Ubisoft test, the regional draw selected Mod7 in Mod4. The bonus and effect survived loading, then the festival could be stopped. Mod1 in the Old World retained its effect after removal and reactivation of the content mod. Both examples reuse effect 141896, so the stock tooltip shows Beer Festival even with a different name. See [FestivalType checks and remaining limits](README.md#fixed-festivaltype) for the distinction between triggering a draw and reaching the happiness threshold naturally.
+
+## Attack rules
+
+Use **AttackType** for the weapon and **AttackableType** for the target. Each weapon row has three independent lists of target types. Set the first for player orders, the second for automatic fire and the third for damage to objects in an explosion. A projectile can hit its primary target while the explosion spares that target and hurts a different group nearby.
+
+Here is the high-end pair from the single-player fixture. It changes existing assets globally. Adapt the ship and tower GUIDs to your own assets. Keep the table on the active MilitaryFeature configuration (140999 in this test). For a direct shot use a regular weapon and projectile. To test splash, the weapon also needs an exploding projectile with a suitable damage radius.
+
+```xml
+<ModOp Type="merge" GUID="100442" Path="/Values">
+  <Attacker>
+    <BasicAttackType>Mod122</BasicAttackType>
+  </Attacker>
+</ModOp>
+<ModOp Type="merge" GUID="102449" Path="/Values">
+  <Attackable>
+    <AttackableType>Mod27</AttackableType>
+  </Attackable>
+</ModOp>
+<ModOp Type="merge" GUID="140999" Path="/Values">
+  <MilitaryFeature>
+    <CanAttackTable>
+      <Mod122>
+        <CanDamageTargetedAttack>Mod27</CanDamageTargetedAttack>
+        <CanDamageTargetedAutoAttack>Mod27</CanDamageTargetedAutoAttack>
+        <CanDamageUntargeted>Mod27</CanDamageUntargeted>
+      </Mod122>
+    </CanAttackTable>
+    <DangerTable>
+      <InfluencedDangerLayer>
+        <Mod122><InfluencedLayer>Air</InfluencedLayer></Mod122>
+      </InfluencedDangerLayer>
+      <RespectedDangerLayer>
+        <Mod27><RespectedLayer>Air</RespectedLayer></Mod27>
+      </RespectedDangerLayer>
+    </DangerTable>
+    <InfluencedDangerLayer>
+      <Mod122><Layer>Air</Layer></Mod122>
+    </InfluencedDangerLayer>
+  </MilitaryFeature>
+</ModOp>
+```
+
+- A new target needs a permission in **each** weapon row that should hit it. A new weapon needs permissions for existing targets too. Check the merged lists when editing a Vanilla row. Setting only one column leaves the others independent. Use `[NONE]` to clear a mask. **To forbid a pairing, remove it from all three lists.** Some checks for retaining a target or firing accept any of the three permissions (mode 5), including the explosion permission alone. Do not assign `Mod0`, `AttackType.Mod123` or `AttackableType.Mod28`.
+- Range, diplomacy, visibility, weapon state and the actual target object still matter. The test deliberately classified a tower as `Ship`. The label changes its combat group without turning it into a moving ship.
+- The example uses an existing danger layer. It does not create an aircraft, a new layer or a Flak role. Special handling for Bombarder, Seamine and Flak remains tied to Vanilla. Use ordinary attackers and non-Bombarder targets for these rules. Do not rely on the optional area-only fire policy for new types.
+- Keep the same data and number assignments on reload. A saved projectile can refer to its shooter and target by object ID. Changing the shooter's definition while a shot is in flight can affect which rules apply on impact.
+
+### What worked in single-player
+
+Ubisoft 34203 used the regular module with eleven pirate objects and a player ship. The first run used the regular host. Further runs added a private host logger to distinguish primary targets from launched projectiles. Each row below had direct hits with automatic fire and with player orders. The last column shows a separate explosion test with a different untargeted permission. Values are observed HP losses per affected object over a test window. They depend on the salvos fired.
+
+| Weapon | Permitted primary | Player order, direct loss | Explosion with a different permission |
+| --- | --- | ---: | --- |
+| Warship | Ship | 144 | 48 each on six Mod27 towers |
+| HarbourTower | Mod1 | 108 | 72 each on six Mod27 towers |
+| Mod1 | Ship | 108 | 120 each on six Mod27 towers |
+| Mod122 | Mod27 | 144 | 84 each on three Ship targets |
+
+With automatic fire disabled, orders on the harbour building for Warship and Mod1, on Mod27 for HarbourTower and on Mod1 for Mod122 produced no corresponding primary or shot. Allowed orders then fired. With split permissions the primary group took no explosion damage. With matching permissions, splash reached Ship, Mod1 and Mod27 in separate runs. Selecting an enemy alone does not guarantee a shot. The HarbourTower test needed a short approach in one run.
+
+Both a live automatic attack and a saved player order resumed against the same Mod27 object after loading. The latter reduced its HP from 4,128 to 4,092 in the first observed salvo. The [native audit](../Documentation/reverse-engineering/paired-combat-types.md) and offline tests cover both builds. Invalid numbers, the full permission matrix and danger queries were checked offline. Steam gameplay, AI route choices, multiplayer and saves with missing definitions remain unverified.
 
 ## Difficulty options
 

@@ -22,12 +22,13 @@ bool fixedNames() {
         check(overlap,21,65529,26) && check(trees,11,246,20) &&
         check(items,21,41,43) && check(regions,4,27,8) && firstRegionId==12 &&
         check(festivals,1,7,25) && firstFestivalId==58 &&
+        check(attacks,1,122,6) && check(attackables,1,27,5) &&
         check(popups,1,60,67) && firstPopupId==95 && check(difficulty,1,66,33) &&
         !unique.name(0,shortName) && !shortName[0];
 }
 
 enum Feature : unsigned { Parent=1, Types=2, Sockets=4, Trees=8, Items=16, Menus=32,
-    Festivals=64, Popups=128, Difficulty=256, Base=Parent|Types|Sockets|Trees|Items, Regional=Base|Menus, All=Regional|Festivals|Popups|Difficulty };
+    Festivals=64, Popups=128, Difficulty=256, Battle=512, Base=Parent|Types|Sockets|Trees|Items, Regional=Base|Menus, All=Regional|Festivals|Popups|Difficulty|Battle };
 struct Group { const char* name; unsigned feature,required; };
 constexpr Group groups[]{
     {"module-parent",Parent,Parent},
@@ -38,7 +39,8 @@ constexpr Group groups[]{
     {"region-menus",Menus,Regional},
     {"festivals",Festivals,Festivals},
     {"popups",Popups,Popups},
-    {"difficulty",Difficulty,Base|Difficulty}
+    {"difficulty",Difficulty,Base|Difficulty},
+    {"battle",Battle,Battle}
 };
 NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_MODULE_PARENT,1,NMB_VOTE_NONE,0,0,nullptr},
@@ -49,7 +51,8 @@ NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_REGION_MENUS,NMB_ENUM_ARCHIVE_VERSION,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_FESTIVALS,1,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_POPUPS,1,NMB_VOTE_NONE,0,0,nullptr},
-    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_DIFFICULTY,1,NMB_VOTE_NONE,0,0,nullptr}
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_DIFFICULTY,1,NMB_VOTE_NONE,0,0,nullptr},
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_BATTLE,1,NMB_VOTE_NONE,0,0,nullptr}
 };
 unsigned active{},pending{},rejectIn{},rejectBit{Parent};
 bool unexpectedRequest{},legacyOnly{},legacyId{},missingMenu{},missingFestivals{};
@@ -139,7 +142,7 @@ int wmain(int argc, wchar_t** argv) {
     if (!check(Parent)) return 9;
     legacyOnly=false;
     legacyId=true;
-    if (!check(Parent|Popups)) return 16;
+    if (!check(Parent|Popups|Battle)) return 16;
     legacyId=false;
     if (!check(All^Difficulty)) return 21;
     incomplete.size=sizeof extended;
@@ -149,13 +152,14 @@ int wmain(int argc, wchar_t** argv) {
         [](int32_t,NmbDifficultyResult*) -> int { return 0; }};
     extended.difficulty=&table;
     missingMenu=true;
-    if (!check(Base|Popups|Difficulty)) return 17;
+    if (!check(Base|Popups|Difficulty|Battle)) return 17;
     missingMenu=false;
     missingFestivals=true;
-    if (!check(Regional|Popups|Difficulty)) return 20;
+    if (!check(Regional|Popups|Difficulty|Battle)) return 20;
     missingFestivals=false;
-    constexpr unsigned fallback[]{Popups,Parent|Popups,Parent|Types|Popups,
-        (Base^Trees)|Popups,(Base^Items)|Popups,Base|Popups|Difficulty,Regional|Popups|Difficulty,All^Popups,All^Difficulty};
+    constexpr unsigned fallback[]{Popups|Battle,Parent|Popups|Battle,Parent|Types|Popups|Battle,
+        (Base^Trees)|Popups|Battle,(Base^Items)|Popups|Battle,Base|Popups|Difficulty|Battle,
+        Regional|Popups|Difficulty|Battle,All^Popups,All^Difficulty,All^Battle};
     static_assert(sizeof(fallback)/sizeof(*fallback)==sizeof(caps)/sizeof(*caps));
     for (auto& cap:caps) {
         const auto index=&cap-caps;
@@ -179,7 +183,7 @@ int wmain(int argc, wchar_t** argv) {
     for (const auto& dependency:groups) {
         if (!(dependency.feature & Regional)) continue;
         rejectBit=dependency.feature;
-        if (!check(Base|Popups|Difficulty)) return 18;
+        if (!check(Base|Popups|Difficulty|Battle)) return 18;
     }
     rejectIn=0;
     rejectIn=Difficulty;

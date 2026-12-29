@@ -81,7 +81,12 @@ NMB_FIELD(packedX, 0x60, u16)
 NMB_FIELD(packedY, 0x62, u16)
 NMB_END()
 
-// Only original six rows and five target ordinals, never the hypothetical extended layout.
+// XML input branch of the ToolOne stream. Valid only during synchronous binding.
+NMB_LAYOUT(ToolOneXmlStream, Both, "paired-combat-types.md")
+NMB_FIELD(reading, 0x91, u8)
+NMB_END()
+
+// Only the original six rows and five target ordinals in the Vanilla prefix.
 NMB_LAYOUT(MilitaryFeature, Both, "combat-enum-owner-layouts-20261215.md")
 NMB_FIELD(canAttackRows, 0x10, b72)
 NMB_FIELD(influencedLayers, 0x58, b12)
@@ -148,6 +153,7 @@ NMB_FIELD(applyStatusEffectsWithoutDamageCheck, 0x50, u8)
 NMB_FIELD(spawnImpactObject, 0x88, u32)
 NMB_END()
 
+// The byte at +0xBC is checked separately in paired-combat-types.md.
 NMB_LAYOUT(CombatProjectile, Both, "projectile-trajectory-20261215.md")
 NMB_FIELD(targetRelative, 0x20, b12)
 NMB_FIELD(plannedTarget, 0x2C, b12)
@@ -155,7 +161,7 @@ NMB_FIELD(targetIdentity, 0x40, b8)
 NMB_FIELD(effectClassification, 0x98, u16)
 NMB_FIELD(muzzleStart, 0xA0, b12)
 NMB_FIELD(initialOrientation, 0xAC, b16)
-NMB_FIELD(movementState, 0xBC, u32)
+NMB_FIELD(movementState, 0xBC, u8)
 NMB_FIELD(speed, 0xC8, f32)
 NMB_FIELD(direction, 0xCC, b12)
 NMB_FIELD(refreshedTarget, 0xD8, b12)

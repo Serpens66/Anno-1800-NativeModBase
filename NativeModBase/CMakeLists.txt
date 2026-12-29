@@ -171,6 +171,10 @@ if(BUILD_TESTING)
     target_compile_features(NmbPopupTests PRIVATE cxx_std_20)
     target_compile_definitions(NmbPopupTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_link_libraries(NmbPopupTests PRIVATE minhook bcrypt)
+    add_executable(NmbBattleTests tests/battle.cpp)
+    target_compile_features(NmbBattleTests PRIVATE cxx_std_20)
+    target_compile_definitions(NmbBattleTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(NmbBattleTests PRIVATE minhook bcrypt)
     add_executable(NmbDifficultyTests tests/difficulty.cpp)
     target_compile_features(NmbDifficultyTests PRIVATE cxx_std_20)
     target_compile_definitions(NmbDifficultyTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
@@ -237,6 +241,7 @@ if(BUILD_TESTING)
             add_test(NAME mod_modules_${profile} COMMAND NmbModModulesTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME mod_pass_${profile} COMMAND NmbModPassTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME popup_${profile} COMMAND NmbPopupTests "${NMB_${store}_EXE}" "${profile}")
+            add_test(NAME battle_${profile} COMMAND NmbBattleTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME difficulty_${profile} COMMAND NmbDifficultyTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME unique_type_${profile} COMMAND NmbUniqueTypeTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME place_${profile} COMMAND NmbPlaceTests "${NMB_${store}_EXE}" "${profile}")
@@ -262,7 +267,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
         DEPENDS NativeModBase NmbGenericProof NmbSharedProof NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
             NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotOreModeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests NmbFireAdapterTests
-            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests NmbPlaceTests NmbMatchTests NmbUniqueTypeTests NmbPopupTests NmbDifficultyTests NmbModModulesTests NmbModPassTests NmbEnumSourcesTests ${NMB_FIXTURE_TARGETS}
+            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests NmbPlaceTests NmbMatchTests NmbUniqueTypeTests NmbPopupTests NmbBattleTests NmbDifficultyTests NmbModModulesTests NmbModPassTests NmbEnumSourcesTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
 else()
     add_custom_target(native_release

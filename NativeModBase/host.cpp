@@ -31,6 +31,7 @@
 #define NMB_FIXED_TABLES
 #include "popup_table.h"
 #include "difficulty_provider.h"
+#include "battle_table.h"
 #ifndef NMB_ENUM_TREES
 #define NMB_ENUM_TREES
 #endif
@@ -535,6 +536,8 @@ void Initialize() {
 #ifdef NMB_FIXED_TABLES
         {NMB_CAP_FIXED_DIFFICULTY,nmb::difficulty::provider::preflight,nmb::difficulty::provider::hooks,
          NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,"Fixed DifficultyCategory Mod1 to Mod66. Single-player.",NMB_VOTE_NONE},
+        {NMB_CAP_FIXED_BATTLE,nmb::battle::prepare,nmb::battle::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Fixed AttackType Mod1 to Mod122 and AttackableType Mod1 to Mod27. Single-player.",NMB_VOTE_NONE},
         {NMB_CAP_FIXED_POPUPS,nmb::popups::prepare,
          +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Fixed GenericPopup Mod1 to Mod60. Single-player.",NMB_VOTE_NONE},
@@ -941,6 +944,14 @@ void Initialize() {
     }
     const auto& regional=nmb::enum_sources::cache_group::regional;
     const auto* associated=regional?&regional->specs[1]:nullptr;
+    if (policies.wants(NMB_CAP_FIXED_BATTLE)) {
+        auto claims=reserved;
+        if (nmb::battle::claim(base,steam,hooks,&claims,bool(regional))) reserved=std::move(claims);
+        else {
+            Log("AttackType and AttackableType unavailable; conflicting host reservation\r\n");
+            unavailableEnum(NMB_CAP_FIXED_BATTLE);
+        }
+    }
     if (policies.wants(NMB_CAP_FIXED_POPUPS)) {
         auto claims=reserved;
         if (nmb::popups::claim(base,steam,hooks,&claims,associated)) reserved=std::move(claims);
@@ -989,6 +1000,10 @@ void Initialize() {
     if (policies.wants(NMB_CAP_FIXED_DIFFICULTY) &&
         !nmb::difficulty::claim(base,steam,hooks,nullptr,choices::owned())) {
         reportCapabilities("difficulty_ownership_rejected");
+        return;
+    }
+    if (policies.wants(NMB_CAP_FIXED_BATTLE) && !nmb::battle::claim(base,steam,hooks,nullptr,bool(regional))) {
+        reportCapabilities("battle_ownership_rejected");
         return;
     }
     if (policies.wants(NMB_CAP_FIXED_POPUPS) && !nmb::popups::claim(base,steam,hooks,nullptr,associated)) {
@@ -1250,6 +1265,18 @@ void Initialize() {
         } else if (!plan.written_ && plan.restored_ && status!=MH_UNKNOWN) {
             unavailableEnum(NMB_CAP_FIXED_DIFFICULTY);
             Log("DifficultyCategory unavailable; startup edit rejected\r\n");
+            status=fixedDemandMatches()?MH_OK:MH_UNKNOWN;
+        } else status=MH_UNKNOWN;
+    }
+    if (status==MH_OK && policies.wants(NMB_CAP_FIXED_BATTLE)) {
+        phase="fixed_battle_startup_failed";
+        nmb::battle::Plan plan(base,steam,patches);
+        status=plan.build()?NmbStartupEdit(plan.apply,&plan):MH_ERROR_MEMORY_ALLOC;
+        if (status==MH_OK && plan.matches()) {
+            Log("AttackType and AttackableType installed before registry publication; 128 and 32 entries ready\r\n");
+        } else if (!plan.written_ && plan.restored_ && status!=MH_UNKNOWN) {
+            unavailableEnum(NMB_CAP_FIXED_BATTLE);
+            Log("AttackType and AttackableType unavailable; startup edit rejected\r\n");
             status=fixedDemandMatches()?MH_OK:MH_UNKNOWN;
         } else status=MH_UNKNOWN;
     }
