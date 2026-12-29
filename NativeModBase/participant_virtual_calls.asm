@@ -1,5 +1,6 @@
 option casemap:none
 EXTERN ThirdPartyRoute:PROC
+EXTERN IsNonSecondOwner:PROC
 EXTERN VirtualOriginal:QWORD
 EXTERN VirtualNext:QWORD
 EXTERN IsVirtualParticipant:PROC
@@ -32,7 +33,6 @@ EXTERN PartyEventSkip:QWORD
 EXTERN MatchesPartyEvent:PROC
 EXTERN SecondGateOriginal:QWORD
 EXTERN SecondGateBranch:QWORD
-EXTERN IsNonSecondOwner:PROC
 EXTERN ThirdOriginal:QWORD
 EXTERN ThirdAllow:QWORD
 EXTERN ThirdCheck:QWORD
@@ -1268,7 +1268,6 @@ ScopeDisplayProfile PROC
 stock:
     jmp qword ptr [ScopeDisplayOriginal]
 ScopeDisplayProfile ENDP
-IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; The original branches test SecondParty. Preserve their polarity and
 ; separate player checks. These paths continue with nonvolatile inputs.
@@ -1506,6 +1505,7 @@ EventRecordRole PROC
 stock:
     jmp qword ptr [EventRoleOriginal+16]
 EventRecordRole ENDP
+IFNDEF NMB_ENUM_CITY_NAMES_TRIAL
 
 ; 2416870 / 241A220 +174. Keep the game and area owner for
 ; the asset path. Missing profiles use the original default code.
