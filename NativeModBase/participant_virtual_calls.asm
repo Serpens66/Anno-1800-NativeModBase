@@ -1799,4 +1799,45 @@ ReputationTarget PROC
 targetDone:
     jmp qword ptr [ReputationTargetNext]
 ReputationTarget ENDP
+
+; Accept only the nested calls from the same action. Check each immediate
+; return before reading a parent frame. The original CMP AX,CX follows.
+EXTERN ReputationCoreNext:QWORD
+EXTERN ReputationCoreReturn:QWORD
+REP_OWNER MACRO name, idx, game, parentOffset
+LOCAL done, stock
+name PROC
+IF idx EQ 0
+    mov word ptr [rsp+50h],ax
+ELSEIF idx EQ 1
+    mov ecx,168
+ELSE
+    mov word ptr [rsp+68h],ax
+ENDIF
+    cmp ax,170
+    jb done
+    test game,game
+    jz done
+IF idx NE 0
+    mov rcx,[rsp+parentOffset-8]
+    cmp rcx,[ReputationCoreReturn+8*idx]
+    jne stock
+ENDIF
+    mov rcx,[rsp+parentOffset+48h]
+    cmp rcx,[ReputationCoreReturn]
+    jne stock
+    mov rcx,[rsp+parentOffset+2b8h]
+    cmp rcx,[ReputationActionReturn]
+    jne stock
+    mov ecx,191
+    jmp done
+stock:
+    mov ecx,168
+done:
+    jmp qword ptr [ReputationCoreNext+8*idx]
+name ENDP
+ENDM
+REP_OWNER ReputationWrite,0,rsi,0
+REP_OWNER ReputationClock,1,rdi,40h
+REP_OWNER ReputationDelta,2,rbx,50h
 END

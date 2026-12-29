@@ -7,6 +7,10 @@ namespace nmb::participant {
 // Pin both halves of each range. The trade panel and newspaper
 // have adjacent ranges owned by the regional filters.
 extern "C" {
+    void ReputationWrite();
+    void ReputationClock();
+    void ReputationDelta();
+    inline void *ReputationCoreOriginal[3]{},*ReputationCoreNext[3]{},*ReputationCoreReturn[3]{};
     void ReputationActor();
     void ReputationTarget();
     inline void *ReputationActorOriginal{},*ReputationActorNext{},*ReputationActionReturn{};
@@ -51,8 +55,10 @@ struct ListenerSite {
     const char *prefix[2],*suffix[2];
     item_allocation::HookCheck::Entry instruction=item_allocation::HookCheck::Entry::Nine;
     unsigned continuation=9;
-    unsigned steamExtra=0;
-    unsigned offset(bool steam) const noexcept {return before+(steam?steamExtra:0);}
+    // Optional absolute sizes for bodies with different instruction sequences.
+    unsigned steamBefore=0,steamAfter=0;
+    unsigned offset(bool steam) const noexcept {return steam && steamBefore?steamBefore:before;}
+    unsigned suffixSize(bool steam) const noexcept {return steam && steamAfter?steamAfter:after;}
 };
 // These adapters need no original call, but startup verifies the saved instructions.
 inline void *UnlockQueryOriginal[3]{};
@@ -132,7 +138,7 @@ inline constexpr ListenerSite listenerSites[]{
      &permission::PermissionOriginal[6],&permission::PermissionNext[6],
      {"3627cb6afb72df23cd2bdadbe7563944c83aaf2a53d252ee3ef8fb146ab44a03","491ba1053d78e1cdbf42b3d7b12ccfe9e613a031627c2a6735def686fde925e1"},
      {"c7558413c53f2ed8eb69543beb22df784074a94a18d8441e99a4a613ad4fa1a5","10e60cbf0eb31a917757a8339bcff905eb6ed8281d4800acf57230b4a4d034ba"},
-     item_allocation::HookCheck::Entry::Eight,8,1},
+     item_allocation::HookCheck::Entry::Eight,8,0x50},
     {"Participant.IncidentAllowed",{0x69b6570,0xf46c440},0x2e,0x16,permission::IncidentAllowed,
      &permission::PermissionOriginal[7],&permission::PermissionNext[7],
      {"f1c17987837939682076c014db164d3232aee5f3ead91c8c85dd3d1437c5a94d","91d2c5e1f80e1e490a8eefa8f06d2e09d5c49522cfb7663594dc2094e98d71a6"},
@@ -188,7 +194,7 @@ inline constexpr ListenerSite listenerSites[]{
      &ThirdSetOriginal,&ThirdSetInsert,
      {"a75a6912f74ef0ff617c0d510b002bd1c8aa9ef641327fb5f2d920ee00ec7158","bf9eb23e1833557a7d6ea04c807591d1510549a88f47edfb5c0ed2a04b4dd8e0"},
      {"e01f8496bb4b8c946a773431ff98b331dc894cc9609d555784256b5e27fc334a","23030ce2064034216149ec6069e12d3411c97bbe296c8e9d689c690b7136e920"},
-     item_allocation::HookCheck::Entry::Eight,10,7},
+     item_allocation::HookCheck::Entry::Eight,10,0x6b},
     {"Participant.ShareOwnerRole",{0xb05aa0,0xb09440},0x40b,0x1e9,ShareOwnerRole,
      &TakeoverOriginal[0],&TakeoverNext[0],
      {"35e1bf839df7fd08dd169eed46c4cb595b6bf5e38aadf5eecaf0616ae96dd82a","31987ba041fccc4f59f493d56b9220f6b6583bbee9a05c7264de70d14a931191"},
@@ -736,7 +742,22 @@ inline constexpr ListenerSite listenerSites[]{
      &ReputationTargetOriginal,&ReputationTargetNext,
      {"d38b72700c2dbe834c9f8aef263e661ba6f1237d44b61f21ec48e3654e51807e","0cc9443d70b523910bca81ebc273dfc6371ebf2b197bf5668811cbcc36c51b75"},
      {"5cd10acd45b824accbacce2cad3104d772b9781b88e91c2fbd28a76ea12b1c63","93d8839d2ccdd2fab3fc9d20655fc4dc8b8881fb1c2ea4592e2a445c6b883860"},
-     item_allocation::HookCheck::Entry::Five,5}
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.ReputationWrite",{0x6d36000,0xf712950},0x73,0x14e,ReputationWrite,
+     &ReputationCoreOriginal[0],&ReputationCoreNext[0],
+     {"49ffb3a1e46520a35a753c0cf7666dc61bd4774f7b4d52b6142b71bef964ff55","e1c99affb7e3b24de0202437b90bc9e4e01fc606dc6a9ba29f960c64fab3114a"},
+     {"9c11b8d7d4a2c0edcbbff0ad79cb41821044c645950ba9436464014e90a73f68","9d793055aa27fe08b5609552052ba41c2334819bdf120354a73345334302ed91"},
+     item_allocation::HookCheck::Entry::Five,5,0x64,0x155},
+    {"Participant.ReputationClock",{0x10d3c90,0x10d7630},0x56,0x244,ReputationClock,
+     &ReputationCoreOriginal[1],&ReputationCoreNext[1],
+     {"b35412fab53dfd43e9fbe335813b588b5145b97be46a31e83ccf6f146668d763","ec91c7ed24856a5d253a035d918e4c2f314d2319c3c363cebbaacdc97e9a7e30"},
+     {"7d9aa63b7ade0a2b1fd934c83bfaae51cd51dccdae3fea3296fa75254c408c19","15642e6f2495001b1ff8537932b7f35d9b6ab58112b127f39ab041ec0a770377"},
+     item_allocation::HookCheck::Entry::Five,5},
+    {"Participant.ReputationDelta",{0x6d374a0,0xf717bf0},0x36,0xbc,ReputationDelta,
+     &ReputationCoreOriginal[2],&ReputationCoreNext[2],
+     {"91e1afa20a4f5c9214c3ec696c4b16a856cf70532589ee348e361581aee2ffc8","910d676d1c23bbb5c8384b04e043b4f2d3c00ae97686a77091b2c9b72c58f7e7"},
+     {"e2af39ca5f03a1c94118df6416864e6ce1f437021e42ed04862d14c481c834eb","b24dc7dbc4cb2116e6f086b440bba49875bad67172d4103460d8e5be57b54d60"},
+     item_allocation::HookCheck::Entry::Five,5,0x36,0xca}
 };
 
 // These callers have no entry hook of their own. Pin their bodies before

@@ -188,7 +188,7 @@ public:
                 auto prefix=site;
                 prefix.target=image_+route.entry[steam_];
                 if((site.guarded_before && !Guard::verify(prefix,code,site.guarded_before,route.prefix[steam_],Guard::Phase::Original)) ||
-                   !Guard::verify(site,code,route.after,route.suffix[steam_],phase,route.instruction))return false;
+                   !Guard::verify(site,code,route.suffixSize(steam_),route.suffix[steam_],phase,route.instruction))return false;
                 continue;
             }
             if(&site>=sites_.data()+musicStart){
@@ -311,7 +311,7 @@ public:
         for(size_t i=0;i<std::size(listenerSites);++i){
             const auto& route=listenerSites[i];
             next.sites_[listenerStart+i]={route.name,image+route.entry[steam]+route.offset(steam),
-                reinterpret_cast<void*>(route.adapter),route.original,route.offset(steam),route.after};
+                reinterpret_cast<void*>(route.adapter),route.original,route.offset(steam),route.suffixSize(steam)};
         }
         if(!next.verify(pending,Guard::Phase::Original) || !Guard::available(claims,next.sites_,nullptr,false))return false;
         // A conflict at the second selector must not claim the first one.
@@ -324,6 +324,9 @@ public:
         word_=reinterpret_cast<decltype(word_)>(image+0x99860);
         clearChildren_=reinterpret_cast<AutomaticChildren::Clear>(image+(steam?0x20a9360:0x20a59b0));
         for(auto& route:listenerSites)*route.resume=image+route.entry[steam]+route.offset(steam)+route.continuation;
+        ReputationCoreReturn[0]=image+(steam?0xe344d0:0xe30b30)+0x2ca;
+        ReputationCoreReturn[1]=image+(steam?0xf712950+0x118:0x6d36000+0x127);
+        ReputationCoreReturn[2]=image+(steam?0xf712950+0x130:0x6d36000+0x13f);
         ReputationActionReturn=image+(steam?0xa96570:0xa92bd0)+0x52b;
         MusicMapInsert=image+(steam?0xf5351f0:0x6a963b0)+0x60;
         PartyScopeStop[1]=image+(steam?0xb8cde0:0xb89440)+0x54d;
