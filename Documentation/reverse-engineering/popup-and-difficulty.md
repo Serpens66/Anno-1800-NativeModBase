@@ -25,7 +25,15 @@ On five loads of the same creative save, two delayed requests used ResetConsoleO
 
 With A unpaused and CloseOnSelectionChange enabled, the first B request closed A without a marker. Neither dialog appeared in seven successive samples over six seconds. Only the repeated B request eight seconds after the first produced a usable dialog. This reproduces the early return with existing types.
 
-For a farmer residence (1010343) bound to B, cancel retained its location and confirm moved it to the destination. The third button ran its XML action and left the house in place during the reverse move. That observation does not establish a native cancel response. Invitation cancellation and scenario reset still need gameplay evidence.
+For a farmer residence (1010343) bound to B, cancel retained its location and confirm moved it to the destination. The third button ran its XML action and left the house in place during the reverse move. That observation does not establish a native cancel response. In a separate free game the controlled invitation 135710 used its original mapping in 140496. Direct acceptance produced Start then Active. Declining opened DLC09StoryPopup. Button 0 produced Declined and End. Button 1 and Escape each produced Active. The resulting quest matched direct acceptance. Markers in the button command and quest lifecycle were independent. This fixture suppressed story effects.
+
+For two delayed ActionTriggerPopup actions (type 45) the saved ActionByID records contained PopupType/id words 78 and 2, also after loading and saving without the fixture's scheduling trigger. After confirming the first request only 2 remained. Reloading and cancelling the second left neither record. These are serialized type IDs, not request identities.
+
+### Scenario reset
+
+Only a pending flag is set by the confirmation callback. AccountScenarioData (2F9140/2FC430) serializes ResetScenario at value +64 in 255640/258930. In 8421E0/845B30 the pending check precedes the new-game check, so a load can also consume it. The four installed handlers forward to 15D8F90/15DC950. For configured milestones the single-player path requests relocking via 780250/783BC0 for ProjectTrigger, Technology and resolved nonzero CraftableItem/ResearchingGUID. Account unlocks use GUID keys. Saving a copy of the world does not isolate them.
+
+Extracted scenario overlays for 650, 24719, 1583 and 5858 contain respectively 3, 4, 5 and 8 project triggers, all with account scope. Only 650 adds ten item research keys. No technology list was populated. No direct deletion of saves or reset of run statistics was found on this path. Other event consumers and account synchronization were not tested. The reset control depends on the selected account entry and pending flag independently of the Continue button. No live confirmation was performed.
 
 ## DifficultyCategory
 

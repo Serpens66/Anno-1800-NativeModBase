@@ -73,7 +73,12 @@ int __cdecl Initialize(const NmbApi* api) {
     if (!festivals) api->log("serp.nativeenumextensions: fixed FestivalType unavailable");
 #endif
 #endif
-    return parent ? 1 : 0;
+    // A popup uses neither the building families nor the region menu callback.
+    static_assert(NMB_FIXED_POPUP_COUNT == 60);
+    const bool popups = api->begin_group("popups") &&
+        api->submit_group(NmbRequestFixedPopups(api) ? 1 : 0);
+    if (!popups) api->log("serp.nativeenumextensions: fixed GenericPopup unavailable");
+    return parent || popups ? 1 : 0;
 }
 
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,

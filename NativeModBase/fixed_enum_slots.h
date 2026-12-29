@@ -41,4 +41,6 @@ inline constexpr std::uint32_t firstRegionId=12;
 // Availability still requires the separate festival capability.
 inline constexpr Range festivals{1,25,NMB_FIXED_FESTIVAL_COUNT};
 inline constexpr std::uint32_t firstFestivalId=58;
+inline constexpr Range popups{1,67,NMB_FIXED_POPUP_COUNT};
+inline constexpr std::uint32_t firstPopupId=95;
 }

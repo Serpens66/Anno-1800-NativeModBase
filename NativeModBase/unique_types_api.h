@@ -38,6 +38,8 @@ static inline int NmbRequestUniqueTypes(const NmbApi* api) {
 #define NMB_FIXED_REGION_COUNT 24u
 #define NMB_CAP_FIXED_FESTIVALS "enum.festival.fixed.v1"
 #define NMB_FIXED_FESTIVAL_COUNT 7u
+#define NMB_CAP_FIXED_POPUPS "enum.generic_popup.fixed.v1"
+#define NMB_FIXED_POPUP_COUNT 60u
 
 static inline int NmbRequestFixedTable(const NmbApi* api,const char* id) {
     const NmbCapability* cap;
@@ -56,6 +58,9 @@ static inline int NmbRequestFixedSockets(const NmbApi* api) {
 }
 static inline int NmbRequestFixedTrees(const NmbApi* api) {
     return NmbRequestFixedTable(api,NMB_CAP_FIXED_TREES);
+}
+static inline int NmbRequestFixedPopups(const NmbApi* api) {
+    return NmbRequestFixedTable(api,NMB_CAP_FIXED_POPUPS);
 }
 static inline int NmbRequestFixedFestivals(const NmbApi* api) {
     return NmbRequestFixedTable(api,NMB_CAP_FIXED_FESTIVALS);

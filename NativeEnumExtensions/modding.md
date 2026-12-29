@@ -11,6 +11,7 @@ Use a name such as `Mod21` directly in your XML. Choose the category by what you
 | [Match a producer to trees](#forests) | FreeAreaType | Mod11–Mod246 | 236 | `enum.free_area.fixed.v1` |
 | [Add a region](#regions) | Region | Mod4–Mod27 | 24 | `enum.region.fixed.menus.v1` |
 | [Add a festival](#festivals) | FestivalType | Mod1–Mod7 | 7 | `enum.festival.fixed.v1` |
+| [Show a dialog](#popup-dialogs) | GenericPopup | Mod1–Mod60 | 60 | `enum.generic_popup.fixed.v1` |
 
 ## Before loading a save
 
@@ -206,7 +207,7 @@ In the private Ubisoft test, the regional draw selected Mod7 in Mod4. The bonus 
 
 ## Controls using existing names
 
-**GenericPopup and DifficultyCategory have no extra slots in this build.** The following controls use existing names. Do not copy the disposable popup replacements into a published mod.
+**DifficultyCategory has no extra slots in this build.** The controls below use Vanilla values. For new popup names, see [Popup dialogs](#popup-dialogs). Do not copy the disposable popup replacements into a published mod.
 
 ### Check the chosen start money
 
@@ -237,3 +238,54 @@ This fragment goes inside an existing action list item. The test supplied its ow
 ```
 
 ActionTriggerPopup opens a dialog without a return callback. Put the intended response in the appropriate button's Actions. In the test, ConfirmPopup and CancelPopup selected different buttons. A third button labelled Close executed its own action. It did not supply an extra response to the building move caller. When CloseOnSelectionChange removed an open dialog, the incoming request was lost. Avoid relying on an immediate replacement opening successfully. See [the controls and limits](../Documentation/reverse-engineering/popup-and-difficulty.md).
+
+## Popup dialogs
+
+Choose one unused name from `Mod1` through `Mod60` per dialog. Add its definition to asset 500115. The example uses existing text GUIDs as placeholders. Replace them with your own localized text. The first two buttons confirm and cancel a building move in that order. This example omits the test log commands, script actions and third button.
+
+```xml
+<ModOp Type="add" GUID="500115" Path="/Values/GenericPopup/Popups">
+  <Mod1>
+    <HeaderText>15121</HeaderText>
+    <MainText>11026</MainText>
+    <Buttons>
+      <Item>
+        <Text>4127</Text>
+        <ShortcutIdentifier>ConfirmPopup</ShortcutIdentifier>
+      </Item>
+      <Item>
+        <Text>145002</Text>
+        <ShortcutIdentifier>CancelPopup</ShortcutIdentifier>
+      </Item>
+    </Buttons>
+    <IsModal>1</IsModal>
+    <PauseGame>1</PauseGame>
+  </Mod1>
+</ModOp>
+<ModOp Type="add" GUID="1010343" Path="/Values/Building">
+  <MoveConfirmation>1</MoveConfirmation>
+  <MoveConfirmationPopup>Mod1</MoveConfirmationPopup>
+</ModOp>
+```
+
+To open the dialog from an action list, place this entry inside its `Actions` list.
+
+```xml
+<Item>
+  <Action>
+    <Template>ActionTriggerPopup</Template>
+    <Values>
+      <Action/>
+      <ActionTriggerPopup>
+        <PopupType>Mod1</PopupType>
+      </ActionTriggerPopup>
+    </Values>
+  </Action>
+</Item>
+```
+
+**What receives the answer?** An action request supplies no native reply callback. Put your effect in the button's Actions or Command. A building move has its own callbacks. In the Ubisoft test, Return moved the selected residence (Mod1) or lumberjack hut (Mod60). Cancel kept each in place. A third button labelled Close executed its own action and left the building in place. There is no third move callback. Escape selected the cancel button on the residence. A close label does not create an X or give the caller a new result.
+
+**Order matters.** Wait for the previous dialog to finish. With Vanilla slots and `CloseOnSelectionChange`, a second request closed the first window without running either button action. Only a later request displayed the second window. The extension adds slots and preserves this behavior. An action log does not identify a unique request instance. A quest or scenario needs its own binding. A successful invitation cancellation can decline the quest. A scenario reset can affect account progress.
+
+The reverse test used Mod2 for the hut and moved it first. All three inputs worked again for both buildings. The save test restored delayed Mod1 and Mod60 requests after a restart. Saving after the first response kept only Mod60, and loading then cancelling it cleared the last request. Keep the same assignments in saved games, including games with delayed actions. Never load a save with pending extra popups without the matching host, module and definitions.

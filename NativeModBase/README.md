@@ -73,6 +73,8 @@ Use the matching [NativeEnumExtensions module](../NativeEnumExtensions/README.md
 
 Each group requests the prerequisites in order. The parent hook can run alone. Fixed UniqueType requires that hook. Socket groups and radius categories require both. FreeAreaType and ItemAllocation each require the socket group. Fixed Region requires both and exactly one group subscribed to `enum.region.fixed.menus.v1`. Its callback edits a player's menu record for a fixed slot. There are no dynamic enum registrations. Tree replay still checks the active world, session and manager. The ordinary UniqueType archive reader uses the extended table directly.
 
+GenericPopup has its own `enum.generic_popup.fixed.v1` subscription. It enables Mod1 through Mod60 only before property construction. Both builds keep the first 67 names and IDs. Check the [fixed slot API](unique_types_api.h) and the popup tests in tests/popup.cpp.
+
 FestivalType uses a separate `enum.festival.fixed.v1` subscription with the regional tables. The host checks both selection passes, active rows, XML and archive access before exposing the new slots. If a festival-specific byte or reservation check fails, it retries Region without the festival additions. Do not load a save containing an active additional festival when the capability is unavailable. The original game uses the saved ordinal directly for several row accesses.
 
 Check the activation report for each capability. A clean socket preflight failure retains UniqueType. A rejected tree or item preflight can leave the other category active. After a later hook verification or publication failure restart before using any affected save.

@@ -22,11 +22,12 @@ bool fixedNames() {
         check(overlap,21,65529,26) && check(trees,11,246,20) &&
         check(items,21,41,43) && check(regions,4,27,8) && firstRegionId==12 &&
         check(festivals,1,7,25) && firstFestivalId==58 &&
+        check(popups,1,60,67) && firstPopupId==95 &&
         !unique.name(0,shortName) && !shortName[0];
 }
 
 enum Feature : unsigned { Parent=1, Types=2, Sockets=4, Trees=8, Items=16, Menus=32,
-    Festivals=64, Base=Parent|Types|Sockets|Trees|Items, Regional=Base|Menus, All=Regional|Festivals };
+    Festivals=64, Popups=128, Base=Parent|Types|Sockets|Trees|Items, Regional=Base|Menus, All=Regional|Festivals|Popups };
 struct Group { const char* name; unsigned feature,required; };
 constexpr Group groups[]{
     {"module-parent",Parent,Parent},
@@ -35,7 +36,8 @@ constexpr Group groups[]{
     {"trees",Trees,Parent|Types|Sockets|Trees},
     {"items",Items,Parent|Types|Sockets|Items},
     {"region-menus",Menus,Regional},
-    {"festivals",Festivals,Festivals}
+    {"festivals",Festivals,Festivals},
+    {"popups",Popups,Popups}
 };
 NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_MODULE_PARENT,1,NMB_VOTE_NONE,0,0,nullptr},
@@ -44,7 +46,8 @@ NmbCapability caps[]{
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_TREES,1,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_ITEMS,1,NMB_VOTE_NONE,0,0,nullptr},
     {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_REGION_MENUS,NMB_ENUM_ARCHIVE_VERSION,NMB_VOTE_NONE,0,0,nullptr},
-    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_FESTIVALS,1,NMB_VOTE_NONE,0,0,nullptr}
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_FESTIVALS,1,NMB_VOTE_NONE,0,0,nullptr},
+    {sizeof(NmbCapability),NMB_CAP_PREPARED,NMB_CAP_FIXED_POPUPS,1,NMB_VOTE_NONE,0,0,nullptr}
 };
 unsigned active{},pending{},rejectIn{},rejectBit{Parent};
 bool unexpectedRequest{},legacyOnly{},legacyId{},missingMenu{},missingFestivals{};
@@ -128,20 +131,21 @@ int wmain(int argc, wchar_t** argv) {
         return mod->init(&incomplete)==int(expected!=0) && active==expected && !pending && !group &&
             !unexpectedRequest;
     };
-    // Missing fixed capabilities and a mismatched legacy descriptor must both leave only stock parents.
+    // Legacy hosts can lack all fixed capabilities. A rejected family descriptor leaves popups independent.
     legacyOnly=true;
     if (!check(Parent)) return 9;
     legacyOnly=false;
     legacyId=true;
-    if (!check(Parent)) return 16;
+    if (!check(Parent|Popups)) return 16;
     legacyId=false;
     missingMenu=true;
-    if (!check(Base)) return 17;
+    if (!check(Base|Popups)) return 17;
     missingMenu=false;
     missingFestivals=true;
-    if (!check(Regional)) return 20;
+    if (!check(Regional|Popups)) return 20;
     missingFestivals=false;
-    constexpr unsigned fallback[]{0,Parent,Parent|Types,Base^Trees,Base^Items,Base,Regional};
+    constexpr unsigned fallback[]{Popups,Parent|Popups,Parent|Types|Popups,
+        (Base^Trees)|Popups,(Base^Items)|Popups,Base|Popups,Regional|Popups,All^Popups};
     static_assert(sizeof(fallback)/sizeof(*fallback)==sizeof(caps)/sizeof(*caps));
     for (auto& cap:caps) {
         const auto index=&cap-caps;
@@ -163,9 +167,9 @@ int wmain(int argc, wchar_t** argv) {
     // A refusal inside the optional group must leave all earlier groups intact.
     rejectIn=Menus;
     for (const auto& dependency:groups) {
-        if (dependency.feature==Festivals) continue;
+        if (!(dependency.feature & Regional)) continue;
         rejectBit=dependency.feature;
-        if (!check(Base)) return 18;
+        if (!check(Base|Popups)) return 18;
     }
     rejectIn=0;
     if (!check(All)) return 14;

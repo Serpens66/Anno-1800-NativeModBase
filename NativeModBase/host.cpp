@@ -29,6 +29,7 @@
 #endif
 #if defined(NMB_ENUM_SOCKETS) && !defined(NMB_ENUM_CACHE_TRIAL)
 #define NMB_FIXED_TABLES
+#include "popup_table.h"
 #ifndef NMB_ENUM_TREES
 #define NMB_ENUM_TREES
 #endif
@@ -522,6 +523,9 @@ void Initialize() {
          +[](const char*){return nmb::ModuleParentHooks();},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Area-scoped published mod types build-menu selection; live acceptance pending",NMB_VOTE_NONE},
 #ifdef NMB_FIXED_TABLES
+        {NMB_CAP_FIXED_POPUPS,nmb::popups::prepare,
+         +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Fixed GenericPopup Mod1 to Mod60. Single-player.",NMB_VOTE_NONE},
 #if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
 #ifdef NMB_ENUM_FESTIVAL_TRIAL
         {NMB_CAP_FIXED_FESTIVALS,+[](const char*,bool,unsigned char*) {return true;},
@@ -893,6 +897,15 @@ void Initialize() {
     if (!socketCatalog)
 #endif
         reserved.reserve(base+(steam ? 0xa67effu : 0xa645afu),0,5);
+#ifdef NMB_FIXED_TABLES
+    const auto& regional=nmb::enum_sources::cache_group::regional;
+    const auto* associated=regional?&regional->specs[1]:nullptr;
+    if (policies.wants(NMB_CAP_FIXED_POPUPS)) {
+        auto claims=reserved;
+        if (nmb::popups::claim(base,steam,hooks,&claims,associated)) reserved=std::move(claims);
+        else unavailableEnum(NMB_CAP_FIXED_POPUPS);
+    }
+#endif
     sharedHost.detours.validate(base,bounds.SizeOfImage,profile->hash,reserved);
     sharedHost.describe();
     policies.prune();
@@ -931,7 +944,19 @@ void Initialize() {
         Log("shared detour binding failed\r\n");
         return;
     }
-    if (hooks.hooks().empty() && !policies.wants(UniqueCapability)) {
+#ifdef NMB_FIXED_TABLES
+    if (policies.wants(NMB_CAP_FIXED_POPUPS) && !nmb::popups::claim(base,steam,hooks,nullptr,associated)) {
+        reportCapabilities("popup_ownership_rejected");
+        return;
+    }
+#endif
+    const auto startupRequested=[&] {
+#ifdef NMB_FIXED_TABLES
+        if (policies.wants(NMB_CAP_FIXED_POPUPS)) return true;
+#endif
+        return policies.wants(UniqueCapability);
+    };
+    if (hooks.hooks().empty() && !startupRequested()) {
         reportCapabilities("no_physical_hook_requested");
         return;
     }
@@ -1048,7 +1073,7 @@ void Initialize() {
     if (status == MH_OK) {
         phase = "backend_hook_queue_failed";
         std::erase_if(patches,[&](const auto& p){return !needed(p.spec);});
-        if (patches.empty() && !policies.wants(UniqueCapability)) {
+        if (patches.empty() && !startupRequested()) {
             reportCapabilities("no_remaining_hook");
             return;
         }
@@ -1166,6 +1191,20 @@ void Initialize() {
         }
     }
 #endif
+#endif
+#ifdef NMB_FIXED_TABLES
+    if (status==MH_OK && policies.wants(NMB_CAP_FIXED_POPUPS)) {
+        phase="fixed_popup_startup_failed";
+        nmb::popups::Plan popup{base,steam};
+        status=popup.build()?NmbStartupEdit(popup.apply,&popup):MH_ERROR_MEMORY_ALLOC;
+        if (status==MH_OK && popup.matches()) {
+            Log("GenericPopup installed before registry publication; 61 sites verified; 127 entries ready\r\n");
+        } else if (!popup.written_ && popup.restored_ && status!=MH_UNKNOWN) {
+            unavailableEnum(NMB_CAP_FIXED_POPUPS);
+            Log("GenericPopup unavailable; startup edit rejected\r\n");
+            status=fixedDemandMatches()?MH_OK:MH_UNKNOWN;
+        } else status=MH_UNKNOWN;
+    }
 #endif
     if (status != MH_OK) {
         activation.store(NMB_CAP_UNAVAILABLE, std::memory_order_release);
