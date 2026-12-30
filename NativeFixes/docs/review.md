@@ -1,6 +1,6 @@
 # NativeFixes decision register
 
-Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd1638374d43200 (0.2.0). The Flak and LineOfSight entries reflect local changes in 0.3.0 through 0.8.0, FirstModPass those in 0.9.0. Start with the [current configuration](../NativeFixes.ini), [registration](../NativeFixes.cpp), [policy](../fixes.h) and host operations below. The [historical report map](../../Documentation/reverse-engineering/nativefixes-vanilla-review-20261214.md) predates the LOS default change and the menu extension.
+Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd1638374d43200 (0.2.0). The Flak and LineOfSight entries reflect local changes in 0.3.0 through 0.8.0, FirstModPass those in 0.9.0, TakeoverDontTouch those in 0.10.0, TakeoverModuleLinks those in 0.11.0. Start with the [current configuration](../NativeFixes.ini), [registration](../NativeFixes.cpp), [policy](../fixes.h) and host operations below. The [historical report map](../../Documentation/reverse-engineering/nativefixes-vanilla-review-20261214.md) predates the LOS default change and the menu extension.
 
 | Option | Default | Technical decision | Remaining evidence |
 | --- | --- | --- | --- |
@@ -10,6 +10,8 @@ Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd163837
 | [StatusChains](#statuschains) | On | Accept for new replacements | Live effects and reload |
 | [NotificationIdentity](#notificationidentity) | On | Accept for moving target identity | Repeated delivery and player feedback |
 | [FirstModPass](#firstmodpass) | On | Accept, causal correction | Steam in game, multiplayer with the option |
+| [TakeoverDontTouch](#takeoverdonttouch) | On | Accept for human conquerors | Conquest by attack, human as old owner, Steam in game, multiplayer |
+| [TakeoverModuleLinks](#takeovermodulelinks) | On | Accept for human conquerors | Conquest by attack, human as old owner, Steam in game, multiplayer |
 | [DlcSlotOrePersistence](#dlcslotorepersistence) | Off | Accept for bound edits | Historical Ubisoft single-player evidence only in game |
 
 Acceptance here concerns the mechanism within the stated scope. No feature has multiplayer sign-off. An unresolved report stays open even when one contributing defect is understood. No workaround exception has been granted.
@@ -19,6 +21,45 @@ Acceptance here concerns the mechanism within the stated scope. No feature has m
 Audit the actual builds, data, callers and state owners again before changing behavior. Correct the faulty predicate, producer or transition. If the evidence is insufficient, mark the decision **unresolved**. Use **accepted exception** only when a comparison shows why a workaround is preferable, including where a causal repair would require disproportionate effort. Identify the alternative, concrete cost, affected cases, residual lifecycle, save and multiplayer risks, and the condition for reconsideration. Easier interception alone is insufficient. Ask the user when the intended behavior or choice between materially different approaches is unclear.
 
 Update the affected row and section after each change. Keep source reasoning, offline tests, in-game results, save tests and peer tests distinct. Preserve older receipts. Follow the [decision rules](../../Documentation/reverse-engineering/AGENTS.md) and [host boundaries](../../AGENTS.md). Keep both combat switches off by default pending gameplay acceptance.
+
+## TakeoverDontTouch
+
+**0.10.0** — Vanilla reads `DontTouch` from the old owner's profile but has no code for it and destroys the buildings. See the [conquest](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md).
+
+**User decision** — Only for human conquerors. If an AI conquers the island, everything stays as in Vanilla, because the AI does not know the kept buildings and demolished working farms when they were reported to it.
+
+Compared alternatives:
+
+| Alternative | Why not |
+| --- | --- |
+| Rebuild the buildings with `OwnerChangeTarget` | New objects. Fields lose their farm. |
+| Filter the collector's list | `DestroyAllBuildings` removes everything that still belongs to the old owner afterwards. |
+| Change the owners before the conquest from Lua | Needs its own trigger in time for each conquest and is not tied to the profile value. |
+
+The option is on by default because no Vanilla profile uses the value.
+
+Game evidence, Ubisoft 34203, single player, 2026-12-30: two AI islands with 162 and 132 objects kept every building except the replaced kontor, including both farms with 72 fields each. Production, save and load worked. A conquest by an AI stayed as in Vanilla. See the [table](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#donttouch-in-nativemodbase) for the limits. Not tested: conquest by an attack, a human as old owner, Steam in the game, multiplayer.
+
+Test tools and recordings are local, in ModDrafts/DontTouch.
+
+## TakeoverModuleLinks
+
+**0.11.0** — After a conquest Vanilla rebuilds buildings for `RuinState` and `OwnerChangeTarget` with a zero module owner. Fields, zoo and museum modules lose their main building for good, repairing the ruin does not bring it back. See the [cause](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#why-fields-lose-their-farm).
+
+**User decision** — Repair the links, no Copy mode. An AI as conqueror stays as in Vanilla.
+
+For `RuinState` the host changes the owner before Vanilla collects the buildings, as for DontTouch, and turns them into ruins after the new kontor stands. It uses the function that Vanilla calls when a building loses its last hitpoints. The idea came from the user. A farm with a replaced part (`OwnerChangeTarget`) still goes through Vanilla's rebuild, and the host attaches the new modules afterwards.
+
+| Alternative | Why not |
+| --- | --- |
+| Let Vanilla rebuild everything and attach the modules (first version) | Matches new objects by place, loses the skin and other state. Kept only for `OwnerChangeTarget`. |
+| Pass the module owner to BuildGameObject | The record has no field for it, and the main building may be rebuilt after its module. |
+
+The option is on by default because the lost link is an error in every case. Vanilla only uses `RuinState` in the profiles 51 and 214.
+
+Game evidence, Ubisoft 34203, single player, 2026-12-30: of 168 objects 163 stayed the same objects, 48 became ruins and all 75 modules kept or got back their farm. After the repair the potato farm had 72 of 72 fields and produced. The same takeover without the option gave 0 of 72. Save and load worked, also after a restart. A conquest by an AI stayed as in Vanilla. See the [table](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#module-links-in-nativemodbase) for the limits. Not tested: conquest by an attack, a human as old owner, Steam in the game, multiplayer, zoo and museum modules.
+
+Test tools and recordings are local, in ModDrafts/RuinState.
 
 ## FirstModPass
 

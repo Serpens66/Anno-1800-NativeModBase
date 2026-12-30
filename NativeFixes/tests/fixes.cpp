@@ -111,6 +111,26 @@ int main() {
     options.first_mod_pass = false;
     check(evaluate(&e, options) == 0, "first mod pass option can be disabled");
     options.first_mod_pass = true;
+    NmbTakeoverBuildings takeover{sizeof takeover, 8706, 25, 0, NMB_TAKEOVER_DESTROY};
+    e = event(NMB_CAP_TAKEOVER_BUILDINGS, takeover);
+    for (uint16_t mode = 0; mode <= 4; ++mode) {
+        takeover.behaviour = mode;
+        check(evaluate(&e, options) == (mode == NMB_TAKEOVER_DONT_TOUCH ? uint32_t(NMB_VOTE_DENY) : 0u), "only DontTouch keeps the buildings");
+    }
+    takeover.behaviour = NMB_TAKEOVER_DONT_TOUCH;
+    options.takeover_dont_touch = false;
+    check(evaluate(&e, options) == 0, "takeover option can be disabled");
+    options.takeover_dont_touch = true;
+    NmbTakeoverModules modules{sizeof modules, 8706, 25, 0, NMB_TAKEOVER_DESTROY, 0, 72};
+    e = event(NMB_CAP_TAKEOVER_MODULES, modules);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "rebuilt modules get their main building back");
+    modules.modules = 0;
+    check(evaluate(&e, options) == 0, "nothing to attach");
+    modules.ruins = 100;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "buildings become ruins in place");
+    options.takeover_module_links = false;
+    check(evaluate(&e, options) == 0, "module link option can be disabled");
+    options.takeover_module_links = true;
     e.payload_size = 0;
     check(evaluate(&e, options) == 0, "short payload rejected");
     check(evaluate(nullptr, options) == 0, "missing event rejected");

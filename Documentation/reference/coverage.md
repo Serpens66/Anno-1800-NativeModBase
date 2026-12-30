@@ -407,6 +407,10 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 
 [UI extension hook points](../reverse-engineering/ui-extensions-20261230.md) covers condition comparison, ValueAssetMap loading and lookup, and the PC ship list click on both builds. It also maps the `AssetData` resolver and six asset fields that the module adds as words. The hooks were checked with mapped images on both builds and in two Ubisoft single player tests. Multiplayer is open.
 
+## Island takeover modes (2026-12-30)
+
+[Island takeover and TakeoverBehaviour](../reverse-engineering/island-takeover-transformation-20261230.md) follows a conquest from the profile value to the rebuilt buildings. The main functions match on both profiles. It covers the four modes, OwnerChangeTarget, the cause of missing field links, a possible place for Copy, the DontTouch and module link options of NativeFixes and how the construction AI loses and gains the island. The evidence is static, with marked older in-game observations by the mod author and in-game tests on Ubisoft of DontTouch and RuinState for a human conqueror and of reporting kept buildings to an AI.
+
 ## UI files in the loader pass (2026-12-30)
 
 [UI files in the integrated loader pass](../reverse-engineering/modloader-ui-files-20261230.md) covers the file listing per mod and the registration of whole-file replacements on both profiles. The evidence is static on both profiles, plus a live single-player test on Ubisoft. It also records the endless wait in the scene loader caused by duplicate object GUIDs. Steam and multiplayer are open.

@@ -65,7 +65,7 @@ install(FILES "${minhook_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME Mi
 install(FILES docs/shared-hooks.md docs/session-data.md docs/place.md docs/match.md docs/active-mods.md docs/mod-modules.md docs/native-mod-guide.md DESTINATION docs COMPONENT NativeMods)
 install(FILES package-readme.md DESTINATION . RENAME README.md COMPONENT NativeMods)
 install(FILES "${libffi_SOURCE_DIR}/LICENSE" DESTINATION licenses RENAME libffi.txt COMPONENT NativeMods)
-install(FILES api.h typed_hook.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h place_api.h match_api.h active_mods_api.h difficulty_api.h mod_pass_api.h module_parent_api.h unique_types_api.h fixed_enum_slots.h enum_sources_api.h enum_archive_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)
+install(FILES api.h typed_hook.h module_api.h blueprint_api.h combat_api.h notify_api.h slot_api.h save_data_api.h session_data_api.h place_api.h match_api.h active_mods_api.h difficulty_api.h mod_pass_api.h takeover_api.h module_parent_api.h unique_types_api.h fixed_enum_slots.h enum_sources_api.h enum_archive_api.h DESTINATION sdk/NativeModBase COMPONENT NativeMods)
 
 include(CTest)
 
@@ -167,6 +167,11 @@ if(BUILD_TESTING)
     target_compile_options(NmbModPassTests PRIVATE /W4 /EHsc)
     target_compile_definitions(NmbModPassTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_link_libraries(NmbModPassTests PRIVATE minhook bcrypt)
+    add_executable(NmbTakeoverTests tests/takeover.cpp)
+    target_compile_features(NmbTakeoverTests PRIVATE cxx_std_20)
+    target_compile_options(NmbTakeoverTests PRIVATE /W4 /EHsc)
+    target_compile_definitions(NmbTakeoverTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(NmbTakeoverTests PRIVATE minhook bcrypt)
     add_executable(NmbPopupTests tests/popup.cpp)
     target_compile_features(NmbPopupTests PRIVATE cxx_std_20)
     target_compile_definitions(NmbPopupTests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
@@ -244,6 +249,7 @@ if(BUILD_TESTING)
             add_test(NAME enum_pools_${profile} COMMAND NmbEnumSourcesTests "${NMB_${store}_EXE}" "${profile}" pools)
             add_test(NAME mod_modules_${profile} COMMAND NmbModModulesTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME mod_pass_${profile} COMMAND NmbModPassTests "${NMB_${store}_EXE}" "${profile}")
+            add_test(NAME takeover_${profile} COMMAND NmbTakeoverTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME popup_${profile} COMMAND NmbPopupTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME battle_${profile} COMMAND NmbBattleTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME quests_${profile} COMMAND NmbQuestTests "${NMB_${store}_EXE}" "${profile}")
@@ -272,7 +278,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
         DEPENDS NativeModBase NmbGenericProof NmbSharedProof NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
             NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotOreModeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests NmbFireAdapterTests
-            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests NmbPlaceTests NmbMatchTests NmbUniqueTypeTests NmbPopupTests NmbBattleTests NmbQuestTests NmbDifficultyTests NmbModModulesTests NmbModPassTests NmbEnumSourcesTests ${NMB_FIXTURE_TARGETS}
+            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests NmbPlaceTests NmbMatchTests NmbUniqueTypeTests NmbPopupTests NmbBattleTests NmbQuestTests NmbDifficultyTests NmbModModulesTests NmbModPassTests NmbTakeoverTests NmbEnumSourcesTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
 else()
     add_custom_target(native_release

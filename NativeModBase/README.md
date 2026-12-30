@@ -160,6 +160,27 @@ The [provider](mod_pass.h) owns the entry of the request queue. NativeModBase/ho
 
 The host needs this capability to be requested by a module. NativeFixes from a mod folder is loaded before the pass, because the host uses the list of the previous start. Only the very first start after subscribing runs without it.
 
+## Kept buildings after a conquest in 0.16.0
+
+Vanilla loads the TakeoverBehaviour value `DontTouch` but destroys the buildings anyway. See the [conquest](../Documentation/reverse-engineering/island-takeover-transformation-20261230.md).
+
+[area.takeover_buildings.v1](takeover_api.h) sends one NmbTakeoverBuildings event for each island a human player conquers. It carries the area, both participants and the behaviour from the old owner's profile. DENY keeps the buildings: the host gives them to the new owner before Vanilla collects what it destroys. They keep their object ID, so fields stay with their farm. The kontor is still replaced by Vanilla. No event is sent if an AI conquers the island.
+
+The [provider](takeover.h) owns the entry of the function that removes the old owner's blueprints, the first step of the collection. NativeModBase/host.log contains a `takeover:` line for every island whose buildings were kept.
+
+## Module links after a conquest in 0.18.0
+
+For the TakeoverBehaviour value `RuinState` Vanilla destroys the buildings of a conquered island and builds new ruins. For `OwnerChangeTarget` it builds the replacement. Both create every module without its main building. See the [cause](../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#why-fields-lose-their-farm).
+
+[area.takeover_modules.v1](takeover_api.h) sends one NmbTakeoverModules event for each island a human player conquers, before the destruction, unless a module already keeps the buildings through `area.takeover_buildings.v1`. It carries the area, both participants, the behaviour and two counts. After a DENY:
+
+- `ruins` buildings change their owner, stay the same objects and become ruins after Vanilla has built the new kontor. Only for `RuinState`.
+- `modules` belong to a building that Vanilla has to replace, or are replaced themselves. The host attaches the new ones after the rebuild. It matches them by their exact place and skips a place with more than one candidate. If the asset has changed, the main building must accept the module by Vanilla's own check.
+
+No event is sent if an AI conquers the island or if both counts are zero.
+
+The [provider](takeover.h) also owns the entry of the rebuild function. A failed check of these functions does not disable `area.takeover_buildings.v1`. NativeModBase/host.log contains a `takeover:` line with the numbers.
+
 ## Bounded idle winner selection in 0.13.0
 
 combat.idle_winner.v1 shares the existing ranker. It uses NmbIdleWinner to report the number of visibility queries and whether the original winner was a distant building. DENY accepts the first visible alternative in the bounded native priority order. The original executes once. A vote cannot edit the input array, order or saved target. One current water window and 16 additional sight queries are the per-search maxima. No history or scratch storage survives the call. Qualification is pending in game.

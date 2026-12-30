@@ -4,6 +4,7 @@
 #include "combat_api.h"
 #include "notify_api.h"
 #include "mod_pass_api.h"
+#include "takeover_api.h"
 #include <cstring>
 
 namespace nativefixes {
@@ -15,6 +16,8 @@ struct Options {
     bool flak_targeting = false;
     bool notification_identity = true;
     bool first_mod_pass = true;
+    bool takeover_dont_touch = true;
+    bool takeover_module_links = true;
 };
 
 template<class T> const T* payload(const NmbEvent* event) noexcept {
@@ -73,6 +76,16 @@ inline uint32_t evaluate(const NmbEvent* event, const Options& options) noexcept
     // Also hold unanswered requests. The answer could arrive after this check.
     if (options.first_mod_pass && std::strcmp(event->capability, NMB_CAP_FIRST_MOD_PASS) == 0)
         return payload<NmbFirstModPass>(event) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    // Only the value that Vanilla loads but does not implement. No Vanilla profile uses it.
+    if (options.takeover_dont_touch && std::strcmp(event->capability, NMB_CAP_TAKEOVER_BUILDINGS) == 0) {
+        const auto* p = payload<NmbTakeoverBuildings>(event);
+        return p && p->behaviour == NMB_TAKEOVER_DONT_TOUCH ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
+    // Vanilla rebuilds the fields of a conquered farm without their farm.
+    if (options.takeover_module_links && std::strcmp(event->capability, NMB_CAP_TAKEOVER_MODULES) == 0) {
+        const auto* p = payload<NmbTakeoverModules>(event);
+        return p && (p->ruins || p->modules) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    }
     return NMB_VOTE_NONE;
 }
 } // namespace nativefixes

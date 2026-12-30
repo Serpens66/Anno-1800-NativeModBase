@@ -68,6 +68,8 @@ int __cdecl Initialize(const NmbApi* api) {
     options.flak_targeting = enabled(L"FlakTargeting", false, path);
     options.notification_identity = enabled(L"NotificationIdentity", true, path);
     options.first_mod_pass = enabled(L"FirstModPass", true, path);
+    options.takeover_dont_touch = enabled(L"TakeoverDontTouch", true, path);
+    options.takeover_module_links = enabled(L"TakeoverModuleLinks", true, path);
     const bool slot_persistence = enabled(L"DlcSlotOrePersistence", false, path);
 
     // All peers of a multiplayer lobby need the same options. FirstModPass only
@@ -76,6 +78,7 @@ int __cdecl Initialize(const NmbApi* api) {
         const std::pair<const char*, bool> settings[]{{"Blueprint", options.blueprint},
             {"StatusChains", options.status_chains}, {"LineOfSight", options.line_of_sight},
             {"FlakTargeting", options.flak_targeting}, {"NotificationIdentity", options.notification_identity},
+            {"TakeoverDontTouch", options.takeover_dont_touch}, {"TakeoverModuleLinks", options.takeover_module_links},
             {"DlcSlotOrePersistence", slot_persistence}};
         for (const auto& [name, on] : settings) match->setting(name, on ? "1" : "0");
     }
@@ -125,11 +128,15 @@ int __cdecl Initialize(const NmbApi* api) {
         api->log("serp.nativefixes: NotificationIdentity unavailable");
     if (options.first_mod_pass && !group("first-mod-pass", [&] { return policy(NMB_CAP_FIRST_MOD_PASS); }))
         api->log("serp.nativefixes: FirstModPass unavailable");
+    if (options.takeover_dont_touch && !group("takeover-dont-touch", [&] { return policy(NMB_CAP_TAKEOVER_BUILDINGS); }))
+        api->log("serp.nativefixes: TakeoverDontTouch unavailable");
+    if (options.takeover_module_links && !group("takeover-module-links", [&] { return policy(NMB_CAP_TAKEOVER_MODULES); }))
+        api->log("serp.nativefixes: TakeoverModuleLinks unavailable");
     if (subscribed) api->log("serp.nativefixes: registered groups; activation is owned by NativeModBase");
     return subscribed ? 1 : 0;
 }
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-    "serp.nativefixes", "0.9.0", Initialize};
+    "serp.nativefixes", "0.11.0", Initialize};
 }
 
 extern "C" __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe() { return &module; }

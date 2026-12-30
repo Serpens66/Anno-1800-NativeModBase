@@ -408,3 +408,62 @@ NMB_LAYOUT(AiStorageAvailabilityNode, Both, "construction-resource-refunds-20261
 NMB_FIELD(stock, 0x1C, i32)
 NMB_FIELD(available, 0x20, i32)
 NMB_END()
+
+// Conquest of an island. Asset pointer of the object, read by the collector.
+NMB_LAYOUT(TakeoverObject, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(asset, 0x18, ptr)
+NMB_END()
+
+// BuildingModule component (277). order is the module's place in its owner's list.
+NMB_LAYOUT(TakeoverModule, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(owner, 0x8, ptr)
+NMB_FIELD(parent, 0x10, u64)
+NMB_FIELD(order, 0x18, i32)
+NMB_END()
+
+// Saved session of the game thread, written by the scope function
+NMB_LAYOUT(TakeoverScope, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(areaScope, 0x8, ptr)
+NMB_FIELD(context, 0x10, ptr)
+NMB_END()
+
+NMB_LAYOUT(TakeoverContext, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(object, 0x18, ptr)
+NMB_FIELD(state, 0x20, i32)
+NMB_END()
+
+// Asset property Building
+NMB_LAYOUT(TakeoverBuildingAsset, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(ownerChangeTarget, 0x14C, u32)
+NMB_END()
+
+NMB_LAYOUT(TakeoverArea, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(newOwner, 0x48, u16)
+NMB_FIELD(id, 0x4A, u16)
+NMB_FIELD(owner, 0x4E, u16)
+NMB_FIELD(kontor, 0x58, u64)
+NMB_END()
+
+NMB_LAYOUT(TakeoverProfile, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(behaviour, 0x78, u16)
+NMB_END()
+
+// GameThreadBlock.areaScope to the object lists of the current session
+NMB_LAYOUT(TakeoverSession, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(objects, 0xE8, ptr)
+NMB_END()
+
+NMB_LAYOUT(TakeoverObjects, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(lists, 0x5E0, ptr)
+NMB_END()
+
+NMB_LAYOUT(TakeoverLists, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(sentinel, 0x90, ptr)
+NMB_END()
+
+// Vector of 16-byte references, see ModuleParentReference
+NMB_LAYOUT(TakeoverListNode, Both, "island-takeover-transformation-20261230.md")
+NMB_FIELD(next, 0x0, ptr)
+NMB_FIELD(begin, 0x18, ptr)
+NMB_FIELD(end, 0x20, ptr)
+NMB_END()

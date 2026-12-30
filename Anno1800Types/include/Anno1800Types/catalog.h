@@ -4549,6 +4549,103 @@ template<const char (&Hash)[65], bool Paired = false> struct StorageVtable {
     inline static constexpr Field<Tag,std::uintptr_t> adjustProduct{layout, 0xC0}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> adjustAll{layout, 0xC8}; // ptr
 };
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverArea {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x60)
+                                                 : Layout<Tag>{Hash, 0x60};
+    inline static constexpr Field<Tag,std::uint16_t> newOwner{layout, 0x48}; // u16
+    inline static constexpr Field<Tag,std::uint16_t> id{layout, 0x4A}; // u16
+    inline static constexpr Field<Tag,std::uint16_t> owner{layout, 0x4E}; // u16
+    inline static constexpr Field<Tag,std::uint64_t> kontor{layout, 0x58}; // u64
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverBuildingAsset {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x150)
+                                                 : Layout<Tag>{Hash, 0x150};
+    inline static constexpr Field<Tag,std::uint32_t> ownerChangeTarget{layout, 0x14C}; // u32
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverContext {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x24)
+                                                 : Layout<Tag>{Hash, 0x24};
+    inline static constexpr Field<Tag,std::uintptr_t> object{layout, 0x18}; // ptr
+    inline static constexpr Field<Tag,std::int32_t> state{layout, 0x20}; // i32
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverListNode {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x28)
+                                                 : Layout<Tag>{Hash, 0x28};
+    inline static constexpr Field<Tag,std::uintptr_t> next{layout, 0x0}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> begin{layout, 0x18}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> end{layout, 0x20}; // ptr
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverLists {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x98)
+                                                 : Layout<Tag>{Hash, 0x98};
+    inline static constexpr Field<Tag,std::uintptr_t> sentinel{layout, 0x90}; // ptr
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverModule {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x1C)
+                                                 : Layout<Tag>{Hash, 0x1C};
+    inline static constexpr Field<Tag,std::uintptr_t> owner{layout, 0x8}; // ptr
+    inline static constexpr Field<Tag,std::uint64_t> parent{layout, 0x10}; // u64
+    inline static constexpr Field<Tag,std::int32_t> order{layout, 0x18}; // i32
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverObject {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x20)
+                                                 : Layout<Tag>{Hash, 0x20};
+    inline static constexpr Field<Tag,std::uintptr_t> asset{layout, 0x18}; // ptr
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverObjects {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x5E8)
+                                                 : Layout<Tag>{Hash, 0x5E8};
+    inline static constexpr Field<Tag,std::uintptr_t> lists{layout, 0x5E0}; // ptr
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverProfile {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x7A)
+                                                 : Layout<Tag>{Hash, 0x7A};
+    inline static constexpr Field<Tag,std::uint16_t> behaviour{layout, 0x78}; // u16
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverScope {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x18)
+                                                 : Layout<Tag>{Hash, 0x18};
+    inline static constexpr Field<Tag,std::uintptr_t> areaScope{layout, 0x8}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> context{layout, 0x10}; // ptr
+};
+// buildings.def | Both | island-takeover-transformation-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct TakeoverSession {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0xF0)
+                                                 : Layout<Tag>{Hash, 0xF0};
+    inline static constexpr Field<Tag,std::uintptr_t> objects{layout, 0xE8}; // ptr
+};
 // vanilla.def | Both | vanilla-render-state-20261214.md
 template<const char (&Hash)[65], bool Paired = false> struct TerrainCache {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5875,6 +5972,28 @@ using SquadTaskVtable = detail::SquadTaskVtable<profiles::ubisoft34203, true>;
 static_assert(SquadTaskVtable::layout.extent > 0);
 using StorageVtable = detail::StorageVtable<profiles::ubisoft34203, true>;
 static_assert(StorageVtable::layout.extent > 0);
+using TakeoverArea = detail::TakeoverArea<profiles::ubisoft34203, true>;
+static_assert(TakeoverArea::layout.extent > 0);
+using TakeoverBuildingAsset = detail::TakeoverBuildingAsset<profiles::ubisoft34203, true>;
+static_assert(TakeoverBuildingAsset::layout.extent > 0);
+using TakeoverContext = detail::TakeoverContext<profiles::ubisoft34203, true>;
+static_assert(TakeoverContext::layout.extent > 0);
+using TakeoverListNode = detail::TakeoverListNode<profiles::ubisoft34203, true>;
+static_assert(TakeoverListNode::layout.extent > 0);
+using TakeoverLists = detail::TakeoverLists<profiles::ubisoft34203, true>;
+static_assert(TakeoverLists::layout.extent > 0);
+using TakeoverModule = detail::TakeoverModule<profiles::ubisoft34203, true>;
+static_assert(TakeoverModule::layout.extent > 0);
+using TakeoverObject = detail::TakeoverObject<profiles::ubisoft34203, true>;
+static_assert(TakeoverObject::layout.extent > 0);
+using TakeoverObjects = detail::TakeoverObjects<profiles::ubisoft34203, true>;
+static_assert(TakeoverObjects::layout.extent > 0);
+using TakeoverProfile = detail::TakeoverProfile<profiles::ubisoft34203, true>;
+static_assert(TakeoverProfile::layout.extent > 0);
+using TakeoverScope = detail::TakeoverScope<profiles::ubisoft34203, true>;
+static_assert(TakeoverScope::layout.extent > 0);
+using TakeoverSession = detail::TakeoverSession<profiles::ubisoft34203, true>;
+static_assert(TakeoverSession::layout.extent > 0);
 using TerrainCache = detail::TerrainCache<profiles::ubisoft34203, true>;
 static_assert(TerrainCache::layout.extent > 0);
 using TerrainCallbackVtable = detail::TerrainCallbackVtable<profiles::ubisoft34203, true>;
@@ -6884,6 +7003,28 @@ using SquadTaskVtable = detail::SquadTaskVtable<profiles::ubisoft34203>;
 static_assert(SquadTaskVtable::layout.extent > 0);
 using StorageVtable = detail::StorageVtable<profiles::ubisoft34203>;
 static_assert(StorageVtable::layout.extent > 0);
+using TakeoverArea = detail::TakeoverArea<profiles::ubisoft34203>;
+static_assert(TakeoverArea::layout.extent > 0);
+using TakeoverBuildingAsset = detail::TakeoverBuildingAsset<profiles::ubisoft34203>;
+static_assert(TakeoverBuildingAsset::layout.extent > 0);
+using TakeoverContext = detail::TakeoverContext<profiles::ubisoft34203>;
+static_assert(TakeoverContext::layout.extent > 0);
+using TakeoverListNode = detail::TakeoverListNode<profiles::ubisoft34203>;
+static_assert(TakeoverListNode::layout.extent > 0);
+using TakeoverLists = detail::TakeoverLists<profiles::ubisoft34203>;
+static_assert(TakeoverLists::layout.extent > 0);
+using TakeoverModule = detail::TakeoverModule<profiles::ubisoft34203>;
+static_assert(TakeoverModule::layout.extent > 0);
+using TakeoverObject = detail::TakeoverObject<profiles::ubisoft34203>;
+static_assert(TakeoverObject::layout.extent > 0);
+using TakeoverObjects = detail::TakeoverObjects<profiles::ubisoft34203>;
+static_assert(TakeoverObjects::layout.extent > 0);
+using TakeoverProfile = detail::TakeoverProfile<profiles::ubisoft34203>;
+static_assert(TakeoverProfile::layout.extent > 0);
+using TakeoverScope = detail::TakeoverScope<profiles::ubisoft34203>;
+static_assert(TakeoverScope::layout.extent > 0);
+using TakeoverSession = detail::TakeoverSession<profiles::ubisoft34203>;
+static_assert(TakeoverSession::layout.extent > 0);
 using TerrainCache = detail::TerrainCache<profiles::ubisoft34203>;
 static_assert(TerrainCache::layout.extent > 0);
 using TerrainCallbackVtable = detail::TerrainCallbackVtable<profiles::ubisoft34203>;
@@ -7894,6 +8035,28 @@ using SquadTaskVtable = detail::SquadTaskVtable<profiles::steam34201>;
 static_assert(SquadTaskVtable::layout.extent > 0);
 using StorageVtable = detail::StorageVtable<profiles::steam34201>;
 static_assert(StorageVtable::layout.extent > 0);
+using TakeoverArea = detail::TakeoverArea<profiles::steam34201>;
+static_assert(TakeoverArea::layout.extent > 0);
+using TakeoverBuildingAsset = detail::TakeoverBuildingAsset<profiles::steam34201>;
+static_assert(TakeoverBuildingAsset::layout.extent > 0);
+using TakeoverContext = detail::TakeoverContext<profiles::steam34201>;
+static_assert(TakeoverContext::layout.extent > 0);
+using TakeoverListNode = detail::TakeoverListNode<profiles::steam34201>;
+static_assert(TakeoverListNode::layout.extent > 0);
+using TakeoverLists = detail::TakeoverLists<profiles::steam34201>;
+static_assert(TakeoverLists::layout.extent > 0);
+using TakeoverModule = detail::TakeoverModule<profiles::steam34201>;
+static_assert(TakeoverModule::layout.extent > 0);
+using TakeoverObject = detail::TakeoverObject<profiles::steam34201>;
+static_assert(TakeoverObject::layout.extent > 0);
+using TakeoverObjects = detail::TakeoverObjects<profiles::steam34201>;
+static_assert(TakeoverObjects::layout.extent > 0);
+using TakeoverProfile = detail::TakeoverProfile<profiles::steam34201>;
+static_assert(TakeoverProfile::layout.extent > 0);
+using TakeoverScope = detail::TakeoverScope<profiles::steam34201>;
+static_assert(TakeoverScope::layout.extent > 0);
+using TakeoverSession = detail::TakeoverSession<profiles::steam34201>;
+static_assert(TakeoverSession::layout.extent > 0);
 using TerrainCache = detail::TerrainCache<profiles::steam34201>;
 static_assert(TerrainCache::layout.extent > 0);
 using TerrainCallbackVtable = detail::TerrainCallbackVtable<profiles::steam34201>;
