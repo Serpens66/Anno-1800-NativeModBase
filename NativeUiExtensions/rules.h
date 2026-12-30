@@ -14,7 +14,7 @@
 namespace ui {
 // New CompareOperator values. Vanilla only knows 0 to 5.
 enum { Exists = 10, Missing = 11 };
-enum { Boolean = 0, Integer = 1, Float = 2 };
+enum { Boolean = 0, Integer = 1, Float = 2, Integer64 = 3 }; // the last one only for asset fields, there it holds a time
 inline constexpr double FloatLimit = 16777216.0; // 2^24, integers above lose digits in a float
 
 template<class C> std::basic_string_view<C> trim(std::basic_string_view<C> text) {
@@ -113,7 +113,10 @@ inline uint32_t findAsset(const std::vector<double>& exact, const MapEntry* entr
 }
 
 // New words behind [AssetData(guid) ...], with the field each one reads.
-enum class Property { Attacker, Item, ItemContainer };
+// Same order as propertyGetter in sites.h
+enum class Property {
+    Standard, Culture, ModuleOwner, Upgradable, Attackable, Attacker, Craftable, ShipMaintenance, Walking,
+    Cost, Item, ItemAction, ItemContainer, Factory7, FactoryBase, FreeAreaProductivity, Product, Residence7 };
 struct AssetWord { uint32_t hash; Property property; uint32_t offset; int type; };
 constexpr uint32_t crc32(std::string_view text) {
     uint32_t crc = ~0u;
@@ -127,10 +130,42 @@ static_assert(crc32("Guid") == 0x8B5D608C); // the game compares this value
 inline constexpr AssetWord assetWords[]{
     {crc32("AttackRange"), Property::Attacker, 0x20, Float},
     {crc32("LineOfSightRange"), Property::Attacker, 0x28, Float},
+    {crc32("BaseDamage"), Property::Attacker, 0x14, Integer},
+    {crc32("ReloadTime"), Property::Attacker, 0x18, Integer},
+    {crc32("AccuracyBase"), Property::Attacker, 0x7C, Float},
+    {crc32("MaximumHitPoints"), Property::Attackable, 0x14, Integer},
+    {crc32("MoralePower"), Property::Attackable, 0x48, Integer},
+    {crc32("SelfHealPerHealTick"), Property::Attackable, 0xA0, Float},
+    {crc32("ForwardSpeed"), Property::Walking, 0x60, Float},
+    {crc32("Maintenance"), Property::ShipMaintenance, 0x10, Integer},
+    {crc32("SlotCount"), Property::ItemContainer, 0x2C, Integer},
+    {crc32("StackLimit"), Property::ItemContainer, 0x34, Integer},
+    {crc32("SocketCount"), Property::ItemContainer, 0x10, Integer},
     {crc32("MaxStackSize"), Property::Item, 0x14, Integer},
     {crc32("TransferBlocked"), Property::Item, 0x38, Boolean},
-    {crc32("SlotCount"), Property::ItemContainer, 0x2C, Integer},
-    {crc32("StackLimit"), Property::ItemContainer, 0x34, Integer}};
+    {crc32("ItemSet"), Property::Item, 0x20, Integer},
+    {crc32("TradePrice"), Property::Item, 0x24, Integer},
+    {crc32("ItemFilterCategory"), Property::Item, 0x4C, Integer},
+    {crc32("ActionDistance"), Property::ItemAction, 0x1C, Float},
+    {crc32("ActionCooldown"), Property::ItemAction, 0x30, Integer64},
+    {crc32("Charges"), Property::ItemAction, 0x3C, Integer},
+    {crc32("ActionDuration"), Property::ItemAction, 0x40, Integer64},
+    {crc32("ActiveBuff"), Property::ItemAction, 0x48, Integer},
+    {crc32("CycleTime"), Property::FactoryBase, 0x40, Integer},
+    {crc32("NeededFertility"), Property::Factory7, 0x10, Integer},
+    {crc32("InfluenceRadius"), Property::FreeAreaProductivity, 0x10, Float},
+    {crc32("MaxWorkerAmount"), Property::FreeAreaProductivity, 0x28, Integer},
+    {crc32("ModuleBuildRadius"), Property::ModuleOwner, 0x80, Integer},
+    {crc32("Attractiveness"), Property::Culture, 0x10, Integer},
+    {crc32("InfluenceCostPoints"), Property::Cost, 0x30, Integer},
+    {crc32("NextGUID"), Property::Upgradable, 0x10, Integer},
+    {crc32("ResidentMax"), Property::Residence7, 0x18, Integer},
+    {crc32("PopulationLevel7"), Property::Residence7, 0x14, Integer},
+    {crc32("BasePrice"), Property::Product, 0x20, Integer},
+    {crc32("CivLevel"), Property::Product, 0x24, Integer},
+    {crc32("ProductCategory"), Property::Product, 0x18, Integer},
+    {crc32("CraftingTime"), Property::Craftable, 0x10, Integer64},
+    {crc32("InfoDescription"), Property::Standard, 0x30, Integer}};
 inline const AssetWord* assetWord(uint32_t hash) {
     for (const AssetWord& word : assetWords) if (word.hash == hash) return &word;
     return nullptr;
@@ -139,7 +174,8 @@ inline const AssetWord* assetWord(uint32_t hash) {
 inline std::wstring fieldText(const void* value, int type) {
     if (type == Boolean) return *static_cast<const uint8_t*>(value) ? L"true" : L"false";
     wchar_t text[32];
-    if (type == Integer) std::swprintf(text, 32, L"%d", *static_cast<const int32_t*>(value));
+    if (type == Integer64) std::swprintf(text, 32, L"%lld", static_cast<long long>(*static_cast<const int64_t*>(value)));
+    else if (type == Integer) std::swprintf(text, 32, L"%d", *static_cast<const int32_t*>(value));
     else std::swprintf(text, 32, L"%.7g", static_cast<double>(*static_cast<const float*>(value)));
     return text;
 }

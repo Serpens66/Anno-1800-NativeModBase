@@ -2,7 +2,7 @@
 
 Optional NativeModBase consumer with five additions for the PC interface of Anno 1800. It is an ordinary mod with a native module. All hooks go through [NativeModBase](../NativeModBase/README.md) 0.14.0 or newer, which needs an ASI loader.
 
-**Status:** tested in single player on the Ubisoft build on 2026-12-30: all condition types below, exact `ValidFrom` values, grids with two and three columns, the ship list on all tabs, with several pages and after a session change. Construction menu and build costs looked as before. A second run on the same day covered the asset values, an object in a ` vs ` condition and the ship list filter with the corrected module. Sorting with the corrected module and large values without text were checked only offline. On Steam only the hooks were checked, on an image of the executable. Multiplayer is not tested.
+**Status:** tested in single player on the Ubisoft build on 2026-12-30, in three runs: all condition types below, exact `ValidFrom` values, grids with two and three columns, the ship list on all tabs, with several pages and after a session change. Construction menu and build costs looked as before. A second run on the same day covered the asset values, an object in a ` vs ` condition and the ship list filter with the corrected module. A third run compared all asset values in Lua with `assets.xml` and showed some of them in an infotip. Sorting with the corrected module and large values without text were checked only offline. On Steam only the hooks were checked, on an image of the executable. Multiplayer is not tested.
 
 Each part is a group of its own. If one is unavailable or switched off in `NativeUiExtensions.ini`, the others still work.
 
@@ -52,26 +52,53 @@ Vanilla inverts numbers when ResultType is Boolean: 0 is true. `NumericBoolean=1
 
 ## Asset values
 
-`AssetData` knows only `Guid`, `Text` and `Icon` in Vanilla. The module adds six words:
+`AssetData` knows only `Guid`, `Text` and `Icon` in Vanilla. The module adds 38 words. Each has the name and the value of the field in `assets.xml`.
 
-| Word | Property | Value |
-| --- | --- | --- |
-| `AttackRange` | Attacker | number |
-| `LineOfSightRange` | Attacker | number |
-| `SlotCount` | ItemContainer | whole number |
-| `StackLimit` | ItemContainer | whole number |
-| `MaxStackSize` | Item | whole number |
-| `TransferBlocked` | Item | `true` or `false` |
+| Property | Words |
+| --- | --- |
+| Standard | `InfoDescription`* |
+| Attackable | `MaximumHitPoints`, `MoralePower`, `SelfHealPerHealTick` |
+| Attacker | `AttackRange`, `LineOfSightRange`, `BaseDamage`, `ReloadTime`, `AccuracyBase` |
+| Walking | `ForwardSpeed` |
+| ShipMaintenance | `Maintenance` |
+| ItemContainer | `SlotCount`, `StackLimit`, `SocketCount` |
+| Item | `MaxStackSize`, `TransferBlocked` (`true` or `false`), `TradePrice`, `ItemSet`*, `ItemFilterCategory`* |
+| ItemAction | `ActionDistance`, `ActionCooldown`, `ActionDuration`, `Charges`, `ActiveBuff`* |
+| Product | `BasePrice`, `CivLevel`, `ProductCategory`* |
+| FactoryBase, Factory7 | `CycleTime`, `NeededFertility`* |
+| FreeAreaProductivity | `InfluenceRadius`, `MaxWorkerAmount` |
+| ModuleOwner | `ModuleBuildRadius` |
+| Residence7 | `ResidentMax`, `PopulationLevel7`* |
+| Upgradable | `NextGUID`* |
+| Culture | `Attractiveness` |
+| Cost | `InfluenceCostPoints` |
+| Craftable | `CraftingTime` |
+
+\* This is a GUID. Use it as the argument of another `AssetData` to get a name or a value of that asset.
 
 ```xml
 <Text>[AssetData([RefGuid]) AttackRange]</Text>
 <Condition>[AssetData([RefGuid]) SlotCount] vs 3</Condition>
+<Text>[AssetData([AssetData([RefGuid]) NextGUID]) Text]</Text>
 ```
 
 - These are the values of the asset. Items, buffs and research that change an object are not included.
 - If an asset lacks the property, the word returns nothing, like a misspelled word. Operator 11 finds such assets. An existing property returns its value even if the asset does not set it itself.
 - If one expression in a text returns nothing, the whole text stays empty. Put values that may be missing into a line of their own.
 - Without this module the words return nothing, so a condition with them is false.
+
+### In Lua
+
+The same words work on the object from `ts.GetAssetData`:
+
+```lua
+local range = ts.GetAssetData(1010522).AttackRange -- 72.0
+local name = ts.GetAssetData(ts.GetAssetData(1010343).NextGUID).Text
+```
+
+- The result is a number or a Boolean, not a text. It is nil if the asset or its property does not exist, and always nil without this module.
+- Read the value directly after `GetAssetData`. The game remembers only the last call, so an older stored object answers for the newer asset. `Guid` and `Text` behave the same way in Vanilla.
+- Other accessors such as `ts.GetItemAssetData` do not know the words in Lua.
 
 ## Large ValidFrom values
 
@@ -90,7 +117,7 @@ The PC grid (ElementType 10) reads `Columns`. Vanilla always shows two. A column
 
 ## Multiplayer
 
-NativeModBase compares the module and its version between players. `AssetForValue` and `AssetData` can also be used in gameplay conditions. With `ValueMaps=0` and `AssetValues=0` the module is display-only and may differ. Not tested in multiplayer.
+NativeModBase compares the module and its version between players. `AssetForValue` and `AssetData` can also be used in gameplay conditions and scripts. With `ValueMaps=0` and `AssetValues=0` the module is display-only and may differ. Not tested in multiplayer.
 
 ## Building
 

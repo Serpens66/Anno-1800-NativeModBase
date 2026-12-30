@@ -29,7 +29,7 @@ Static audit of both supported executables, 2026-12-30, for `Native/NativeUiExte
 
 ## New words behind AssetData
 
-`NativeUiExtensions` hooks the resolver and adds the six fields below as words. It skips the original only for these words and only if the property exists.
+`NativeUiExtensions` hooks the resolver and adds the fields below as words. It skips the original only for these words and only if the property exists.
 
 `[AssetData(guid) <word>]` puts the GUID at `+8` of an accessor and calls the first entry of its table. That entry jumps to the resolver.
 
@@ -64,16 +64,63 @@ Offsets come from the XML readers `2067D60`, `2295700` and `2290F60`. Their Stea
 
 Open: these are asset values without buffs. `ExclusiveGroup` and `BuildingType` are stored as enum values, and their offsets were not confirmed. An icon or GUID for an exclusive group does not exist in the data, so a mod has to supply that mapping. `AffectedNeeds` is a list inside nested structures. No field that identifies harbour buildings was found.
 
+### More fields
+
+The module offers these 32 fields as well. The table at `5F05130` (Ubisoft) holds the property names, eight bytes each, in the order of their IDs. Each XML reader below was assigned to its property by comparing its field names with the XML elements in `assets.xml`.
+
+| Property | ID | Getter Ubisoft / Steam | Fields |
+| --- | --- | --- | --- |
+| Standard | 3 | `1FF6C00` / `1FFA5B0` | InfoDescription `+30` text GUID |
+| Culture | 11A | `20082E0` / `200BC90` | Attractiveness `+10` int32 |
+| ModuleOwner | 123 | `2008BE0` / `200C590` | ModuleBuildRadius `+80` int32 |
+| Upgradable | 12C | `20094E0` / `200CE90` | NextGUID `+10` GUID |
+| Attackable | 13B | `200A3E0` / `200DD90` | MaximumHitPoints `+14` int32, MoralePower `+48` int32, SelfHealPerHealTick `+A0` float |
+| Attacker | 13C | `200A4E0` / `200DE90` | BaseDamage `+14` int32, ReloadTime `+18` int32, AccuracyBase `+7C` float |
+| Craftable | 142 | `200AAE0` / `200E490` | CraftingTime `+10` int64 |
+| ShipMaintenance | 168 | `200D0E0` / `2010A90` | Maintenance `+10` int32 |
+| Walking | 16F | `200D7E0` / `2011190` | ForwardSpeed `+60` float |
+| Cost | 1FA | `20162E0` / `2019C90` | InfluenceCostPoints `+30` int32 |
+| Item | 2E1 | `20249E0` / `2028390` | ItemSet `+20` GUID, TradePrice `+24` int32, ItemFilterCategory `+4C` GUID |
+| ItemAction | 2E2 | `2024AE0` / `2028490` | ActionDistance `+1C` float, ActionCooldown `+30` int64, Charges `+3C` int32, ActionDuration `+40` int64, ActiveBuff `+48` GUID |
+| ItemContainer | 2E4 | `2024CE0` / `2028690` | SocketCount `+10` int32 |
+| Factory7 | 301 | `20269E0` / `202A390` | NeededFertility `+10` GUID |
+| FactoryBase | 302 | `2026AE0` / `202A490` | CycleTime `+40` int32 |
+| FreeAreaProductivity | 304 | `2026CE0` / `202A690` | InfluenceRadius `+10` float, MaxWorkerAmount `+28` int32 |
+| Product | 316 | `2027EE0` / `202B890` | ProductCategory `+18` GUID, BasePrice `+20` int32, CivLevel `+24` int32 |
+| Residence7 | 319 | `20281E0` / `202BB90` | PopulationLevel7 `+14` GUID, ResidentMax `+18` int32 |
+
+The int64 fields are times. The value types come from the readers `90840` (int32), `90960` (float) and `90AB0` (int64). A word that returns a GUID can be the argument of another `AssetData`, for example to show the name of the next upgrade level. Lists such as the ingredients of Cost need more than one word and were not examined.
+
+### Lua
+
+Infotip expressions are not Lua, but `ts` uses the same resolvers. The object from `ts.GetAssetData(guid)` is of the type `CAssetTextSource*` and holds no GUID.
+
+| Function or data | Ubisoft | Steam |
+| --- | --- | --- |
+| `GetAssetData`, clears the path and stores `AssetData` with its argument | `1256CF0` | not determined |
+| Global path: vector of `38` byte entries, wide name `+0`, arguments `+20` | `[62B7218]` | not determined |
+| `__index` of the object, `int(lua_State)` | `FD2AB0` | `FD6450` |
+| Reader for `Guid`, `int()` | `FD3010` | `FD69B0` |
+
+- `__index` compares the key with `Guid`, `Icon` and `Text`. Other keys go to the metatable and give nil if it has no such member.
+- The reader appends its word to the global path, resolves the path from the root and converts the text. New words in the resolver are therefore not visible in Lua by themselves.
+- The module hooks `__index`. For a new word it calls the game's reader for `Guid`, picks the asset up in the resolver hook and pushes the value itself. Lua gets a float, an integer or a Boolean. A missing asset or property gives nil.
+- **Lua stack:** top at `state+10`, 16 bytes per value, type at `+8`: 1 Boolean, 3 float, `13` integer, low four bits 4 for a string with its text at `+18` of the string object.
+- **Several stored objects:** the path is global, so every stored object answers for the last call of `GetAssetData`. In the game test the first of two objects returned the `Guid` of the second one. This is Vanilla behaviour, since the hook does not handle `Guid`.
+- `GetItemAssetData` and the other accessors have an `__index` of their own. The new words are nil there.
+
 ## Checks
 
 | Check | Result |
 | --- | --- |
-| Executable hash and first 24 bytes of all 13 functions, both builds | equal |
-| Real NativeModBase detour host on a mapped, never started image, both builds | 4 groups, 13 hooks installed |
-| Six new words with the original resolver, property getters and text function on a synthetic asset, both builds | correct. Missing asset, missing property, unknown word and the end of the path stay with the original |
+| Executable hash and first 24 bytes of all 14 functions, both builds | equal |
+| Real NativeModBase detour host on a mapped, never started image, both builds | 4 groups, 14 hooks installed |
+| All 38 new words with the original resolver, property getters and text function on a synthetic asset, both builds | correct. Missing asset, missing property, unknown word and the end of the path stay with the original |
 | Time of a hooked resolver call without a new word | about 0.1 microseconds |
 | Original Boolean comparison behind the hook, both builds | unchanged results |
 | Original tab click with a second click on the open tab, both builds | selects the tab again and clears the page. The redraw itself was replaced by a return |
+| Lua `__index` and the `Guid` reader, both builds | same instructions apart from addresses. Not executed in the mapped image |
+| XML readers of all fields, both builds | same field offsets |
 | Module callbacks with synthetic objects | passed |
 
 Numeric parsers, the loader, the lookup and the object path were not executed as original code in these checks, because the mapped images have no bound imports. Whether assets without an own ValueAssetMap entry always pass the loader is open. If not, they keep float precision.
@@ -93,6 +140,11 @@ Ubisoft build, single player, German, isolated profile with a copied save, Nativ
 | Second run with NativeModBase 0.17.0: the six new words in conditions with ` vs `, a plain ExpectedValueInt and operators 10 and 11 | all as expected |
 | Text with `AttackRange`, `StackLimit`, `TransferBlocked` and `Guid` of fixed assets | `72 400 true 1010522` |
 | Text with `SlotCount`, `StackLimit`, `AttackRange` and `Text` of `[RefGuid]` in the ship tooltip | `2 50 40` and the name for an armed ship. The whole text was empty for two ships without a value for `AttackRange` |
+| Third run, Lua: 223 values of all 38 words compared with `assets.xml` | all equal, twice (after loading and on entering the session) |
+| Lua types and missing values | `72.0` float, `15` and `150000` integer, nil for a missing asset, a missing property and an unknown word |
+| Lua: 2000 reads of a new word | 4 to 5 ms, as with `Guid` |
+| Third run, infotip: `NextGUID`, `ProductCategory` and `NeededFertility` as argument of a second `AssetData` | names of the assets |
+| Third run, infotip: time, negative number, float and values of `[RefGuid]` for a clipper | equal to `assets.xml` |
 | Object on one side of ` vs ` with operator 1 | hidden |
 | Ship list filter in the second run | correct on the first tab |
 | Six logged clicks on the open tab | five on the window thread, one on another thread. `GetKeyState` returned no Shift there |

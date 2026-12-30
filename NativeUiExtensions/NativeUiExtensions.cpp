@@ -5,6 +5,7 @@
 #include <map>
 #include <mutex>
 #include <shared_mutex>
+#include <utility>
 #include "match_api.h"
 #include "typed_hook.h"
 #include "rules.h"
@@ -184,12 +185,12 @@ const void* assetField(uint32_t guid, const ui::AssetWord& word) {
     void* manager = *gameAddress<void*>(ui::sites::assetManager);
     void* asset = manager ? field<Find*>(manager, 0)[3](manager, guid) : nullptr;
     if (!asset) return nullptr; // the getters do not check this
-    Get* get = word.property == ui::Property::Attacker ? gameAddress<Get>(ui::sites::attacker)
-        : word.property == ui::Property::Item ? gameAddress<Get>(ui::sites::item)
-        : gameAddress<Get>(ui::sites::itemContainer);
-    const void* property = get(asset);
+    const void* property = gameAddress<Get>(ui::sites::propertyGetter[static_cast<size_t>(word.property)])(asset);
     return property ? static_cast<const char*>(property) + word.offset : nullptr;
 }
+// Lua asks for the Guid of the asset instead of the wanted word, see scriptIndexBefore.
+struct ScriptRequest { const ui::AssetWord* word; const void* value; };
+thread_local ScriptRequest* scriptRequest{};
 // The game knows only Guid, Text and Icon here. Objects that build on AssetData
 // ask this function last, so their own words keep priority.
 void __cdecl assetDataBefore(NmbFrame* frame, void*) {
@@ -203,6 +204,10 @@ void __cdecl assetDataBefore(NmbFrame* frame, void*) {
     const void* name = field<const void*>(word, 0);
     const ui::AssetWord* known = name ? ui::assetWord(field<uint32_t>(name, 8)) : nullptr;
     void* text = field<void*>(result, 8);
+    if (scriptRequest && name && field<uint32_t>(name, 8) == ui::crc32("Guid")) {
+        scriptRequest->value = assetField(field<uint32_t>(data, 8), *scriptRequest->word);
+        return; // the game continues with the Guid
+    }
     if (!known || field<size_t>(word, 0x10) || !text) return; // none of them has arguments
     const void* value = assetField(field<uint32_t>(data, 8), *known);
     if (!value) return; // Vanilla then reports an unknown word, so the value is missing
@@ -211,6 +216,32 @@ void __cdecl assetDataBefore(NmbFrame* frame, void*) {
     field<int32_t>(result, 0) = 4;
     field<int32_t>(result, 0x18) = index + 1;
     nmb::skip(*frame);
+}
+
+// Lua: ts.GetAssetData(guid).AttackRange. The object holds no GUID, the game keeps
+// the path in a global list. Its own reader for Guid resolves that path, and
+// assetDataBefore then picks the wanted value. Lua 5.3 stack: 16 bytes per value.
+void __cdecl scriptIndexBefore(NmbFrame* frame, void*) {
+    if (frame->skipped) return;
+    void* state = nmb::mutable_object<void>(*frame, 0);
+    char* top = state ? field<char*>(state, 0x10) : nullptr;
+    if (!top || (field<int32_t>(top - 0x10, 8) & 0xF) != 4) return; // key is no string
+    const ui::AssetWord* word = ui::assetWord(ui::crc32(field<const char*>(top - 0x10, 0) + 0x18));
+    if (!word) return;
+    ScriptRequest request{word, nullptr};
+    ScriptRequest* outer = std::exchange(scriptRequest, &request);
+    gameAddress<int32_t __fastcall()>(ui::sites::scriptAssetGuid)();
+    scriptRequest = outer;
+    int32_t type = 0; // nil: the asset or its property is missing
+    field<uint64_t>(top, 0) = 0;
+    if (const void* value = request.value) {
+        if (word->type == ui::Float) type = 3, field<double>(top, 0) = field<float>(value, 0);
+        else if (word->type == ui::Boolean) type = 1, field<int32_t>(top, 0) = field<uint8_t>(value, 0) != 0;
+        else type = 0x13, field<int64_t>(top, 0) = word->type == ui::Integer ? field<int32_t>(value, 0) : field<int64_t>(value, 0);
+    }
+    field<int32_t>(top, 8) = type;
+    field<char*>(state, 0x10) = top + 0x10;
+    nmb::skip(*frame, int32_t{1}); // one result
 }
 
 // ----------------------------------------------------------------- ship list
@@ -350,6 +381,9 @@ bool assetValues() {
     return hook<void(void*, void*, void*, int32_t, void*)>(ui::sites::assetData, assetDataBefore, nullptr,
         access(slot(0) | slot(2), slot(4)), NMB_SKIP);
 }
+bool scriptValues() {
+    return hook<int32_t(void*)>(ui::sites::scriptIndex, scriptIndexBefore, nullptr, access(0, slot(0)), NMB_SKIP);
+}
 bool shipList() {
     return hook<void(void*, void*)>(ui::sites::tabClick, tabClickBefore, nullptr, access(slot(1), slot(0)))
         && hook<void(void*)>(ui::sites::refresh, refreshBefore, refreshAfter, access(0, slot(0)))
@@ -389,7 +423,8 @@ int __cdecl initialize(const NmbApi* api) {
     const bool maps = enabled(L"ValueMaps", 1), values = enabled(L"AssetValues", 1);
     group("conditions", enabled(L"Conditions", 1), conditions);
     group("value-maps", maps, valueMaps);
-    group("asset-values", values, assetValues);
+    // One group: a value in Lua is read through the hook for infotips.
+    group("asset-values", values, [] { return assetValues() && scriptValues(); });
     group("ship-list", enabled(L"ShipList", 1), shipList);
     // Infotips and the ship list never reach the simulation. AssetForValue and
     // AssetData can also be part of a gameplay condition, so they must be equal.

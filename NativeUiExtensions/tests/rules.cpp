@@ -37,6 +37,10 @@ int main() {
     const uint8_t yes = 1, no = 0;
     CHECK(fieldText(&whole, Float) == L"55" && fieldText(&part, Float) == L"12.5" && fieldText(&tenth, Float) == L"0.1");
     CHECK(fieldText(&negative, Integer) == L"-1" && fieldText(&yes, Boolean) == L"true" && fieldText(&no, Boolean) == L"false");
+    const int64_t time = 5000000000;
+    CHECK(fieldText(&time, Integer64) == L"5000000000");
+    for (const AssetWord& word : assetWords) CHECK(assetWord(word.hash) == &word); // no word twice
+    static_assert(std::size(assetWords) == 38);
     Ship ships[]{{1, 0, 0, 1, 0, 0}, {2, 0, 0, 0, 0, 0}, {3, 0, 0, 1, 0, 0}, {4, 0, 0, 0, 0, 0}};
     CHECK(keepArmed(ships, 4, 0) == 4 && ships[0].id == 1);
     CHECK(keepArmed(ships, 4, 2) == 2 && ships[0].id == 1 && ships[1].id == 3);

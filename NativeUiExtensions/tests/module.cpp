@@ -109,11 +109,13 @@ void* __fastcall component(void* object, uint32_t id, uint8_t) {
 // Empty memory in place of the game image. The functions the module calls jump here.
 char* image;
 HMODULE WINAPI moduleHandle(LPCWSTR name) { return name ? GetModuleHandleW(name) : reinterpret_cast<HMODULE>(image); }
-struct FakeAsset { uint32_t guid; void* properties[3]; };
-Block attackerData, itemData, containerData;
-FakeAsset ship{101, {&attackerData, nullptr, &containerData}}, thing{102, {nullptr, &itemData, nullptr}};
-void* __fastcall findAsset(void*, uint32_t guid) { return guid == 101 ? &ship : guid == 102 ? &thing : nullptr; }
-template<int I> void* __fastcall property(void* asset) { CHECK(asset); return asset ? static_cast<FakeAsset*>(asset)->properties[I] : nullptr; }
+constexpr size_t propertyCount = std::size(ui::sites::propertyGetter);
+struct FakeAsset { uint32_t guid; void* properties[propertyCount]; };
+Block attackerData, itemData, containerData, properties[propertyCount];
+FakeAsset ship{101, {}}, thing{102, {}}, complete{104, {}};
+size_t place(ui::Property property) { return static_cast<size_t>(property); }
+void* __fastcall findAsset(void*, uint32_t guid) { return guid == 101 ? &ship : guid == 102 ? &thing : guid == 104 ? &complete : nullptr; }
+template<size_t I> void* __fastcall property(void* asset) { CHECK(asset); return asset ? static_cast<FakeAsset*>(asset)->properties[I] : nullptr; }
 std::wstring written;
 void* __fastcall append(void* text, const wchar_t* value, size_t size) { CHECK(text == &written); written.append(value, size); return text; }
 void* const assetTable[4]{nullptr, nullptr, nullptr, reinterpret_cast<void*>(&findAsset)};
@@ -127,14 +129,15 @@ template<class F> void jump(uint32_t rva, F* target) {
     std::memcpy(code + 2, &target, 8);
     write(rva, code, sizeof code);
 }
+template<size_t... I> void getters(int p, std::index_sequence<I...>) { (jump(ui::sites::propertyGetter[I][p], &property<I>), ...); }
+int32_t __fastcall scriptGuid();
 void fakeImage(int p) {
     if (!image) image = static_cast<char*>(VirtualAlloc(nullptr, 0x6400000, MEM_RESERVE, PAGE_NOACCESS));
     const void* const* pointer = &manager;
     write(ui::sites::assetManager[p], &pointer, 8);
     jump(ui::sites::appendText[p], &append);
-    jump(ui::sites::attacker[p], &property<0>);
-    jump(ui::sites::item[p], &property<1>);
-    jump(ui::sites::itemContainer[p], &property<2>);
+    getters(p, std::make_index_sequence<propertyCount>());
+    jump(ui::sites::scriptAssetGuid[p], &scriptGuid);
 }
 // "?" when the module leaves the word to the game
 std::wstring assetValue(uint32_t guid, const char* name, uint64_t arguments = 0, int index = 1) {
@@ -151,7 +154,63 @@ std::wstring assetValue(uint32_t guid, const char* name, uint64_t arguments = 0,
     CHECK(game ? !tag && !position && written.empty() : tag == 4 && position == index + 1);
     return game ? L"?" : written;
 }
+// Lua: the game resolves the path for Guid and forgets it.
+uint32_t scriptPath;
+int32_t __fastcall scriptGuid() {
+    const uint32_t guid = std::exchange(scriptPath, 0);
+    if (guid) CHECK(assetValue(guid, "Guid") == L"?"); // the hook leaves Guid to the game
+    return int32_t(guid);
+}
+struct Value { int64_t bits; int32_t type; int32_t pad; };
+Value script(uint32_t guid, const char* key, int keyType = 0x44) {
+    Block state{}, string{};
+    std::memcpy(&string[0x18], key, std::strlen(key));
+    Value stack[2]{{int64_t(at(&string)), keyType, 0}, {-1, -1, -1}};
+    put(&state, 0x10, &stack[1]);
+    scriptPath = guid;
+    bool game = false;
+    const uint64_t results = call("scriptindex", {at(&state)}, [&] { game = true; return uint64_t{7}; });
+    Value* top; std::memcpy(&top, &state[0x10], 8);
+    CHECK(game ? results == 7 && top == &stack[1] && scriptPath == guid : results == 1 && top == &stack[2] && !scriptPath);
+    return game ? Value{0, -2, 0} : stack[1];
+}
+bool number(Value value, double expected) { double d; std::memcpy(&d, &value.bits, 8); return value.type == 3 && d == expected; }
+bool integer(Value value, int64_t expected) { return value.type == 0x13 && value.bits == expected; }
+// Each word gets another value at its place, so a wrong property or offset shows.
+void allWords() {
+    for (size_t i = 0; i < propertyCount; ++i) complete.properties[i] = &properties[i];
+    int n = 1000;
+    for (const auto& word : ui::assetWords) {
+        void* p = &properties[place(word.property)];
+        ++n;
+        if (word.type == ui::Float) put(p, word.offset, float(n));
+        else if (word.type == ui::Boolean) put(p, word.offset, uint8_t(1));
+        else if (word.type == ui::Integer64) put(p, word.offset, int64_t(n) << 32);
+        else put(p, word.offset, n);
+    }
+    const char* names[]{"BaseDamage", "MaximumHitPoints", "ForwardSpeed", "Maintenance", "SocketCount", "TradePrice", "CycleTime", "NextGUID", "ResidentMax",
+        "BasePrice", "InfoDescription", "ActionDuration", "CraftingTime"};
+    for (const char* name : names) {
+        const ui::AssetWord* word = ui::assetWord(ui::crc32(name));
+        CHECK(word);
+        if (!word) continue;
+        const int64_t expected = (1001 + (word - ui::assetWords)) * (word->type == ui::Integer64 ? int64_t(1) << 32 : 1);
+        CHECK(assetValue(104, name) == std::to_wstring(expected) && assetValue(103, name) == L"?");
+        CHECK(word->type == ui::Float ? number(script(104, name), double(expected)) : integer(script(104, name), expected));
+    }
+    CHECK(number(script(101, "LineOfSightRange"), 12.5) && integer(script(101, "SlotCount"), 4));
+    put(&containerData, 0x34, -1);
+    CHECK(integer(script(101, "StackLimit"), -1));
+    const Value yes = script(102, "TransferBlocked");
+    CHECK(yes.type == 1 && yes.bits == 1);
+    CHECK(script(102, "AttackRange").type == 0 && script(103, "AttackRange").type == 0 && script(0, "AttackRange").type == 0); // nil
+    CHECK(script(101, "Text").type == -2 && script(101, "GetText").type == -2 && script(101, "AttackRange", 0x13).type == -2);
+    CHECK(assetValue(101, "Guid") == L"?"); // no request left behind
+}
 void assetValues() {
+    ship.properties[place(ui::Property::Attacker)] = &attackerData;
+    ship.properties[place(ui::Property::ItemContainer)] = &containerData;
+    thing.properties[place(ui::Property::Item)] = &itemData;
     put(&attackerData, 0x20, 55.f); put(&attackerData, 0x28, 12.5f);
     put(&itemData, 0x14, 5); put(&itemData, 0x38, uint8_t{1});
     put(&containerData, 0x2C, 4); put(&containerData, 0x34, 400);
@@ -162,6 +221,7 @@ void assetValues() {
     CHECK(assetValue(103, "AttackRange") == L"?");                                            // asset missing
     CHECK(assetValue(101, "Guid") == L"?" && assetValue(101, "Text") == L"?" && assetValue(101, "Icon") == L"?");
     CHECK(assetValue(101, "AttackRange", 1) == L"?" && assetValue(101, "AttackRange", 0, 2) == L"?"); // argument, end of path
+    allWords();
 }
 void* const table[4]{nullptr, nullptr, nullptr, reinterpret_cast<void*>(&component)};
 void behaviour() {
@@ -268,7 +328,7 @@ void settings(const NmbModule* module, const NmbApi* api, const std::string& ini
     start("ValueMaps", "0");
     CHECK(!localOnly && groups == 3 && !hooks.count("lookup"));
     start("AssetValues", "0");
-    CHECK(localOnly == 1 && groups == 2 && !hooks.count("assetdata"));
+    CHECK(localOnly == 1 && groups == 2 && !hooks.count("assetdata") && !hooks.count("scriptindex"));
     DeleteFileA(ini.c_str());
 }
 }
@@ -294,7 +354,7 @@ int main(int argc, char** argv) {
         hooks.clear(); groups = 0;
         info.executable_sha256 = ui::sites::executable[p];
         // The profile is chosen once per process in the game, repeated here.
-        CHECK(describe()->init(&api) && groups == 4 && hooks.size() == 13);
+        CHECK(describe()->init(&api) && groups == 4 && hooks.size() == 14);
         CHECK(hooks["compare"].rva == ui::sites::compare.rva[p]);
         behaviour();
         fakeImage(p);

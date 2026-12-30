@@ -405,7 +405,7 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 
 [Ship list views](../reverse-engineering/ship-list-views-20261230.md) covers the shared record filter behind the PC list and the console ship menu. The order of the records is open. There is no game test.
 
-[UI extension hook points](../reverse-engineering/ui-extensions-20261230.md) covers condition comparison, ValueAssetMap loading and lookup, and the PC ship list click on both builds. It also maps the `AssetData` resolver and six asset fields that the module adds as words. The hooks were checked with mapped images on both builds and in two Ubisoft single player tests. Multiplayer is open.
+[UI extension hook points](../reverse-engineering/ui-extensions-20261230.md) covers condition comparison, ValueAssetMap loading and lookup, and the PC ship list click on both builds. It also maps the `AssetData` resolver and 38 asset fields that the module adds as words, for infotips and for `ts.GetAssetData` in Lua. The hooks were checked with mapped images on both builds and in three Ubisoft single player tests. Multiplayer is open.
 
 ## Island takeover modes (2026-12-30)
 
