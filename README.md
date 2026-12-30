@@ -9,6 +9,8 @@ Currently written with help of AI agents and based on my personal setup.
 - [Native modules in ordinary mods](NativeModBase/docs/native-mod-guide.md) explains how to ship a module with a mod from mod.io, with a [complete example](examples/native_mod/hello.cpp).
 - [NativeFixes](NativeFixes/README.md) is one optional consumer of that SDK. Other modules use the same host and capabilities without importing this consumer.
 - [NativeUiExtensions](NativeUiExtensions/README.md) is an optional consumer for infotips and the PC ship list. It is built separately. Tested in single player on Ubisoft, not on Steam or in multiplayer.
+- [LuaExtension](LuaExtension/README.md) (German) is an optional consumer that adds functions and events to the game's Lua. It is built separately with its own `build.cmd`. Tested on Ubisoft in single player and with two computers, not on Steam.
+- [LuaToolsNative](LuaToolsNative/shared_LuaLight_Native/README.md) contains ordinary Lua tool mods that build on LuaExtension.
 - [Documentation](Documentation/README.md) contains exact-build research, tools, contracts, safety rules, evidence and open problems.
 - [Development instructions](AGENTS.md) apply throughout this repository.
 

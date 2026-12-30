@@ -1,0 +1,14 @@
+0.15.0:
+- ext.notify: character notifications with own text, portrait and up to four buttons that call Lua functions (new fields Text, Profile, Buttons, OnClose, CloseIf). No trigger and no own XML needed
+- ext.trigger: tells a script started by ActionExecuteScript for which participant and by which trigger it was started
+- the new parts are only tested offline so far
+
+0.14.0:
+- ext.objects.list and count: new filter Property
+- ext.assets.pool and poolContent: quest pools, text pools and quest lines as well, including the groups they name
+- entries of ext.assets.pool: new field Group. poolContent now opens quest pools, text pools and quest lines inside other pools instead of listing them
+- the new parts are only tested offline so far
+
+0.13.0:
+- first installable version, contains everything described in the docs folder
+- the native part is loaded by NativeModBase only, after the player has allowed it

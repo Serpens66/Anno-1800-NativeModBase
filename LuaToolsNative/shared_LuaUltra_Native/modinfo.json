@@ -1,0 +1,28 @@
+{
+  "Version": "1.0.0",
+  "ModID": "shared_LuaTools_Ultra_Native_Serp",
+  "IncompatibleIds": null,
+  "ModDependencies": [
+    "Serp_LuaExtension",
+    "shared_LuaTools_Light_Native_Serp",
+    "shared_LuaTools_Medium_Native_Serp"
+  ],
+  "LoadAfterIds": [
+    "Serp_LuaExtension",
+    "shared_LuaTools_Light_Native_Serp",
+    "shared_LuaTools_Medium_Native_Serp"
+  ],
+  "Category": {
+    "English": "Shared"
+  },
+  "ModName": {
+    "English": "shared_LuaTools_Ultra_Native_Serp"
+  },
+  "Description": {
+    "English": "For Modders: who is which computer, execution on chosen computers and Lua data in the savegame, for mods that use the Lua Extension (Serp). Independent of shared_LuaTools_Ultra_Serp.",
+    "German": "Für Modder: Wer ist welcher Rechner, Ausführung auf ausgewählten Rechnern und Lua-Daten im Spielstand für Mods, die die Lua-Erweiterung (Serp) nutzen. Unabhängig von shared_LuaTools_Ultra_Serp."
+  },
+  "DLCDependencies": null,
+  "CreatorName": "Serp",
+  "CreatorContact": "https://github.com/Serpens66"
+}

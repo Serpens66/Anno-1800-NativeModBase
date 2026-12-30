@@ -1,0 +1,57 @@
+<ModOps>
+  <!-- Placeholders, replaced from Lua -->
+  <ModOp Type="add" Path="/TextExport/Texts">
+    <Text>
+      <GUID>1500009960</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009961</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009962</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009963</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009964</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009965</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009966</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009967</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009980</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009981</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009982</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009983</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009984</GUID>
+      <Text>-</Text>
+    </Text>
+  </ModOp>
+</ModOps>

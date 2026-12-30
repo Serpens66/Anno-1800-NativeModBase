@@ -1,6 +1,6 @@
 # Lookup, text and script foundations
 
-Runtime layouts and calls used to read single things from a script and to run Lua outside the normal script tick. Consumer: the LuaExtension draft, which is unpublished.
+Runtime layouts and calls used to read single things from a script and to run Lua outside the normal script tick. Consumer: [LuaExtension](../../LuaExtension/README.md).
 
 ## Evidence and boundary
 

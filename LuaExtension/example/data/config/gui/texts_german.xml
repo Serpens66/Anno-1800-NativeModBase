@@ -1,0 +1,42 @@
+<ModOps>
+  <ModOp Type="add" Path="/TextExport/Texts">
+    <Text>
+      <GUID>1500009971</GUID>
+      <Text>Unter dem Mauszeiger</Text>
+    </Text>
+    <Text>
+      <GUID>1500009972</GUID>
+      <Text>Insel von</Text>
+    </Text>
+    <Text>
+      <GUID>1500009973</GUID>
+      <Text>Mit diesem Mod erzeugte Schiffe:</Text>
+    </Text>
+    <Text>
+      <GUID>1500009974</GUID>
+      <Text>Hier geht kein Schiff</Text>
+    </Text>
+    <!-- %s is replaced from Lua -->
+    <Text>
+      <GUID>1500009975</GUID>
+      <Text>%s hat ein neues Schiff.</Text>
+    </Text>
+    <Text>
+      <GUID>1500009976</GUID>
+      <Text>Lua-Beispiel: Unter die Maus schauen</Text>
+    </Text>
+    <Text>
+      <GUID>1500009977</GUID>
+      <Text>Lua-Beispiel: Schiff erzeugen</Text>
+    </Text>
+    <!-- Placeholder, replaced from Lua -->
+    <Text>
+      <GUID>1500009985</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009986</GUID>
+      <Text>Du besitzt eine neue Insel.</Text>
+    </Text>
+  </ModOp>
+</ModOps>

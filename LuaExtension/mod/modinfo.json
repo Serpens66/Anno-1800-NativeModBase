@@ -1,0 +1,22 @@
+{
+  "Version": "0.15.0",
+  "ModID": "Serp_LuaExtension",
+  "IncompatibleIds": null,
+  "ModDependencies": null,
+  "LoadAfterIds": null,
+  "Category": {
+    "English": "Tool",
+    "German": "Werkzeug"
+  },
+  "ModName": {
+    "English": "Lua Extension (Serp)",
+    "German": "Lua-Erweiterung (Serp)"
+  },
+  "Description": {
+    "English": "Tool for modders: more functions for Lua scripts. It does nothing on its own.\n\nNew in Lua: events (object built, destroyed, damaged, new owner and more), lists of objects, islands, quests and trade routes, creating ships and buildings, changing trade routes, windows and notifications, data in the savegame, and messages between all computers of a multiplayer game in the same tick. See README.md and the docs folder in this mod.\n\nThis mod contains native program code (serp_luaext.asi).\n\nREQUIRES an ASI loader and NativeModBase 0.17.0 or newer, both installed by hand once: https://github.com/Serpens66/Anno-1800-NativeModBase . Without them this mod does nothing.\n\nRestart the game when it asks for it. At that start NativeModBase asks whether it may load the module.\n\nTested with the Ubisoft version in single player and with two computers. Never run on Steam so far. Multiplayer: everyone needs the same version. Back up your saves.",
+    "German": "Werkzeug für Modder: mehr Funktionen für Lua-Skripte. Allein bewirkt der Mod nichts.\n\nNeu in Lua: Ereignisse (Objekt gebaut, zerstört, beschädigt, neuer Besitzer und mehr), Listen von Objekten, Inseln, Quests und Handelsrouten, Schiffe und Gebäude erzeugen, Handelsrouten ändern, Fenster und Meldungen, Daten im Spielstand und Nachrichten an alle Rechner einer Mehrspielerpartie im selben Tick. Siehe README.md und den Ordner docs in diesem Mod.\n\nDieser Mod enthält nativen Programmcode (serp_luaext.asi).\n\nBENÖTIGT einen ASI Loader und NativeModBase 0.17.0 oder neuer, beides einmalig von Hand installiert: https://github.com/Serpens66/Anno-1800-NativeModBase . Ohne sie bewirkt dieser Mod nichts.\n\nStarte das Spiel neu, wenn es dazu auffordert. Bei diesem Start fragt NativeModBase, ob es das Modul laden darf.\n\nGetestet mit der Ubisoft-Version im Einzelspieler und mit zwei Rechnern. Unter Steam lief es noch nie. Mehrspieler: Alle brauchen dieselbe Version. Spielstände vorher sichern."
+  },
+  "DLCDependencies": null,
+  "CreatorName": "Serp",
+  "CreatorContact": "https://github.com/Serpens66"
+}

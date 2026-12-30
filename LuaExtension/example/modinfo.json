@@ -1,0 +1,26 @@
+{
+  "Version": "1.0.0",
+  "ModID": "Serp_LuaExtensionExample",
+  "IncompatibleIds": null,
+  "ModDependencies": [
+    "Serp_LuaExtension"
+  ],
+  "LoadAfterIds": [
+    "Serp_LuaExtension"
+  ],
+  "Category": {
+    "English": "Tool",
+    "German": "Werkzeug"
+  },
+  "ModName": {
+    "English": "Lua Extension Example (Serp)",
+    "German": "Lua-Erweiterung Beispiel (Serp)"
+  },
+  "Description": {
+    "English": "Template for modders who use the Lua Extension (Serp). Not meant for normal games.\n\nAlt+1 shows what is under the mouse pointer. Alt+2 creates a ship there for free. A notification appears when you get a new island. The code with comments is in data/scripts_serp/luaext_example.lua.\n\nRequires the Lua Extension (Serp).",
+    "German": "Vorlage für Modder, die die Lua-Erweiterung (Serp) nutzen. Nicht für normale Partien gedacht.\n\nAlt+1 zeigt, was unter dem Mauszeiger ist. Alt+2 erzeugt dort kostenlos ein Schiff. Bekommst du eine neue Insel, erscheint eine Meldung. Der kommentierte Code steht in data/scripts_serp/luaext_example.lua.\n\nBenötigt die Lua-Erweiterung (Serp)."
+  },
+  "DLCDependencies": null,
+  "CreatorName": "Serp",
+  "CreatorContact": "https://github.com/Serpens66"
+}

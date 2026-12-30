@@ -1,0 +1,91 @@
+<ModOps>
+  <!-- Window for g_LuaExt_Serp.popup. The game has a fixed number of window types and never opens this one itself. -->
+  <!-- The texts are replaced from Lua. Lua also decides how many of the buttons are shown. -->
+  <!-- No ShortcutIdentifier, so that nobody answers by accident with Enter or Escape. -->
+  <ModOp Type="replace" GUID="500115" Path="/Values/GenericPopup/Popups/NotImplemented">
+    <NotImplemented>
+      <HeaderText>1500009980</HeaderText>
+      <MainText>1500009981</MainText>
+      <Buttons>
+        <Item>
+          <Text>1500009982</Text>
+          <Actions>
+            <IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset>
+            <Values>
+              <ActionList />
+            </Values>
+          </Actions>
+          <Command>g_LuaExt_Serp.popup.pressed(1)</Command>
+          <GamepadAction>SystemPopupAcceptHold</GamepadAction>
+        </Item>
+        <Item>
+          <Text>1500009983</Text>
+          <Actions>
+            <IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset>
+            <Values>
+              <ActionList />
+            </Values>
+          </Actions>
+          <Command>g_LuaExt_Serp.popup.pressed(2)</Command>
+          <GamepadAction>SystemPopupAcceptAltHold</GamepadAction>
+        </Item>
+        <Item>
+          <Text>1500009984</Text>
+          <Actions>
+            <IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset>
+            <Values>
+              <ActionList />
+            </Values>
+          </Actions>
+          <Command>g_LuaExt_Serp.popup.pressed(3)</Command>
+          <GamepadAction>SystemPopupDecline</GamepadAction>
+        </Item>
+      </Buttons>
+      <IsModal>1</IsModal>
+    </NotImplemented>
+  </ModOp>
+  <!-- Template for g_LuaExt_Serp.notify with Text. Lua replaces text, portrait and buttons in every notification made from it. -->
+  <ModOp Type="addNextSibling" GUID="500312">
+    <Asset>
+      <Template>Notification</Template>
+      <Values>
+        <Standard>
+          <GUID>1500009968</GUID>
+          <Name>Serp_LuaExt_CharacterNotification</Name>
+        </Standard>
+        <Notification>
+          <NotificationType>
+            <IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset>
+            <Values>
+              <CharacterNotification>
+                <ThirdpartyNotificationButtons>
+                  <Item>
+                    <Icon>500109</Icon>
+                  </Item>
+                  <Item>
+                    <Icon>500109</Icon>
+                  </Item>
+                  <Item>
+                    <Icon>500109</Icon>
+                  </Item>
+                  <Item>
+                    <Icon>500109</Icon>
+                  </Item>
+                </ThirdpartyNotificationButtons>
+              </CharacterNotification>
+              <BaseNotification>
+                <NotificationText>1500009960</NotificationText>
+                <NotificationAudioAsset>239732</NotificationAudioAsset>
+                <NotificationPriority>700</NotificationPriority>
+                <NotificationMinDisplayTime>30000</NotificationMinDisplayTime>
+                <NotificationBlockingTime>0</NotificationBlockingTime>
+                <DisplayTimeout>60000</DisplayTimeout>
+              </BaseNotification>
+              <NotificationSubtitle />
+            </Values>
+          </NotificationType>
+        </Notification>
+      </Values>
+    </Asset>
+  </ModOp>
+</ModOps>

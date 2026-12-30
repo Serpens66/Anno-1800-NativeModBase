@@ -1,0 +1,17 @@
+<ModOps>
+
+  <!-- To use these tools add "shared_LuaTools_Light_Native_Serp" to ModDependencies and LoadAfterIds of your mod and start your script with: -->
+  <!-- if g_LTL_Native_Serp==nil then console.startScript("data/scripts_serp/native/lighttools.lua") end -->
+  <!-- Start your script with a Trigger on ConditionEvent SessionEnter (see the example mod of the Lua Extension), -->
+   <!-- a Trigger that fires only once per savegame is not enough, because after a restart of the game the scripts are gone. -->
+
+  <!-- call lua function when an object is deleted with a confirmation PopUp (and accept button is hit) -->
+  <!-- The button has only one Command. So if the light tools without extension are active, serve both. -->
+  <ModOp Type="merge" Condition="!#shared_LuaTools_Light_Serp" GUID='500115' Path="/Values/GenericPopup/Popups/DestroyConfirmation/Buttons/Item[ShortcutIdentifier='ConfirmPopup']">
+    <Command>if g_LTL_Native_Serp~=nil then;g_LTL_Native_Serp._OnObjectDeletionConfirmed(ts.Popup.RefGUID);end</Command>
+  </ModOp>
+  <ModOp Type="merge" Condition="#shared_LuaTools_Light_Serp" GUID='500115' Path="/Values/GenericPopup/Popups/DestroyConfirmation/Buttons/Item[ShortcutIdentifier='ConfirmPopup']">
+    <Command>if g_LTL_Serp==nil then;console.startScript("data/scripts_serp/lighttools.lua");end;g_LTL_Serp._OnObjectDeletionConfirmed(ts.Popup.RefGUID);if g_LTL_Native_Serp~=nil then;g_LTL_Native_Serp._OnObjectDeletionConfirmed(ts.Popup.RefGUID);end</Command>
+  </ModOp>
+
+</ModOps>

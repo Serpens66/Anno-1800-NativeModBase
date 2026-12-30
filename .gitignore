@@ -4,6 +4,7 @@
 /Documentation/local.*.json
 !/Documentation/local.example.json
 /Others/
+/LuaExtension/local.cmd
 **/__pycache__/
 *.pyc
 /.vs/

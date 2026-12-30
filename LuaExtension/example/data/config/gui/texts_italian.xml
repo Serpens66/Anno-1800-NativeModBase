@@ -1,0 +1,42 @@
+<ModOps>
+  <ModOp Type="add" Path="/TextExport/Texts">
+    <Text>
+      <GUID>1500009971</GUID>
+      <Text>Under the mouse pointer</Text>
+    </Text>
+    <Text>
+      <GUID>1500009972</GUID>
+      <Text>Island of</Text>
+    </Text>
+    <Text>
+      <GUID>1500009973</GUID>
+      <Text>Ships created with this mod:</Text>
+    </Text>
+    <Text>
+      <GUID>1500009974</GUID>
+      <Text>No ship possible here</Text>
+    </Text>
+    <!-- %s is replaced from Lua -->
+    <Text>
+      <GUID>1500009975</GUID>
+      <Text>%s has a new ship.</Text>
+    </Text>
+    <Text>
+      <GUID>1500009976</GUID>
+      <Text>Lua example: look under the mouse</Text>
+    </Text>
+    <Text>
+      <GUID>1500009977</GUID>
+      <Text>Lua example: create a ship</Text>
+    </Text>
+    <!-- Placeholder, replaced from Lua -->
+    <Text>
+      <GUID>1500009985</GUID>
+      <Text>-</Text>
+    </Text>
+    <Text>
+      <GUID>1500009986</GUID>
+      <Text>You own a new island.</Text>
+    </Text>
+  </ModOp>
+</ModOps>

@@ -1,0 +1,25 @@
+{
+  "Version": "1.0.0",
+  "ModID": "shared_LuaTools_Light_Native_Serp",
+  "IncompatibleIds": null,
+  "ModDependencies": [
+    "Serp_LuaExtension"
+  ],
+  "LoadAfterIds": [
+    "Serp_LuaExtension",
+    "shared_LuaTools_Light_Serp"
+  ],
+  "Category": {
+    "English": "Shared"
+  },
+  "ModName": {
+    "English": "shared_LuaTools_Light_Native_Serp"
+  },
+  "Description": {
+    "English": "For Modders: lightweight Lua functions (modlog, start_thread, ID converter, reading values of objects ...) for mods that use the Lua Extension (Serp). Independent of shared_LuaTools_Light_Serp, both can be active.",
+    "German": "Für Modder: leichte Lua-Funktionen (modlog, start_thread, ID-Umrechnung, Werte von Objekten lesen ...) für Mods, die die Lua-Erweiterung (Serp) nutzen. Unabhängig von shared_LuaTools_Light_Serp, beide können aktiv sein."
+  },
+  "DLCDependencies": null,
+  "CreatorName": "Serp",
+  "CreatorContact": "https://github.com/Serpens66"
+}

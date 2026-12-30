@@ -1,0 +1,136 @@
+<ModOps>
+  <!-- Example for Serp_LuaExtension. Use GUIDs of your own range in your mod. -->
+
+  <!-- Starts the script on every SessionEnter. A trigger that fires only once per savegame is not enough: -->
+  <!-- after restarting the game it would not run again and the script would be missing. -->
+  <ModOp Type="addNextSibling" GUID="130248">
+    <Asset>
+      <Template>Trigger</Template>
+      <Values>
+        <Standard>
+          <GUID>1500009987</GUID>
+          <Name>LuaExtExample start script</Name>
+        </Standard>
+        <Trigger>
+          <TriggerCondition>
+            <Template>ConditionEvent</Template>
+            <Values>
+              <Condition />
+              <ConditionEvent>
+                <ConditionEvent>SessionEnter</ConditionEvent>
+                <ContextAssetInfolayer>0</ContextAssetInfolayer>
+              </ConditionEvent>
+              <ConditionPropsNegatable />
+            </Values>
+          </TriggerCondition>
+          <TriggerActions>
+            <Item>
+              <TriggerAction>
+                <Template>ActionExecuteScript</Template>
+                <Values>
+                  <Action />
+                  <ActionExecuteScript>
+                    <ScriptFileName>data/scripts_serp/luaext_example.lua</ScriptFileName>
+                  </ActionExecuteScript>
+                </Values>
+              </TriggerAction>
+            </Item>
+          </TriggerActions>
+          <ResetTrigger>
+            <Template>AutoCreateTrigger</Template>
+            <Values>
+              <Trigger>
+                <TriggerCondition>
+                  <Template>ConditionAlwaysTrue</Template>
+                  <Values>
+                    <Condition />
+                    <ConditionAlwaysTrue />
+                  </Values>
+                </TriggerCondition>
+              </Trigger>
+            </Values>
+          </ResetTrigger>
+        </Trigger>
+        <TriggerSetup>
+          <AutoRegisterTrigger>1</AutoRegisterTrigger>
+          <UsedBySecondParties>0</UsedBySecondParties>
+        </TriggerSetup>
+      </Values>
+    </Asset>
+  </ModOp>
+
+  <!-- Notifications shown by ext.notify. The first one can jump to the ship, the second one has no target. -->
+  <ModOp Type="addNextSibling" GUID="500694">
+    <Asset>
+      <Template>Notification</Template>
+      <Values>
+        <Standard>
+          <GUID>1500009985</GUID>
+          <Name>LuaExtExample new ship</Name>
+        </Standard>
+        <Notification>
+          <NotificationType>
+            <Template>SideNotification</Template>
+            <Values>
+              <SideNotification>
+                <IconAsset>501367</IconAsset>
+                <FilterType>Progress</FilterType>
+                <Infotip>0</Infotip>
+              </SideNotification>
+              <BaseNotification>
+                <NotificationText>1500009985</NotificationText>
+                <NotificationAudioAsset>239732</NotificationAudioAsset>
+              </BaseNotification>
+              <NotificationSubtitle />
+            </Values>
+          </NotificationType>
+        </Notification>
+      </Values>
+    </Asset>
+    <Asset>
+      <Template>Notification</Template>
+      <Values>
+        <Standard>
+          <GUID>1500009986</GUID>
+          <Name>LuaExtExample new island</Name>
+        </Standard>
+        <Notification>
+          <NotificationType>
+            <Template>SideNotification</Template>
+            <Values>
+              <SideNotification>
+                <IconAsset>501360</IconAsset>
+                <FilterType>Progress</FilterType>
+                <Infotip>0</Infotip>
+                <HasJumpLocation>0</HasJumpLocation>
+              </SideNotification>
+              <BaseNotification>
+                <NotificationText>1500009986</NotificationText>
+                <NotificationAudioAsset>239732</NotificationAudioAsset>
+              </BaseNotification>
+              <NotificationSubtitle />
+            </Values>
+          </NotificationType>
+        </Notification>
+      </Values>
+    </Asset>
+  </ModOp>
+
+  <!-- Keys. Players can change them in the options. Use every Command text only once. -->
+  <ModOp Type="add" GUID="2001271" Path="/Values/GUIConfig/KeyBindings">
+    <Item>
+      <KeyTypes>Alt;Digit1</KeyTypes>
+      <Command>if g_LuaExtExample_Serp then g_LuaExtExample_Serp.look() end</Command>
+      <Text>1500009976</Text>
+      <Active>Session</Active>
+      <AvailableOnPlatforms>PC</AvailableOnPlatforms>
+    </Item>
+    <Item>
+      <KeyTypes>Alt;Digit2</KeyTypes>
+      <Command>if g_LuaExtExample_Serp then g_LuaExtExample_Serp.ship() end</Command>
+      <Text>1500009977</Text>
+      <Active>Session</Active>
+      <AvailableOnPlatforms>PC</AvailableOnPlatforms>
+    </Item>
+  </ModOp>
+</ModOps>

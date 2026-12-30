@@ -1,0 +1,26 @@
+{
+  "Version": "1.0.0",
+  "ModID": "shared_LuaTools_Medium_Native_Serp",
+  "IncompatibleIds": null,
+  "ModDependencies": [
+    "Serp_LuaExtension",
+    "shared_LuaTools_Light_Native_Serp"
+  ],
+  "LoadAfterIds": [
+    "Serp_LuaExtension",
+    "shared_LuaTools_Light_Native_Serp"
+  ],
+  "Category": {
+    "English": "Shared"
+  },
+  "ModName": {
+    "English": "shared_LuaTools_Medium_Native_Serp"
+  },
+  "Description": {
+    "English": "For Modders: object finder for all owners and sessions, coop count, owner change of ships, execution on all computers and savegame loaded, for mods that use the Lua Extension (Serp). Independent of shared_LuaTools_Medium_Serp.",
+    "German": "Für Modder: Objektsuche über alle Besitzer und Sessions, Koop-Zähler, Besitzerwechsel von Schiffen, Ausführung auf allen Rechnern und „Spielstand geladen“ für Mods, die die Lua-Erweiterung (Serp) nutzen. Unabhängig von shared_LuaTools_Medium_Serp."
+  },
+  "DLCDependencies": null,
+  "CreatorName": "Serp",
+  "CreatorContact": "https://github.com/Serpens66"
+}
