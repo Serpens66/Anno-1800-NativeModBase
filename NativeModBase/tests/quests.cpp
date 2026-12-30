@@ -259,6 +259,42 @@ static bool run(B* base,bool steam) {
 }
 }
 
+// Exercise simultaneous source assignments across the former 99-row limit.
+// Keep all stock sources and use opposite ends of the two destination tables.
+bool crowded() {
+    std::array<B,2048> tracker{},book{};
+    for (unsigned count:{20u,50u,99u,100u,111u,20u}) {
+        o::Tracker t{};
+        o::Book b{};
+        for (unsigned i=0;i<count;++i) {
+            t.group[16+i]=static_cast<o::Id>(126-i);
+            b.group[16+i]=static_cast<o::Id>(11+i);
+            t.headings[126-i]={2000+i,3000+i};
+            b.texts[11+i]=4000+i;
+        }
+        o::Property<o::Tracker>::publish(tracker.data(),t);
+        o::Property<o::Book>::publish(book.data(),b);
+        auto read=[]<class T>(const B* p,T& value){std::memcpy(&value,p,sizeof value);};
+        auto groups=o::trackerView(tracker.data(),o::ui+0x2605490)+0x10;
+        auto labels=o::trackerView(tracker.data(),o::ui+0x260613c)+0x30;
+        auto books=o::bookView(book.data(),o::ui+0x25f0351)+0x40;
+        auto texts=o::bookView(book.data(),o::ui+0x25f15cb)+0x10;
+        for (unsigned i=0;i<111;++i) {
+            o::Id group{},section{};
+            read(groups+2*(16+i),group);
+            read(books+2*(16+i),section);
+            if (i>=count) { CHECK(!group && !section); continue; }
+            CHECK(group==126-i && section==11+i);
+            o::Heading heading{};
+            o::Text text{};
+            read(labels+8*group,heading);
+            read(texts+4*section,text);
+            CHECK(heading.icon==2000+i && heading.text==3000+i && text==4000+i);
+        }
+    }
+    return true;
+}
+
 bool rows() {
     std::array<B,2048> data{};
     auto p=data.data();
@@ -368,7 +404,7 @@ bool test(const wchar_t* path,bool steam) {
             CHECK(!strcmp(text[j],name));
         }
     }
-    CHECK(choices(file,steam,true) && rows() && fixture::lifecycle() && preferences::run() && phoenix::run(b,steam));
+    CHECK(choices(file,steam,true) && rows() && crowded() && fixture::lifecycle() && preferences::run() && phoenix::run(b,steam));
     CHECK(plan.matches() && MH_DisableHook(MH_ALL_HOOKS)==MH_OK);
     for (auto& h:c::hooks(nullptr)) CHECK(MH_RemoveHook(h.target)==MH_OK);
     return true;
