@@ -253,6 +253,13 @@ int run() {
             [](RegionMenu& menu,bool){menu.lockPosition=42;return true;},output));
         input=output;
         CHECK(invoke() && submitted[0]==1 && output==input);
+        // Toggle a different player in an already wrapped record.
+        CHECK(invoke(15,NMB_TRACKER_SET,115,1) && submitted[14]==8 && output.size()==input.size());
+        CHECK(std::equal(input.begin()+248,input.end()-4,output.begin()+248));
+        auto prior=input;
+        input=output;
+        CHECK(invoke(15,NMB_TRACKER_SET,115,0) && output==prior);
+        input=prior;
         DifficultyChoices restored{};
         std::vector<SavedMenu> parsed;
         CHECK(DecodeFixedRecord(input,restored,parsed)==Status::Ok && restored==choices &&

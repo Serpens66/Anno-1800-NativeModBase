@@ -2,6 +2,7 @@
 #include <string>
 #include "module_parent_api.h"
 #include "difficulty_api.h"
+#include "fixed_world_test.h"
 
 namespace {
 // Independent expectations for the published XML spelling and position.
@@ -98,7 +99,7 @@ const NmbCapability* __cdecl Find(const char* id) {
     unexpectedRequest=true;
     return nullptr;
 }
-NmbPolicy menuPolicy{};
+NmbPolicy menuPolicy{},difficultyPolicy{};
 bool trackerDispatch() {
     if (!menuPolicy) return false;
     static unsigned calls;
@@ -135,6 +136,7 @@ int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) {
     if ((pending & bit) || (bit==rejectBit && rejectIn==group->feature)) return 0;
     if (policy(nullptr,user)!=NMB_VOTE_NONE) return 0;
     if (bit==Menus) menuPolicy=policy;
+    if (bit==Difficulty) difficultyPolicy=policy;
     pending|=bit;
     return 1;
 }
@@ -237,5 +239,6 @@ int wmain(int argc, wchar_t** argv) {
     for (auto& cap:caps) cap.state=NMB_CAP_PREPARED;
     if (!check(All)) return 14;
     if (!trackerDispatch()) return 25;
+    if (!world_test::run(menuPolicy,difficultyPolicy)) return 26;
     return mod->init(&incomplete)==0 && active==All && !group && !pending && !unexpectedRequest ? 0 : 15;
 }

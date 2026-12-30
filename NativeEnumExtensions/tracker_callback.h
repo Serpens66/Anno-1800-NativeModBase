@@ -27,14 +27,18 @@ inline bool TrackerCallback(const void* payload,uint32_t size) noexcept {
         std::optional<saved::TrackerRows> trackers;
         if (pass.bytes && saved::DecodeFixedRecord(bytes,choices,menus,&trackers)!=saved::Status::Ok)
             return false;
-        if (!trackers) trackers.emplace();
+        // Keep the validated menu and difficulty bytes, including their
+        // checksums. Collapsing a group only changes the outer NEET record.
+        auto inner=std::span<const uint8_t>(bytes);
+        if (trackers) inner=inner.subspan(saved::trackerPrefix,bytes.size()-saved::trackerBytes);
+        else trackers.emplace();
         auto& row=(*trackers)[event.peer];
         if (event.mode==NMB_TRACKER_SET) {
             auto& byte=row[event.slot/8];
             const auto mask=static_cast<uint8_t>(1u<<(event.slot%8));
             if (bool(byte&mask)!=bool(event.minimized)) {
                 byte^=mask;
-                if (saved::EncodeFixedRecord(choices,menus,trackers,bytes)!=saved::Status::Ok) return false;
+                if (saved::WrapValidatedRecord(inner,*trackers,bytes)!=saved::Status::Ok) return false;
             }
         }
         if (event.submit_bits(row.data(),NMB_TRACKER_BYTES)!=1) return false;

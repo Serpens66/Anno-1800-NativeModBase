@@ -4,20 +4,16 @@
 #include "difficulty_callback.h"
 #include "lua_snapshot.h"
 #include <atomic>
-#ifdef NEE_FIXED_REGION_TRIAL
 #include "fixed_menu_callback.h"
 #include "menu_restore_callback.h"
 #include "tracker_callback.h"
-#endif
 
 static_assert(NMB_FIXED_UNIQUE_COUNT == 89);
 static_assert(NMB_FIXED_EXCLUSIVE_COUNT == 65450);
 static_assert(NMB_FIXED_OVERLAP_COUNT == 65509);
 static_assert(NMB_FIXED_TREE_COUNT == 236);
 static_assert(NMB_FIXED_ITEM_COUNT == 21);
-#ifdef NEE_FIXED_REGION_TRIAL
 static_assert(NMB_FIXED_REGION_COUNT == 24);
-#endif
 
 namespace {
 std::atomic<const NmbApi*> difficultyHost{};
@@ -37,7 +33,6 @@ bool RequestDifficulty(const NmbApi* api) {
         cap->state==NMB_CAP_PREPARED && cap->payload_version==NMB_ENUM_ARCHIVE_VERSION &&
         cap->allowed_votes==NMB_VOTE_NONE && api->subscribe(cap->id,ReceiveDifficulty,nullptr);
 }
-#ifdef NEE_FIXED_REGION_TRIAL
 uint32_t __cdecl ReceiveFixedMenu(const NmbEvent* event,void*) noexcept {
     // Success is the synchronous record submission, never a policy vote.
     if (event && event->size>=sizeof *event && event->sequence && event->capability &&
@@ -58,7 +53,6 @@ bool RequestFixedMenus(const NmbApi* api) {
         cap->state==NMB_CAP_PREPARED && cap->payload_version==NMB_ENUM_ARCHIVE_VERSION &&
         cap->allowed_votes==NMB_VOTE_NONE && api->subscribe(cap->id,ReceiveFixedMenu,nullptr);
 }
-#endif
 
 int __cdecl Initialize(const NmbApi* api) {
     if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION) return 0;
@@ -88,19 +82,15 @@ int __cdecl Initialize(const NmbApi* api) {
     const bool items = sockets && api->begin_group("items") &&
         api->submit_group(requestSockets() && NmbRequestFixedItems(api) ? 1 : 0);
     if (!items) api->log("serp.nativeenumextensions: ItemAllocation extension unavailable");
-#ifdef NEE_FIXED_REGION_TRIAL
     const bool menus = trees && items && api->begin_group("region-menus") &&
         api->submit_group(requestSockets() && NmbRequestFixedTrees(api) && NmbRequestFixedItems(api) &&
                           RequestFixedMenus(api) ? 1 : 0);
     if (!menus) api->log("serp.nativeenumextensions: fixed Region menus unavailable");
-#ifdef NEE_FIXED_FESTIVAL_TRIAL
     static_assert(NMB_FIXED_FESTIVAL_COUNT == 7);
     // The existing menu group remains the only menu receiver.
     const bool festivals = menus && api->begin_group("festivals") &&
         api->submit_group(NmbRequestFixedFestivals(api) ? 1 : 0);
     if (!festivals) api->log("serp.nativeenumextensions: fixed FestivalType unavailable");
-#endif
-#endif
     // A popup uses neither the building families nor the region menu callback.
     static_assert(NMB_FIXED_POPUP_COUNT == 60);
     const bool popups = api->begin_group("popups") &&

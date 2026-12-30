@@ -72,6 +72,24 @@ inline constexpr size_t trackerPrefix=8+RegionMenus::peers*NMB_TRACKER_BYTES;
 inline constexpr size_t trackerBytes=trackerPrefix+4; // Includes the checksum.
 static_assert(trackerBytes==252 && trackerBytes<NMB_ENUM_RECORD_LIMIT);
 
+// The inner bytes must come from a successful encode or full decode.
+// Only swap after copying them, since they may belong to output itself.
+inline Status WrapValidatedRecord(std::span<const uint8_t> previous,
+                                  const TrackerRows& trackers,Bytes& output) {
+    if (previous.size()>NMB_ENUM_RECORD_LIMIT-trackerBytes) return Status::Full;
+    Bytes bytes{'N','E','E','T'};
+    bytes.reserve(trackerBytes+previous.size());
+    menu_wire::Put(bytes,1);
+    for (const auto& row:trackers) {
+        if (row.back()&0xf0) return Status::InvalidEntry;
+        bytes.insert(bytes.end(),row.begin(),row.end());
+    }
+    bytes.insert(bytes.end(),previous.begin(),previous.end());
+    menu_wire::Put(bytes,menu_wire::Checksum(bytes));
+    output.swap(bytes);
+    return Status::Ok;
+}
+
 inline Status EncodeFixedRecord(const DifficultyChoices& choices,std::span<const SavedMenu> menus,
                                 const std::optional<TrackerRows>& trackers,Bytes& output) {
     if (!trackers) return EncodeFixedRecord(choices,menus,output);
@@ -80,18 +98,7 @@ inline Status EncodeFixedRecord(const DifficultyChoices& choices,std::span<const
         auto status=EncodeFixedRecord(choices,menus,previous);
         if (status!=Status::Ok) return status;
     }
-    if (previous.size()>NMB_ENUM_RECORD_LIMIT-trackerBytes) return Status::Full;
-    Bytes bytes{'N','E','E','T'};
-    bytes.reserve(trackerBytes+previous.size());
-    menu_wire::Put(bytes,1);
-    for (const auto& row:*trackers) {
-        if (row.back()&0xf0) return Status::InvalidEntry;
-        bytes.insert(bytes.end(),row.begin(),row.end());
-    }
-    bytes.insert(bytes.end(),previous.begin(),previous.end());
-    menu_wire::Put(bytes,menu_wire::Checksum(bytes));
-    output.swap(bytes);
-    return Status::Ok;
+    return WrapValidatedRecord(previous,*trackers,output);
 }
 
 inline Status DecodeFixedRecord(std::span<const std::uint8_t> bytes,
