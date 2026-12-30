@@ -48,6 +48,28 @@ class SuiteTests(unittest.TestCase):
         self.assertEqual(suite.tests(file, {"case"}), ["case"])
         self.assertEqual(len(suite.INTEROP), 92)
 
+    def test_collisions(self):
+        image = self.path / "image"
+        small = suite.collision_commands(self.path, image, False)
+        large = suite.collision_commands(self.path, image, True)
+        self.assertEqual(set(small), {"E", "F", "L", "EF", "EL", "FL", "EFL"})
+        self.assertEqual(set(large), {*small, "U", *(case+"U" for case in small)})
+        for case, places in (("E", 0), ("EF", 0), ("EL", 36), ("U", 14), ("EFLU", 50)):
+            self.assertEqual(large[case][-2:], ["--places", str(places)])
+            self.assertEqual(len(large[case]), len(case)+4)
+        file = self.path / "plan.log"
+        profile = "ubisoft-34203"
+        row = "serp.nativeenumextensions    11 groups, 0 rejected, 0 own places"
+        block = f"{profile}\nhost: planned\n{row}\nok\n"
+        file.write_text(block, "utf-8")
+        self.assertEqual(suite.collision_results(file, profile, ["E"]), ["E"])
+        for bad in (block.replace(row, ""), block.replace("11 groups", "10 groups"),
+                    block.replace(profile, "steam-34201"), block*2, block.replace("ok", "FAILED"),
+                    block.replace("0 rejected", "1 rejected"), block.replace("0 own", "1 own")):
+            file.write_text(bad, "utf-8")
+            with self.assertRaises(ValueError):
+                suite.collision_results(file, profile, ["E"])
+
     def test_scratch(self):
         original = self.path / "Existing"
         original.mkdir()

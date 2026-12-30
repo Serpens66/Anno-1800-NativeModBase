@@ -2,7 +2,7 @@
 import argparse
 from datetime import datetime, timezone
 import hashlib
-from itertools import permutations
+from itertools import combinations, permutations
 from importlib.util import find_spec
 import json
 from pathlib import Path
@@ -25,7 +25,7 @@ REQUIRED = {"enum_descriptor", "enum_registration", "enum_region_mapping", "enum
 for profile in ("steam", "ubisoft"):
     REQUIRED.update(f"{case}_{profile}" for case in (
         "enum_fixed", "enum_allocation_joint", "enum_bounds", "enum_xml", "battle", "popup",
-        "difficulty", "quests", "module_parent_fixed"))
+        "difficulty", "quests", "module_parent_fixed", "collisions"))
 
 
 # Require the complete order/failure matrix even on the first run in a clean tree.
@@ -38,6 +38,44 @@ for profile in ("steam", "ubisoft"):
                 cases.extend(("partial", "late", "rollbackE", "rollbackF", "rollbackL"))
             for case in cases:
                 INTEROP.add(f"interop_{profile}_{''.join(order) or '-'}_{case}")
+
+
+# These are consumer expectations, not a second copy of the host's reservation list.
+# Check group counts too. A missing capability-only module would still contribute zero places.
+MODULES = {
+    "E": ("NativeEnumExtensions/Release/NativeEnumExtensions.dll", "serp.nativeenumextensions", 11, 0),
+    "F": ("NativeFixes/Release/NativeFixes.dll", "serp.nativefixes", 8, 0),
+    "L": ("enum-checks/interop/Release/serp_luaext.dll", "serp.luaext", 29, 36),
+    "U": ("NativeUiExtensions/Release/NativeUiExtensions.asi", "serp.nativeuiextensions", 4, 14),
+}
+
+
+def collision_commands(build, image, include_ui):
+    modules = "EFLU" if include_ui else "EFL"
+    probe = build / "NativeModBase/Release/NmbCollisionTests.exe"
+    cases = {}
+    for size in range(1, len(modules)+1):
+        for subset in combinations(modules, size):
+            files = [build / MODULES[m][0] for m in subset]
+            places = sum(MODULES[m][3] for m in subset)
+            cases["".join(subset)] = [probe, image, *files, "--places", str(places)]
+    return cases
+
+
+def collision_results(log, profile, cases):
+    # NmbCollisionTests prints the actual fingerprint-selected profile and one row per owner.
+    blocks = log.read_text(encoding="utf-8", errors="replace").splitlines()
+    sections = [i for i, line in enumerate(blocks) if line == profile]
+    if len(sections) != len(cases):
+        raise ValueError(f"{profile} expected {len(cases)} completed plans, got {len(sections)}")
+    for case, start, end in zip(cases, sections, sections[1:] + [len(blocks)]):
+        output = blocks[start:end]
+        rows = [line.split() for line in output if line.startswith("serp.")]
+        expected = [f"{owner} {groups} groups, 0 rejected, {places} own places".split()
+                    for _, owner, groups, places in (MODULES[m] for m in case)]
+        if output[-1] != "ok" or sorted(rows) != sorted(expected):
+            raise ValueError(f"{profile} {case} expected {expected}, got {rows}")
+    return sorted(cases)
 
 
 def cache(build):
@@ -55,7 +93,7 @@ def tests(file, required):
     names = {row.attrib["name"] for row in rows}
     bad = [row.attrib["name"] for row in rows if row.get("status") != "run" or
            any(row.find(tag) is not None for tag in ("error", "failure", "skipped"))]
-    if not rows or len(names) != len(rows) or bad or required - names or (required == REQUIRED and len(names) < 109):
+    if not rows or len(names) != len(rows) or bad or required - names or (required == REQUIRED and len(names) < 111):
         raise ValueError(f"Missing {sorted(required - names)}, unsuccessful {bad}, {len(names)}/{len(rows)} unique")
     return sorted(names)
 
@@ -64,13 +102,13 @@ def signatures():
     files = [NATIVE / "LuaExtension/src/luaext.c", NATIVE / "LuaExtension/lua/serp_luaext.lua", NATIVE / "NativeEnumExtensions/difficulty.lua",
              NATIVE / "NativeEnumExtensions/modding.md", NATIVE / "NativeEnumExtensions/README.md",
              NATIVE / "NativeEnumExtensions/acceptance.md"]
-    for root in ("NativeEnumExtensions", "NativeModBase", "NativeFixes", "Anno1800Types"):
+    for root in ("NativeEnumExtensions", "NativeModBase", "NativeFixes", "NativeUiExtensions", "Anno1800Types"):
         folder = NATIVE / root
         files += [p for p in folder.rglob("*") if p.is_file() and p.suffix in
-                  (".c", ".h", ".cpp", ".hpp", ".inl", ".def", ".asm", ".cmake", ".in") and
+                  (".ini", ".c", ".h", ".cpp", ".hpp", ".inl", ".def", ".asm", ".cmake", ".in") and
                   not any(x.lower() in ("build", "out", ".git") for x in p.relative_to(folder).parts)]
     files += [p for p in TOOLS.rglob("*") if p.suffix in (".py", ".lua", ".cpp", ".txt")]
-    files += [NATIVE / p / "CMakeLists.txt" for p in ("", "NativeModBase", "NativeEnumExtensions", "NativeFixes")]
+    files += [NATIVE / p / "CMakeLists.txt" for p in ("", "NativeModBase", "NativeEnumExtensions", "NativeFixes", "NativeUiExtensions")]
     return {p.relative_to(NATIVE).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(set(files)) if p.is_file()}
 
@@ -199,6 +237,14 @@ def main():
                                [*compile_project(path), "--target", "EnumLabRecord"]], needs=[cm, hook])
             else:
                 ctest("interop", path, INTEROP, [configure, compile_project(path)], [cm, ct, src/"CMakeLists.txt"])
+
+        ui_enabled = cfg.get("NATIVE_BUILD_UI_EXTENSIONS") == "ON"
+        for profile, image in zip(("ubisoft-34203", "steam-34201"), refs):
+            name = "collisions_" + profile
+            cases = collision_commands(build, image, ui_enabled)
+            inputs = {path for cmd in cases.values() for path in cmd[:-2]}
+            run(name, cases.values(), after=["native", "interop"], needs=sorted(inputs, key=str),
+                coverage=lambda: collision_results(logs / (name+".log"), profile, cases))
 
     # A missing native build must not hide independent XML and script failures.
     run("suite_controls", [script("offline_suite_test")])
