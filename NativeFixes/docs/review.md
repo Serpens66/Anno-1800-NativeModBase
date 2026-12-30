@@ -10,8 +10,8 @@ Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd163837
 | [StatusChains](#statuschains) | On | Accept for new replacements | Live effects and reload |
 | [NotificationIdentity](#notificationidentity) | On | Accept for moving target identity | Repeated delivery and player feedback |
 | [FirstModPass](#firstmodpass) | On | Accept, causal correction | Steam in game, multiplayer with the option |
-| [TakeoverDontTouch](#takeoverdonttouch) | On | Accept for human conquerors | Conquest by attack, human as old owner, Steam in game, multiplayer |
-| [TakeoverModuleLinks](#takeovermodulelinks) | On | Accept for human conquerors | Conquest by attack, human as old owner, Steam in game, multiplayer |
+| [TakeoverDontTouch](#takeoverdonttouch) | On | Accept for human conquerors | Human as old owner, Steam in game, co-op in one team |
+| [TakeoverModuleLinks](#takeovermodulelinks) | On | Accept for human conquerors | Human as old owner, Steam in game, co-op in one team, OwnerChangeTarget in multiplayer |
 | [DlcSlotOrePersistence](#dlcslotorepersistence) | Off | Accept for bound edits | Historical Ubisoft single-player evidence only in game |
 
 Acceptance here concerns the mechanism within the stated scope. No feature has multiplayer sign-off. An unresolved report stays open even when one contributing defect is understood. No workaround exception has been granted.
@@ -38,7 +38,9 @@ Compared alternatives:
 
 The option is on by default because no Vanilla profile uses the value.
 
-Game evidence, Ubisoft 34203, single player, 2026-12-30: two AI islands with 162 and 132 objects kept every building except the replaced kontor, including both farms with 72 fields each. Production, save and load worked. A conquest by an AI stayed as in Vanilla. See the [table](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#donttouch-in-nativemodbase) for the limits. Not tested: conquest by an attack, a human as old owner, Steam in the game, multiplayer.
+Game evidence, Ubisoft 34203, single player, 2026-12-30: two AI islands with 162 and 132 objects kept every building except the replaced kontor, including both farms with 72 fields each. Production, save and load worked. A conquest by an AI stayed as in Vanilla. See the [table](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#donttouch-in-nativemodbase) for the limits. Not tested: a human as old owner, Steam in the game, co-op in one team.
+
+Two computers, separate teams, conquest by an attack, same day: 182 of 182 buildings kept, all 75 modules linked, both computers identical, also after loading. See the [test](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#test-with-two-computers).
 
 Test tools and recordings are local, in ModDrafts/DontTouch.
 
@@ -57,7 +59,9 @@ For `RuinState` the host changes the owner before Vanilla collects the buildings
 
 The option is on by default because the lost link is an error in every case. Vanilla only uses `RuinState` in the profiles 51 and 214.
 
-Game evidence, Ubisoft 34203, single player, 2026-12-30: of 168 objects 163 stayed the same objects, 48 became ruins and all 75 modules kept or got back their farm. After the repair the potato farm had 72 of 72 fields and produced. The same takeover without the option gave 0 of 72. Save and load worked, also after a restart. A conquest by an AI stayed as in Vanilla. See the [table](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#module-links-in-nativemodbase) for the limits. Not tested: conquest by an attack, a human as old owner, Steam in the game, multiplayer, zoo and museum modules.
+Game evidence, Ubisoft 34203, single player, 2026-12-30: of 168 objects 163 stayed the same objects, 48 became ruins and all 75 modules kept or got back their farm. After the repair the potato farm had 72 of 72 fields and produced. The same takeover without the option gave 0 of 72. Save and load worked, also after a restart. A conquest by an AI stayed as in Vanilla. See the [table](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#module-links-in-nativemodbase) for the limits. Not tested: a human as old owner, Steam in the game, co-op in one team, zoo and museum modules.
+
+Two computers, separate teams, conquest by an attack, same day: 161 buildings kept, 26 of them ruins, all 75 modules linked, both computers identical, also after loading. `OwnerChangeTarget` was not part of it. See the [test](../../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#test-with-two-computers).
 
 Test tools and recordings are local, in ModDrafts/RuinState.
 

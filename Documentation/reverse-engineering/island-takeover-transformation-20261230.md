@@ -160,7 +160,7 @@ Vanilla continues and finds only the kontor of the old owner.
 | Player takes the pirate island, profile unchanged (Destroy) | no event, Vanilla only. 43 of 55 objects stayed with the pirates |
 | 70 seconds at top speed afterwards | unchanged, no fault in the host log |
 
-Steam has the same functions and passes the offline test, but was not started. Multiplayer was not tested.
+Steam has the same functions and passes the offline test, but was not started. Multiplayer: see the [test with two computers](#test-with-two-computers).
 
 ## Module links in NativeModBase
 
@@ -189,12 +189,30 @@ The rebuild is also called when an island is given up (`0xB0E745`, owner 8). Not
 
 A second run by another agent session on the same day used the same binaries, save and island together with building limits that forbade seven of its building types. DontTouch kept 168 of 168 buildings and all 75 links, also when loaded after a restart. RuinState kept 164, 49 became ruins, all 75 links were right. A forbidden sheep farm was still rebuilt with its three pastures. A lumberjack's hut could be repaired through the user interface.
 
-No fault in the host log. Not tested: conquest by an attack, a human as old owner, multiplayer, Steam in the game, zoo and museum modules, buildings with items, a building with a changed asset in the game.
+No fault in the host log. Conquest by an attack and multiplayer: see the [test with two computers](#test-with-two-computers). Not tested: a human as old owner, Steam in the game, zoo and museum modules, buildings with items, a building with a changed asset in the game.
+
+## Test with two computers
+
+Ubisoft, private match with separate teams, 2026-12-30, NativeModBase 0.18.0 and NativeFixes 0.11.0 with the same files on both computers. A test mod set one AI profile to DontTouch and another to RuinState. Each computer destroyed one kontor with a mortar shot and chose "Conquer" in the dialog, so this also covers a conquest by an attack.
+
+| | DontTouch, conquered by the host | RuinState, conquered by the client |
+| --- | --- | --- |
+| Buildings according to the host log | 182 of 182 kept | 161 kept, 26 of them ruins |
+| Same OID as in the list from before | 181 of 183. The kontor is new, the other one was a dying object 1001521 | 159 of 160, the kontor is new |
+| Links of 72 fields and 3 pastures | 75 of 75 | 75 of 75 |
+| Ruins | only the fishery that the shot had destroyed | 26. Streets, fields and pastures stay intact |
+| One ruin repaired through the user interface | yes | yes |
+
+Both computers listed OID, GUID, owner, ruin state, parent and position of every object on the two islands. The lists were identical before the conquest, after it, after the repairs and after loading the save together (448 lines each time). A checksum over all objects of the session was equal at every comparison, the last one about five minutes of game time after the conquest. No fault in either host log, no desync entry in either game log.
+
+The first attempt of the day crashed on the host before any conquest. The match was loaded and the game waited in the loading screen for "Set sail", 44 seconds after the last log line. The launcher log shows the start of UplayCrashReporter.exe two seconds before the process ended, so nothing closed the game from outside. No dump, no event log entry and no error in the game or host log. The cause is unknown. It did not happen again with the same files in one further start and one reload.
+
+Not covered: co-op in one team, `OwnerChangeTarget`, an AI as conqueror, long games.
 
 ## Hook ownership
 
 - `0xB0D650` is already a NativeModBase site for added regions (`enum.harbor.takeover`), `0xB06160` one for added participants (`+0x786`). A separate consumer detour would conflict. DontTouch therefore uses `0xB0EAD0` (`area.takeover`) in the host, the module links also `0xB0D290` (`area.takeover_rebuild`). NativeFixes only supplies the decision.
-- The log name of the conquest is `OnParticipantLeftForHostileTakeoverMetaTick`, and Vanilla changes the world there itself. A deterministic change at this point should need no additional message. A multiplayer run is still required.
+- The log name of the conquest is `OnParticipantLeftForHostileTakeoverMetaTick`, and Vanilla changes the world there itself. A deterministic change at this point should need no additional message. The [test with two computers](#test-with-two-computers) agrees with this.
 
 ## Open
 
@@ -202,5 +220,5 @@ No fault in the host log. Not tested: conquest by an attack, a human as old owne
 - Buildings the new owner has not unlocked, AI-only buildings, unique buildings and monuments, residents without supply, workforce, items in sockets, trade routes, queued ships in shipyards.
 - Goods: the economy object is deleted with the kontor in every mode, so the storage is expected to start empty.
 - Objects with component 283 and their purpose. They are not collected but can fall to `DestroyAllBuildings`.
-- DontTouch and the module links: conquest by an attack, a human as old owner, multiplayer. Objects with component 283 are treated as in Vanilla.
+- DontTouch and the module links: a human as old owner, co-op in one team, `OwnerChangeTarget` in multiplayer. Objects with component 283 are treated as in Vanilla.
 - Timing of the destruction in Vanilla.
