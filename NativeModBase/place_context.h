@@ -197,5 +197,14 @@ inline uint32_t __cdecl planter(uint16_t type, uint32_t* out) noexcept {
     *out = guid;
     return NMB_PLACE_OK;
 }
-inline constexpr NmbPlaceApiV1 table{sizeof(NmbPlaceApiV1), NMB_PLACE_VERSION, session, tile_area, cursor_area, island, planter};
+inline uint32_t __cdecl region(uint32_t* out) noexcept {
+    if (!out) return NMB_PLACE_UNAVAILABLE;
+    *out = 0;
+    if (!ready()) return NMB_PLACE_UNAVAILABLE;
+    const auto* manager = services.manager();
+    if (!manager || !*services.assets || !session_guid(manager)) return NMB_PLACE_NONE;
+    *out = services.region(manager);
+    return *out ? NMB_PLACE_OK : NMB_PLACE_NONE;
+}
+inline constexpr NmbPlaceApiV1 table{sizeof(NmbPlaceApiV1), NMB_PLACE_VERSION, session, tile_area, cursor_area, island, planter, region};
 } // namespace nmb::place

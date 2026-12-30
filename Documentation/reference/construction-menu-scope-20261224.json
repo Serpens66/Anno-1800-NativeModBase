@@ -327,6 +327,48 @@
           "size": "0x2e0",
           "sha256": "fe906bf85d714304e18cf4ab15371739b8c79487b53b2054d4a96dc811f66bc7",
           "entry16": "48895c240848896c2410488974241848"
+        },
+        "treeManager": {
+          "rva": "0x8cf2c0",
+          "size": "0x5d",
+          "sha256": "ec11fc8875a1585ca6d93fcb16aa624a337392702dad7ef659ea2a7142310a8f",
+          "entry16": "40534883ec2065488b042558000000bb"
+        },
+        "skyscraperOffer": {
+          "rva": "0xc18bf0",
+          "size": "0x53",
+          "sha256": "f271a1ecd33df03362584f3d16469044db47cc11dd50a60b8dc2ac00defa6bcd",
+          "entry16": "40534883ec20488b49184885c9740fe8"
+        },
+        "upgradeState": {
+          "rva": "0xc18e20",
+          "size": "0xfb",
+          "sha256": "eedc8f30e471c8e1a03e333181728f9fb72241601ddcca36da64f224e288342a",
+          "entry16": "48895c240848896c2410488974241857"
+        },
+        "tooltipData": {
+          "rva": "0x1279540",
+          "size": "0x867",
+          "sha256": "7945595ff9b6f8fbfbb65490a2dca78e39105323f8c0d2698212f846b698bc87",
+          "entry16": "48895c241048894c2408555657488d6c"
+        },
+        "railPath": {
+          "rva": "0xb35390",
+          "size": "0x310",
+          "sha256": "30341c59d4202f8192bfa5a201007ba0d4dad7e70cacd1c8db92263a9243b6dd",
+          "entry16": "48895424105553565741544155415641"
+        },
+        "railReceiver": {
+          "rva": "0x14da8c0",
+          "size": "0x534",
+          "sha256": "cba67032913144f66832520dda2d817c4d59bcc2dbc85b3c64249f28ae1757bb",
+          "entry16": "48895c24205556574154415541564157"
+        },
+        "railExecute": {
+          "rva": "0x7bec30",
+          "size": "0x3f1",
+          "sha256": "1faf66b6016ef095b499ba426cf86bad4062cdd995381be2b9b22c4f9a876ebe",
+          "entry16": "48895c24084c894c24204c8944241855"
         }
       }
     },
@@ -656,6 +698,48 @@
           "size": "0x2e0",
           "sha256": "1d5cf73558d18d4ea7ca48b781fc2cd411e283250c18075563b3e91f8c4f77db",
           "entry16": "48895c240848896c2410488974241848"
+        },
+        "treeManager": {
+          "rva": "0x8d2c10",
+          "size": "0x5d",
+          "sha256": "eea15596257ef9840678e96ab8479122e11b82fd312da3377774b7fa9ae40a19",
+          "entry16": "40534883ec2065488b042558000000bb"
+        },
+        "skyscraperOffer": {
+          "rva": "0xc1c590",
+          "size": "0x53",
+          "sha256": "d8c2d14ac81fa1c6b3ecdaf40a5cd34e429750582f3234ad03bfb70d9c5a9f62",
+          "entry16": "40534883ec20488b49184885c9740fe8"
+        },
+        "upgradeState": {
+          "rva": "0xc1c7c0",
+          "size": "0xfb",
+          "sha256": "630776f65f288e89647b2139e0772625ff4c27dddcfb55f9d4459a134d1cf5eb",
+          "entry16": "48895c240848896c2410488974241857"
+        },
+        "tooltipData": {
+          "rva": "0x127cee0",
+          "size": "0x867",
+          "sha256": "3be135cf48b2b7859db76e239ebff002410840cbe3b16c668e883ff8dff646b8",
+          "entry16": "48895c241048894c2408555657488d6c"
+        },
+        "railPath": {
+          "rva": "0xb38d30",
+          "size": "0x310",
+          "sha256": "b1ed6319ccf477148db6cf66ad1cf3259a11dd1b5750fd3b69f9bb42b48374d6",
+          "entry16": "48895424105553565741544155415641"
+        },
+        "railReceiver": {
+          "rva": "0x14de280",
+          "size": "0x534",
+          "sha256": "8f84bdfa3a470e3c374e4bdf1ca8e19dce75fee5b527f29a75e9e7055ff5e7f8",
+          "entry16": "48895c24205556574154415541564157"
+        },
+        "railExecute": {
+          "rva": "0x7c25a0",
+          "size": "0x3f1",
+          "sha256": "089f872fa1d59dc598a99aff45f18585535dd17353f7bf4f6a96b81d46a86418",
+          "entry16": "48895c24084c894c24204c8944241855"
         }
       }
     }
@@ -693,9 +777,6 @@
     }
   },
   "notRun": [
-    "game",
-    "save/load",
-    "multiplayer",
-    "hook build"
+    "Steam in game"
   ]
 }

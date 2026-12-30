@@ -1,6 +1,6 @@
 # Multiplayer mod comparison
 
-How the lobby compares active mods, what its popup shows, and which check really prevents a start. Static audit of the Ubisoft and Steam profiles. The listed functions were also run offline from both executables on synthetic objects. Nothing here was observed in a live lobby.
+How the lobby compares active mods, what its popup shows, and which check really prevents a start. Static audit of the Ubisoft and Steam profiles. The listed functions were also run offline from both executables on synthetic objects. The join popup was later observed in a [live lobby](#live-result).
 
 All addresses are RVAs, Ubisoft / Steam.
 
@@ -54,9 +54,19 @@ Two earlier writers use the plain data checksum: the own peer entry at creation 
 
 NativeModBase uses exactly these points for its capability `match.v1`, described in `NativeModBase/docs/match.md`.
 
+## Live result
+
+30.12.2026, private lobby, Ubisoft build on two computers, invitation through Ubisoft Connect, with NativeModBase entries for one module:
+
+- Different rule hashes: the joining player sees the JoinLobby popup. The host's entry is listed under "missing", the own one under "not active at the host", the equal entries and the ordinary mod under "synchronized with the host". The host still sees an empty lobby.
+- Escape closes the popup and returns to the main menu.
+- Equal rules: no popup, the player appears in the lobby, "ready" works and the game starts on both sides.
+
+"Continue" with a remaining difference was not tried, so the refusal of "ready" is still only supported by the code.
+
 ## Limits
 
-- No live lobby was observed, neither with one nor with two peers. The popup layout with long or many entries is unknown.
+- The popup layout with many entries is unknown. Long names are cut off with dots.
 - Steam functions were matched by masked code and hashes, and run offline only.
 - Quick match has its own popup type, NewQuickMatch. Its pairing and joining were not traced.
 - Joining a running game and reconnecting were not traced. Whether they pass the same checks is open.

@@ -1,6 +1,6 @@
 # Build paths beside ordinary placement
 
-How streets, rails, trees, upgrades, blueprints, scripts and AI create or change buildings, and which checks each path passes. It complements the [scope chapter](construction-menu-scope-20261224.md), which covers the menu, ordinary placement, build lists and BuildGameObject. Evidence and images are the same. All findings are static. Steam entries are in the [receipt](../reference/construction-menu-scope-20261224.json).
+How streets, rails, trees, upgrades, blueprints, scripts and AI create or change buildings, and which checks each path passes. It complements the [scope chapter](construction-menu-scope-20261224.md), which covers the menu, ordinary placement, build lists and BuildGameObject. Evidence and images are the same. Findings are static unless listed under [live results](#live-results). Steam entries are in the [receipt](../reference/construction-menu-scope-20261224.json).
 
 ## Overview
 
@@ -9,7 +9,7 @@ How streets, rails, trees, upgrades, blueprints, scripts and AI create or change
 | Ordinary building | `B287F0` | `8C04E0` | Yes |
 | Build list, copy | `B41A40` | `8C04E0` | Yes |
 | Street | `B3A650` per tile | `2916A0` | No |
-| Rail | `B344C0` per tile | `2916A0` | No |
+| Rail | `B344C0` per tile, path search `B35390` | `7BEC30` | No |
 | Tree | `295980` per tile | `295C70` | No |
 | Building upgrade, residence tier | `D14580` | `C17830`, `C18020` | No |
 | Blueprint to real building | `D14580` | `C17830`, `C18020` | No |
@@ -38,14 +38,14 @@ The asset field `ConstructionMode` selects the mode class in `86F330`.
 
 In the unpacked assets, Railway occurs on Rails (`1010136`) and AF Rails (`119035`), Tree on 15 planters. Street comes from the Street template.
 
-## Streets and rails
+## Streets
 
 The tile collector `B3A2C0` calls vtable slot `+F0` for each tile:
 
     bool B3A650(streetMode, int32_t pos[2], uint32_t streetGuid)
     bool B344C0(railMode,   int32_t pos[2], uint32_t streetGuid)
 
-True means the tile can be built. Both use `B1C420`, where zero means no obstacle. The street variant uses the area at the tile, the rail variant the area under the cursor.
+True means the tile can be built. Both use `B1C420`, where zero means no obstacle. The street variant uses the area at the tile, the rail variant the area under the cursor. A forced false from `B344C0` did not stop a dragged rail in the game, see [rails](#rails).
 
 A confirmed action is a network message (`30432095` / `C093F3FD`). Receiver `13A70E0` calls
 
@@ -54,6 +54,27 @@ A confirmed action is a network message (`30432095` / `C093F3FD`). Receiver `13A
 named "rdgs::CWorldManager::BuildStreets". `tiles` holds pairs: `x | z << 16`, then the street GUID. **GUID 0 demolishes.** Each tile runs through `B1C420` and `C5BA50`. The region, the unique limit and unlock state are not checked here. An empty list skips the loop and still reaches the final commit. The receiver ignores a return value.
 
 `B463F0` also calls `C5BA50`, for the preview of a build list.
+
+## Rails
+
+Rails do not pass `2916A0`. An earlier version of this chapter claimed that.
+
+| Step | Ubisoft | Steam |
+|---|---|---|
+| Path search for the preview | `B35390` | `B38D30` |
+| Receiver of the command | `14DA8C0` | `14DE280` |
+| Execution, "executeBuildRailwayEvent" | `7BEC30` | `7C25A0` |
+
+    void* B35390(railMode, Result* out, int32_t from[2], int32_t to[2], uint64_t scratch)
+    uint64_t 7BEC30(areaRailwayManager, cost, edges, nodes)
+
+`B35390` is called from `B34CE0`. The first byte of `out` tells whether a path was found. Without a path there is no preview and no command. **The function writes to the fifth stack argument slot although the caller passes only four values.** A detour must declare five arguments, see `NativeModBase/docs/shared-hooks.md`.
+
+`7BEC30` checks the cost with `B1EAF0`, pays with `B1F0C0` and builds with `7BE490`. Skipping the call skips cost and rails together. `manager+30` leads to the area object with the area ID as a word at `+8`. The command carries no GUID. The sender `7BE9B0` and the execution take the rail type from the street table of the region: `119035` in Africa (region `114327`), otherwise `1010136`. Two more callers of `7BE490`, `A94D80` and `1A56DB0`, were not traced.
+
+## Moving
+
+A move uses the build list too. The build mode holds the moved objects in a vector at `+B8` and `+C0`, which is empty for new buildings and copies. The third argument of `B41A40` and `E54FB0` is the OID of the moved object, 0 for a new one. A filter that must not affect moves has to test these values.
 
 ## Trees
 
@@ -67,7 +88,18 @@ The preview runs in `B3D3B0(mode, bool confirm, int32_t x, int32_t z)`. The plan
 
     bool 295980(worldManager, int32_t x, int32_t z, uint16_t area, void* list)
 
-and `B3DCE0` draws a refused tile as blocked. The only other direct caller is `295C70`, where the GUID is not available from the mode.
+and `B3DCE0` draws a refused tile as blocked. The only other direct caller is `295C70`, where the GUID is not available from the mode. By then the cost is already paid.
+
+### Tree command layout
+
+    void* 13A6DF0(void* message)      // Steam 13AA790
+    void* 8CF2C0()                    // Steam 8D2C10, tree manager at session+368
+
+The first qword of the message points to a stream: data pointer at `+0`, int32 read position at `+8`. The bytes `+18`, `+19` and `+1A` tell whether participant (2 bytes), session (4) and area (2) are present. After these optional fields follow uint16 tree type, int32 count, uint16 area and int32 rect[4].
+
+`295C70` calls `8CF2C0` at `295E37`, after the receiver selected participant and session and before any cost. A null result leads to its epilogue at `296433`, without cost or planting. This refuses a tree without a detour on `295C70` itself. `8CF2C0` has ten other callers, so a filter must be limited to the running command.
+
+NativeModBase reserves `295C70` while NativeEnumExtensions adds FreeAreaType values, and `24AA350` (quick access bar) while it adds regions. A module detour on a reserved entry is refused together with its whole group.
 
 ## Upgrades, residence tiers and blueprints
 
@@ -100,7 +132,21 @@ The icons above houses are InfoLayerIcon assets, registered in `1046F20`. `1047E
 
     bool C18C50(object, CheckState* outOrNull)
 
-`object` is the GameObject itself, not the Upgradable component. The target is the DWORD at `+78` of the asset property `20085E0(asset)` (FloorStackOwner, `UpgradeTargetGUID`). Example: `1010346` leads to `601888`. `D14580` is not called. Interface (`2786C0`, `279840`, `10B5850`) and execution (`C17830`) share the check. `C18BF0` only answers whether an unlocked target exists.
+`object` is the GameObject itself, not the Upgradable component. The target is the DWORD at `+78` of the asset property `20085E0(asset)` (FloorStackOwner, `UpgradeTargetGUID`). Example: `1010346` leads to `601888`. `D14580` is not called. Interface (`2786C0`, `279840`, `10B5850`) and execution (`C17830`) share the check. `bool C18BF0(object)` (Steam `C1C590`) only answers whether an unlocked target exists. It reads the same property. The building window `2EB15C0` uses it for the upgrade button, and `9F5B20` and `1046F20` use it to register the arrow. A filter on `C18C50` alone therefore blocks the upgrade but leaves the button active.
+
+### Upgrade state for windows
+
+    UpgradeState* C18E20(object, CheckState* outOrNull, int32_t kind)    // Steam C1C7C0
+
+`kind` is 0 for the next tier, 1 for the previous tier and 2 for skyscraper floors. The result is a work object reached through component `114`. `B4A050` recomputes it on every call.
+
+| Offset | Content |
+|---|---|
+| `+14` | 1 when there is no unlocked target |
+| `+128`, `+130` | Begin and end of the list of open requirements. Empty means the upgrade is possible |
+| `+190` | Target GUID |
+
+The windows `2EB15C0`, `2E9AB00` and `268C8D0` and the function `265AA70` read `+14` of kind 0. `D14580`, `C18B80`, `C18C50` and `C18020` only read the list. Setting `+14` after the call removes the button and the portrait icon and does not change a check.
 
 ### Downgrades
 
@@ -138,7 +184,7 @@ The receivers for streets (`13A70E0`, message `C093F3FD`) and trees (`13A6DF0`, 
 
 `B41A40` is reached only from the sender's side (`B25260`, `B44310`). It is no substitute for a check in the execution functions.
 
-This is a static finding. A multiplayer run is open.
+A run with two computers confirmed it for buildings and streets, see [live results](#live-results). Trees, upgrades and rails were not part of that run.
 
 ## Participants
 
@@ -160,10 +206,35 @@ Checked at the callers and against stack use in the body.
 
 The callers of `B41A40` seen in this audit ignore its return value.
 
+## Live results
+
+Observed on 29.12.2026 in single-player on the Ubisoft build with a native test module that denies at these entries, on copies of two saves:
+
+| Entry | Result |
+|---|---|
+| `C18C50` | A denied skyscraper floor is not built. The arrow and the hover text "ready for upgrade" disappear. Houses on other floors keep them |
+| `C18BF0` | The window shows the skyscraper like one without a next floor |
+| `C18B80` | Skyscraper floor and residence tier: the button is grey, a click changes nothing |
+| `C18E20` | With `+14` set, button and portrait icon for the next tier disappear. The button for the previous tier stays |
+| `13A6DF0`, `8CF2C0` | Five clicks with a denied planter plant nothing. The same clicks with an allowed planter plant five trees. Menu and preview filters were switched off for this test |
+
+Without a rule, upgrade and downgrade of the same skyscraper worked with cost and refund. A denied street tile shows a red preview (25.12.2026).
+
+Observed on 30.12.2026, same build and method:
+
+| Entry | Result |
+|---|---|
+| `B35390` | With the found byte cleared, a dragged rail shows no preview and no cost |
+| `7BEC30` | With the preview allowed, a skipped call builds no rail and takes no material. Three allowed tiles took three timber and three steel |
+| `2916A0` | A dragged denied dirt road is not built |
+| Move | With the test for moved objects, denied buildings can be moved alone and as a group. Copying them stays blocked |
+| `8C04E0`, AI | The AI Vicente Silva built farmhouses and dirt roads that were denied for humans |
+
+Two computers, new multiplayer game with separate teams, menu and preview filters switched off, so that the commands were really sent: a denied farmhouse and lumberjack from each side and a denied dirt road from the host built nothing and cost nothing. An allowed warehouse was built from each side. The game ran for a few minutes without a desync message in either log and without a new desync folder. State hashes were not compared.
+
 ## Limits
 
-- A denied street tile shows a red preview in the live game. Dragging streets, message order and undo were not tested.
+- Message order and undo were not tested.
 - The `D14580` call at `2C371C` sits in a callback object created in `26F7D0`. Its trigger was not traced.
-- Skyscraper, downgrade and tree preview findings are static. They were not observed in the game.
 - Upgrades by items and the full list of ChangeGUID message senders were not traced.
 - Refusing an AI request enters its [failure and refund handling](construction-failure-reconciliation-20261216.md).

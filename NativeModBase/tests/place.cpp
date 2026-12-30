@@ -153,6 +153,8 @@ void VerifyQueries() {
     Check(place::table.planter(3, &tree) == NMB_PLACE_NONE && !tree && place::table.planter(20, &tree) == NMB_PLACE_NONE
         && !tree && place::table.planter(0xFFFF, &tree) == NMB_PLACE_NONE && !place::table.planter(2, nullptr),
         "unused and invalid tree types");
+    uint32_t home = 77;
+    Check(place::table.region(&home) == NMB_PLACE_OK && home == Region && !place::table.region(nullptr), "region of the session");
 
     session.size = sizeof session - 1;
     island.size = 0;
@@ -162,7 +164,7 @@ void VerifyQueries() {
     island.size = sizeof island;
     guid = 0;
     Check(place::table.session(&session) == NMB_PLACE_NONE && place::table.island(North, &island) == NMB_PLACE_NONE
-        && place::table.planter(2, &tree) == NMB_PLACE_NONE, "no session GUID");
+        && place::table.planter(2, &tree) == NMB_PLACE_NONE && place::table.region(&home) == NMB_PLACE_NONE && !home, "no session GUID");
     guid = 180023;
 }
 void VerifyNoSession(size_t shift) {

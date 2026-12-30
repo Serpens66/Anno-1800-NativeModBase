@@ -4,9 +4,9 @@ Static audit of where Vanilla decides which buildings a player is offered and ma
 
 ## Evidence and boundary
 
-Binary Ninja Pseudo C of the installed Ubisoft image, SHA-256 `b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535`, version `21.35902.2.34203`. Addresses are RVAs, base `140000000`. Key call sites and entries were checked with Capstone. The [receipt](../reference/construction-menu-scope-20261224.json) holds window hashes, entry bytes and Steam counterparts for forty functions. Each Steam entry is the only match of a masked 14 to 300 byte prefix. Full Steam bodies were not compared.
+Binary Ninja Pseudo C of the installed Ubisoft image, SHA-256 `b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535`, version `21.35902.2.34203`. Addresses are RVAs, base `140000000`. Key call sites and entries were checked with Capstone. The [receipt](../reference/construction-menu-scope-20261224.json) holds window hashes, entry bytes and Steam counterparts for 61 functions. Each Steam entry is the only match of a masked 14 to 300 byte prefix. Full Steam bodies were not compared.
 
-Nothing was run in the game. No hook was built. Save and multiplayer behavior is untested. Related chapters: [island identity](island-identity-20261224.md) and [build paths beside ordinary placement](construction-build-paths-20261224.md).
+The static audit was later checked on the Ubisoft build in single-player and with two computers, see [live results](#live-results). Steam in the game is untested. Related chapters: [island identity](island-identity-20261224.md) and [build paths beside ordinary placement](construction-build-paths-20261224.md).
 
 Names in quotes come from strings embedded in the image. All other descriptions are inferred from behavior.
 
@@ -107,7 +107,9 @@ The bar is drawn by
 
 from the player's saved list for the region. GUID 0 is an empty slot. `791BFC0` calls it for both halves, after a pin is edited (`24AC150`) and when the local player enters a session. The second path is handler `23B91C0` of `rdgs::events::SessionEnterEvent`, which reaches `24AB6B0`. The per-frame update `24A62E0` does not redraw the bar, and no redraw on a change of island was found. A filter by island would therefore show stale slots. A filter by session does not have this problem. Editing the vector itself would change the saved list, a filter has to pass a copy.
 
-These points are static. How a filtered node or slot looks in the game is not verified.
+A denied node is grey with a small region mark, an empty slot shows the magnifier of an unused one.
+
+The text condition `1279CBA` belongs to the tooltip data reader `1279540` (Steam `127CEE0`). Tooltip `25000020` asks it for its group `WrongRegion` and then names a region, for example text `14255` ("only in the Old World"). A filter on `D15040` for a single island must leave this caller out, otherwise the tooltip names the region the player is already in.
 
 ## Live results
 
@@ -116,10 +118,18 @@ Observed on 25.12.2026 in single-player on the Ubisoft build, with a native test
 - Clearing the leaf result of `23B9FE0` removes single buildings from the region menu. The result follows the island after a camera change.
 - **Nodes inside a production chain popup and the quick access bar stay visible.** They do not depend on that leaf result. See the section above.
 - Flag `100` from `B287F0` turns the preview red and a click builds nothing. With text `163101` supplied through `B32940`, the text appears at the cursor.
-- A denied residence upgrade neither starts nor costs material. The button in its window remains, because it uses `D14A10`. In the retained screenshots no arrow is visible above the denied houses, which agrees with the [code](construction-build-paths-20261224.md#upgrade-arrows). There is no Vanilla image of the same scene for comparison.
+- A denied residence upgrade neither starts nor costs material. The button in its window remains, because it uses [another state](construction-build-paths-20261224.md#upgrade-state-for-windows). In the retained screenshots no arrow is visible above the denied houses, which agrees with the [code](construction-build-paths-20261224.md#upgrade-arrows). There is no Vanilla image of the same scene for comparison.
+
+Observed on 29.12.2026, same build and method:
+
+- With `D15040` filtered by island, the lumberjack in the planks chain is grey on one island and available on another island of the same session.
+- With a copied pin list, a building denied in the whole session leaves an empty slot. After changing the session the slot is filled again.
+- A lumberjack selected on the allowed island cannot be placed on the denied one. Text `163101` appears at the cursor on the click, not while hovering.
+
+Observed on 30.12.2026: moves, dragged streets and rails, the AI and a game with two computers. See [build paths](construction-build-paths-20261224.md#live-results).
 
 ## Not audited
 
 - Update interval of both menu scenes
-- Live behavior of an added denial outside the cases below, and in multiplayer
+- Live behavior of an added denial outside the listed cases
 - Complete Steam function bodies

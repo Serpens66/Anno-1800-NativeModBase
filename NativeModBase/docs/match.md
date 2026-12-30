@@ -2,7 +2,7 @@
 
 `match.v1` compares native modules and their settings between all peers of a multiplayer lobby. It uses Vanilla's own mod comparison, so a joining player sees differences in the familiar popup.
 
-**Status:** tested offline with the original comparison code of both executables. Never run in a live lobby. See the [audit](../../Documentation/reverse-engineering/multiplayer-mod-match-20261225.md).
+**Status:** tested offline with the original comparison code of both executables. On 30.12.2026 also in a private lobby with two Ubisoft clients: different rules opened the popup with the right entries, closing it returned to the main menu, and equal rules joined without a popup. "Ready" after "Continue" was not tried. Steam was not run live. See the [audit](../../Documentation/reverse-engineering/multiplayer-mod-match-20261225.md).
 
 ## What players see
 

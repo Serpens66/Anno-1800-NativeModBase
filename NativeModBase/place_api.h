@@ -46,6 +46,8 @@ typedef struct NmbPlaceApiV1 {
     /* Building GUID behind the tree type of a BuildTrees command, in the region
        of the selected session. NONE for an unused type. */
     uint32_t (__cdecl *planter)(uint16_t tree_type, uint32_t* guid);
+    /* Region asset of the selected session, for example 5000000 for Moderate. */
+    uint32_t (__cdecl *region)(uint32_t* guid);
 } NmbPlaceApiV1;
 
 typedef struct NmbApiWithPlace {
@@ -66,7 +68,7 @@ static inline const NmbPlaceApiV1* NmbRequestPlace(const NmbApi* api) {
         || !api->subscribe) return 0;
     table = ((const NmbApiWithPlace*)api)->place;
     if (!table || table->size < sizeof(*table) || table->version != NMB_PLACE_VERSION
-        || !table->session || !table->tile_area || !table->cursor_area || !table->island || !table->planter
+        || !table->session || !table->tile_area || !table->cursor_area || !table->island || !table->planter || !table->region
         || !api->subscribe(NMB_CAP_PLACE, NmbPlaceNoVote, 0)) return 0;
     return table;
 }
