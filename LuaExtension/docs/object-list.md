@@ -27,7 +27,7 @@ Alle Filter sind optional:
 | `SessionGUID` | Session-GUID, ohne Angabe die angezeigte, `"all"` für alle geladenen |
 | `GUID`, `Owner` | Zahl oder Liste. `Owner` ist die Teilnehmernummer |
 | `AreaID` | AreaID |
-| `Property` | Nummer oder Liste, wie bei `session.getObjectGroupByProperty`. Bei einer Liste reicht eine davon. Ab Version 14, im Spiel noch nicht geprüft |
+| `Property` | Nummer oder Liste, wie bei `session.getObjectGroupByProperty`. Bei einer Liste reicht eine davon. Ab Version 14 |
 | `AllStates` | `true` liefert auch Objekte, die `session.getObjectByID` nicht findet |
 
 Felder je Objekt: `OID`, `GUID`, `Owner`, `SessionGUID`, `SessionID`, `AreaID`, `IslandID`, `AreaIndex`, `ObjectID`, `x`, `y`, `z`. `Owner` 65535 heißt vermutlich ohne Besitzer. Dazu `Kind` und `Flags` als rohe Zahlen, deren Bedeutung noch nicht geklärt ist.

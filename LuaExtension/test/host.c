@@ -771,6 +771,20 @@ __declspec(dllexport) int __cdecl host_cards(State* L) {
     host_globals[11] = (uint64_t)(uintptr_t)destroy_card;  /* second entry of the class table */
     return 0;
 }
+/* Loading a game: the same notifications as new objects */
+__declspec(dllexport) int __cdecl host_reload(State* L) {
+    (void)L;
+    for (int k = 0; k < m_.open; ++k) {
+        const uint8_t* const old = (const uint8_t*)(uintptr_t)m_.list[k][0];
+        const uint64_t from = *(const uint64_t*)(old + 0x1D8), size = *(const uint64_t*)(old + 0x1E0) - from;
+        uint8_t* const c = m_.card[m_.made];
+        if (m_.made >= CARDS) abort();
+        memcpy(c, old, sizeof m_.card[0]); memcpy(m_.button[m_.made], (const void*)(uintptr_t)from, (size_t)size);
+        range(c + 0x1D8, m_.button[m_.made++], (size_t)size);
+        m_.list[k][0] = (uint64_t)(uintptr_t)c;
+    }
+    return 0;
+}
 __declspec(dllexport) uint8_t** __fastcall host_create(const uint8_t* manager, uint8_t** object, uint32_t guid) {
     const int64_t n = (int64_t)(*(uint64_t*)(k_.character + 0x20) - *(uint64_t*)(k_.character + 0x18)) / 0x28 - (m_.fault == 3);
     uint8_t* const c = m_.card[m_.made];

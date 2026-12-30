@@ -2,7 +2,7 @@
 
 Macht in Lua verfügbar, was bisher nur das Python des Spiels konnte, und ergänzt eigene Funktionen. Mods schreiben weiter reines Lua.
 
-**Stand 30.12.2026:** Bis Version 13 im Einzelspieler und im Mehrspieler mit zwei Rechnern getestet (Ubisoft-Version, getrennte Teams und Koop), ohne Desync. Neueres ist nur offline getestet. Was offen blieb, steht im [Teststand](docs/functions.md#teststand). Steam lief noch nie.
+**Stand 30.12.2026:** Bis Version 13 im Einzelspieler und im Mehrspieler mit zwei Rechnern getestet (Ubisoft-Version, getrennte Teams und Koop), ohne Desync. Neueres (Version 14 bis 16) bisher nur im Einzelspieler. Was offen blieb, steht im [Teststand](docs/functions.md#teststand). Steam lief noch nie.
 
 **Für Modder:** [Eigene Funktionen](docs/functions.md), [Objektliste](docs/object-list.md) und [was vom Python des Spiels kommt](docs/python-functions.md), jeweils mit Beispielen und Teststand.
 

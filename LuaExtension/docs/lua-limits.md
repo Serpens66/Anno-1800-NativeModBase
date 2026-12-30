@@ -12,7 +12,7 @@ Die Spalte „Lösung“ verweist auf:
 
 | Grenze | Heutiger Umweg | Lösung |
 | --- | --- | --- |
-| `getObjectGroupByProperty` liefert nur eigene Objekte der aktiven Session | ObjectIDs durchprobieren, bis 1 Million | fertig, `ext.objects.list`, seit Version 14 auch mit `Property` (nur offline getestet) |
+| `getObjectGroupByProperty` liefert nur eigene Objekte der aktiven Session | ObjectIDs durchprobieren, bis 1 Million | fertig, `ext.objects.list`, seit Version 14 auch mit `Property` |
 | Vorplatzierte Objekte (EditorFlag) fehlen, ihre OID ist für Lua „zu groß“ | String-OID, `bint.lua` | fertig, siehe [OID](object-list.md#oid-in-lua) |
 | Inseln fremder Sessions nur mit vorher gemerktem Kontor | Kontor-Cache | fertig, `ext.objects.list`, `ext.areas.list` |
 | Objekte auf fremden oder unbesiedelten Inseln und in Gebiet 2 geteilter Inseln fehlen | keiner, teils ProfileCounter | fertig, `ext.objects.list` |
@@ -21,8 +21,8 @@ Die Spalte „Lösung“ verweist auf:
 | OID eines gerade gespawnten Objekts unbekannt | eigene Helfer-GUID, danach suchen | fertig, `ext.objects.list` |
 | Position eines Objekts nicht lesbar | keiner | fertig, `ext.objects.list` |
 | Properties nur mit userdata prüfbar, einige Namen fehlen ganz | Werte ungleich 0 prüfen | fertig, `ext.objects.properties` |
-| Gemerkte Objekte aus `ts` antworten für die letzte Abfrage oder liefern nach dem ersten Zugriff falsche Werte. Bei einem gemerkten `Profile` blieb auch `SetCompanyName` ab der zweiten Nutzung ohne Fehler wirkungslos (30.12.2026) | jedes Mal den ganzen Pfad schreiben | [`ext.ts`](functions.md#objekte-aus-ts-aufheben-extts) seit Version 16, Spieltest offen |
-| AssetPools nicht durchlaufbar | GUIDs in ein Helfer-Asset eintragen | fertig, `ext.assets.poolContent`, seit Version 14 auch QuestPools, Textpools und Questlines (nur offline getestet) |
+| Gemerkte Objekte aus `ts` antworten für die letzte Abfrage oder liefern nach dem ersten Zugriff falsche Werte. Bei einem gemerkten `Profile` blieb auch `SetCompanyName` ab der zweiten Nutzung ohne Fehler wirkungslos (30.12.2026) | jedes Mal den ganzen Pfad schreiben | [`ext.ts`](functions.md#objekte-aus-ts-aufheben-extts) seit Version 16 |
+| AssetPools nicht durchlaufbar | GUIDs in ein Helfer-Asset eintragen | fertig, `ext.assets.poolContent`, seit Version 14 auch QuestPools, Textpools und Questlines |
 | `changeGUID` wirkt verzögert und braucht dieselbe Session | bis zu 100 Ticks warten | bleibt, Ende meldet OnObjectGUIDChanged |
 
 ## Textausdrücke und Werte
@@ -81,8 +81,8 @@ Die Spalte „Lösung“ verweist auf:
 | Keine eigenen Fenster aus Lua, höchstens 3 Knöpfe | Vanilla-Fenster überschreiben (`shared_PopUp`) | fertig, `ext.popup`. Drei Knöpfe bleiben die Grenze |
 | Sessionwechsel schließt Fenster ohne Rückmeldung | keiner | fertig für eigene Fenster, `OnClose` mit `nil` |
 | Kein freier Text auf dem Bildschirm | CompanyName | fertig, `ext.popup` und `ext.text.setLabel` |
-| Knöpfe in Meldungen können nur Textausdrücke, kein Lua | Trigger | in Fenstern fertig. In Meldungen mit [`ext.notify`](functions.md#charakter-meldungen-mit-lua-knöpfen) seit Version 15, Spieltest offen |
-| `ActionExecuteScript` verrät nicht, für welchen Spieler der Trigger ausgelöst hat | ein Skript je Spieler oder Umwege über Freischaltungen | [`ext.trigger`](functions.md#spieler-des-triggers-exttrigger) seit Version 15, Spieltest offen |
+| Knöpfe in Meldungen können nur Textausdrücke, kein Lua | Trigger | in Fenstern fertig. In Meldungen mit [`ext.notify`](functions.md#charakter-meldungen-mit-lua-knöpfen) seit Version 15, im Mehrspieler noch nicht getestet |
+| `ActionExecuteScript` verrät nicht, für welchen Spieler der Trigger ausgelöst hat | ein Skript je Spieler oder Umwege über Freischaltungen | [`ext.trigger`](functions.md#spieler-des-triggers-exttrigger) seit Version 15, im Mehrspieler noch nicht getestet |
 
 ## Besitz, Handel, Quests, Sonstiges
 

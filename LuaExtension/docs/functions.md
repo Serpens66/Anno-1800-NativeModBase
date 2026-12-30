@@ -58,7 +58,7 @@ Einige Daten sind keine Listen, sondern durchnummerierte Werte mit eigener Anzah
 
 ## Objekte aus ts aufheben: ext.ts
 
-In Vanilla antwortet ein gemerktes Objekt aus `ts` für das, was zuletzt abgefragt wurde. `ext.ts` funktioniert wie `ts`, aber jedes Objekt daraus darf man behalten. Ab Version 16, im Spiel noch nicht getestet.
+In Vanilla antwortet ein gemerktes Objekt aus `ts` für das, was zuletzt abgefragt wurde. `ext.ts` funktioniert wie `ts`, aber jedes Objekt daraus darf man behalten. Ab Version 16.
 
     local a, b = ts.GetAssetData(1010343), ts.GetAssetData(1010517)
     a.Text                       -- falsch: der Text von 1010517
@@ -127,7 +127,7 @@ Mit Sprungziel, in beliebiger geladener Session:
 
 ### Charakter-Meldungen mit Lua-Knöpfen
 
-Die Meldung mit Porträt, wie bei den Angeboten der Händler (`CharacterNotification` mit `ThirdpartyNotificationButtons`). Ab Version 15, im Spiel noch nicht getestet.
+Die Meldung mit Porträt, wie bei den Angeboten der Händler (`CharacterNotification` mit `ThirdpartyNotificationButtons`). Ab Version 15.
 
     local m = ext.notify{
         Text = "Die Piraten verlangen 10.000 Münzen.",
@@ -145,8 +145,8 @@ Die Meldung mit Porträt, wie bei den Angeboten der Händler (`CharacterNotifica
 | --- | --- |
 | `Text` | freier Text wie bei [`setLabel`](#texte-ändern) oder die GUID eines Textes |
 | `Profile` | Charakter für Porträt und Name |
-| `Buttons` | bis zu vier: `Icon` (Pflicht), `Infotip` (GUID), `OnClick`, `StaysOpen = true` lässt die Meldung nach dem Klick offen |
-| `OnClose` | läuft auch bei Zeitablauf und nach `m.close()`, aber nicht nach einem schließenden Knopf |
+| `Buttons` | bis zu drei, mehr zeigt das Spiel nicht an: `Icon` (Pflicht), `Infotip` (GUID), `OnClick`, `StaysOpen = true` lässt die Meldung nach dem Klick offen |
+| `OnClose` | läuft auch bei Zeitablauf (im Test 30 Sekunden nach dem Erscheinen), beim Laden eines Spielstands und nach `m.close()`, aber nicht nach einem schließenden Knopf |
 | `CloseIf` | nach einem Fehler darin wird sie nicht mehr gefragt |
 | `GUID` | eigenes `Notification`-Asset als Vorlage, zum Beispiel für andere Anzeigedauer, anderen Ton oder Untertitel. Dann sind `Text` und `Profile` freiwillig. Es braucht mindestens so viele Knöpfe, wie `Buttons` hat. Ohne `Buttons` bleiben seine eigenen |
 
@@ -154,14 +154,15 @@ Die Meldung mit Porträt, wie bei den Angeboten der Händler (`CharacterNotifica
 - **Die Funktionen laufen nur auf dem Rechner, der `ext.notify` aufruft.** Änderungen am Spiel deshalb über `ext.mp.send`.
 - **`Participant` und `Peer`** gehen mit `Text` und `Profile`, aber nicht mit Funktionen, denn die lassen sich nicht verschicken. Dann eine Nachricht mit `ext.mp.send` schicken und `ext.notify` in ihrem Empfänger aufrufen. Im Koop bekommt so jeder Partner seine eigene Meldung, und beide können drücken. Der Empfänger der Antwort muss also damit rechnen, dass sie zweimal kommt.
 - **Höchstens acht Meldungen mit freiem Text gleichzeitig**, für alle Mods zusammen. Mit der GUID eines Textes gibt es diese Grenze nicht.
-- **Klicks kommen auch in der Pause an**, wenn `OnFrame` verfügbar ist.
-- **Mehr als zwei Knöpfe:** Das Spiel selbst nutzt nie mehr. Eine Grenze steht nicht im Code, das Aussehen ist aber ungeprüft.
-- **Laden bei offener Meldung:** Die Lua-Funktionen gibt es danach nicht mehr. Sollte die Meldung stehen bleiben, tun ihre Knöpfe nichts.
+- **In der Pause** blendet das Spiel seine Oberfläche samt Meldung aus. Danach ist sie wieder da.
+- **Drei Knöpfe** ragen seitlich etwas über die Meldung hinaus, lassen sich aber normal drücken.
+- **Mehrere Meldungen** zeigt das Spiel nacheinander. Eine wartende gilt schon als offen.
+- **Laden bei offener Meldung:** Das Spiel speichert sie mit, aber ohne den freien Text. Die Erweiterung schließt sie deshalb nach dem Laden (ab 0.16.1). Wird im laufenden Spiel geladen, bleibt der Lua-Zustand erhalten und `OnClose` der alten Meldung läuft noch, dann schon im geladenen Spielstand.
 - **Bestehende Mods** mit Trigger und Firmennamen laufen unverändert weiter.
 
 ## Spieler des Triggers: ext.trigger
 
-Startet ein Trigger oder eine Quest ein Skript mit `ActionExecuteScript`, sagt `ext.trigger()`, für wen. Ein Skript reicht damit für alle Spieler, auch im Mehrspieler. An der XML ändert sich nichts. Ab Version 15, im Spiel noch nicht getestet.
+Startet ein Trigger oder eine Quest ein Skript mit `ActionExecuteScript`, sagt `ext.trigger()`, für wen. Ein Skript reicht damit für alle Spieler, auch im Mehrspieler. An der XML ändert sich nichts. Ab Version 15.
 
     local t = ext.trigger()          -- ganz am Anfang des Skripts, vor dem ersten coroutine.yield()
     if t then
@@ -391,7 +392,7 @@ Liest das Protokoll des Modloaders. Es zeigt die Mods, die beim Spielstart gelad
 
 ### Nur einzelne Felder ändern
 
-`set` ersetzt alles unter diesem Namen. Schreiben zwei Rechner im selben Tick, geht eine der Änderungen verloren. `change` und `add` lassen alles andere stehen. Ab Version 16, im Spiel noch nicht getestet.
+`set` ersetzt alles unter diesem Namen. Schreiben zwei Rechner im selben Tick, geht eine der Änderungen verloren. `change` und `add` lassen alles andere stehen. Ab Version 16.
 
     ext.save.change("Meine_ModID", { stufe = 4 })              -- nur dieses Feld
     ext.save.change("Meine_ModID", { stufe = 5 }, { "alt" })   -- dazu das Feld alt löschen
@@ -584,26 +585,27 @@ Das Ereignis allein sagt also nicht, wer gewonnen hat. Eine Eroberung erkennst d
 
 ## Teststand
 
-Stand 30.12.2026, Ubisoft-Version. Im Spiel lief Version 13, Neues aus Version 14 bis 16 ist nur offline getestet. Geprüft im Einzelspieler und Mehrspieler mit zwei Rechnern (einmal Koop im selben Team, einmal getrennte Teams):
+Stand 30.12.2026, Ubisoft-Version. Bis Version 13 geprüft im Einzelspieler und Mehrspieler mit zwei Rechnern (einmal Koop im selben Team, einmal getrennte Teams). Neues aus Version 14 bis 16 lief im Spiel nur im Einzelspieler:
 
 | Bereich | Im Spiel geprüft | Offen |
 | --- | --- | --- |
 | `ext.text` | Werte, Listen, fremde Objekte, Texte bis 30.000 Zeichen | |
-| `ext.objects` | Properties, Buffs aus Gildenhaus, Rathaus und Schiffs-Items, von einem aktivierten Item, von Geschossen und per `addUpgrade`, von einem Item-Set und von Festen, alle auch nach Speichern und Laden (Statuseffekte ausgenommen) | Buffs durch Forschung, Statuseffekte nach dem Laden, Filter `Property` (Version 14) |
-| `ext.assets` | alle 194 ItemEffectTargetPools stimmen mit den Spieldaten überein, dazu einzelne RewardPools und Templates | die übrigen Pool-Arten nur einzeln oder offline, QuestPools, Textpools und Questlines (Version 14) nur offline |
+| `ext.objects` | Properties, Buffs aus Gildenhaus, Rathaus und Schiffs-Items, von einem aktivierten Item, von Geschossen und per `addUpgrade`, von einem Item-Set und von Festen, alle auch nach Speichern und Laden (Statuseffekte ausgenommen). Filter `Property` mit 367: 565 Objekte, wie einzeln abgefragt | Buffs durch Forschung, Statuseffekte nach dem Laden |
+| `ext.assets` | alle 194 ItemEffectTargetPools und alle 1.269 QuestPools, Textpools und Questlines stimmen mit den Spieldaten überein, dazu einzelne RewardPools und Templates | die übrigen Pool-Arten nur einzeln oder offline |
 | `ext.quests` | 3 laufende Quests | andere Zustände als aktiv |
 | `ext.areas` | 22 Gebiete, Besitzer und Kontor wie im Spiel | Inseln mit Label |
 | `ext.mods` | mit einem Mod | große Modlisten |
-| `ext.save` | 20.000 Zeichen nach Speichern, Neustart und Laden unverändert. Im Koop nach dem Laden auf beiden Rechnern gleich | `change`, `add` und `info.save` |
+| `ext.save` | 20.000 Zeichen nach Speichern, Neustart und Laden unverändert. Im Koop nach dem Laden auf beiden Rechnern gleich. `change`, `add` und `info.save` im Einzelspieler, auch nach Neustart und Laden | `change`, `add` und `info.save` im Mehrspieler |
 | `ext.mp` | eigene Nummer, Mitspieler mit Name und Host, gleichzeitiges Senden von beiden Seiten, bis 9.600 Zeichen, gleicher Zufall, auch nach dem Laden | mehr als zwei Rechner, Verbindungsabbruch |
 | `ext.text.setLabel` | Gebäudename im Baumenü geändert | |
 | `ext.popup` | 1 bis 3 Knöpfe, Sonderzeichen, fett, Ausdrücke, Warteschlange, Pause, Schließen durch Sessionwechsel. Im Koop hat jeder Rechner sein eigenes Fenster | Laden bei offenem Fenster |
 | `ext.inContext` | Objekte, Freischaltungen, Buffs und Fahrbefehle, auch wenn ein Rechner die Session gerade nicht anzeigt | |
 | `ext.objects.setOwner` | hin und zurück, auch in einer nicht angezeigten Session, im Mehrspieler auch zwischen zwei Menschen | |
 | Ereignisse | alle außer den rechts genannten, die neueren nur im Einzelspieler. Im Mehrspieler kamen Pausen, Quests und Besitzerwechsel auf beiden Rechnern gleich oft. `OnGameLoaded` nach einer Änderung nur noch einmal beim Laden | die übrigen neueren im Mehrspieler |
-| `ext.notify` | ohne Ziel, mit Objekt, mit Stelle, Sperre bei Wiederholung. Im Koop sehen beide Partner eine Meldung an den `Participant`, eine an den `Peer` nur dieser Rechner | Sprung des Knopfes in eine andere Session. Alles zu Charakter-Meldungen mit `Text` und `Buttons` |
-| `ext.ts` | | alles |
-| `ext.trigger` | | alles, vor allem ob es immer der Teilnehmer des Triggers ist |
+| `ext.notify` | ohne Ziel, mit Objekt, mit Stelle, Sperre bei Wiederholung. Im Koop sehen beide Partner eine Meldung an den `Participant`, eine an den `Peer` nur dieser Rechner | Sprung des Knopfes in eine andere Session |
+| `ext.notify` mit `Text` und `Buttons` | im Einzelspieler: Text, Porträt, 1 bis 3 Knöpfe, `StaysOpen`, X, `CloseIf`, `close()`, Zeitablauf, Warteschlange, die neunte abgelehnt, Laden bei offener Meldung | `Infotip`, eigene Vorlage mit `GUID`, Mehrspieler |
+| `ext.ts` | im Einzelspieler: Assets, Teilnehmer und 60 Objekte abwechselnd gelesen, immer wie direkt gelesen. Firmenname über ein gemerktes `Profile` zweimal geändert. 10.000 Zugriffe dauern so lange wie mit `ts` (0,016 s) | Mehrspieler |
+| `ext.trigger` | im Einzelspieler: ein Trigger für mehrere Teilnehmer nennt jeden einzeln, Trigger mit Unterbedingungen, Quest | Mehrspieler |
 | `ext.mouse` | liefert Werte an einer Stelle der Karte | verschiedene Stellen, über der Oberfläche |
 | `ext.tradeRoutes` | anlegen, ändern, löschen, Schiff übernehmen und tauschen, Ablehnungen, Speichern und Laden, im Mehrspieler von beiden Rechnern gleichzeitig, auch dieselbe Route. Holz, Öl und Post wurden geladen, gefahren und abgeliefert. Nur im Einzelspieler: Charterroute lesen, Änderung bei fahrendem Schiff und bei offenem Menü | Schiff zwischen zwei Sessions |
 | `ext.mp.call` | `addUpgrade`, `removeUpgrade`, `moveTo`, `kill`, Items setzen und leeren, Ruf ändern, `SetMove`. Ein Buff direkt nach dem Bauen wirkt genau einmal | `ForceBuild` und die beiden Palast-Befehle laufen ohne Fehler, ihre Wirkung ist nicht nachgelesen |

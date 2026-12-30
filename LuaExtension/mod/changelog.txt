@@ -1,3 +1,9 @@
+0.16.1:
+- fixed: after loading a game without restarting it, a button of an old character notification still called its Lua function. Notifications left over from a savegame had lost their text, now they are closed
+- fixed: a character notification without Buttons showed the placeholders of the template
+- ext.notify: up to three buttons instead of four, the game does not show more
+- 0.14 to 0.16 are now tested in the game in single player, multiplayer is still open
+
 0.16.0:
 - ext.ts: works like ts, but its objects may be kept and used later. In the game a kept object answers for whatever was asked last
 - ext.save.change and ext.save.add: change single fields. Changes from several computers in the same tick no longer undo each other

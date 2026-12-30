@@ -20,6 +20,6 @@ An object from `ts` does not know what it stands for. The game keeps one global 
 
 ## Keeping a reference
 
-Store the names and arguments that lead to the object and repeat them from `ts` on every access. This needs no hook. [LuaExtension](../../LuaExtension/README.md) does it as `ext.ts`, with the arguments evaluated before the path begins. It is tested offline with an imitation of the common path, not in the game.
+Store the names and arguments that lead to the object and repeat them from `ts` on every access. This needs no hook. [LuaExtension](../../LuaExtension/README.md) does it as `ext.ts`, with the arguments evaluated before the path begins. Tested in the running Ubisoft game in single player on 2026-12-30: assets, participants and 60 objects read alternately matched direct reads, `SetCompanyName` through a stored `Profile` worked twice, and 10,000 reads took 0.016 s against 0.015 s with `ts`. Not tested in multiplayer or on Steam.
 
 A native fix would have to save and restore the path in all of these functions. The replay in Lua reaches the same result without a change to the game.

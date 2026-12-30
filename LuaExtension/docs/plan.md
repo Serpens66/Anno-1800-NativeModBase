@@ -32,9 +32,9 @@ Ist etwas nicht sicher machbar, steht der Grund hier und es geht mit dem nächst
 | 16 | **Handelsrouten ändern:** `ext.tradeRoutes.set`, `create`, `remove` | im Einzelspieler und Mehrspieler getestet | fertig (Version 11), Öl- und Postrouten im Einzelspieler |
 | 17 | **Vanilla-Befehle im Mehrspieler:** `ext.mp.call` und `ext.mp.callLocal` | im Mehrspieler getestet | fertig (Version 12) |
 | 18 | **Schiffe und Gebäude erzeugen:** `ext.objects.spawn` | im Einzelspieler und Mehrspieler getestet | fertig (Version 13) |
-| 19 | **Property-Filter, QuestPools, Textpools:** `ext.objects.list{ Property = ... }`, `ext.assets.pool` und `poolContent` | im Einzelspieler getestet | offline getestet (Version 14), Spieltest offen |
-| 20 | **Trigger und Charakter-Meldungen:** `ext.trigger`, `ext.notify` mit `Text`, `Profile` und `Buttons` | im Einzelspieler und Mehrspieler getestet | offline getestet (Version 15), Spieltest offen |
-| 21 | **Sicher speichern und Referenzen:** `ext.save.change`, `add`, `info.save`, `ext.ts` | im Einzelspieler und Mehrspieler getestet | offline getestet (Version 16), Spieltest offen |
+| 19 | **Property-Filter, QuestPools, Textpools:** `ext.objects.list{ Property = ... }`, `ext.assets.pool` und `poolContent` | im Einzelspieler getestet | fertig (Version 14) |
+| 20 | **Trigger und Charakter-Meldungen:** `ext.trigger`, `ext.notify` mit `Text`, `Profile` und `Buttons` | im Einzelspieler und Mehrspieler getestet | im Einzelspieler getestet (Version 15), Mehrspieler offen |
+| 21 | **Sicher speichern und Referenzen:** `ext.save.change`, `add`, `info.save`, `ext.ts` | im Einzelspieler und Mehrspieler getestet | im Einzelspieler getestet (Version 16), Mehrspieler offen |
 
 Schritt 11 und 12 haben eine eigene Prüfung des Spielcodes. Sie kommen zuletzt, weil sie am unsichersten sind. Schritt 12 braucht außerdem Schritt 9.
 
@@ -144,6 +144,8 @@ Reihenfolge der Tests:
 | 33 | Mehrspieler: 26, 27 und 29 von beiden Rechnern aus, einer zeigt eine andere Session. Danach Prüfsumme und einige Minuten weiterspielen | gleiche OIDs, kein Desync |
 | 34 | `cmd/pools.lua` ausführen: alle 1.269 QuestPools, Textpools und Questlines gegen `assets.xml`, Property-Filter gegen Einzelabfrage. Ohne Mods, die Pools ändern | `different 0`, beide Zahlen gleich |
 
+34 am 30.12.2026 bestanden: `different 0`, 565 Objekte auf beiden Wegen.
+
 Neu in Version 15:
 
 | Nr. | Test | Erwartet |
@@ -155,6 +157,14 @@ Neu in Version 15:
 | 39 | Ein Trigger je Spieler startet dasselbe Skript, dazu ein Trigger mit Unterbedingungen und eine Quest | `Participant` und `GUID` stimmen |
 | 40 | Mehrspieler: 35 per `ext.mp.send` beim anderen Spieler, 39 für beide Spieler, getrennt und im Koop | gleiche Werte auf beiden Rechnern, kein Desync |
 
+35 bis 39 am 30.12.2026 im Einzelspieler gelaufen. Dabei gefunden und in 0.16.1 behoben:
+
+- Das Spiel zeigt höchstens drei Knöpfe. Die Höchstzahl ist jetzt drei.
+- Ohne `Buttons` erschienen die Platzhalter der Vorlage als Knöpfe.
+- Nach dem Laden im laufenden Spiel führte der Knopf einer alten Meldung noch seine Lua-Funktion aus, der Text war „-“. Solche Reste werden jetzt geschlossen.
+
+In der Pause ist die Meldung ausgeblendet, dort lässt sich nichts drücken. Offen aus 36: `Infotip` ansehen und eine eigene Vorlage. 40 steht aus.
+
 Neu in Version 16:
 
 | Nr. | Test | Erwartet |
@@ -162,6 +172,8 @@ Neu in Version 16:
 | 41 | `ext.ts`: zwei Assets, zwei Teilnehmer und zwei Objekte abwechselnd lesen, jeweils mit `ts` direkt vergleichen, einen Firmennamen über ein gemerktes `Profile` zweimal ändern, Zeit für 10.000 Zugriffe messen | immer gleich wie direkt gelesen |
 | 42 | `change`, `add` und `info.save`, danach speichern, neu starten, laden | alle Felder da |
 | 43 | Mehrspieler: beide Rechner im selben Tick mit `change` verschiedene Felder und mit `add` dasselbe Feld | nichts verloren, auf beiden gleich |
+
+41 und 42 am 30.12.2026 im Einzelspieler bestanden, auch nach Neustart und Laden. 43 steht aus.
 
 ## Ungelöstes: was sich lohnt
 
@@ -172,10 +184,10 @@ Stand 30.12.2026. B, C, E und F sind gebaut (Schritt 19 und 20), der Rest ist ei
 | Nr. | Punkt | Vorschlag | Aufwand | Zuerst zu klären |
 | --- | --- | --- | --- | --- |
 | A | Native-Tools im Mehrspieler | Senden, „erster Rechner“, Besitzerwechsel und Shared_Cache mit einem zweiten Rechner prüfen, getrennt und im Koop | klein | nichts, nur Spieltest |
-| B | Objekte nach Property filtern | `ext.objects.list{ Property = 367 }`, die DLL prüft gleich beim Durchlauf. Bisher ein Aufruf je Objekt | klein | gebaut, Spieltest offen |
-| C | QuestPools und Textpools | `ext.assets.poolContent` auch dafür. Das Spiel hat 316 QuestPools, auch verschachtelt, und 945 Textpools | klein bis mittel | gebaut, auch mit Gruppen und Questlines, Spieltest offen |
+| B | Objekte nach Property filtern | `ext.objects.list{ Property = 367 }`, die DLL prüft gleich beim Durchlauf. Bisher ein Aufruf je Objekt | klein | fertig |
+| C | QuestPools und Textpools | `ext.assets.poolContent` auch dafür. Das Spiel hat 316 QuestPools, auch verschachtelt, und 945 Textpools | klein bis mittel | fertig, auch mit Gruppen und Questlines |
 | D | `changeGUID` abwarten | `ext.objects.changeGUID(oid, guid, fertig)`: auch in anderen Sessions, meldet das Ende über `OnObjectGUIDChanged` | klein bis mittel | ob der Befehl sich selbst sendet, wie bisher angenommen |
-| E | Knöpfe in Charakter-Meldungen (`ThirdpartyNotificationButtons`) | `ext.notify` mit freiem Text und Knöpfen, die Lua-Funktionen aufrufen. Ohne Trigger und ohne XML je Kombination. Die Befehle der Knöpfe sind im Spiel freie Texte und lassen sich vor dem Anzeigen setzen | mittel | gebaut, ohne den Umweg über den Firmennamen. Spieltest offen, auch zu mehr als zwei Knöpfen und zum Laden bei offener Meldung |
+| E | Knöpfe in Charakter-Meldungen (`ThirdpartyNotificationButtons`) | `ext.notify` mit freiem Text und Knöpfen, die Lua-Funktionen aufrufen. Ohne Trigger und ohne XML je Kombination. Die Befehle der Knöpfe sind im Spiel freie Texte und lassen sich vor dem Anzeigen setzen | mittel | gebaut, ohne den Umweg über den Firmennamen. Im Einzelspieler getestet, Mehrspieler offen |
 | F | Spieler eines Triggers im Skript | `ActionExecuteScript` kennt den Teilnehmer, gibt ihn aber nicht weiter. Die DLL merkt ihn sich beim Start des Skripts, Lua liest ihn, zum Beispiel als `ext.trigger().Participant` | klein | gebaut, dazu die GUID des Triggers. Im Spiel prüfen, dass es immer der richtige Teilnehmer ist |
 
 ### Erst messen, dann entscheiden

@@ -1273,8 +1273,9 @@ static int notify(int64_t guid, const Place* place) {
    Layouts: Native/Documentation/reverse-engineering/notification-cursor-traderoute-20261229.md.
    The game copies text, portrait and buttons from the asset into every notification it creates, so they are changed in the
    asset only for this moment. What a button does is a text. Ours means nothing to the game, before_command recognizes it. */
-enum { NOTICE_PROPERTY = 0x212, BASE_PROPERTY = 0x20A, CHARACTER_PROPERTY = 0x20C, SETTING_BUTTON = 0x28, NOTICE_BUTTON = 0x78, NOTICE_BUTTONS = 4,
-       NOTICE_LIST = 0x68, NOTICE_ENTRY = 0x10, NOTICE_USED = 0x268, NOTICE_PEER = 0xD4, CLICKS = 32 };
+enum { NOTICE_PROPERTY = 0x212, BASE_PROPERTY = 0x20A, CHARACTER_PROPERTY = 0x20C, SETTING_BUTTON = 0x28, NOTICE_BUTTON = 0x78, NOTICE_BUTTONS = 3,
+       NOTICE_LIST = 0x68, NOTICE_ENTRY = 0x10, NOTICE_USED = 0x268, NOTICE_PEER = 0xD4, NOTICE_TEXT = 0x150, CLICKS = 32,
+       OWN_TEXT = 1500009960, OWN_TEXTS = 8 };         /* as in assets.xml */
 #define NOTICE_WORD L"g_LuaExt_Serp Button("
 typedef struct Click { int64_t key, button; } Click;
 static Click clicks[CLICKS];                    /* guarded by ring_lock */
@@ -1289,17 +1290,42 @@ static void set_wide(const Game* g, uint8_t* s, const wchar_t* text) {
     *(uint64_t*)(s + 0x10) = 0;
     g->append(s, text, wcslen(text));
 }
-/* its entry in the list of waiting and shown notifications, 0: gone */
-static uint8_t* find_notice(const Game* g, int64_t id, int* status) {
+/* Its entry in the list of waiting and shown notifications, 0: gone. Loading a game creates saved ones again with the same
+   id. Those are not ours any more, so the object has to be the same too. */
+static uint8_t* find_notice(const Game* g, int64_t id, int64_t object, int* status) {
     const uint8_t* e;
     const int64_t n = entries(g->notices + NOTICE_LIST, NOTICE_ENTRY, &e);
     *status = n < 0 ? INCONSISTENT : OK;
-    for (int64_t k = 0; k < n; ++k, e += NOTICE_ENTRY) if (ptr(e) && (int32_t)u32(ptr(e) + 8) == id) return (uint8_t*)(uintptr_t)u64(e);
+    for (int64_t k = 0; k < n; ++k, e += NOTICE_ENTRY) if (ptr(e) && (int64_t)u64(e) == object && (int32_t)u32(ptr(e) + 8) == id) return (uint8_t*)(uintptr_t)u64(e);
     return 0;
+}
+/* The k-th notification with one of our texts or buttons, from 0. Also those from a savegame, which nobody looks after */
+static int own_notice(int64_t k, int64_t* id, int64_t* object) {
+    static const size_t word = sizeof NOTICE_WORD / 2 - 1;
+    const uint8_t *e, *b;
+    int64_t n;
+    Game g;
+    if (k < 0 || !find_game(&g)) return BAD_CALL;
+    if (!script_thread(&g)) return WRONG_THREAD;
+    if (!g.notices) return NOT_LOADED;
+    if ((n = entries(g.notices + NOTICE_LIST, NOTICE_ENTRY, &e)) < 0) return INCONSISTENT;
+    for (; n > 0; --n, e += NOTICE_ENTRY) {
+        const uint8_t* const notice = ptr(e);
+        int ours;
+        if (!notice || ptr(notice) != g.types[NOTICE]) continue;
+        ours = u32(notice + NOTICE_TEXT) - OWN_TEXT < OWN_TEXTS;
+        if (!ours && entries(notice + 0x1D8, NOTICE_BUTTON, &b) > 0 && u64(b + 0x28) > word)
+            ours = !wmemcmp((const wchar_t*)(u64(b + 0x30) >= 8 ? ptr(b + 0x18) : b + 0x18), NOTICE_WORD, word);
+        if (!ours || k--) continue;
+        *id = (int32_t)u32(notice + 8);
+        *object = (int64_t)u64(e);
+        return OK;
+    }
+    return FAILED;
 }
 /* a: GUID, text GUID or 0, profile or 0, own key, number of buttons or -1 for those of the asset, then icon, infotip and
    "stays open" of each button */
-static int show_notice(const Value* a, int n, int64_t* answer) {
+static int show_notice(const Value* a, int n, int64_t* answer, int64_t* shown) {
     const int64_t guid = a[0].i, text = a[1].i, profile = a[2].i, count = a[4].i;
     const uint8_t *asset, *holder, *e;
     uint8_t *own, *base, *object = 0, *const t = thread_data(), trace;
@@ -1358,6 +1384,7 @@ static int show_notice(const Value* a, int n, int64_t* answer) {
         return status;
     }
     *(uint16_t*)(object + NOTICE_PEER) = ANY_PEER;
+    *shown = (int64_t)(uintptr_t)object;
     clear_reason(&g);
     trace = t[NO_TRACE];
     t[NO_TRACE] = 0;
@@ -1368,21 +1395,21 @@ static int show_notice(const Value* a, int n, int64_t* answer) {
     return OK;
 }
 /* leave: removes it. Its asset's own command for "no answer" does not run then. -> 1 as long as it is there */
-static int notice_state(int64_t id, int leave, int64_t* open) {
+static int notice_state(int64_t id, int64_t object, int leave, int64_t* open) {
     uint8_t *notice, *const t = thread_data(), trace;
     int status;
     Game g;
     if (id < 0 || id > INT32_MAX || !find_game(&g) || !g.remove) return BAD_CALL;
     if (!script_thread(&g)) return WRONG_THREAD;
     if (!g.notices) return NOT_LOADED;
-    notice = find_notice(&g, id, &status);
+    notice = find_notice(&g, id, object, &status);
     if (notice && leave) {
         if (ptr(notice) != g.types[NOTICE]) return INCONSISTENT;
         notice[NOTICE_USED] = 1;
         trace = t[NO_TRACE];
         __try { g.remove(g.notices, (int32_t)id, 1); }
         __finally { t[NO_TRACE] = trace; }
-        notice = find_notice(&g, id, &status);
+        notice = find_notice(&g, id, object, &status);
     }
     *open = notice != 0;
     return status;
@@ -1957,7 +1984,7 @@ static int __cdecl init(const NmbApi* api) {
 }
 __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe(void) {
     static const NmbModule module = { sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-                                      "serp.luaext", "0.16.0", init };
+                                      "serp.luaext", "0.16.1", init };
     return &module;
 }
 static int active(int id) { return host && groups[id] && host->group_status(groups[id]) == NMB_GROUP_ACTIVE; }
@@ -2651,12 +2678,13 @@ __declspec(dllexport) int __cdecl ext_notify(State* L) {
     return 2;
 }
 /* () -> nothing, or key and button of the next click.
-   (id) or (id, 1 to close it) -> status, 1 while it is there.
-   (GUID, text GUID, profile, key, buttons, icon, infotip, stays open, ...) -> status, id, size of the reason. See show_notice */
+   (k) -> status, id, object. See own_notice.
+   (id, object) or (id, object, 1 to close it) -> status, 1 while it is there.
+   (GUID, text GUID, profile, key, buttons, icon, infotip, stays open, ...) -> status, id, size of the reason, object. See show_notice */
 __declspec(dllexport) int __cdecl ext_notice(State* L) {
     const Value* a = 0;
     const int n = known_host() ? arguments(L, &a) : -1;
-    int64_t answer = 0;
+    int64_t answer = 0, object = 0;
     int status;
     if (n == 0) {
         Click c = {0};
@@ -2668,16 +2696,17 @@ __declspec(dllexport) int __cdecl ext_notice(State* L) {
         push(L, c.button);
         return 2;
     }
-    if (n != 1 && n != 2 && n < 5) return 0;
+    if (n < 1 || n == 4) return 0;
     output_size = 0;
-    __try { status = n < 5 ? notice_state(a[0].i, n == 2 && a[1].i == 1, &answer) : show_notice(a, n, &answer); }
+    __try { status = n == 1 ? own_notice(a[0].i, &answer, &object)
+                   : n < 5 ? notice_state(a[0].i, a[1].i, n == 3 && a[2].i == 1, &answer) : show_notice(a, n, &answer, &object); }
     __except (GetExceptionCode() == CPP_EXCEPTION || GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION
               ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { status = INCONSISTENT; output_size = 0; }
     push(L, status);
     push(L, answer);
-    if (n < 5) return 2;
-    push(L, (int64_t)output_size);
-    return 3;
+    if (n > 4) push(L, (int64_t)output_size);
+    if (n == 1 || n > 4) push(L, object);
+    return n == 1 ? 3 : n < 5 ? 2 : 4;
 }
 /* () -> status, participant, GUID of the trigger, quest. Status 0: no script of an action runs. See before_script */
 __declspec(dllexport) int __cdecl ext_trigger(State* L) {

@@ -898,7 +898,7 @@ end
 ----------------------------------------------------------------------
 local NOTIFY = { GUID = true, OID = true, x = true, y = true, z = true, SessionGUID = true, Participant = true, Peer = true,
     Text = true, Profile = true, Buttons = true, OnClose = true, CloseIf = true }     -- character notifications, see below
-local CARD, CARD_TEXTS, CARD_LIMIT, CARD_BUTTONS = 1500009968, 1500009960, 8, 4   -- as in assets.xml, texts and luaext.c
+local CARD, CARD_TEXTS, CARD_LIMIT, CARD_BUTTONS = 1500009968, 1500009960, 8, 3   -- as in assets.xml, texts and luaext.c. The game shows no fourth button
 local function check_text(s, name)
     if type(s) == "string" and #s <= 4000 and not s:find("\0", 1, true) and balanced(s, "[%[%]]") then return s end
     if math.type(s) then return integer(s, name, 1, 0x7FFFFFFF) end
@@ -942,12 +942,12 @@ local function check_notify(n)
     r.card = true
     r.Text = n.Text ~= nil and check_text(n.Text, "Text") or nil
     r.Profile = n.Profile and integer(n.Profile, "Profile", 1, 0x7FFFFFFF)
-    r.Buttons = n.Buttons ~= nil and check_buttons(n.Buttons) or nil
+    r.Buttons = n.Buttons ~= nil and check_buttons(n.Buttons) or n.GUID == nil and {} or nil     -- those of our template are only placeholders
     for _, k in ipairs{ "OnClose", "CloseIf" } do
         if n[k] ~= nil and type(n[k]) ~= "function" then error(k .. " must be a function", 0) end
         r[k] = n[k]
     end
-    if (n.Participant or n.Peer) and (r.Buttons or r.OnClose or r.CloseIf) then
+    if (n.Participant or n.Peer) and (r.Buttons and #r.Buttons > 0 or r.OnClose or r.CloseIf) then
         error("functions stay on this computer: send a message with ext.mp.send and call ext.notify in its receiver", 0)
     end
     return r
@@ -957,9 +957,23 @@ end
 local cards, card_key = {}, 0
 local listen                            -- see ext.popup
 local function card_error(why) pcall(ext.on_error, "notify", why) end
+-- A savegame keeps open notifications, but neither their text nor their functions. Closes those nobody looks after
+local function close_leftovers()
+    local k = 0
+    while true do
+        local status, id, object = dll.ext_notice(k)
+        if status ~= 1 then return end
+        local known = false
+        for _, c in pairs(cards) do known = known or c.id == id and c.object == object end
+        local s, open = 1, 1
+        if not known then s, open = dll.ext_notice(id, object, 1) end
+        if s ~= 1 or open == 1 then k = k + 1 end
+    end
+end
 local function show_card(n)
     local ok, why = load_dll()
     if not ok then return nil, why end
+    close_leftovers()                   -- they would show the new text
     if n.Buttons and #n.Buttons > 0 and dll.ext_watch(34, 1) ~= 1 then
         return nil, "buttons need NativeModBase (it is missing, or it rejected this part)"
     end
@@ -978,19 +992,19 @@ local function show_card(n)
     for _, b in ipairs(n.Buttons or {}) do
         for _, v in ipairs{ b.Icon, b.Infotip, b.StaysOpen } do values[#values + 1] = v end
     end
-    local status, id, size = dll.ext_notice(n.GUID, guid or 0, n.Profile or 0, key, n.Buttons and #n.Buttons or -1, table.unpack(values))
+    local status, id, size, object = dll.ext_notice(n.GUID, guid or 0, n.Profile or 0, key, n.Buttons and #n.Buttons or -1, table.unpack(values))
     if status == 0 then return nil, "the game did not show it" .. (size > 0 and ": " .. read(size) or ""), true end
     if status ~= 1 then
         return nil, status == -8 and "no character notification with this GUID, or it has too few buttons (is the mod Serp_LuaExtension active?)"
             or status == -6 and "unexpected data in the game" or REASONS[status] or REASONS[-2]
     end
     if slot or n.Buttons or n.OnClose or n.CloseIf then
-        cards[key] = { id = id, slot = slot, buttons = n.Buttons or {}, OnClose = n.OnClose, CloseIf = n.CloseIf }
+        cards[key] = { id = id, object = object, slot = slot, buttons = n.Buttons or {}, OnClose = n.OnClose, CloseIf = n.CloseIf }
         listen()
     end
     return {
-        isOpen = function() local s, open = dll.ext_notice(id) return s == 1 and open == 1 end,
-        close = function() local s, open = dll.ext_notice(id, 1) return s == 1 and open == 0 end,
+        isOpen = function() local s, open = dll.ext_notice(id, object) return s == 1 and open == 1 end,
+        close = function() local s, open = dll.ext_notice(id, object, 1) return s == 1 and open == 0 end,
     }
 end
 -- Runs with every tick and, if possible, also during pause
@@ -1012,11 +1026,11 @@ local function look_after_cards()
     table.sort(keys)
     for _, key in ipairs(keys) do
         local c = cards[key]
-        local status, open = dll.ext_notice(c.id)
+        local status, open = dll.ext_notice(c.id, c.object)
         if status == 1 and open == 1 and c.CloseIf and not c.done then
             local ok, result = pcall(c.CloseIf)
             if not ok then c.CloseIf = nil card_error(result) end      -- once is enough
-            if ok and result then status, open = dll.ext_notice(c.id, 1) end
+            if ok and result then status, open = dll.ext_notice(c.id, c.object, 1) end
         end
         if status == 1 and open == 0 or status == -6 then
             cards[key] = nil
@@ -1844,6 +1858,7 @@ ext.lost = 0   -- events dropped because more than 4096 were waiting
 -- Delivers waiting events. Runs by itself every game tick, more often is harmless.
 function ext.poll()
     pump()
+    if dll then close_leftovers() end
     if not next(lists) then return end
     tick = tick + 1
     local by_python = false

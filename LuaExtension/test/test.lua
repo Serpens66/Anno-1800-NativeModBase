@@ -999,6 +999,8 @@ do
     -- a button without a function, buttons removed, those of the asset kept
     shows{ Text = "a", Profile = 1, Buttons = { { Icon = 1 } }, OnClose = said("no") } host.click(0, 0, 0) ext.poll() is(#log, 4)
     a = shows{ GUID = 1500009968, Buttons = {} } is(host.card(0, 0x150), 10) is(host.card(0, 0x15C), 11) is(host.card(0, 0x164), 7) a.close()
+    a = shows{ Text = "a", Profile = 1 } is(host.template(), 1) is(host.card(0, 0x1D8), host.card(0, 0x1E0), "no placeholders") a.close() ext.poll()
+    a = shows{ GUID = 1500009968, Text = "a" } is(host.card(0, 0x1D8) ~= host.card(0, 0x1E0), true, "those of the template") a.close() ext.poll()
     a = shows{ GUID = 1500009968, OnClose = said("e") } is(button(0, 3, 0) & 255, 0) a.close() ext.poll() is(log[5], "e")
     -- closing by itself
     local done, asked = false, 0
@@ -1013,7 +1015,16 @@ do
     host.click(0, 0, 0) ext.poll() is(open(), 1) is(host.card(0, 0x164), 2) is(ext.text.label(host.card(0, 0x150)), "b")
     -- all gone, as after loading a game
     fresh() ext.poll() is(log[7], "f")
+    -- loading a game keeps the notifications with their ids. Their functions belong to the game before
+    fresh() log[8] = nil
+    a = shows{ Text = "a", Profile = 1, Buttons = { { Icon = 1, OnClick = said("old") } }, OnClose = said("lost") }
+    b = shows{ Text = "b", Profile = 1 } c = shows{ Text = 12, Profile = 1 } is(open(), 3)
+    host.reload() is(a.isOpen(), false) is(b.isOpen(), false) is(open(), 3) is(b.close(), true) is(open(), 3, "not that of the savegame")
+    ext.poll() is(open(), 1, "only the foreign one stays") is(log[8], "lost") ext.poll() is(#log, 8) is(open(), 1)
+    fresh() ext.poll() b = shows{ Text = 5, Profile = 1, Buttons = { { Icon = 1 } } } ext.poll() is(open(), 1, "known") host.reload()
+    a = shows{ Text = "n", Profile = 1 } is(open(), 1, "closed before a new one") is(a.isOpen(), true) is(host.card(0, 0x150), 1500009960)
     -- too many
+    fresh() ext.poll()
     for i = 1, 8 do is(type(shows{ Text = "t" .. i, Profile = 1 }), "table") end
     r, why = shows{ Text = "t9", Profile = 1 } is(r, nil) is(why:match("^already 8") ~= nil, true) is(open(), 8) is(type(shows{ Text = 5, Profile = 1 }), "table")
     fresh() ext.poll() is(type(shows{ Text = "t9", Profile = 1 }), "table") is(host.card(0, 0x150), 1500009960)
@@ -1032,9 +1043,9 @@ do
     for _, n in ipairs{ { Text = "a" }, { Profile = 1 }, { Buttons = {} }, { Text = "[", Profile = 1 }, { Text = ("x"):rep(4001), Profile = 1 }, { Text = "a\0", Profile = 1 }, { Text = 0, Profile = 1 },
         { Text = true, Profile = 1 }, { Text = "a", Profile = 0 }, { Text = "a", Profile = 1, OID = 5 }, { Text = "a", Profile = 1, SessionGUID = 1, x = 1, z = 1 },
         { Text = "a", Profile = 1, Buttons = 5 }, { Text = "a", Profile = 1, Buttons = { 5 } }, { Text = "a", Profile = 1, Buttons = { {} } }, { Text = "a", Profile = 1, Buttons = { { Icon = 1, Text = "x" } } },
-        { Text = "a", Profile = 1, Buttons = { { Icon = 1, OnClick = 5 } } }, { Text = "a", Profile = 1, Buttons = { { Icon = 1 }, { Icon = 1 }, { Icon = 1 }, { Icon = 1 }, { Icon = 1 } } },
+        { Text = "a", Profile = 1, Buttons = { { Icon = 1, OnClick = 5 } } }, { Text = "a", Profile = 1, Buttons = { { Icon = 1 }, { Icon = 1 }, { Icon = 1 }, { Icon = 1 } } },
         { Text = "a", Profile = 1, Buttons = { a = 1 } }, { Text = "a", Profile = 1, OnClose = 1 }, { Text = "a", Profile = 1, CloseIf = 1 },
-        { Text = "a", Profile = 1, Peer = 0, Buttons = {} }, { Text = "a", Profile = 1, Participant = 0, OnClose = print }, { Text = "a", Profile = 1, Peer = 0, CloseIf = print } } do
+        { Text = "a", Profile = 1, Peer = 0, Buttons = { { Icon = 1 } } }, { Text = "a", Profile = 1, Participant = 0, OnClose = print }, { Text = "a", Profile = 1, Peer = 0, CloseIf = print } } do
         r, why = shows(n) is(r, nil) is(type(why), "string") is(open(), 0)
     end
     -- text and portrait may travel to another computer

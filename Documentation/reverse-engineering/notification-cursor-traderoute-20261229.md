@@ -190,4 +190,12 @@ Static read of both builds, Ubisoft / Steam. Not checked in the running game.
 - Asset: property `0x212` Notification holds the inner asset at `+0x10` of its settings. There `0x20A` BaseNotification has the text GUID at `+0x18` and the text group at `+0x1C`. `0x20C` CharacterNotification has the profile at `+0x10`, the female text group at `+0x38` and the female text at `+0x3C`.
 - Create copies text, profile and buttons into the object. Changing the asset only during this call therefore affects only the new notification.
 
-Open: behaviour of an open notification in a savegame, and the look of more than two buttons.
+Seen in the running Ubisoft game in single player on 2026-12-30:
+
+- With four buttons in the object the view showed three. Three buttons stick out a little at both sides and all react to clicks.
+- During the normal pause the interface is hidden, including the notification.
+- An open notification is part of the savegame, with its text GUID and its button texts. After loading it has the same id. Text set at runtime for that GUID is lost.
+- Loading within a running game does not reset the Lua state. A script that knows a notification only by its id therefore takes the loaded one for its own. LuaExtension compares the object address as well, which was different after loading. An equal address by chance is not excluded.
+- Without an answer the character notification of LuaExtension disappeared after about 30 seconds on screen (one observation). Its asset has NotificationMinDisplayTime 30000 and DisplayTimeout 60000.
+
+Open: multiplayer, and all of this on Steam.
