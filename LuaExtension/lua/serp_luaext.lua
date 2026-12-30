@@ -581,6 +581,7 @@ end
 -- AreaID and IslandID are nil outside of islands, OID is nil if there is no object. Differs between computers.
 function ext.mouse()
     local r, why = look(9, 0)
+    if why == "not available before a game is loaded" then why = "no session is shown (world map, or no game is loaded)" end
     if not r then return nil, why end
     local x, y, z = unpack("<fff", pack("<I4I4I4", r[5], r[6], r[7]))
     local area = r[3] ~= 0 and r[3] or nil
@@ -1988,7 +1989,7 @@ function popup.pressed(button) if shown then popup_done(button) end end
 ----------------------------------------------------------------------
 local game = {}
 ext.game = game
-local running, games_seen = false, 0
+local running, games_seen, resumed = false, 0, false
 local starts, ends, threads, thread_number = {}, {}, {}, 0
 local function put_entry(list, name, f)      -- true if the name is new
     for _, e in ipairs(list) do if e.name == name then e.f = f return false end end
@@ -2023,6 +2024,7 @@ local function run_thread(where, f, ...)
 end
 -- discard: the waiting events still belong to the game that ends
 local function finish(discard)
+    resumed = false
     if running then
         running = false
         for _, e in ipairs({ table.unpack(ends) }) do
@@ -2040,14 +2042,17 @@ end
 function look_for_game()
     if not dll.ext_game then return end
     local count, new = dll.ext_game()
-    if not count or count == games_seen then return end
+    if not count or count == games_seen and not (resumed and not running and count > 0) then return end
+    local again = count == games_seen
     if running then finish(false) end   -- the end went unnoticed. Otherwise all there is belongs to the new game already
-    games_seen, running = count, { NewGame = new == 1 }
-    for _, e in ipairs({ table.unpack(starts) }) do run_thread("onStart " .. e.name, e.f, { NewGame = running.NewGame }) end
+    games_seen, resumed, running = count, false, { NewGame = new == 1 and not again, Resumed = again }
+    for _, e in ipairs({ table.unpack(starts) }) do run_thread("onStart " .. e.name, e.f, { NewGame = running.NewGame, Resumed = running.Resumed }) end
 end
 -- Leaving a game, also by loading another one, closes its interface: state 63, maybe 171, then 170. Seen nowhere else.
+-- The title screen only hides a single player game. "Continue" brings it back without loading, state 60 comes then as well.
 local leaving, leave_hooked = false, false
 local function on_leave(state)
+    if state == 60 then resumed = not running end        -- the next tick starts it, unless a game was loaded anyway
     if state == 170 and leaving then leaving = false finish(true)
     elseif state ~= 171 then leaving = state == 63 end
 end
@@ -2069,14 +2074,14 @@ local function ready()
     if generation == 0 then ext.start() end
     return true
 end
--- f({ NewGame }) runs once for every game, also for the one that runs already. It is a thread and may wait.
+-- f({ NewGame, Resumed }) runs once for every game, also for the one that runs already, and again after the title screen. It is a thread and may wait.
 -- The same name replaces the function without running it again, so the script may be started any number of times.
 function game.onStart(name, f)
     check_entry(name, f)
     local ok, why = ready()
     if not ok then return nil, why end
     look_for_game()
-    if put_entry(starts, name, f) and running then run_thread("onStart " .. name, f, { NewGame = running.NewGame }) end
+    if put_entry(starts, name, f) and running then run_thread("onStart " .. name, f, { NewGame = running.NewGame, Resumed = running.Resumed }) end
     return true
 end
 -- f() runs when the game is left. Only tidy up Lua here, the world is about to vanish.

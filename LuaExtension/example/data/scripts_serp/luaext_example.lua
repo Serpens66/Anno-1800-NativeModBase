@@ -1,6 +1,6 @@
 -- Example for Serp_LuaExtension. Copy what you need and use your own names, ModID and GUIDs.
 -- The trigger in assets.xml starts this script on ALL computers of a multiplayer game, whenever a session is entered.
--- Lua variables survive loading another save, so everything below is set up only once per game start.
+-- Lua variables survive loading another save, so everything below is set up only once per start of the program.
 if g_LuaExtExample_Serp then return end
 
 if g_LuaExt_Serp == nil then console.startScript("data/scripts_serp/luaext.lua") end
@@ -23,6 +23,35 @@ local function company(participant)
 end
 
 ----------------------------------------------------------------------
+-- Beginning and end of a game. "islands" belongs to one game: without this part it would still
+-- hold the islands of the old game after the player has loaded another save.
+----------------------------------------------------------------------
+local islands = {}                -- AreaID -> name of the owner, for the window of Alt+1
+
+local function read_islands()
+    local list = {}
+    for _, area in ipairs(ext.areas.list() or {}) do
+        if area.Owner then list[area.AreaID] = company(area.Owner) end
+    end
+    islands = list
+end
+
+-- Runs once for every game, also for the one that is running already. It is a thread, so it may wait.
+ext.game.onStart(MOD, function(e)            -- e.NewGame: true for a new game, false for a loaded one
+    system.waitForGameTimeDelta(1000)        -- the clock starts after "Set sail"
+    read_islands()
+    ext.game.thread(function()               -- like system.start, but it ends with the game
+        while true do
+            system.waitForGameTimeDelta(60000)
+            read_islands()
+        end
+    end)
+end)
+
+-- Runs when the player leaves the game or loads another one. Only tidy up Lua here.
+ext.game.onEnd(MOD, function() islands = {} end)
+
+----------------------------------------------------------------------
 -- Alt+1: read something and show it in a window. Changes nothing in the game.
 ----------------------------------------------------------------------
 function g_LuaExtExample_Serp.look()
@@ -36,11 +65,8 @@ function g_LuaExtExample_Serp.look()
         if guid then lines[#lines + 1] = "<b>[AssetData(" .. guid .. ") Text]</b> (GUID " .. guid .. ")" end
     end
 
-    for _, area in ipairs(ext.areas.list() or {}) do
-        if area.SessionID == mouse.SessionID and area.AreaID == mouse.AreaID and area.Owner then
-            lines[#lines + 1] = ext.text.label(1500009972) .. " " .. company(area.Owner)
-        end
-    end
+    local owner = mouse.AreaID and islands[mouse.AreaID]   -- kept up to date above
+    if owner then lines[#lines + 1] = ext.text.label(1500009972) .. " " .. owner end
 
     local saved = ext.save.get(MOD) or {}
     lines[#lines + 1] = ext.text.label(1500009973) .. " " .. (saved.ships or 0)
@@ -77,6 +103,7 @@ end)
 -- Event: an island gets a new owner. Fires on all computers.
 ----------------------------------------------------------------------
 table.insert(ext.event.OnAreaOwnerChanged, function(e)
+    read_islands()
     -- Only the new owner sees it. Showing something on one computer is fine, changing the game there is not.
     if e.NewOwner == ts.Participants.GetGetCurrentParticipantID() then ext.notify{ GUID = NOTE_ISLAND } end
 end)

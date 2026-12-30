@@ -35,7 +35,7 @@ Ist etwas nicht sicher machbar, steht der Grund hier und es geht mit dem nächst
 | 19 | **Property-Filter, QuestPools, Textpools:** `ext.objects.list{ Property = ... }`, `ext.assets.pool` und `poolContent` | im Einzelspieler getestet | fertig (Version 14) |
 | 20 | **Trigger und Charakter-Meldungen:** `ext.trigger`, `ext.notify` mit `Text`, `Profile` und `Buttons` | im Einzelspieler und Mehrspieler getestet | im Einzelspieler getestet (Version 15), Mehrspieler offen |
 | 21 | **Sicher speichern und Referenzen:** `ext.save.change`, `add`, `info.save`, `ext.ts` | im Einzelspieler und Mehrspieler getestet | im Einzelspieler getestet (Version 16), Mehrspieler offen |
-| 22 | **Spielwechsel:** `ext.game` mit `onStart`, `onEnd` und `thread`, eigenes Aufräumen | im Einzelspieler und Mehrspieler getestet | offline getestet (Version 17), Spieltest offen |
+| 22 | **Spielwechsel:** `ext.game` mit `onStart`, `onEnd` und `thread`, eigenes Aufräumen | im Einzelspieler und Mehrspieler getestet | fertig (Version 17) |
 
 Schritt 11 und 12 haben eine eigene Prüfung des Spielcodes. Sie kommen zuletzt, weil sie am unsichersten sind. Schritt 12 braucht außerdem Schritt 9.
 
@@ -158,7 +158,7 @@ Neu in Version 15:
 | 39 | Ein Trigger je Spieler startet dasselbe Skript, dazu ein Trigger mit Unterbedingungen und eine Quest | `Participant` und `GUID` stimmen |
 | 40 | Mehrspieler: 35 per `ext.mp.send` beim anderen Spieler, 39 für beide Spieler, getrennt und im Koop | gleiche Werte auf beiden Rechnern, kein Desync |
 
-35 bis 39 am 30.12.2026 im Einzelspieler gelaufen. Dabei gefunden und in 0.16.1 behoben:
+40 am 30.12.2026 mit getrennten Teams bestanden, Koop steht aus. 35 bis 39 am selben Tag im Einzelspieler gelaufen. Dabei gefunden und in 0.16.1 behoben:
 
 - Das Spiel zeigt höchstens drei Knöpfe. Die Höchstzahl ist jetzt drei.
 - Ohne `Buttons` erschienen die Platzhalter der Vorlage als Knöpfe.
@@ -174,7 +174,7 @@ Neu in Version 16:
 | 42 | `change`, `add` und `info.save`, danach speichern, neu starten, laden | alle Felder da |
 | 43 | Mehrspieler: beide Rechner im selben Tick mit `change` verschiedene Felder und mit `add` dasselbe Feld | nichts verloren, auf beiden gleich |
 
-41 und 42 am 30.12.2026 im Einzelspieler bestanden, auch nach Neustart und Laden. 43 steht aus.
+41 und 42 am 30.12.2026 im Einzelspieler bestanden, auch nach Neustart und Laden. 43 am selben Tag mit zwei Rechnern bestanden, die Aufrufe lagen aber knapp nacheinander und nicht sicher im selben Tick.
 
 Neu in Version 17:
 
@@ -185,6 +185,8 @@ Neu in Version 17:
 | 46 | Verlassen mit offenem Fenster, wartendem Fenster und offener Meldung | nichts davon im nächsten Spiel, kein `OnClose` |
 | 47 | 44 zusammen mit `shared_LuaMedium` | beide räumen auf, kein Fehler |
 | 48 | Mehrspieler: gemeinsam laden, ein Rechner verlässt | auf beiden je einmal, kein Desync |
+
+44 bis 48 am 30.12.2026 bestanden. Offen sind bei 44 das neue Spiel im Einzelspieler (im Mehrspieler geprüft) und bei 45 die Expedition. Dabei gefunden und behoben: Nach Titelbildschirm und „Fortsetzen“ galt das Spiel weiter als beendet, weil Anno dabei nicht neu lädt. Seitdem gibt es `Resumed`.
 
 ## Ungelöstes: was sich lohnt
 

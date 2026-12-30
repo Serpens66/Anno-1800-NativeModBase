@@ -24,7 +24,7 @@ Add `Serp_LuaExtension` to `ModDependencies` in your modinfo.json. Start your sc
 
     table.insert(ext.event.OnObjectBuilt, function(e) print(e.OID, e.GUID) end)
 
-A small mod to start from is `Serp_LuaExtensionExample`: keys, a window, creating a ship, a notification, a message to all computers, savegame data and an event.
+A small mod to start from is `Serp_LuaExtensionExample`: keys, a window, creating a ship, a notification, a message to all computers, savegame data, an event, and the beginning and end of a game.
 
 - In multiplayer run these lines on all computers, `ActionExecuteScript` does. Otherwise a computer misses the messages of `ext.mp`.
 - Register events only once per start of the program, otherwise they run several times. Lua variables survive loading another save.
@@ -53,7 +53,7 @@ Unterstützt werden die aktuellen Programme von Ubisoft (34203) und Steam (34201
 
 **In eigenen Mods nutzen:** `Serp_LuaExtension` bei `ModDependencies` in der modinfo.json eintragen und die Zeilen von [oben](#use-it-in-your-mod) an den Anfang des Skripts setzen. Im Mehrspieler müssen sie auf allen Rechnern laufen, `ActionExecuteScript` macht das. Ereignisse nur einmal je Programmstart anmelden, denn Lua-Variablen überleben das Laden eines anderen Spielstands. Was zu einem Spiel gehört, in [`ext.game`](docs/functions.md#beginn-und-ende-eines-spiels-extgame) einrichten. Mehr dazu unter [Einbinden](docs/functions.md#einbinden) und [Welcher Rechner ruft auf](docs/functions.md#welcher-rechner-ruft-auf).
 
-**Vorlage:** Der kleine Mod `Serp_LuaExtensionExample` zeigt Tasten, ein Fenster, das Erzeugen eines Schiffs, eine Meldung, eine Nachricht an alle Rechner, Daten im Spielstand und ein Ereignis.
+**Vorlage:** Der kleine Mod `Serp_LuaExtensionExample` zeigt Tasten, ein Fenster, das Erzeugen eines Schiffs, eine Meldung, eine Nachricht an alle Rechner, Daten im Spielstand, ein Ereignis sowie Beginn und Ende eines Spiels.
 
 **Alle Funktionen:** [Eigene Funktionen](docs/functions.md), [Objektliste](docs/object-list.md), [Python-Funktionen und -Ereignisse](docs/python-functions.md)
 

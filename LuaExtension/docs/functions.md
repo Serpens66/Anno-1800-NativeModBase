@@ -153,7 +153,7 @@ Lua gehört zum laufenden Programm, nicht zum Spielstand. Lädt der Spieler ein 
 
     local stand = {}                                       -- gehört zu einem Spiel
 
-    ext.game.onStart("Meine_ModID", function(e)            -- einmal je Spiel, auch für das gerade laufende
+    ext.game.onStart("Meine_ModID", function(e)            -- bei jedem Betreten, auch für das gerade laufende Spiel
         stand = ext.save.get("Meine_ModID") or {}
         if e.NewGame then print("neues Spiel") end
         system.waitForGameTimeDelta(700)                   -- warten ist erlaubt
@@ -173,6 +173,7 @@ Lua gehört zum laufenden Programm, nicht zum Spielstand. Lädt der Spieler ein 
 
 - **`onStart` und `onEnd` dürfen bei jedem Skriptstart aufgerufen werden**, auch bei jedem `SessionEnter`. Derselbe Name ersetzt die Funktion, sie läuft dadurch nicht noch einmal.
 - **`onStart` läuft, sobald das Spiel geladen ist**, also schon vor „Segel setzen“ und vor `OnSessionEnter`. Was erst danach geht, zum Beispiel Freischaltungen, hinter ein `waitForGameTimeDelta`.
+- **Titelbildschirm und „Fortsetzen“:** Im Einzelspieler lädt das Spiel dabei nicht neu, derselbe Stand läuft weiter. `onEnd` läuft trotzdem beim Verlassen und `onStart` beim Fortsetzen erneut, dann mit `e.Resumed = true`. Was nur einmal je Spielstand passieren soll, deshalb in [`ext.save`](#daten-im-spielstand-extsave) vermerken.
 - `onStart` läuft auf jedem Rechner. Änderungen am Spiel wie sonst auch nur über `ext.mp.send` oder in einem Skript, das auf allen Rechnern läuft.
 - **In `onEnd` nur Lua aufräumen.** Die Spielwelt verschwindet gerade, kein `ext.mp.send` und kein `ext.save`. Es darf dort nicht gewartet werden.
 - `thread` läuft sofort bis zum ersten Warten und dann mit den Ticks des Spiels. Fehler darin gehen an `ext.on_error`, statt still zu verschwinden.
@@ -180,7 +181,7 @@ Lua gehört zum laufenden Programm, nicht zum Spielstand. Lädt der Spieler ein 
 - Ob derselbe Spielstand noch einmal geladen wurde oder ein anderer, sagt `ext.game` nicht.
 - Neben `shared_LuaMedium` geht es auch. Dessen `StopAllThreads` beendet beim Verlassen dieselben Threads.
 
-Das Ende erkennt die Erweiterung daran, dass das Spiel seine Oberfläche schließt (`OnLeaveUIState` 63, dann 170). Bleibt das einmal aus, laufen `onEnd` und das Aufräumen direkt vor dem nächsten `onStart`. Ab Version 17, im Spiel noch nicht getestet.
+Das Ende erkennt die Erweiterung daran, dass das Spiel seine Oberfläche schließt (`OnLeaveUIState` 63, dann 170). Bleibt das einmal aus, laufen `onEnd` und das Aufräumen direkt vor dem nächsten `onStart`. Ab Version 17.
 
 ## Fenster: ext.popup
 
@@ -413,6 +414,7 @@ Bei Pools je Region (RegionRewardPool) kommen nur die Einträge der acht Regione
     print(m.x, m.z, m.AreaID, m.OID)
 
 - Felder: `SessionID`, `SessionGUID`, `x`, `y`, `z`, `AreaID`, `IslandID`, `OID`. `AreaID` und `IslandID` sind außerhalb von Inseln `nil`, `OID` ohne Objekt unter dem Zeiger.
+- Auf der Weltkarte kommt `nil` und der Grund, dort ist keine Session zu sehen.
 - Mit dem Ereignis `OnKeyPressed` lassen sich so eigene Werkzeuge bauen.
 - Jeder Rechner hat seinen eigenen Zeiger. Soll daraus etwas im Spiel folgen, die Werte mit `ext.mp.send` verschicken.
 
@@ -682,7 +684,7 @@ Das Ereignis allein sagt also nicht, wer gewonnen hat. Eine Eroberung erkennst d
 
 ## Teststand
 
-Stand 30.12.2026, Ubisoft-Version. Bis Version 13 geprüft im Einzelspieler und Mehrspieler mit zwei Rechnern (einmal Koop im selben Team, einmal getrennte Teams). Neues aus Version 14 bis 16 lief im Spiel nur im Einzelspieler:
+Stand 30.12.2026, Ubisoft-Version. Bis Version 13 geprüft im Einzelspieler und Mehrspieler mit zwei Rechnern (einmal Koop im selben Team, einmal getrennte Teams). Version 14 bis 17 im Einzelspieler und mit zwei Rechnern in getrennten Teams, nicht im Koop:
 
 | Bereich | Im Spiel geprüft | Offen |
 | --- | --- | --- |
@@ -692,7 +694,7 @@ Stand 30.12.2026, Ubisoft-Version. Bis Version 13 geprüft im Einzelspieler und 
 | `ext.quests` | 3 laufende Quests | andere Zustände als aktiv |
 | `ext.areas` | 22 Gebiete, Besitzer und Kontor wie im Spiel | Inseln mit Label |
 | `ext.mods` | mit einem Mod | große Modlisten |
-| `ext.save` | 20.000 Zeichen nach Speichern, Neustart und Laden unverändert. Im Koop nach dem Laden auf beiden Rechnern gleich. `change`, `add` und `info.save` im Einzelspieler, auch nach Neustart und Laden | `change`, `add` und `info.save` im Mehrspieler |
+| `ext.save` | 20.000 Zeichen nach Speichern, Neustart und Laden unverändert. Im Koop nach dem Laden auf beiden Rechnern gleich. `change`, `add` und `info.save` auch nach Neustart und Laden. Im Mehrspieler haben beide Rechner kurz nacheinander verschiedene Felder geändert und je sechsmal dasselbe Feld erhöht: nichts ging verloren, beide gleich, auch nach gemeinsamem Laden | `change` von beiden Rechnern nachweislich im selben Tick |
 | `ext.mp` | eigene Nummer, Mitspieler mit Name und Host, gleichzeitiges Senden von beiden Seiten, bis 9.600 Zeichen, gleicher Zufall, auch nach dem Laden | mehr als zwei Rechner, Verbindungsabbruch |
 | `ext.text.setLabel` | Gebäudename im Baumenü geändert | |
 | `ext.popup` | 1 bis 3 Knöpfe, Sonderzeichen, fett, Ausdrücke, Warteschlange, Pause, Schließen durch Sessionwechsel. Im Koop hat jeder Rechner sein eigenes Fenster | Laden bei offenem Fenster |
@@ -700,10 +702,10 @@ Stand 30.12.2026, Ubisoft-Version. Bis Version 13 geprüft im Einzelspieler und 
 | `ext.objects.setOwner` | hin und zurück, auch in einer nicht angezeigten Session, im Mehrspieler auch zwischen zwei Menschen | |
 | Ereignisse | alle außer den rechts genannten, die neueren nur im Einzelspieler. Im Mehrspieler kamen Pausen, Quests und Besitzerwechsel auf beiden Rechnern gleich oft. `OnGameLoaded` nach einer Änderung nur noch einmal beim Laden | die übrigen neueren im Mehrspieler |
 | `ext.notify` | ohne Ziel, mit Objekt, mit Stelle, Sperre bei Wiederholung. Im Koop sehen beide Partner eine Meldung an den `Participant`, eine an den `Peer` nur dieser Rechner | Sprung des Knopfes in eine andere Session |
-| `ext.notify` mit `Text` und `Buttons` | im Einzelspieler: Text, Porträt, 1 bis 3 Knöpfe, `StaysOpen`, X, `CloseIf`, `close()`, Zeitablauf, Warteschlange, die neunte abgelehnt, Laden bei offener Meldung | `Infotip`, eigene Vorlage mit `GUID`, Mehrspieler |
-| `ext.ts` | im Einzelspieler: Assets, Teilnehmer und 60 Objekte abwechselnd gelesen, immer wie direkt gelesen. Firmenname über ein gemerktes `Profile` zweimal geändert. 10.000 Zugriffe dauern so lange wie mit `ts` (0,016 s) | Mehrspieler |
-| `ext.game` | die Zustände 63 und 170 kamen in 6 von 6 Fällen beim Verlassen oder Laden, sonst nie (Einzelspieler) | alles andere, nur offline getestet |
-| `ext.trigger` | im Einzelspieler: ein Trigger für mehrere Teilnehmer nennt jeden einzeln, Trigger mit Unterbedingungen, Quest | Mehrspieler |
+| `ext.notify` mit `Text` und `Buttons` | im Einzelspieler: Text, Porträt, 1 bis 3 Knöpfe, `StaysOpen`, X, `CloseIf`, `close()`, Zeitablauf, Warteschlange, die neunte abgelehnt, Laden bei offener Meldung. Im Mehrspieler aus einem Empfänger auf beiden Rechnern gezeigt, der Knopf lief nur auf dem Rechner, auf dem er gedrückt wurde | `Infotip`, eigene Vorlage mit `GUID` |
+| `ext.ts` | im Einzelspieler: Assets, Teilnehmer und 60 Objekte abwechselnd gelesen, immer wie direkt gelesen. Firmenname über ein gemerktes `Profile` zweimal geändert. 10.000 Zugriffe dauern so lange wie mit `ts` (0,016 s). Im Mehrspieler nur gemerkte Assets gelesen | Teilnehmer und Objekte im Mehrspieler |
+| `ext.game` | im Einzelspieler: Anno starten und laden, aus dem laufenden Spiel einen anderen Stand laden, Titelbildschirm mit „Fortsetzen“ und mit anderem Stand. Jedes Mal genau ein Ende und ein Beginn, auch neben `shared_LuaMedium`. Offene Meldung und wartende Fenster waren danach weg. Kein Ende bei Weltkarte, Sessionwechsel, Handelsrouten, Optionen, Pausenmenü und Postkartenansicht. Im Mehrspieler: neues Spiel, gemeinsames Laden, ein Rechner verlässt und der andere spielt weiter | neues Spiel im Einzelspieler, Expedition, Szenario |
+| `ext.trigger` | im Einzelspieler: ein Trigger für mehrere Teilnehmer nennt jeden einzeln, Trigger mit Unterbedingungen, Quest. Im Mehrspieler nannte der Trigger auf beiden Rechnern dieselben Teilnehmer in derselben Reihenfolge | |
 | `ext.mouse` | liefert Werte an einer Stelle der Karte | verschiedene Stellen, über der Oberfläche |
 | `ext.tradeRoutes` | anlegen, ändern, löschen, Schiff übernehmen und tauschen, Ablehnungen, Speichern und Laden, im Mehrspieler von beiden Rechnern gleichzeitig, auch dieselbe Route. Holz, Öl und Post wurden geladen, gefahren und abgeliefert. Nur im Einzelspieler: Charterroute lesen, Änderung bei fahrendem Schiff und bei offenem Menü | Schiff zwischen zwei Sessions |
 | `ext.mp.call` | `addUpgrade`, `removeUpgrade`, `moveTo`, `kill`, Items setzen und leeren, Ruf ändern, `SetMove`. Ein Buff direkt nach dem Bauen wirkt genau einmal | `ForceBuild` und die beiden Palast-Befehle laufen ohne Fehler, ihre Wirkung ist nicht nachgelesen |

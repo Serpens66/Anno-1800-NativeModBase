@@ -162,8 +162,16 @@ do  -- beginning and end of a game
     leave(8, 171, 170, 59, 63, 8, 170, 63, 171) is(G.isRunning(), true) leave(170) is(said(), "end") is(G.isRunning(), false)
     game_tick() game_tick() is(said(), "") leave(63, 170) is(said(), "", "only once") is(select(2, G.thread(print)), "no game is running")
     host.change(10, 1, 0) game_tick() is(said(), "Atrue btrue ctrue")
+    -- title screen and "Continue": the same game comes back without loading
+    game_tick() game_tick() game_tick() said() leave(60) game_tick() is(said(), "", "after Set sail, it runs already")
+    leave(63, 171, 170) is(said(), "end") game_tick() is(G.isRunning(), false)
+    local how G.onStart("a", function(e) how = tostring(e.NewGame) .. tostring(e.Resumed) add("A")(e) end)
+    leave(82, 184, 173, 59, 60, 191) is(said(), "", "not inside the event") game_tick() is(said(), "Afalse bfalse cfalse") is(how, "falsetrue")
+    game_tick() game_tick() game_tick() said()
+    -- title screen and another save
+    leave(63, 171, 170) said() host.change(10, 1, 0) leave(60) game_tick() is(said(), "Atrue btrue ctrue") is(how, "truefalse") game_tick() game_tick() game_tick() is(said(), "b2 b3")
     -- the end went unnoticed
-    host.change(10, 0, 0) game_tick() is(said(), "end Afalse bfalse cfalse", "b2 belongs to the game before") game_tick() game_tick() game_tick() said()
+    host.change(10, 0, 0) game_tick() is(said(), "end Afalse bfalse cfalse") game_tick() game_tick() game_tick() said()
     -- errors stay inside
     local n = #errors
     G.onStart("bad", function() error("x") end) G.onEnd("bad", function() error("y") end) G.thread(function() coroutine.yield() error("z") end) game_tick() game_tick()
@@ -824,7 +832,7 @@ is(r.SessionID, 2) is(r.SessionGUID, 180023) is(r.x, 18.5) is(r.y, 2.0) is(r.z, 
 world(1) r = ext.mouse() is(r.AreaID, nil, "small number, no island") is(r.IslandID, nil)
 world(2) is(ext.mouse().AreaID, nil) world(6) is(ext.mouse().AreaID, nil)
 world(3) r = ext.mouse() is(r.AreaID, nil) is(r.OID, 0x260200000006) world(4) is(ext.mouse().OID, nil)
-world(5) is(select(2, ext.mouse()), "not available before a game is loaded")
+world(5) is(select(2, ext.mouse()), "no session is shown (world map, or no game is loaded)")
 host.world(1) is(select(2, ext.mouse()):match("^not possible") ~= nil, true)
 
 -- trade routes
