@@ -4538,6 +4538,25 @@ template<const char (&Hash)[65], bool Paired = false> struct SquadTaskVtable {
     inline static constexpr Field<Tag,std::uintptr_t> cleanup{layout, 0x8}; // ptr
     inline static constexpr Field<Tag,std::uintptr_t> type{layout, 0x20}; // ptr
 };
+// simulation.def | Both | residence-path-desync-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct StepGroup {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x39)
+                                                 : Layout<Tag>{Hash, 0x39};
+    inline static constexpr Field<Tag,std::uintptr_t> first{layout, 0x10}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> last{layout, 0x18}; // ptr
+    inline static constexpr Field<Tag,std::uintptr_t> displayed{layout, 0x30}; // ptr
+    inline static constexpr Field<Tag,std::uint8_t> closingArmed{layout, 0x38}; // u8
+};
+// simulation.def | Both | residence-path-desync-20261230.md
+template<const char (&Hash)[65], bool Paired = false> struct StepSession {
+    static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
+    struct Tag;
+    inline static constexpr auto layout = Paired ? Layout<Tag>::paired(0x9)
+                                                 : Layout<Tag>{Hash, 0x9};
+    inline static constexpr Field<Tag,std::uint8_t> finished{layout, 0x8}; // u8
+};
 // simulation.def | Both | economy-storage.md
 template<const char (&Hash)[65], bool Paired = false> struct StorageVtable {
     static_assert(&Hash == &profiles::ubisoft34203 || &Hash == &profiles::steam34201, "Unsupported profile");
@@ -5970,6 +5989,10 @@ using SquadMoveResult = detail::SquadMoveResult<profiles::ubisoft34203, true>;
 static_assert(SquadMoveResult::layout.extent > 0);
 using SquadTaskVtable = detail::SquadTaskVtable<profiles::ubisoft34203, true>;
 static_assert(SquadTaskVtable::layout.extent > 0);
+using StepGroup = detail::StepGroup<profiles::ubisoft34203, true>;
+static_assert(StepGroup::layout.extent > 0);
+using StepSession = detail::StepSession<profiles::ubisoft34203, true>;
+static_assert(StepSession::layout.extent > 0);
 using StorageVtable = detail::StorageVtable<profiles::ubisoft34203, true>;
 static_assert(StorageVtable::layout.extent > 0);
 using TakeoverArea = detail::TakeoverArea<profiles::ubisoft34203, true>;
@@ -7001,6 +7024,10 @@ using SquadMoveResult = detail::SquadMoveResult<profiles::ubisoft34203>;
 static_assert(SquadMoveResult::layout.extent > 0);
 using SquadTaskVtable = detail::SquadTaskVtable<profiles::ubisoft34203>;
 static_assert(SquadTaskVtable::layout.extent > 0);
+using StepGroup = detail::StepGroup<profiles::ubisoft34203>;
+static_assert(StepGroup::layout.extent > 0);
+using StepSession = detail::StepSession<profiles::ubisoft34203>;
+static_assert(StepSession::layout.extent > 0);
 using StorageVtable = detail::StorageVtable<profiles::ubisoft34203>;
 static_assert(StorageVtable::layout.extent > 0);
 using TakeoverArea = detail::TakeoverArea<profiles::ubisoft34203>;
@@ -8033,6 +8060,10 @@ using SquadMoveResult = detail::SquadMoveResult<profiles::steam34201>;
 static_assert(SquadMoveResult::layout.extent > 0);
 using SquadTaskVtable = detail::SquadTaskVtable<profiles::steam34201>;
 static_assert(SquadTaskVtable::layout.extent > 0);
+using StepGroup = detail::StepGroup<profiles::steam34201>;
+static_assert(StepGroup::layout.extent > 0);
+using StepSession = detail::StepSession<profiles::steam34201>;
+static_assert(StepSession::layout.extent > 0);
 using StorageVtable = detail::StorageVtable<profiles::steam34201>;
 static_assert(StorageVtable::layout.extent > 0);
 using TakeoverArea = detail::TakeoverArea<profiles::steam34201>;

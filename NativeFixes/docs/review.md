@@ -1,6 +1,6 @@
 # NativeFixes decision register
 
-Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd1638374d43200 (0.2.0). The Flak and LineOfSight entries reflect local changes in 0.3.0 through 0.8.0, FirstModPass those in 0.9.0, TakeoverDontTouch those in 0.10.0, TakeoverModuleLinks those in 0.11.0. Start with the [current configuration](../NativeFixes.ini), [registration](../NativeFixes.cpp), [policy](../fixes.h) and host operations below. The [historical report map](../../Documentation/reverse-engineering/nativefixes-vanilla-review-20261214.md) predates the LOS default change and the menu extension.
+Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd1638374d43200 (0.2.0). The Flak and LineOfSight entries reflect local changes in 0.3.0 through 0.8.0, FirstModPass those in 0.9.0, TakeoverDontTouch those in 0.10.0, TakeoverModuleLinks those in 0.11.0, StepOrder and LoadingPause those in 0.12.0. Start with the [current configuration](../NativeFixes.ini), [registration](../NativeFixes.cpp), [policy](../fixes.h) and host operations below. The [historical report map](../../Documentation/reverse-engineering/nativefixes-vanilla-review-20261214.md) predates the LOS default change and the menu extension.
 
 | Option | Default | Technical decision | Remaining evidence |
 | --- | --- | --- | --- |
@@ -10,6 +10,8 @@ Initial review 2026-12-23 against local source 321062fda63f03c5c9aa7329ffd163837
 | [StatusChains](#statuschains) | On | Accept for new replacements | Live effects and reload |
 | [NotificationIdentity](#notificationidentity) | On | Accept for moving target identity | Repeated delivery and player feedback |
 | [FirstModPass](#firstmodpass) | On | Accept, causal correction | Steam in game, multiplayer with the option |
+| [StepOrder](#steporder) | On | Accept, causal correction | Long matches, Steam in game |
+| [LoadingPause](#loadingpause) | On | Accept, requested behavior | More than two players, co-op in one team, host leaving while others wait, Steam in game |
 | [TakeoverDontTouch](#takeoverdonttouch) | On | Accept for human conquerors | Human as old owner, Steam in game, co-op in one team |
 | [TakeoverModuleLinks](#takeovermodulelinks) | On | Accept for human conquerors | Human as old owner, Steam in game, co-op in one team, OwnerChangeTarget in multiplayer |
 | [DlcSlotOrePersistence](#dlcslotorepersistence) | Off | Accept for bound edits | Historical Ubisoft single-player evidence only in game |
@@ -21,6 +23,34 @@ Acceptance here concerns the mechanism within the stated scope. No feature has m
 Audit the actual builds, data, callers and state owners again before changing behavior. Correct the faulty predicate, producer or transition. If the evidence is insufficient, mark the decision **unresolved**. Use **accepted exception** only when a comparison shows why a workaround is preferable, including where a causal repair would require disproportionate effort. Identify the alternative, concrete cost, affected cases, residual lifecycle, save and multiplayer risks, and the condition for reconsideration. Easier interception alone is insufficient. Ask the user when the intended behavior or choice between materially different approaches is unclear.
 
 Update the affected row and section after each change. Keep source reasoning, offline tests, in-game results, save tests and peer tests distinct. Preserve older receipts. Follow the [decision rules](../../Documentation/reverse-engineering/AGENTS.md) and [host boundaries](../../AGENTS.md). Keep both combat switches off by default pending gameplay acceptance.
+
+## StepOrder
+
+**0.12.0** — Vanilla marks the maps of a simulation step as unfinished one by one while the first ones already run. A fast map can close the step too early. Events of the slower maps then wait for the next step on this computer only. See the [cause and reproduction](../../Documentation/reverse-engineering/residence-path-desync-20261230.md#cause). The host marks all maps before the first one starts.
+
+| Alternative | Why not |
+| --- | --- |
+| Start the match together after "Set sail" | The gap exists in every step, also later in the match. |
+| Delay the closing job until all maps are done | Needs an own check in every map job and a wait. The wrong marks would remain. |
+| Compute the maps one after another | Slower, and changes how the game uses the processor. |
+
+On by default because it only restores the order that the game relies on. It answers every step, not only those with old marks, because these counts depend on the timing of each computer.
+
+Game evidence, Ubisoft 34203, two computers, 2026-12-30: no step closed early in about 2700 steps with artificial delays. The host alone with the option off had 11 in about 150 steps. See the [test](../../Documentation/reverse-engineering/residence-path-desync-20261230.md#repair).
+
+## LoadingPause
+
+**0.12.0** — The game asks for a pause while it loads and until "Set sail", but marks the request as single player only. A multiplayer match therefore already runs behind the loading screen. The host sends the same request in Vanilla's form for multiplayer. See [pause while loading](../../Documentation/reverse-engineering/simulation-clock.md#pause-while-loading).
+
+This is a change requested by the user, not the repair of a fault. It does not replace StepOrder.
+
+| Alternative | Why not |
+| --- | --- |
+| Wait until every player has set sail | Only the host sets sail in Vanilla, for everyone. An own agreement could hang if a player leaves. |
+| Allow the pause of all menus | One player's open menu would pause everyone. |
+| Lift the check where requests arrive | Affects all menus, and the origin of the request is no longer known there. |
+
+Game evidence, Ubisoft 34203, two computers, 2026-12-30: a new match and a save loaded together stopped at the same step on both and continued after "Set sail". The host could also continue after the second computer had ended abruptly. No sync error.
 
 ## TakeoverDontTouch
 

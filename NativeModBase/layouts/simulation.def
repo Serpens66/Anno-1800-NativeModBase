@@ -1,0 +1,12 @@
+// Jobs of one simulation step. A session is a loaded map.
+NMB_LAYOUT(StepGroup, Both, "residence-path-desync-20261230.md")
+NMB_FIELD(first, 0x10, ptr)
+NMB_FIELD(last, 0x18, ptr)
+NMB_FIELD(displayed, 0x30, ptr)
+NMB_FIELD(closingArmed, 0x38, u8)
+NMB_END()
+
+// The worker threads exchange finished atomically.
+NMB_LAYOUT(StepSession, Both, "residence-path-desync-20261230.md")
+NMB_FIELD(finished, 0x8, u8)
+NMB_END()

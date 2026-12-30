@@ -8,7 +8,7 @@
 #include <intrin.h>
 typedef unsigned long long U;
 static BYTE *base; static wchar_t dir[MAX_PATH];
-static void *(*o_prepare)(BYTE *), *(*o_close)(BYTE *), *(*o_tick)(BYTE *), *(*o_queue)(void *, unsigned, void *, void *, U);
+static void *(*o_close)(BYTE *), *(*o_tick)(BYTE *), *(*o_queue)(void *, unsigned, void *, void *, U);
 static BYTE *region[32]; static volatile LONG done[32], running[32]; static int count, active, first;
 static volatile LONG steps, early, overlap, lines; static int delay1, delay2, fix, slow;
 static void say(const char *f, ...) {
@@ -25,9 +25,10 @@ static void config(void) {
     ReadFile(h, b, 70, &n, NULL); CloseHandle(h);
     if (sscanf_s(b, "%d %d %d %d", &x, &y, &z, &w) >= 3 && (x != delay1 || y != delay2 || z != fix || w != slow)) { delay1 = x; delay2 = y; fix = z; slow = w; say("config delay1 %d delay2 %d fix %d slow %d", x, y, z, w); }
 }
-/* dispatcher, once per step before any region starts: the participants are final here */
-static void *prepare(BYTE *g) {
-    void *r = o_prepare(g); BYTE **p = *(BYTE ***)(g + 0x10), **e = *(BYTE ***)(g + 0x18); int n = 0; LONG s = InterlockedIncrement(&steps);
+/* dispatcher, once per step just before it submits the group (E4491): the participants are final here, no region runs yet.
+   Not at E6230, NativeModBase owns that function. */
+static void prepare(BYTE *g) {
+    BYTE **p = *(BYTE ***)(g + 0x10), **e = *(BYTE ***)(g + 0x18); int n = 0; LONG s = InterlockedIncrement(&steps);
     active = -1; first = 1;
     for (; p < e && n < 32; p++) if (*p) {
         if (region[n] == *p && running[n]) { InterlockedIncrement(&overlap); if (InterlockedIncrement(&lines) < 300) say("OVERLAP step %ld region %d still computes", s, n); }
@@ -39,7 +40,6 @@ static void *prepare(BYTE *g) {
     count = n;
     if (s % 20 == 1) config();
     if (s % 200 == 1) say("step %ld regions %d shown %d early %ld overlap %ld", s, n, active, early, overlap);
-    return r;
 }
 static void *tick(BYTE *s) {
     int i; void *r;
@@ -57,7 +57,9 @@ static void *closing(BYTE *c) {
     return o_close(c);
 }
 static void *queue(void *a, unsigned b, void *c, void *d, U e) {
-    U from = (U)_ReturnAddress() - (U)base; void *r = o_queue(a, b, c, d, e);
+    U from = (U)_ReturnAddress() - (U)base; void *r;
+    if (from == 0xE4496) prepare(c);
+    r = o_queue(a, b, c, d, e);
     if (from == 0xE61F8 && first) { first = 0; if (delay1) Sleep(delay1); }
     if (from == 0xE4496 && delay2) Sleep(delay2);
     return r;
@@ -75,7 +77,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD r, LPVOID v) {
     if (r != DLL_PROCESS_ATTACH) return TRUE;
     GetModuleFileNameW(h, dir, MAX_PATH); s = wcsrchr(dir, L'\\'); if (s) s[1] = 0; base = (BYTE *)GetModuleHandleW(NULL);
     /* runs before the game starts its threads, so nobody executes these bytes yet */
-    k = hook(0xE6230, prepare, (void **)&o_prepare, 18, SAVES "\x48\x8d\x6c\x24\xe1") + hook(0xE7110, closing, (void **)&o_close, 18, SAVES "\x48\x8d\x6c\x24\xe1")
+    k = hook(0xE7110, closing, (void **)&o_close, 18, SAVES "\x48\x8d\x6c\x24\xe1")
       + hook(0xE8340, tick, (void **)&o_tick, 21, SAVES "\x48\x8d\xac\x24\x48\xfe\xff\xff") + hook(0xCA070, queue, (void **)&o_queue, 16, "\x48\x89\x5c\x24\x20\x56\x57\x41\x54\x48\x83\xec\x20\x49\x8b\x00");
-    config(); say("start pid %lu hooks %d of 4", GetCurrentProcessId(), k); return TRUE;
+    config(); say("start pid %lu hooks %d of 3", GetCurrentProcessId(), k); return TRUE;
 }

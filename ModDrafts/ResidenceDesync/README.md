@@ -5,6 +5,7 @@ Nachweis des Synch-Fehlers beim Hausbau der KI, 30.12.2026. Ergebnis: [Native-Do
 | Teil | Inhalt |
 | --- | --- |
 | `src/racetest.c`, `build.cmd` | Testmodul nur für Ubisoft 34203. Zählt zu frühe Abschlüsse, weitet die Lücken, enthält die Reparatur zum Ausprobieren. Nicht veröffentlichen |
+| `src/pausetest.cpp` | Schreibt Pausenanfragen und Zustandswechsel mit, nur für Ubisoft 34203. Verträgt sich mit NativeModBase |
 | `out/d1`, `out/d2` | Synch-Berichte beider Rechner (3 ms an der ersten, 25 ms an der zweiten Lücke) |
 | `out/crash`, `out/crash2` | Aufzeichnung der beiden Abstürze |
 | `tools/disa.py` | Disassembler mit Verweisen |

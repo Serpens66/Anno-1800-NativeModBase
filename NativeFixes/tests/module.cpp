@@ -5,6 +5,8 @@
 #include "combat_api.h"
 #include "notify_api.h"
 #include "mod_pass_api.h"
+#include "step_order_api.h"
+#include "loading_pause_api.h"
 #include "takeover_api.h"
 #include "slot_api.h"
 #include "match_api.h"
@@ -57,9 +59,9 @@ const NmbCapability* __cdecl Cap(const char* id) {
         return &slot;
     }
     static const char* ids[]{NMB_CAP_TARGET_ELIGIBILITY,NMB_CAP_OBJECT_STRENGTH,NMB_CAP_DANGER_ACTIVATION,
-        NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_RESERVATION,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_MOVING_NOTIFICATION_TARGET,NMB_CAP_IDLE_SEARCH,NMB_CAP_IDLE_WATER_SEARCH,NMB_CAP_IDLE_INLAND_SEARCH,NMB_CAP_IDLE_WINNER,NMB_CAP_FIRST_MOD_PASS,NMB_CAP_TAKEOVER_BUILDINGS,NMB_CAP_TAKEOVER_MODULES};
-    static NmbCapability caps[15]{};
-    for(size_t i=0;i<15;++i) {
+        NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_RESERVATION,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_MOVING_NOTIFICATION_TARGET,NMB_CAP_IDLE_SEARCH,NMB_CAP_IDLE_WATER_SEARCH,NMB_CAP_IDLE_INLAND_SEARCH,NMB_CAP_IDLE_WINNER,NMB_CAP_FIRST_MOD_PASS,NMB_CAP_STEP_ORDER,NMB_CAP_LOADING_PAUSE,NMB_CAP_TAKEOVER_BUILDINGS,NMB_CAP_TAKEOVER_MODULES};
+    static NmbCapability caps[17]{};
+    for(size_t i=0;i<17;++i) {
         caps[i]={sizeof(NmbCapability),NMB_CAP_PREPARED,ids[i],1,NMB_VOTE_DENY,0,0,"scalar fixture"};
         if(id && !std::strcmp(id,ids[i])) return &caps[i];
     }
@@ -67,8 +69,8 @@ const NmbCapability* __cdecl Cap(const char* id) {
 }
 const NmbCapability* __cdecl At(uint32_t index) {
     static const char* ids[]{NMB_CAP_TARGET_ELIGIBILITY,NMB_CAP_OBJECT_STRENGTH,NMB_CAP_DANGER_ACTIVATION,
-        NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_RESERVATION,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_MOVING_NOTIFICATION_TARGET,NMB_CAP_IDLE_SEARCH,NMB_CAP_IDLE_WATER_SEARCH,NMB_CAP_IDLE_INLAND_SEARCH,NMB_CAP_IDLE_WINNER,NMB_CAP_FIRST_MOD_PASS,NMB_CAP_TAKEOVER_BUILDINGS,NMB_CAP_TAKEOVER_MODULES};
-    return index<15?Cap(ids[index]):nullptr;
+        NMB_CAP_CHAIN_REPLACEMENT,NMB_CAP_FIRE_RESERVATION,NMB_CAP_ORDERED_TARGET,NMB_CAP_AREA_ONLY_FIRE,NMB_CAP_MOVING_NOTIFICATION_TARGET,NMB_CAP_IDLE_SEARCH,NMB_CAP_IDLE_WATER_SEARCH,NMB_CAP_IDLE_INLAND_SEARCH,NMB_CAP_IDLE_WINNER,NMB_CAP_FIRST_MOD_PASS,NMB_CAP_STEP_ORDER,NMB_CAP_LOADING_PAUSE,NMB_CAP_TAKEOVER_BUILDINGS,NMB_CAP_TAKEOVER_MODULES};
+    return index<17?Cap(ids[index]):nullptr;
 }
 int __cdecl Subscribe(const char* id,NmbPolicy policy,void* user) { if (!openGroup) return 0; subscriptions.push_back({id,policy,user}); return 1; }
 void __cdecl Log(const char*) {}
@@ -136,7 +138,7 @@ int wmain(int argc,wchar_t**argv) {
         if (rawRequests) return 1;
         api.add_detour = nullptr;
         const bool slotEnabled = slotRequested && slotSupport == SlotSupport::Ready;
-        if (initialized != 1 || openGroup || subscriptions.size() != 8u + unsigned(slotEnabled) + 2u*unsigned(los) + unsigned(flakOn)) return 1;
+        if (initialized != 1 || openGroup || subscriptions.size() != 10u + unsigned(slotEnabled) + 2u*unsigned(los) + unsigned(flakOn)) return 1;
         bool sawFire = false, sawWinner = false, sawAreaFire = false;
         for (const auto& sub : subscriptions) {
             if (!std::strcmp(sub.id,NMB_CAP_ORDERED_TARGET)) return 1;
@@ -183,13 +185,13 @@ int wmain(int argc,wchar_t**argv) {
         if (losOn) {
             subscriptions.clear();
             missingReservation = true;
-            if (!module->init(&api) || openGroup || subscriptions.size()!=9u) return 1;
+            if (!module->init(&api) || openGroup || subscriptions.size()!=11u) return 1;
             for (const auto& sub : subscriptions)
                 if (!std::strcmp(sub.id,NMB_CAP_FIRE_TARGET) || !std::strcmp(sub.id,NMB_CAP_FIRE_RESERVATION)) return 1;
             missingReservation = false;
             subscriptions.clear();
             missingWinner = true;
-            if (!module->init(&api) || openGroup || subscriptions.size()!=11u) return 1;
+            if (!module->init(&api) || openGroup || subscriptions.size()!=13u) return 1;
             for (const auto& sub : subscriptions) {
                 if (!std::strcmp(sub.id,NMB_CAP_IDLE_INLAND_SEARCH) || !std::strcmp(sub.id,NMB_CAP_IDLE_WINNER)) return 1;
                 else if (!std::strcmp(sub.id,NMB_CAP_IDLE_SEARCH) || !std::strcmp(sub.id,NMB_CAP_IDLE_WATER_SEARCH)) {
@@ -204,7 +206,7 @@ int wmain(int argc,wchar_t**argv) {
             // An older host must never silently reactivate the order veto.
             subscriptions.clear();
             missingFire = true;
-            if (!module->init(&api) || openGroup || subscriptions.size()!=8u) return 1;
+            if (!module->init(&api) || openGroup || subscriptions.size()!=10u) return 1;
             for (const auto& sub : subscriptions)
                 if (!std::strcmp(sub.id,NMB_CAP_ORDERED_TARGET) || !std::strcmp(sub.id,NMB_CAP_AREA_ONLY_FIRE)) return 1;
             missingFire = false;
@@ -219,12 +221,12 @@ int wmain(int argc,wchar_t**argv) {
         const auto on = [](bool value) { return value ? "1" : "0"; };
         if (!settings.empty() || !module->init(&extended.prefix.prefix.prefix.base) || settings != std::vector<std::string>{
                 "Blueprint=1","StatusChains=1",std::string("LineOfSight=")+on(los),std::string("FlakTargeting=")+on(flakOn),
-                "NotificationIdentity=1","TakeoverDontTouch=1","TakeoverModuleLinks=1",std::string("DlcSlotOrePersistence=")+on(slotRequested)}) return 1;
+                "NotificationIdentity=1","StepOrder=1","LoadingPause=1","TakeoverDontTouch=1","TakeoverModuleLinks=1",std::string("DlcSlotOrePersistence=")+on(slotRequested)}) return 1;
         // Lose the third dependency after two successful Blueprint requests.
         subscriptions.clear();
         missingDanger = true;
         if (!module->init(&api) || openGroup ||
-            subscriptions.size() != 5u + unsigned(slotEnabled) + 2u*unsigned(los) + unsigned(flakOn)) return 1;
+            subscriptions.size() != 7u + unsigned(slotEnabled) + 2u*unsigned(los) + unsigned(flakOn)) return 1;
         for (const auto& sub : subscriptions)
             if (!std::strcmp(sub.id,NMB_CAP_TARGET_ELIGIBILITY) || !std::strcmp(sub.id,NMB_CAP_OBJECT_STRENGTH)
                 || !std::strcmp(sub.id,NMB_CAP_DANGER_ACTIVATION)) return 1;

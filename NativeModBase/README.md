@@ -168,6 +168,22 @@ Vanilla loads the TakeoverBehaviour value `DontTouch` but destroys the buildings
 
 The [provider](takeover.h) owns the entry of the function that removes the old owner's blueprints, the first step of the collection. NativeModBase/host.log contains a `takeover:` line for every island whose buildings were kept.
 
+## Order of the jobs of a step in 0.19.0
+
+A simulation step computes every map in its own job. Vanilla can close the step while one of them still computes. In multiplayer the computers then handle events in different steps, which ends in a sync error. See the [cause](../Documentation/reverse-engineering/residence-path-desync-20261230.md#cause).
+
+[simulation.step_order.v1](step_order_api.h) sends one NmbStepOrder event per step, before any map starts. It carries the number of maps and how many are still marked as finished by the previous step. DENY marks all of them as unfinished at that point. The decision must not depend on the counts, because they differ between computers. A consumer should answer every event the same way.
+
+The [provider](step_order.h) owns the entry of the function that updates the list of maps.
+
+## Pause while loading in 0.19.0
+
+In single player the game pauses while it loads and until "Set sail". In multiplayer Vanilla drops these requests, so the match already runs behind the loading screen. See [pause while loading](../Documentation/reverse-engineering/simulation-clock.md#pause-while-loading).
+
+[simulation.loading_pause.v1](loading_pause_api.h) sends one NmbLoadingPause event for each of these two requests in a multiplayer match. DENY keeps the pause. "Set sail" ends it for everyone. Other menus are not reported and never pause a multiplayer match.
+
+The [provider](loading_pause.h) owns the entry of the function that sends the pause of all menus. It sends Vanilla's own request that is valid in multiplayer, so all computers pause in the same step.
+
 ## Module links after a conquest in 0.18.0
 
 For the TakeoverBehaviour value `RuinState` Vanilla destroys the buildings of a conquered island and builds new ruins. For `OwnerChangeTarget` it builds the replacement. Both create every module without its main building. See the [cause](../Documentation/reverse-engineering/island-takeover-transformation-20261230.md#why-fields-lose-their-farm).

@@ -6,3 +6,6 @@ cd /d "%~dp0out\obj"
 cl /nologo /W4 /O2 /MT /LD ..\..\src\racetest.c /Fe:racetest.asi || exit /b 1
 
 copy /y racetest.asi .. >nul
+rem Pause recorder, output out\pausetest.asi
+cl /nologo /std:c++20 /EHsc /W4 /O2 /MT /LD ..\..\src\pausetest.cpp /Fe:pausetest.asi || exit /b 1
+copy /y pausetest.asi .. >nul

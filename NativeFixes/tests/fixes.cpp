@@ -111,6 +111,20 @@ int main() {
     options.first_mod_pass = false;
     check(evaluate(&e, options) == 0, "first mod pass option can be disabled");
     options.first_mod_pass = true;
+    NmbStepOrder step{sizeof step, 5, 0, 0};
+    e = event(NMB_CAP_STEP_ORDER, step);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "every step is put in order, also without old marks");
+    options.step_order = false;
+    check(evaluate(&e, options) == 0, "step order option can be disabled");
+    options.step_order = true;
+    NmbLoadingPause loading{sizeof loading, NMB_LOADING_PAUSE_LOADER};
+    e = event(NMB_CAP_LOADING_PAUSE, loading);
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "multiplayer match is paused while it loads");
+    loading.stage = NMB_LOADING_PAUSE_SCREEN;
+    check(evaluate(&e, options) == NMB_VOTE_DENY, "multiplayer match waits for set sail");
+    options.loading_pause = false;
+    check(evaluate(&e, options) == 0, "loading pause option can be disabled");
+    options.loading_pause = true;
     NmbTakeoverBuildings takeover{sizeof takeover, 8706, 25, 0, NMB_TAKEOVER_DESTROY};
     e = event(NMB_CAP_TAKEOVER_BUILDINGS, takeover);
     for (uint16_t mode = 0; mode <= 4; ++mode) {

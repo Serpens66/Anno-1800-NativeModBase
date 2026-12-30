@@ -125,6 +125,46 @@ The inspected file values at the neighboring factor globals are normal `0x5E5FED
 
 Other paths can write clock `+0x88`, including the GameClock TextSource region `0xF9CCD0` at `0xF9D52D`. Reset is another writer. This audit therefore does not equate every clock-factor change with a PauseManager state transition. Physical timer integration, smoothing and direct clock-setter semantics remain open.
 
+## Pause while loading
+
+Ubisoft 34203, measured on 30.12.2026 with two computers. The callers were recorded at the senders and at `0x752A30`.
+
+| Moment | Request | Sender call | Result in multiplayer |
+| --- | --- | --- | --- |
+| Loading starts | PausedInMenu | `0xA8700B` in `0xA86FA0` | Dropped |
+| Loading ends | Continued | `0x729875` | Applied |
+| Loading screen waits | PausedInMenu | `0x23F61EB` in `0x23F60E0` | Dropped |
+| "Set sail" | Continued | `0x23F62A7` in `0x23F6280` | Applied |
+| Pause key P, button "Fortsetzen" | Paused, Continued | `0x14F1B20` | Applied for everyone |
+| Game menu | PausedInMenu | `0x7954AAA` | Dropped |
+
+- **Pause by players works in Vanilla.** P paused the match on both computers in the same step. The other player could end the pause with the button.
+- **Only the host sets sail.** The click on the host closed the loading screen on both computers. Clicks on the second computer had no effect, and nothing happened by itself within 110 seconds.
+- **Without a pause the match runs meanwhile**, 820 and 1344 steps before "Set sail" in two matches.
+- `0x752F80` (Paused) and `0x752FF0` (PausedInMenu) differ only in the byte that allows multiplayer.
+
+NativeModBase 0.19.0 can send the allowed form for the two loading requests, see [simulation.loading_pause.v1](../../NativeModBase/loading_pause_api.h). NativeFixes requests it with the option LoadingPause. The pause then goes through Vanilla's own message, so all computers apply it in the same step. Between the end of loading and the waiting screen the match still runs for 3 to 7 steps.
+
+| Test with two computers | Result |
+| --- | --- |
+| New match | Both stop at step 5 and continue from there after "Set sail" |
+| Save loaded together | Both stop at step 422 and continue from there |
+| Second computer ends abruptly while waiting | The host can set sail, the match continues |
+| Pause key afterwards | Unchanged |
+
+No sync error in these matches. Not tested: more than two players, co-op in one team, the host leaving while the others wait, the pause key pressed on the second computer.
+
+The functions are identical in the Steam version except for addresses. An offline test runs the two original calls and one other menu call of both versions into the hook. The Steam version was not run.
+
+| Function | Ubisoft | Steam |
+| --- | --- | --- |
+| Request processing | `0x752A30` | `0x7562F0` |
+| PausedInMenu | `0x752FF0` | `0x7568B0` |
+| Paused | `0x752F80` | `0x756840` |
+| Loader | `0xA86FA0` | `0xA8A940` |
+| Loading screen opens | `0x23F60E0` | `0x23F9A90` |
+| Loading screen closes | `0x23F6280` | `0x23F9C30` |
+
 ## What the evidence permits and what remains open
 
 This audit supports the named request arguments, enum-to-setting mapping, mode guards, map policy and pending/current/remembered-state distinctions. It provides concrete producers, transformations and consumers for those fields, with alternative/error paths inside the stated boundary.

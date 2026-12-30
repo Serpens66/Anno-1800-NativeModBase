@@ -4,6 +4,8 @@
 #include "combat_api.h"
 #include "notify_api.h"
 #include "mod_pass_api.h"
+#include "step_order_api.h"
+#include "loading_pause_api.h"
 #include "takeover_api.h"
 #include <cstring>
 
@@ -16,6 +18,8 @@ struct Options {
     bool flak_targeting = false;
     bool notification_identity = true;
     bool first_mod_pass = true;
+    bool step_order = true;
+    bool loading_pause = true;
     bool takeover_dont_touch = true;
     bool takeover_module_links = true;
 };
@@ -76,6 +80,11 @@ inline uint32_t evaluate(const NmbEvent* event, const Options& options) noexcept
     // Also hold unanswered requests. The answer could arrive after this check.
     if (options.first_mod_pass && std::strcmp(event->capability, NMB_CAP_FIRST_MOD_PASS) == 0)
         return payload<NmbFirstModPass>(event) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    // Every step, not only one with old marks. The answer must not depend on timing.
+    if (options.step_order && std::strcmp(event->capability, NMB_CAP_STEP_ORDER) == 0)
+        return payload<NmbStepOrder>(event) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
+    if (options.loading_pause && std::strcmp(event->capability, NMB_CAP_LOADING_PAUSE) == 0)
+        return payload<NmbLoadingPause>(event) ? NMB_VOTE_DENY : NMB_VOTE_NONE;
     // Only the value that Vanilla loads but does not implement. No Vanilla profile uses it.
     if (options.takeover_dont_touch && std::strcmp(event->capability, NMB_CAP_TAKEOVER_BUILDINGS) == 0) {
         const auto* p = payload<NmbTakeoverBuildings>(event);

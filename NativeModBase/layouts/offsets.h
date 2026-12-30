@@ -19,6 +19,7 @@ struct HostField { std::size_t offset; };
 #include "combat.def"
 #include "ore.def"
 #include "loader.def"
+#include "simulation.def"
 #include "items.def"
 #include "region.def"
 #include "place.def"
