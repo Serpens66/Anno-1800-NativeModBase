@@ -27,7 +27,8 @@ inline constexpr size_t MaxText = 40, MaxSettings = 32;
 struct Module {
     std::string id, version, hash;
     bool local{};
-    std::vector<std::pair<std::string, std::string>> settings;
+    struct Setting { std::string label, value; NmbMatchValue read{}; void* user{}; };
+    std::vector<Setting> settings;
 };
 // Written during startup only, read after activation.
 inline std::vector<Module> modules;
@@ -65,12 +66,16 @@ inline int __cdecl local_only() noexcept {
     registering->local = true;
     return 1;
 }
-inline int __cdecl setting(const char* label, const char* value) noexcept try {
+inline int add(const char* label, const char* value, NmbMatchValue read, void* user) noexcept try {
     if (!registering || !valid_text(label) || !valid_text(value) || registering->settings.size() == MaxSettings) return 0;
-    for (const auto& s : registering->settings) if (s.first == label) return 0;
-    registering->settings.emplace_back(label, value);
+    for (const auto& s : registering->settings) if (s.label == label) return 0;
+    registering->settings.push_back({label, value, read, user});
     return 1;
 } catch (...) { return 0; }
+inline int __cdecl setting(const char* label, const char* value) noexcept { return add(label, value, nullptr, nullptr); }
+inline int __cdecl setting_live(const char* label, NmbMatchValue read, void* user) noexcept {
+    return read ? add(label, "?", read, user) : 0;
+}
 inline int __cdecl setting_data(const char* label, const void* data, uint32_t size) noexcept {
     if (size && !data) return 0;
     char value[17];
@@ -78,7 +83,7 @@ inline int __cdecl setting_data(const char* label, const void* data, uint32_t si
         static_cast<unsigned long long>(hash({static_cast<const char*>(data), size})));
     return setting(label, value);
 }
-inline constexpr NmbMatchApiV1 table{sizeof(NmbMatchApiV1), NMB_MATCH_VERSION, local_only, setting, setting_data};
+inline constexpr NmbMatchApiV1 table{sizeof(NmbMatchApiV1), NMB_MATCH_VERSION, local_only, setting, setting_data, setting_live};
 
 inline bool any() noexcept {
     for (const auto& m : modules) if (!m.local) return true;
@@ -92,8 +97,11 @@ inline std::vector<std::string> lines() {
     for (const auto& m : modules) {
         if (m.local) continue;
         out.push_back(std::format("{}{} {} ({})", Prefix, m.id, m.version, m.hash));
-        for (const auto& [label, value] : m.settings)
-            out.push_back(std::format("{}{} | {} = {}", Prefix, m.id, label, value));
+        for (const auto& s : m.settings) {
+            char now[MaxText + 1]{};
+            const bool live = s.read && s.read(now, sizeof now, s.user) == 1 && valid_text(now);
+            out.push_back(std::format("{}{} | {} = {}", Prefix, m.id, s.label, live ? now : s.value));
+        }
         for (const auto& g : groups)
             if (g->owner == m.id && !g->active()) out.push_back(std::format("{}{} | {} = off", Prefix, m.id, g->id));
     }

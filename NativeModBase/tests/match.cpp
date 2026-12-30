@@ -114,6 +114,25 @@ void VerifyEntries() {
     Check(match::registering->settings.size() == match::MaxSettings, "settings are bounded");
     match::registering->settings.resize(1);
     match::finish(true);
+    {   // a value that changes after init, and a failing or invalid one
+        static const char* now = "one";
+        const auto read = [](char* out, uint32_t size, void* user) -> int {
+            return user && !strcpy_s(out, size, *static_cast<const char**>(user)); };
+        match::begin("live", "1", "00");
+        Check(NmbMatchLive(&match::table, "Rules", read, &now) && !match::setting("Rules", "x") && match::setting_live("Bad", read, nullptr)
+            && !match::setting_live("None", nullptr, nullptr), "live settings");
+        match::finish(true);
+        const auto last = [] { const auto all = match::lines(); return Names(all.end() - 2, all.end()); };
+        Check(last() == Names{"DLL: live | Rules = one", "DLL: live | Bad = ?"}, "live value");
+        now = "two";
+        Check(last()[0] == "DLL: live | Rules = two", "changed live value");
+        now = "<b>";
+        Check(last()[0] == "DLL: live | Rules = ?", "invalid live value");
+        auto old = match::table;
+        old.size = offsetof(NmbMatchApiV1, setting_live);
+        Check(!NmbMatchLive(&old, "Rules", read, &now), "older host");
+        match::modules.pop_back();
+    }
     match::begin("rejected", "1", "00"); match::setting("A", "1"); match::finish(false);
     match::begin("shown", "1", "00"); match::local_only(); match::finish(true);
     auto off = std::make_shared<nmb::Group>("a", "extra"), on = std::make_shared<nmb::Group>("a", "main");

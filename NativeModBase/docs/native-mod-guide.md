@@ -43,6 +43,7 @@ For your own mod change three names: the `ModID` in `modinfo.json.in`, the modul
 - Use one group per feature. If a function is missing on this game version, only its group fails.
 - Look for files beside your running module, as the example does. It is a copy, so do not save anything there.
 - Settings that must match in multiplayer belong in the [multiplayer comparison](match.md).
+- Other mods can bring data files for your module. See [data files from other mods](active-mods.md).
 
 ## Tell your players
 

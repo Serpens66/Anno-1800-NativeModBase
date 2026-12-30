@@ -128,6 +128,13 @@ A ruin is a separate branch inside `D14580`: component `0x13B` with bit 2 set at
 
 The icons above houses are InfoLayerIcon assets, registered in `1046F20`. `1047EA0` shows the first icon whose predicate is true. The predicates for residences and buildings (`10B5730`), blueprints (`10471B0`) and ruins (`D74100`) call `D14580`. Skyscrapers use `10B5850`, which calls `C18C50`. A filter on these two checks therefore covers the arrows too.
 
+### Construct button of a blueprint
+
+    void 23C1030(object, button, bool gamepad)      // Steam 23C49E0
+    bool 23C1390(object, bool includeModules)       // Steam 23C4D40
+
+The blueprint window (update `2676CE0`) and the object window `265AA70` call the first function. It greys out the button when the second one returns false. The second one checks only whether the building is unlocked and affordable. It does not call `D14580`, so a filter on `D14580` blocks the click but leaves the button active. Its three callers (`23C1067`, `265B067`, `2676D85`) are all windows. A filter on the result is display only.
+
 ### Skyscraper floors
 
     bool C18C50(object, CheckState* outOrNull)
@@ -231,6 +238,14 @@ Observed on 30.12.2026, same build and method:
 | `8C04E0`, AI | The AI Vicente Silva built farmhouses and dirt roads that were denied for humans |
 
 Two computers, new multiplayer game with separate teams, menu and preview filters switched off, so that the commands were really sent: a denied farmhouse and lumberjack from each side and a denied dirt road from the host built nothing and cost nothing. An allowed warehouse was built from each side. The game ran for a few minutes without a desync message in either log and without a new desync folder. State hashes were not compared.
+
+Later on 30.12.2026, same build:
+
+| Entry | Result |
+|---|---|
+| `23C1390` | With a false result for a denied farmhouse, the button in its blueprint window is grey. The button of an allowed warehouse blueprint stays active |
+| `B41A40`, `8C04E0` | A saved stamp with allowed and denied buildings: denied parts have a red preview, only the allowed building is placed. In a session without a denial the whole stamp is placed |
+| Two players in one team | Same island, money and menu. A warehouse built by either player appears for both. No desync message in either log during a few minutes |
 
 ## Limits
 

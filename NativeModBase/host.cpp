@@ -143,7 +143,7 @@ HANDLE logFile = INVALID_HANDLE_VALUE;
 
 std::atomic<uint64_t> nextSequence{0};
 std::atomic<uint32_t> activation{NMB_CAP_UNAVAILABLE};
-NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.15.0", "unsupported", "", "", 0, 0};
+NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.17.0", "unsupported", "", "", 0, 0};
 std::vector<NmbCapability> capabilities;
 // Written during startup and published by activation's release store.
 std::vector<nmb::HookPatch> installedPatches;
@@ -581,9 +581,11 @@ void Initialize() {
          +[](const char*){return std::span<const nmb::HookSpec>{};},NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Read-only session, area and island queries inside callbacks. No hooks.",NMB_VOTE_NONE},
         {NMB_CAP_MATCH,nmb::match::prepare,nmb::match::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
-         "Compares native modules and settings in the multiplayer lobby. Live acceptance pending.",NMB_VOTE_NONE},
+         "Compares native modules and settings in the multiplayer lobby. Steam offline only.",NMB_VOTE_NONE},
         {NMB_CAP_FIRST_MOD_PASS,nmb::mod_pass::prepare,nmb::mod_pass::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Order of Vanilla's first modloader pass and the first mod.io answer. Steam offline only."},
+        {NMB_CAP_ACTIVE_MODS,nmb::mods::prepare,nmb::mods::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
+         "Folders of the active mods after each complete modloader pass.",NMB_VOTE_NONE},
         {nmb::mods::ListCap,nmb::mods::prepare,nmb::mods::hooks,NMB_EVIDENCE_STATIC|NMB_EVIDENCE_OFFLINE,
          "Host only. Active mods with native modules for the next start.",NMB_VOTE_NONE},
         {nmb::mods::NoticeCap,nmb::mods::prepare,nmb::mods::hooks,NMB_EVIDENCE_STATIC,
@@ -613,6 +615,7 @@ void Initialize() {
     nmb::SetNotifyDispatch(DispatchPolicy);
     nmb::mod_pass::dispatch = DispatchPolicy;
     nmb::mod_pass::report = Log;
+    nmb::mods::dispatch = DispatchPolicy;
     policies.set_fault_sink(PolicyFault);
     for (size_t i = 0; i < capabilities.size(); ++i) {
         const auto& cap = capabilities[i];
@@ -1425,7 +1428,7 @@ void Initialize() {
         nmb::enum_sources::enabled.store(true,std::memory_order_release);
     }
 #endif
-    if (policies.wants(nmb::mods::ListCap)) nmb::enum_sources::observer.store(nmb::mods::observe);
+    if (policies.wants(nmb::mods::ListCap) || policies.wants(NMB_CAP_ACTIVE_MODS)) nmb::enum_sources::observer.store(nmb::mods::observe);
 #ifdef NMB_ORE_TRACE
     nmb::trace::Probe{}.emit("active",{installedPatches.size()});
 #endif

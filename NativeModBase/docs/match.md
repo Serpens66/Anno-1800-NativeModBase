@@ -2,7 +2,7 @@
 
 `match.v1` compares native modules and their settings between all peers of a multiplayer lobby. It uses Vanilla's own mod comparison, so a joining player sees differences in the familiar popup.
 
-**Status:** tested offline with the original comparison code of both executables. On 30.12.2026 also in a private lobby with two Ubisoft clients: different rules opened the popup with the right entries, closing it returned to the main menu, and equal rules joined without a popup. "Ready" after "Continue" was not tried. Steam was not run live. See the [audit](../../Documentation/reverse-engineering/multiplayer-mod-match-20261225.md).
+**Status:** tested offline with the original comparison code of both executables. On 30.12.2026 also in a private lobby with two Ubisoft clients: different rules opened the popup with the right entries, closing it returned to the main menu, and equal rules joined without a popup. A live value that differed only through a data file of another mod also opened the popup. "Ready" after "Continue" was not tried. Steam was not run live. See the [audit](../../Documentation/reverse-engineering/multiplayer-mod-match-20261225.md).
 
 ## What players see
 
@@ -38,6 +38,7 @@ if (match) {
 
 - **`setting`** shows label and value. Use it for a few readable options.
 - **`setting_data`** shows a hash. Use it for rule files. Normalize line ends, order and comments first, otherwise equal rules can differ.
+- **`NmbMatchLive`** shows a value that can change after init, for example a hash of [data from active mods](active-mods.md). A callback writes the current value each time peers are compared. It returns 0 on older hosts.
 - **`local_only`** removes the module from the comparison. Only for modules that never influence the simulation. A module that hides a menu entry but also blocks a command does influence it.
 - Text is limited to printable ASCII. The exact limits are in [match_api.h](../match_api.h).
 - `NmbGetMatch` returns 0 on older hosts. The module can still run, but nobody compares its settings.
@@ -46,7 +47,7 @@ Do not register values that differ between equal installations, for example path
 
 ## Boundaries
 
-- Settings are fixed at startup. A module that changes them later is not compared again. Group switches count when the lobby is entered, not while waiting in it.
+- `setting` and `setting_data` are fixed at startup. A module that changes them later is not compared again. Live values and group switches count when the lobby is entered, not while waiting in it.
 - ASI mods that do not use NativeModBase are invisible to the host.
 - Ordinary mods remain Vanilla's task. A difference in their content or options changes the data checksum and blocks the start, but Vanilla does not name the mod.
 - The comparison prevents accidents. It does not protect against manipulated clients.

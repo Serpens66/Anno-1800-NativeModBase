@@ -1,5 +1,6 @@
 #pragma once
 #include "enum_sources.h"
+#include "active_mods_api.h"
 #include <Windows.h>
 #include <bcrypt.h>
 #include <algorithm>
@@ -43,6 +44,24 @@ struct Entry {
     bool operator==(const Entry&) const=default;
 };
 struct Staged { Entry mod; fs::path directory; };
+// The selected mods for modules that read data files from them.
+inline uint32_t (*dispatch)(const char*,const void*,uint32_t) noexcept {};
+inline thread_local const enum_sources::Sources* offered{};
+inline int __cdecl offeredMod(uint32_t index,char* id,uint32_t idBytes,wchar_t* root,uint32_t rootChars) noexcept {
+    if (!offered || index>=offered->size() || !id || !root) return 0;
+    const auto& mod=(*offered)[index];
+    if (mod.id.size()>=idBytes || mod.root.size()>=rootChars) return 0;
+    memcpy(id,mod.id.c_str(),mod.id.size()+1);
+    memcpy(root,mod.root.c_str(),(mod.root.size()+1)*sizeof(wchar_t));
+    return 1;
+}
+inline void announce(const enum_sources::Sources& mods) {
+    if (!dispatch) return;
+    offered=&mods;
+    const NmbActiveMods payload{sizeof payload,uint32_t(mods.size()),offeredMod};
+    dispatch(NMB_CAP_ACTIVE_MODS,&payload,sizeof payload);
+    offered=nullptr;
+}
 // Every mod already handled by this start, with the version that was handled.
 struct Known { Entry mod; bool loaded{}; };
 
@@ -335,9 +354,10 @@ inline void select(std::vector<Entry> mods) {
 
 struct Pass {
     std::vector<Entry> mods;
+    enum_sources::Sources all;
     DWORD thread{};
     bool broken{};
-    void begin() { mods.clear(); thread=GetCurrentThreadId(); broken=false; }
+    void begin() { mods.clear(); all.clear(); thread=GetCurrentThreadId(); broken=false; }
     void add(const Byte* object) {
         if (thread!=GetCurrentThreadId()) { broken=true; return; }
         enum_sources::Source source;
@@ -346,6 +366,7 @@ struct Pass {
             broken|=!archive; // native modules inside a ZIP are not supported
             return;
         }
+        all.push_back(source);
         const auto modules=fs::path(source.root)/Folder;
         if (!hasModules(modules)) return;
         if (!plainId(source.id)) { line("ModID with unsupported characters, modules ignored"); return; }
@@ -359,8 +380,10 @@ struct Pass {
     void finish() {
         const bool good=thread==GetCurrentThreadId() && !broken;
         thread=0;
-        if (good) select(std::move(mods));
-        else line("mod selection incomplete, keeping the previous list");
+        if (good) {
+            announce(all);
+            select(std::move(mods));
+        } else line("mod selection incomplete, keeping the previous list");
     }
 };
 inline Pass pass;
@@ -554,7 +577,7 @@ inline void handlerHook(void* reload) {
 inline std::array<HookSpec,1> noticeSites{};
 
 inline bool prepare(const char* id,bool steam,Byte* exe) {
-    if (!strcmp(id,ListCap)) return enum_sources::prepareLoader(steam,exe);
+    if (strcmp(id,NoticeCap)) return enum_sources::prepareLoader(steam,exe);
     constexpr Byte handlerBytes[]{0x40,0x53,0x55,0x56,0x57,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x81,0xec,
         0xa8,0,0,0,0x48,0x8b,0xf1,0x83,0xb9,0x08,0x02,0,0,0};
     constexpr Byte openBytes[]{0x4c,0x8b,0xdc,0x49,0x89,0x5b,0x08,0x49,0x89,0x73,0x10,0x57,0x48,0x81,0xec,0x90,0,0,0,
@@ -571,6 +594,6 @@ inline bool prepare(const char* id,bool steam,Byte* exe) {
     return true;
 }
 inline std::span<const HookSpec> hooks(const char* id) noexcept {
-    return strcmp(id,ListCap) ? std::span<const HookSpec>(noticeSites) : enum_sources::hooks(nullptr);
+    return strcmp(id,NoticeCap) ? enum_sources::hooks(nullptr) : std::span<const HookSpec>(noticeSites);
 }
 } // namespace nmb::mods

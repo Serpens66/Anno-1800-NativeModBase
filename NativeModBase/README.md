@@ -39,7 +39,9 @@ The [session store](docs/session-data.md) offers other native mods a versioned p
 
 The [place queries](docs/place.md) tell a callback which session, area and island it concerns. Their [SDK](place_api.h) adds no hook and changes nothing.
 
-The [multiplayer comparison](docs/match.md) shows different native modules and settings in Vanilla's join popup and refuses "ready". Every accepted module takes part. Its [SDK](match_api.h) adds settings. It was tested offline only.
+The [multiplayer comparison](docs/match.md) shows different native modules and settings in Vanilla's join popup and refuses "ready". Every accepted module takes part. Its [SDK](match_api.h) adds settings. It was tested offline on both executables and live with two Ubisoft clients.
+
+The [active mods event](docs/active-mods.md) gives a module the folders of all active mods, so that ordinary mods can ship data files for it. Its [SDK](active_mods_api.h) is new in 0.17.0.
 
 The optional global [save-data SDK](save_data_api.h) defines namespaced, versioned data owned by a consumer and carried with a save. It also reserves a value-only `save.before_session_jobs.v1` event for a concrete snapshot. The current host reports both capabilities unavailable. The [save-data audit](../Documentation/reverse-engineering/native-save-data.md) records the FileDB carrier. The [transaction provider](../Documentation/reverse-engineering/save-provider.md) is tested offline. Consumer publication and callback delivery remain unavailable.
 

@@ -19,6 +19,21 @@ bool ask(const std::wstring& text) { ++questions; asked=text; return answer; }
 std::string hash(const fs::path& file) {
     try { return nmb_test::Sha256(nmb_test::ReadAll(file.c_str())); } catch (...) { return {}; }
 }
+std::vector<std::string> active; // last event: ID, then folder
+int events{};
+uint32_t announced(const char* id,const void* data,uint32_t size) noexcept {
+    const auto& mods=*static_cast<const NmbActiveMods*>(data);
+    active.assign({id});
+    ++events;
+    char name[256];
+    wchar_t path[1024];
+    for (uint32_t i=0;i<mods.mods && size==sizeof mods;++i) if (mods.mod(i,name,256,path,1024)) {
+        active.push_back(name);
+        active.push_back(mm::utf8(path));
+    }
+    if (mods.mod(mods.mods,name,256,path,1024) || (mods.mods && (mods.mod(0,name,3,path,1024) || mods.mod(0,name,256,path,3)))) active.clear();
+    return 0;
+}
 void put(const fs::path& file,const std::string& text) {
     fs::create_directories(file.parent_path());
     std::ofstream(file,std::ios::binary)<<text;
@@ -69,7 +84,10 @@ int files(const fs::path& root) {
 
     // First run: nothing recorded, both new mods need a restart.
     VERIFY(start().empty() && !questions && !fs::exists(host/L"starting"));
-    selection({&b,&p,&a});
+    mm::dispatch=announced;
+    selection({&b,&p,&a}); // all active mods in loader order, with or without modules
+    VERIFY(active==std::vector<std::string>({NMB_CAP_ACTIVE_MODS,"Beta.X",mm::utf8(beta.native()),"Plain",mm::utf8(plain.native()),
+        "Alpha_X",mm::utf8(alpha.native())}) && !mm::offered && events==1);
     VERIFY(names()==std::vector<std::string>({a.name,"Beta"}) && mm::pendingSince.load());
     const auto list=get(host/L"mods.txt");
     VERIFY(list.starts_with("NativeModBase mods 1\r\nAlpha_X\t") && list.ends_with("\tBeta\r\nend\r\n") && !list.contains("Plain"));
@@ -131,6 +149,7 @@ int files(const fs::path& root) {
 
     // Incomplete passes keep the old list.
     const auto before=get(host/L"mods.txt");
+    events=0;
     mm::observe(Stage::begin,nullptr);
     std::thread([&]{ mm::observe(Stage::accepted,b.bytes); }).join();
     mm::observe(Stage::finish,nullptr);
@@ -141,7 +160,10 @@ int files(const fs::path& root) {
     mm::observe(Stage::finish,nullptr);
     VERIFY(get(host/L"mods.txt")==before);
     mm::observe(Stage::finish,nullptr);
-    VERIFY(get(host/L"mods.txt")==before);
+    VERIFY(get(host/L"mods.txt")==before && !events);
+    selection({});
+    VERIFY(events==1 && active.size()==1);
+    selection({&a});
 
     // Folder reused by another mod, removed folder, damaged list.
     put(alpha/L"modinfo.json","{ \"ModID\": \"Other\" }");
@@ -192,11 +214,11 @@ int sites(const wchar_t* file,bool steam) {
     const auto& profile=nmb::Profiles[steam ? 1 : 0];
     nmb_test::OfflineImage exe;
     VERIFY(exe.Load(file,profile.hash));
-    for (const char* id:{mm::ListCap,mm::NoticeCap})
+    for (const char* id:{mm::ListCap,mm::NoticeCap,NMB_CAP_ACTIVE_MODS})
         VERIFY(!mm::prepare(id,!steam,exe.base) && mm::prepare(id,steam,exe.base) && !mm::hooks(id).empty());
     // Both consumers must describe the shared loader hooks identically.
     nmb::HookRegistry registry;
-    for (const char* id:{mm::ListCap,mm::NoticeCap}) for (const auto& hook:mm::hooks(id)) VERIFY(registry.require(hook));
+    for (const char* id:{mm::ListCap,mm::NoticeCap,NMB_CAP_ACTIVE_MODS}) for (const auto& hook:mm::hooks(id)) VERIFY(registry.require(hook));
     VERIFY(nmb::enum_sources::prepare(nullptr,steam,exe.base));
     for (const auto& hook:nmb::enum_sources::hooks(nullptr)) VERIFY(registry.require(hook));
     VERIFY(registry.hooks().size()==3);

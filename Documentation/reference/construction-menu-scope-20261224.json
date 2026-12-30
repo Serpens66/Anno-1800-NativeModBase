@@ -369,6 +369,18 @@
           "size": "0x3f1",
           "sha256": "1faf66b6016ef095b499ba426cf86bad4062cdd995381be2b9b22c4f9a876ebe",
           "entry16": "48895c24084c894c24204c8944241855"
+        },
+        "blueprintReady": {
+          "rva": "0x23c1390",
+          "size": "0xe7",
+          "sha256": "d030833b60315e6ffcabc459ec057abe80af7041833d9ca168e009f2d55eeb4e",
+          "entry16": "48895c2410574883ec700fb6fa488bd9"
+        },
+        "constructButton": {
+          "rva": "0x23c1030",
+          "size": "0x11",
+          "sha256": "e8e31e40ec9d872c02d092525594308ed0e75c90a57b85795abb477a7ad6e020",
+          "entry16": "4885c90f84e7000000565741574883ec"
         }
       }
     },
@@ -740,6 +752,18 @@
           "size": "0x3f1",
           "sha256": "089f872fa1d59dc598a99aff45f18585535dd17353f7bf4f6a96b81d46a86418",
           "entry16": "48895c24084c894c24204c8944241855"
+        },
+        "blueprintReady": {
+          "rva": "0x23c4d40",
+          "size": "0xe7",
+          "sha256": "96551a7227d97f37502b75dea5c56eb7065eb4cbbc11fff78b487aae4d6765e1",
+          "entry16": "48895c2410574883ec700fb6fa488bd9"
+        },
+        "constructButton": {
+          "rva": "0x23c49e0",
+          "size": "0x11",
+          "sha256": "e8e31e40ec9d872c02d092525594308ed0e75c90a57b85795abb477a7ad6e020",
+          "entry16": "4885c90f84e7000000565741574883ec"
         }
       }
     }
