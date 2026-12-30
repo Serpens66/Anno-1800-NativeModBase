@@ -41,6 +41,8 @@ For your own mod change three names: the `ModID` in `modinfo.json.in`, the modul
 - Request at least one function. A module without any is rejected.
 - Never patch the game yourself. Hooks requested through NativeModBase can be shared by several mods. See [shared hooks](shared-hooks.md).
 - Use one group per feature. If a function is missing on this game version, only its group fails.
+- Write messages with `log` of the API. They go to `host.log`, the one log of all native mods. Do not create a log or report file of your own.
+- Never hold up or stop the game start because of a problem. Log it and leave your feature out. The only exception is a start that would cause severe damage.
 - Look for files beside your running module, as the example does. It is a copy, so do not save anything there.
 - Settings that must match in multiplayer belong in the [multiplayer comparison](match.md).
 - Other mods can bring data files for your module. See [data files from other mods](active-mods.md).

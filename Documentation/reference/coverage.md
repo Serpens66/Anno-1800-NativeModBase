@@ -406,3 +406,7 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 [Ship list views](../reverse-engineering/ship-list-views-20261230.md) covers the shared record filter behind the PC list and the console ship menu. The order of the records is open. There is no game test.
 
 [UI extension hook points](../reverse-engineering/ui-extensions-20261230.md) covers condition comparison, ValueAssetMap loading and lookup, and the PC ship list click on both builds. Checked with mapped images on both builds and in one Ubisoft single player test. Multiplayer is open.
+
+## UI files in the loader pass (2026-12-30)
+
+[UI files in the integrated loader pass](../reverse-engineering/modloader-ui-files-20261230.md) covers the file listing per mod and the registration of whole-file replacements on both profiles. The evidence is static on both profiles, plus a live single-player test on Ubisoft. It also records the endless wait in the scene loader caused by duplicate object GUIDs. Steam and multiplayer are open.
