@@ -686,6 +686,32 @@ for _, n in ipairs{ "c", "b", "a" } do save.set(n, n == "a" and { deep = { t = t
 f = io.open("company.txt", "rb") is(f:read("a"), first, "same bytes in any order") f:close()
 save.set("a") save.set("b") save.set("c") deliver() is(save.get("a"), nil) is(save.get("b"), nil) is(save.set("", 1), nil) is(save.set("z", print), nil)
 save.set("a", 1) deliver() is(save.get("a"), 1)
+-- changing single fields: two computers in the same tick do not undo each other
+do
+    local n = #errors
+    is(save.change("m", { a = 1, b = { 2 } }), true) is(save.get("m"), nil) is(save.change("m", { c = 3, [5] = "x", [2^53 | 0] = false }), true) deliver()
+    is(save.get("m").a, 1) is(save.get("m").b[1], 2) is(save.get("m").c, 3) is(save.get("m")[5], "x") is(save.get("m")[2^53 | 0], false)
+    save.change("m", { a = 9 }, { "b", 5, "never" }) deliver() is(save.get("m").a, 9) is(save.get("m").b, nil) is(save.get("m")[5], nil) is(save.get("m").c, 3)
+    save.change("m", nil, { "c", 2^53 | 0 }) deliver() is(save.get("m").c, nil) is(save.get("m").a, 9)
+    save.add("m", "a") save.add("m", "a", 2) save.add("m", "z", -1.5) save.add("m", 7, 7) deliver() is(save.get("m").a, 12) is(save.get("m").z, -1.5) is(save.get("m")[7], 7)
+    is(save.get("a"), 1, "others untouched") is(#errors, n)
+    save.add("a", "x") save.change("a", { x = 1 }) deliver() is(#errors, n + 2) is(errors[#errors]:match("not a table") ~= nil, true) is(save.get("a"), 1)
+    save.set("m", { t = "text" }) save.add("m", "t") deliver() is(#errors, n + 3) is(save.get("m").t, "text")
+    for _, bad in ipairs{ { "change", "", {} }, { "change", "m", 5 }, { "change", "m", {}, 5 }, { "change", "m", { [2.5] = print } }, { "add", "m" }, { "add", "m", "a", "1" }, { "add", "m", "a", 0/0 }, { "add", nil, "a" } } do
+        r, why = save[bad[1]](bad[2], bad[3], bad[4]) is(r, nil) is(type(why), "string")
+    end
+    -- inside a receiver at once
+    local kept, seen
+    ext.mp.receiver("direct", function(data, info)
+        kept = info.save
+        is(info.save.set("d", { n = data }), true) is(info.save.get("d").n, data) is(info.save.add("d", "n", 1), true) is(info.save.change("d", { o = true }), true)
+        seen = save.get("d") is(select(2, info.save.add("a", "x")):match("not a table") ~= nil, true) is(info.save.set("d2", print), nil)
+    end)
+    ext.mp.send("direct", 4) is(save.get("d"), nil) deliver() is(seen.n, 5) is(seen.o, true) is(save.get("d").n, 5) is(#errors, n + 3)
+    is(kept.set("d", 1), nil) is(select(2, kept.set("d", 1)):match("only while") ~= nil, true) is(deliver(), 0) is(save.get("d").n, 5)
+    ext.mp.receiver("direct", function(_, info) info.save.set("d") error("later", 0) end) ext.mp.send("direct") deliver() is(errors[#errors], "mp: later") is(save.get("d"), nil)
+    ext.mp.receiver("direct", nil) save.set("m") deliver()
+end
 do
     local n, real = #errors, company
     company = function() end ts.Participants = { GetParticipant = function() return { Profile = { SetCompanyName = company } } end }
@@ -706,6 +732,48 @@ r = mods_with(head .. "Load mods\n" .. head .. "Load old (1, old) from x\n" .. h
     .. head .. "Load [Test] A, B (C) (1.0, my_mod) from C:\\a (b)\\c\n" .. head .. "Load Plain (unversioned, plain) from D:\\p\n" .. head .. "Loading complete\n")
 is(#r, 2) is(r[1].ModID, "my_mod") is(r[1].Name, "[Test] A, B (C)") is(r[1].Version, "1.0") is(r[1].Path, "C:\\a (b)\\c") is(r[2].Version, nil)
 is(mods_with(head .. "Load mods\n"), nil) is(mods_with(""), nil)
+
+-- ext.ts: the game keeps one path for all objects of ts, and reading a value lengthens it
+do
+    local old, path, calls = ts, {}, 0
+    local assets = { [1] = { Text = "one", Guid = 1 }, [2] = { Text = "two", Guid = 2 } }
+    local written
+    local Mt = {}
+    local function facade() return setmetatable({}, Mt) end
+    local function get(name)
+        calls = calls + 1
+        path[#path + 1] = name
+        local p = table.concat(path, ".")
+        local asset, word = p:match("^AssetData%.(%d+)%.(%a+)$")
+        if asset then return assets[tonumber(asset)] and assets[tonumber(asset)][word] end
+        if p:match("^Participants%.%d+%.Profile$") then return facade() end
+        return p:match("^Participants%.(%d+)%.Profile%.CompanyName$")
+    end
+    Mt.__index = function(_, name)
+        if name == "GetParticipant" then return function(n) path[#path + 1] = tostring(n) return facade() end end
+        if name == "Two" then return function() return 1, nil, 3 end end
+        return get(name)
+    end
+    Mt.__newindex = function(_, name, v) written = table.concat(path, ".") .. "." .. name .. "=" .. v end
+    ts = setmetatable({}, { __index = function(_, name)
+        if name == "GetAssetData" then return function(n) path = { "AssetData", tostring(n) } return facade() end end
+        if name == "Participants" then path = { name } return facade() end
+    end })
+    local one, two = ts.GetAssetData(1), ts.GetAssetData(2)
+    is(one.Text, "two", "as in the game") is(two.Text, nil)
+    local T = ext.ts
+    one, two = T.GetAssetData(1), T.GetAssetData(2)
+    for _ = 1, 2 do is(one.Text, "one") is(two.Text, "two") is(one.Guid, 1) end
+    is(T.GetAssetData(T.GetAssetData(two.Guid).Guid - 1).Text, "one") is(T.GetAssetData(3).Text, nil) is(T.Nothing, nil)
+    local people, get_one = T.Participants, T.Participants.GetParticipant
+    local p, q = people.GetParticipant(5), get_one(6) local profile = p.Profile
+    is(q.Profile.CompanyName, "6") is(profile.CompanyName, "5") is(one.Text, "one") is(profile.CompanyName, "5")
+    profile.Name = "x" is(written, "Participants.5.Profile.Name=x")
+    is(tostring(profile), "ts.Participants.GetParticipant(5).Profile") is(select("#", p.Two()), 3) is(select(3, p.Two()), 3)
+    is(pcall(T.GetAssetData, one), false) is(pcall(people.GetParticipant, people, 5), false) is(pcall(function() p.Nothing() end), false) is(pcall(function() T.Nothing.x = 1 end), false)
+    ts = setmetatable({}, { __index = function() end }) is(profile.CompanyName, nil) is(one.Text, nil) is(pcall(function() one.x = 1 end), false) is(pcall(function() get_one(1) end), false)
+    ts = old
+end
 
 -- mouse
 local function world(fault) host.world(0) host.match(0, 0, 0) host.look(0) host.notices(fault) end

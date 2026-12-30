@@ -34,12 +34,13 @@ Ist etwas nicht sicher machbar, steht der Grund hier und es geht mit dem nächst
 | 18 | **Schiffe und Gebäude erzeugen:** `ext.objects.spawn` | im Einzelspieler und Mehrspieler getestet | fertig (Version 13) |
 | 19 | **Property-Filter, QuestPools, Textpools:** `ext.objects.list{ Property = ... }`, `ext.assets.pool` und `poolContent` | im Einzelspieler getestet | offline getestet (Version 14), Spieltest offen |
 | 20 | **Trigger und Charakter-Meldungen:** `ext.trigger`, `ext.notify` mit `Text`, `Profile` und `Buttons` | im Einzelspieler und Mehrspieler getestet | offline getestet (Version 15), Spieltest offen |
+| 21 | **Sicher speichern und Referenzen:** `ext.save.change`, `add`, `info.save`, `ext.ts` | im Einzelspieler und Mehrspieler getestet | offline getestet (Version 16), Spieltest offen |
 
 Schritt 11 und 12 haben eine eigene Prüfung des Spielcodes. Sie kommen zuletzt, weil sie am unsichersten sind. Schritt 12 braucht außerdem Schritt 9.
 
 ## Spieltest vom 30.12.2026
 
-Einzelspieler, dann Mehrspieler mit einem zweiten Rechner (getrennte Teams und Koop). Kein Absturz, kein Desync. Die Prüfsumme über Objekte, Besitzer, Positionen und Geld war im selben Tick auf beiden Rechnern gleich, auch während der Lenovo eine andere Session zeigte.
+Einzelspieler, dann Mehrspieler mit einem zweiten Rechner (getrennte Teams und Koop). Kein Absturz, kein Desync. Die Prüfsumme über Objekte, Besitzer, Positionen und Geld war im selben Tick auf beiden Rechnern gleich, auch während der zweite Rechner eine andere Session zeigte.
 
 Im Spiel gefunden und behoben, noch als Version 13:
 
@@ -153,6 +154,14 @@ Neu in Version 15:
 | 38 | Speichern und laden bei offener Meldung | kein Absturz, notieren, ob sie bleibt und was sie anzeigt |
 | 39 | Ein Trigger je Spieler startet dasselbe Skript, dazu ein Trigger mit Unterbedingungen und eine Quest | `Participant` und `GUID` stimmen |
 | 40 | Mehrspieler: 35 per `ext.mp.send` beim anderen Spieler, 39 für beide Spieler, getrennt und im Koop | gleiche Werte auf beiden Rechnern, kein Desync |
+
+Neu in Version 16:
+
+| Nr. | Test | Erwartet |
+| --- | --- | --- |
+| 41 | `ext.ts`: zwei Assets, zwei Teilnehmer und zwei Objekte abwechselnd lesen, jeweils mit `ts` direkt vergleichen, einen Firmennamen über ein gemerktes `Profile` zweimal ändern, Zeit für 10.000 Zugriffe messen | immer gleich wie direkt gelesen |
+| 42 | `change`, `add` und `info.save`, danach speichern, neu starten, laden | alle Felder da |
+| 43 | Mehrspieler: beide Rechner im selben Tick mit `change` verschiedene Felder und mit `add` dasselbe Feld | nichts verloren, auf beiden gleich |
 
 ## Ungelöstes: was sich lohnt
 

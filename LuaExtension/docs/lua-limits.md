@@ -21,7 +21,7 @@ Die Spalte „Lösung“ verweist auf:
 | OID eines gerade gespawnten Objekts unbekannt | eigene Helfer-GUID, danach suchen | fertig, `ext.objects.list` |
 | Position eines Objekts nicht lesbar | keiner | fertig, `ext.objects.list` |
 | Properties nur mit userdata prüfbar, einige Namen fehlen ganz | Werte ungleich 0 prüfen | fertig, `ext.objects.properties` |
-| Ein GameObject liefert nach dem ersten Zugriff falsche Werte. Bei einem gemerkten `Profile` blieb auch `SetCompanyName` ab der zweiten Nutzung ohne Fehler wirkungslos (30.12.2026) | jedes Mal den ganzen Pfad schreiben | teils: `ext.objects` und `ext.text` liefern fertige Werte |
+| Gemerkte Objekte aus `ts` antworten für die letzte Abfrage oder liefern nach dem ersten Zugriff falsche Werte. Bei einem gemerkten `Profile` blieb auch `SetCompanyName` ab der zweiten Nutzung ohne Fehler wirkungslos (30.12.2026) | jedes Mal den ganzen Pfad schreiben | [`ext.ts`](functions.md#objekte-aus-ts-aufheben-extts) seit Version 16, Spieltest offen |
 | AssetPools nicht durchlaufbar | GUIDs in ein Helfer-Asset eintragen | fertig, `ext.assets.poolContent`, seit Version 14 auch QuestPools, Textpools und Questlines (nur offline getestet) |
 | `changeGUID` wirkt verzögert und braucht dieselbe Session | bis zu 100 Ticks warten | bleibt, Ende meldet OnObjectGUIDChanged |
 

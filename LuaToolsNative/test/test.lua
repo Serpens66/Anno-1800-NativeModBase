@@ -9,7 +9,8 @@ for _,p in pairs(PATH) do
   assert(not src:find("g_LTL_Serp") and not src:find("g_LTM_Serp") and not src:find("g_LTU_Serp") and not src:find("g_ObjectFinderSerp"),p)
   for call in src:gmatch("[^%w_]ext%.([%a_]+%.?[%a_]*)") do
     local last = call:match("[%a_]+$")
-    assert(call:match("^event") or real:find("function ext."..call,1,true) or real:find("function "..call.."(",1,true),"unknown: ext."..call)
+    assert(call:match("^event") or real:find("function ext."..call,1,true) or real:find("function "..call.."(",1,true)
+      or call:match("^save%.") and real:find("\n        "..last.." = function(",1,true),"unknown: ext."..call)
   end
 end
 local realopen = io.open

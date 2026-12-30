@@ -3,7 +3,7 @@
 -- Errors: functions return nil and a message. Only a wrong event name or a missing requirement raises an error.
 if g_LuaExt_Serp and g_LuaExt_Serp.version then return g_LuaExt_Serp end   -- keep one set of subscriptions on reload
 
-local ext = { version = 15 }
+local ext = { version = 16 }
 local pack, unpack = string.pack, string.unpack
 
 function ext.on_error(where, message)   -- replace it to use your own log
@@ -867,6 +867,7 @@ function mp.send(name, data)
     end
     return true
 end
+local direct_save      -- see ext.save
 -- Called by the game itself (luaext.c, send_message). Everything here comes from another computer: never raise, never run it.
 function mp.receive(message)
     local ok, why = pcall(function()
@@ -882,7 +883,12 @@ function mp.receive(message)
         local name, participant, seed, values = table.unpack((decode(hex_unescape(table.concat(m)), 1, true)), 1, 4)
         local callback = receivers[name]
         if not callback then return end
-        callback(values[1], { peer = peer, participant = participant, mine = mp.localPeer() == peer, random = mp.newRandom(seed) })
+        local info = { peer = peer, participant = participant, mine = mp.localPeer() == peer, random = mp.newRandom(seed) }
+        local close
+        info.save, close = direct_save()
+        local ok, why = pcall(callback, values[1], info)
+        close()
+        if not ok then error(why, 0) end
     end)
     if not ok then pcall(ext.on_error, "mp", why) end
 end
@@ -1494,19 +1500,35 @@ function save.get(name)
     if data[name] == nil then return nil end
     return (decode(data[name], 1, true))
 end
--- Use your ModID as name. value: as in ext.mp.send, nil deletes. true, or nil and the reason.
--- Takes effect with the next tick, also on the other computers. Reaches the savegame when the player saves.
-function save.set(name, value)
-    if type(name) ~= "string" or name == "" then return nil, "name must be a text" end
-    local data, why = stored_data()
-    if not data then return nil, why end
-    return mp.send("Serp_LuaExt_save", { name, value })
+-- how: "set" replaces everything, "change" only some fields, "add" counts one field up
+local function check_save(name, how, value)
+    if type(name) ~= "string" or name == "" then error("name must be a text", 0) end
+    if how == "change" then
+        for k in pairs(value.set) do if type(k) ~= "string" and type(k) ~= "number" and type(k) ~= "boolean" then error("bad field name", 0) end end
+    elseif how == "add" then
+        if type(value.field) ~= "string" and type(value.field) ~= "number" then error("field must be a text or a number", 0) end
+        if not math.type(value.by) or value.by ~= value.by then error("a number is needed", 0) end
+    end
 end
-mp.receiver("Serp_LuaExt_save", function(message)
-    local name, value = message[1], message[2]
-    if type(name) ~= "string" or name == "" then return end
+-- Runs on all computers in the same tick
+local function store(name, how, value)
     local data, why = stored_data()
     if not data then error(why, 0) end
+    if how == "change" or how == "add" then
+        local old
+        if data[name] ~= nil then old = (decode(data[name], 1, true)) end
+        if old == nil then old = {} end
+        if type(old) ~= "table" then error("the saved value of " .. name .. " is not a table", 0) end
+        if how == "add" then
+            local v = old[value.field]
+            if v ~= nil and not math.type(v) then error("the saved field " .. tostring(value.field) .. " is not a number", 0) end
+            old[value.field] = (v or 0) + value.by
+        else
+            for _, k in ipairs(value.remove) do old[k] = nil end
+            for k, v in pairs(value.set) do old[k] = v end
+        end
+        value = old
+    end
     local new, out = {}, {}
     for k, v in pairs(data) do new[k] = v end
     if value ~= nil then
@@ -1522,7 +1544,110 @@ mp.receiver("Serp_LuaExt_save", function(message)
     ts.Participants.GetParticipant(CARRIER).Profile.SetCompanyName(raw)
     -- The next change builds on what is readable now. If the game delayed the new name, that change would undo this one.
     if text.get(CARRIER_NAME) ~= raw then error("the saved data was not taken over at once", 0) end
+end
+local function save_functions(run)
+    local function call(...)
+        local ok, why = pcall(check_save, ...)
+        if not ok then return nil, why end
+        return run(...)
+    end
+    return {
+        set = function(name, value) return call(name, "set", value) end,
+        change = function(name, values, remove)
+            if values ~= nil and type(values) ~= "table" or remove ~= nil and type(remove) ~= "table" then return nil, "values and remove must be tables" end
+            return call(name, "change", { set = values or {}, remove = remove or {} })
+        end,
+        add = function(name, field, by) return call(name, "add", { field = field, by = by or 1 }) end,
+    }
+end
+-- Use your ModID as name. value: as in ext.mp.send. true, or nil and the reason.
+-- Takes effect with the next tick, also on the other computers. Reaches the savegame when the player saves.
+-- save.set(name, value)             replaces everything stored under this name, nil deletes it
+-- save.change(name, values, remove) replaces only the fields in values and deletes those in the list remove. The others stay
+-- save.add(name, field, by)         adds a number to a field, 1 without by
+-- Only change and add are safe if several computers write in the same tick.
+for k, f in pairs(save_functions(function(name, how, value)
+    local ok, why = stored_data()
+    if not ok then return nil, why end
+    return mp.send("Serp_LuaExt_save", { name = name, how = how, value = value })
+end)) do save[k] = f end
+mp.receiver("Serp_LuaExt_save", function(message)
+    check_save(message.name, message.how, message.value)
+    store(message.name, message.how, message.value)
 end)
+-- info.save in a receiver of ext.mp: the same functions, but at once and without a message, as the receiver runs on all computers.
+function direct_save()
+    local open = true
+    local r = save_functions(function(...)
+        if not open then return nil, "info.save works only while the receiver runs" end
+        local ok, why = pcall(store, ...)
+        if not ok then return nil, why end
+        return true
+    end)
+    r.get = save.get
+    return r, function() open = false end
+end
+
+----------------------------------------------------------------------
+-- ext.ts: like ts, but everything that comes from it may be kept.
+-- The game has only one common path for all objects of ts (Native/Documentation/reverse-engineering/lua-ts-path.md), so a kept
+-- object answers for whatever was asked last. Here an object is only the way to it, and every access walks it anew from ts.
+----------------------------------------------------------------------
+local Way = {}
+local ways = setmetatable({}, { __mode = "k" })       -- object -> its steps: a name, or a table with the arguments of a call
+local function walk(steps)
+    local o = ts
+    for i = 1, #steps do
+        if o == nil then return nil end
+        local s = steps[i]
+        if type(s) == "table" then o = o(table.unpack(s, 1, s.n)) else o = o[s] end
+    end
+    return o
+end
+local function way(steps, step, value)
+    local t = type(value)
+    if t ~= "userdata" and t ~= "function" and not (t == "table" and getmetatable(value)) then return value end
+    local new = table.move(steps, 1, #steps, 1, {})
+    new[#new + 1] = step
+    local r = setmetatable({}, Way)
+    ways[r] = new
+    return r
+end
+function Way:__index(name)
+    local steps = ways[self]
+    local o = walk(steps)
+    if o == nil then return nil end
+    return way(steps, name, o[name])
+end
+function Way:__newindex(name, value)
+    local o = walk(ways[self])
+    if o == nil then error("this does not exist", 2) end
+    o[name] = value
+end
+function Way:__call(...)
+    local steps, list = ways[self], table.pack(...)
+    for i = 1, list.n do
+        if ways[list[i] or 0] then error("an object of ts cannot be an argument. Use a dot instead of a colon", 2) end
+    end
+    local f = walk(steps)
+    if f == nil then error("this function does not exist", 2) end
+    local r = table.pack(f(...))
+    if r.n > 1 then return table.unpack(r, 1, r.n) end
+    return way(steps, list, r[1])
+end
+function Way:__tostring()
+    local r = "ts"
+    for _, s in ipairs(ways[self]) do
+        if type(s) == "table" then
+            local a = {}
+            for i = 1, s.n do a[i] = tostring(s[i]) end
+            r = r .. "(" .. table.concat(a, ", ") .. ")"
+        else r = r .. "." .. tostring(s) end
+    end
+    return r
+end
+ext.ts = setmetatable({}, Way)
+ways[ext.ts] = {}
 
 ----------------------------------------------------------------------
 -- Events: table.insert(g_LuaExt_Serp.event.OnObjectBuilt, function(e) ... end)

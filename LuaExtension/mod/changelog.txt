@@ -1,3 +1,9 @@
+0.16.0:
+- ext.ts: works like ts, but its objects may be kept and used later. In the game a kept object answers for whatever was asked last
+- ext.save.change and ext.save.add: change single fields. Changes from several computers in the same tick no longer undo each other
+- info.save in receivers of ext.mp.receiver: save at once, without another message
+- the new parts are only tested offline so far
+
 0.15.0:
 - ext.notify: character notifications with own text, portrait and up to four buttons that call Lua functions (new fields Text, Profile, Buttons, OnClose, CloseIf). No trigger and no own XML needed
 - ext.trigger: tells a script started by ActionExecuteScript for which participant and by which trigger it was started

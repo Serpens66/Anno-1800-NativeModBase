@@ -106,7 +106,7 @@ Infotip expressions are not Lua, but `ts` uses the same resolvers. The object fr
 - The reader appends its word to the global path, resolves the path from the root and converts the text. New words in the resolver are therefore not visible in Lua by themselves.
 - The module hooks `__index`. For a new word it calls the game's reader for `Guid`, picks the asset up in the resolver hook and pushes the value itself. Lua gets a float, an integer or a Boolean. A missing asset or property gives nil.
 - **Lua stack:** top at `state+10`, 16 bytes per value, type at `+8`: 1 Boolean, 3 float, `13` integer, low four bits 4 for a string with its text at `+18` of the string object.
-- **Several stored objects:** the path is global, so every stored object answers for the last call of `GetAssetData`. In the game test the first of two objects returned the `Guid` of the second one. This is Vanilla behaviour, since the hook does not handle `Guid`.
+- **Several stored objects:** the path is global, so every stored object answers for the last call of `GetAssetData`. In the game test the first of two objects returned the `Guid` of the second one. This is Vanilla behaviour, since the hook does not handle `Guid`. See [the common path of ts objects](lua-ts-path.md).
 - `GetItemAssetData` and the other accessors have an `__index` of their own. The new words are nil there.
 
 ## Checks

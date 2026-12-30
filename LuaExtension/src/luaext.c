@@ -23,7 +23,7 @@ typedef struct State {            /* only the fields used here */
     void* global;                 /* +0x18 */
     CallInfo* ci;                 /* +0x20 */
 } State;
-enum { TAG_INTEGER = 0x13, VERSION = 15, WORDS = 16, MAX_INPUT = 16 << 20 };
+enum { TAG_INTEGER = 0x13, VERSION = 16, WORDS = 16, MAX_INPUT = 16 << 20 };
 
 /* Unknown programs get no stack access at all. */
 enum { UNKNOWN, UBISOFT, STEAM, TEST };
@@ -1957,7 +1957,7 @@ static int __cdecl init(const NmbApi* api) {
 }
 __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe(void) {
     static const NmbModule module = { sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-                                      "serp.luaext", "0.15.0", init };
+                                      "serp.luaext", "0.16.0", init };
     return &module;
 }
 static int active(int id) { return host && groups[id] && host->group_status(groups[id]) == NMB_GROUP_ACTIVE; }

@@ -10,6 +10,7 @@ Geht etwas nicht, kommt `nil` und ein Text mit dem Grund zurück. Der Teststand 
 
 | Aufgabe | Funktion |
 | --- | --- |
+| Objekte aus `ts` aufheben und später weiterbenutzen | [`ext.ts`](#objekte-aus-ts-aufheben-extts) |
 | Werte des Spiels als Text lesen | [`ext.text`](#werte-lesen-exttext) |
 | Properties und Buffs eines Objekts | [`ext.objects.properties`, `ext.objects.buffs`](#objekte) |
 | Template, Properties und Pools eines Assets | [`ext.assets`](#assets-und-pools) |
@@ -47,6 +48,31 @@ Liest dieselben Ausdrücke, die in Texten und Infotips stehen, direkt und ohne U
 - Ob ein Objekt existiert, immer mit `GUID` prüfen. `object(oid)` allein oder nur ein Property-Name gilt nie als vorhanden.
 - **Nur zum Lesen.** Ausdrücke mit `Set...` oder `...Net` ändern das Spiel wirklich.
 - Enthält das Ergebnis selbst `[...]`, etwa in einem Firmennamen, wertet das Spiel auch das aus.
+
+Einige Daten sind keine Listen, sondern durchnummerierte Werte mit eigener Anzahl, zum Beispiel bei Items. Dafür eine Schleife mit [`ext.ts`](#objekte-aus-ts-aufheben-extts):
+
+    local item = ext.ts.GetItemAssetData(guid)
+    for i = 0, item.GetAdditionalOutputCount() - 1 do
+        print(item.GetAdditionalOutputProduct(i), item.GetAdditionalOutputAmount(i))
+    end
+
+## Objekte aus ts aufheben: ext.ts
+
+In Vanilla antwortet ein gemerktes Objekt aus `ts` für das, was zuletzt abgefragt wurde. `ext.ts` funktioniert wie `ts`, aber jedes Objekt daraus darf man behalten. Ab Version 16, im Spiel noch nicht getestet.
+
+    local a, b = ts.GetAssetData(1010343), ts.GetAssetData(1010517)
+    a.Text                       -- falsch: der Text von 1010517
+
+    local a, b = ext.ts.GetAssetData(1010343), ext.ts.GetAssetData(1010517)
+    a.Text   b.Text   a.Text     -- immer richtig, auch viel später
+
+- **Für ganze Skripte:** `local ts = g_LuaExt_Serp.ts` an den Anfang der Datei setzen, der Rest bleibt gleich.
+- **Der Grund:** Das Spiel hat für alle Objekte aus `ts` nur einen gemeinsamen Weg. `ext.ts` merkt sich zu jedem Objekt seinen eigenen und geht ihn bei jedem Zugriff neu, von `ts` an.
+- **Gelesen wird immer der aktuelle Stand**, nicht der vom Zeitpunkt des Merkens. Werte wie Zahlen und Texte bleiben normale Lua-Werte.
+- **Session und Teilnehmer** gelten wie beim Zugriff, nicht wie beim Merken. Das betrifft Ausdrücke wie `Area.Current`, auch in [`ext.inContext`](#andere-session-oder-anderer-teilnehmer-extincontext).
+- **Etwas langsamer als `ts`:** Jeder Zugriff wiederholt den ganzen Weg. In Schleifen über Tausende Werte den Wert in einer lokalen Variable merken.
+- Aufrufe immer mit Punkt schreiben, nicht mit Doppelpunkt.
+- `session.getObjectByID` gehört nicht zu `ts`. Dort weiterhin die OID merken und das Objekt neu holen.
 
 ## Texte ändern
 
@@ -359,9 +385,43 @@ Liest das Protokoll des Modloaders. Es zeigt die Mods, die beim Spielstart gelad
 - Als Name die eigene ModID nehmen, damit sich Mods nicht überschreiben.
 - Erlaubt sind Text, Zahlen, `true`/`false` und Tabellen daraus. `nil` löscht den Eintrag.
 - Der Wert gilt ab dem nächsten Tick und bleibt dauerhaft, sobald der Spieler speichert.
-- `get` liefert immer eine Kopie. Änderungen daran zählen erst nach `set`.
+- `get` liefert immer eine Kopie. Änderungen daran zählen erst nach `set` oder `change`.
 - Ein Aufruf fasst etwa 50.000 einfache Zeichen, alle Mods zusammen höchstens 1 Million. Umlaute und Sonderzeichen brauchen das Dreifache.
 - Nicht jeden Tick schreiben. Jedes `set` geht im Mehrspieler an alle Rechner.
+
+### Nur einzelne Felder ändern
+
+`set` ersetzt alles unter diesem Namen. Schreiben zwei Rechner im selben Tick, geht eine der Änderungen verloren. `change` und `add` lassen alles andere stehen. Ab Version 16, im Spiel noch nicht getestet.
+
+    ext.save.change("Meine_ModID", { stufe = 4 })              -- nur dieses Feld
+    ext.save.change("Meine_ModID", { stufe = 5 }, { "alt" })   -- dazu das Feld alt löschen
+    ext.save.add("Meine_ModID", "schiffe", 1)                  -- hochzählen, ein fehlendes Feld beginnt bei 0
+
+- Felder sind die Einträge der gespeicherten Tabelle. Eine Tabelle in einem Feld wird ganz ersetzt.
+- Ist unter dem Namen etwas anderes als eine Tabelle gespeichert, meldet `ext.on_error` den Fehler.
+- **Daten je Objekt:** die OID als Feld nehmen, am besten unter einem eigenen Namen, zum Beispiel `ext.save.change("Meine_ModID_schiffe", { [oid] = { ziel = 5 } })`. Einträge zerstörter Objekte löscht das Skript selbst.
+
+### Sofort schreiben: info.save
+
+In einem Empfänger von [`ext.mp`](#mehrspieler-extmp) läuft der Code schon auf allen Rechnern. Dort gibt es `info.save` mit `set`, `change`, `add` und `get`. Es wirkt sofort und verschickt nichts:
+
+    ext.mp.receiver("Meine_ModID_schiff", function(daten, info)
+        info.save.add("Meine_ModID", "schiffe", 1)
+        local n = info.save.get("Meine_ModID").schiffe         -- schon der neue Wert
+    end)
+
+- **Nie innerhalb von `if info.mine`** oder mit Werten, die je Rechner verschieden sind. Sonst steht auf jedem Rechner etwas anderes im Spielstand.
+- `ext.save.set` geht im Empfänger weiterhin, dann aber nur mit `info.mine`.
+
+### Gespeicherte Werte in Infotips zeigen
+
+XML kann die Daten nicht lesen. Einen Text mit eigener GUID anlegen, im Infotip mit `[AssetData(GUID) Text]` anzeigen und ihn nach dem Laden und nach jeder Änderung setzen:
+
+    local function zeigen()
+        local d = ext.save.get("Meine_ModID") or {}
+        ext.text.setLabel(MEINE_TEXT_GUID, "Stufe " .. (d.stufe or 0))
+    end
+    table.insert(ext.event.OnGameLoaded, zeigen)
 
 Die Daten liegen im Firmennamen von Teilnehmer 130. Den zeigt das normale Spiel nirgends an. Mods, die diesen Namen selbst benutzen, vertragen sich nicht damit.
 
@@ -381,7 +441,7 @@ Etwas auf allen Rechnern im selben Tick ausführen:
 
 - `receiver` muss auf allen Rechnern angemeldet sein, am besten beim Start des Skripts. Je Name gibt es einen Empfänger.
 - `send` ruft nur ein Rechner auf. Die Daten kommen im nächsten Tick überall an, auch beim Absender.
-- `info` enthält `peer`, `participant`, `mine` (kam von diesem Rechner) und `random`.
+- `info` enthält `peer`, `participant`, `mine` (kam von diesem Rechner), `random` und [`save`](#sofort-schreiben-infosave).
 - `math.random` ist auf jedem Rechner anders. Für gemeinsame Entscheidungen `info.random` nehmen.
 - Im Empfänger keine Funktionen mit `Net` am Ende aufrufen, sonst passiert es einmal je Rechner. Dafür vorher `info.mine` prüfen.
 - Es werden nur Daten verschickt, nie fremder Code.
@@ -524,7 +584,7 @@ Das Ereignis allein sagt also nicht, wer gewonnen hat. Eine Eroberung erkennst d
 
 ## Teststand
 
-Stand 30.12.2026, Ubisoft-Version. Im Spiel lief Version 13, Neues aus Version 14 und 15 ist nur offline getestet. Geprüft im Einzelspieler und Mehrspieler mit zwei Rechnern (einmal Koop im selben Team, einmal getrennte Teams):
+Stand 30.12.2026, Ubisoft-Version. Im Spiel lief Version 13, Neues aus Version 14 bis 16 ist nur offline getestet. Geprüft im Einzelspieler und Mehrspieler mit zwei Rechnern (einmal Koop im selben Team, einmal getrennte Teams):
 
 | Bereich | Im Spiel geprüft | Offen |
 | --- | --- | --- |
@@ -534,7 +594,7 @@ Stand 30.12.2026, Ubisoft-Version. Im Spiel lief Version 13, Neues aus Version 1
 | `ext.quests` | 3 laufende Quests | andere Zustände als aktiv |
 | `ext.areas` | 22 Gebiete, Besitzer und Kontor wie im Spiel | Inseln mit Label |
 | `ext.mods` | mit einem Mod | große Modlisten |
-| `ext.save` | 20.000 Zeichen nach Speichern, Neustart und Laden unverändert. Im Koop nach dem Laden auf beiden Rechnern gleich | |
+| `ext.save` | 20.000 Zeichen nach Speichern, Neustart und Laden unverändert. Im Koop nach dem Laden auf beiden Rechnern gleich | `change`, `add` und `info.save` |
 | `ext.mp` | eigene Nummer, Mitspieler mit Name und Host, gleichzeitiges Senden von beiden Seiten, bis 9.600 Zeichen, gleicher Zufall, auch nach dem Laden | mehr als zwei Rechner, Verbindungsabbruch |
 | `ext.text.setLabel` | Gebäudename im Baumenü geändert | |
 | `ext.popup` | 1 bis 3 Knöpfe, Sonderzeichen, fett, Ausdrücke, Warteschlange, Pause, Schließen durch Sessionwechsel. Im Koop hat jeder Rechner sein eigenes Fenster | Laden bei offenem Fenster |
@@ -542,6 +602,7 @@ Stand 30.12.2026, Ubisoft-Version. Im Spiel lief Version 13, Neues aus Version 1
 | `ext.objects.setOwner` | hin und zurück, auch in einer nicht angezeigten Session, im Mehrspieler auch zwischen zwei Menschen | |
 | Ereignisse | alle außer den rechts genannten, die neueren nur im Einzelspieler. Im Mehrspieler kamen Pausen, Quests und Besitzerwechsel auf beiden Rechnern gleich oft. `OnGameLoaded` nach einer Änderung nur noch einmal beim Laden | die übrigen neueren im Mehrspieler |
 | `ext.notify` | ohne Ziel, mit Objekt, mit Stelle, Sperre bei Wiederholung. Im Koop sehen beide Partner eine Meldung an den `Participant`, eine an den `Peer` nur dieser Rechner | Sprung des Knopfes in eine andere Session. Alles zu Charakter-Meldungen mit `Text` und `Buttons` |
+| `ext.ts` | | alles |
 | `ext.trigger` | | alles, vor allem ob es immer der Teilnehmer des Triggers ist |
 | `ext.mouse` | liefert Werte an einer Stelle der Karte | verschiedene Stellen, über der Oberfläche |
 | `ext.tradeRoutes` | anlegen, ändern, löschen, Schiff übernehmen und tauschen, Ablehnungen, Speichern und Laden, im Mehrspieler von beiden Rechnern gleichzeitig, auch dieselbe Route. Holz, Öl und Post wurden geladen, gefahren und abgeliefert. Nur im Einzelspieler: Charterroute lesen, Änderung bei fahrendem Schiff und bei offenem Menü | Schiff zwischen zwei Sessions |

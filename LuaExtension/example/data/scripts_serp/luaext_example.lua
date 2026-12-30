@@ -65,12 +65,8 @@ end
 
 -- Runs on all computers in the same tick, also on the one that called ext.mp.send.
 ext.mp.receiver(MOD .. "_ship", function(data, info)
-    -- The savegame sends its data to everyone by itself, so only one computer may write it.
-    if info.mine then
-        local saved = ext.save.get(MOD) or {}
-        saved.ships = (saved.ships or 0) + 1
-        ext.save.set(MOD, saved)
-    end
+    -- info.save writes at once on this computer. All computers run this line, so all store the same.
+    info.save.add(MOD, "ships", 1)
     -- Without Participant the notification appears on the computer that runs this line, here on all of them.
     -- 1500009985 is the text the notification shows, 1500009975 is the template with %s for the name.
     ext.text.setLabel(NOTE_SHIP, ext.text.label(1500009975):format(company(info.participant)))

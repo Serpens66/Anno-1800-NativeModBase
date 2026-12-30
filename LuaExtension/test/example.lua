@@ -31,8 +31,9 @@ mouse = { SessionID = 2, SessionGUID = 180023, x = 1, z = 2 } e.look()   -- open
 local p = last("popup") assert(p.Header == "Unter dem Mauszeiger" and p.Text == "Mit diesem Mod erzeugte Schiffe: 0", p.Text)
 mouse.OID, mouse.AreaID = 5, 7 e.look() p = last("popup") assert(p.Text:find("Insel von Ax% Co", 1, true) and p.Text:find("AssetData(1010343)", 1, true) and not p.Text:find("180025"))
 e.ship() assert(last("spawn").Owner == 0) spawn_cb(99) local _, d = last("send") assert(d.oid == 99)
-receiver(d, { mine = true, participant = 0 }) assert(last("notify").OID == 99 and store.Serp_LuaExtensionExample.ships == 1 and labels[1500009985] == "Ax% Co hat ein neues Schiff.")
-receiver(d, { mine = false, participant = 1 }) assert(store.Serp_LuaExtensionExample.ships == 1)
+local direct = { add = function(k, f, n) store[k] = store[k] or {} store[k][f] = (store[k][f] or 0) + n return true end }
+receiver(d, { mine = true, participant = 0, save = direct }) assert(last("notify").OID == 99 and store.Serp_LuaExtensionExample.ships == 1 and labels[1500009985] == "Ax% Co hat ein neues Schiff.")
+receiver(d, { mine = false, participant = 1, save = direct }) assert(store.Serp_LuaExtensionExample.ships == 2)
 spawn_cb(nil, "bad [x]") assert(last("popup").Text == "bad x") sent = nil e.ship() assert(last("popup").Text == "why")
 local n = #log g_LuaExt_Serp.event.OnAreaOwnerChanged[1]{ NewOwner = 1 } assert(#log == n) g_LuaExt_Serp.event.OnAreaOwnerChanged[1]{ NewOwner = 0 } assert(last("notify").GUID == 1500009986)
 print("example ok")

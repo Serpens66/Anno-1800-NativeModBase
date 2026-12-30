@@ -315,6 +315,8 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 
 [Local notifications, cursor target and trade routes](../reverse-engineering/notification-cursor-traderoute-20261229.md) records the trace record behind the Lua notification desync, the local display path, the hovered position, area and object, and the route, station and good layouts on both profiles. It also covers camera commands in multiplayer and which Lua object commands send themselves (Ubisoft only). The evidence is static, except for the ship IDs on routes, which a Ubisoft game run confirmed.
 
+[The common path of ts objects](../reverse-engineering/lua-ts-path.md) explains why a kept object from `ts` answers for the latest query, lists where the path is cleared and names the safe way to keep a reference.
+
 [Creating objects](../reverse-engineering/object-spawning-20261230.md) follows XML spawn actions, the unit spawner and the debug Lua call to the shared creator, with object ID assignment, position search and multiplayer requirements. It also lists the BuildGameObject flags, the separate placement checks and the projectile impact path. The main functions were compared on both profiles. A Ubisoft game run in single player and multiplayer confirmed creation, slots, saving and equal object IDs. The rest is static.
 
 [Object enumeration](../reverse-engineering/object-enumeration.md) records the session, area and bucket layout on both profiles, together with the thread phase of Lua coroutines. The evidence is static. Runtime completeness and full thread safety remain open.
