@@ -30,6 +30,7 @@ end
 local function amount() return ts.Economy.MetaStorage.GetStorageAmount(119392) end
 local function goal(i) return 95+5*assert(slots[i],"outside pack") end
 local started=false
+local requested=0
 local function execute(cmd,i)
     if cmd=="report" then
         note("status",#slots,known(),amount(),ts.Economy.MetaStorage.GetStorageCapacity(119392),
@@ -46,16 +47,24 @@ local function execute(cmd,i)
     end
     assert(ts.Unlock.GetIsUnlocked(120244) and ts.Unlock.GetIsUnlocked(119392),"research locked")
     assert(ts.Economy.MetaStorage.GetStorageCapacity(119392)>=goal(#slots),"capacity")
-    if cmd=="start" then
-        assert(not started and i==#slots and amount()<goal(1),"wrong count, duplicate, or stock too high")
+    if cmd=="start" or cmd=="batch" then
+        local nextCount=({[0]=20,[20]=50,[50]=111})[requested]
+        local staged=cmd=="batch" and #slots==111 and nextCount and i==nextCount
+        assert((staged or (cmd=="start" and not started and i==#slots)) and amount()<goal(1),
+               "wrong count, duplicate, or stock too high")
         started=true
-        for _,slot in ipairs(slots) do
+        local begin=requested+1
+        -- A partial batch must block retries and later batches until reload.
+        requested=-1
+        for index=begin,i do
+            local slot=slots[index]
             assert(generation==g_SerpQuestPack14 and known(),"world changed")
             ts.Quests.StartQuestForCurrentPlayerNet(first+slot-1)
             note("request",slot)
             coroutine.yield()
         end
-        note("requested",#slots)
+        requested=i
+        note("requested",i)
         return
     end
     assert(cmd=="step" or cmd=="finish","unknown command")

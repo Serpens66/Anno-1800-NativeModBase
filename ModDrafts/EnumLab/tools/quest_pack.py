@@ -148,6 +148,15 @@ def build(n):
         for name,src in (("Travel","fixed-b2-fixture"),("Found","fixed-b2-ui")):
             mod="Serp_EnumB2"+name
             shutil.copytree(OUT/src/mod,TARGET/"optional"/mod,dirs_exist_ok=True)
+            if name=="Travel":
+                # Echo can resume on the world map. Entering before publication
+                # left the game with a blank view. Choose the region manually.
+                path=TARGET/"optional"/mod/XML
+                tree=ET.parse(str(path)).getroot()
+                enter,=tree.xpath(".//Item[TriggerAction/Template='ActionEnterSession']")
+                enter.getparent().remove(enter)
+                assert tree.findtext(".//ActionLoadSession/LoadSession")=="1500009863"
+                xml(path,tree)
     return folder,manifest
 
 

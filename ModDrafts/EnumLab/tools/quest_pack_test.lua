@@ -1,7 +1,7 @@
 -- Run from EnumLab. All game methods and command files are simulated.
 local ids={}
 for line in io.lines('tools/quest_pack_guids.txt') do ids[#ids+1]=assert(tonumber(line)) end
-for _,n in ipairs({2,20,50,111}) do
+local function check(n,mode)
     local dir=(arg[1] or "out/QuestPack14").."/"..(n==2 and "combo" or n).."/Serp_QuestPack14/data/scripts/serpquestpack14/"
     local request,log,job="1 start "..n,"",nil
     local stock,owner,capacity,unlocked=0,0,1000,false
@@ -40,9 +40,39 @@ for _,n in ipairs({2,20,50,111}) do
     capacity=1000
     tick("5 start 3")
     assert(#asked==0)
-    tick("6 start "..n)
-    for _=1,n do tick() end
-    tick("7 start "..n)
+    if mode=="interrupt" then
+        tick("6 batch 20")
+        assert(#asked==1)
+        owner=1
+        tick()
+        owner=0
+        tick("7 batch 20")
+        tick("8 batch 50")
+        tick("9 start 111")
+        assert(#asked==1)
+        tick("10 stop")
+        assert(coroutine.status(job)=="dead")
+        print("PASS interrupted batch blocked")
+        return
+    elseif mode=="staged" then
+        tick("6 batch 50")
+        assert(#asked==0)
+        tick("7 batch 20")
+        for _=1,20 do tick() end
+        tick("8 batch 20")
+        tick("9 start 111")
+        assert(#asked==20)
+        tick("10 batch 50")
+        for _=1,30 do tick() end
+        assert(#asked==50)
+        tick("11 batch 111")
+        for _=1,61 do tick() end
+        tick("12 batch 111")
+    else
+        tick("6 start "..n)
+        for _=1,n do tick() end
+        tick("7 start "..n)
+    end
     assert(#asked==n)
     for i,id in ipairs(asked) do
         local slot=(n==2 and i==2) and 111 or i
@@ -52,13 +82,16 @@ for _,n in ipairs({2,20,50,111}) do
             assert(log:sub(-#("event "..slot.." "..kind.."\n"))=="event "..slot.." "..kind.."\n")
         end
     end
-    tick("8 step")
+    tick("13 step")
     assert(stock==75)
-    tick("9 finish 1")
+    tick("14 finish 1")
     assert(stock==100)
-    tick("10 finish "..n)
+    tick("15 finish "..n)
     assert(stock==(n==2 and 650 or 95+5*n))
-    tick("11 stop")
+    tick("16 stop")
     assert(coroutine.status(job)=="dead")
-    print("PASS",n,"commands, stale and duplicate guards, stock and event scripts")
+    print("PASS",n,mode,"commands, stale and duplicate guards, stock and event scripts")
 end
+for _,n in ipairs({2,20,50,111}) do check(n,"direct") end
+check(111,"staged")
+check(111,"interrupt")
