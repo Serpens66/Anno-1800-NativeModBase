@@ -2,16 +2,24 @@
 #include "region_menus.h"
 #include "enum_archive_api.h"
 #include "fixed_enum_slots.h"
+#include <array>
 
 namespace nee::saved::menu_wire {
 inline std::uint32_t Checksum(std::span<const std::uint8_t> bytes) {
-    // Detect damaged but otherwise well-formed names and numbers.
+    // Nested records check the same menu bytes several times. Precompute
+    // the eight reflected CRC-32 steps for one byte without changing the wire format.
+    static constexpr auto table=[] {
+        std::array<std::uint32_t,256> entries{};
+        for (std::uint32_t i=0;i<entries.size();++i) {
+            auto value=i;
+            for (unsigned bit=0;bit<8;++bit)
+                value=(value>>1)^((value&1)?0xedb88320u:0u);
+            entries[i]=value;
+        }
+        return entries;
+    }();
     std::uint32_t crc = 0xffffffff;
-    for (auto byte : bytes) {
-        crc ^= byte;
-        for (unsigned bit = 0; bit < 8; ++bit)
-            crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320u : 0u);
-    }
+    for (auto byte : bytes) crc=(crc>>8)^table[(crc^byte)&0xffu];
     return ~crc;
 }
 

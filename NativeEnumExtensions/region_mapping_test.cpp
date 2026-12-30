@@ -400,7 +400,26 @@ int run() {
 }
 }
 
+static int checksumCompatibility() {
+    using namespace nee::saved;
+    // Keep an independent bitwise reference for previously written records.
+    const Bytes digits{'1','2','3','4','5','6','7','8','9'};
+    CHECK(menu_wire::Checksum(digits)==0xcbf43926u && menu_wire::Checksum({})==0);
+    Bytes bytes(NMB_ENUM_RECORD_LIMIT);
+    std::uint32_t crc=0xffffffff;
+    for (size_t i=0;i<bytes.size();++i) {
+        bytes[i]=static_cast<uint8_t>(i+(i>>8));
+        crc^=bytes[i];
+        for (unsigned bit=0;bit<8;++bit)
+            crc=(crc>>1)^((crc&1)?0xedb88320u:0u);
+        if (i<256 || i==4095 || i+1==bytes.size())
+            CHECK(menu_wire::Checksum(std::span<const uint8_t>(bytes).first(i+1))==~crc);
+    }
+    return 0;
+}
+
 int main() {
+    CHECK(checksumCompatibility()==0);
     CHECK(tracker_test::run()==0);
     CHECK(tracker_test::combined()==0);
     CHECK(tracker_test::reservation()==0);
