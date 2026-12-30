@@ -48,3 +48,28 @@ The Lua runner is a larger native routine with additional context/error paths. T
 Keep file dispatch, interpreter lifecycle and API registration distinct. A custom API can be installed into an existing initialized runtime without replacing the file selector. A custom host can also expose the same verified game operations to both languages. Existing event/type conversion and ownership rules must still be implemented; language syntax alone cannot make arbitrary engine memory safe to call. See [the concrete extension seams and proposed architecture](script-binding-extension.md) and [the function delta](python-function-surface.md).
 
 Remaining work: live packaged `.py` acceptance and error logging, repeated execution/global reuse, save/session restart, option semantics, exact path policy, uppercase extensions and peer/authority behavior. Nothing here authorizes a live hook or game installation change.
+
+## Participant of a trigger script
+
+Static read on 2026-12-30, Ubisoft `b02b7b98…` and Steam `c323fd6b…`. Not checked in the running game.
+
+The script action holds more than the file name. Its base reader `0xA8ECD0` / `0xA92670` names these fields:
+
+| Offset | Field |
+| --- | --- |
+| `+0x28` | WORD action type, by its use in the trace text of OnExecute |
+| `+0x2A` | WORD OwnerParticipant |
+| `+0x2C` | QuestID |
+| `+0x30` | AssetGUID |
+| `+0x35` | IsNetSafe |
+| `+0x38` | ActionID |
+| `+0x3C` | WORD TargetPeer |
+
+- The base constructor fills OwnerParticipant from the current participant of the simulation thread, TLS `+0x1574` (seen inlined in `0xD1F950`, Ubisoft).
+- OnExecute is `0xA9C8C0` / `0xAA0260`, slot `+0x38` of the class tables `0x51AC9E8` / `0x51B0088`. It passes only the file name on.
+- For Lua, `0x75FB20` calls the file loader `0x15F1DD0` directly (Ubisoft). It does not queue the script. The fields therefore belong to the script until it returns or yields.
+
+- AssetGUID is the GUID of the trigger, read in the Ubisoft build: the creation of a condition passes the GUID of the trigger description (`+0x10`) at `0xA5643A` through slot `+0x78` of the new condition. The condition classes hand their copy (`+0x150`) to all their actions through action slot `+0x30` (`0xA8EE90`), seen in `0x13C8F30`.
+- The first 32 code bytes of OnExecute are equal in both builds.
+
+Open: that OwnerParticipant equals the participant whose trigger fired is well supported, because the actions are created for the processing participant, but not checked in the running game. The content of TargetPeer for trigger actions is unknown.

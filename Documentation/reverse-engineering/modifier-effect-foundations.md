@@ -62,6 +62,39 @@ A read-only Binary Ninja check on 2026-12-14 used the installed Ubisoft Win64 ex
 - Residence effect rebuild `0xD9B6D0` clears the per-need modifier at record offset `+0x64`, enumerates applicable effect assets, and uses accessor `0x202B2E0` (property discriminator `0x34A`) to retrieve the same ResidenceUpgrade vector. It looks up each vector element's GUID in the sorted residence need records. An absent need contributes nothing. Every matching element independently adds its float percentage divided by 100 to the matched record. The load, divide, add and store are at `0xD9B873–0xD9B883`, followed by the 8-byte element advance at `0xD9B889`. After processing the effects, `0xD9BC20–0xD9BC28` clamps the accumulated modifier to a minimum of `-1.0`.
 - Two `-40` rows for a need in the same applicable buff therefore contribute a combined `-0.8` at this calculation stage. The vector loop has no check for the outer `ItemEffect/AllowStacking` setting. The two observed rebuild callers at `0xD98E85` and `0xD99D25` both invoke `0xD9BD70` before rebuilding. This trace establishes duplicate arithmetic in the identified build, with no live measurement of final consumption, tooltip, save or multiplayer behavior.
 
+## One live buff list per object
+
+Static read of the Ubisoft executable with SHA-256 `b02b7b98761d6138093010b0e01c327c14f904822a4391d2c32a10e27e709535` on 2026-12-30. Addresses are Ubisoft RVAs. In the Steam executable `c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7`, eight of the functions below have the same instructions apart from branch, call and RIP targets: rebuild `0xDD8190`, GUID add `0xDD7D20`, GUID remove `0xDD7B20`, remove `0xDD7610`, ApplyEffect `0x8AC3C0`, status step `0xCF23E0`, festival `0x796CB0` and object query `0x8ADE10`. The other addresses were read in the Ubisoft executable only.
+
+Runtime component `0x34E` (UpgradeList) holds two vectors. `+0x28/+0x30` contains the requested buff GUIDs (DWORD). `+0x10/+0x18` contains the asset references that act. Its add helper `0xDD4380` and remove helper `0xDD4180` maintain the GUID vector. A direct-call scan found calls to them only inside the UpgradeList code. Loading (`0xDD38F0`) edits the vector itself. Indirect calls were not excluded.
+
+| Source of a buff | Route into the vector |
+| --- | --- |
+| Socketed item, set or active item effect | `CItemSessionManager::ApplyEffect` (`0x8A8A70`) resolves the affected objects and calls add `0xDD3A30` or remove `0xDD3C70` for each |
+| Changed effect radius | `CItemSessionManager::UpdateEffectRadius` (`0x8AB870`) calls `0x8AAD60`, which calls the same add and remove |
+| Festival | `CAreaFestivalManager::ActivateItemEffects` (`0x793340`) calls `0x8A8A70` |
+| Projectile status effect | `CPropertyAttackable::BeginStatusEffectFromChain` (`0xCEEA40`) calls add for the current step, `0xCEEF20` calls remove |
+| Object created, or one of its later state notifications | `0xDD3040`, `0xDD3270` and `0xDD3510` ask `0x8AA4C0` for all session, area and radius effects that apply to the object |
+| Script | `addUpgrade` and `removeUpgrade` call the same add and remove |
+
+- **Stacking:** rebuild `0xDD47F0` counts equal GUIDs. If ItemEffect `+0x2C` is zero, it counts the GUID once. The XML binder at `0x22980A6` names this byte `AllowStacking`. The GUID vector still contains every requested copy, so its number of equal entries is not the number that acts.
+- **Status effects:** the vector contains only the current step of a StatusEffectChain. It does not show the remaining time.
+- **Dependent buffs:** `0xDD44B0` can append further GUIDs whose requirements are met.
+
+An effect that has no recipient object, or whose recipient has no UpgradeList component, does not appear here. Participant-wide effects without an object recipient were not traced.
+
+**Live check, 2026-12-30.** Ubisoft build above, single player, NativeModBase, read through the GUID vector by a Lua module:
+
+- A guild house item, a town hall item and a passive ship item appeared on their targets with the item's own GUID. A factory built afterwards had the guild house item at once. Killing the guild house removed it from both factories.
+- The same item in two guild houses gave two equal entries. Killing one house left one. That only one of them acts was not measured.
+- Active item 192173 added its `ActiveBuff` 192174 to the ship. Mortar items 192164, 192165 and 192168 did not add their `ActiveBuff` to the firing ship in a check of every script tick.
+- A mortar shell changed by a test mod to carry a two-step StatusEffectChain (group 0) added one entry per hit. Each entry changed from 1511 to 1513 when its 40 s step ended. An own ship as target received none. The reason was not isolated.
+- Set 193408 (`the empire`, session scope) from its three items in museum modules put `SetBuff` 193407 on two own ships of the target pool, including one created afterwards. A ship outside the pool did not get it. The three item GUIDs appeared on the museum itself.
+- A festival started by script put 142433 on a residence. The entry was gone after `SetStopFestival`. A second festival put 142454 on the museum.
+- `ToggleElectricity` changed `Electric IsElectrified` of a bakery from false to true and added no entry. Electricity from a real power plant was not tested.
+- Saving and loading with a ship item, a set, an active festival and an `addUpgrade` entry gave identical lists. Projectile status effects were not part of this save.
+- Research was not tested live.
+
 ## Integration guidance and stopping boundary
 
 For broad mod access, configuration queries are relatively low-cost to expose because the existing Lua/native expression route already supplies them. The useful next independent primitive is an actual effect apply/remove or effective-value/rebuild operation with recipient identity and invalidation semantics, not an extra alias around these getters. Python interpreter availability does not automatically add that primitive; compare [script runtime bridges](script-runtime-bridges.md) and [event foundations](event-update-foundations.md).

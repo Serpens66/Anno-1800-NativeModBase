@@ -136,6 +136,32 @@ Pool properties hold their entries in a vector at settings`+10`:
 
 `2E6` is read by `22983F0/229BDA0`. Both functions match instruction by instruction after removing addresses. Live: all 194 vanilla ItemEffectTargetPools gave the same number and sum of GUIDs as `assets.xml`.
 
+### Quest pools, text pools and groups
+
+Static read on 2026-12-30, Ubisoft `b02b7b98…` and Steam `c323fd6b…`. After removing addresses, the lines with field names, offsets and strides were the same in the readers of both builds. Not checked in the running game.
+
+| Property | Readers (Ubisoft/Steam) | Vectors: offset, stride, content |
+|---|---|---|
+| `2B9` QuestPool | `234FB80/2353530` | `+18`, 8, quest and weight. `+30`, 8, group and weight. `+48`, Ch, pool, priority and weight |
+| `2B6` QuestLine | `234B2E0/234EC90` | `+10`, 4, quest |
+| `5` TextPool | `20F8CC0/20FC670` | `+10`, 8, text and weight. `+28`, 8, group and weight. `+40`, 8, pool and weight |
+| `0` AudioTextPool | `206ED10/20726C0` | `+10`, 4, text. `+28`, 4, group. `+40`, 8, pool and weight |
+
+`0` is a real property number. Assets of the template TextPool have `5` and `0`. In vanilla data nearly all content is in `0`.
+
+A group number is the `<GUID>` of a `<Group>` in `assets.xml`, often negative. The asset manager keeps groups in a second `std::map` with signed keys at `+80`, laid out like the one at `+70`. Its virtual function 7 (`2033880/2037230`) looks them up.
+
+| Group field | Meaning |
+|---|---|
+| `+0` | class table `52A7800/52AC008` |
+| `+8` | vector of asset pointers |
+| `+20` | GroupType |
+
+- The loader `2031130` keeps the path of open groups. `20309A0` adds each asset to every group on that path (Ubisoft), so a group also contains the assets of the groups inside it.
+- The quest pool `F35100` (Ubisoft) takes from a group only assets with property `2B4` (quest) or `2B6`. It replaces a quest line by its quests. The weight belongs to the group as a whole.
+- The audio text choice `A601A0` (Ubisoft) takes every asset of a group. If the pool has sub pools, it chooses only among them and ignores its own texts and groups.
+- Vanilla `assets.xml` has four TextGroups entries whose group does not exist. The lookup then returns 0 and the audited callers skip it.
+
 ## Objects
 
 [Object enumeration](object-enumeration.md) describes how to reach an object. Its buffs are in component `34E`: a `vector<DWORD>` of GUIDs at `+28`, owner object at `+8`. The component index comes from asset`+38`, the component array from object`+10`. Live: a buff added by `addUpgrade` and one added by `ActionBuff` both appeared. The `addUpgrade` one was gone after `removeUpgrade`.

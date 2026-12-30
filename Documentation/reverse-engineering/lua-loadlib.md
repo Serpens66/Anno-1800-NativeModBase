@@ -22,6 +22,7 @@ The game exports no Lua API. A library must therefore use the layout above or ca
 - Integer arguments and results, 64-bit wraparound, rejected argument types and counts, 100,000 consecutive calls and a call inside a coroutine all behaved as in standalone Lua 5.3.5.
 - A second call from `system.start`, after two yields, ran once the world was entered. Module state had persisted.
 - Both calls ran on the same thread, which also wrote the game's UI startup and `CSessionLoaderJob::StartLoading` log entries. The Trigger action ran during loading, before "Set sail" was pressed.
+- A module that NativeModBase 0.17.0 had loaded from an ordinary mod was found by its bare file name, `package.loadlib("module.asi", ...)`. Before the required restart the same call returned nil and the Windows message (Ubisoft 34203, single player, 2026-12-30). A Lua part therefore needs no path of its own and does not load a module the player has refused.
 
 ## Limits
 
