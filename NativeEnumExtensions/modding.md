@@ -23,9 +23,29 @@ See the [acceptance matrix](acceptance.md) for the evidence and remaining limits
 
 ## Before loading a save
 
-1. Close the game. With the [ASI loader](../ASILoader/README.md) set up, install the matching [host](../NativeModBase/README.md#enum-extensions-and-socket-support) in `scripts/NativeModBase.asi` and the module in `NativeModBase/modules/NativeEnumExtensions.dll`, relative to `Anno1800.exe`. NativeFixes is optional.
-2. Start the game and check the **current run** for `state=active` next to the capabilities you need. The host can activate only part of the list. If one is missing, resolve the reported problem and restart before loading an affected save. **Never load a running extra festival without festival support.**
-3. Work on a copy. Keep the matching extension enabled every time. Removing a data mod leaves its numbers defined but may remove content. Keep an earlier save in case restoring the mod cannot restore the lost data. There is no migration from the demo or dynamic development saves.
+### Install and verify
+
+1. Close the game. Back up the saves, your mod list and any existing native files you intend to replace. All native paths below start in `Bin/Win64`, beside `Anno1800.exe`. Keep a working x64 ASI loader. If another tool owns `version.dll`, check its instructions before changing anything.
+2. With the [ASI loader](../ASILoader/README.md) set up, install the matching [host](../NativeModBase/README.md#enum-extensions-and-socket-support) in `scripts/NativeModBase.asi` and the module in `NativeModBase/modules/NativeEnumExtensions.dll`, relative to `Anno1800.exe`. NativeFixes is optional.
+3. Enable your XML content mod in the normal Anno mod loader. Give it its own ModID. The extension supplies names. Your mod supplies assets, rules and text. List the required native pair and categories in your installation notes. For scripted difficulty effects also bundle [difficulty.lua](difficulty.lua) as shown [below](#read-the-result-in-lua). LuaExtension is optional for that example.
+4. Start the game and check the **current run** for `state=active` next to the capabilities you need. The host can activate only part of the list. If one is missing, resolve the reported problem and restart before loading an affected save. **Never load a running extra festival without festival support.**
+5. Work on a copy. Keep the matching extension enabled every time. Removing a data mod leaves its numbers defined but may remove content. Keep an earlier save in case restoring the mod cannot restore the lost data. There is no migration from the demo or dynamic development saves.
+
+### When a feature is missing
+
+Open `NativeModBase/host.log` beside the executable (inside the `NativeModBase` folder). If there is no fresh log, check the ASI loader and host paths first. For `unsupported executable SHA-256`, stop and check the exact game build against the host's supported builds. A line containing `native module accepted` only confirms that the module was accepted. Check the final `capability=… state=… reason=…` lines.
+
+- If several features are unavailable, start with the first failed prerequisite. Area parent selection enables UniqueType, then sockets. FreeAreaType and ItemAllocation each need sockets. Both must succeed for Region menus and for DifficultyCategory. Festivals also need Region menus. Difficulty choices can work without those menus.
+- Popup, battle and quest groups are requested separately. If the log says `Quest tracker persistence unavailable without fixed Region menus`, check the Region capability even if quest grouping works.
+- If the capability is active but an entry is missing, verify the exact category, spelling and range, target GUID and merged XML. Check other mods writing the same field. For example, two patches assigning different categories to quest 151354 left only the last assignment in the [offline checks](guide-checks.md).
+
+### Update or remove
+
+Close the game before changing files. For an update, keep a backup of the working set, replace the host and module as a matching pair and check for duplicate copies. Update embedded Lua helpers together. Verify the log again, then load a copy, save to a new slot and reload it before continuing. Keep the old set with its original save until verified.
+
+To remove the extension, first disable all content mods that need it. With the game closed, move `NativeEnumExtensions.dll` outside the module folder. Keep the host and ASI loader if other mods depend on them. Restore any earlier files from your backup only if you own the installation and no other mod still needs the replacement. Return to a save from before enabling the affected mods or start a new game. Downgrading can also lose data, especially after [saving tracker preferences](#quest-groups).
+
+### Sharing slots
 
 **Coordinate with other authors.** Two mods using `Mod21` for UniqueType share one family. `Mod21` for ItemAllocation is independent. Publish the category and number you use, and keep that assignment stable. There is no `enums.xml` registration, owner check or conflict warning. The suffix is neither an asset GUID nor a save ID.
 
@@ -424,6 +444,10 @@ Replace the example global with your own unique name. Keep the listener short an
 | `difficulty.get("StartCredits")` | The active index and generation, or `nil` and a diagnostic. The [Vanilla example](#identify-a-difficulty-choice) explains the difference between positions and saved IDs. |
 
 Use the exact XML spelling. The script lists the 31 direct Vanilla names it can read. `ThirdParty` and `DifficultyPreset` have no direct index here. An old save without a recorded ModN selection returns `nil`. Do not replace it silently with the current default. The stored indices share the module record with Region menus. An event does not guarantee that your own Lua effects run before the first autosave.
+
+If the script fails to start, check the `NativeEnumExtensions difficulty:` messages. For `no Lua library loader` or `unexpected game paths`, verify the unmodified game Lua environment and default paths. For `provider unavailable`, check the DLL path and matching build. For `no event delivery`, check that the script runs with `system.start` and `event.OnSessionEnter` available.
+
+If a lookup returns `nil`, read the second result. `unknown category` means the name is unsupported. For `no confirmed game`, check activation and wait for a confirmed load. For `selection unavailable`, skip the effect and check the XML and save. For `game changed`, discard the old snapshot. A valid choice can be zero.
 
 **Using LuaExtension v17 as well?** Subscribe to `difficulty.onGameLoaded` for work that needs the selection. The two providers can become ready in either order. If `ext.game.onStart` arrives first, a difficulty snapshot may still be unavailable. Returning from the title screen can send `Resumed=true` to the LuaExtension listener without a new difficulty generation. Avoid applying the same one-time effect from both listeners. The [offline integration test](../ModDrafts/EnumLab/tools/difficulty_lua.lua) exercises both orderings with simulated game events.
 
