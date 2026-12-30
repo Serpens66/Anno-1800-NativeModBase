@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-30",
+  "scope": "Privacy redaction of one archived source snapshot, no change of content otherwise",
+  "file": "history/sharedmods-documentation/reference/sources.md.source",
+  "original_sha256": "4649525c667f3b54c5cd8c5d1a4bafc678c61086907fd9da6f0215e9f8ad846d",
+  "redacted_sha256": "a3f4ac7600133e4f997ff721e9e844fede8ed30ab997cb5e6764124749e60ea9",
+  "change": "The absolute per-user temporary folder on line 28 is replaced by <temp>/",
+  "receipts": [
+    "reference/relocation-20261213.json",
+    "reference/native-separation-validation.json"
+  ],
+  "note": "Both dated receipts keep the digest of the original bytes"
+}

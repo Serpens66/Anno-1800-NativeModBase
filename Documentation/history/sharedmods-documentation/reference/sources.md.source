@@ -25,7 +25,7 @@ Research date: **2026-10-03**, Europe/Berlin.
 | [Anno Modding Tools](https://github.com/anno-mods/vscode-anno) | `19cda8edc73d65a622c9c5c588953a0170c337c6`, 2026-09-24; package version 2.3.1. All 12 documentation Markdown pages and selected build/metadata/XML-test implementations read; remaining converter/linked-example review pending. |
 | [Schwubbe modding blog](https://schwubbe.de/modding_blog.php) | Retrieved 2026-10-03; historical external loader and superseded claims separated. Entire page text/code read, linked files/forums remain separate tasks. |
 
-The historical temporary research checkouts were located under `C:/Users/Serpens66/AppData/Local/Temp/anno1800-documentation-research-20261003/`. They are disposable caches, not the permanent documentation. Published claims must link to upstream sources or the original workspace sources, not depend on that temporary directory surviving.
+The historical temporary research checkouts were located under `<temp>/anno1800-documentation-research-20261003/`. They are disposable caches, not the permanent documentation. Published claims must link to upstream sources or the original workspace sources, not depend on that temporary directory surviving.
 
 ## Reverse engineering sources (2026-12-12)
 
