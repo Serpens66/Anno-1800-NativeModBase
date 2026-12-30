@@ -52,11 +52,17 @@ local function test(reverse)
     else ext=load(extPath) api=load(neePath) end
     assert(load(neePath)==api and load(extPath)==ext)
     local starts, ends, late, saved, reads=0,0,0,nil,{}
+    local session, stopped, resumed=0,0,0
     assert(ext.game.onStart("offline",function(e)
         starts=starts+1
+        session=starts
         reads[starts]={e.NewGame,e.Resumed,api.get("Mod1")}
     end))
-    assert(ext.game.onEnd("offline",function() ends=ends+1 end))
+    assert(ext.game.onEnd("offline",function()
+        assert(session==starts)
+        session=0
+        ends=ends+1
+    end))
     assert(#env.event.OnSessionEnter==2)
     api.onGameLoaded(function(game)
         seen[#seen+1]={game.Generation,game.NewGame,game.get("Mod1"),game.get("Mod66")}
@@ -74,12 +80,30 @@ local function test(reverse)
     tick() tick()
     assert(late==1 and #seen==1 and starts==1)
     stop()
+    -- The game-scoped thread must be discarded even if the hidden world stays readable.
+    assert(ext.game.thread(function()
+        stopped=stopped+1
+        coroutine.yield()
+        stopped=stopped+1
+    end))
+    assert(stopped==1)
     emit("OnLeaveUIState",63) emit("OnLeaveUIState",171) emit("OnLeaveUIState",170)
     tick()
-    assert(ends==1 and not ext.game.isRunning())
+    assert(ends==1 and session==0 and not ext.game.isRunning())
+    assert(not ext.game.thread(function() error("thread should not start") end))
     emit("OnLeaveUIState",60)
     tick()
     assert(starts==2 and reads[2][2] and not reads[2][1] and #seen==1)
+    assert(session==2 and stopped==1 and reads[2][3]==2 and #seen==1)
+    -- Same named onStart replaces its handler, without replaying this entry.
+    assert(ext.game.onStart("resume-proof",function(e)
+        if e.Resumed then resumed=resumed+1 end
+    end))
+    assert(ext.game.onStart("resume-proof",function(e)
+        if e.Resumed then resumed=resumed+10 end
+    end))
+    tick()
+    assert(resumed==1 and stopped==1)
     generation=nil
     tick()
     assert(not saved.get("Mod1") and not api.current())
@@ -115,13 +139,26 @@ local function test(reverse)
     count=5
     tick()
     assert(starts==6 and reads[6][3]==1 and #seen==5)
+    -- Direct leave and Continue, then direct leave and a new load without Continue.
+    emit("OnLeaveUIState",63) emit("OnLeaveUIState",170)
+    tick()
+    assert(ends==6 and session==0 and not ext.game.isRunning())
+    emit("OnLeaveUIState",60)
+    tick()
+    assert(resumed==11 and starts==7 and session==7 and #seen==5 and reads[7][2])
+    emit("OnLeaveUIState",63) emit("OnLeaveUIState",170)
+    count,generation,fresh,choices=6,40,0,{[33]=0,[98]=1}
+    tick()
+    assert(ends==7 and starts==8 and session==8 and not reads[8][2])
+    assert(#seen==6 and seen[6][3]==0 and seen[6][4]==1 and resumed==11)
+    assert(stopped==1)
     -- Errors and accidental suspension must not block other listeners.
     api.onGameLoaded(function() error("bad listener") end)
     api.onGameLoaded(function() coroutine.yield() end)
     api.onGameLoaded(function() late=late+1 end)
     tick() tick()
     assert(#errors==2 and errors[1]:find("bad listener",1,true) and errors[2]:find("must not yield",1,true))
-    assert(late==2 and #seen==5)
+    assert(late==2 and #seen==6)
     print("PASS LuaExtension v"..ext.version.." and difficulty.lua, reverse="..tostring(reverse))
 end
 test(false)

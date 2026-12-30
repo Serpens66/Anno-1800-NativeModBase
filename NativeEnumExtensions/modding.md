@@ -449,7 +449,16 @@ If the script fails to start, check the `NativeEnumExtensions difficulty:` messa
 
 If a lookup returns `nil`, read the second result. `unknown category` means the name is unsupported. For `no confirmed game`, check activation and wait for a confirmed load. For `selection unavailable`, skip the effect and check the XML and save. For `game changed`, discard the old snapshot. A valid choice can be zero.
 
-**Using LuaExtension v17 as well?** Subscribe to `difficulty.onGameLoaded` for work that needs the selection. The two providers can become ready in either order. If `ext.game.onStart` arrives first, a difficulty snapshot may still be unavailable. Returning from the title screen can send `Resumed=true` to the LuaExtension listener without a new difficulty generation. Avoid applying the same one-time effect from both listeners. The [offline integration test](../ModDrafts/EnumLab/tools/difficulty_lua.lua) exercises both orderings with simulated game events.
+**Using LuaExtension v17 as well?** The example above works independently. Keep the subscription for the lifetime of the Lua state. Subscribing again on every entry can deliver the same selection twice.
+
+| Task | Where to do it |
+| --- | --- |
+| Apply a choice once for a new game | Use `difficulty.onGameLoaded`, check `game.NewGame` and read the selection with `game.get`. |
+| Set up UI again after Continue | Use a named `ext.game.onStart` handler. It can receive `Resumed=true` without a new difficulty event. |
+| Clear temporary Lua state when leaving | Use `ext.game.onEnd`. Keep the difficulty subscription intact. |
+| Start work that may wait | Use `ext.game.thread` while the game is running. Check its return value. A thread ends when you leave, including a return to the title screen. |
+
+The two providers can become ready in either order. A difficulty snapshot may still be unavailable inside `ext.game.onStart`. Never use the previous game's selection as a fallback. Avoid applying a one-time effect from both handlers. See [LuaExtension game events](../LuaExtension/docs/functions.md#beginn-und-ende-eines-spiels-extgame) and the [offline integration test](../ModDrafts/EnumLab/tools/difficulty_lua.lua).
 
 ## Controls using existing names
 

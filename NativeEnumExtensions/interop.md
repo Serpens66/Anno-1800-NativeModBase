@@ -1,4 +1,4 @@
-# Offline registration and storage across modules
+# Module registration, storage and Lua events
 
 [Acceptance matrix](acceptance.md) · [Test project](../ModDrafts/EnumLab/tools/interop/CMakeLists.txt) · [Harness](../ModDrafts/EnumLab/tools/interop/interop.cpp)
 
@@ -33,4 +33,21 @@ A separate offline check used the former LuaExtension collision test (`test/coll
 
 Both hash-checked reference images (Ubisoft 34203 and Steam 34201) yielded 2,093 range submissions and zero rejected groups for 36 Lua locations in 29 groups. The deliberate `COLLIDE_CLASH` control rejected only owner-events in both profiles. This additional check needs local reference images and the host build inputs described in the former `collide.cmd`. Its link mode leaves unused host jump targets unresolved. The probe only checks reservation and validation, never invokes these targets and must never be installed. It is separate from the 92 portable source tests.
 
-No production module changes were needed. Physical activation, live event delivery, the game's file writer and user interface still require separate evidence. See [Lua and XML checks](guide-checks.md) for the simulated script tests.
+The [current host collision check](../NativeModBase/docs/collisions.md) supersedes the earlier copy. The [full offline suite](../ModDrafts/EnumLab/offline-suite.md) passed 113 integrated cases, the 92 registration cases and all 15 nonempty combinations of the four modules per profile including NativeUiExtensions. The 30 plan checks verify registration and reservations before installation. They cannot establish live callback behavior.
+
+## Ubisoft single-player with LuaExtension
+
+On 30 December 2026 the regular NativeModBase 0.19.1, NativeEnumExtensions 0.1.0 and LuaExtension 0.17.1 ran together on Ubisoft 34203. The host accepted both consumers. The first launch lacked a fresh XML loader receipt. No save was opened until the next launch confirmed both the shared load trigger and Echo. The following observations came from a single game process with copied saves and a separate test profile.
+
+The Echo fixture embeds both Lua helpers, subscribes to difficulty once and adds another listener after 20 yields. That second listener stays registered across loads, so only generation 2 tests a newly added late listener. A named LuaExtension listener records game starts and ends. It also reads the current difficulty snapshot on entry. The invalid Mod2 definition returned nil throughout.
+
+| Step | LuaExtension onStart (NewGame, Resumed) | C2 generation | Mod1 / Mod66 | New deliveries per C2 listener |
+| --- | --- | ---: | --- | ---: |
+| Load Echo | false, false | 2 | 2 / 1 | 1 |
+| Title screen and Continue | false, true | 2 | 2 / 1 | 0 |
+| Load older Vanilla control | false, false | 3 | nil / nil | 1 |
+| Load Echo again | false, false | 4 | 2 / 1 | 1 |
+
+One end event preceded each of the three transitions. The first Echo autosave and the final session backup contained slots 1 and 66 with indices 2 and 1 and valid checksums. Neither the old input nor its autosave had a host field. This run observed a ready snapshot at every start. Code should still handle both readiness orders as shown in the [Lua checks](guide-checks.md). Use one difficulty subscription for persistent choices. Use LuaExtension when a mod also needs to rebuild UI on Continue or dispose of temporary state on exit.
+
+No new game, delayed text recovery, mixed Region and tracker record, Steam gameplay or multiplayer was tested in this run. Local evidence is under `ModDrafts/EnumLab/out/Live15` (events.log, active.log, loader.log, files.csv and saves). The test profile was deleted in game after a restart. All prior saves, mod files and engine settings matched the initial inventory. Only the game's account metadata changed. Both versions were retained privately.

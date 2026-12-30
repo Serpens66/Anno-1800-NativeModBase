@@ -1,6 +1,6 @@
 # Offline checks of the [modder guide](modding.md)
 
-The checks below ran against the guide with SHA-256 `cb0eea58cb7875e4275ee91a21f4e94356b8e9faecb0b2080eb7251f442400b4` (UTF-8, normalized LF). They exercise examples and interfaces. See the [acceptance matrix](acceptance.md) for gameplay evidence.
+The checks below ran against the guide with SHA-256 `85e34b8f2ffe48e7088c60d749ed9f05c76c2f49a0f62fad69e53f67642aa85a` (UTF-8, normalized LF). They exercise examples and interfaces. See the [acceptance matrix](acceptance.md) for gameplay evidence.
 
 ## XML
 
@@ -13,7 +13,7 @@ These checks do not validate native enum parsing, template inheritance at runtim
 
 ## Lua and dependencies
 
-The exact Lua example passed with the current [helper](difficulty.lua), instrumented at the two comment placeholders. Two mods shared a dispatcher. The checks cover repeated initialization, late subscription, unsubscribe and resubscribe, zero, a missing selection, new games and reloads. Six startup failures and four lookup diagnostics returned the expected messages. A separate run with LuaExtension v17 passed in both dispatch orders. Game events, scheduling and DLL calls were simulated.
+The exact Lua example passed with the current [helper](difficulty.lua), instrumented at the two comment placeholders. Two mods shared a dispatcher. The checks cover repeated initialization, late subscription, unsubscribe and resubscribe, zero, a missing selection, new games and reloads. Six startup failures and four lookup diagnostics returned the expected messages. A separate run with LuaExtension 0.17.1 passed in both dispatch orders. The test covers late readiness on either side, leaving for the title screen with and without intermediate UI state 171, continuing the same world, cleanup of a paused game thread, replacement of a named listener and direct loading of another world. A resumed UI receives a fresh start callback while a persistent difficulty subscription keeps the previous generation marked as delivered. Game events, scheduling and DLL calls were simulated.
 
 The guide's prerequisites follow [module initialization](NativeEnumExtensions.cpp) and the [host](../NativeModBase/host.cpp). The [descriptor test](descriptor_test.cpp) covers unavailable capabilities, version mismatches, rejected requests and independent groups. The scripts below do not install native files or run that C++ test.
 
