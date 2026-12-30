@@ -413,4 +413,4 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 
 ## UI files in the loader pass (2026-12-30)
 
-[UI files in the integrated loader pass](../reverse-engineering/modloader-ui-files-20261230.md) covers the file listing per mod and the registration of whole-file replacements on both profiles. The evidence is static on both profiles, plus a live single-player test on Ubisoft. It also records the endless wait in the scene loader caused by duplicate object GUIDs. Steam and multiplayer are open.
+[UI files in the integrated loader pass](../reverse-engineering/modloader-ui-files-20261230.md) covers the file listing per mod and the registration of whole-file replacements on both profiles. The evidence is static on both profiles, plus live tests on Ubisoft in single player and in a short two-computer multiplayer game with identical mods. It also records the endless wait in the scene loader caused by duplicate object GUIDs. Steam is open.
