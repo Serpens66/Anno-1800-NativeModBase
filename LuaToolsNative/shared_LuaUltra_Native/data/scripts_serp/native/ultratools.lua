@@ -49,11 +49,24 @@ local function names(peers)
   end
   return result
 end
-local function EveractiveUsernames() -- everyone who ever took part in this game
+-- AI players take a place in the lobby too, GetUsername returns their name for it
+local AINames
+local function IsAIName(name)
+  if AINames==nil then
+    AINames = {}
+    for key,participant in pairs(LTL.PIDs) do
+      if string.sub(key,1,10)=="Second_ai_" then
+        AINames[ts.GetAssetData(participant.GUID).Text] = true
+      end
+    end
+  end
+  return AINames[name]==true
+end
+local function EveractiveUsernames() -- everyone who ever took part in this game, without AI players
   local result = {}
   for peerint=0,15 do
     local username = ts.Online.GetUsername(peerint)
-    if username~=nil and username~="" then
+    if username~=nil and username~="" and not IsAIName(username) then
       result[peerint] = username
     end
   end

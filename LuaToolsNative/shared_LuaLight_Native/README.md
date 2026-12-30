@@ -85,4 +85,6 @@ In single player `Username` is empty.
 
 2026-12-30, Ubisoft version, single player with one human: start after loading, object finder, owner change to a pirate, a trader, the Queen and back, calls from textembeds, delete dialog, Shared_Cache through saving, loading and a restart, `OnGameLoaded`, running next to the original tools.
 
-Only tested offline with three simulated computers: everything that sends to other computers. The functions of the extension below it were tested with two computers. Not tested: Steam, the delete dialog with both Light mods active.
+Same day with two computers, in one team (coop) and in separate teams: peers and coop count, all `ForPeers` targets, `SimpleExecuteForEveryone` from both at once, Shared_Cache through saving and loading, owner changes to a human, a pirate, the Queen and an AI. Everything was equal on both, no desync. With three computers only simulated offline.
+
+Not tested: selling to a trader in multiplayer, Steam, the delete dialog with both Light mods active.

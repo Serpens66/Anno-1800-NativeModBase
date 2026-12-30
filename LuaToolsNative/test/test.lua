@@ -80,7 +80,7 @@ end
 local function obj(oid,guid,owner,area,sid) world.objects[#world.objects+1]={OID=oid,GUID=guid,Owner=owner,AreaID=area,SessionID=sid,SessionGUID=sid==2 and 180023 or 180025,
   ObjectID=oid&0xFFFFFFFF,IslandID=area>>6&0x7F,AreaIndex=area>>13,x=1,z=2} end
 obj(3,100440,0,2,2) obj(4,1010343,1,8258,2) obj(math.mininteger+9,500,8,8322,2) obj(5,100437,1,3,3) obj(6,42,1,2,2) obj(77,1010517,0,8258,2)
-world.peers={{Peer=0,Participant=0,Name="A"},{Peer=1,Participant=1,Name="B"},{Peer=4,Participant=0,Name="C"}} world.names={[0]="A",[1]="B",[4]="C",[8]="D"}
+world.peers={{Peer=0,Participant=0,Name="A"},{Peer=1,Participant=1,Name="B"},{Peer=4,Participant=0,Name="C"}} world.names={[0]="A",[1]="B",[2]="T79",[4]="C",[8]="D"}
 for _,p in ipairs(world.peers) do computer(p.Peer).G.console.startScript("data/scripts_serp/native/ultratools.lua") end
 local C0,C1,C4 = computers[0],computers[1],computers[4]
 local G=C0.G local LTL,LTM,LTU=G.g_LTL_Native_Serp,G.g_LTM_Native_Serp,G.g_LTU_Native_Serp
@@ -129,7 +129,7 @@ tick(2) assert(#hits==3 and hits[1][2]==1 and hits[1][3]==nil and hits[1][4]=="x
 hits={} LTM.SimpleExecuteForEveryone(0,"g_E.f",2) LTM.SimpleExecuteForEveryone(0,"g_E.f",2) tick(2) assert(#hits==6) -- twice on purpose from one computer
 -- ultra
 local P=G.g_PeersInfo_Native_Serp
-assert(P.PeerInt==0 and P.PID==0 and P.Username=="A" and P.GetCoopCount()==2 and P.ActiveCoopPeers[4]=="C" and not P.ActiveCoopPeers[1] and P.InactivePeers[8]=="D" and P.InactiveCoopPeers[8]=="D" and P.Everactive_Usernames[1]=="B")
+assert(P.PeerInt==0 and P.PID==0 and P.Username=="A" and P.GetCoopCount()==2 and P.ActiveCoopPeers[4]=="C" and not P.ActiveCoopPeers[1] and P.InactivePeers[8]=="D" and P.InactiveCoopPeers[8]=="D" and P.Everactive_Usernames[1]=="B" and P.Everactive_Usernames[2]==nil and P.InactivePeers[2]==nil)
 assert(P.AmIFirstActiveCoopPeer() and P.AmIFirstActivePeer() and C1.G.g_PeersInfo_Native_Serp.AmIFirstActiveCoopPeer() and not C1.G.g_PeersInfo_Native_Serp.AmIFirstActivePeer() and not C4.G.g_PeersInfo_Native_Serp.AmIFirstActiveCoopPeer())
 local function who(fp) hits={} assert(P.t_ExecuteFnWithArgsForPeers("g_E.f",false,fp,1)) tick(2) local t={} for _,h in ipairs(hits) do t[#t+1]=h[1] end table.sort(t) return table.concat(t,",") end
 C0.session=180025

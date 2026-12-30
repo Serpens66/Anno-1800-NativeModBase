@@ -33,8 +33,8 @@ Ist etwas nicht sicher machbar, steht der Grund hier und es geht mit dem nächst
 | 17 | **Vanilla-Befehle im Mehrspieler:** `ext.mp.call` und `ext.mp.callLocal` | im Mehrspieler getestet | fertig (Version 12) |
 | 18 | **Schiffe und Gebäude erzeugen:** `ext.objects.spawn` | im Einzelspieler und Mehrspieler getestet | fertig (Version 13) |
 | 19 | **Property-Filter, QuestPools, Textpools:** `ext.objects.list{ Property = ... }`, `ext.assets.pool` und `poolContent` | im Einzelspieler getestet | fertig (Version 14) |
-| 20 | **Trigger und Charakter-Meldungen:** `ext.trigger`, `ext.notify` mit `Text`, `Profile` und `Buttons` | im Einzelspieler und Mehrspieler getestet | im Einzelspieler getestet (Version 15), Mehrspieler offen |
-| 21 | **Sicher speichern und Referenzen:** `ext.save.change`, `add`, `info.save`, `ext.ts` | im Einzelspieler und Mehrspieler getestet | im Einzelspieler getestet (Version 16), Mehrspieler offen |
+| 20 | **Trigger und Charakter-Meldungen:** `ext.trigger`, `ext.notify` mit `Text`, `Profile` und `Buttons` | im Einzelspieler und Mehrspieler getestet | fertig (Version 15), auch im Koop |
+| 21 | **Sicher speichern und Referenzen:** `ext.save.change`, `add`, `info.save`, `ext.ts` | im Einzelspieler und Mehrspieler getestet | fertig (Version 16), auch im Koop |
 | 22 | **Spielwechsel:** `ext.game` mit `onStart`, `onEnd` und `thread`, eigenes Aufräumen | im Einzelspieler und Mehrspieler getestet | fertig (Version 17) |
 
 Schritt 11 und 12 haben eine eigene Prüfung des Spielcodes. Sie kommen zuletzt, weil sie am unsichersten sind. Schritt 12 braucht außerdem Schritt 9.
@@ -56,7 +56,7 @@ Zweiter Durchgang am selben Tag, nur Einzelspieler, ohne Änderung am Code. Alle
 - **15:** Öl- und Postroute angelegt. Tanker und Luftschiff liefen ihre Häfen an. Falsche Waren, 401 Tonnen Öl und unpassende Schiffe wurden abgelehnt.
 - **17:** Nach `set` überschreibt „Annehmen“ im Menü die Änderung. Nach `remove` schließt das Spiel die Bearbeitung von selbst.
 - **19, 32:** Nach Speichern, Neustart und Laden waren die drei Routen und 17 gezählte Gebäude gleich, die Schiffe fuhren weiter.
-- **21:** `SetMove` versetzt das Schiff. `ForceBuild`, `SetMinistryType` und `SetDecreeTier` liefen ohne Fehler, die Wirkung wurde nicht nachgelesen.
+- **21:** `SetMove` versetzt das Schiff. `ForceBuild`, `SetMinistryType` und `SetDecreeTier` liefen ohne Fehler, die Wirkung wurde später im Koop nachgelesen (siehe [Teststand](functions.md#teststand)).
 - **29:** `Ground` allein abgeschaltet: an drei Stellen gebaut, an denen es sonst abgelehnt wurde.
 - **31:** Folgen fremder Gebäude, siehe [Funktionen](functions.md#schiffe-und-gebäude-erzeugen-extobjectsspawn).
 
@@ -158,13 +158,13 @@ Neu in Version 15:
 | 39 | Ein Trigger je Spieler startet dasselbe Skript, dazu ein Trigger mit Unterbedingungen und eine Quest | `Participant` und `GUID` stimmen |
 | 40 | Mehrspieler: 35 per `ext.mp.send` beim anderen Spieler, 39 für beide Spieler, getrennt und im Koop | gleiche Werte auf beiden Rechnern, kein Desync |
 
-40 am 30.12.2026 mit getrennten Teams bestanden, Koop steht aus. 35 bis 39 am selben Tag im Einzelspieler gelaufen. Dabei gefunden und in 0.16.1 behoben:
+40 am 30.12.2026 mit getrennten Teams und im Koop bestanden. 35 bis 39 am selben Tag im Einzelspieler gelaufen. Dabei gefunden und in 0.16.1 behoben:
 
 - Das Spiel zeigt höchstens drei Knöpfe. Die Höchstzahl ist jetzt drei.
 - Ohne `Buttons` erschienen die Platzhalter der Vorlage als Knöpfe.
 - Nach dem Laden im laufenden Spiel führte der Knopf einer alten Meldung noch seine Lua-Funktion aus, der Text war „-“. Solche Reste werden jetzt geschlossen.
 
-In der Pause ist die Meldung ausgeblendet, dort lässt sich nichts drücken. Offen aus 36: `Infotip` ansehen und eine eigene Vorlage. 40 steht aus.
+In der Pause ist die Meldung ausgeblendet, dort lässt sich nichts drücken. Offen aus 36: `Infotip` ansehen und eine eigene Vorlage.
 
 Neu in Version 16:
 
@@ -174,7 +174,7 @@ Neu in Version 16:
 | 42 | `change`, `add` und `info.save`, danach speichern, neu starten, laden | alle Felder da |
 | 43 | Mehrspieler: beide Rechner im selben Tick mit `change` verschiedene Felder und mit `add` dasselbe Feld | nichts verloren, auf beiden gleich |
 
-41 und 42 am 30.12.2026 im Einzelspieler bestanden, auch nach Neustart und Laden. 43 am selben Tag mit zwei Rechnern bestanden, die Aufrufe lagen aber knapp nacheinander und nicht sicher im selben Tick.
+41 und 42 am 30.12.2026 im Einzelspieler bestanden, auch nach Neustart und Laden. 43 am selben Tag mit zwei Rechnern bestanden, mit getrennten Teams und im Koop, zuletzt auch nachweislich im selben Tick.
 
 Neu in Version 17:
 
@@ -196,11 +196,11 @@ Stand 30.12.2026. B, C, E und F sind gebaut (Schritt 19 und 20), der Rest ist ei
 
 | Nr. | Punkt | Vorschlag | Aufwand | Zuerst zu klären |
 | --- | --- | --- | --- | --- |
-| A | Native-Tools im Mehrspieler | Senden, „erster Rechner“, Besitzerwechsel und Shared_Cache mit einem zweiten Rechner prüfen, getrennt und im Koop | klein | nichts, nur Spieltest |
+| A | Native-Tools im Mehrspieler | Senden, „erster Rechner“, Besitzerwechsel und Shared_Cache mit einem zweiten Rechner prüfen, getrennt und im Koop | klein | erledigt am 30.12.2026, getrennt und im Koop. Offen nur der Verkauf an einen Händler mit Handelsrechten |
 | B | Objekte nach Property filtern | `ext.objects.list{ Property = 367 }`, die DLL prüft gleich beim Durchlauf. Bisher ein Aufruf je Objekt | klein | fertig |
 | C | QuestPools und Textpools | `ext.assets.poolContent` auch dafür. Das Spiel hat 316 QuestPools, auch verschachtelt, und 945 Textpools | klein bis mittel | fertig, auch mit Gruppen und Questlines |
 | D | `changeGUID` abwarten | `ext.objects.changeGUID(oid, guid, fertig)`: auch in anderen Sessions, meldet das Ende über `OnObjectGUIDChanged` | klein bis mittel | ob der Befehl sich selbst sendet, wie bisher angenommen |
-| E | Knöpfe in Charakter-Meldungen (`ThirdpartyNotificationButtons`) | `ext.notify` mit freiem Text und Knöpfen, die Lua-Funktionen aufrufen. Ohne Trigger und ohne XML je Kombination. Die Befehle der Knöpfe sind im Spiel freie Texte und lassen sich vor dem Anzeigen setzen | mittel | gebaut, ohne den Umweg über den Firmennamen. Im Einzelspieler getestet, Mehrspieler offen |
+| E | Knöpfe in Charakter-Meldungen (`ThirdpartyNotificationButtons`) | `ext.notify` mit freiem Text und Knöpfen, die Lua-Funktionen aufrufen. Ohne Trigger und ohne XML je Kombination. Die Befehle der Knöpfe sind im Spiel freie Texte und lassen sich vor dem Anzeigen setzen | mittel | gebaut, ohne den Umweg über den Firmennamen. Im Einzelspieler, mit getrennten Teams und im Koop getestet |
 | F | Spieler eines Triggers im Skript | `ActionExecuteScript` kennt den Teilnehmer, gibt ihn aber nicht weiter. Die DLL merkt ihn sich beim Start des Skripts, Lua liest ihn, zum Beispiel als `ext.trigger().Participant` | klein | gebaut, dazu die GUID des Triggers. Im Spiel prüfen, dass es immer der richtige Teilnehmer ist |
 
 ### Erst messen, dann entscheiden

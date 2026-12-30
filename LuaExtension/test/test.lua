@@ -98,7 +98,7 @@ is(errors[3], "poll: events lost so far: 904") is(#errors, 3)   -- two came from
 
 -- object events through NativeModBase
 is(host.module(2), 0, "unknown build")
-is(host.module(1), 35, "Steam") is(host.module(0), 35, "Ubisoft")
+is(host.module(1), 36, "Steam") is(host.module(0), 36, "Ubisoft")
 is(host.fire(2, 0), 0, "not watched: the original runs")
 local got = {}
 for _, n in ipairs{ "OnObjectSelected", "OnObjectBuilt", "OnObjectDestroyed", "OnObjectGUIDChanged",
@@ -482,6 +482,8 @@ do
     poke(0x654, 4, 0) is(call("OnGUIDLocked", 0, at(P), 100, 1), nil, "locked already")
     clear() poke(0x18, 8, at(0x300)) poke(0x4A, 2, 9730) poke(0x4E, 2, 1) poke(0x300 + 24, 2, 1) is(call("OnShareTraded", 0, at(P), 2, 17), nil, "not enough money")
     poke(0xF00, 8, at(0x300 + 24)) poke(0xF08, 2, 17) e = call("OnShareTraded", 0, at(P), 2, 17)
+    poke(0xF00, 8, 0) poke(0x300 + 24, 2, 17) poke(0xF00, 8, at(0x300 + 24)) poke(0xF08, 2, 5) last = nil
+    is(host.hook(36, 0, at(P), 2, 5, 0, 0, 0, 0), 4) ext.poll() is(last.OldHolder, 17, "bought") is(last.NewHolder, 5) is(last.AreaID, 9730)
     is(e.AreaID, 9730) is(e.Owner, 1) is(e.Share, 2) is(e.OldHolder, 1) is(e.NewHolder, 17)
     clear() poke(0x14A, 2, 9730) poke(0x14E, 2, 1) e = call("OnIslandWarStarted", 1, at(P), at(0x100), 17) is(e.AreaID, 9730) is(e.Owner, 1) is(e.Attacker, 17)
     is(call("OnIslandWarStarted", 0, at(P), at(0x100), 17), nil)

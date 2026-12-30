@@ -1,2 +1,6 @@
+1.0.1:
+- fixed: Everactive_Usernames, InactivePeers and InactiveCoopPeers could contain AI players
+- tested with two computers
+
 1.0.0:
 - first version, needs the Lua Extension (Serp)

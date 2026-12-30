@@ -2,7 +2,7 @@
 
 Macht in Lua verfügbar, was bisher nur das Python des Spiels konnte, und ergänzt eigene Funktionen. Mods schreiben weiter reines Lua.
 
-**Stand 30.12.2026:** Bis Version 13 im Einzelspieler und im Mehrspieler mit zwei Rechnern getestet (Ubisoft-Version, getrennte Teams und Koop), ohne Desync. Version 14 bis 17 ebenso, im Mehrspieler nur mit getrennten Teams. Was offen blieb, steht im [Teststand](docs/functions.md#teststand). Steam lief noch nie.
+**Stand 30.12.2026:** Bis Version 13 im Einzelspieler und im Mehrspieler mit zwei Rechnern getestet (Ubisoft-Version, getrennte Teams und Koop), ohne Desync. Version 14 bis 17 ebenso. Was offen blieb, steht im [Teststand](docs/functions.md#teststand). Steam lief noch nie.
 
 **Für Modder:** [Eigene Funktionen](docs/functions.md), [Objektliste](docs/object-list.md) und [was vom Python des Spiels kommt](docs/python-functions.md), jeweils mit Beispielen und Teststand.
 
@@ -84,6 +84,6 @@ Wichtig bei der Nutzung:
 - Mehrspieler: Änderungen über `ext.python` werden nicht von selbst synchronisiert. Dafür gibt es [`ext.mp`](docs/functions.md#mehrspieler-extmp).
 - Steam: Die nötigen Stellen im Code wurden verglichen, gelaufen ist es dort noch nicht.
 - Auf welchem Thread die Ereignisse entstehen und ob Lua dabei je auf Python warten muss. Im Test fiel nichts auf.
-- Zusammenspiel mit weiteren nativen Mods im Spiel. Offline überschneidet sich am 30.12.2026 keine der 35 Stellen mit NativeModBase und seinen Enum-Erweiterungen.
+- Zusammenspiel mit weiteren nativen Mods im Spiel. Offline überschneidet sich am 30.12.2026 keine der 36 Stellen mit NativeModBase und seinen Enum-Erweiterungen.
 
 Technische Belege: `Native/Documentation/reverse-engineering/lua-python-gaps.md` und `lua-loadlib.md`.

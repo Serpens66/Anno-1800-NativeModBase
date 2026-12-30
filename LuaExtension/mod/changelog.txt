@@ -1,3 +1,7 @@
+0.17.1:
+- fixed: OnShareTraded only came when a share was sold, now also when one is bought
+- tested with two computers in one team (coop) as well
+
 0.17.0:
 - ext.game: onStart and onEnd run once for every game, also after loading another savegame without restarting Anno. thread is like system.start, but ends with the game
 - windows, notifications and waiting functions of a game that was left no longer appear or run in the next one. Changed: OnClose of ext.popup and ext.notify does not run then

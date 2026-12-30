@@ -102,5 +102,5 @@ int wmain(int argc, wchar_t** argv) {
     }
     printf("%s: %u places in %u groups, %u groups rejected%s\n", steam ? "steam" : "ubisoft", detourCount, groups, bad, all ? "" : ", HOST INCOMPLETE");
     fflush(stdout);
-    ExitProcess(bad || !all || detourCount != 35 ? 1u : 0u);   /* nothing to tidy up in a copy */
+    ExitProcess(bad || !all || detourCount != 36 ? 1u : 0u);   /* nothing to tidy up in a copy */
 }

@@ -42,7 +42,8 @@ static const NmbHostInfo* info(void) {
 static uint64_t begin(const char* id) { (void)id; return 7; }
 static int submit(int ok) { return accepted = ok; }
 static uint32_t status(uint64_t t) { return t == 7 && accepted && active ? NMB_GROUP_ACTIVE : NMB_GROUP_DISABLED; }
-static int detour(const NmbDetour* d) { detours[count++] = *d; return 1; }
+static NmbDetour buy;       /* the second place of one event: moved to the end, so that all others stand at the number of their event */
+static int detour(const NmbDetour* d) { *(strcmp(d->id, "luaext.share_buy") ? &detours[count++] : &buy) = *d; return 1; }
 
 /* (build 0/1, print) -> number of detours. Prints them for the comparison with the executables. */
 __declspec(dllexport) int __cdecl host_module(State* L) {
@@ -56,7 +57,12 @@ __declspec(dllexport) int __cdecl host_module(State* L) {
          : build == 1 ? "c323fd6be31bef2cfd30a80cc6585818ba01e99799dc48e47862ab5a150da1e7" : "unknown";
     m = ((NmbDescribe)(void*)GetProcAddress(dll, "NativeModDescribe"))();
     count = 0;
-    push(L, m->init(&api) ? count : 0);
+    buy.id = 0;
+    {
+        const int ok = m->init(&api);
+        if (buy.id) detours[count++] = buy;
+        push(L, ok ? count : 0);
+    }
     for (int k = 0; k < count; ++k) {
         FILE* f = fopen("detours.txt", "a");
         fprintf(f, "%d %x %s ", build, detours[k].rva, detours[k].id);

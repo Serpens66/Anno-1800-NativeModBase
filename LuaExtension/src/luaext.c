@@ -1925,6 +1925,11 @@ static uint32_t type_of(char c) {
     return c == 'v' ? NMB_VOID : c == 'b' ? NMB_BOOL : c == 'u' ? NMB_U8 : c == 'w' ? NMB_U16 : c == 'i' ? NMB_I32
          : c == 'q' ? NMB_U64 : c == 'f' ? NMB_F32 : NMB_POINTER;
 }
+/* The game sells a share in one function (in the table above) and buys it in this one, with the same arguments.
+   It belongs to the group of the sale, both are there or none */
+static const uint32_t buy_share[2] = { 0xB041D0, 0xB07B70 };
+static const uint8_t buy_share_bytes[32] = { 0x85,0xd2,0x0f,0x88,0xe9,0x0b,0,0,0x48,0x89,0x5c,0x24,0x08,0x66,0x44,0x89,0x44,0x24,0x18,0x55,0x56,
+    0x57,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x8d };
 static int __cdecl init(const NmbApi* api) {
     const NmbHostInfo* info;
     const Build* b = 0;
@@ -1978,7 +1983,14 @@ static int __cdecl init(const NmbApi* api) {
         }
         d.before = h->before;
         d.after = h->after;
-        if (api->submit_group(api->add_detour(&d))) ok = 1;
+        int added = api->add_detour(&d);
+        if (added && id == SHARE) {      /* both places tell the same event */
+            d.rva = buy_share[b != builds];
+            d.bytes = buy_share_bytes;
+            d.id = "luaext.share_buy";
+            added = api->add_detour(&d);
+        }
+        if (api->submit_group(added)) ok = 1;
         else groups[id] = 0;
     }
     if (ok) host = api;
@@ -1986,7 +1998,7 @@ static int __cdecl init(const NmbApi* api) {
 }
 __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe(void) {
     static const NmbModule module = { sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-                                      "serp.luaext", "0.17.0", init };
+                                      "serp.luaext", "0.17.1", init };
     return &module;
 }
 static int active(int id) { return host && groups[id] && host->group_status(groups[id]) == NMB_GROUP_ACTIVE; }

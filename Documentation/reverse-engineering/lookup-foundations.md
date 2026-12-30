@@ -228,13 +228,14 @@ Hook points for a script event. All return through a common delivery and were re
 | Reputation | `E30B30/E344D0` | judge from `+8` then `+A8`; other participant; change | yes |
 | Damage | `CE8690/CEC030` | object `+8`, hit points `+3E`, maximum `+40`; float damage, attacker | yes |
 | Item equipped, unequipped | `2E9090/2EC380`, `2E9770/2ECA60` | container: OID `+34`, GUID `+3C`; slot index | yes |
-| Object sold | `DAC980/DB0320` | buyer `+0`, OID `+4`, GUID `+C` | yes |
+| Object sold | `DAC980/DB0320` | buyer `+0`, OID `+4`, GUID `+C` | yes. The entry is before the checks: also reached by a refused sale |
 | `CSessionTransferManager::OnTransferChanged` | `843EE0/847830` | transfer: ID `+0`, state `+3C`; object | states 2, 4, 5 |
 | Expedition state | `E93A30/E973D0` | GUID `+8`, participant `+C`, state `+10` (dataset ExpeditionState) | 0 to 5 and 7 |
 | Incident started, resolved | `89F9F0/8A3340`, `AB5EF0/AB9890` | resolved: ID `+2C`, area `+30`, type `+32` | yes |
 | Object paused | `10A2220/10A5BC0` | object `+8`, bit set of reasons `+10`; reason, flag | reasons 4 and 8 |
 | GUID locked | `FFF010/10029B0` | GUID, selector | yes |
-| Share traded | `B02FF0/B06990` | area, share, old and new holder | sale only |
+| Share sold | `B02FF0/B06990` | area, share, old and new holder | yes, also with two computers |
+| Share bought (`CConstructionArea::BuyShare`) | `B041D0/B07B70` | same arguments and layout as the sale; called by the session message and by one other path at `E217E3` | yes, with two computers |
 | Island takeover started, ended | `B12C60/B16600`, `B132D0/B16C70` | area, attacker | yes, end by timeout and by a fallen island |
 | Newspaper published | `E5BBF0/E5F590` | participant `+6E` | yes |
 | Research finished | `F5E1F0/F61B90` | state `+8` (2 while running), GUID `+28` | items only |
