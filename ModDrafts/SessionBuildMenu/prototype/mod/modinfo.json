@@ -1,0 +1,17 @@
+{
+  "Version": "0.7.0",
+  "ModID": "SessionBuildMenu_Serp",
+  "Category": {
+    "English": "Gameplay",
+    "German": "Gameplay"
+  },
+  "ModName": {
+    "English": "Build Menu per Session and Island",
+    "German": "Baumenü je Session und Insel"
+  },
+  "Description": {
+    "English": "Prototype. Limits which buildings can be built in a session or on an island. Contains native code. Requires an ASI loader and NativeModBase 0.17.0 or newer, both installed by hand once. Other mods can bring their own SessionBuildMenu.rules.ini. Without rules nothing changes.",
+    "German": "Prototyp. Legt fest, welche Gebäude in einer Session oder auf einer Insel baubar sind. Enthält nativen Code. Benötigt einen ASI Loader und NativeModBase 0.17.0 oder neuer, beides einmalig von Hand installiert. Andere Mods können eine eigene SessionBuildMenu.rules.ini mitbringen. Ohne Regeln ändert sich nichts."
+  },
+  "CreatorName": "Serp"
+}

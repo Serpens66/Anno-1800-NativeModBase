@@ -1,0 +1,14 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_DontTouchTest",
+  "Category": {
+    "English": "Test"
+  },
+  "ModName": {
+    "English": "DontTouch Test"
+  },
+  "Description": {
+    "English": "Local single player test only."
+  },
+  "CreatorName": "Serp"
+}

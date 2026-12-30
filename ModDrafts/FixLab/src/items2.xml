@@ -1,0 +1,28 @@
+  <!-- Test profile only. Replace the trader-specific root pools, not shared subpools. -->
+  <ModOp Type="add" GUID="111126" Path="/Values/Locked">
+    <DefaultLockedState>0</DefaultLockedState>
+  </ModOp>
+  <ModOp Type="replace" GUID="190162,190163,190164,190165,190166,192069,190167,190168,190304,190305,190306,190774" Path="/Values/RewardPool/ItemsPool">
+    <ItemsPool>
+      <Item><ItemLink>111126</ItemLink><Weight>100</Weight></Item>
+      <Item><ItemLink>192164</ItemLink><Weight>100</Weight></Item>
+    </ItemsPool>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/EarlyGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/EarlyMidGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/MidGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/LateMidGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/LateGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/EndGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>

@@ -1,0 +1,4 @@
+# Run from workspace root after prepare.py, second.py OR control.py.
+$ErrorActionPreference='Stop'
+$py=(Get-Content Native/Documentation/local.json -Raw|ConvertFrom-Json).tools.python
+$c='C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe';$b=(Resolve-Path 'Native/Documentation/out/fleet200-measure').Path;$mh=(Resolve-Path 'Native/Documentation/out/native-hook-host/dependencies/minhook-c3*').Path;& $c -G 'Visual Studio 17 2022' -A x64 -S "$b/src" -B "$b/build" "-DFETCHCONTENT_SOURCE_DIR_LIBFFI=$b/libffi-3.4.8" "-DFETCHCONTENT_SOURCE_DIR_MINHOOK=$mh" "-DPython3_EXECUTABLE=$py" -DBUILD_TESTING=OFF -DFETCHCONTENT_FULLY_DISCONNECTED=ON|Select-Object -Last 4;if($LASTEXITCODE){exit $LASTEXITCODE};& $c --build "$b/build" --config Release --target NativeModBase --parallel 4|Select-Object -Last 10;exit $LASTEXITCODE

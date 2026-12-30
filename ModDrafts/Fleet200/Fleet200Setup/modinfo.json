@@ -1,0 +1,14 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_Fleet200Setup",
+  "Category": {
+    "English": "Test"
+  },
+  "ModName": {
+    "English": "Fleet 200 Setup"
+  },
+  "Description": {
+    "English": "Single player test. Start with flagship or war fleet and plenty of money."
+  },
+  "CreatorName": "Serp"
+}

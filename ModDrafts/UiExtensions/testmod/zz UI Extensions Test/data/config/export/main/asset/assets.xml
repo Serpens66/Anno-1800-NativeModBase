@@ -1,0 +1,21 @@
+<ModOps>
+  <ModOp Type="addNextSibling" GUID="500593">
+    <Asset><Template>ValueAssetMap</Template><Values><Standard><GUID>1500006166</GUID><Name>ui extension test map</Name></Standard>
+      <ValueAssetMap><ValueAssetMap>
+        <Item><ValidFrom>0</ValidFrom><Asset>120008</Asset></Item>
+        <Item><ValidFrom>1500000001</ValidFrom><Asset>1010017</Asset></Item>
+        <Item><ValidFrom>1500000002</ValidFrom><Asset>1010196</Asset></Item>
+        <Item><ValidFrom>2147483647</ValidFrom><Asset>120008</Asset></Item>
+      </ValueAssetMap></ValueAssetMap></Values></Asset>
+  </ModOp>
+  <ModOp GUID="130248" Type="AddNextSibling">
+    <Asset><Template>Trigger</Template><Values><Standard><GUID>1500006167</GUID><Name>ui extension test</Name></Standard>
+      <Trigger><TriggerCondition><Template>ConditionAlwaysTrue</Template><Values><Condition /><ConditionAlwaysTrue /></Values></TriggerCondition>
+        <TriggerActions><Item><TriggerAction><Template>ActionExecuteScript</Template><Values><Action /><ActionExecuteScript><ScriptFileName>data/uiext_test/probe.lua</ScriptFileName></ActionExecuteScript></Values></TriggerAction></Item></TriggerActions></Trigger>
+      <TriggerSetup><AutoRegisterTrigger>1</AutoRegisterTrigger><UsedBySecondParties>0</UsedBySecondParties></TriggerSetup></Values></Asset>
+    <Asset><Template>Trigger</Template><Values><Standard><GUID>1500006168</GUID><Name>ui extension test</Name></Standard>
+      <Trigger><TriggerCondition><Template>ConditionEvent</Template><Values><Condition /><ConditionEvent><ConditionEvent>SessionEnter</ConditionEvent><ContextAssetInfolayer>0</ContextAssetInfolayer></ConditionEvent><ConditionPropsNegatable /></Values></TriggerCondition>
+        <TriggerActions><Item><TriggerAction><Template>ActionExecuteScript</Template><Values><Action /><ActionExecuteScript><ScriptFileName>data/uiext_test/probe.lua</ScriptFileName></ActionExecuteScript></Values></TriggerAction></Item></TriggerActions></Trigger>
+      <TriggerSetup><AutoRegisterTrigger>1</AutoRegisterTrigger><UsedBySecondParties>0</UsedBySecondParties></TriggerSetup></Values></Asset>
+  </ModOp>
+</ModOps>

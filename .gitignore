@@ -11,3 +11,29 @@
 /build/
 /Documentation/.cache/
 **/.vs/
+# Drafts: evidence, saves, account backups, captures and binaries stay local
+/ModDrafts/**/out/
+/ModDrafts/_tool-output/
+/ModDrafts/_tool-work/
+/ModDrafts/AnnoLos/AnnoTestWatcher/channel/
+/ModDrafts/AnnoLos/AnnoTestWatcher/*.log
+/ModDrafts/**/*.a7s
+/ModDrafts/**/*.dll
+/ModDrafts/**/*.asi
+/ModDrafts/**/*.exe
+/ModDrafts/**/*.pdb
+/ModDrafts/**/*.obj
+/ModDrafts/**/*.lib
+/ModDrafts/**/*.exp
+/ModDrafts/**/*.zip
+/ModDrafts/**/*.log
+/ModDrafts/**/*.bmp
+/ModDrafts/**/*.bin
+/ModDrafts/**/*.pkl
+/ModDrafts/**/*.tmp
+/ModDrafts/**/build/
+/ModDrafts/**/backup/
+# Personal paths, see ModDrafts/README.md
+/ModDrafts/local.json
+# Copies of LuaExtension/lua/serp_luaext.lua for the test mods
+/ModDrafts/**/serp_luaext.lua

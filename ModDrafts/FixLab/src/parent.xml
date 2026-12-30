@@ -1,0 +1,25 @@
+  <!-- FixLab only. Use a fresh game with Empire of the Skies enabled. -->
+  <ModOp Type="add" GUID="962,964,966" Path="/Values/Locked">
+    <DefaultLockedState>0</DefaultLockedState>
+  </ModOp>
+  <ModOp Type="replace" GUID="962,964,966" Path="/Values/Cost/Costs">
+    <Costs>
+      <Item><Ingredient>1010017</Ingredient><Amount>100</Amount></Item>
+    </Costs>
+  </ModOp>
+  <!-- Supplying a vector replaces the template vector. Keep the original route for 966. -->
+  <ModOp Type="add" GUID="962" Path="/Values/BuildingUnique">
+    <Uniques>
+      <Item><UniqueType>AirshipPlatform</UniqueType><UniqueScope>Area</UniqueScope></Item>
+      <Item><UniqueType>Mod9</UniqueType><UniqueScope>Area</UniqueScope></Item>
+    </Uniques>
+  </ModOp>
+  <ModOp Type="replace" GUID="964" Path="/Values/Building/ModuleParentType">
+    <ModuleParentType>Mod9</ModuleParentType>
+  </ModOp>
+  <!-- Direct buttons exercise the construction menu without a manually selected owner. -->
+  <ModOp Type="add" GUID="25000189" Path="/Values/ConstructionCategory/BuildingList">
+    <Item><Building>962</Building></Item>
+    <Item><Building>964</Building></Item>
+    <Item><Building>966</Building></Item>
+  </ModOp>

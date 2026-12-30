@@ -1,0 +1,79 @@
+<ModOps>
+  <!-- Runs once per game. Local test only. -->
+  <ModOp GUID="130248" Type="AddNextSibling">
+    <Asset>
+      <Template>Trigger</Template>
+      <Values>
+        <Standard>
+          <GUID>1500009990</GUID>
+          <Name>Lua bridge test</Name>
+        </Standard>
+        <Trigger>
+          <TriggerCondition>
+            <Template>ConditionAlwaysTrue</Template>
+            <Values>
+              <Condition />
+              <ConditionAlwaysTrue />
+            </Values>
+          </TriggerCondition>
+          <TriggerActions>
+            <Item>
+              <TriggerAction>
+                <Template>ActionExecuteScript</Template>
+                <Values>
+                  <Action />
+                  <ActionExecuteScript>
+                    <ScriptFileName>data/serp_takeover/probe.lua</ScriptFileName>
+                  </ActionExecuteScript>
+                </Values>
+              </TriggerAction>
+            </Item>
+          </TriggerActions>
+        </Trigger>
+        <TriggerSetup>
+          <AutoRegisterTrigger>1</AutoRegisterTrigger>
+          <UsedBySecondParties>0</UsedBySecondParties>
+        </TriggerSetup>
+      </Values>
+    </Asset>
+    <Asset>
+      <Template>Trigger</Template>
+      <Values>
+        <Standard>
+          <GUID>1500009991</GUID>
+          <Name>Lua test on session enter</Name>
+        </Standard>
+        <Trigger>
+          <TriggerCondition>
+            <Template>ConditionEvent</Template><Values><Condition /><ConditionEvent><ConditionEvent>SessionEnter</ConditionEvent><ContextAssetInfolayer>0</ContextAssetInfolayer></ConditionEvent><ConditionPropsNegatable /></Values></TriggerCondition>
+          <TriggerActions>
+            <Item>
+              <TriggerAction>
+                <Template>ActionExecuteScript</Template>
+                <Values>
+                  <Action />
+                  <ActionExecuteScript>
+                    <ScriptFileName>data/serp_takeover/probe.lua</ScriptFileName>
+                  </ActionExecuteScript>
+                </Values>
+              </TriggerAction>
+            </Item>
+          </TriggerActions>
+<ResetTrigger><Template>AutoCreateTrigger</Template><Values><Trigger><TriggerCondition><Template>ConditionAlwaysTrue</Template><Values><Condition /><ConditionAlwaysTrue /></Values></TriggerCondition></Trigger></Values></ResetTrigger>
+        </Trigger>
+        <TriggerSetup>
+          <AutoRegisterTrigger>1</AutoRegisterTrigger>
+          <UsedBySecondParties>0</UsedBySecondParties>
+        </TriggerSetup>
+      </Values>
+    </Asset>
+    </ModOp>
+  <!-- All AI opponents. Vanilla's own opponents use Destroy, only two campaign profiles use RuinState. -->
+  <ModOp Type="merge" GUID="220,47,79,80,81,82,83,11,48,84,85" Path="/Values/Profile">
+    <TakeoverBehaviour>RuinState</TakeoverBehaviour>
+  </ModOp>
+  <!-- Sheep farm: rebuilt intact instead of as a ruin -->
+  <ModOp Type="merge" GUID="1010267" Path="/Values/Building">
+    <OwnerChangeTarget>1010267</OwnerChangeTarget>
+  </ModOp>
+</ModOps>

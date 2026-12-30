@@ -1,2 +1,4 @@
 * text=auto eol=crlf
 *.source -text
+# Bash fails on CRLF
+*.sh text eol=lf

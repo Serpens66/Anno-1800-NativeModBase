@@ -1,0 +1,14 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_EnumC2Capital",
+  "Category": {
+    "English": "Test"
+  },
+  "ModName": {
+    "English": "Serp_EnumC2Capital"
+  },
+  "Description": {
+    "English": "Disposable single-player control. Changes Medium starting capital to 51234 coins."
+  },
+  "CreatorName": "Serp"
+}

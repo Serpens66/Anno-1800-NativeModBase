@@ -1,0 +1,12 @@
+<ModOps>
+  <!-- The region allows the building in every session of the Old World. The rule file narrows it to one island. -->
+  <ModOp Type="replace" GUID="102840" Path="/Values/Building/AssociatedRegions">
+    <AssociatedRegions>Moderate;Colony01;Africa</AssociatedRegions>
+  </ModOp>
+  <!-- Ornaments, park, fountains -->
+  <ModOp Type="add" GUID="501492" Path="/Values/ConstructionCategory/BuildingList">
+    <Item>
+      <Building>102840</Building>
+    </Item>
+  </ModOp>
+</ModOps>

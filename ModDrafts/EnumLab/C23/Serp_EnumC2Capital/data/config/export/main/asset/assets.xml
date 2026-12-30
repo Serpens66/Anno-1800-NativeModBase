@@ -1,0 +1,6 @@
+<ModOps>
+  <!-- Keep the existing choice, points and adjacent tiers as controls. -->
+  <ModOp Type="replace" GUID="2002450" Path="/Values/DifficultySettings/StartCredits/Medium/StartProducts/Item[MetaProduct='1010017']/amount">
+    <amount>51234</amount>
+  </ModOp>
+</ModOps>

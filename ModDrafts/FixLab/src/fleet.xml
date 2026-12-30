@@ -1,0 +1,30 @@
+  <!-- Fresh sandbox only. Keep the flagship and its cargo. -->
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/StartShips/OneShip/Ships">
+    <Item><Ship>100437</Ship></Item>
+    <Item><Ship>100437</Ship></Item>
+    <Item><Ship>720</Ship></Item>
+  </ModOp>
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/StartShips/WarFleet/Ships">
+    <Item><Ship>720</Ship></Item>
+  </ModOp>
+  <ModOp Type="replace" GUID="2002450" Path="/Values/DifficultySettings/StartCredits/Plenty/StartProducts/Item[MetaProduct=1010017]/amount">
+    <amount>10000000</amount>
+  </ModOp>
+  <!-- Prolong the fight without changing vanilla attack types, ranges or target masks. -->
+  <ModOp Type="replace" GUID="100437,101121,720" Path="/Values/Attackable/MaximumHitPoints">
+    <MaximumHitPoints>90000</MaximumHitPoints>
+  </ModOp>
+  <ModOp Type="replace" GUID="102449" Path="/Values/Attackable/MaximumHitPoints">
+    <MaximumHitPoints>250000</MaximumHitPoints>
+  </ModOp>
+  <ModOp Type="replace" GUID="102448,102449,102450" Path="/Values/Attacker/BaseDamage">
+    <BaseDamage>12</BaseDamage>
+  </ModOp>
+  <!-- Real military blueprint, independent of the vanilla warehouse control. -->
+  <ModOp Type="add" GUID="1010522" Path="/Values/Locked"><DefaultLockedState>0</DefaultLockedState></ModOp>
+  <ModOp Type="replace" GUID="1010522" Path="/Values/Cost/Costs">
+    <Costs><Item><Ingredient>1010017</Ingredient><Amount>100</Amount></Item></Costs>
+  </ModOp>
+  <ModOp Type="add" GUID="25000189" Path="/Values/ConstructionCategory/BuildingList">
+    <Item><Building>1010522</Building></Item>
+  </ModOp>

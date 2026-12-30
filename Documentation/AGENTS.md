@@ -11,7 +11,7 @@
 - Keep generated output small. At the end of a task or an abandoned run, check dependencies, record reusable findings and how to regenerate needed outputs, then delete unneeded generated files. Follow [the retention guidance](maintenance.md#retained-local-output) for evidence and reference inputs.
 - Validation must be read-only. Document reusable corrections in the relevant chapter plus coverage/discrepancies. No game installation, commits/publication, downloads or external messages are implied by local research.
 
-- In the managed workspace, create task-specific mod drafts and test artifacts under `ModDrafts`. Keep verified Vanilla findings in this documentation and use the owning mod folder for mod-specific documentation.
+- Create task-specific mod drafts and test artifacts under `ModDrafts` at the repository root. Keep verified Vanilla findings in this documentation and use the owning mod folder for mod-specific documentation.
 
 When a verified field changes, check its canonical layout record in the local Native repository if present. Research prose and immutable receipts document evidence. Do not copy a second editable SDK table into this knowledge base. Keep this documentation usable independently.
 

@@ -1,0 +1,59 @@
+  <!-- Disposable sandbox only. Keep the actual discovery expedition and ore allocation. -->
+  <ModOp Type="replace" GUID="140885" Path="/Values/Trigger/TriggerCondition/Values/ConditionPlayerCounter/Context">
+    <Context>15000000</Context>
+  </ModOp>
+  <ModOp Type="merge" GUID="800777" Path="/Values/Expedition">
+    <MinPauseBetweenEvents>10000</MinPauseBetweenEvents>
+    <MaxPauseBetweenEvents>10000</MaxPauseBetweenEvents>
+  </ModOp>
+  <!-- Build the final institute directly, with farmer workforce. Its original trigger unlocks research. -->
+  <ModOp Type="add" GUID="118940" Path="/Values/Locked">
+    <DefaultLockedState>0</DefaultLockedState>
+  </ModOp>
+  <ModOp Type="add" GUID="25000189,500092" Path="/Values/ConstructionCategory/BuildingList">
+    <Item><Building>118940</Building></Item>
+  </ModOp>
+  <ModOp Type="remove" GUID="118940" Path="/Values/Building/PickingAsset" />
+  <ModOp Type="replace" GUID="118940" Path="/Values/Cost/Costs">
+    <Costs><Item><Ingredient>1010017</Ingredient><Amount>100</Amount></Item></Costs>
+  </ModOp>
+  <ModOp Type="replace" GUID="118940" Path="/Values/Maintenance/Maintenances/Item[Product='1010117']/Product">
+    <Product>1010052</Product>
+  </ModOp>
+  <ModOp Type="merge" GUID="118940" Path="/Values/Industrializable">
+    <MandatoryIndustrialization>0</MandatoryIndustrialization>
+    <BoostedByIndustrialization>0</BoostedByIndustrialization>
+  </ModOp>
+  <ModOp Type="replace" GUID="120244" Path="/Values/ResearchFeature/ItemCraftingWorkforce">
+    <ItemCraftingWorkforce>1010052</ItemCraftingWorkforce>
+  </ModOp>
+  <ModOp Type="add" GUID="127844" Path="/Values/Trigger/TriggerActions">
+    <Item>
+      <TriggerAction>
+        <Template>ActionAddResource</Template>
+        <Values>
+          <Action />
+          <ActionAddResource><Resource>119392</Resource><ResourceAmount>100</ResourceAmount></ActionAddResource>
+        </Values>
+      </TriggerAction>
+    </Item>
+  </ModOp>
+  <ModOp Type="replace" GUID="126888" Path="/Values/ProgressBalancing/Progress/Item/Value">
+    <Value>1</Value>
+  </ModOp>
+  <ModOp Type="merge" GUID="124841" Path="/Values/Godlike/CraftingConfig">
+    <MinimumWorkforceAmount>1</MinimumWorkforceAmount>
+    <MinimumWorkforceTime>10000</MinimumWorkforceTime>
+    <MaximumWorkforceAmount>10</MaximumWorkforceAmount>
+    <MaximumWorkforceTime>5000</MaximumWorkforceTime>
+  </ModOp>
+  <!-- Require both Season 4 DLCs for this controlled list. 1010507 is the ordinary gold control. -->
+  <ModOp Type="add" GUID="5000001" Path="/Values/Region" Condition="!//Values[Standard/GUID='5000001']/Region/AllowedMineSlots">
+    <AllowedMineSlots>
+      <Item><MineSlot>1010507</MineSlot></Item>
+      <Item><MineSlot>1372</MineSlot></Item>
+      <Item><MineSlot>1375</MineSlot></Item>
+      <Item><MineSlot>1386</MineSlot></Item>
+      <Item><MineSlot>1387</MineSlot></Item>
+    </AllowedMineSlots>
+  </ModOp>

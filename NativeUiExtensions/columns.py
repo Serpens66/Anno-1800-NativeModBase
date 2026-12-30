@@ -1,7 +1,7 @@
 """Builds the PC infotip grid with a working Columns field from the installed game.
 
 Run in the anno-toolbox folder: .venv/Scripts/python.exe -B <this file> <folder with base.py>
-base.py is part of ModDrafts/UiMerge/out and reads the newest file from the RDA archives.
+base.py is part of ModDrafts/UiMerge/tools and reads the newest file from the RDA archives.
 """
 import sys
 from pathlib import Path

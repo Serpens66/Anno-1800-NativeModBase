@@ -1,0 +1,8 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_LuaBridgeTest",
+  "Category": {"English": "Test"},
+  "ModName": {"English": "Lua Bridge Test"},
+  "Description": {"English": "Local single player test only. Loads a small DLL from Lua."},
+  "CreatorName": "Serp"
+}

@@ -1,0 +1,14 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_Fleet1000Setup",
+  "Category": {
+    "English": "Test"
+  },
+  "ModName": {
+    "English": "Fleet1000Setup"
+  },
+  "Description": {
+    "English": "Diagnostic setup only. Single player."
+  },
+  "CreatorName": "Serp"
+}

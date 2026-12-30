@@ -1,0 +1,14 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_TakeoverReplayTest",
+  "Category": {
+    "English": "Test"
+  },
+  "ModName": {
+    "English": "Takeover Replay Test"
+  },
+  "Description": {
+    "English": "Local single player test only."
+  },
+  "CreatorName": "Serp"
+}

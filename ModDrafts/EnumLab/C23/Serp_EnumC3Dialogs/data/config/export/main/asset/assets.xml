@@ -1,0 +1,120 @@
+<ModOps>
+  <!-- Disposable test only. Leave the actual quit and error dialogs untouched. -->
+  <ModOp Type="replace" GUID="500115" Path="/Values/GenericPopup/Popups/ResetConsoleOptionsConfirmation">
+    <ResetConsoleOptionsConfirmation>
+      <HeaderText>15121</HeaderText>
+      <MainText>11026</MainText>
+      <Buttons>
+        <Item>
+          <Text>4127</Text>
+          <Command>local f=assert(io.open("Serp_EnumC3.log","a")) assert(f:write("A.confirm\n")) assert(f:close())</Command>
+          <Actions><IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset><Values><ActionList /></Values></Actions>
+          <ShortcutIdentifier>ConfirmPopup</ShortcutIdentifier>
+        </Item>
+        <Item>
+          <Text>145002</Text>
+          <Command>local f=assert(io.open("Serp_EnumC3.log","a")) assert(f:write("A.cancel\n")) assert(f:close())</Command>
+          <Actions><IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset><Values><ActionList /></Values></Actions>
+          <ShortcutIdentifier>CancelPopup</ShortcutIdentifier>
+        </Item>
+        <Item>
+          <Text>145006</Text>
+          <Command>local f=assert(io.open("Serp_EnumC3.log","a")) assert(f:write("A.close\n")) assert(f:close())</Command>
+          <Actions><IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset><Values><ActionList /></Values></Actions>
+        </Item>
+      </Buttons>
+      <IsModal>1</IsModal>
+      <PauseGame>1</PauseGame>
+    </ResetConsoleOptionsConfirmation>
+  </ModOp>
+  <ModOp Type="replace" GUID="500115" Path="/Values/GenericPopup/Popups/NotImplemented">
+    <NotImplemented>
+      <HeaderText>15122</HeaderText>
+      <MainText>11025</MainText>
+      <Buttons>
+        <Item>
+          <Text>4127</Text>
+          <Command>local f=assert(io.open("Serp_EnumC3.log","a")) assert(f:write("B.confirm\n")) assert(f:close())</Command>
+          <Actions><IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset><Values><ActionList /></Values></Actions>
+          <ShortcutIdentifier>ConfirmPopup</ShortcutIdentifier>
+        </Item>
+        <Item>
+          <Text>145002</Text>
+          <Command>local f=assert(io.open("Serp_EnumC3.log","a")) assert(f:write("B.cancel\n")) assert(f:close())</Command>
+          <Actions><IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset><Values><ActionList /></Values></Actions>
+          <ShortcutIdentifier>CancelPopup</ShortcutIdentifier>
+        </Item>
+        <Item>
+          <Text>145006</Text>
+          <Command>local f=assert(io.open("Serp_EnumC3.log","a")) assert(f:write("B.close\n")) assert(f:close())</Command>
+          <Actions><IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset><Values><ActionList /></Values></Actions>
+        </Item>
+      </Buttons>
+      <IsModal>1</IsModal>
+      <PauseGame>1</PauseGame>
+    </NotImplemented>
+  </ModOp>
+  <!-- Two independent timers avoid chaining the second request to a successful first response. -->
+  <ModOp Type="add" GUID="1500004636" Path="/Values/Trigger/ResetTrigger/Values/Trigger/TriggerActions">
+    <!-- Caller A -->
+    <Item>
+      <TriggerAction>
+        <Template>ActionDelayedActions</Template>
+        <Values>
+          <Action />
+          <ActionDelayedActions>
+            <ExecutionDelay>7000</ExecutionDelay>
+            <DelayedActions>
+              <IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset>
+              <Values>
+                <ActionList>
+                  <Actions>
+                    <Item>
+                      <Action>
+                        <Template>ActionTriggerPopup</Template>
+                        <Values>
+                          <Action />
+                          <ActionTriggerPopup><PopupType>ResetConsoleOptionsConfirmation</PopupType></ActionTriggerPopup>
+                        </Values>
+                      </Action>
+                    </Item>
+                  </Actions>
+                </ActionList>
+              </Values>
+            </DelayedActions>
+          </ActionDelayedActions>
+        </Values>
+      </TriggerAction>
+    </Item>
+    <!-- Caller B -->
+    <Item>
+      <TriggerAction>
+        <Template>ActionDelayedActions</Template>
+        <Values>
+          <Action />
+          <ActionDelayedActions>
+            <ExecutionDelay>17000</ExecutionDelay>
+            <DelayedActions>
+              <IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset>
+              <Values>
+                <ActionList>
+                  <Actions>
+                    <Item>
+                      <Action>
+                        <Template>ActionTriggerPopup</Template>
+                        <Values>
+                          <Action />
+                          <ActionTriggerPopup><PopupType>NotImplemented</PopupType></ActionTriggerPopup>
+                        </Values>
+                      </Action>
+                    </Item>
+                  </Actions>
+                </ActionList>
+              </Values>
+            </DelayedActions>
+          </ActionDelayedActions>
+        </Values>
+      </TriggerAction>
+    </Item>
+  </ModOp>
+</ModOps>

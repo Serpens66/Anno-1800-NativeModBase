@@ -1,0 +1,14 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_RangeProbe",
+  "Category": {
+    "English": "Test"
+  },
+  "ModName": {
+    "English": "RangeProbe"
+  },
+  "Description": {
+    "English": "Diagnostic setup only. Single player."
+  },
+  "CreatorName": "Serp"
+}

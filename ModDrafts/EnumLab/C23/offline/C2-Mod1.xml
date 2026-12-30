@@ -1,0 +1,18 @@
+<ModOps>
+  <!-- Offline loader probe only. No native value list, effect or persistence implied. -->
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/Descriptions">
+    <Mod1><Description>11026</Description><InfoTip>500792</InfoTip></Mod1>
+  </ModOp>
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/OptionOrder">
+    <Mod1><HasInvertedOptions>1</HasInvertedOptions></Mod1>
+  </ModOp>
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/FixedForCampaign">
+    <Mod1><Fixed>1</Fixed></Mod1>
+  </ModOp>
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/FixedForCreativeMode">
+    <Mod1><Fixed>1</Fixed></Mod1>
+  </ModOp>
+  <ModOp Type="add" GUID="500679" Path="/Values/DifficultySettingsScene/AdvancedPages/Item[PageName='15121']/Options">
+    <Item><EntryType>Choice</EntryType><DifficultySetting>Mod1</DifficultySetting></Item>
+  </ModOp>
+</ModOps>

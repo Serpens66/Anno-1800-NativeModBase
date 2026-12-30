@@ -64,11 +64,16 @@ def output_path(relative=''):
     protected = [(DOC, True)]
     protected += [(configured_path(k, required=False), False) for k in ('gamePath', 'vanillaPath', 'modsPath', 'researchPath', 'workPath')]
     workspace = configured_path('workspacePath', required=False)
-    if workspace is not None and not base.is_relative_to(workspace / 'ModDrafts'):
+    drafts = REPOSITORY / 'ModDrafts'
+    in_drafts = base.is_relative_to(drafts)
+    if workspace is not None and not in_drafts:
         protected.append((workspace, True))
     protected += [(local_path(v), True) for v in CONFIG.get('sources', {}).values() if v]
     for root, allow_documentation_output in protected:
         if root is None:
+            continue
+        # Drafts live inside this repository, so its own root does not block them.
+        if in_drafts and base != drafts and drafts.is_relative_to(root):
             continue
         if allow_documentation_output and base == DOC / 'out' and (root == DOC or DOC.is_relative_to(root)):
             continue
@@ -115,6 +120,10 @@ def source_path(value):
             else:
                 raise ConfigurationError(f'Unavailable historical source {value}; configure sources/pathAliases or provide the file (setup.md).')
     raw = raw.replace(LEGACY_SHARED + '/', 'SharedMods/', 1)
+    # Older receipts name drafts by their former workspace folder.
+    for prefix in ('Native/ModDrafts/', 'ModDrafts/'):
+        if raw.startswith(prefix):
+            return REPOSITORY / 'ModDrafts' / raw[len(prefix):]
     # Historical identities resolve to retained local evidence without editing receipts.
     for prefix in ('SharedMods/Documentation/', 'Native/Documentation/', 'Documentation/'):
         if raw.startswith(prefix):

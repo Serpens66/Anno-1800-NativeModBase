@@ -1,0 +1,64 @@
+  <!-- Lab only. Give the six vanilla building effects a single test target, the pirate cannon tower.
+       Keep the existing foreign-menu icons. Do not give the tower residence properties. -->
+  <ModOp Type="replace" GUID="1284" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1285" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1286" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1292" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1293" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1294" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <!-- Gunboat. The second ordinary hit can replace phase two even with no flagship. -->
+  <ModOp Type="add" GUID="102277" Path="/Values/Projectile">
+    <StatusEffects>
+      <Item>
+        <StatusEffectChain>
+          <Item>
+            <StatusEffect>1284</StatusEffect>
+            <StatusDuration>1000</StatusDuration>
+          </Item>
+          <Item>
+            <StatusEffect>1285</StatusEffect>
+            <StatusDuration>20000</StatusDuration>
+          </Item>
+          <Item>
+            <StatusEffect>1286</StatusEffect>
+            <StatusDuration>65000</StatusDuration>
+          </Item>
+        </StatusEffectChain>
+        <StatusEffectExclusiveGroup>1290</StatusEffectExclusiveGroup>
+      </Item>
+    </StatusEffects>
+  </ModOp>
+  <!-- Flagship. Repeated hits during the first minute should only refresh phase one. -->
+  <ModOp Type="add" GUID="11478" Path="/Values/Projectile">
+    <StatusEffects>
+      <Item>
+        <StatusEffectChain>
+          <Item>
+            <StatusEffect>1292</StatusEffect>
+            <StatusDuration>60000</StatusDuration>
+          </Item>
+          <Item>
+            <StatusEffect>1293</StatusEffect>
+            <StatusDuration>20000</StatusDuration>
+          </Item>
+          <Item>
+            <StatusEffect>1294</StatusEffect>
+            <StatusDuration>10000</StatusDuration>
+          </Item>
+        </StatusEffectChain>
+        <StatusEffectExclusiveGroup>1290</StatusEffectExclusiveGroup>
+      </Item>
+    </StatusEffects>
+  </ModOp>

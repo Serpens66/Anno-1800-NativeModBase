@@ -1,0 +1,5 @@
+<ModOps>
+  <ModOp Type="replace" GUID="100439" Path="/Values/Attacker/AttackRange">
+    <AttackRange>95</AttackRange>
+  </ModOp>
+</ModOps>

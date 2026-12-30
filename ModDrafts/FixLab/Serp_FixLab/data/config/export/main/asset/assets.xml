@@ -1,0 +1,208 @@
+<ModOps>
+  <!-- Fresh sandbox only. Keep the flagship and its cargo. -->
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/StartShips/OneShip/Ships">
+    <Item><Ship>100437</Ship></Item>
+    <Item><Ship>100437</Ship></Item>
+    <Item><Ship>720</Ship></Item>
+  </ModOp>
+  <ModOp Type="add" GUID="2002450" Path="/Values/DifficultySettings/StartShips/WarFleet/Ships">
+    <Item><Ship>720</Ship></Item>
+  </ModOp>
+  <ModOp Type="replace" GUID="2002450" Path="/Values/DifficultySettings/StartCredits/Plenty/StartProducts/Item[MetaProduct=1010017]/amount">
+    <amount>10000000</amount>
+  </ModOp>
+  <!-- Prolong the fight without changing vanilla attack types, ranges or target masks. -->
+  <ModOp Type="replace" GUID="100437,101121,720" Path="/Values/Attackable/MaximumHitPoints">
+    <MaximumHitPoints>90000</MaximumHitPoints>
+  </ModOp>
+  <ModOp Type="replace" GUID="102449" Path="/Values/Attackable/MaximumHitPoints">
+    <MaximumHitPoints>250000</MaximumHitPoints>
+  </ModOp>
+  <ModOp Type="replace" GUID="102448,102449,102450" Path="/Values/Attacker/BaseDamage">
+    <BaseDamage>12</BaseDamage>
+  </ModOp>
+  <!-- Real military blueprint, independent of the vanilla warehouse control. -->
+  <ModOp Type="add" GUID="1010522" Path="/Values/Locked"><DefaultLockedState>0</DefaultLockedState></ModOp>
+  <ModOp Type="replace" GUID="1010522" Path="/Values/Cost/Costs">
+    <Costs><Item><Ingredient>1010017</Ingredient><Amount>100</Amount></Item></Costs>
+  </ModOp>
+  <ModOp Type="add" GUID="25000189" Path="/Values/ConstructionCategory/BuildingList">
+    <Item><Building>1010522</Building></Item>
+  </ModOp>
+  <!-- FixLab only. Use a fresh game with Empire of the Skies enabled. -->
+  <ModOp Type="add" GUID="962,964,966" Path="/Values/Locked">
+    <DefaultLockedState>0</DefaultLockedState>
+  </ModOp>
+  <ModOp Type="replace" GUID="962,964,966" Path="/Values/Cost/Costs">
+    <Costs>
+      <Item><Ingredient>1010017</Ingredient><Amount>100</Amount></Item>
+    </Costs>
+  </ModOp>
+  <!-- Supplying a vector replaces the template vector. Keep the original route for 966. -->
+  <ModOp Type="add" GUID="962" Path="/Values/BuildingUnique">
+    <Uniques>
+      <Item><UniqueType>AirshipPlatform</UniqueType><UniqueScope>Area</UniqueScope></Item>
+      <Item><UniqueType>Mod9</UniqueType><UniqueScope>Area</UniqueScope></Item>
+    </Uniques>
+  </ModOp>
+  <ModOp Type="replace" GUID="964" Path="/Values/Building/ModuleParentType">
+    <ModuleParentType>Mod9</ModuleParentType>
+  </ModOp>
+  <!-- Direct buttons exercise the construction menu without a manually selected owner. -->
+  <ModOp Type="add" GUID="25000189" Path="/Values/ConstructionCategory/BuildingList">
+    <Item><Building>962</Building></Item>
+    <Item><Building>964</Building></Item>
+    <Item><Building>966</Building></Item>
+  </ModOp>
+  <!-- Lab only. Give the six vanilla building effects a single test target, the pirate cannon tower.
+       Keep the existing foreign-menu icons. Do not give the tower residence properties. -->
+  <ModOp Type="replace" GUID="1284" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1285" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1286" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1292" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1293" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <ModOp Type="replace" GUID="1294" Path="/Values/ItemEffect/EffectTargets/Item/GUID">
+    <GUID>102449</GUID>
+  </ModOp>
+  <!-- Gunboat. The second ordinary hit can replace phase two even with no flagship. -->
+  <ModOp Type="add" GUID="102277" Path="/Values/Projectile">
+    <StatusEffects>
+      <Item>
+        <StatusEffectChain>
+          <Item>
+            <StatusEffect>1284</StatusEffect>
+            <StatusDuration>1000</StatusDuration>
+          </Item>
+          <Item>
+            <StatusEffect>1285</StatusEffect>
+            <StatusDuration>20000</StatusDuration>
+          </Item>
+          <Item>
+            <StatusEffect>1286</StatusEffect>
+            <StatusDuration>65000</StatusDuration>
+          </Item>
+        </StatusEffectChain>
+        <StatusEffectExclusiveGroup>1290</StatusEffectExclusiveGroup>
+      </Item>
+    </StatusEffects>
+  </ModOp>
+  <!-- Flagship. Repeated hits during the first minute should only refresh phase one. -->
+  <ModOp Type="add" GUID="11478" Path="/Values/Projectile">
+    <StatusEffects>
+      <Item>
+        <StatusEffectChain>
+          <Item>
+            <StatusEffect>1292</StatusEffect>
+            <StatusDuration>60000</StatusDuration>
+          </Item>
+          <Item>
+            <StatusEffect>1293</StatusEffect>
+            <StatusDuration>20000</StatusDuration>
+          </Item>
+          <Item>
+            <StatusEffect>1294</StatusEffect>
+            <StatusDuration>10000</StatusDuration>
+          </Item>
+        </StatusEffectChain>
+        <StatusEffectExclusiveGroup>1290</StatusEffectExclusiveGroup>
+      </Item>
+    </StatusEffects>
+  </ModOp>
+  <!-- Disposable sandbox only. Keep the actual discovery expedition and ore allocation. -->
+  <ModOp Type="replace" GUID="140885" Path="/Values/Trigger/TriggerCondition/Values/ConditionPlayerCounter/Context">
+    <Context>15000000</Context>
+  </ModOp>
+  <ModOp Type="merge" GUID="800777" Path="/Values/Expedition">
+    <MinPauseBetweenEvents>10000</MinPauseBetweenEvents>
+    <MaxPauseBetweenEvents>10000</MaxPauseBetweenEvents>
+  </ModOp>
+  <!-- Build the final institute directly, with farmer workforce. Its original trigger unlocks research. -->
+  <ModOp Type="add" GUID="118940" Path="/Values/Locked">
+    <DefaultLockedState>0</DefaultLockedState>
+  </ModOp>
+  <ModOp Type="add" GUID="25000189,500092" Path="/Values/ConstructionCategory/BuildingList">
+    <Item><Building>118940</Building></Item>
+  </ModOp>
+  <ModOp Type="remove" GUID="118940" Path="/Values/Building/PickingAsset" />
+  <ModOp Type="replace" GUID="118940" Path="/Values/Cost/Costs">
+    <Costs><Item><Ingredient>1010017</Ingredient><Amount>100</Amount></Item></Costs>
+  </ModOp>
+  <ModOp Type="replace" GUID="118940" Path="/Values/Maintenance/Maintenances/Item[Product='1010117']/Product">
+    <Product>1010052</Product>
+  </ModOp>
+  <ModOp Type="merge" GUID="118940" Path="/Values/Industrializable">
+    <MandatoryIndustrialization>0</MandatoryIndustrialization>
+    <BoostedByIndustrialization>0</BoostedByIndustrialization>
+  </ModOp>
+  <ModOp Type="replace" GUID="120244" Path="/Values/ResearchFeature/ItemCraftingWorkforce">
+    <ItemCraftingWorkforce>1010052</ItemCraftingWorkforce>
+  </ModOp>
+  <ModOp Type="add" GUID="127844" Path="/Values/Trigger/TriggerActions">
+    <Item>
+      <TriggerAction>
+        <Template>ActionAddResource</Template>
+        <Values>
+          <Action />
+          <ActionAddResource><Resource>119392</Resource><ResourceAmount>100</ResourceAmount></ActionAddResource>
+        </Values>
+      </TriggerAction>
+    </Item>
+  </ModOp>
+  <ModOp Type="replace" GUID="126888" Path="/Values/ProgressBalancing/Progress/Item/Value">
+    <Value>1</Value>
+  </ModOp>
+  <ModOp Type="merge" GUID="124841" Path="/Values/Godlike/CraftingConfig">
+    <MinimumWorkforceAmount>1</MinimumWorkforceAmount>
+    <MinimumWorkforceTime>10000</MinimumWorkforceTime>
+    <MaximumWorkforceAmount>10</MaximumWorkforceAmount>
+    <MaximumWorkforceTime>5000</MaximumWorkforceTime>
+  </ModOp>
+  <!-- Require both Season 4 DLCs for this controlled list. 1010507 is the ordinary gold control. -->
+  <ModOp Type="add" GUID="5000001" Path="/Values/Region" Condition="!//Values[Standard/GUID='5000001']/Region/AllowedMineSlots">
+    <AllowedMineSlots>
+      <Item><MineSlot>1010507</MineSlot></Item>
+      <Item><MineSlot>1372</MineSlot></Item>
+      <Item><MineSlot>1375</MineSlot></Item>
+      <Item><MineSlot>1386</MineSlot></Item>
+      <Item><MineSlot>1387</MineSlot></Item>
+    </AllowedMineSlots>
+  </ModOp>
+  <!-- Test profile only. Replace the trader-specific root pools, not shared subpools. -->
+  <ModOp Type="add" GUID="111126" Path="/Values/Locked">
+    <DefaultLockedState>0</DefaultLockedState>
+  </ModOp>
+  <ModOp Type="replace" GUID="190162,190163,190164,190165,190166,192069,190167,190168,190304,190305,190306,190774" Path="/Values/RewardPool/ItemsPool">
+    <ItemsPool>
+      <Item><ItemLink>111126</ItemLink><Weight>100</Weight></Item>
+      <Item><ItemLink>192164</ItemLink><Weight>100</Weight></Item>
+    </ItemsPool>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/EarlyGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/EarlyMidGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/MidGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/LateMidGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/LateGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+  <ModOp Type="replace" GUID="45,46" Path="/Values/Trader/Progression/EndGame/MaxItemsToOffer">
+    <MaxItemsToOffer>2</MaxItemsToOffer>
+  </ModOp>
+</ModOps>

@@ -1,0 +1,8 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_EnumLab",
+  "Category": {"English": "Test"},
+  "ModName": {"English": "UniqueType Lab"},
+  "Description": {"English": "Disposable test profiles only. Requires native Mod21 and Mod22 support."},
+  "CreatorName": "Serp"
+}

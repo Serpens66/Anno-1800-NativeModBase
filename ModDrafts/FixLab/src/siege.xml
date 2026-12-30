@@ -1,0 +1,6 @@
+  <!-- Only for the blueprint test at Cazaux. -->
+  <ModOp Type="merge" GUID="102449" Path="/Values/Attacker">
+    <AttackRange>555</AttackRange>
+    <LineOfSightRange>555</LineOfSightRange>
+    <BaseDamage>1</BaseDamage>
+  </ModOp>

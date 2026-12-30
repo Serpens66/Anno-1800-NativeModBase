@@ -1,0 +1,18 @@
+{
+  "Version": "1.0.0",
+  "ModID": "SessionBuildMenuExample_Serp",
+  "ModDependencies": ["SessionBuildMenu_Serp"],
+  "Category": {
+    "English": "Example",
+    "German": "Beispiel"
+  },
+  "ModName": {
+    "English": "Building for one Island",
+    "German": "Gebäude für eine Insel"
+  },
+  "Description": {
+    "English": "Example for modders. Adds the New World fountain garden to the Old World menu, but only on Crown Falls. The rule is in SessionBuildMenu.rules.ini.",
+    "German": "Beispiel für Modder. Bringt den Brunnengarten der Neuen Welt in das Menü der Alten Welt, aber nur auf Kronfall. Die Regel steht in SessionBuildMenu.rules.ini."
+  },
+  "CreatorName": "Serp"
+}

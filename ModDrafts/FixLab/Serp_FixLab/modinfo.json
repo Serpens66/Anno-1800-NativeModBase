@@ -1,0 +1,16 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_FixLab",
+  "Category": {
+    "English": "Test"
+  },
+  "ModName": {
+    "English": "NativeFixes Lab",
+    "German": "NativeFixes Testlabor"
+  },
+  "Description": {
+    "English": "Disposable sandbox only. Changes progression, combat, and buildings. Use all gameplay DLCs.",
+    "German": "Nur für neue Testpartien mit allen Gameplay-DLCs. Ändert Fortschritt, Kampf und Gebäude."
+  },
+  "CreatorName": "Serp"
+}

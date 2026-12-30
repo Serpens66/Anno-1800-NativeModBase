@@ -1,0 +1,24 @@
+<ModOps>
+  <!-- Both Guildhouse assets and their template have empty BuildingUnique properties. -->
+  <ModOp Type="add" GUID="1010516" Path="/Values/BuildingUnique">
+    <Uniques>
+      <Item><UniqueType>Mod21</UniqueType><UniqueScope>Area</UniqueScope></Item>
+    </Uniques>
+  </ModOp>
+  <ModOp Type="add" GUID="100415" Path="/Values/BuildingUnique">
+    <Uniques>
+      <Item><UniqueType>Mod22</UniqueType><UniqueScope>Area</UniqueScope></Item>
+    </Uniques>
+  </ModOp>
+  <!-- Fresh sandbox. Put both on the Farmers menu and isolate construction cost. -->
+  <ModOp Type="add" GUID="1010516,100415" Path="/Values/Locked">
+    <DefaultLockedState>0</DefaultLockedState>
+  </ModOp>
+  <ModOp Type="replace" GUID="1010516,100415" Path="/Values/Cost/Costs">
+    <Costs><Item><Ingredient>1010017</Ingredient><Amount>100</Amount></Item></Costs>
+  </ModOp>
+  <ModOp Type="add" GUID="25000189" Path="/Values/ConstructionCategory/BuildingList">
+    <Item><Building>1010516</Building></Item>
+    <Item><Building>100415</Building></Item>
+  </ModOp>
+</ModOps>

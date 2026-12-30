@@ -1,0 +1,134 @@
+<ModOps>
+  <!-- Runs once per game. Local test only. -->
+  <ModOp GUID="130248" Type="AddNextSibling">
+    <Asset>
+      <Template>Trigger</Template>
+      <Values>
+        <Standard>
+          <GUID>1500009990</GUID>
+          <Name>Lua bridge test</Name>
+        </Standard>
+        <Trigger>
+          <TriggerCondition>
+            <Template>ConditionAlwaysTrue</Template>
+            <Values>
+              <Condition />
+              <ConditionAlwaysTrue />
+            </Values>
+          </TriggerCondition>
+          <TriggerActions>
+            <Item>
+              <TriggerAction>
+                <Template>ActionExecuteScript</Template>
+                <Values>
+                  <Action />
+                  <ActionExecuteScript>
+                    <ScriptFileName>data/serp_takeover/probe.lua</ScriptFileName>
+                  </ActionExecuteScript>
+                </Values>
+              </TriggerAction>
+            </Item>
+          </TriggerActions>
+        </Trigger>
+        <TriggerSetup>
+          <AutoRegisterTrigger>1</AutoRegisterTrigger>
+          <UsedBySecondParties>0</UsedBySecondParties>
+        </TriggerSetup>
+      </Values>
+    </Asset>
+    <Asset>
+      <Template>Trigger</Template>
+      <Values>
+        <Standard>
+          <GUID>1500009991</GUID>
+          <Name>Lua test on session enter</Name>
+        </Standard>
+        <Trigger>
+          <TriggerCondition>
+            <Template>ConditionEvent</Template><Values><Condition /><ConditionEvent><ConditionEvent>SessionEnter</ConditionEvent><ContextAssetInfolayer>0</ContextAssetInfolayer></ConditionEvent><ConditionPropsNegatable /></Values></TriggerCondition>
+          <TriggerActions>
+            <Item>
+              <TriggerAction>
+                <Template>ActionExecuteScript</Template>
+                <Values>
+                  <Action />
+                  <ActionExecuteScript>
+                    <ScriptFileName>data/serp_takeover/probe.lua</ScriptFileName>
+                  </ActionExecuteScript>
+                </Values>
+              </TriggerAction>
+            </Item>
+          </TriggerActions>
+<ResetTrigger><Template>AutoCreateTrigger</Template><Values><Trigger><TriggerCondition><Template>ConditionAlwaysTrue</Template><Values><Condition /><ConditionAlwaysTrue /></Values></TriggerCondition></Trigger></Values></ResetTrigger>
+        </Trigger>
+        <TriggerSetup>
+          <AutoRegisterTrigger>1</AutoRegisterTrigger>
+          <UsedBySecondParties>0</UsedBySecondParties>
+        </TriggerSetup>
+      </Values>
+    </Asset>
+    </ModOp>
+  <!-- One half of the AI opponents per mode. The profile decides, not the participant number. -->
+  <ModOp Type="merge" GUID="47,80,82,11,84,220" Path="/Values/Profile">
+    <TakeoverBehaviour>DontTouch</TakeoverBehaviour>
+  </ModOp>
+  <ModOp Type="merge" GUID="79,81,83,48,85" Path="/Values/Profile">
+    <TakeoverBehaviour>RuinState</TakeoverBehaviour>
+  </ModOp>
+  <!-- Mortar of the flagship, from LuaExtension's test mod -->
+  
+  
+
+  <ModOp Type="merge" GUID="192168" Path="/Values">
+    <SpecialAction>
+      <UseEffectAsset>1</UseEffectAsset>
+      <MouseEffect>140088</MouseEffect>
+      <BarrageCount>5</BarrageCount>
+      <BarrageDuration>1000</BarrageDuration>
+    </SpecialAction>
+    <ItemEffect />
+    <ItemAction>
+      <ActionTarget>2001744</ActionTarget>
+      <ActionDistance>7000</ActionDistance>
+      <ActionCooldown>1</ActionCooldown>
+      <ActionDuration>2000</ActionDuration>
+      <ActiveBuff>193242</ActiveBuff>
+      <ActionDescription>20071</ActionDescription>
+      <CanEndItemAction>0</CanEndItemAction>
+      <StopMovementOnInteraction>0</StopMovementOnInteraction>
+    </ItemAction>
+  </ModOp>
+  
+  <ModOp Type="merge" GUID="102494" Path="/Values">
+    <Projectile>
+      <ProjectileType>Arc</ProjectileType>
+      <ShotHeight>1</ShotHeight>
+      <ProjectileSpeed>4000</ProjectileSpeed>
+    </Projectile>
+    <Exploder>
+      <InnerDamageRadius>1</InnerDamageRadius>
+      <InnerDamage>2000</InnerDamage>
+      <DebrisForceY>0</DebrisForceY>
+      <DebrisCount>0</DebrisCount>
+      <OuterDamageRadius>8</OuterDamageRadius>
+      <MinimumDamage>2000</MinimumDamage>
+    </Exploder>
+  </ModOp>
+  
+    
+    <!-- give flaggschiff mörser -->
+    <ModOp Type="merge" GUID='101121' Path="/Values">
+      <ItemContainer>
+        <InitSocketItems>
+          <Item>
+            <Item>192168</Item>
+          </Item>
+          <Item>
+            <Item>192165</Item>
+          </Item>
+        </InitSocketItems>
+      </ItemContainer>
+    </ModOp>
+    
+	
+</ModOps>

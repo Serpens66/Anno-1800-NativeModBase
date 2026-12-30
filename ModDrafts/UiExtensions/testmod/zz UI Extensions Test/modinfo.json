@@ -1,0 +1,14 @@
+{
+  "Version": "1",
+  "ModID": "UiExtensionsTest_Serp",
+  "ModName": {
+    "English": "UI Extensions Test"
+  },
+  "Category": {
+    "English": "Test"
+  },
+  "LoadAfterIds": [
+    "NativeUiExtensions_Serp"
+  ],
+  "CreatorName": "Serp"
+}

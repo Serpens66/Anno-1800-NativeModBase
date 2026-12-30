@@ -1,0 +1,20 @@
+{
+  "Version": "1.0",
+  "ModID": "Serp_EnumC3Dialogs",
+  "ModDependencies": [
+    "shared_EventOnGameLoaded_Serp"
+  ],
+  "LoadAfterIds": [
+    "shared_EventOnGameLoaded_Serp"
+  ],
+  "Category": {
+    "English": "Test"
+  },
+  "ModName": {
+    "English": "Serp_EnumC3Dialogs"
+  },
+  "Description": {
+    "English": "Disposable single-player control. Replaces two popups and appends button markers to Serp_EnumC3.log."
+  },
+  "CreatorName": "Serp"
+}
