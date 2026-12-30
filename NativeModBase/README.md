@@ -104,6 +104,12 @@ under the build directory's package/. It does not install into the game. A direc
 passed release gate. The staged scripts/NativeModBase.asi still needs the separately obtained existing ASI bootstrap;
 this project does not ship a new competing version.dll. Any game installation is a separate authorized action.
 
+## Check modules for conflicts
+
+[collide.cmd](collide.cmd) checks offline whether any set of modules fits together with all hooks of the host. It can also tell whether an address is still free. See [conflict check](docs/collisions.md).
+
+Since 0.19.1 the hook for the restart notice is reserved as well. Before, a module at the same place would have stopped the whole host instead of losing only its own group. No known module uses it.
+
 ## Observation modules in ABI 4
 
 Rebuild observers as NativeModDescribe modules in NativeModBase/modules/ and use subscribe.

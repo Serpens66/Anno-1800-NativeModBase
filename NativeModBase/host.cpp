@@ -146,7 +146,7 @@ HANDLE logFile = INVALID_HANDLE_VALUE;
 
 std::atomic<uint64_t> nextSequence{0};
 std::atomic<uint32_t> activation{NMB_CAP_UNAVAILABLE};
-NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.19.0", "unsupported", "", "", 0, 0};
+NmbHostInfo hostInfo{sizeof(NmbHostInfo), NMB_ABI_VERSION, "0.19.1", "unsupported", "", "", 0, 0};
 std::vector<NmbCapability> capabilities;
 // Written during startup and published by activation's release store.
 std::vector<nmb::HookPatch> installedPatches;
@@ -713,6 +713,7 @@ void Initialize() {
     nmb::step_order::reserve(reserved,base,steam);
     nmb::loading_pause::reserve(reserved,base,steam);
     nmb::takeover::reserve(reserved,base,steam);
+    nmb::mods::reserve(reserved,base,steam);
     for(auto offset:nmb::enum_sources::targets(steam)) reserved.reserve(base+offset);
     for(auto rva:{0xa65d5u,0xa6b51u,0xa3b7cu,0xa6a85u})
         reserved.reserve(base+rva,0,5);

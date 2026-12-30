@@ -16,7 +16,7 @@ Macht in Lua verfügbar, was bisher nur das Python des Spiels konnte, und ergän
 | `src/luaext.c` | `serp_luaext.dll`: reicht Anfragen an das bereits laufende Python 3.5 des Spiels weiter, meldet Ereignisse, liest Objekte, Texte, Assets, Quests, Inseln und Handelsrouten, zeigt Meldungen, ändert Handelsrouten, erzeugt Schiffe und Gebäude, öffnet Fenster und wechselt Session und Teilnehmer |
 | `mod/` | `modinfo.json`, Anleitung, Changelog und XML des Mods: der Fenstertyp und die Platzhalter für seine Texte (GUIDs 1500009980 bis 1500009984) und die Charakter-Meldung mit ihren Texten (GUIDs 1500009960 bis 1500009968) |
 | `example/` | Kleiner Beispiel-Mod als Vorlage (GUIDs 1500009971 bis 1500009977 und 1500009985 bis 1500009987). `pack.cmd` legt ihn daneben als `Serp_LuaExtensionExample` ab, `test/example.lua` prüft sein Skript offline |
-| `collide.cmd` | Prüft die DLL offline mit den echten Konfliktregeln von NativeModBase, für Ubisoft und Steam. Braucht die Bauausgaben von NativeModBase unter `Documentation/out` |
+| `collide.cmd` | Prüft die DLL offline gegen den vollständigen Hook-Plan von NativeModBase, für Ubisoft und Steam, auf Wunsch zusammen mit weiteren Mod-DLLs. [Beschreibung](../NativeModBase/docs/collisions.md) |
 | `test/`, `build.cmd` | Baut die DLL und testet offline mit Lua 5.3, der echten `python35.dll` des Spiels und nachgebauten Spielobjekten |
 
 Die DLL kennt die beiden aktuellen Spielversionen (Ubisoft 34203, Steam 34201) und tut in jedem anderen Programm nichts.
@@ -84,6 +84,6 @@ Wichtig bei der Nutzung:
 - Mehrspieler: Änderungen über `ext.python` werden nicht von selbst synchronisiert. Dafür gibt es [`ext.mp`](docs/functions.md#mehrspieler-extmp).
 - Steam: Die nötigen Stellen im Code wurden verglichen, gelaufen ist es dort noch nicht.
 - Auf welchem Thread die Ereignisse entstehen und ob Lua dabei je auf Python warten muss. Im Test fiel nichts auf.
-- Zusammenspiel mit weiteren nativen Mods im Spiel. Offline überschneidet sich am 30.12.2026 keine der 36 Stellen mit NativeModBase und seinen Enum-Erweiterungen.
+- Zusammenspiel mit weiteren nativen Mods im Spiel. Offline überschneidet sich am 30.12.2026 keine der 36 Stellen mit NativeModBase, NativeFixes, NativeEnumExtensions oder NativeUiExtensions (`collide.cmd`).
 
 Technische Belege: `Native/Documentation/reverse-engineering/lua-python-gaps.md` und `lua-loadlib.md`.

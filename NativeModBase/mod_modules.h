@@ -576,6 +576,7 @@ inline void handlerHook(void* reload) {
 }
 inline std::array<HookSpec,1> noticeSites{};
 
+inline void reserve(HookRegistry& reserved,Byte* exe,bool steam) { reserved.reserve(exe+(steam ? Steam : Ubisoft).handler); }
 inline bool prepare(const char* id,bool steam,Byte* exe) {
     if (strcmp(id,NoticeCap)) return enum_sources::prepareLoader(steam,exe);
     constexpr Byte handlerBytes[]{0x40,0x53,0x55,0x56,0x57,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x81,0xec,

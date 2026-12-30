@@ -236,6 +236,12 @@ if(BUILD_TESTING)
     add_dependencies(NmbHostModuleTests ${NMB_FIXTURE_TARGETS})
     add_test(NAME module_loading_and_composition COMMAND NmbHostModuleTests
         "$<TARGET_FILE_DIR:NmbFixture_allow>")
+    # The complete host plan with any modules, see docs/collisions.md. Same definitions as the shipped host.
+    add_executable(NmbCollisionTests tests/collisions.cpp hooks.asm enum_building_calls.asm blueprint_hooks.cpp combat_hooks.cpp notify_hooks.cpp module_parent_hooks.cpp)
+    target_compile_features(NmbCollisionTests PRIVATE cxx_std_20)
+    target_compile_options(NmbCollisionTests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4> $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
+    target_compile_definitions(NmbCollisionTests PRIVATE $<TARGET_PROPERTY:NativeModBase,COMPILE_DEFINITIONS>)
+    target_link_libraries(NmbCollisionTests PRIVATE minhook bcrypt nmb_ffi)
 
     set(NMB_UBISOFT_EXE "" CACHE FILEPATH "Audited Ubisoft executable for offline tests")
     set(NMB_STEAM_EXE "" CACHE FILEPATH "Audited Steam executable for offline tests")
@@ -268,6 +274,7 @@ if(BUILD_TESTING)
             add_test(NAME difficulty_${profile} COMMAND NmbDifficultyTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME unique_type_${profile} COMMAND NmbUniqueTypeTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME place_${profile} COMMAND NmbPlaceTests "${NMB_${store}_EXE}" "${profile}")
+            add_test(NAME collisions_${profile} COMMAND NmbCollisionTests "${NMB_${store}_EXE}")
             add_test(NAME match_${profile} COMMAND NmbMatchTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME module_parent_${profile} COMMAND NmbModuleParentTests "${NMB_${store}_EXE}" "${profile}")
             add_test(NAME module_parent_fixed_${profile} COMMAND NmbModuleParentTests "${NMB_${store}_EXE}" "${profile}" fixed)
@@ -290,7 +297,7 @@ if(BUILD_TESTING AND NMB_UBISOFT_EXE AND NMB_STEAM_EXE)
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/stage_package.cmake"
         DEPENDS NativeModBase NmbGenericProof NmbSharedProof NmbPolicyTests NmbCombatTests NmbArchitectureTests NmbHostClaimTests
             NmbMinHookFailureTests NmbSlotOreStateTests NmbSlotOreNativeTests NmbSlotOreModeTests NmbSlotTraceTests NmbNotifyPolicyTests NmbNotifyNativeTests NmbProfilePreflight NmbBlueprintAdapterTests NmbFireAdapterTests
-            NmbHostModuleTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests NmbPlaceTests NmbMatchTests NmbUniqueTypeTests NmbPopupTests NmbBattleTests NmbQuestTests NmbDifficultyTests NmbModModulesTests NmbModPassTests NmbStepOrderTests NmbLoadingPauseTests NmbTakeoverTests NmbEnumSourcesTests ${NMB_FIXTURE_TARGETS}
+            NmbHostModuleTests NmbCollisionTests NmbSaveDataCodecTests NmbSaveDataProviderTests NmbModuleParentTests NmbPlaceTests NmbMatchTests NmbUniqueTypeTests NmbPopupTests NmbBattleTests NmbQuestTests NmbDifficultyTests NmbModModulesTests NmbModPassTests NmbStepOrderTests NmbLoadingPauseTests NmbTakeoverTests NmbEnumSourcesTests ${NMB_FIXTURE_TARGETS}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
 else()
     add_custom_target(native_release
