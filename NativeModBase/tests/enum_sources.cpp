@@ -3,6 +3,7 @@
 #define NMB_FIXED_REGION_TRIAL
 #include "../enum_archive_live.h"
 #include "../quest_archive.h"
+#include "../region_menu_restore.h"
 #include "../free_area_removal.h"
 #include "../free_area_records.h"
 #include "../festival_mask.h"
@@ -1857,6 +1858,15 @@ static int fixedCatalog(nmb_test::OfflineImage& file,bool steam) {
                        dir->regions->active.incoming(uint16_t(pos+4),decoded) && decoded==pos);
             }
             VERIFY(!dir->regions->active.outgoing(32));
+            using namespace nmb::region;
+            const RegionAsset index[]{{100,8},{101,31}};
+            const RegionAsset duplicate[]{{100,8},{101,31},{102,8}};
+            const RegionName names[]{{8,"","Mod4"},{31,"","Mod27"}};
+            PinRoutes routes(dir,index,index,names);
+            VERIFY(routes.restorable(8) && routes.restorable(31) && !routes.restorable(9) &&
+                   !routes.restorable(7) && !routes.restorable(32));
+            VERIFY(!PinRoutes(dir,duplicate,index,names).restorable(8) &&
+                   !PinRoutes(dir,index,duplicate,names).restorable(8));
         }
         std::array<uint8_t,256> input{},output{};
         for(size_t i=0;i<input.size();++i) input[i]=static_cast<uint8_t>(i);
@@ -1906,6 +1916,67 @@ static int fixedCatalog(nmb_test::OfflineImage& file,bool steam) {
     std::puts("Fixed catalog: four modes, A/B/A worlds, 24 Region routes, 256 tree values and foreign bytes");
     return 0;
 }
+namespace restore_test {
+namespace archive=nmb::enum_archive::live;
+namespace data=nmb::save_data;
+static int scenario{};
+static NmbMenuRestore borrowed{};
+struct Source {
+    bool stable=true;
+    bool live() const { return stable; }
+    bool get(uint32_t ordinal,archive::RestoreButtons& out) {
+        if (ordinal!=31) return false;
+        out.sizes[0]=1;
+        out.slots.push_back({45,0,1,0});
+        return true;
+    }
+    int valid(uint32_t guid) {
+        if (scenario==2) stable=false;
+        return guid==47?0:-1;
+    }
+};
+static uint64_t dispatch(const char* id,const void* bytes,uint32_t size) noexcept {
+    if (strcmp(id,NMB_CAP_FIXED_REGION_MENUS) || size!=sizeof borrowed) return 0;
+    memcpy(&borrowed,bytes,size);
+    const auto& h=borrowed.header;
+    uint8_t input{};
+    if (h.size!=size || h.phase!=NMB_ENUM_FIXED_MENU || h.generation!=17 ||
+        h.source_sequence!=19 || !h.copy_record(&input,1) || input!=7) return 0;
+    uint32_t sizes[3]{};
+    NmbMenuButton slot{};
+    if (borrowed.defaults(8,sizes,nullptr,0)!=0 ||
+        borrowed.defaults(31,sizes,nullptr,0)!=1 || sizes[0]!=1 || sizes[1] || sizes[2]) return 0;
+    if (scenario==3) ++sizes[1];
+    if (scenario!=4 && borrowed.defaults(31,sizes,&slot,1)==1 && slot.building==45 &&
+        borrowed.valid(47)==0 && scenario!=1) ++input;
+    if (scenario==5) borrowed.defaults(31,sizes,nullptr,0);
+    if (scenario==6) borrowed.valid(99);
+    return h.freeze(&input,1,nullptr,0) && scenario!=7;
+}
+static int check() {
+    auto base=std::make_shared<nmb::enum_archive::Directory>();
+    base->generation=17;
+    base->receipt=19;
+    base->recordOwner="test.owner";
+    data::Records rows{{"test.owner",{1,{7}}},{"test.other",{3,{9}}}};
+    VERIFY(data::Encode(rows,base->envelope));
+    const auto before=base->envelope;
+    for (scenario=0;scenario<=7;++scenario) {
+        nmb::enum_archive::Lease dir=base;
+        Source source;
+        archive::MenuRestore<Source> run{source};
+        VERIFY(run.stage(dir,dispatch)==(scenario<2));
+        VERIFY((dir!=base)==(scenario==0) && base->envelope==before);
+        VERIFY(!nmb::enum_archive::current && !run.active && borrowed.valid(47)<0);
+        data::Records after;
+        VERIFY(data::Decode(dir->envelope,after) && after.size()==2 &&
+               after.at("test.other").version==3 && after.at("test.other").bytes==rows.at("test.other").bytes &&
+               after.at("test.owner").bytes.size()==1 && after.at("test.owner").bytes.front()==(scenario?7:8));
+    }
+    return 0;
+}
+}
+
 namespace tracker_test {
 namespace archive=nmb::enum_archive::live;
 static int scenario{};
@@ -1950,6 +2021,7 @@ static int check() {
 }
 
 int wmain(int argc,wchar_t** argv) {
+    VERIFY(restore_test::check()==0);
     VERIFY(tracker_test::check()==0);
     const bool withCalls=argc==4 && !wcscmp(argv[3],L"index_calls");
     const bool guarded=withCalls || (argc==4 && !wcscmp(argv[3],L"index_guarded"));

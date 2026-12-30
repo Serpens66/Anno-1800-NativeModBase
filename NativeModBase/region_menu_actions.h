@@ -34,6 +34,75 @@ inline void DropPin(Byte* widget,void* event) {
     dropPin(widget,event);
 }
 
+template<class Live>
+struct SavedMenuSource {
+    Live& live;
+    const PinRoutes& routes;
+    const menu::Rows& sides;
+    const menu::Rows& ring;
+    bool get(uint32_t ordinal,archive::RestoreButtons& out) const {
+        if (!routes.restorable(static_cast<uint16_t>(ordinal))) return false;
+        out.slots=ring.buttons(ordinal,0);
+        out.sizes[0]=uint32_t(out.slots.size());
+        for (unsigned i=0;i<2;++i) {
+            if (!live()) return false;
+            auto pins=sides.buttons(ordinal,i);
+            out.sizes[i+1]=uint32_t(pins.size());
+            out.slots.insert(out.slots.end(),pins.begin(),pins.end());
+        }
+        return true;
+    }
+    int valid(uint32_t guid) const {
+        // Loss of the registry must never look like a removed building.
+        using Lookup=void*(*)(void*,uint32_t);
+        using Property=const void*(*)(void*);
+        const auto& layout=steam?buildings::steam:buildings::ubisoft;
+        auto registry=children::read<Byte*>(image,layout.registry);
+        if (!registry) return -1;
+        auto table=children::read<const Byte*>(registry,0);
+        if (!table) return -1;
+        auto lookup=children::read<Lookup>(table,anno1800::game::RegionBuildingRegistryTable::lookup.offset);
+        if (!lookup) return -1;
+        auto asset=lookup(registry,guid);
+        if (!live()) return -1;
+        return asset && reinterpret_cast<Property>(image+layout.standard)(asset)?1:0;
+    }
+};
+
+inline bool restoreMenus(enum_archive::Lease& directory,const enum_archive::mode::Epoch& epoch) noexcept try {
+    RewardPass::NativeError error;
+    if (!directory || !archive::fixedSessions(*directory) || epoch.path!=enum_archive::mode::Path::Saved ||
+        !epoch.id || epoch.id!=directory->generation || !image || !pinGameplay) return false;
+    auto pass=current();
+    auto ticket=pass?pinGameplay(pass):RewardPass::Ticket{};
+    auto catalog=enum_sources::publishedCatalog();
+    if (!ticket || !catalog || !catalog->fixed || catalog->menuModule!=directory->recordOwner ||
+        !directory->menuRegistry) return false;
+    auto bound=[&] {
+        auto now=enum_archive::mode::singlePlayer();
+        return now.id==epoch.id && now.path==epoch.path && now.stamp==epoch.stamp &&
+            current()==pass && pinGameplay(pass)==ticket && enum_sources::installed &&
+            enum_sources::installed->base==image && enum_sources::selectionActive(directory->receipt) &&
+            enum_sources::publishedCatalog()==catalog &&
+            unique_types::registryMatches(image,enum_sources::installed->l,directory->menuRegistry);
+    };
+    if (!bound()) return false;
+    auto routes=collectMenuRoutes(directory,bound);
+    if (!routes || !bound()) return false;
+    sessions::Sessions assets(image,steam?sessions::steamLayout:sessions::ubisoftLayout);
+    auto bar=assets.constructionMenu();
+    if (!bound()) return false;
+    auto wheel=assets.rightClickMenu();
+    if (!bound()) return false;
+    if (!bar || !wheel) return true;
+    auto sides=ticket->bar.pin(bar);
+    auto ring=ticket->wheel.pin(wheel);
+    if (!sides || !ring) return false;
+    auto live=[&]{return bound() && ticket->bar.pin(bar)==sides && ticket->wheel.pin(wheel)==ring;};
+    SavedMenuSource<decltype(live)> source{live,*routes,*sides,*ring};
+    return archive::MenuRestore<decltype(source)>{source}.stage(directory,enum_sources::dispatch);
+} catch (...) { return false; }
+
 inline bool openButtons(const archive::ArchiveView& view,const PinRoutes& routes,RegionAsset region,
                         uint16_t peer,archive::MenuValues& out) {
     if (routes.open(view,region,peer,{},out,enum_sources::dispatch)==PinResult::Updated) return true;

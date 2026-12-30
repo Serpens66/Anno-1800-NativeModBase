@@ -16,7 +16,7 @@
    The host owns the resulting immutable directory and numeric translations.
    Confirmation alone does not publish the world or permit saving. */
 enum { NMB_ENUM_STAGE=1, NMB_ENUM_CONFIRM=2, NMB_ENUM_PIN=3, NMB_ENUM_FIXED_MENU=4 };
-/* Fixed Region menus. Three PIN sizes and optional tracker state.
+/* Fixed Region menus. Three PIN sizes, saved menu repair and optional tracker state.
    owner is empty and name is the canonical ModN. A missing record
    requires copy_record(NULL,0) before creating the first menu. */
 #define NMB_CAP_FIXED_REGION_MENUS "enum.region.fixed.menus.v1"
@@ -155,6 +155,18 @@ typedef struct NmbEnumMenu {
     int (__cdecl *valid)(uint32_t guid);
     int (__cdecl *submit)(uint64_t position,const NmbMenuButton* buttons,uint32_t left,uint32_t right);
 } NmbEnumMenu;
+
+/* Optional NMB_ENUM_FIXED_MENU payload on a saved world, before publication.
+   Copy once. For saved rows only, ask defaults once per ordinal (8..31)
+   with NULL,0 and sizes[3] for wheel, left, right. 0 skips an unbound
+   region, -1 aborts. On 1 fetch a nonempty result once at exact capacity.
+   valid(guid) checks a nonzero existing wheel GUID (1 keep, 0 replace,
+   -1 abort). Freeze one complete record without routes. Synchronous only. */
+typedef struct NmbMenuRestore {
+    NmbEnumArchive header;
+    int (__cdecl *defaults)(uint32_t ordinal,uint32_t* sizes,NmbMenuButton* out,uint32_t capacity);
+    int (__cdecl *valid)(uint32_t guid);
+} NmbMenuRestore;
 
 static inline int NmbRequestEnumArchive(const NmbApi* api,NmbPolicy callback,void* user) {
     if (!api || api->size < sizeof(NmbApi) || api->version != NMB_ABI_VERSION ||

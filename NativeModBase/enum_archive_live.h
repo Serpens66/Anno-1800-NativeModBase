@@ -13,7 +13,7 @@ using Append=void(*)(void*,void*,void*,uint8_t);
 using Write=uint8_t(*)(void*,void*);
 // Optional publication step. Only a private candidate can cross the callback.
 using StageChoices=bool(*)(Lease&,const mode::Epoch&) noexcept;
-inline StageChoices stageChoices{};
+inline StageChoices stageChoices{},stageMenus{};
 inline Unary finalize{},execute{},start{},loaded{};
 inline Append append{};
 inline Write write{};
@@ -549,6 +549,26 @@ __declspec(noinline) inline void Finalize(void* loader) {
                 }
                 if (ok) w.directory=std::move(withChoices);
                 else log("difficulty choices unavailable for this world");
+            }
+            // The profile reader has already run before the mod field is
+            // available. Repair a private saved candidate once, before publication.
+            if (stageMenus && load.seen && epoch.path==mode::Path::Saved &&
+                fixedSessions(*w.directory) && !w.directory->envelope.empty()) {
+                auto repaired=w.directory;
+                const bool ok=stageMenus(repaired,epoch);
+                const auto now=mode::singlePlayer();
+                if (now.id!=epoch.id || now.path!=epoch.path || now.stamp!=epoch.stamp ||
+                    identify(loader)!=w.key || read<uint8_t>(loader,off::MetaGameLoader::ready.offset)!=1 ||
+                    w.directory->receipt!=src::pass.published()) {
+                    log("enum archive discarded changed world during menu repair");
+                    SetLastError(result);
+                    return;
+                }
+                if (!ok) log("region menu repair unavailable, keeping saved record");
+                else if (repaired!=w.directory) {
+                    w.directory=std::move(repaired);
+                    log("region menu repair staged");
+                }
             }
             w.frozen=freezeWorld(*w.directory);
             log(stageWorld(std::make_shared<World>(std::move(w))) ?

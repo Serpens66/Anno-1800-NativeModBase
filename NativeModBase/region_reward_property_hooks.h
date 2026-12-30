@@ -4,6 +4,7 @@
 #ifdef NMB_ENUM_REGION_TRIAL
 #include "enum_archive_live.h"
 #include "region_pins.h"
+#include "region_menu_restore.h"
 #include "region_building_cache.h"
 #endif
 
@@ -969,12 +970,13 @@ inline std::optional<uint16_t> menuPeer() {
 // stable. The native index drops later assets with a repeated ordinal.
 // Consume immediately on the same thread. A registry rebuild invalidates
 // the projection even when the world directory remains unchanged.
-inline std::optional<PinRoutes> menuRoutes(const enum_archive::Lease& world) try {
+template<class Bound>
+inline std::optional<PinRoutes> collectMenuRoutes(const enum_archive::Lease& world,Bound bound) try {
     RewardPass::NativeError error;
     auto pass=current();
     auto ticket=pass && pinGameplay?pinGameplay(pass):RewardPass::Ticket{};
     if (!world || !ticket || !image) return {};
-    auto active=[&]{return pinGameplay(pass)==ticket && archive::currentArchive().directory==world;};
+    auto active=[&]{return pinGameplay(pass)==ticket && bound();};
     using Table=anno1800::game::RegionBuildingRegistryTable;
     using Range=anno1800::game::RegionBuildingRange;
     using Node=anno1800::game::MenuRegionNode;
@@ -1039,6 +1041,9 @@ inline std::optional<PinRoutes> menuRoutes(const enum_archive::Lease& world) try
     return {};
 } catch (const std::length_error&) {
     return {};
+}
+inline std::optional<PinRoutes> menuRoutes(const enum_archive::Lease& world) {
+    return collectMenuRoutes(world,[&]{return archive::currentArchive().directory==world;});
 }
 inline void Update(Byte* cache,unsigned mode,unsigned building,unsigned context,unsigned category) {
     RewardPass::NativeError error;

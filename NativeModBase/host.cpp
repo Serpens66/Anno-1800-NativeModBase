@@ -1336,7 +1336,9 @@ void Initialize() {
                 const auto view=world::currentArchive();
                 if (!player::soloMenuWorld(view)) return false;
                 const auto peer=player::menuPeer();
-                return peer && world::trackerState(view,*peer,nullptr,slot,minimized);
+                const bool saved=peer && world::trackerState(view,*peer,nullptr,slot,minimized);
+                if (!saved) world::log("quest tracker change not stored, keeping previous record");
+                return saved;
             };
         } else Log("Quest tracker persistence unavailable without fixed Region menus\r\n");
 #endif
@@ -1403,6 +1405,9 @@ void Initialize() {
     nmb::deliveryEnabled.store(true, std::memory_order_release);
 #ifdef NMB_FIXED_TABLES
     if (socketDemand()) {
+#if defined(NMB_FIXED_REGION_TRIAL) && defined(NMB_ENUM_REGION_TRIAL)
+        if (regionsActive) nmb::enum_archive::live::stageMenus=nmb::region::property_hooks::selection::restoreMenus;
+#endif
         if (regionsActive || choices::receiver) nmb::enum_sources::dispatch=[](const char* id,const void* payload,uint32_t size) noexcept -> uint64_t {
             if (!id || ActivationState()!=NMB_CAP_ACTIVE) return 0;
             if (strcmp(id,NMB_CAP_FIXED_REGION_MENUS) &&

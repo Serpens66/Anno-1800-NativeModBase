@@ -92,6 +92,17 @@ private:
         return PinResult::Updated;
     }
 public:
+    // The load pass has no displayed session. Require the same unique
+    // asset and index entry as a UI request before considering a saved row.
+    bool restorable(uint16_t ordinal) const noexcept {
+        if (!directory_ || ordinal<8 || ordinal>=32 || !archive::fixedSessions(*directory_)) return false;
+        archive::ArchiveView view{};
+        view.directory=directory_;
+        NmbEnumPin pin{};
+        for (auto row:index_) if (row.ordinal==ordinal)
+            return identify(view,row,uint16_t{0},pin)==PinResult::Updated;
+        return false;
+    }
     bool vanilla(const archive::ArchiveView& view,RegionAsset session) const noexcept {
         NmbEnumPin unused{};
         return view.directory==directory_ && session.ordinal<8 &&

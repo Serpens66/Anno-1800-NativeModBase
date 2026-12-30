@@ -1,6 +1,7 @@
 #include "region_menus.h"
 #include "tracker_callback.h"
 #include "fixed_menu_callback.h"
+#include "menu_restore_callback.h"
 #include "difficulty_callback.h"
 #include "test_unique_names.h"
 #include <cstdio>
@@ -129,6 +130,52 @@ int combined() {
     CHECK(nee::DifficultyCallback(&request,sizeof request) && step==2);
     return 0;
 }
+int reservation() {
+    // NEEM uses 16 header/checksum bytes, 69 per row and 5 per pin.
+    // These sizes are independent of the production sizing helper.
+    constexpr size_t limit=1048576,available=limit-252;
+    auto resize=[](size_t pins) {
+        return [pins](RegionMenu& value,bool) {value.left.resize(pins);return true;};
+    };
+    Bytes world{0x42};
+    CHECK(!UpdateFixedMenu(std::nullopt,0,12,true,resize(209648),world) && world==Bytes{0x42});
+    CHECK(UpdateFixedMenu(std::nullopt,0,12,true,resize(209634),world));
+    CHECK(UpdateFixedMenu(world,0,13,true,resize(0),world) && world.size()==available);
+    const auto exact=world;
+    CHECK(!UpdateFixedMenu(world,0,12,false,resize(209635),world) && world==exact);
+    input=world;
+    CHECK(invoke(0,NMB_TRACKER_SET,115,1) && output.size()==limit && submitted.back()==8);
+    CHECK(std::equal(exact.begin(),exact.end(),output.begin()+248));
+    auto move=[](RegionMenu& value,bool){++value.lockPosition;return true;};
+    CHECK(UpdateFixedMenu(output,0,12,false,move,output) && output.size()==limit);
+    input=output;
+    CHECK(invoke() && output==input && submitted.back()==8);
+
+    // One populated difficulty choice adds 19 bytes. Count it before
+    // accepting the first menu, even when the tracker has never been used.
+    DifficultyChoices choices{};
+    choices[65]=uint16_t{0};
+    CHECK(EncodeFixedRecord(choices,{},world)==Status::Ok && world.size()==19);
+    const auto original=world;
+    CHECK(!UpdateFixedMenu(world,0,12,true,resize(209645),world) && world==original);
+    CHECK(UpdateFixedMenu(world,0,12,true,resize(209644),world) && world.size()==available);
+    input=world;
+    CHECK(invoke(15,NMB_TRACKER_SET,0,1) && output.size()==limit &&
+          std::equal(world.begin(),world.end(),output.begin()+248));
+
+    // An older record exceeds the new growth limit by one byte.
+    std::array<SavedMenu,1> rows{{{0,12,{}}}};
+    rows[0].value.left.resize(209649);
+    CHECK(EncodeFixedMenus(rows,world)==Status::Ok && world.size()==available+6);
+    CHECK(UpdateFixedMenu(world,0,12,false,resize(209648),world) && world.size()==available+1);
+    CHECK(UpdateFixedMenu(world,0,12,false,move,world) && world.size()==available+1);
+    const auto over=world;
+    CHECK(!UpdateFixedMenu(world,0,12,false,resize(209649),world) && world==over);
+    CHECK(UpdateFixedMenu(world,0,12,false,resize(209647),world) && world.size()==available-4);
+    input=world;
+    CHECK(invoke(0,NMB_TRACKER_SET,0,1) && output.size()==limit-4);
+    return 0;
+}
 int run() {
     CHECK(invoke() && output.empty() && submitted==TrackerBits{});
     CHECK(invoke(0,1) && output.empty());
@@ -236,9 +283,121 @@ int run() {
 }
 }
 
+namespace restore_test {
+using namespace nee::saved;
+using tracker_test::input;
+using tracker_test::output;
+using tracker_test::step;
+enum class Case { Normal, Skip, Empty, Aborted, Invalid, Width, Overflow, Changed, Short, Broken, Flags, ValidError, LateError };
+Case mode{};
+unsigned first{},last{},reads{},checks{},freezes{};
+int __cdecl defaults(uint32_t ordinal,uint32_t* sizes,NmbMenuButton* out,uint32_t capacity) {
+    if (step!=1 || !sizes) return -1;
+    if (ordinal==31 && !out && !capacity && ++last==1) return mode==Case::LateError?-1:0;
+    if (ordinal!=8) return -1;
+    if (!out) {
+        if (capacity || ++first!=1) return -1;
+        if (mode==Case::Skip) return 0;
+        if (mode==Case::Empty) return 1;
+        if (mode==Case::Aborted) return -1;
+        if (mode==Case::Invalid) return 2;
+        sizes[0]=mode==Case::Width?10:4;
+        sizes[1]=mode==Case::Overflow?UINT32_MAX:2;
+        sizes[2]=1;
+        return 1;
+    }
+    if (++reads!=1 || capacity!=7 || sizes[0]!=4 || sizes[1]!=2 || sizes[2]!=1) return -1;
+    if (mode==Case::Broken) return 0;
+    if (mode==Case::Changed) ++sizes[2];
+    // Valid old button, obsolete button, no fallback, resolved zero.
+    out[0]={111,0,1,0};
+    out[1]={112,0,1,0};
+    out[2]={};
+    out[3]={0,0,1,0};
+    out[4]={113,0,1,0};
+    out[5]={};
+    if (mode!=Case::Short) out[6]={114,0,1,0};
+    if (mode==Case::Flags) out[6].production_chain=1;
+    return 1;
+}
+int __cdecl valid(uint32_t id) {
+    ++checks;
+    if (mode==Case::ValidError || !id || id==999) return -1;
+    return id==100 || id==112;
+}
+int __cdecl freeze(const void* data,uint32_t bytes,const NmbEnumRoute* routes,uint32_t count) {
+    if (++freezes!=1 || step!=1 || !data || !bytes || routes || count) return 0;
+    const auto* p=static_cast<const uint8_t*>(data);
+    output.assign(p,p+bytes);
+    return 1;
+}
+bool invoke(Case scenario) {
+    mode=scenario;
+    step=first=last=reads=checks=freezes=0;
+    NmbMenuRestore event{};
+    event.header={sizeof event,1,NMB_ENUM_FIXED_MENU,0,1,1,1,
+        static_cast<uint32_t>(input.size()),nullptr,tracker_test::copy,nullptr,freeze};
+    event.defaults=defaults;
+    event.valid=valid;
+    return nee::MenuRestoreCallback(&event,sizeof event);
+}
+int run() {
+    DifficultyChoices choices{};
+    choices[65]=uint16_t{0};
+    TrackerRows flags{};
+    flags[15][14]=8;
+    std::vector<SavedMenu> rows{{0,12,{}},{0,35,{}},{15,12,{}}};
+    auto& old=rows[0].value;
+    old.lockPosition=0x123456789abcdef0ULL;
+    old.buttons[0]={100,1};
+    old.buttons[1]={101,1};
+    old.buttons[2]={102,1};
+    old.buttons[3]={103,1};
+    old.left.push_back({200,1});
+    rows[1].value.buttons[1]={999,1}; // Unbound Region. No validity callback.
+    rows[2].value.right.push_back({201,1});
+    CHECK(EncodeFixedRecord(choices,rows,flags,input)==Status::Ok);
+    for (auto scenario:{Case::Skip,Case::Empty}) {
+        CHECK(invoke(scenario) && first==1 && last==1 && !reads && !checks && freezes==1 && output==input);
+    }
+    for (auto scenario:{Case::Aborted,Case::Invalid,Case::Width,Case::Overflow,Case::Changed,Case::Short,
+                        Case::Broken,Case::Flags,Case::ValidError,Case::LateError}) {
+        CHECK(!invoke(scenario) && first==1 && !freezes && output==input);
+    }
+    CHECK(invoke(Case::Normal) && first==1 && last==1 && reads==1 && checks==4 && freezes==1);
+    old.buttons[1]={112,0};
+    old.buttons[3]={};
+    old.right.push_back({114,0});
+    rows[2].value.buttons[0]={111,0};
+    rows[2].value.buttons[1]={112,0};
+    rows[2].value.left.push_back({113,0});
+    Bytes expected;
+    CHECK(EncodeFixedRecord(choices,rows,flags,expected)==Status::Ok && output==expected);
+    input=output;
+    CHECK(invoke(Case::Normal) && output==input && freezes==1);
+    input.back()^=1;
+    CHECK(!invoke(Case::Normal) && !first && !last && !freezes);
+
+    // Repairing one empty side adds five bytes. The first legacy menu
+    // would leave only 251 bytes for NEET, the second leaves 256.
+    rows={{0,12,{}}};
+    rows[0].value.left.resize(209647);
+    CHECK(EncodeFixedMenus(rows,input)==Status::Ok && input.size()==1048320);
+    CHECK(!invoke(Case::Normal) && !freezes);
+    rows[0].value.left.pop_back();
+    CHECK(EncodeFixedMenus(rows,input)==Status::Ok);
+    CHECK(invoke(Case::Normal) && output.size()==1048320 && freezes==1);
+    input=output;
+    CHECK(tracker_test::invoke(0,NMB_TRACKER_SET,0,1) && output.size()==1048572);
+    return 0;
+}
+}
+
 int main() {
     CHECK(tracker_test::run()==0);
     CHECK(tracker_test::combined()==0);
+    CHECK(tracker_test::reservation()==0);
+    CHECK(restore_test::run()==0);
     using namespace nee::saved;
     using R=RegionMapping;
     const Definition a{"one","Region","North"}, b{"two","Region","South"}, c{"three","Region","West"};

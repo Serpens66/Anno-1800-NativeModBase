@@ -6,6 +6,7 @@
 #include <atomic>
 #ifdef NEE_FIXED_REGION_TRIAL
 #include "fixed_menu_callback.h"
+#include "menu_restore_callback.h"
 #include "tracker_callback.h"
 #endif
 
@@ -43,6 +44,8 @@ uint32_t __cdecl ReceiveFixedMenu(const NmbEvent* event,void*) noexcept {
         !std::strcmp(event->capability,NMB_CAP_FIXED_REGION_MENUS)) {
         if (event->payload_size==sizeof(NmbTrackerState))
             nee::TrackerCallback(event->payload,event->payload_size);
+        else if (event->payload_size==sizeof(NmbMenuRestore))
+            nee::MenuRestoreCallback(event->payload,event->payload_size);
         else nee::FixedMenuCallback(event->payload,event->payload_size);
     }
     return NMB_VOTE_NONE;

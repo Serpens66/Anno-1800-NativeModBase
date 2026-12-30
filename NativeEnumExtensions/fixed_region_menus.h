@@ -69,6 +69,8 @@ using TrackerRows=std::array<TrackerBits,RegionMenus::peers>;
 static_assert(RegionMenus::peers==16 && NMB_TRACKER_BYTES==15 &&
               nmb::fixed_slots::trackerCategories.count==116);
 inline constexpr size_t trackerPrefix=8+RegionMenus::peers*NMB_TRACKER_BYTES;
+inline constexpr size_t trackerBytes=trackerPrefix+4; // Includes the checksum.
+static_assert(trackerBytes==252 && trackerBytes<NMB_ENUM_RECORD_LIMIT);
 
 inline Status EncodeFixedRecord(const DifficultyChoices& choices,std::span<const SavedMenu> menus,
                                 const std::optional<TrackerRows>& trackers,Bytes& output) {
@@ -78,9 +80,9 @@ inline Status EncodeFixedRecord(const DifficultyChoices& choices,std::span<const
         auto status=EncodeFixedRecord(choices,menus,previous);
         if (status!=Status::Ok) return status;
     }
-    if (previous.size()>NMB_ENUM_RECORD_LIMIT-trackerPrefix-4) return Status::Full;
+    if (previous.size()>NMB_ENUM_RECORD_LIMIT-trackerBytes) return Status::Full;
     Bytes bytes{'N','E','E','T'};
-    bytes.reserve(trackerPrefix+previous.size()+4);
+    bytes.reserve(trackerBytes+previous.size());
     menu_wire::Put(bytes,1);
     for (const auto& row:*trackers) {
         if (row.back()&0xf0) return Status::InvalidEntry;
@@ -100,7 +102,7 @@ inline Status DecodeFixedRecord(std::span<const std::uint8_t> bytes,
     std::optional<TrackerRows> state;
     if (Word(bytes)==0x5445454e) {
         if (Word(bytes.subspan(4))!=1) return Status::UnsupportedVersion;
-        if (bytes.size()<trackerPrefix+4 ||
+        if (bytes.size()<trackerBytes ||
             menu_wire::Checksum(bytes.first(bytes.size()-4))!=Word(bytes.last(4))) return Status::Malformed;
         auto data=bytes.subspan(8);
         for (auto& row:state.emplace()) {
@@ -108,7 +110,7 @@ inline Status DecodeFixedRecord(std::span<const std::uint8_t> bytes,
             if (row.back()&0xf0) return Status::InvalidEntry;
             data=data.subspan(row.size());
         }
-        bytes=bytes.subspan(trackerPrefix,bytes.size()-trackerPrefix-4);
+        bytes=bytes.subspan(trackerPrefix,bytes.size()-trackerBytes);
         if (!bytes.empty() && bytes.size()<16) return Status::Malformed;
     }
     DifficultyChoices parsed{};
@@ -138,6 +140,18 @@ inline Status DecodeFixedRecord(std::span<const std::uint8_t> bytes,
     return Status::Ok;
 }
 
+// Leave room for the first tracker edit without emitting a new save format.
+// Larger legacy records remain editable at their current size or smaller.
+// A wrapped record already includes the reservation in its actual length.
+inline bool EncodeMenuUpdate(const DifficultyChoices& choices,std::span<const SavedMenu> menus,
+                             const std::optional<TrackerRows>& trackers,size_t priorBytes,Bytes& output) {
+    Bytes next;
+    if (EncodeFixedRecord(choices,menus,trackers,next)!=Status::Ok) return false;
+    if (!trackers && next.size()>NMB_ENUM_RECORD_LIMIT-trackerBytes && next.size()>priorBytes) return false;
+    output.swap(next);
+    return true;
+}
+
 // Only the host may resolve an asset to this fixed ID. Absence and a
 // malformed record are distinct, including on first use after loading.
 template<class Apply>
@@ -162,6 +176,6 @@ bool UpdateFixedMenu(std::optional<std::span<const std::uint8_t>> input,
     }
     if (exists) row->value=std::move(key.value);
     else rows.insert(row,std::move(key));
-    return EncodeFixedRecord(choices,rows,trackers,output)==Status::Ok;
+    return EncodeMenuUpdate(choices,rows,trackers,input?input->size():0,output);
 }
 }
