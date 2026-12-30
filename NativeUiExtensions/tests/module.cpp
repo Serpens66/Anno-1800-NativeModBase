@@ -9,8 +9,9 @@
 #include <map>
 #include <string>
 #include <vector>
-#include "module_api.h"
+#include "match_api.h"
 #include "typed_hook.h"
+#include "rules.h"
 #include "sites.h"
 static int failed;
 #define CHECK(x) do { if (!(x)) { ++failed; std::printf("line %d: %s\n", __LINE__, #x); } } while (0)
@@ -22,6 +23,28 @@ const NmbHostInfo* __cdecl hostInfo() { return &info; }
 uint64_t __cdecl begin(const char*) { return 1; }
 int __cdecl submit(int ok) { groups += ok != 0; return ok; }
 void __cdecl log(const char* text) { std::puts(text); }
+int localOnly;
+int __cdecl local() { return ++localOnly; }
+int __cdecl setting(const char*, const char*) { return 1; }
+int __cdecl settingData(const char*, const void*, uint32_t) { return 1; }
+bool shift;
+SHORT WINAPI keyState(int key) { return key == VK_SHIFT && shift ? SHORT(-32768) : SHORT(0); }
+// Only the import of the tested module changes, no key is pressed in Windows.
+bool replaceImport(HMODULE dll, const char* library, const char* name, void* own) {
+    auto* base = reinterpret_cast<char*>(dll);
+    const auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
+    const auto real = reinterpret_cast<uint64_t>(GetProcAddress(GetModuleHandleA(library), name));
+    auto* import = reinterpret_cast<IMAGE_IMPORT_DESCRIPTOR*>(base + nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress);
+    for (; import->Name; ++import)
+        for (auto* entry = reinterpret_cast<uint64_t*>(base + import->FirstThunk); *entry; ++entry) {
+            if (*entry != real) continue;
+            DWORD old;
+            if (!VirtualProtect(entry, 8, PAGE_READWRITE, &old)) return false;
+            *entry = reinterpret_cast<uint64_t>(own);
+            return VirtualProtect(entry, 8, old, &old) != 0;
+        }
+    return false;
+}
 int __cdecl add(const NmbDetour* d) { hooks[d->id] = *d; return 1; }
 template<class T> void put(void* p, size_t o, T v) { std::memcpy(static_cast<char*>(p) + o, &v, sizeof v); }
 using Block = std::array<char, 0x400>;
@@ -33,21 +56,26 @@ template<class F> uint64_t call(const char* id, std::initializer_list<uint64_t> 
     size_t i = 0;
     for (uint64_t value : args) frame.args[i++] = value;
     if (hook.before) hook.before(&frame, hook.user);
+    // Same rules as the host: an edit without permission would be discarded.
+    CHECK(!frame.skipped || (hook.permissions & NMB_SKIP));
     if (!frame.skipped) { frame.result = game(); frame.has_result = hook.layout.result != NMB_VOID; }
     frame.post = 1;
+    const uint64_t before = frame.result;
     if (hook.after) hook.after(&frame, hook.user);
+    CHECK(frame.result == before || (hook.permissions & NMB_EDIT_RESULT));
     return frame.result;
 }
 template<class T> uint64_t at(T* p) { return reinterpret_cast<uint64_t>(p); }
-// Condition with a result text. Null text: the property does not exist.
-bool condition(const char* expression, const wchar_t* text, int type, int operation, bool vanilla = false) {
+// Condition with a result text. Null text: the property does not exist, or the
+// expression ended at an object, which the game answers with true.
+bool condition(const char* expression, const wchar_t* text, int type, int operation, bool vanilla = false, bool object = false) {
     Block element{}, value{};
     const size_t n = std::strlen(expression);
     put(&element, 0x28, expression); put(&element, 0x38, n); put(&element, 0x40, std::max<size_t>(n, 16));
     put(&element, 0x48, type); put(&element, 0x4C, operation); put(&element, 0x50, uint8_t{1});
     if (text) { put(&value, 8, text); put(&value, 0x18, std::wcslen(text)); put(&value, 0x20, std::max<size_t>(std::wcslen(text), 8)); }
     return call("condition", {0, at(&element), 0, 0}, [&]() -> uint64_t {
-        return text ? call("compare", {0, at(&element), at(&value)}, [&] { return uint64_t(vanilla); }) : 0;
+        return text ? call("compare", {0, at(&element), at(&value)}, [&] { return uint64_t(vanilla); }) : object;
     }) != 0;
 }
 struct Node { void* pad; const char* name; const char* value; int32_t kind; Node* child; Node* next; };
@@ -71,9 +99,69 @@ uint32_t lookup(void* property, const wchar_t* text, float value) {
 struct Entry { float from; uint32_t asset; };
 struct Row { uint64_t id; void* object; uint16_t task, armed, a, b; };
 struct FakeShip { void* const* table; uint32_t guid; char name[0x40]; };
+void rename(FakeShip& ship, const wchar_t* text) {
+    put(ship.name, 0x10, text); put(ship.name, 0x20, std::wcslen(text)); put(ship.name, 0x28, std::max<size_t>(std::wcslen(text), 8));
+}
 void* __fastcall component(void* object, uint32_t id, uint8_t) {
     CHECK(id == 0x158);
     return static_cast<FakeShip*>(object)->name;
+}
+// Empty memory in place of the game image. The functions the module calls jump here.
+char* image;
+HMODULE WINAPI moduleHandle(LPCWSTR name) { return name ? GetModuleHandleW(name) : reinterpret_cast<HMODULE>(image); }
+struct FakeAsset { uint32_t guid; void* properties[3]; };
+Block attackerData, itemData, containerData;
+FakeAsset ship{101, {&attackerData, nullptr, &containerData}}, thing{102, {nullptr, &itemData, nullptr}};
+void* __fastcall findAsset(void*, uint32_t guid) { return guid == 101 ? &ship : guid == 102 ? &thing : nullptr; }
+template<int I> void* __fastcall property(void* asset) { CHECK(asset); return asset ? static_cast<FakeAsset*>(asset)->properties[I] : nullptr; }
+std::wstring written;
+void* __fastcall append(void* text, const wchar_t* value, size_t size) { CHECK(text == &written); written.append(value, size); return text; }
+void* const assetTable[4]{nullptr, nullptr, nullptr, reinterpret_cast<void*>(&findAsset)};
+const void* const manager = assetTable;
+void write(uint32_t rva, const void* bytes, size_t size) {
+    CHECK(VirtualAlloc(image + rva, size, MEM_COMMIT, PAGE_EXECUTE_READWRITE));
+    std::memcpy(image + rva, bytes, size);
+}
+template<class F> void jump(uint32_t rva, F* target) {
+    unsigned char code[12]{0x48, 0xB8, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE0}; // mov rax, target; jmp rax
+    std::memcpy(code + 2, &target, 8);
+    write(rva, code, sizeof code);
+}
+void fakeImage(int p) {
+    if (!image) image = static_cast<char*>(VirtualAlloc(nullptr, 0x6400000, MEM_RESERVE, PAGE_NOACCESS));
+    const void* const* pointer = &manager;
+    write(ui::sites::assetManager[p], &pointer, 8);
+    jump(ui::sites::appendText[p], &append);
+    jump(ui::sites::attacker[p], &property<0>);
+    jump(ui::sites::item[p], &property<1>);
+    jump(ui::sites::itemContainer[p], &property<2>);
+}
+// "?" when the module leaves the word to the game
+std::wstring assetValue(uint32_t guid, const char* name, uint64_t arguments = 0, int index = 1) {
+    Block data{}, path{}, words{}, atom{}, result{};
+    put(&data, 8, guid); put(&atom, 8, ui::crc32(name));
+    put(&path, 8, uint64_t{2}); put(&path, 0x10, &words);
+    put(&words, 0x60, &atom); put(&words, 0x70, arguments);
+    put(&result, 8, &written);
+    written.clear();
+    bool game = false;
+    call("assetdata", {at(&data), 0, at(&path), uint64_t(uint32_t(index)), at(&result)}, [&] { game = true; return uint64_t{}; });
+    int32_t tag, position;
+    std::memcpy(&tag, &result[0], 4); std::memcpy(&position, &result[0x18], 4);
+    CHECK(game ? !tag && !position && written.empty() : tag == 4 && position == index + 1);
+    return game ? L"?" : written;
+}
+void assetValues() {
+    put(&attackerData, 0x20, 55.f); put(&attackerData, 0x28, 12.5f);
+    put(&itemData, 0x14, 5); put(&itemData, 0x38, uint8_t{1});
+    put(&containerData, 0x2C, 4); put(&containerData, 0x34, 400);
+    CHECK(assetValue(101, "AttackRange") == L"55" && assetValue(101, "LineOfSightRange") == L"12.5");
+    CHECK(assetValue(101, "SlotCount") == L"4" && assetValue(101, "StackLimit") == L"400");
+    CHECK(assetValue(102, "MaxStackSize") == L"5" && assetValue(102, "TransferBlocked") == L"true");
+    CHECK(assetValue(101, "MaxStackSize") == L"?" && assetValue(102, "AttackRange") == L"?"); // property missing
+    CHECK(assetValue(103, "AttackRange") == L"?");                                            // asset missing
+    CHECK(assetValue(101, "Guid") == L"?" && assetValue(101, "Text") == L"?" && assetValue(101, "Icon") == L"?");
+    CHECK(assetValue(101, "AttackRange", 1) == L"?" && assetValue(101, "AttackRange", 0, 2) == L"?"); // argument, end of path
 }
 void* const table[4]{nullptr, nullptr, nullptr, reinterpret_cast<void*>(&component)};
 void behaviour() {
@@ -83,6 +171,15 @@ void behaviour() {
     CHECK(condition("[A]", L"x", 0, 1, true) && !condition("[A]", L"x", 0, 1, false)); // Vanilla untouched
     CHECK(condition("[A]", L"0", 1, 10) && !condition("[A]", nullptr, 1, 10));
     CHECK(!condition("[A]", L"0", 1, 11) && condition("[A]", nullptr, 1, 11));
+    // One side is an object: no comparison, only 10 and 11 give an answer.
+    for (int op = 0; op <= 5; ++op) CHECK(!condition("[A] vs [B]", nullptr, 1, op, false, true));
+    CHECK(condition("[A] vs [B]", nullptr, 1, 10, false, true) && !condition("[A] vs [B]", nullptr, 1, 11, false, true));
+    CHECK(condition("[A]", nullptr, 1, 0, false, true));                  // Vanilla untouched
+    // A condition inside another one does not change what the outer one knows.
+    Block outer{};
+    const char* both = "[A] vs [B]";
+    put(&outer, 0x28, both); put(&outer, 0x38, size_t{10}); put(&outer, 0x40, size_t{16});
+    CHECK(!call("condition", {0, at(&outer), 0, 0}, [&]() -> uint64_t { return condition("[A]", L"1", 1, 0, true); }));
     int state = 2;
     call("objectpath", {0, 0, 0, 0, at(&state), 0}, [] { return uint64_t{}; });
     CHECK(state == 2);                                                    // outside a condition
@@ -112,6 +209,8 @@ void behaviour() {
     load(&childProperty, &reader, &property);
     CHECK(lookup(&childProperty, L"1500000002", 1500000002.f) == 11 && lookup(&childProperty, L"1500000003", 1500000003.f) == 12);
     CHECK(lookup(&property, nullptr, 5.f) == 11);
+    CHECK(lookup(&property, nullptr, 1500000002.f) == 7);                 // rounded value: Vanilla result
+    CHECK(lookup(&property, L"1500000002", 1600000000.f) == 7);           // unrelated text
     entries[1].from = 9;                                                  // memory reused by another map
     CHECK(lookup(&property, L"1500000002", 1500000002.f) == 7);
 
@@ -139,6 +238,38 @@ void behaviour() {
     uint32_t text; std::memcpy(&text, &config[0x10], 4); CHECK(text == 55);
     click(0); CHECK(query() == 1);
     click(0); CHECK(query() == 3);
+
+    rename(objects[0], L"ship 10"); rename(objects[1], L"Ship 9"); rename(objects[2], L"Anna");
+    const auto shiftClick = [&] { shift = true; click(0); shift = false; };
+    const Row original[3]{rows[0], rows[1], rows[2]};
+    const auto order = [&](uint64_t a, uint64_t b, uint64_t c) {
+        std::copy(original, original + 3, rows);
+        return query() == 3 && rows[0].id == a && rows[1].id == b && rows[2].id == c;
+    };
+    std::sort(rows, rows + 3, [](const Row& a, const Row& b) { return a.id < b.id; });
+    shiftClick(); CHECK(order(2, 3, 1));                                  // by type: 10, 20, 30
+    shiftClick(); CHECK(order(3, 2, 1));                                  // by name, 9 before 10
+    objects[2].guid = 10;
+    shiftClick(); shiftClick(); CHECK(order(3, 2, 1));                    // same type: by name
+    shiftClick(); shiftClick(); CHECK(order(original[0].id, original[1].id, original[2].id)); // game order
+}
+// NumericBoolean and the settings for the comparison between players
+void settings(const NmbModule* module, const NmbApi* api, const std::string& ini) {
+    const auto start = [&](const char* key, const char* value) {
+        WritePrivateProfileStringA("Features", key, value, ini.c_str());
+        hooks.clear(); groups = localOnly = 0;
+        CHECK(module->init(api));
+    };
+    DeleteFileA(ini.c_str());
+    start("NumericBoolean", "1");
+    CHECK(!localOnly && groups == 4);
+    CHECK(condition("[A]", L"2", 0, 0) && !condition("[A]", L"0", 0, 0) && condition("[A]", L"0", 0, 1));
+    CHECK(condition("[A]", L"true", 0, 0, true) && !condition("[A]", L"true", 0, 0, false)); // not a number: Vanilla
+    start("ValueMaps", "0");
+    CHECK(!localOnly && groups == 3 && !hooks.count("lookup"));
+    start("AssetValues", "0");
+    CHECK(localOnly == 1 && groups == 2 && !hooks.count("assetdata"));
+    DeleteFileA(ini.c_str());
 }
 }
 int main(int argc, char** argv) {
@@ -148,8 +279,13 @@ int main(int argc, char** argv) {
     auto describe = reinterpret_cast<const NmbModule* (__cdecl*)()>(GetProcAddress(dll, "NativeModDescribe"));
     CHECK(describe);
     if (!describe) return 1;
-    NmbApi api{};
-    api.size = sizeof api; api.version = NMB_ABI_VERSION;
+    CHECK(replaceImport(dll, "user32.dll", "GetAsyncKeyState", reinterpret_cast<void*>(&keyState)));
+    CHECK(replaceImport(dll, "kernel32.dll", "GetModuleHandleW", reinterpret_cast<void*>(&moduleHandle)));
+    const NmbMatchApiV1 match{sizeof match, NMB_MATCH_VERSION, local, setting, settingData};
+    NmbApiWithMatch full{};
+    full.match = &match;
+    NmbApi& api = reinterpret_cast<NmbApi&>(full);
+    api.size = sizeof full; api.version = NMB_ABI_VERSION;
     api.host_info = hostInfo; api.begin_group = begin; api.submit_group = submit; api.log = log; api.add_detour = add;
     info.executable_sha256 = "unknown";
     CHECK(!describe()->init(&api));
@@ -158,10 +294,14 @@ int main(int argc, char** argv) {
         hooks.clear(); groups = 0;
         info.executable_sha256 = ui::sites::executable[p];
         // The profile is chosen once per process in the game, repeated here.
-        CHECK(describe()->init(&api) && groups == 3 && hooks.size() == 12);
+        CHECK(describe()->init(&api) && groups == 4 && hooks.size() == 13);
         CHECK(hooks["compare"].rva == ui::sites::compare.rva[p]);
         behaviour();
+        fakeImage(p);
+        assetValues();
     }
+    const std::string path = argv[1];
+    settings(describe(), &api, path.substr(0, path.find_last_of("\\/") + 1) + "NativeUiExtensions.ini");
     if (!failed) std::puts("ok");
     return failed != 0;
 }

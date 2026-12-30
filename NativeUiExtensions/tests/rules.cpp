@@ -31,6 +31,12 @@ int main() {
     CHECK(findAsset(exact, entries, 2147483646) == 102);
     CHECK(findAsset(exact, entries, 2147483647) == 103);
     CHECK(findAsset(exact, entries, -5) == 100);
+    CHECK(assetWord(0x7EE44B6C)->offset == 0x20 && !assetWord(crc32("Guid")) && !assetWord(crc32("attackrange")));
+    const float whole = 55, part = 12.5f, tenth = 0.1f;
+    const int negative = -1;
+    const uint8_t yes = 1, no = 0;
+    CHECK(fieldText(&whole, Float) == L"55" && fieldText(&part, Float) == L"12.5" && fieldText(&tenth, Float) == L"0.1");
+    CHECK(fieldText(&negative, Integer) == L"-1" && fieldText(&yes, Boolean) == L"true" && fieldText(&no, Boolean) == L"false");
     Ship ships[]{{1, 0, 0, 1, 0, 0}, {2, 0, 0, 0, 0, 0}, {3, 0, 0, 1, 0, 0}, {4, 0, 0, 0, 0, 0}};
     CHECK(keepArmed(ships, 4, 0) == 4 && ships[0].id == 1);
     CHECK(keepArmed(ships, 4, 2) == 2 && ships[0].id == 1 && ships[1].id == 3);

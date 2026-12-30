@@ -1,6 +1,7 @@
-// UI additions for Anno 1800: conditions, large ValidFrom values, ship list.
+// UI additions for Anno 1800: conditions, large ValidFrom values, asset values, ship list.
 // All hooks belong to NativeModBase. This module never patches the game.
 #include <windows.h>
+#include <atomic>
 #include <map>
 #include <mutex>
 #include <shared_mutex>
@@ -27,18 +28,31 @@ template<class C> std::basic_string_view<C> stringAt(const void* text) {
 
 // ---------------------------------------------------------------- conditions
 thread_local int conditionDepth{};
+thread_local bool compared{}; // the text comparison ran for the current condition
 
 int operation(const void* element) { return field<int32_t>(element, 0x4C); }
 
-void __cdecl conditionBefore(NmbFrame*, void*) { ++conditionDepth; }
+void __cdecl conditionBefore(NmbFrame* frame, void*) {
+    ++conditionDepth;
+    frame->state = compared; // of an outer condition
+    compared = false;
+}
 void __cdecl conditionAfter(NmbFrame* frame, void*) {
     if (conditionDepth) --conditionDepth;
+    const bool reached = compared;
+    compared = frame->state != 0;
+    const void* element = nmb::object<void>(*frame, 1);
+    if (!element) return;
+    const int op = operation(element);
     // The game answers "no" for a missing property without reading the operator.
-    if (const void* element = nmb::object<void>(*frame, 1); element && operation(element) == ui::Missing)
-        nmb::set_result<uint8_t>(*frame, nmb::result<uint8_t>(*frame) ? 0 : 1);
+    if (op == ui::Missing) nmb::set_result<uint8_t>(*frame, nmb::result<uint8_t>(*frame) ? 0 : 1);
+    // It answers "yes" for an object, also if only one side of " vs " is one.
+    else if (!reached && op != ui::Exists && ui::comparesTwo(stringAt<char>(static_cast<const char*>(element) + 0x28)))
+        nmb::set_result<uint8_t>(*frame, 0);
 }
 // Only reached when the expression returned a text.
 void __cdecl compareBefore(NmbFrame* frame, void*) {
+    compared = true;
     const void* element = nmb::object<void>(*frame, 1);
     const void* value = nmb::object<void>(*frame, 2);
     if (!element || !value) return;
@@ -149,6 +163,8 @@ void __cdecl lookupAfter(NmbFrame* frame, void*) {
     if (!result || !lastProperty) return;
     const double value = frame->state ? nmb::typed_detail::unpack<double>(frame->state)
         : static_cast<double>(nmb::argument<float>(*frame, 2));
+    // A large float is already rounded. Only the rounded keys of the game fit to it.
+    if (!frame->state && std::fabs(value) >= ui::FloatLimit) return;
     std::shared_lock lock(mapMutex);
     const auto found = exactMaps.find(lastProperty);
     if (found == exactMaps.end()) return;
@@ -157,15 +173,56 @@ void __cdecl lookupAfter(NmbFrame* frame, void*) {
     if (ui::describes(found->second, entries, count)) field<uint32_t>(result, 8) = ui::findAsset(found->second, entries, value);
 }
 
+// -------------------------------------------------------------- asset values
+template<class T> T* gameAddress(const uint32_t (&rva)[2]) {
+    return reinterpret_cast<T*>(reinterpret_cast<char*>(GetModuleHandleW(nullptr)) + rva[profile]);
+}
+// Same steps as the game: asset by GUID, then its property. Null if one is missing.
+const void* assetField(uint32_t guid, const ui::AssetWord& word) {
+    using Find = void* (__fastcall*)(void*, uint32_t);
+    using Get = void* __fastcall(void*);
+    void* manager = *gameAddress<void*>(ui::sites::assetManager);
+    void* asset = manager ? field<Find*>(manager, 0)[3](manager, guid) : nullptr;
+    if (!asset) return nullptr; // the getters do not check this
+    Get* get = word.property == ui::Property::Attacker ? gameAddress<Get>(ui::sites::attacker)
+        : word.property == ui::Property::Item ? gameAddress<Get>(ui::sites::item)
+        : gameAddress<Get>(ui::sites::itemContainer);
+    const void* property = get(asset);
+    return property ? static_cast<const char*>(property) + word.offset : nullptr;
+}
+// The game knows only Guid, Text and Icon here. Objects that build on AssetData
+// ask this function last, so their own words keep priority.
+void __cdecl assetDataBefore(NmbFrame* frame, void*) {
+    if (frame->skipped) return; // another module already wrote the text
+    const void* data = nmb::object<void>(*frame, 0);
+    const void* path = nmb::object<void>(*frame, 2);
+    void* result = nmb::mutable_object<void>(*frame, 4);
+    const int32_t index = nmb::argument<int32_t>(*frame, 3);
+    if (!data || !path || !result || index < 0 || static_cast<size_t>(index) >= field<size_t>(path, 8)) return;
+    const char* word = field<const char*>(path, 0x10) + size_t(index) * 0x60;
+    const void* name = field<const void*>(word, 0);
+    const ui::AssetWord* known = name ? ui::assetWord(field<uint32_t>(name, 8)) : nullptr;
+    void* text = field<void*>(result, 8);
+    if (!known || field<size_t>(word, 0x10) || !text) return; // none of them has arguments
+    const void* value = assetField(field<uint32_t>(data, 8), *known);
+    if (!value) return; // Vanilla then reports an unknown word, so the value is missing
+    const std::wstring shown = ui::fieldText(value, known->type);
+    gameAddress<void* __fastcall(void*, const wchar_t*, size_t)>(ui::sites::appendText)(text, shown.c_str(), shown.size());
+    field<int32_t>(result, 0) = 4;
+    field<int32_t>(result, 0x18) = index + 1;
+    nmb::skip(*frame);
+}
+
 // ----------------------------------------------------------------- ship list
-// The list belongs to the construction bar. The game changes the thread between
-// calls, but handles this list in one call after another.
-ui::View view;
+// The list belongs to the construction bar. Click and drawing are separate calls
+// and can run on different threads, so each of them works with one copy.
+std::atomic<ui::View> currentView;
 thread_local void* refreshing{};
 thread_local bool drawingTabs{};
 thread_local uint32_t* changedLabel{};
 thread_local uint32_t nativeLabel{};
 thread_local int16_t selectedTab{};
+thread_local uint32_t selectedLabel{};
 
 bool shipListOpen(const void* scene) {
     const void* data = field<const void*>(scene, 0x98);
@@ -179,9 +236,11 @@ void __cdecl tabClickBefore(NmbFrame* frame, void*) {
     if (field<int16_t>(button, 0x334) != current) return;
     // Clicks arrive on changing threads, where GetKeyState misses the key.
     // The game reads its modifier keys with the same call as here.
+    ui::View view = currentView;
     view.next(GetAsyncKeyState(VK_SHIFT) < 0);
+    currentView = view;
     // The game ignores a click on the open tab. With another number here it
-    // selects the tab again, returns to page one and draws the list.
+    // selects the tab again and returns to page one. The next update draws it.
     current = -2;
 }
 void __cdecl refreshBefore(NmbFrame* frame, void*) { refreshing = nmb::mutable_object<void>(*frame, 0); }
@@ -193,22 +252,33 @@ std::wstring shipName(void* object) {
     void* nameable = field<Component*>(object, 0)[3](object, 0x158, 1);
     return nameable ? std::wstring(stringAt<wchar_t>(static_cast<char*>(nameable) + 0x10)) : std::wstring();
 }
-void sortShips(ui::Ship* ships, size_t count) {
-    struct Row { ui::Ship ship; uint32_t type; std::wstring name; };
+// The list is sorted again on every update, and keys are faster than comparing names.
+std::string sortKey(const std::wstring& name) {
+    constexpr DWORD flags = LCMAP_SORTKEY | LINGUISTIC_IGNORECASE | SORT_DIGITSASNUMBERS;
+    const auto map = [&](std::string& key) {
+        return LCMapStringEx(LOCALE_NAME_USER_DEFAULT, flags, name.c_str(), -1, reinterpret_cast<wchar_t*>(key.data()),
+            static_cast<int>(key.size()), nullptr, nullptr, 0);
+    };
+    std::string key;
+    key.resize(static_cast<size_t>(std::max(map(key), 0)));
+    return !key.empty() && map(key) ? key : std::string();
+}
+void sortShips(ui::Ship* ships, size_t count, int order) {
+    struct Row { ui::Ship ship; uint32_t type; std::string name; };
     std::vector<Row> rows;
     rows.reserve(count);
     for (size_t i = 0; i < count; ++i)
         rows.push_back({ships[i], ships[i].object ? field<uint32_t>(ships[i].object, 8) : 0,
-            ships[i].object ? shipName(ships[i].object) : std::wstring()});
-    std::stable_sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
-        if (view.order == 1 && a.type != b.type) return a.type < b.type;
-        return CompareStringEx(LOCALE_NAME_USER_DEFAULT, LINGUISTIC_IGNORECASE | SORT_DIGITSASNUMBERS,
-            a.name.c_str(), -1, b.name.c_str(), -1, nullptr, nullptr, 0) == CSTR_LESS_THAN;
+            ships[i].object ? sortKey(shipName(ships[i].object)) : std::string()});
+    std::stable_sort(rows.begin(), rows.end(), [order](const Row& a, const Row& b) {
+        if (order == 1 && a.type != b.type) return a.type < b.type;
+        return a.name < b.name;
     });
     for (size_t i = 0; i < count; ++i) ships[i] = rows[i].ship;
 }
 void __cdecl queryAfter(NmbFrame* frame, void*) {
     void* list = nmb::mutable_object<void>(*frame, 1);
+    const ui::View view = currentView;
     // The console menu uses the same query with a list of its own.
     if (!list || !refreshing || list != static_cast<char*>(refreshing) + 0xE0 || view.standard()) return;
     auto*& begin = field<ui::Ship*>(list, 0);
@@ -218,7 +288,7 @@ void __cdecl queryAfter(NmbFrame* frame, void*) {
     // Entries are plain references without ownership. The game empties the
     // list in the same way.
     end = begin + kept;
-    if (view.order && kept > 1) sortShips(begin, kept);
+    if (view.order && kept > 1) sortShips(begin, kept, view.order);
 }
 void restoreLabel() {
     if (changedLabel) *changedLabel = nativeLabel;
@@ -226,7 +296,9 @@ void restoreLabel() {
 }
 void __cdecl tabsBefore(NmbFrame* frame, void*) {
     const void* scene = nmb::object<void>(*frame, 0);
+    const ui::View view = currentView;
     drawingTabs = scene && !view.standard() && shipListOpen(scene);
+    selectedLabel = view.label();
     if (drawingTabs) selectedTab = field<int16_t>(scene, 0xAC);
 }
 void __cdecl tabsAfter(NmbFrame*, void*) {
@@ -240,7 +312,7 @@ void __cdecl configAfter(NmbFrame* frame, void*) {
     restoreLabel();
     changedLabel = &field<uint32_t>(config, 0x10 + size_t(selectedTab) * 8);
     nativeLabel = *changedLabel;
-    *changedLabel = view.label();
+    *changedLabel = selectedLabel;
 }
 
 // -------------------------------------------------------------- registration
@@ -273,6 +345,10 @@ bool valueMaps() {
         && hook<void*(void*)>(ui::sites::mapProperty, nullptr, mapPropertyAfter, access(NMB_RESULT_BIT))
         && hook<void*(void*, void*)>(ui::sites::argument, argumentBefore, nullptr, access(slot(1)))
         && hook<void*(void*, uint32_t, float)>(ui::sites::lookup, lookupBefore, lookupAfter, access(0, slot(0)));
+}
+bool assetValues() {
+    return hook<void(void*, void*, void*, int32_t, void*)>(ui::sites::assetData, assetDataBefore, nullptr,
+        access(slot(0) | slot(2), slot(4)), NMB_SKIP);
 }
 bool shipList() {
     return hook<void(void*, void*)>(ui::sites::tabClick, tabClickBefore, nullptr, access(slot(1), slot(0)))
@@ -310,13 +386,14 @@ int __cdecl initialize(const NmbApi* api) {
         if (api->submit_group(complete) && complete) ++accepted;
         else api->log("serp.nativeuiextensions: a feature is not available on this game version");
     };
-    const bool maps = enabled(L"ValueMaps", 1);
+    const bool maps = enabled(L"ValueMaps", 1), values = enabled(L"AssetValues", 1);
     group("conditions", enabled(L"Conditions", 1), conditions);
     group("value-maps", maps, valueMaps);
+    group("asset-values", values, assetValues);
     group("ship-list", enabled(L"ShipList", 1), shipList);
-    // Infotips and the ship list never reach the simulation. AssetForValue can
-    // also be part of a gameplay condition, so that option must be equal.
-    if (const NmbMatchApiV1* match = NmbGetMatch(api); match && accepted && !maps) match->local_only();
+    // Infotips and the ship list never reach the simulation. AssetForValue and
+    // AssetData can also be part of a gameplay condition, so they must be equal.
+    if (const NmbMatchApiV1* match = NmbGetMatch(api); match && accepted && !maps && !values) match->local_only();
     return accepted != 0;
 }
 const NmbModule module{sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,

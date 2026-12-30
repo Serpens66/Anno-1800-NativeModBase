@@ -112,6 +112,38 @@ inline uint32_t findAsset(const std::vector<double>& exact, const MapEntry* entr
     return asset;
 }
 
+// New words behind [AssetData(guid) ...], with the field each one reads.
+enum class Property { Attacker, Item, ItemContainer };
+struct AssetWord { uint32_t hash; Property property; uint32_t offset; int type; };
+constexpr uint32_t crc32(std::string_view text) {
+    uint32_t crc = ~0u;
+    for (const char c : text) {
+        crc ^= static_cast<uint8_t>(c);
+        for (int i = 0; i < 8; ++i) crc = (crc >> 1) ^ (crc & 1 ? 0xEDB88320u : 0);
+    }
+    return ~crc;
+}
+static_assert(crc32("Guid") == 0x8B5D608C); // the game compares this value
+inline constexpr AssetWord assetWords[]{
+    {crc32("AttackRange"), Property::Attacker, 0x20, Float},
+    {crc32("LineOfSightRange"), Property::Attacker, 0x28, Float},
+    {crc32("MaxStackSize"), Property::Item, 0x14, Integer},
+    {crc32("TransferBlocked"), Property::Item, 0x38, Boolean},
+    {crc32("SlotCount"), Property::ItemContainer, 0x2C, Integer},
+    {crc32("StackLimit"), Property::ItemContainer, 0x34, Integer}};
+inline const AssetWord* assetWord(uint32_t hash) {
+    for (const AssetWord& word : assetWords) if (word.hash == hash) return &word;
+    return nullptr;
+}
+// Text of the value. The game would write a float as 55.000000.
+inline std::wstring fieldText(const void* value, int type) {
+    if (type == Boolean) return *static_cast<const uint8_t*>(value) ? L"true" : L"false";
+    wchar_t text[32];
+    if (type == Integer) std::swprintf(text, 32, L"%d", *static_cast<const int32_t*>(value));
+    else std::swprintf(text, 32, L"%.7g", static_cast<double>(*static_cast<const float*>(value)));
+    return text;
+}
+
 struct Ship { uint64_t id; void* object; uint16_t task, armed, extra, unused; };
 static_assert(sizeof(Ship) == 24);
 struct View {

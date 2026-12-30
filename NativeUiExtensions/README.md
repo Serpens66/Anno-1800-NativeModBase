@@ -1,8 +1,8 @@
 # Native UI Extensions
 
-Optional NativeModBase consumer with four additions for the PC interface of Anno 1800. It is an ordinary mod with a native module. All hooks go through [NativeModBase](../NativeModBase/README.md) 0.14.0 or newer, which needs an ASI loader.
+Optional NativeModBase consumer with five additions for the PC interface of Anno 1800. It is an ordinary mod with a native module. All hooks go through [NativeModBase](../NativeModBase/README.md) 0.14.0 or newer, which needs an ASI loader.
 
-**Status:** tested in single player on the Ubisoft build on 2026-12-30: all condition types below, exact `ValidFrom` values, grids with two and three columns, the ship list on all tabs, with several pages and after a session change. Construction menu and build costs looked as before. On Steam only the hooks were checked, on an image of the executable. Multiplayer is not tested.
+**Status:** tested in single player on the Ubisoft build on 2026-12-30: all condition types below, exact `ValidFrom` values, grids with two and three columns, the ship list on all tabs, with several pages and after a session change. Construction menu and build costs looked as before. A second run on the same day covered the asset values, an object in a ` vs ` condition and the ship list filter with the corrected module. Sorting with the corrected module and large values without text were checked only offline. On Steam only the hooks were checked, on an image of the executable. Multiplayer is not tested.
 
 Each part is a group of its own. If one is unavailable or switched off in `NativeUiExtensions.ini`, the others still work.
 
@@ -33,7 +33,7 @@ Write ` vs ` between two expressions. Spaces on both sides are required. ResultT
 </VisibilityElement>
 ```
 
-The element is visible if the first value is greater than the second. A side can also be a plain number. If one side has no value or is not a number, the condition is false for every operator, including `!=`.
+The element is visible if the first value is greater than the second. A side can also be a plain number. If one side has no value, ends at an object or is not a number, the condition is false for every operator from 0 to 5, including `!=`.
 
 ### Has property, does not have property
 
@@ -50,23 +50,47 @@ The module also corrects paths through `MetaObjects SessionGameObject(...)` that
 
 Vanilla inverts numbers when ResultType is Boolean: 0 is true. `NumericBoolean=1` makes every number except 0 true. This is off by default, because existing infotips may rely on the inversion.
 
+## Asset values
+
+`AssetData` knows only `Guid`, `Text` and `Icon` in Vanilla. The module adds six words:
+
+| Word | Property | Value |
+| --- | --- | --- |
+| `AttackRange` | Attacker | number |
+| `LineOfSightRange` | Attacker | number |
+| `SlotCount` | ItemContainer | whole number |
+| `StackLimit` | ItemContainer | whole number |
+| `MaxStackSize` | Item | whole number |
+| `TransferBlocked` | Item | `true` or `false` |
+
+```xml
+<Text>[AssetData([RefGuid]) AttackRange]</Text>
+<Condition>[AssetData([RefGuid]) SlotCount] vs 3</Condition>
+```
+
+- These are the values of the asset. Items, buffs and research that change an object are not included.
+- If an asset lacks the property, the word returns nothing, like a misspelled word. Operator 11 finds such assets. An existing property returns its value even if the asset does not set it itself.
+- If one expression in a text returns nothing, the whole text stays empty. Put values that may be missing into a line of their own.
+- Without this module the words return nothing, so a condition with them is false.
+
 ## Large ValidFrom values
 
 `AssetForValue` compares whole numbers exactly up to 2147483647, for example GUIDs. Vanilla stores them as float and mixes up neighbours above 16777216. XML stays the same. Keep the entries sorted in ascending order.
 
-Only maps that the game reads from XML with large whole numbers are changed. Values that game code passes without text keep float precision.
+Only maps that the game reads from XML with large whole numbers are changed. For large values that game code passes without text, the result of the game stays as it is. Whether every asset that only inherits a map passes the loader is open. One that does not keeps float precision.
 
 ## Columns
 
 The PC grid (ElementType 10) reads `Columns`. Vanilla always shows two. A column is 105 pixels wide. The tooltip grew with a grid of three columns. More than three were not tested.
 
+- Give every grid a `Columns` value. Without it the reader passes 0, and the effect of 0 was not tested. All Vanilla grids have the field.
 - 21 Vanilla grids contain other values for the console. The mod sets them to 2, so they look as before on PC. This also affects the console interface.
 - This part is only a UI file (`742d65c8-c423-416d-a4cb-1076f0bf5022`) and a patch. It works without the native module and has no INI switch.
 - Another mod that replaces the same UI file is incompatible, because the mod loader replaces it as a whole.
 
 ## Multiplayer
 
-NativeModBase compares the module and its version between players. With `ValueMaps=0` the module is display-only and may differ. Not tested in multiplayer.
+NativeModBase compares the module and its version between players. `AssetForValue` and `AssetData` can also be used in gameplay conditions. With `ValueMaps=0` and `AssetValues=0` the module is display-only and may differ. Not tested in multiplayer.
 
 ## Building
 
