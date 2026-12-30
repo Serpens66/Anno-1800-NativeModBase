@@ -139,6 +139,44 @@ unsigned char fakeXml(B* o,B*) {
     return mode==1?0:1;
 }
 
+bool labelRecovery(B* b,bool steam,const ow::Snapshot& snapshot) {
+    namespace p=dc::provider;
+    namespace ui=c2::ui::impl;
+    p::base=b;
+    p::steam=steam;
+    ui::provider={nullptr,p::describe,p::get,p::set,p::log,p::begin,p::end,p::textStatus};
+    auto& menu=p::pending;
+    menu.key.pending=1;
+    menu.definitions=snapshot.data;
+    menu.values.fill(-1);
+    menu.values[0]=2;
+    p::Scope pin{menu.key,snapshot,menu.values};
+    auto draw=[&](unsigned missing) {
+        ui::Scope frame{&pin};
+        // Only text lookup is synthetic. Use the actual XML snapshot and InfoTip getter.
+        return ui::checkRow(33,&frame,[&](unsigned id,std::wstring& text) {
+            text=L"Translated";
+            return id!=missing;
+        });
+    };
+    CHECK(draw(133) && menu.invalid[0]);
+    CHECK(!draw(0) && !menu.invalid[0]);
+    CHECK(draw(103) && menu.invalid[0]);
+    p::sealed=menu;
+    ++menu.key.receipt;
+    CHECK(!draw(0) && menu.invalid[0]);
+    --menu.key.receipt;
+    CHECK(!draw(0) && !menu.invalid[0] && menu.values[0]==2 && p::sealed.invalid[0]);
+    menu.definitions=std::make_shared<const c2::xml::Catalog>(*snapshot.data);
+    CHECK(draw(103) && !menu.invalid[0]);
+    p::log(p::View::Editor,0,33,"missing choice text",nullptr);
+    CHECK(!menu.invalid[0] && !menu.invalid[65]);
+    p::reset();
+    ui::provider={};
+    p::base=nullptr;
+    return true;
+}
+
 bool ownerTest(B* b,bool steam) {
     od::construct=fakeConstructor;
     od::clone=fakeClone;
@@ -221,6 +259,7 @@ bool ownerTest(B* b,bool steam) {
           row.inverted && !row.fixedCampaign && row.fixedCreative);
     CHECK(snapshot.describe(98,choice,row) && row.description==198 && row.fixedCampaign && !row.fixedCreative);
     for (int k:{15,32,34,99,-1}) CHECK(!snapshot.describe(k,choice,row) && choice.names.empty() && snapshot.reason(k));
+    CHECK(labelRecovery(b,steam,snapshot));
     CHECK(od::onClone(firstProperty,secondProperty)==secondProperty);
     asset.entries[1]=secondProperty;
     auto copy=ow::current(b,steam);

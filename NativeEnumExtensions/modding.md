@@ -173,6 +173,8 @@ The test used an explicitly selected map. Supply compatible generator data, acce
 </ModOp>
 ```
 
+The first visit creates a menu from the installed defaults. Later visits reuse the saved menu. Changing XML defaults does not automatically refill an empty pin bar or replace an obsolete wheel entry in an existing menu. Test new defaults with a save that has no menu for that player and region.
+
 The regular build retained edited menus in Mod4 and allowed construction from a restored pin in Mod27 after switching sessions. An autosave retained the new house. The wheel can appear in the upper left despite correct saved coordinates. This also happened in a control without the loader. Stored commuter IDs alone do not prove workforce transfer. See the [regional examples and test limits](README.md#fixed-region-on-ubisoft-34203).
 
 ## Festivals
@@ -194,7 +196,7 @@ Add the definition to `FestivalTypes` and allow it in the appropriate `Festivals
 </ModOp>
 ```
 
-The regional list controls the weighted draw. An explicit quest action with `<FestivalType>Mod7</FestivalType>` bypasses that draw. Check the region separately if you need to restrict such a start. Use the following values inside the respective action and condition definitions. The quest needs a valid island context. The condition below matches an active Mod7 festival. With CheckForActive set to 0, the game checks for inactivity and skips the type comparison.
+The regional list controls the weighted draw. An explicit quest action with `<FestivalType>Mod7</FestivalType>` bypasses that draw. Check the region separately if you need to restrict such a start. The following test deliberately starts Mod1 and checks for Mod7. It needs a separate Mod1 definition. To start and detect the festival defined above, put Mod7 in both fields. The quest needs a valid island context. The condition below matches an active Mod7 festival. With CheckForActive set to 0, the game checks for inactivity and skips the type comparison.
 
 ```xml
 <ActionStartFestival>
@@ -312,11 +314,13 @@ This example assigns quest 151354 to **Mod111**. The tracker looks up Mod111 in 
 
 ### Remembering collapsed groups
 
+**Capacity.** The 111 extra source categories can populate at most 111 distinct extra groups in each view without changing existing assignments. To use all 116 additional tracker groups at once, you would have to redirect at least five Vanilla source categories. That also moves other quests in those categories. The same constraint applies to the 115 additional book groups, which need at least four Vanilla sources to fill them all.
+
 The tracker uses the same fixed group number for every quest in that group. Collapsing Mod1 applies to the whole group. Mod116 is independent. A new playthrough or an old save without tracker preferences starts with the additional groups expanded. A game saved while a group is collapsed can remember that preference for the current player even if the group later has no active quests. The quest book has its own assignments and does not use this flag.
 
 The Ubisoft 34203 test ran two quests together. The first used Mod1 in all three categories. The second used QuestCategory Mod111, tracker Mod116 and book Mod115. After a game restart Mod1 remained open and Mod116 remained closed. Both objectives retained their progress. Another save restored a closed Mod1 next to an open Vanilla Optional group. Offline tests cover every extra group. The live test does not measure scrolling or performance with all groups populated. Steam 34201 was checked offline only.
 
-Saving preferences requires the matching host and the active fixed Region menu provider (`enum.region.fixed.menus.v1`). The first change adds 252 bytes to the uncompressed module record (NEET v1). This size is fixed whether one group or all 116 groups are collapsed. Opening the tracker alone leaves an absent record absent. The eleven original preferences stay in their own game fields. Keep the current module installed when loading these saves. Older versions only understand NEEM and NEEC and cannot read the wrapped menu or difficulty data. Keep a backup from before the first change if you intend to revert.
+Saving preferences requires the matching host and the active fixed Region menu provider (`enum.region.fixed.menus.v1`). The first change adds 252 bytes to the uncompressed module record (NEET v1). This size is fixed whether one group or all 116 groups are collapsed. Opening the tracker alone leaves an absent record absent. The eleven original preferences stay in their own game fields. If the existing record has less than 252 bytes free under the 1 MiB limit, the first change is visible only in the current session. Reloading restores the last saved state. Keep the current module installed when loading these saves. Older versions only understand NEEM and NEEC and cannot read the wrapped menu or difficulty data. Keep a backup from before the first change if you intend to revert.
 
 ## Difficulty options
 
@@ -373,7 +377,7 @@ Use the following as a complete `assets.xml` or merge its five operations into y
 - **The first item is 0.** Mod1 maps Sparse, Medium and Plenty to 0, 1 and 2. Mod66 maps On and Off to 0 and 1. `HasInvertedOptions` changes the control direction. It does not change those indices.
 - **Append new options at the end.** Saved choices use the list position. Removing, inserting or moving existing items can change the meaning of older saves. For an intermediate difficulty, append the new item and give its index an intermediate effect in Lua.
 - `FixedForCampaign` locks Mod66 at On in campaign setup. `FixedForCreativeMode` locks Mod1 at Medium in Creative setup. These flags lock the default. They do not define additional default indices.
-- For a missing row, look for `DifficultyCategory` and the slot name in `NativeModBase/host.log`. For example, a two-item list with `DefaultIndex` 2 produces `DefaultIndex outside Choices`. The host hides that row and leaves the other choices usable.
+- For a missing row, look for `DifficultyCategory` and the slot name in `NativeModBase/host.log`. For example, a two-item list with `DefaultIndex` 2 produces `DefaultIndex outside Choices`. The host hides that row and leaves the other choices usable. If a translation was temporarily unavailable, the next successful check of the description and all choice labels makes the row eligible again. This recovery was tested offline.
 
 ### What the single-player tests covered
 

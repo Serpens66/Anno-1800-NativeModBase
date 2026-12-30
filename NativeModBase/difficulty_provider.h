@@ -17,10 +17,7 @@ using View=c2::scene::View;
 using Values=ar::DifficultyValues;
 inline Byte* base{};
 inline bool steam{};
-inline void flagInvalid(int k) noexcept;
 inline void log(View view,int page,int k,const char* why,void*) noexcept {
-    if (menu::custom(k) && why && (std::strcmp(why,"missing description")==0 ||
-        std::strcmp(why,"missing choice text")==0)) flagInvalid(k);
     try {
         if (src::logLine) src::logLine(std::format("DifficultyCategory {} page={} ordinal={} Mod{}: {}",
             view==View::Editor?"editor":view==View::Summary?"summary":"lookup",page,k,
@@ -65,10 +62,6 @@ struct Pending {
 };
 inline Pending pending{},sealed{};
 inline std::mutex guard;
-inline void flagInvalid(int k) noexcept {
-    std::lock_guard lock(guard);
-    pending.invalid[k-menu::first]=true;
-}
 inline void reset() noexcept {
     std::lock_guard lock(guard);
     pending={};
@@ -79,6 +72,14 @@ struct Scope {
     owner::Snapshot rows;
     Values values;
 };
+inline void textStatus(int k,bool valid,void* scope,void*) noexcept {
+    if (!scope || !menu::custom(k)) return;
+    auto& pin=*static_cast<Scope*>(scope);
+    std::lock_guard lock(guard);
+    // A nested draw can replace the preview while the outer draw resolves a label.
+    if (pin.key && pin.key==pending.key && pin.rows.data==pending.definitions)
+        pending.invalid[k-menu::first]=!valid;
+}
 inline void* begin(View,void*) noexcept {
     const auto key=setup();
     if (!key) return nullptr;
@@ -130,6 +131,7 @@ inline bool set(int k,int value,void*) noexcept {
     int prior=index;
     if (menu::set(k,c,prior,value,d.locked(key.campaign,key.creative))!=menu::Change::Updated) return false;
     index=static_cast<int16_t>(prior);
+    pending.invalid[k-menu::first]=false;
     m::scalar(key.manager,0x70,pending.menuRevision);
     return true;
 }
@@ -236,7 +238,7 @@ inline bool preflight(const char* id,bool st,Byte* image) noexcept {
     auto lifetime=owner::hooks(image,st);
     std::array<HookSpec,6> ui{};
     if (!lifetime[0].target ||
-        !c2::ui::prepare(image,st,{nullptr,describe,get,set,log,begin,end},ui) ||
+        !c2::ui::prepare(image,st,{nullptr,describe,get,set,log,begin,end,textStatus},ui) ||
         !ar::handoff::prepare(image,st,capture) || !ar::reset_notice::prepare(image,st,newSetup) ||
         !ar::rebind::prepare(image,st,restored)) return false;
     base=image;

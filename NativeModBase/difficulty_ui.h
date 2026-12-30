@@ -14,6 +14,7 @@ struct Callbacks {
     void (*log)(View,int,int,const char*,void*) noexcept{};
     void* (*begin)(View,void*) noexcept{};
     void (*end)(View,void*,void*) noexcept{};
+    void (*textStatus)(int,bool,void*,void*) noexcept{};
 };
 
 namespace impl {
@@ -78,7 +79,8 @@ inline void end(View v,void* token,void*) noexcept {
     std::unique_ptr<Scope> owner(static_cast<Scope*>(token));
     if (provider.end) provider.end(v,owner->pin,provider.user);
 }
-inline const char* check(void*,View,int,int k,void* token,void*) noexcept {
+template<class Resolve>
+inline const char* checkRow(int k,void* token,Resolve resolve) noexcept {
     if (!menu::custom(k) || !token) return "no menu scope";
     auto& owner=*static_cast<Scope*>(token);
     auto& row=owner.rows[k-menu::first];
@@ -91,17 +93,25 @@ inline const char* check(void*,View,int,int k,void* token,void*) noexcept {
             !menu::defined(k,choice)) return "invalid choice definition";
         const int value=provider.get(k,owner.pin,provider.user);
         if (!menu::valid(k,choice,value)) return "invalid preview selection";
+        // A later draw may recover missing translations without reparsing the XML.
+        auto report=[&](const char* reason) {
+            provider.textStatus(k,!reason,owner.pin,provider.user);
+            return reason;
+        };
         std::wstring description;
-        if (!snapshot(display.description,description)) return "missing description";
+        if (!resolve(display.description,description)) return report("missing description");
         // InfoTip is an asset. describe verifies its availability.
         if (!display.infoTip) return "missing infotip";
         std::vector<std::wstring> labels(choice.names.size());
         for (size_t i=0;i<labels.size();++i)
-            if (!snapshot(choice.names[i],labels[i])) return "missing choice text";
+            if (!resolve(choice.names[i],labels[i])) return report("missing choice text");
         row.selection=value;
         row.values.swap(labels);
-        return nullptr;
+        return report(nullptr);
     } catch (...) { return "choice text allocation failed"; }
+}
+inline const char* check(void*,View,int,int k,void* token,void*) noexcept {
+    return checkRow(k,token,snapshot);
 }
 inline Scope* current() noexcept { return static_cast<Scope*>(scene::currentScope()); }
 
@@ -202,7 +212,7 @@ inline void* currentScope() noexcept {
     return p?p->pin:nullptr;
 }
 inline bool prepare(unsigned char* image,bool steam,Callbacks cb,std::array<nmb::HookSpec,6>& specs) noexcept {
-    if (!image || !cb.describe || !cb.get || !cb.set || !cb.log || bool(cb.begin)!=bool(cb.end) ||
+    if (!image || !cb.describe || !cb.get || !cb.set || !cb.log || !cb.textStatus || bool(cb.begin)!=bool(cb.end) ||
         impl::listOriginal || impl::getOriginal || impl::setOriginal) return false;
     const auto& g=impl::regions[steam];
     for (auto r:g) if (!scene::detail::pristine(image,r)) return false;

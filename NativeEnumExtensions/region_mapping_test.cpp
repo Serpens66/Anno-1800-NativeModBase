@@ -1,5 +1,6 @@
 #include "region_menus.h"
 #include "tracker_callback.h"
+#include "fixed_menu_callback.h"
 #include "difficulty_callback.h"
 #include "test_unique_names.h"
 #include <cstdio>
@@ -41,6 +42,92 @@ bool invoke(unsigned peer=0,unsigned mode=0,unsigned slot=0,unsigned minimized=0
     const auto original=event;
     return nee::TrackerCallback(&event,sizeof event) && step==3 &&
         !std::memcmp(&event,&original,sizeof event);
+}
+// Exercise the actual module callbacks in game order. Keep distinct values
+// for two peers and both ends of the Region range in the same record.
+int combined() {
+    input.clear();
+    NmbDifficultyRecord request{};
+    request.size=sizeof request;
+    request.version=1;
+    request.mode=NMB_DIFFICULTY_NEW;
+    request.generation=request.source_sequence=1;
+    for (int i=0;i<66;++i) request.choices[i]=static_cast<int16_t>(i%3);
+    request.submit_record=[](const void* data,uint32_t bytes)->int {
+        auto first=static_cast<const uint8_t*>(data);
+        input.assign(first,first+bytes);
+        return 1;
+    };
+    CHECK(nee::DifficultyCallback(&request,sizeof request) && input.size()==16+66*3);
+    auto region=[](unsigned peer,bool last,bool lookup) {
+        NmbEnumMenu m{};
+        step=0;
+        m.target.header={sizeof m,1,NMB_ENUM_FIXED_MENU,0,1,1,1,
+            static_cast<uint32_t>(input.size()),nullptr,copy,nullptr,freeze};
+        m.target.peer=peer;
+        std::memcpy(m.target.name,last?"Mod27":"Mod4",last?6:5);
+        m.mode=lookup?NMB_MENU_LOOKUP:NMB_MENU_DEFAULTS;
+        if (!lookup) {
+            m.left=m.right=m.wheel=1;
+            m.defaults=[](NmbMenuButton* buttons,uint32_t n)->int {
+                if (n!=3) return 0;
+                for (unsigned i=0;i<n;++i) buttons[i]={100+i,0,1,0};
+                return 1;
+            };
+        }
+        m.submit=[](uint64_t,const NmbMenuButton* buttons,uint32_t left,uint32_t right)->int {
+            return ++step==2 && buttons && left==1 && right==1 &&
+                buttons[0].building==100 && buttons[9].building==101 && buttons[10].building==102;
+        };
+        return nee::FixedMenuCallback(&m,sizeof m) && step==3;
+    };
+    CHECK(region(0,false,false));
+    input=output;
+    for (unsigned size:{20u,50u,116u}) {
+        for (unsigned i=0;i<size;++i) {
+            CHECK(invoke(0,NMB_TRACKER_SET,i,1));
+            input=output;
+        }
+        CHECK(invoke(15,NMB_TRACKER_SET,115,1));
+        input=output;
+        CHECK(region(15,true,false));
+        input=output;
+        DifficultyChoices choices{};
+        std::vector<SavedMenu> rows;
+        CHECK(DecodeFixedRecord(input,choices,rows)==Status::Ok && rows.size()==2);
+        CHECK(rows[0].peer==0 && rows[0].regionId==12 && rows[1].peer==15 && rows[1].regionId==35);
+        CHECK(!region(0,true,true) && step==1 && !region(15,false,true) && step==1);
+        CHECK(region(0,false,true) && output==input);
+        CHECK(region(15,true,true) && output==input);
+        CHECK(invoke(0) && output==input);
+        for (unsigned i=0;i<116;++i)
+            CHECK(bool(submitted[i/8]&(1u<<(i%8)))==(i<size));
+        CHECK(invoke(15) && output==input && submitted.back()==8);
+        for (unsigned i=0;i<14;++i) CHECK(!submitted[i]);
+        CHECK(invoke(1) && submitted==TrackerBits{});
+    }
+    const auto full=input;
+    for (unsigned i=0;i<116;++i) {
+        CHECK(invoke(0,NMB_TRACKER_SET,i,0));
+        input=output;
+    }
+    CHECK(input.size()==full.size() && submitted==TrackerBits{});
+    CHECK(invoke(15) && submitted.back()==8);
+    CHECK(region(0,false,true) && output==input);
+    CHECK(region(15,true,true) && output==input);
+    request.mode=NMB_DIFFICULTY_LOAD;
+    request.generation=2;
+    request.bytes=static_cast<uint32_t>(input.size());
+    request.submit_record=nullptr;
+    request.copy_record=copy;
+    request.submit_choices=[](const int16_t* values,uint32_t n)->int {
+        if (++step!=2 || n!=66 || !values) return 0;
+        for (unsigned i=0;i<n;++i) if (values[i]!=static_cast<int16_t>(i%3)) return 0;
+        return 1;
+    };
+    step=0;
+    CHECK(nee::DifficultyCallback(&request,sizeof request) && step==2);
+    return 0;
 }
 int run() {
     CHECK(invoke() && output.empty() && submitted==TrackerBits{});
@@ -151,6 +238,7 @@ int run() {
 
 int main() {
     CHECK(tracker_test::run()==0);
+    CHECK(tracker_test::combined()==0);
     using namespace nee::saved;
     using R=RegionMapping;
     const Definition a{"one","Region","North"}, b{"two","Region","South"}, c{"three","Region","West"};

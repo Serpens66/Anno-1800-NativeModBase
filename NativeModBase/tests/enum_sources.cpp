@@ -3,6 +3,9 @@
 #define NMB_FIXED_REGION_TRIAL
 #include "../enum_archive_live.h"
 #include "../quest_archive.h"
+#include "../free_area_removal.h"
+#include "../free_area_records.h"
+#include "../festival_mask.h"
 #include "../difficulty_record.h"
 #include "../enum_archive_session_hooks.h"
 #include "../enum_archive_session.h"
@@ -1716,11 +1719,71 @@ int cacheGroupTest(nmb::HookRegistry& registry,const nmb_test::OfflineImage& fil
     std::puts("XML cache group: 60 enabled, 45 jointly published, partial queues and late reservation rejected");
     return 0;
 }
+static int fixedTreeRemoval(unsigned char* base,bool steam) {
+    using Removal=nmb::free_area::TreeRemoval;
+    VERIFY(Removal::sites(base,steam) && !Removal::sites(base,!steam));
+    VERIFY(ea::TreeRecords::validSize(48,32) && ea::TreeRecords::validSize(2368,2368) &&
+           ea::TreeRecords::validSize(2560,2560) && ea::TreeRecords::validSize(65520,16));
+    VERIFY(!ea::TreeRecords::validSize(0,16) && !ea::TreeRecords::validSize(16,31) &&
+           !ea::TreeRecords::validSize(65536,16) && !ea::TreeRecords::validSize(16,65536));
+
+    // Vanilla queues type 1 for an extended tile. A removal must debit
+    // the observed type once, without borrowing another cell or world.
+    unsigned char manager[0xc8]{};
+    auto grid=manager+0xa0;
+    auto readPC=base+(steam?0x8d4b78:0x8d1228);
+    auto queuePC=base+(steam?0x8d4bd0:0x8d1280);
+    struct Result { unsigned writes{},checks{}; uint16_t type{}; } result;
+    Removal::Append record=[](void* queue,int,int,uint16_t type,unsigned char) {
+        auto& out=*static_cast<Result*>(queue);
+        ++out.writes;
+        out.type=type;
+    };
+    auto enqueue=[&](bool allowed) {
+        Removal::append(record,&result,18,32,1,0,queuePC,[&](unsigned char raw) {
+            ++result.checks;
+            return allowed && raw==255;
+        });
+    };
+    {
+        Removal frame(base,steam,manager,18,32);
+        Removal::observe(grid,18,32,255,readPC);
+        enqueue(true);
+        enqueue(true);
+        VERIFY(result.checks==1 && result.writes==1 && result.type==255);
+    }
+    result={};
+    {
+        Removal frame(base,steam,manager,18,32);
+        Removal::observe(grid,18,32,255,readPC);
+        enqueue(false);
+        VERIFY(result.checks==1 && !result.writes);
+    }
+    result={};
+    {
+        Removal frame(base,steam,manager,18,32);
+        Removal::observe(grid,19,32,255,readPC);
+        enqueue(true);
+        VERIFY(!result.checks && !result.writes);
+    }
+    {
+        Removal frame(base,steam,manager,18,32);
+        Removal::observe(grid,18,32,0,readPC);
+        enqueue(false);
+        VERIFY(!result.checks && result.writes==1 && result.type==1);
+    }
+    return 0;
+}
+
 // No source callback, archive callback or ModID. Only the loader sorts
 // delimit generations. The registry pointer is an opaque fixture identity.
 static int fixedCatalog(nmb_test::OfflineImage& file,bool steam) {
     auto base=file.base;
     VERIFY(es::prepare(nullptr,steam,base) && ea::live::prepare(nullptr,steam,base));
+    VERIFY(fixedTreeRemoval(base,steam)==0);
+    const auto festivalReader=base+(steam?0x227c310:0x2278960);
+    VERIFY(nmb::festivals::MaskRead::matches(festivalReader,steam) &&
+           !nmb::festivals::MaskRead::matches(festivalReader,!steam));
     VERIFY(!es::Catalog::makeFixed(base,!steam,NMB_SOURCE_SOCKETS) &&
            !es::Catalog::makeFixed(base,steam,NMB_SOURCE_ALL));
     for (uint32_t modeId=1;modeId<=4;++modeId) {
