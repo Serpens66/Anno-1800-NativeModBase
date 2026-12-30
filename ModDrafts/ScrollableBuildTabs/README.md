@@ -1,6 +1,8 @@
 # Scrollbare Baumenü-Reiter (30.12.2026)
 
-Statt die Reiter immer schmaler zu machen, zeigt das Baumenü höchstens 7 Reiter in fast voller Größe (93 % Breite). Weitere erreicht man über Pfeile links und rechts. **Version 1.0 liegt fertig im Ordner [Scrollable Construction Tabs (Serp)](<Scrollable Construction Tabs (Serp)/>). Sie ist im Einzelspieler und kurz im Mehrspieler getestet, aber weder installiert noch veröffentlicht.**
+Das Baumenü zeigt bis zu 17 Reiter ohne Blättern: Der offene Reiter behält Symbol und Namen, geschlossene werden ab 8 Reitern schmaler und zeigen ihren Namen als Tooltip. Erst ab 18 Reitern wird geblättert.
+
+**Version 1.1 ist gebaut und nur offline geprüft, der Spieltest steht aus.** Version 1.0 (höchstens 7 Reiter, 93 % Breite, danach blättern) war im Einzelspieler und kurz im Mehrspieler getestet. Der Mod liegt im Ordner [Scrollable Construction Tabs (Serp)](<Scrollable Construction Tabs (Serp)/>) und ist weder installiert noch veröffentlicht.
 
 ## Anlass
 
@@ -15,20 +17,29 @@ Statt die Reiter immer schmaler zu machen, zeigt das Baumenü höchstens 7 Reite
 
 ## Änderungen
 
-| Datei | Änderung |
-| --- | --- |
-| `eff2372a-9b6d-44c8-8b18-fb143d7f338f` (ersetzt Original) | `VisibleItemCount` 100 -> 7, Leiste auf 93 % Breite, zwei Pfeile, 6 Hilfswerte, ein Ereignis, 11 neue Verknüpfungen |
-| `e43adeb6-1ff5-5f83-8832-3ec135af72c3` (neu) | Pfeil, halbhohe Kopie des Blätterknopfs `867c89f9` |
+Dateien, Breitenformel, Tooltip und Kennungen stehen in [TECHNICAL-DETAILS.md](<../../../Anno-1800-Mods/WorkInProgress-Mods/Scrollable Construction Tabs (Serp)/TECHNICAL-DETAILS.md>). Weiterhin wird nur eine Originaldatei ersetzt (`eff2372a`). Liste und Reiter sind eigene Kopien, weil die Konsolen-Oberfläche die Originalliste mitbenutzt.
 
-Ein Klick verschiebt um einen Reiter. Der linke Pfeil erscheint bei `FirstVisibleIndex > 0`, der rechte bei `TotalItemCount > FirstVisibleIndex + 7`. Mit 7 oder weniger Reitern fehlen die Pfeile. Die 93 % schaffen den Platz für sie: Zwischen den Umschaltknöpfen am Rand sind nur 913 Einheiten frei. Ändert sich die Zahl der Reiter, springt die Leiste an den Anfang.
+## Testplan für 1.1
+
+`tools/gametest.py` baut eine Testmod mit 20 Reitern in der Alten Welt, 8 in der Neuen Welt und je 11 in Arktis und Enbesa. Ob alle 20 Kategorien in der Alten Welt erscheinen, ist noch nicht geprüft.
+
+1. Start ohne Hängen, Protokoll ohne Oberflächenfehler.
+2. Ohne Testmod: höchstens 7 Reiter, 128 breit wie im Original.
+3. Mit 8 und 11 Reitern: Breite der geschlossenen Reiter, Klick und Hervorhebung genau an den Rändern zweier Nachbarn.
+4. Anderen Reiter öffnen: Die übrigen rücken nach, ohne Lücke oder Überlappung.
+5. Tooltip: richtige Höhe und Mitte, vor allen anderen Elementen, kein zweiter Tooltip des Spiels. Schnell über mehrere Reiter fahren, klicken, Menü schließen, Reiter per Taste wechseln: Er darf nie stehen bleiben.
+6. Mit 20 Reitern: Pfeile, Mausrad, offener Reiter außerhalb des sichtbaren Bereichs.
+7. Danach kurz zusammen mit UI Merge.
+
+Am unsichersten ist Punkt 5: Die Mitte des Tooltips kommt aus der Position des Reiters in der Liste. Kein Originalbeispiel belegt, dass sie die mittige Ausrichtung schon enthält. Wäre der Tooltip gleichmäßig versetzt, muss nur diese Rechnung angepasst werden.
 
 ## Offline geprüft
 
-- Beide Dateien lassen sich lesen und stabil neu schreiben. Die Toolbox findet keine neuen inneren Fehler.
-- Im Baumenü sind nur zwei Originalwerte geändert, die Anzahl und die Breite der Leiste. Alle 130 alten Verknüpfungen und die Animationsziele sind gleich geblieben.
+- Alle vier Dateien lassen sich lesen und stabil neu schreiben. Die Toolbox findet keine neuen inneren Fehler.
+- `tools/simulate.py` rechnet die Verknüpfungen der fertigen Dateien mit 1 bis 25 Reitern nach: Alle Breiten passen zwischen die Umschaltknöpfe, Pfeile und Blättern stimmen, der Tooltip verschwindet in allen nachgestellten Fällen. `out/preview-1.1.png` (nur lokal) zeigt die gerechneten Breiten als Schema.
 - Die Toolbox meldet für den Klang der Pfeile denselben Hinweis (`end_placed_component`) wie für den Blätterknopf im unveränderten Original.
 
-## Im Spiel geprüft
+## Im Spiel geprüft (Version 1.0)
 
 30.12.2026, Ubisoft 34203, Einzelspieler, mit 4 bis 13 Reitern:
 
@@ -55,4 +66,4 @@ Der Entwurf eignet sich als echter Testfall für [UiMerge](../UiMerge/README.md)
 
 Das Bauskript liegt jetzt eigenständig beim Mod im Repo: [source/build.py](<../../../Anno-1800-Mods/WorkInProgress-Mods/Scrollable Construction Tabs (Serp)/source/build.py>). Vorgehen, Aufruf und Fallen stehen auf Englisch in [TECHNICAL-DETAILS.md](<../../../Anno-1800-Mods/WorkInProgress-Mods/Scrollable Construction Tabs (Serp)/TECHNICAL-DETAILS.md>).
 
-`modinfo.json` und `changelog.txt` werden dort von Hand gepflegt. Die Kopie des Mods in diesem Ordner nutzen die Tests von UiMerge, sie lässt sich über das dritte Argument des Skripts mit aktualisieren. `tools/gametest.py` baut eine Testmod mit 8 bis 13 Reitern je Region.
+`modinfo.json` und `changelog.txt` werden dort von Hand gepflegt. Die Kopie des Mods in diesem Ordner nutzen die Tests von UiMerge, sie lässt sich über das dritte Argument des Skripts mit aktualisieren. Die Testmod beschreibt der Testplan oben.

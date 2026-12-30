@@ -49,9 +49,9 @@ expect('other kind of file', V, [edit(setf(n1, 'Position', P1)), next(v for v in
 s = (drafts / 'ScrollableBuildTabs/Scrollable Construction Tabs (Serp)/data/ui/studio/generated' / BAR).read_bytes()
 def three(r): setf(n1, 'Position', P1)(r); rebind(41)(r); swap(r)
 for tag, mods in ('scroll first', [s, edit(three)]), ('scroll last', [edit(three), s]):
-    expect(tag, V, mods, [], lambda r, _: len(B(r)['objs']) == len(B(phoenixread.load(s, S18).m_root)['objs']) and len(z(r)) == 30 and field(named(r, n1), 'Position')['raw'] == P1 and field(named(r, 'ConstrBarTabList'), 'PropertyValues') is not None)
+    expect(tag, V, mods, [], lambda r, _: len(B(r)['objs']) == len(B(phoenixread.load(s, S18).m_root)['objs']) and len(z(r)) == 32 and field(named(r, n1), 'Position')['raw'] == P1 and field(named(r, 'ConstrBarTabList'), 'PropertyValues') is not None)
 def move(i): return lambda r: field(z(r)[i], 'Position').__setitem__('raw', struct.pack('<3f', i, i, 0))      # names repeat
 many = [edit(move(i)) for i, o in enumerate(z(phoenixread.load(V, S18).m_root)[:8])]
-expect('nine mods', V, many + [s], [], lambda r, _: all(field(next(q for q in z(r) if q['guid'] == o['guid']), 'Position')['raw'] == struct.pack('<3f', i, i, 0) for i, o in enumerate(z(phoenixread.load(V, S18).m_root)[:8])) and len(z(r)) == 30)
-expect('scroll in the middle', V, [edit(setf(n1, 'Position', P1)), s, edit(setf(n1, 'Position', P2))], ['value'], lambda r, _: field(named(r, n1), 'Position')['raw'] == P2 and len(z(r)) == 30)
+expect('nine mods', V, many + [s], [], lambda r, _: all(field(next(q for q in z(r) if q['guid'] == o['guid']), 'Position')['raw'] == struct.pack('<3f', i, i, 0) for i, o in enumerate(z(phoenixread.load(V, S18).m_root)[:8])) and len(z(r)) == 32)
+expect('scroll in the middle', V, [edit(setf(n1, 'Position', P1)), s, edit(setf(n1, 'Position', P2))], ['value'], lambda r, _: field(named(r, n1), 'Position')['raw'] == P2 and len(z(r)) == 32)
 print('all good' if ok else 'PROBLEMS'); sys.exit(not ok)
