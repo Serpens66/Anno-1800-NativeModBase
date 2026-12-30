@@ -148,7 +148,7 @@ Alle Regel-Hooks bilden eine Gruppe. Fehlt einer, bleibt alles aus. Produktionsk
 | 17 weitere im neuen Code (0.5.0) | 14 erkannt, die anderen drei ändern das Verhalten nicht |
 | 12 weitere im neuen Code (0.6.0) | 12 erkannt |
 | 12 weitere im neuen Code (0.7.0) | 12 erkannt |
-| Alle 94 Tests von Mod und Host (0.7.0 mit Host 0.17.0) | Bestanden |
+| Alle 94 Tests von Mod und Host (0.7.0 mit Host 0.18.0) | Bestanden |
 | Regeln werden dem Mehrspieler-Abgleich gemeldet | Bestanden |
 
 Der Host war NativeModBase 0.17.0 mit [`mods.active.v1`](../../NativeModBase/docs/active-mods.md).
@@ -250,8 +250,23 @@ Gemessen am 30.12.2026 im Einzelspieler, Kopie eines sehr großen Spielstands (A
 
 Der eigene Code brauchte höchstens etwa 45 ms je 10 Sekunden. Der Rest ist der Aufruf über NativeModBase, außerhalb des Spiels mit rund 0,1 µs gemessen und hochgerechnet. Bildrate mit und ohne Mod wurde nicht verglichen.
 
+
+Mehrspieler mit Upgrades, Bäumen und Schienen am 30.12.2026, zwei Rechner, getrennte Teams, Ubisoft, NativeModBase 0.18.0. Die ersten vier Zeilen liefen mit einer Testvariante ohne Menü- und Vorschaufilter, damit verbotene Befehle wirklich gesendet werden. Die übrigen liefen nach gemeinsamem Neuladen mit der normalen Fassung.
+
+| Test | Ergebnis |
+|---|---|
+| Verbotener und erlaubter Baum, von beiden Rechnern | Verbotener auf beiden Rechnern abgelehnt, erlaubter auf beiden angenommen |
+| Verbotene Schiene, von beiden Rechnern | Auf beiden Rechnern abgelehnt, nichts gebaut, kein Material verbraucht |
+| Rückstufung von Wohnhäusern, von beiden Rechnern | Verbotene auf beiden Rechnern abgelehnt, erlaubte ausgeführt |
+| Upgrade vom Bauern- zum Arbeiterhaus verboten, Kontor-Upgrade erlaubt | Verbotenes schon beim Absender abgelehnt, der andere Rechner bekam keinen Befehl zu sehen. Erlaubtes von beiden Rechnern ausgeführt |
+| Partie mit geänderten Regeln gemeinsam neu laden | Beitritt ohne Mod-Hinweis, neue Regeln gelten |
+| Nächste Kontorstufe verboten, von beiden Rechnern | Kein Upgrade |
+| Schienen nur auf einer Insel erlaubt (`path=`) | Dort gebaut, auf der Insel des Mitspielers nicht auswählbar |
+
+Viermal wurden alle Spielobjekte beider Rechner zur selben Spielzeit verglichen, zuletzt 6126. Es gab nie einen Unterschied, keine Desync-Meldung und `shared_faults=0`. Straßen und Schienen sind in diesem Vergleich nicht enthalten. Hochhaus-Upgrades blieben ohne Aussage, weil auch das erlaubte nicht ausgeführt wurde.
+
 ## Offen
 
 - Steam-Version im Spiel
-- Mehrspieler: längere Partien, Upgrades, Bäume und Schienen
+- Mehrspieler: längere Partien, Hochhäuser, Mitspieler im selben Team mit Upgrades, Bäumen und Schienen
 - Der Spielstand merkt sich die Regeln nicht. Ohne Mod gilt wieder Vanilla

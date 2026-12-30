@@ -191,7 +191,7 @@ The receivers for streets (`13A70E0`, message `C093F3FD`) and trees (`13A6DF0`, 
 
 `B41A40` is reached only from the sender's side (`B25260`, `B44310`). It is no substitute for a check in the execution functions.
 
-A run with two computers confirmed it for buildings and streets, see [live results](#live-results). Trees, upgrades and rails were not part of that run.
+A run with two computers confirmed it for buildings and streets, see [live results](#live-results). A later run covered trees, rails, downgrades and upgrades.
 
 ## Participants
 
@@ -246,6 +246,18 @@ Later on 30.12.2026, same build:
 | `23C1390` | With a false result for a denied farmhouse, the button in its blueprint window is grey. The button of an allowed warehouse blueprint stays active |
 | `B41A40`, `8C04E0` | A saved stamp with allowed and denied buildings: denied parts have a red preview, only the allowed building is placed. In a session without a denial the whole stamp is placed |
 | Two players in one team | Same island, money and menu. A warehouse built by either player appears for both. No desync message in either log during a few minutes |
+
+Two computers, separate teams, 30.12.2026, NativeModBase 0.18.0, menu and preview filters switched off, each refusal logged on each computer:
+
+| Entry | Result |
+|---|---|
+| `8CF2C0`, trees | A denied tree from either side was refused on both computers. An allowed tree from either side was accepted on both |
+| `7BEC30`, rails | A denied rail from either side was refused on both computers. Nothing was built, no material was used |
+| `C18B80`, downgrade | A denied residence downgrade from either side was refused on both computers. An allowed one was carried out |
+| `D14580`, upgrade | A denied residence upgrade was refused on the sender only, and the other computer logged no call for it. The script command therefore seems to check before it sends. An allowed harbour upgrade from either side was carried out |
+| `C18C50`, skyscrapers | No result. The allowed upgrade was not carried out either |
+
+All game objects (identity, GUID, owner, position) of both computers matched at the same game time, up to 6126 objects, also after a joint reload with changed rules. Streets and rails are not part of that list. Neither log had a desync message.
 
 ## Limits
 
