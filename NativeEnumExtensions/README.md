@@ -2,7 +2,7 @@
 
 ## Fixed slots
 
-Start with the [modder guide](modding.md) for installation, the activation log, XML examples for all fourteen categories and save precautions. The historical registration examples at the end of this file apply only to earlier builds.
+Start with the [modder guide](modding.md) for installation, the activation log, XML examples for all fourteen categories and save precautions. The [acceptance matrix](acceptance.md) separates earlier gameplay, offline tests and remaining checks for each category. The historical registration examples at the end of this file apply only to earlier builds.
 
 Experimental single-player module for Ubisoft 34203 and Steam 34201. Use the matching [host](../NativeModBase/README.md#enum-extensions-and-socket-support) on every load. Test on copies of Vanilla saves. Saves from the earlier demo and dynamic builds have no migration path. The current module ignores `enums.xml`.
 

@@ -19,6 +19,8 @@ Use a name such as `Mod21` directly in your XML. Choose the category by what you
 | [Group quests in the tracker](#quest-groups) | QuestTrackerCategory | Mod1–Mod116 | 116 | `enum.quests.fixed.v1` |
 | [Group quests in the book](#quest-groups) | QuestBookCategory | Mod1–Mod115 | 115 | `enum.quests.fixed.v1` |
 
+See the [acceptance matrix](acceptance.md) for the evidence and remaining limits of each category.
+
 ## Before loading a save
 
 1. Close the game. With the [ASI loader](../ASILoader/README.md) set up, install the matching [host](../NativeModBase/README.md#enum-extensions-and-socket-support) in `scripts/NativeModBase.asi` and the module in `NativeModBase/modules/NativeEnumExtensions.dll`, relative to `Anno1800.exe`. NativeFixes is optional.
@@ -177,7 +179,7 @@ The first visit creates a menu from the installed defaults. With the matching ho
 
 This pass updates the in-memory copy. Save normally to keep changes. If validation or the size check fails, the entire previous record survives. The repair rules and record exchange have been tested offline. Availability of the menu data at load time still needs an in-game check.
 
-The regular build retained edited menus in Mod4 and allowed construction from a restored pin in Mod27 after switching sessions. An autosave retained the new house. The wheel can appear in the upper left despite correct saved coordinates. This also happened in a control without the loader. Stored commuter IDs alone do not prove workforce transfer. See the [regional examples and test limits](README.md#fixed-region-on-ubisoft-34203).
+The regular build retained edited menus in Mod4 and allowed construction from a restored pin in Mod27 after switching sessions. An autosave retained the new house. The wheel can appear in the upper left despite correct saved coordinates. This also happened in a control without the loader. Stored commuter IDs alone do not prove workforce transfer. The [five inspected saves](region-forest-checks.md#follow-up-on-the-14-changes-and-missing-regional-cases) had no connected areas or construction AI entries in the additional region. See the [regional examples and test limits](README.md#fixed-region-on-ubisoft-34203).
 
 ## Festivals
 
@@ -211,7 +213,7 @@ The regional list controls the weighted draw. An explicit quest action with `<Fe
 </ConditionFestival>
 ```
 
-In the regular Ubisoft build, accelerated happiness ticks triggered Mod7 in Mod4 and Mod1 in the Old World. Both survived loading. In a separate test, the quest started Mod1 even in Mod4. The Mod1 condition fired, while the Mod7 condition waited through a save, reload and stop until a new draw selected Mod7. The banner used the configured name. The tooltip used the first effect. Normal expiry and stadium gameplay remain untested.
+In the regular Ubisoft build, accelerated happiness ticks triggered Mod7 in Mod4 and Mod1 in the Old World. Both survived loading. In a separate test, the quest started Mod1 even in Mod4. The Mod1 condition fired, while the Mod7 condition waited through a save, reload and stop until a new draw selected Mod7. The banner used the configured name. The tooltip used the first effect. Normal expiry and stadium gameplay remain untested. The next eligible update checks the happiness pool. A displayed zero alone does not establish that the festival ended. The three stadium events last ten minutes each. Their follow-up festivals use the respective 20, 30 or 40 minute cooldown. See the [timer and reward checks](festival-checks.md).
 
 In the private Ubisoft test, the regional draw selected Mod7 in Mod4. The bonus and effect survived loading, then the festival could be stopped. Mod1 in the Old World retained its effect after removal and reactivation of the content mod. Both examples reuse effect 141896, so the stock tooltip shows Beer Festival even with a different name. See [FestivalType checks and remaining limits](README.md#fixed-festivaltype) for the distinction between triggering a draw and reaching the happiness threshold naturally.
 
@@ -422,6 +424,8 @@ Replace the example global with your own unique name. Keep the listener short an
 | `difficulty.get("StartCredits")` | The active index and generation, or `nil` and a diagnostic. The [Vanilla example](#identify-a-difficulty-choice) explains the difference between positions and saved IDs. |
 
 Use the exact XML spelling. The script lists the 31 direct Vanilla names it can read. `ThirdParty` and `DifficultyPreset` have no direct index here. An old save without a recorded ModN selection returns `nil`. Do not replace it silently with the current default. The stored indices share the module record with Region menus. An event does not guarantee that your own Lua effects run before the first autosave.
+
+**Using LuaExtension v17 as well?** Subscribe to `difficulty.onGameLoaded` for work that needs the selection. The two providers can become ready in either order. If `ext.game.onStart` arrives first, a difficulty snapshot may still be unavailable. Returning from the title screen can send `Resumed=true` to the LuaExtension listener without a new difficulty generation. Avoid applying the same one-time effect from both listeners. The [offline integration test](../ModDrafts/EnumLab/tools/difficulty_lua.lua) exercises both orderings with simulated game events.
 
 ## Controls using existing names
 
