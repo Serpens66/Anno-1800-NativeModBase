@@ -1,0 +1,134 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <cwchar>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+// Decisions without any access to the game, so that tests can cover them.
+namespace ui {
+// New CompareOperator values. Vanilla only knows 0 to 5.
+enum { Exists = 10, Missing = 11 };
+enum { Boolean = 0, Integer = 1, Float = 2 };
+inline constexpr double FloatLimit = 16777216.0; // 2^24, integers above lose digits in a float
+
+template<class C> std::basic_string_view<C> trim(std::basic_string_view<C> text) {
+    auto space = [](C c) { return c == ' ' || (c >= '\t' && c <= '\r'); };
+    while (!text.empty() && space(text.front())) text.remove_prefix(1);
+    while (!text.empty() && space(text.back())) text.remove_suffix(1);
+    return text;
+}
+
+// Position of " vs " outside of all [ ] of a condition.
+inline bool comparesTwo(std::string_view condition) {
+    int depth = 0;
+    for (size_t i = 0; i < condition.size(); ++i) {
+        if (condition[i] == '[') ++depth;
+        else if (condition[i] == ']') --depth;
+        else if (!depth && condition.compare(i, 4, " vs ") == 0) return true;
+    }
+    return false;
+}
+
+template<class T> bool compare(int operation, T left, T right) {
+    switch (operation) {
+    case 0: return left == right;
+    case 1: return left != right;
+    case 2: return left < right;
+    case 3: return left <= right;
+    case 4: return left >= right;
+    case 5: return left > right;
+    }
+    return false;
+}
+
+// The whole text must be a number. Vanilla accepts a numeric prefix.
+inline std::optional<double> number(std::wstring_view text) {
+    text = trim(text);
+    if (text.empty() || text.size() > 63 || text.find_first_not_of(L"0123456789+-.eE") != text.npos) return {};
+    wchar_t buffer[64];
+    std::copy(text.begin(), text.end(), buffer);
+    buffer[text.size()] = 0;
+    wchar_t* end{};
+    const double value = std::wcstod(buffer, &end);
+    if (end != buffer + text.size() || !std::isfinite(value)) return {};
+    return value;
+}
+
+inline std::optional<bool> truth(std::wstring_view text) {
+    text = trim(text);
+    if (text == L"true" || text == L"True") return true;
+    if (text == L"false" || text == L"False") return false;
+    if (const auto value = number(text)) return *value != 0;
+    return {};
+}
+
+// "<left> vs <right>" as already evaluated by the game. No result means: do
+// not show the element, like an unusable value in Vanilla.
+inline bool compareTwo(std::wstring_view text, int resultType, int operation) {
+    const auto split = text.find(L" vs ");
+    // An empty value on one side leaves no usable separator or an empty part.
+    if (split == text.npos) return false;
+    const auto left = text.substr(0, split), right = text.substr(split + 4);
+    if (resultType == Boolean) {
+        const auto a = truth(left), b = truth(right);
+        return a && b && compare<int>(operation, *a, *b);
+    }
+    const auto a = number(left), b = number(right);
+    if (!a || !b) return false;
+    if (resultType == Integer) return compare(operation, std::trunc(*a), std::trunc(*b));
+    // Same precision as the game, otherwise 0.1 from two sources can differ.
+    if (resultType == Float) return compare(operation, static_cast<float>(*a), static_cast<float>(*b));
+    return false;
+}
+
+// Exact value of an argument that a float cannot hold.
+inline std::optional<double> largeInteger(std::wstring_view text) {
+    if (text.size() < 8) return {};
+    const auto value = number(text);
+    if (!value || std::trunc(*value) != *value || std::fabs(*value) < FloatLimit || std::fabs(*value) > 9007199254740992.0) return {};
+    return value;
+}
+
+struct MapEntry { float validFrom; uint32_t asset; };
+static_assert(sizeof(MapEntry) == 8);
+
+// The table must still describe exactly these entries.
+inline bool describes(const std::vector<double>& exact, const MapEntry* entries, size_t count) {
+    if (exact.size() != count) return false;
+    for (size_t i = 0; i < count; ++i) if (static_cast<float>(exact[i]) != entries[i].validFrom) return false;
+    return true;
+}
+// Vanilla order: the first entry always matches, a later one ends the search
+// as soon as its ValidFrom is above the value.
+inline uint32_t findAsset(const std::vector<double>& exact, const MapEntry* entries, double value) {
+    uint32_t asset = 0;
+    for (size_t i = 0; i < exact.size() && (i == 0 || value >= exact[i]); ++i) asset = entries[i].asset;
+    return asset;
+}
+
+struct Ship { uint64_t id; void* object; uint16_t task, armed, extra, unused; };
+static_assert(sizeof(Ship) == 24);
+struct View {
+    int filter = 0; // all, trade ships, military ships
+    int order = 0;  // game order, ship type, name
+    void next(bool changeOrder) { int& value = changeOrder ? order : filter; value = (value + 1) % 3; }
+    bool standard() const { return !filter && !order; }
+    // Text shown on the selected tab. Two vanilla texts, the others are in the mod.
+    uint32_t label() const {
+        static constexpr uint32_t text[3][3]{{0, 1500006160, 1500006161}, {24938, 1500006162, 1500006163}, {24937, 1500006164, 1500006165}};
+        return text[filter][order];
+    }
+};
+// Number of ships that stay. Their order does not change.
+inline size_t keepArmed(Ship* ships, size_t count, int filter) {
+    if (!filter) return count;
+    return static_cast<size_t>(std::stable_partition(ships, ships + count,
+        [=](const Ship& ship) { return ship.armed == filter - 1; }) - ships);
+}
+}

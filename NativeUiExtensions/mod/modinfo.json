@@ -1,0 +1,20 @@
+{
+  "Version": "0.1.0",
+  "ModID": "NativeUiExtensions_Serp",
+  "IncompatibleIds": null,
+  "ModDependencies": null,
+  "LoadAfterIds": null,
+  "Category": {
+    "English": "User Interface",
+    "German": "Oberfläche"
+  },
+  "ModName": {
+    "English": "Native UI Extensions (Serp)",
+    "German": "Native UI Extensions (Serp)"
+  },
+  "Description": {
+    "English": "Requires an ASI loader and NativeModBase 0.14.0 or newer.\nShip list: click the open tab again to switch between all, trade and military ships. Shift+click changes the order.\nFor modders: infotip conditions can compare two functions and check whether a property exists, infotip grids use their Columns value, and AssetForValue works with ValidFrom values up to 2147483647.",
+    "German": "Benötigt einen ASI Loader und NativeModBase 0.14.0 oder neuer.\nSchiffsliste: Ein weiterer Klick auf den geöffneten Reiter wechselt zwischen allen Schiffen, Handels- und Kriegsschiffen. Umschalt+Klick ändert die Sortierung.\nFür Modder: Infotip-Bedingungen können zwei Funktionen vergleichen und prüfen, ob eine Eigenschaft existiert, Infotip-Raster nutzen ihren Columns-Wert, und AssetForValue funktioniert mit ValidFrom-Werten bis 2147483647."
+  },
+  "CreatorName": "Serp"
+}

@@ -396,3 +396,13 @@ The paired [ThirdParty mask and candidate tests](../reverse-engineering/enum-pro
 - [Festival row copies and outer archive](../reverse-engineering/enum-profile-comparison.md#festival-row-copies-and-outer-archive) checks the two owned vectors and numeric archive forms on both builds.
 - [AreaFestivalManager active type](../reverse-engineering/enum-profile-comparison.md#areafestivalmanager-active-type) traces the numeric field and checks 12 values through the original FileDB helper on both builds.
 - [Festival condition and display paths](../reverse-engineering/enum-profile-comparison.md#festival-condition-and-display-paths) covers the area predicate, name and icon reads, switch targets and five scaled accesses on both builds.
+
+## InfoTip layouts (2026-12-30)
+
+[InfoTip layouts](../reverse-engineering/infotip-layouts-20261230.md) covers the export reader, condition evaluation, all 20 element types and their enums. It also covers the UI templates that decide whether Columns, styles and backgrounds have an effect, and why object results through SessionGameObject fail. The central tables match on Ubisoft and Steam. There is no new game test.
+
+## Ship list views (2026-12-30)
+
+[Ship list views](../reverse-engineering/ship-list-views-20261230.md) covers the shared record filter behind the PC list and the console ship menu. The order of the records is open. There is no game test.
+
+[UI extension hook points](../reverse-engineering/ui-extensions-20261230.md) covers condition comparison, ValueAssetMap loading and lookup, and the PC ship list click on both builds. Checked with mapped images on both builds and in one Ubisoft single player test. Multiplayer is open.

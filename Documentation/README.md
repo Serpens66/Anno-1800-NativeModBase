@@ -16,6 +16,9 @@ Public entry points: [repository](https://github.com/Serpens66/Anno-1800-NativeM
 | Task | Entry |
 | --- | --- |
 | Construction menu, placement and build admission by region, session or island | [Decision points and scope](reverse-engineering/construction-menu-scope-20261224.md), [streets, upgrades, blueprints and other paths](reverse-engineering/construction-build-paths-20261224.md), [island identity](reverse-engineering/island-identity-20261224.md) |
+| InfoTip layouts: file reader, conditions, element types and enums | [Native contract and UI classes](reverse-engineering/infotip-layouts-20261230.md) |
+| Hook points for infotip conditions, ValueAssetMap and the PC ship list | [Contracts on both builds](reverse-engineering/ui-extensions-20261230.md) |
+| Ship lists: PC tabs, console type and task filters | [Shared ship records and list functions](reverse-engineering/ship-list-views-20261230.md) |
 | Active mods and checksum in the multiplayer lobby | [Shared list, join popup and ready gate](reverse-engineering/multiplayer-mod-match-20261225.md) |
 | Trigger activation and multiplayer sync checks | [NonNetwork condition inventory](reverse-engineering/nonnetwork-conditions.md), [delivery of all 27 events](reverse-engineering/nonnetwork-event-delivery.md) and [SessionLeave](reverse-engineering/session-leave-conditions.md) |
 | Both danger state changes, removal and actual post-load callbacks | [Idle/upgrade/diplomacy transitions, reconstruction and grid generation](reverse-engineering/combat-danger-lifecycle-20261216.md) |

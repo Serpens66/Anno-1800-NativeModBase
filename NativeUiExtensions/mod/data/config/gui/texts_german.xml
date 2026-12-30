@@ -1,0 +1,28 @@
+<ModOps>
+  <ModOp Type="add" Path="/TextExport/Texts">
+    <Text>
+      <GUID>1500006160</GUID>
+      <Text>Alle: Typ</Text>
+    </Text>
+    <Text>
+      <GUID>1500006161</GUID>
+      <Text>Alle: Name</Text>
+    </Text>
+    <Text>
+      <GUID>1500006162</GUID>
+      <Text>Handel: Typ</Text>
+    </Text>
+    <Text>
+      <GUID>1500006163</GUID>
+      <Text>Handel: Name</Text>
+    </Text>
+    <Text>
+      <GUID>1500006164</GUID>
+      <Text>Krieg: Typ</Text>
+    </Text>
+    <Text>
+      <GUID>1500006165</GUID>
+      <Text>Krieg: Name</Text>
+    </Text>
+  </ModOp>
+</ModOps>

@@ -1,0 +1,8 @@
+<ModOps>
+  <!-- The PC interface always showed two columns and ignored this field. The new
+       grid template of this mod reads it. These Vanilla grids were made for the
+       console interface and keep their usual look on PC with the value 2. -->
+  <ModOp Type="replace" Path="//InfoTipData[Guid='25443' or Guid='500460' or Guid='500544' or Guid='500931' or Guid='502064' or Guid='10000117' or Guid='10000118']//InfoElement[ElementType='10']/Columns">
+    <Columns>2</Columns>
+  </ModOp>
+</ModOps>
