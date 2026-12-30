@@ -3,12 +3,13 @@
 -- Errors: functions return nil and a message. Only a wrong event name or a missing requirement raises an error.
 if g_LuaExt_Serp and g_LuaExt_Serp.version then return g_LuaExt_Serp end   -- keep one set of subscriptions on reload
 
-local ext = { version = 16 }
+local ext = { version = 17 }
 local pack, unpack = string.pack, string.unpack
 
 function ext.on_error(where, message)   -- replace it to use your own log
     print("[LuaExt] " .. where .. ": " .. tostring(message))
 end
+local forget = {}   -- functions that drop what belongs to the game that has just ended. Lua itself survives loading
 
 ----------------------------------------------------------------------
 -- DLL
@@ -27,7 +28,7 @@ local function load_dll()
         local found = {}
         for _, name in ipairs{ "ext_info", "ext_write", "ext_call", "ext_read", "ext_watch", "ext_event", "ext_objects",
             "ext_text", "ext_peers", "ext_send", "ext_look", "ext_context", "ext_owner",
-            "ext_popup", "ext_label", "ext_notify", "ext_route", "ext_quiet", "ext_spawn", "ext_notice", "ext_trigger" } do
+            "ext_popup", "ext_label", "ext_notify", "ext_route", "ext_quiet", "ext_spawn", "ext_notice", "ext_trigger", "ext_game" } do
             local f, why = package.loadlib(path, name)
             if not f then found = nil reasons[#reasons + 1] = path .. ": " .. tostring(why):gsub("%s+$", "") break end
             found[name] = f
@@ -832,6 +833,7 @@ local function hex_escape(v) return (v:gsub("[^A-Za-z0-9_.-]", function(c) retur
 local function hex_unescape(v) return (v:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)) end
 local receivers, sequence, incoming = {}, 0, {}
 local PART, MAX_PARTS = 3700, 16
+forget[#forget + 1] = function() incoming = {} end
 -- callback(data, info), info = { peer, participant, mine, random }. One callback per name.
 -- Runs in the same tick on every computer that has registered the name. A new callback replaces the old one.
 function mp.receiver(name, callback)
@@ -955,6 +957,7 @@ end
 
 -- Character notifications: portrait, text and buttons with an icon. cards: those Lua still has to look after.
 local cards, card_key = {}, 0
+forget[#forget + 1] = function() cards = {} end
 local listen                            -- see ext.popup
 local function card_error(why) pcall(ext.on_error, "notify", why) end
 -- A savegame keeps open notifications, but neither their text nor their functions. Closes those nobody looks after
@@ -1372,6 +1375,7 @@ local function run_route(numbers, name, only_check)
         or status == -6 and "unexpected data in the game" or REASONS[status] or REASONS[-2]
 end
 local waiting, ticket = {}, 0
+forget[#forget + 1] = function() waiting = {} end
 local function send_route(action, id, route, done)
     if done ~= nil and type(done) ~= "function" then return nil, "done must be a function" end
     local ok, numbers, name = pcall(route_request, action, id, route)
@@ -1463,6 +1467,7 @@ local function run_spawn(numbers, only_check)
     return nil, status == 0 and SPAWN_REASONS[answer] or status == -6 and "unexpected data in the game" or REASONS[status] or REASONS[-2]
 end
 local ordered, order = {}, 0
+forget[#forget + 1] = function() ordered = {} end
 function ext.objects.spawn(o, done)
     if done ~= nil and type(done) ~= "function" then return nil, "done must be a function" end
     local ok, numbers = pcall(spawn_request, o)
@@ -1853,10 +1858,12 @@ function ext.trigger()
 end
 
 local pump   -- see ext.popup
+local look_for_game, hook_leaving   -- see ext.game
 local tick, reported = 0, 0
 ext.lost = 0   -- events dropped because more than 4096 were waiting
 -- Delivers waiting events. Runs by itself every game tick, more often is harmless.
 function ext.poll()
+    look_for_game()                     -- first, so that a mod is set up before the events arrive
     pump()
     if dll then close_leftovers() end
     if not next(lists) then return end
@@ -1901,6 +1908,7 @@ function ext.start()
             coroutine.yield()
         end
     end, "Serp_LuaExt_NoStopGameLeft_" .. mine)   -- the name keeps Serp's StopAllThreads away
+    hook_leaving()
     -- Coroutines can be lost when a game is loaded
     if not hooked and event and event.OnSessionEnter then
         hooked = true
@@ -1915,6 +1923,7 @@ local popup = {}
 ext.popup = popup
 local HEADER, MAX_BUTTONS = 1500009980, 3   -- then text and buttons, as in assets.xml and luaext.c. The game shows no more.
 local waiting, shown = {}, nil
+forget[#forget + 1] = function() waiting, shown = {}, nil end
 local function popup_done(button)
     local p = shown
     shown = nil
@@ -1948,7 +1957,8 @@ function listen()
     table.insert(frames, pump)
 end
 -- { Header, Text, Buttons = { "Yes", "No" }, OnClose = function(button) end } -> true, or nil and the reason
--- button: its number, or nil if the window vanished without one, for example because a game was loaded.
+-- button: its number, or nil if the window vanished without one, for example because the session changed.
+-- Not called any more once the game has been left.
 -- Several windows wait for each other. OnClose runs on this computer only: change the world with ext.mp.send.
 function popup.show(p)
     if type(p) ~= "table" then return nil, "needs a table" end
@@ -1972,6 +1982,128 @@ function popup.show(p)
 end
 -- Called by the buttons in assets.xml, on the computer where the button was clicked
 function popup.pressed(button) if shown then popup_done(button) end end
+
+----------------------------------------------------------------------
+-- ext.game: beginning and end of a game. Lua variables and threads survive loading another savegame.
+----------------------------------------------------------------------
+local game = {}
+ext.game = game
+local running, games_seen = false, 0
+local starts, ends, threads, thread_number = {}, {}, {}, 0
+local function put_entry(list, name, f)      -- true if the name is new
+    for _, e in ipairs(list) do if e.name == name then e.f = f return false end end
+    list[#list + 1] = { name = name, f = f }
+    return true
+end
+local function check_entry(name, f)
+    if type(name) ~= "string" or name == "" then error("name must be a text", 3) end
+    if type(f) ~= "function" then error("needs a function", 3) end
+end
+-- Runs f at once up to its first wait, the rest with the ticks of the game. The outer coroutine is what the game keeps:
+-- it ends itself when the thread is dropped, so nothing inside "system" has to be changed.
+local function run_thread(where, f, ...)
+    thread_number = thread_number + 1
+    local id, values = thread_number, table.pack(...)
+    local inner = coroutine.create(function()
+        local ok, why = pcall(f, table.unpack(values, 1, values.n))
+        if not ok then pcall(ext.on_error, where, why) end
+    end)
+    threads[id] = true
+    local function step()
+        if not threads[id] then return false end
+        local ok, why = coroutine.resume(inner)
+        if not ok then pcall(ext.on_error, where, why) end      -- some errors of the game skip pcall
+        if coroutine.status(inner) ~= "dead" then return true end
+        threads[id] = nil
+        return false
+    end
+    if not step() then return end
+    if not (system and system.start) then threads[id] = nil return end
+    system.start(function() repeat coroutine.yield() until not step() end, "Serp_LuaExt_Game_" .. id)
+end
+-- discard: the waiting events still belong to the game that ends
+local function finish(discard)
+    if running then
+        running = false
+        for _, e in ipairs({ table.unpack(ends) }) do
+            local ok, why = pcall(e.f)
+            if not ok then pcall(ext.on_error, "onEnd " .. e.name, why) end
+        end
+    end
+    threads = {}
+    for _, f in ipairs(forget) do f() end
+    if discard and next(lists) and dll.ext_event then
+        for _ = 1, 100000 do if not dll.ext_event() then break end end
+    end
+end
+-- The DLL counts finished loadings, so none is missed, not even the one before the first script.
+function look_for_game()
+    if not dll.ext_game then return end
+    local count, new = dll.ext_game()
+    if not count or count == games_seen then return end
+    if running then finish(false) end   -- the end went unnoticed. Otherwise all there is belongs to the new game already
+    games_seen, running = count, { NewGame = new == 1 }
+    for _, e in ipairs({ table.unpack(starts) }) do run_thread("onStart " .. e.name, e.f, { NewGame = running.NewGame }) end
+end
+-- Leaving a game, also by loading another one, closes its interface: state 63, maybe 171, then 170. Seen nowhere else.
+local leaving, leave_hooked = false, false
+local function on_leave(state)
+    if state == 170 and leaving then leaving = false finish(true)
+    elseif state ~= 171 then leaving = state == 63 end
+end
+function hook_leaving()
+    if leave_hooked or not (event and event.OnLeaveUIState) then return end
+    leave_hooked = true
+    -- an error in here would crash the game
+    table.insert(event.OnLeaveUIState, function(state)
+        local ok, why = pcall(on_leave, state)
+        if not ok then pcall(ext.on_error, "leaving", why) end
+    end)
+end
+hook_leaving()
+
+local function ready()
+    local ok, why = load_dll()
+    if not ok then return nil, why end
+    if not dll.ext_game() then return nil, "needs NativeModBase (it is missing, or it rejected this part)" end
+    if generation == 0 then ext.start() end
+    return true
+end
+-- f({ NewGame }) runs once for every game, also for the one that runs already. It is a thread and may wait.
+-- The same name replaces the function without running it again, so the script may be started any number of times.
+function game.onStart(name, f)
+    check_entry(name, f)
+    local ok, why = ready()
+    if not ok then return nil, why end
+    look_for_game()
+    if put_entry(starts, name, f) and running then run_thread("onStart " .. name, f, { NewGame = running.NewGame }) end
+    return true
+end
+-- f() runs when the game is left. Only tidy up Lua here, the world is about to vanish.
+function game.onEnd(name, f)
+    check_entry(name, f)
+    local ok, why = ready()
+    if not ok then return nil, why end
+    look_for_game()
+    put_entry(ends, name, f)
+    return true
+end
+-- Like system.start, but ends with the game and reports errors. true, or nil and the reason
+function game.thread(f, ...)
+    if type(f) ~= "function" then error("needs a function", 2) end
+    local ok, why = ready()
+    if not ok then return nil, why end
+    look_for_game()
+    if not running then return nil, "no game is running" end
+    run_thread("thread", f, ...)
+    return true
+end
+function game.isRunning()
+    local ok, why = ready()
+    if not ok then return nil, why end
+    look_for_game()
+    return running ~= false
+end
 
 -- true, or nil and the reason. events: whether the object events are available as well
 function ext.available()

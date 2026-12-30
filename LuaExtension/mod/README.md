@@ -27,7 +27,12 @@ Add `Serp_LuaExtension` to `ModDependencies` in your modinfo.json. Start your sc
 A small mod to start from is `Serp_LuaExtensionExample`: keys, a window, creating a ship, a notification, a message to all computers, savegame data and an event.
 
 - In multiplayer run these lines on all computers, `ActionExecuteScript` does. Otherwise a computer misses the messages of `ext.mp`.
-- Register events and receivers only once per game start. Lua variables survive loading another save.
+- Register events only once per start of the program, otherwise they run several times. Lua variables survive loading another save.
+- Set up what belongs to one game in `ext.game`. This may run on every start of your script:
+
+      ext.game.onStart("My_ModID", function(e) data = ext.save.get("My_ModID") or {} end)   -- once per game, may wait
+      ext.game.onEnd("My_ModID", function() data = {} end)                                    -- the game is left
+
 - Functions return `nil` and a text if something does not work. Late errors go to `ext.on_error(where, message)`, replace it with your own log.
 
 All functions with examples and what has been tested, in German: [own functions](docs/functions.md), [object list](docs/object-list.md), [functions and events of the game's Python](docs/python-functions.md).
@@ -46,7 +51,7 @@ Im Mehrspieler brauchen alle Rechner dieselbe Version. Nach einem Update fragt N
 
 Unterstützt werden die aktuellen Programme von Ubisoft (34203) und Steam (34201). Unter Steam lief es noch nie. In jeder anderen Version tut der Mod nichts. Spielstände vorher sichern, einige Funktionen ändern das Spiel.
 
-**In eigenen Mods nutzen:** `Serp_LuaExtension` bei `ModDependencies` in der modinfo.json eintragen und die Zeilen von [oben](#use-it-in-your-mod) an den Anfang des Skripts setzen. Im Mehrspieler müssen sie auf allen Rechnern laufen, `ActionExecuteScript` macht das. Ereignisse und Empfänger nur einmal je Spielstart anmelden, denn Lua-Variablen überleben das Laden eines anderen Spielstands.
+**In eigenen Mods nutzen:** `Serp_LuaExtension` bei `ModDependencies` in der modinfo.json eintragen und die Zeilen von [oben](#use-it-in-your-mod) an den Anfang des Skripts setzen. Im Mehrspieler müssen sie auf allen Rechnern laufen, `ActionExecuteScript` macht das. Ereignisse nur einmal je Programmstart anmelden, denn Lua-Variablen überleben das Laden eines anderen Spielstands. Was zu einem Spiel gehört, in [`ext.game`](docs/functions.md#beginn-und-ende-eines-spiels-extgame) einrichten. Mehr dazu unter [Einbinden](docs/functions.md#einbinden) und [Welcher Rechner ruft auf](docs/functions.md#welcher-rechner-ruft-auf).
 
 **Vorlage:** Der kleine Mod `Serp_LuaExtensionExample` zeigt Tasten, ein Fenster, das Erzeugen eines Schiffs, eine Meldung, eine Nachricht an alle Rechner, Daten im Spielstand und ein Ereignis.
 

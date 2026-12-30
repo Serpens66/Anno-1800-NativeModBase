@@ -2,14 +2,73 @@
 
 Alles hier ist neu gebaut und liegt direkt in `g_LuaExt_Serp`, in den Beispielen `ext`. Was vom Python des Spiels kommt, steht in der [Python-Liste](python-functions.md), die Objektliste hat eine [eigene Seite](object-list.md).
 
+Der Teststand steht am [Ende](#teststand).
+
+## Einbinden
+
+In der `modinfo.json` des eigenen Mods `Serp_LuaExtension` bei `ModDependencies` eintragen. Das Skript beginnt dann so:
+
+    if g_LuaExt_Serp == nil then console.startScript("data/scripts_serp/luaext.lua") end
     local ext = g_LuaExt_Serp
 
-Geht etwas nicht, kommt `nil` und ein Text mit dem Grund zurück. Der Teststand steht am [Ende](#teststand).
+    local ok, grund = ext.available()
+    if not ok then
+        ext.on_error("Meine_ModID", grund)
+        return
+    end
+
+Eine vollständige Vorlage mit XML ist der Mod `Serp_LuaExtensionExample`.
+
+- **Im Mehrspieler muss das Skript auf allen Rechnern laufen,** zum Beispiel über `ActionExecuteScript`. Sonst fehlen dort Ereignisse und Nachrichten.
+- `ext.available()` liefert `true`, oder `nil` und den Grund, etwa eine fehlende NativeModBase. Als zweiter Wert kommt nach `true`, ob die Objekt-Ereignisse gehen.
+- `ext.version` ist die Nummer der geladenen Fassung, zurzeit 17. Braucht der Mod etwas Neueres, vorher vergleichen: `if ext.version < 17 then ... end`. „Ab Version“ in dieser Anleitung meint diese Nummer.
+
+**Was nur einmal und was öfter laufen darf.** Startet das Skript bei jedem `SessionEnter`, gilt:
+
+| Aufruf | Mehrfach |
+| --- | --- |
+| `ext.game.onStart`, `ext.game.onEnd`, `ext.mp.receiver` | erlaubt, derselbe Name ersetzt die alte Funktion |
+| `table.insert(ext.event...., f)` | nur einmal je Programmstart, sonst läuft `f` mehrfach. Dafür eine eigene globale Variable prüfen |
+
+**Fehler.** Geht etwas nicht, kommt `nil` und ein Text mit dem Grund zurück. Falsche Arten von Angaben, etwa eine Zahl statt einer Funktion, können einen Lua-Fehler auslösen. Was erst später schiefgeht, zum Beispiel in einem Callback, landet in `ext.on_error(ort, text)`. Ohne eigene Funktion schreibt es die Meldung mit `print`. Es gilt für alle Mods gemeinsam, deshalb die alte Funktion weiter aufrufen:
+
+    local vorher = ext.on_error
+    ext.on_error = function(ort, text)
+        vorher(ort, text)
+        mein_log("LuaExt " .. ort .. ": " .. tostring(text))      -- eigene Funktion
+    end
+
+**Nicht selbst aufrufen:** `ext.start`, `ext.poll`, `ext.frame`, `ext.popup.pressed`, `ext.mp.receive` und `ext.mp.newRandom` braucht die Erweiterung selbst. `ext.lost` zählt Ereignisse, die verloren gingen, weil mehr als 4096 warteten.
+
+## Welcher Rechner ruft auf
+
+Im Einzelspieler ist es egal. Im Mehrspieler führt der falsche Weg dazu, dass etwas mehrfach passiert oder ein Desync entsteht:
+
+| Aufrufe | Wer ruft auf | Wo es wirkt |
+| --- | --- | --- |
+| Lesen: `ext.text.get` und ähnliche, `ext.ts`, `list`-Funktionen, `ext.save.get`, `ext.mouse` | jeder, wie er will | ändert nichts |
+| `ext.objects.spawn`, `ext.objects.setOwner`, `ext.tradeRoutes.set`, `create`, `remove`, `ext.save.set`, `change`, `add`, `ext.mp.send`, `ext.mp.call` | **genau ein Rechner** | nächster Tick, auf allen |
+| `ext.notify` mit `Participant` oder `Peer` | **genau ein Rechner** | nächster Tick, nur beim Empfänger |
+| `info.save`, Änderungen in `ext.inContext`, Vanilla-Befehle, die sich nicht selbst verschicken | **alle im selben Tick**, am besten in einem Empfänger von `ext.mp` | auf jedem Rechner selbst |
+| `ext.popup.show`, `ext.notify` ohne Empfänger, `ext.text.setLabel`, `ext.mp.callLocal` | wer es sehen soll | nur auf diesem Rechner |
+
+Ein Tastendruck oder ein Knopf läuft schon auf genau einem Rechner. Läuft ein Skript auf allen, einen auswählen, zum Beispiel den Host:
+
+    local function bin_host()
+        if not ext.mp.isMultiplayer() then return true end
+        for _, p in ipairs(ext.mp.peers() or {}) do
+            if p.Host then return p.Peer == ext.mp.localPeer() end
+        end
+        return false
+    end
+
+    if bin_host() then ext.save.add("Meine_ModID", "durchlauf", 1) end
 
 ## Übersicht
 
 | Aufgabe | Funktion |
 | --- | --- |
+| Alle Objekte auflisten und filtern, auch fremde und in anderen Sessions | [`ext.objects.list`](object-list.md) |
 | Objekte aus `ts` aufheben und später weiterbenutzen | [`ext.ts`](#objekte-aus-ts-aufheben-extts) |
 | Werte des Spiels als Text lesen | [`ext.text`](#werte-lesen-exttext) |
 | Properties und Buffs eines Objekts | [`ext.objects.properties`, `ext.objects.buffs`](#objekte) |
@@ -25,13 +84,15 @@ Geht etwas nicht, kommt `nil` und ein Text mit dem Grund zurück. Der Teststand 
 | Meldung mit Porträt, freiem Text und Knöpfen, die Lua aufrufen | [`ext.notify`](#charakter-meldungen-mit-lua-knöpfen) |
 | Welcher Spieler und welcher Trigger das Skript gestartet hat | [`ext.trigger`](#spieler-des-triggers-exttrigger) |
 | Fenster mit freiem Text und Knöpfen | [`ext.popup`](#fenster-extpopup) |
-| Texte des Spiels ändern | [`ext.text.setLabel`](#texte-ändern) |
+| Texte des Spiels lesen und ändern | [`ext.text.label`, `ext.text.setLabel`](#texte-ändern) |
 | Vanilla-Befehle ohne Netzweg auf allen Rechnern ausführen | [`ext.mp.call`](#vanilla-befehle-auf-allen-rechnern-extmpcall) |
 | Kamerabefehle nur auf diesem Rechner, ohne Desync | [`ext.mp.callLocal`](#kamerabefehle-nur-auf-diesem-rechner-extmpcalllocal) |
 | Schiffe und Gebäude erzeugen, mit OID zurück | [`ext.objects.spawn`](#schiffe-und-gebäude-erzeugen-extobjectsspawn) |
 | Schiff den Besitzer wechseln lassen | [`ext.objects.setOwner`](#besitzer-eines-schiffs-ändern) |
 | In fremden Sessions oder für andere Teilnehmer arbeiten | [`ext.inContext`](#andere-session-oder-anderer-teilnehmer-extincontext) |
+| Mitbekommen, dass ein Spiel beginnt oder verlassen wird | [`ext.game`](#beginn-und-ende-eines-spiels-extgame) |
 | Besitzerwechsel, Handel, Tasten, Spielstand geladen, Zeitgeber | [Ereignisse](#ereignisse) |
+| Funktionen aus dem Python des Spiels | [`ext.python`](python-functions.md) |
 
 ## Werte lesen: ext.text
 
@@ -61,10 +122,10 @@ Einige Daten sind keine Listen, sondern durchnummerierte Werte mit eigener Anzah
 In Vanilla antwortet ein gemerktes Objekt aus `ts` für das, was zuletzt abgefragt wurde. `ext.ts` funktioniert wie `ts`, aber jedes Objekt daraus darf man behalten. Ab Version 16.
 
     local a, b = ts.GetAssetData(1010343), ts.GetAssetData(1010517)
-    a.Text                       -- falsch: der Text von 1010517
+    print(a.Text)                    -- falsch: der Text von 1010517
 
     local a, b = ext.ts.GetAssetData(1010343), ext.ts.GetAssetData(1010517)
-    a.Text   b.Text   a.Text     -- immer richtig, auch viel später
+    print(a.Text, b.Text, a.Text)    -- immer richtig, auch viel später
 
 - **Für ganze Skripte:** `local ts = g_LuaExt_Serp.ts` an den Anfang der Datei setzen, der Rest bleibt gleich.
 - **Der Grund:** Das Spiel hat für alle Objekte aus `ts` nur einen gemeinsamen Weg. `ext.ts` merkt sich zu jedem Objekt seinen eigenen und geht ihn bei jedem Zugriff neu, von `ts` an.
@@ -82,9 +143,44 @@ In Vanilla antwortet ein gemerktes Objekt aus `ts` für das, was zuletzt abgefra
 
 - Die Nummer ist die GUID aus den `texts_*.xml`. Sie muss dort schon einen Text haben, für eigene Texte also einen Platzhalter anlegen.
 - Der Text darf Formatierung und Ausdrücke wie `[AssetData(1010017) Text]` enthalten. Eckige Klammern müssen aufgehen. Eingaben von Spielern deshalb vorher von `[` und `]` befreien.
-- Gilt nur auf diesem Rechner, bis Anno beendet oder die Sprache gewechselt wird.
+- Gilt nur auf diesem Rechner, bis ein Spielstand geladen, Anno beendet oder die Sprache gewechselt wird. Nach dem Laden neu setzen, am einfachsten in [`ext.game.onStart`](#beginn-und-ende-eines-spiels-extgame).
 - Schon angezeigte Beschriftungen können bis zum nächsten Aufbau alt bleiben.
 - Höchstens 4000 Bytes, ein Umlaut zählt zwei.
+
+## Beginn und Ende eines Spiels: ext.game
+
+Lua gehört zum laufenden Programm, nicht zum Spielstand. Lädt der Spieler ein anderes Spiel, ohne Anno zu beenden, bleiben alle Variablen, Ereignisfunktionen und mit `system.start` gestarteten Threads erhalten. `OnSessionEnter` hilft nicht weiter, es kommt bei jedem Sessionwechsel.
+
+    local stand = {}                                       -- gehört zu einem Spiel
+
+    ext.game.onStart("Meine_ModID", function(e)            -- einmal je Spiel, auch für das gerade laufende
+        stand = ext.save.get("Meine_ModID") or {}
+        if e.NewGame then print("neues Spiel") end
+        system.waitForGameTimeDelta(700)                   -- warten ist erlaubt
+        print("die Uhr läuft")
+    end)
+
+    ext.game.onEnd("Meine_ModID", function() stand = {} end)
+
+    ext.game.thread(function(pause)                        -- wie system.start, endet aber mit dem Spiel
+        while true do
+            print("noch im selben Spiel")
+            system.waitForGameTimeDelta(pause)
+        end
+    end, 60000)
+
+    ext.game.isRunning()                                   -- true, false oder nil und Grund
+
+- **`onStart` und `onEnd` dürfen bei jedem Skriptstart aufgerufen werden**, auch bei jedem `SessionEnter`. Derselbe Name ersetzt die Funktion, sie läuft dadurch nicht noch einmal.
+- **`onStart` läuft, sobald das Spiel geladen ist**, also schon vor „Segel setzen“ und vor `OnSessionEnter`. Was erst danach geht, zum Beispiel Freischaltungen, hinter ein `waitForGameTimeDelta`.
+- `onStart` läuft auf jedem Rechner. Änderungen am Spiel wie sonst auch nur über `ext.mp.send` oder in einem Skript, das auf allen Rechnern läuft.
+- **In `onEnd` nur Lua aufräumen.** Die Spielwelt verschwindet gerade, kein `ext.mp.send` und kein `ext.save`. Es darf dort nicht gewartet werden.
+- `thread` läuft sofort bis zum ersten Warten und dann mit den Ticks des Spiels. Fehler darin gehen an `ext.on_error`, statt still zu verschwinden.
+- **Die Erweiterung räumt selbst auf:** offene und wartende Fenster, Meldungen, die `done`-Funktionen von `tradeRoutes` und `spawn` und noch nicht gemeldete Ereignisse des alten Spiels. Ihre Funktionen laufen im nächsten Spiel nicht mehr.
+- Ob derselbe Spielstand noch einmal geladen wurde oder ein anderer, sagt `ext.game` nicht.
+- Neben `shared_LuaMedium` geht es auch. Dessen `StopAllThreads` beendet beim Verlassen dieselben Threads.
+
+Das Ende erkennt die Erweiterung daran, dass das Spiel seine Oberfläche schließt (`OnLeaveUIState` 63, dann 170). Bleibt das einmal aus, laufen `onEnd` und das Aufräumen direkt vor dem nächsten `onStart`. Ab Version 17, im Spiel noch nicht getestet.
 
 ## Fenster: ext.popup
 
@@ -99,6 +195,7 @@ In Vanilla antwortet ein gemerktes Objekt aus `ts` für das, was zuletzt abgefra
 
 - Höchstens drei Knöpfe, mehr zeigt das Spiel nicht an. Für mehr Auswahl weitere Fenster nacheinander öffnen. Ohne `Buttons` gibt es einen Knopf „OK“.
 - `OnClose` bekommt die Nummer des Knopfs. `nil` heißt, das Fenster verschwand ohne Knopf, zum Beispiel durch einen Sessionwechsel.
+- Wird das Spiel verlassen oder ein anderes geladen, sind offene und wartende Fenster weg. `OnClose` läuft dann nicht mehr.
 - Mehrere Fenster warten aufeinander, auch die von verschiedenen Mods.
 - Es geht auch in der Pause.
 - Das Fenster erscheint nur auf dem Rechner, der `show` aufruft. Auch `OnClose` läuft nur dort. Änderungen am Spiel deshalb über `ext.mp.send`.
@@ -146,7 +243,7 @@ Die Meldung mit Porträt, wie bei den Angeboten der Händler (`CharacterNotifica
 | `Text` | freier Text wie bei [`setLabel`](#texte-ändern) oder die GUID eines Textes |
 | `Profile` | Charakter für Porträt und Name |
 | `Buttons` | bis zu drei, mehr zeigt das Spiel nicht an: `Icon` (Pflicht), `Infotip` (GUID), `OnClick`, `StaysOpen = true` lässt die Meldung nach dem Klick offen |
-| `OnClose` | läuft auch bei Zeitablauf (im Test 30 Sekunden nach dem Erscheinen), beim Laden eines Spielstands und nach `m.close()`, aber nicht nach einem schließenden Knopf |
+| `OnClose` | läuft auch bei Zeitablauf (im Test 30 Sekunden nach dem Erscheinen) und nach `m.close()`, aber nicht nach einem schließenden Knopf |
 | `CloseIf` | nach einem Fehler darin wird sie nicht mehr gefragt |
 | `GUID` | eigenes `Notification`-Asset als Vorlage, zum Beispiel für andere Anzeigedauer, anderen Ton oder Untertitel. Dann sind `Text` und `Profile` freiwillig. Es braucht mindestens so viele Knöpfe, wie `Buttons` hat. Ohne `Buttons` bleiben seine eigenen |
 
@@ -157,7 +254,7 @@ Die Meldung mit Porträt, wie bei den Angeboten der Händler (`CharacterNotifica
 - **In der Pause** blendet das Spiel seine Oberfläche samt Meldung aus. Danach ist sie wieder da.
 - **Drei Knöpfe** ragen seitlich etwas über die Meldung hinaus, lassen sich aber normal drücken.
 - **Mehrere Meldungen** zeigt das Spiel nacheinander. Eine wartende gilt schon als offen.
-- **Laden bei offener Meldung:** Das Spiel speichert sie mit, aber ohne den freien Text. Die Erweiterung schließt sie deshalb nach dem Laden (ab 0.16.1). Wird im laufenden Spiel geladen, bleibt der Lua-Zustand erhalten und `OnClose` der alten Meldung läuft noch, dann schon im geladenen Spielstand.
+- **Laden bei offener Meldung:** Das Spiel speichert sie mit, aber ohne den freien Text. Die Erweiterung schließt sie deshalb nach dem Laden (ab 0.16.1). `OnClose` läuft dabei nicht (ab Version 17).
 - **Bestehende Mods** mit Trigger und Firmennamen laufen unverändert weiter.
 
 ## Spieler des Triggers: ext.trigger
@@ -166,9 +263,9 @@ Startet ein Trigger oder eine Quest ein Skript mit `ActionExecuteScript`, sagt `
 
     local t = ext.trigger()          -- ganz am Anfang des Skripts, vor dem ersten coroutine.yield()
     if t then
-        t.Participant                -- Teilnehmer, für den der Trigger ausgelöst hat
-        t.GUID                       -- GUID des Triggers
-        t.QuestID                    -- laufende Nummer der Quest, falls es eine war
+        print(t.Participant)         -- Teilnehmer, für den der Trigger ausgelöst hat
+        print(t.GUID)                -- GUID des Triggers
+        print(t.QuestID)             -- laufende Nummer der Quest, falls es eine war
     end
 
 - Das Skript läuft weiterhin auf allen Rechnern, und überall kommt derselbe Wert. Für „nur beim betroffenen Spieler“ mit dem Teilnehmer dieses Rechners vergleichen.
@@ -255,8 +352,8 @@ Das Spiel startet jedes Skript mit der angezeigten Session und dem eigenen Teiln
 
 ## Objekte
 
-    ext.objects.properties(oid)[289]    -- true oder nil, Nummern wie bei getObjectGroupByProperty
-    ext.objects.buffs(oid)              -- { 191146, ... } Buffs des Objekts, {} wenn keine
+    local p = ext.objects.properties(oid)[289]    -- true oder nil, Nummern wie bei getObjectGroupByProperty
+    local b = ext.objects.buffs(oid)              -- { 191146, ... } Buffs des Objekts, {} wenn keine
 
 `ext.objects.buffs` nennt jeden Buff am Objekt, egal woher er kommt:
 
@@ -422,7 +519,7 @@ XML kann die Daten nicht lesen. Einen Text mit eigener GUID anlegen, im Infotip 
         local d = ext.save.get("Meine_ModID") or {}
         ext.text.setLabel(MEINE_TEXT_GUID, "Stufe " .. (d.stufe or 0))
     end
-    table.insert(ext.event.OnGameLoaded, zeigen)
+    ext.game.onStart("Meine_ModID", zeigen)
 
 Die Daten liegen im Firmennamen von Teilnehmer 130. Den zeigt das normale Spiel nirgends an. Mods, die diesen Namen selbst benutzen, vertragen sich nicht damit.
 
@@ -530,9 +627,9 @@ Läuft ein Skript auf allen Rechnern, soll die Kamera aber nur bei einem etwas t
 | `OnResearchFinished` | `GUID`, `Participant` | das Forschungsinstitut hat ein Item fertig. `GUID` ist das Item. Entdeckte Merkmale meldet es nicht |
 | `OnIslandDiscovered` | `Participant`, `IslandID`, `SessionID` | ein Teilnehmer entdeckt eine Insel, auch KI-Spieler. `IslandID` ist keine `AreaID` |
 
-`ext.hasEvent(name)` prüft, ob ein Ereignis verfügbar ist.
+`ext.hasEvent(name)` liefert `true`, oder `nil` und den Grund. Ein unbekannter Name in `ext.event` oder eine fehlende NativeModBase löst dagegen einen Lua-Fehler aus.
 
-**`OnGameLoaded` ergänzt den normalen Skriptstart.** Nach einem Neustart von Anno startet das Skript erst mit dem Spielstand und verpasst dieses eine Ereignis. Die Einrichtung also einmal direkt beim Skriptstart ausführen und danach bei jedem `OnGameLoaded`.
+**Für die Einrichtung eines Mods [`ext.game.onStart`](#beginn-und-ende-eines-spiels-extgame) nehmen, nicht `OnGameLoaded`.** Nach einem Neustart von Anno startet das Skript erst mit dem Spielstand und verpasst dieses eine Ereignis.
 
 Bei einem neuen Spiel meldet `OnAreaOwnerChanged` kurz davor auch alle Startinseln.
 
@@ -605,6 +702,7 @@ Stand 30.12.2026, Ubisoft-Version. Bis Version 13 geprüft im Einzelspieler und 
 | `ext.notify` | ohne Ziel, mit Objekt, mit Stelle, Sperre bei Wiederholung. Im Koop sehen beide Partner eine Meldung an den `Participant`, eine an den `Peer` nur dieser Rechner | Sprung des Knopfes in eine andere Session |
 | `ext.notify` mit `Text` und `Buttons` | im Einzelspieler: Text, Porträt, 1 bis 3 Knöpfe, `StaysOpen`, X, `CloseIf`, `close()`, Zeitablauf, Warteschlange, die neunte abgelehnt, Laden bei offener Meldung | `Infotip`, eigene Vorlage mit `GUID`, Mehrspieler |
 | `ext.ts` | im Einzelspieler: Assets, Teilnehmer und 60 Objekte abwechselnd gelesen, immer wie direkt gelesen. Firmenname über ein gemerktes `Profile` zweimal geändert. 10.000 Zugriffe dauern so lange wie mit `ts` (0,016 s) | Mehrspieler |
+| `ext.game` | die Zustände 63 und 170 kamen in 6 von 6 Fällen beim Verlassen oder Laden, sonst nie (Einzelspieler) | alles andere, nur offline getestet |
 | `ext.trigger` | im Einzelspieler: ein Trigger für mehrere Teilnehmer nennt jeden einzeln, Trigger mit Unterbedingungen, Quest | Mehrspieler |
 | `ext.mouse` | liefert Werte an einer Stelle der Karte | verschiedene Stellen, über der Oberfläche |
 | `ext.tradeRoutes` | anlegen, ändern, löschen, Schiff übernehmen und tauschen, Ablehnungen, Speichern und Laden, im Mehrspieler von beiden Rechnern gleichzeitig, auch dieselbe Route. Holz, Öl und Post wurden geladen, gefahren und abgeliefert. Nur im Einzelspieler: Charterroute lesen, Änderung bei fahrendem Schiff und bei offenem Menü | Schiff zwischen zwei Sessions |

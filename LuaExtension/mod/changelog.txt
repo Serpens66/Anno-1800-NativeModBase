@@ -1,3 +1,8 @@
+0.17.0:
+- ext.game: onStart and onEnd run once for every game, also after loading another savegame without restarting Anno. thread is like system.start, but ends with the game
+- windows, notifications and waiting functions of a game that was left no longer appear or run in the next one. Changed: OnClose of ext.popup and ext.notify does not run then
+- the new parts are only tested offline so far
+
 0.16.1:
 - fixed: after loading a game without restarting it, a button of an old character notification still called its Lua function. Notifications left over from a savegame had lost their text, now they are closed
 - fixed: a character notification without Buttons showed the placeholders of the template

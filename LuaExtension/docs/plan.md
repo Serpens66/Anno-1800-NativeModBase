@@ -35,6 +35,7 @@ Ist etwas nicht sicher machbar, steht der Grund hier und es geht mit dem nächst
 | 19 | **Property-Filter, QuestPools, Textpools:** `ext.objects.list{ Property = ... }`, `ext.assets.pool` und `poolContent` | im Einzelspieler getestet | fertig (Version 14) |
 | 20 | **Trigger und Charakter-Meldungen:** `ext.trigger`, `ext.notify` mit `Text`, `Profile` und `Buttons` | im Einzelspieler und Mehrspieler getestet | im Einzelspieler getestet (Version 15), Mehrspieler offen |
 | 21 | **Sicher speichern und Referenzen:** `ext.save.change`, `add`, `info.save`, `ext.ts` | im Einzelspieler und Mehrspieler getestet | im Einzelspieler getestet (Version 16), Mehrspieler offen |
+| 22 | **Spielwechsel:** `ext.game` mit `onStart`, `onEnd` und `thread`, eigenes Aufräumen | im Einzelspieler und Mehrspieler getestet | offline getestet (Version 17), Spieltest offen |
 
 Schritt 11 und 12 haben eine eigene Prüfung des Spielcodes. Sie kommen zuletzt, weil sie am unsichersten sind. Schritt 12 braucht außerdem Schritt 9.
 
@@ -174,6 +175,16 @@ Neu in Version 16:
 | 43 | Mehrspieler: beide Rechner im selben Tick mit `change` verschiedene Felder und mit `add` dasselbe Feld | nichts verloren, auf beiden gleich |
 
 41 und 42 am 30.12.2026 im Einzelspieler bestanden, auch nach Neustart und Laden. 43 steht aus.
+
+Neu in Version 17:
+
+| Nr. | Test | Erwartet |
+| --- | --- | --- |
+| 44 | `onStart`, `onEnd` und `thread`: Anno starten und laden, im Spiel denselben und einen anderen Stand laden, ins Hauptmenü und zurück, neues Spiel | jedes Mal genau einmal Ende und Beginn, `NewGame` stimmt, kein alter Thread läuft weiter |
+| 45 | Dabei Sessionwechsel, alle Menüs, Fotomodus, Expedition | `onEnd` läuft nie |
+| 46 | Verlassen mit offenem Fenster, wartendem Fenster und offener Meldung | nichts davon im nächsten Spiel, kein `OnClose` |
+| 47 | 44 zusammen mit `shared_LuaMedium` | beide räumen auf, kein Fehler |
+| 48 | Mehrspieler: gemeinsam laden, ein Rechner verlässt | auf beiden je einmal, kein Desync |
 
 ## Ungelöstes: was sich lohnt
 

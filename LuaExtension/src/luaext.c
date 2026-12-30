@@ -23,7 +23,7 @@ typedef struct State {            /* only the fields used here */
     void* global;                 /* +0x18 */
     CallInfo* ci;                 /* +0x20 */
 } State;
-enum { TAG_INTEGER = 0x13, VERSION = 16, WORDS = 16, MAX_INPUT = 16 << 20 };
+enum { TAG_INTEGER = 0x13, VERSION = 17, WORDS = 16, MAX_INPUT = 16 << 20 };
 
 /* Unknown programs get no stack access at all. */
 enum { UNKNOWN, UBISOFT, STEAM, TEST };
@@ -1544,15 +1544,17 @@ static void __cdecl before_loaded_inside(NmbFrame* f, void* user) {
     const uint8_t* const p = (const uint8_t*)f->args[0];
     (void)user;
     f->state = 0;
-    f->state = !f->skipped && watched[LOADED] && p && p[8] ? 1u + (p[9] != 0) : 0;
+    f->state = !f->skipped && p && p[8] ? 1u + (p[9] != 0) : 0;
 }
 GUARDED(before_loaded)
+static volatile LONG games;                     /* times 2, plus 1 if the last one is new. Counts even if nobody listens */
 static void __cdecl after_loaded_inside(NmbFrame* f, void* user) {
     uint64_t v[1];
     (void)user;
     if (!f->state || ((const uint8_t*)f->args[0])[8]) return;
     v[0] = f->state - 1;
-    record(LOADED, 1, v);
+    games = ((games >> 1) + 1) << 1 | (LONG)v[0];  /* only this thread writes */
+    if (watched[LOADED]) record(LOADED, 1, v);
 }
 GUARDED(after_loaded)
 /* End of every item action: (command, user object or 0, target object or 0). Its participant is the current one of the thread.
@@ -1984,7 +1986,7 @@ static int __cdecl init(const NmbApi* api) {
 }
 __declspec(dllexport) const NmbModule* __cdecl NativeModDescribe(void) {
     static const NmbModule module = { sizeof(NmbModule), NMB_ABI_VERSION, NMB_ABI_VERSION, 0,
-                                      "serp.luaext", "0.16.1", init };
+                                      "serp.luaext", "0.17.0", init };
     return &module;
 }
 static int active(int id) { return host && groups[id] && host->group_status(groups[id]) == NMB_GROUP_ACTIVE; }
@@ -2571,6 +2573,14 @@ __declspec(dllexport) int __cdecl ext_info(State* L) {
     push(L, active(SELECTED));
     push(L, dropped);
     return 4;
+}
+/* () -> games loaded or started since the start of the program, 1 if the last one is new. Nothing without the hook */
+__declspec(dllexport) int __cdecl ext_game(State* L) {
+    const LONG n = games;
+    if (!known_host() || !active(LOADED)) return 0;
+    push(L, n >> 1);
+    push(L, n & 1);
+    return 2;
 }
 /* (bytes, up to 16 integers) -> total size. Appends to the next request. (0) starts over. */
 __declspec(dllexport) int __cdecl ext_write(State* L) {

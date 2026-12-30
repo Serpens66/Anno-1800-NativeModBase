@@ -58,6 +58,7 @@ Die Spalte „Lösung“ verweist auf:
 | Kein Speicher im Spielstand | Name von PID 130, Waren, Schiffsgruppen, Freischaltungen | fertig, `ext.save` |
 | Lua-Variablen und Threads überleben das Laden eines anderen Spielstands | beim Verlassen zurücksetzen | fertig, `OnGameLoaded` und `ext.save` |
 | Kein Ereignis „Spielstand geladen“ | `OnLeaveUIState` 60 und Freischaltung | fertig, `OnGameLoaded` |
+| Lua-Variablen und Threads laufen nach dem Laden eines anderen Spielstands weiter | `OnLeaveUIState` 63 und alle Threads stoppen | [`ext.game`](functions.md#beginn-und-ende-eines-spiels-extgame) seit Version 17, Spieltest offen |
 | Lua startet erst mit der ersten Session | Trigger | geht schon per Trigger, siehe [Eigene Funktionen](functions.md#ohne-neue-funktion-lösbar) |
 | Fehler in `event`-Callbacks lassen das Spiel abstürzen | `pcall` | fertig in `ext.event`, Fehler gehen an `ext.on_error` |
 | Kein Ereignis bei zerstörten Objekten oder GUID-Wechsel | Zähler vergleichen | fertig, [Python-Ereignisse](python-functions.md#ereignisse) |

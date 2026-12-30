@@ -132,6 +132,7 @@ host.active(0) is(select(2, ext.available()), false)
 
 -- delivery in a coroutine, as the game's system.start does it
 local threads = {}
+host.active(1) is(ext.game.isRunning(), false, "nothing loaded yet") is(select(2, ext.game.thread(print)), "no game is running") host.active(0)
 system = { start = function(f) threads[#threads + 1] = coroutine.create(f) end }
 event = { OnSessionEnter = {}, OnSessionLoaded = { "native" } }
 is(select(2, ext.hasEvent("OnSessionLoaded")):match("use the game's own") ~= nil, true)
@@ -141,6 +142,42 @@ game_tick() event.OnSessionEnter[1]() event.OnSessionEnter[1]() game_tick()
 is(#threads, 3) is(coroutine.status(threads[1]), "dead") is(coroutine.status(threads[3]), "suspended")
 is(#event.OnSessionEnter, 1)
 py.call("gameevents.fire", "onQuestStarted", -7) game_tick() is(seen[#seen], -7)
+
+do  -- beginning and end of a game
+    host.active(1)
+    local G, log = ext.game, {}
+    local function add(s) return function(e) log[#log + 1] = s .. (type(e) == "table" and tostring(e.NewGame) or "") end end
+    local function said() local s = table.concat(log, " ") log = {} return s end
+    local function leave(...) for _, id in ipairs{ ... } do for _, f in ipairs(event.OnLeaveUIState) do f(id) end end end
+    event.OnLeaveUIState = {} ext.start() ext.start() is(#event.OnLeaveUIState, 1)
+    is(G.onStart("a", add("a")), true) is(G.onStart("b", function(e) add("b")(e) coroutine.yield() add("b2")() coroutine.yield() add("b3")() end), true)
+    is(G.onEnd("a", add("end")), true) game_tick() is(said(), "")
+    leave(63, 171, 170) is(said(), "", "no end without a beginning")
+    host.change(10, 0, 0) is(G.isRunning(), true) is(said(), "afalse bfalse")
+    game_tick() game_tick() game_tick() game_tick() is(said(), "b2 b3")
+    G.onStart("a", add("A")) is(said(), "", "replaced, not again") G.onStart("c", add("c")) is(said(), "cfalse", "the game runs already")
+    -- a thread ends with its game, other states of the interface do not end it
+    is(G.thread(function(x, y, z) while true do log[#log + 1] = x .. tostring(y) .. z coroutine.yield() end end, 1, nil, 3), true)
+    is(said(), "1nil3") game_tick() game_tick() is(#said() > 0, true)
+    leave(8, 171, 170, 59, 63, 8, 170, 63, 171) is(G.isRunning(), true) leave(170) is(said(), "end") is(G.isRunning(), false)
+    game_tick() game_tick() is(said(), "") leave(63, 170) is(said(), "", "only once") is(select(2, G.thread(print)), "no game is running")
+    host.change(10, 1, 0) game_tick() is(said(), "Atrue btrue ctrue")
+    -- the end went unnoticed
+    host.change(10, 0, 0) game_tick() is(said(), "end Afalse bfalse cfalse", "b2 belongs to the game before") game_tick() game_tick() game_tick() said()
+    -- errors stay inside
+    local n = #errors
+    G.onStart("bad", function() error("x") end) G.onEnd("bad", function() error("y") end) G.thread(function() coroutine.yield() error("z") end) game_tick() game_tick()
+    is(#errors, n + 2) leave(63, 170) is(#errors, n + 3) is(said(), "end")
+    is(pcall(G.onStart, "", print), false) is(pcall(G.onStart, "x"), false) is(pcall(G.onEnd, 1, print), false) is(pcall(G.thread), false)
+    G.onStart("bad", function() end) G.onEnd("bad", function() end)
+    -- events of the old game do not reach the new one
+    table.insert(ext.event.OnAreaOwnerChanged, function(e) log[#log + 1] = "area" .. e.NewOwner end)
+    host.change(10, 0, 0) game_tick() said() host.change(9, 1, 2) leave(63, 170) host.change(9, 1, 3) host.change(10, 0, 0) game_tick()
+    is(said(), "end Afalse bfalse cfalse area3", "set up before the events")
+    game_tick() game_tick() game_tick() said()
+    for _, name in ipairs{ "a", "b", "c" } do G.onStart(name, function() end) end G.onEnd("a", function() end)
+    host.active(0) is(G.onStart("d", print), nil) is(select(2, G.isRunning()):match("NativeModBase") ~= nil, true)
+end
 
 -- object lists
 local objects = ext.objects
@@ -663,6 +700,10 @@ do
     local n = #errors host.look(12) show(1, "e") ext.poll() ext.poll() is(#errors, n + 1) is(errors[#errors]:match("not active or another mod") ~= nil, true) is(host.shown(), 0) host.look(0)
     is(ext.popup.show{ OnClose = function() error("x") end }, true) ext.poll() ext.popup.pressed(1) is(#errors, n + 2)
     host.windows(0, 0, 0) ext.poll()
+    -- windows and notifications of a game that was left: nothing appears or runs in the next one
+    n = #got show(1, "g") show(1, "h") ext.poll() for _, id in ipairs{ 63, 170 } do event.OnLeaveUIState[1](id) end
+    host.windows(0, 0, 0) ext.popup.pressed(1) ext.poll() ext.poll() is(#got, n) is(host.shown(), 0)
+    host.change(10, 0, 0) show(1, "i") ext.poll() is(host.shown(), 1, "shown before the game was noticed") ext.popup.pressed(1) is(got[n + 1], "i1") host.windows(0, 0, 0)
     is(ext.popup.show{ Buttons = {} }, nil) is(show(4, "f"), nil) is(show(1, "["), nil) is(ext.popup.show{ text = "a" }, nil) is(ext.popup.show(), nil) is(ext.popup.show{ Text = 5 }, nil)
     local keys = {} table.insert(ext.event.OnKeyPressed, function(e) keys[#keys + 1] = e.Key end)
     host.key(0, 9) host.key(1, 9) host.key(0, 32) host.key(0, 87) host.key(0, 0) host.key(0, 200) ext.poll()
@@ -1023,6 +1064,9 @@ do
     ext.poll() is(open(), 1, "only the foreign one stays") is(log[8], "lost") ext.poll() is(#log, 8) is(open(), 1)
     fresh() ext.poll() b = shows{ Text = 5, Profile = 1, Buttons = { { Icon = 1 } } } ext.poll() is(open(), 1, "known") host.reload()
     a = shows{ Text = "n", Profile = 1 } is(open(), 1, "closed before a new one") is(a.isOpen(), true) is(host.card(0, 0x150), 1500009960)
+    -- the same if the game was left before: no function runs
+    fresh() ext.poll() a = shows{ Text = "a", Profile = 1, Buttons = { { Icon = 1, OnClick = said("old") } }, OnClose = said("late"), CloseIf = said("asked") }
+    local entries = #log host.click(0, 0, 1) event.OnLeaveUIState[1](63) event.OnLeaveUIState[1](170) host.reload() ext.poll() ext.frame() is(#log, entries) is(open(), 0)
     -- too many
     fresh() ext.poll()
     for i = 1, 8 do is(type(shows{ Text = "t" .. i, Profile = 1 }), "table") end
