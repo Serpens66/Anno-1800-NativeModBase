@@ -106,9 +106,77 @@ int __cdecl registerSelf(const NmbApi* api) {
     return 1;
 }
 
+// Host detours and direct startup edits have different footprints. Check the
+// operands from the writers against the final registry, independently of claim().
+// The stop point precedes the first installation. No edits need to run here.
+void checkEnumWrites(const nmb::HookRegistry& reserved,bool steam) {
+    namespace bounds=nmb::region::bounds;
+    namespace walks=nmb::region::walks;
+    namespace items=nmb::item_allocation;
+    size_t count{},bytes{};
+    const auto check=[&](const char* owner,size_t rva,size_t length) {
+        ++count;
+        bytes+=length;
+        if (!length || rva>=imageSize || length>imageSize-rva) {
+            fail(std::format("{} invalid image interval {:#x} + {}",owner,rva,length));
+            return;
+        }
+        const auto first=reinterpret_cast<uintptr_t>(image+rva);
+        const auto covers=[&](nmb::HookRange r){return r.begin<=first && first+length<=r.end;};
+        for (auto r:reserved.reservations()) if (covers(r)) return;
+        for (const auto& h:reserved.hooks()) {
+            const auto r=nmb::guarded_range(h);
+            if (r && covers(*r)) return;
+        }
+        fail(std::format("{} unreserved image edit {:#x} + {}",owner,rva,length));
+    };
+    // UniqueType can restore the full instruction on rollback.
+    for (auto& s:nmb::unique_types::layout(steam).sites) check("unique",s.rva,s.length);
+    for (auto& s:steam?nmb::difficulty::steamLayout:nmb::difficulty::ubisoft) check("difficulty",s.operand,s.width);
+    for (auto& s:steam?nmb::popups::steamLayout:nmb::popups::ubisoft)
+        check("popup",s.operand,s.kind==nmb::popups::Change::Count?1:4);
+    for (auto& s:nmb::battle::sites(steam)) check("battle",s.operand,s.length);
+    for (auto& s:nmb::quests::sites(steam)) check("quest",s.operand,s.length);
+
+    // Mirror MaskPlan::write, including secondary counts and the paired getter.
+    const auto masks=[&](const char* owner,const auto& sites) {
+        for (auto& s:sites) {
+            const bool immediate=s.count==bounds::Bound::Count::Immediate;
+            check(owner,s.operand,immediate?1:s.encoding(true).size);
+            if (!immediate) {
+                constexpr size_t width=sizeof(bounds::WalkCall::Code);
+                check(owner,s.after-width,width);
+            }
+            for (auto at:s.additional) if (at) check(owner,at,1);
+            if (s.maximum) check(owner,s.maximum,1);
+        }
+    };
+    masks("region",steam?bounds::sessionSteam:bounds::sessionUbisoft);
+    masks("reward walk",steam?walks::steamSites:walks::ubisoft);
+    masks("allocation display",steam?items::displaySteam:items::displayUbisoft);
+    masks("allocation search",steam?items::searchS:items::searchU);
+
+    // Independent fixtures for private CellPlan, CandidatePlan and ReaderPlan
+    // operands. Only the fixed, combined plan uses these list calls.
+    check("tree cell",steam?0xd5d8e4:0xd59f44,20);
+    check("allocation reward",(steam?0xf6c530:0xf68b90)+0x68b,22);
+    using Lists=bounds::ListCalls;
+    constexpr unsigned limits[]{0x7c0f2e,0xa952d7,0xb35e72,0xb41168,0xb450db,
+                                0xc64352,0xc64402,0xc644b5,0xc64564,0xc6460e};
+    for (size_t i=0;i<std::size(limits);++i) {
+        check("building limit",limits[i]+(steam?(i?0x39a0:0x3970):0),1);
+        check("building list",Lists::offset(i,steam),Lists::loads(i).size());
+    }
+    check("building AI",Lists::aiSite(steam),Lists::originalAi(steam).size());
+    for (size_t i=0;i<std::size(Lists::maps);++i)
+        check("building map",Lists::mapSite(i,steam),Lists::maps[i].length);
+    std::printf("host: checked %zu direct enum edits (%zu bytes) against reservations\n",count,bytes);
+}
+
 // Everything is planned, nothing is written yet.
 MH_STATUS stop(nmb::HookRegistry& reserved, nmb::HookRegistry& hooks) {
     planned=true;
+    checkEnumWrites(reserved,hash==nmb::Profiles[1].hash);
     std::printf("host: %zu hooks planned, %zu reserved ranges\n",hooks.hooks().size(),reserved.reservations().size());
     if (reserved.rejection()) fail("host reservations conflict with each other");
     // Without a reservation a module at the same place would stop the whole host instead of losing its group.

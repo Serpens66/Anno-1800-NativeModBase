@@ -22,7 +22,7 @@ A probe tests one void function with one pointer. `taken` at the same place as a
 
 The test compiles the real [host.cpp](../host.cpp). It answers the host's questions about the running program with a mapped image of the game that is never executed. The host then registers the modules and plans all hooks. The run ends at MH_Initialize, before anything is written. The test itself registers as the last module and requests every capability the others left out, so all optional host hooks take part.
 
-There is no list of host features to maintain. A new reservation, capability or category in host.cpp is part of the next run. The test fails if:
+The test obtains the active plan from the host. A new reservation, capability or category in host.cpp is part of the next run. The test fails if:
 
 - a group is rejected, a module does not load, or two modules overlap
 - the host stops before its plan is complete
@@ -34,8 +34,26 @@ A renamed plan variable or a changed start sequence breaks the build or the run 
 
 The host knows no particular module. The normal test suite runs `collisions_ubisoft` and `collisions_steam` without any.
 
+## Direct edits in the regular fixed enum plan
+
+The additional `checkEnumWrites` check in [collisions.cpp](../tests/collisions.cpp) uses the final registry before installation. It compares each half-open edit interval with one complete reservation or the guarded interval of one reserved host hook. Merely protecting the first byte would miss an edit extending past the end. No test access to a consumer checkout is needed.
+
+| Host writers in the combined plan | Intervals per profile |
+| --- | ---: |
+| [UniqueType](../unique_types.h), including full instruction restoration | 14 |
+| [Difficulty](../difficulty_table.h) and [popups](../popup_table.h) | 127 + 61 |
+| [Attack and target](../battle_table.h) and [quest categories](../quest_table.h) | 28 + 134 |
+| [Region masks](../region_bounds.h) and [reward walks](../enum_reward_walk.h) | 20 + 6 |
+| [Building lists, maps and AI](../region_building_readers.h) | 24 |
+| [Allocation display](../item_allocation_display.h), [search](../item_allocation_text_hooks.h) and [reward](../item_allocation_candidate.h) | 10 + 1 + 1 |
+| [Tree cell](../free_area_cell.h) | 1 |
+
+The check uses the writer tables for operand offsets and widths, independently of the range claims. It also checks secondary operands and paired calls. Update the independent test values for the private cell, allocation reward and building limits when changing those writers. Other fixed groups using host hooks alone already participate in the hook check.
+
+The standalone Release tests on Ubisoft 34203 and Steam 34201 each covered 427 intervals, summing to 1,837 bytes including rollback extents. Both passed without modules. In a separate disposable copy, shortening the first UniqueType reservation to end immediately before the final byte of its second instruction produced exactly one rejected interval per profile. No game code ran.
+
 ## Limits
 
 - Only modules that use NativeModBase are covered, not independent ASI files.
 - It checks places, bytes, signatures and registration. It does not install hooks and does not show that callbacks work together in the game.
-- Bytes that the host edits directly are covered through their reservations. An edit without any reservation would go unnoticed.
+- The interval check covers the listed direct edits to the image in the combined fixed plan. It does not discover new writers, verify every fallback combination or track writes to dynamically allocated objects. Extend the check when introducing another direct edit.
