@@ -9,7 +9,8 @@ if not __debug__:
     raise RuntimeError("Run without -O")
 LAB = Path(__file__).resolve().parents[1]
 OUT = LAB / "out"
-PACK = OUT / "RegionalPack14"
+from pack_output import destination
+PACK = destination(OUT / "RegionalPack14")
 DOC = LAB.parents[2] / "SharedMods/Documentation"
 cfg = json.loads((DOC / "local.json").read_text(encoding="utf-8-sig"))
 exe = (DOC / cfg["tools"]["annomod"]).resolve()

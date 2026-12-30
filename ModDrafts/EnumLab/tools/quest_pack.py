@@ -9,7 +9,8 @@ from lxml import etree as ET
 
 LAB = Path(__file__).resolve().parents[1]
 OUT = LAB / "out"
-TARGET = OUT / "QuestPack14"
+from pack_output import destination
+TARGET = destination(OUT / "QuestPack14")
 DOC = LAB.parents[2] / "SharedMods/Documentation"
 CFG = json.loads((DOC / "local.json").read_text("utf-8-sig"))
 ANNO = (DOC / CFG["tools"]["annomod"]).resolve()

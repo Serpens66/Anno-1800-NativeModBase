@@ -16,7 +16,8 @@ cfg_file = native.parent / "SharedMods/Documentation/local.json"
 cfg = json.loads(cfg_file.read_text(encoding="utf-8-sig"))
 tool = (cfg_file.parent / cfg["tools"]["annomod"]).resolve()
 rda = Path(cfg["vanillaPath"])
-output = lab / "out/Guide14"
+from pack_output import destination
+output = destination(lab / "out/Guide14")
 target = Path("data/config/export/main/asset/assets.xml")
 guide = (native / "NativeEnumExtensions/modding.md").read_text(encoding="utf-8-sig")
 blocks = re.findall(r"^```xml\n(.*?)\n```$", guide, re.S|re.M)

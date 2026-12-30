@@ -4,6 +4,8 @@
 
 Start with the [modder guide](modding.md) for installation, the activation log, XML examples for all fourteen categories and save precautions. The [acceptance matrix](acceptance.md) separates earlier gameplay, offline tests and remaining checks for each category. The historical registration examples at the end of this file apply only to earlier builds.
 
+Developers can start with the [category checklist](development.md), [offline suite](../ModDrafts/EnumLab/offline-suite.md), [module combinations](interop.md) and [local XML survey](../ModDrafts/EnumLab/mod-usage.md).
+
 Experimental single-player module for Ubisoft 34203 and Steam 34201. Use the matching [host](../NativeModBase/README.md#enum-extensions-and-socket-support) on every load. Test on copies of Vanilla saves. Saves from the earlier demo and dynamic builds have no migration path. The current module ignores `enums.xml`.
 
 Use the numbered value directly in the existing XML field. Two mods using the same number in the same category deliberately share it. Coordinate usage with other authors. Removing an asset mod leaves the number defined while the extension remains active. It cannot restore absent assets.

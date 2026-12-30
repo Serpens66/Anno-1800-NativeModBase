@@ -2,7 +2,7 @@
 local ids={}
 for line in io.lines('tools/quest_pack_guids.txt') do ids[#ids+1]=assert(tonumber(line)) end
 for _,n in ipairs({2,20,50,111}) do
-    local dir="out/QuestPack14/"..(n==2 and "combo" or n).."/Serp_QuestPack14/data/scripts/serpquestpack14/"
+    local dir=(arg[1] or "out/QuestPack14").."/"..(n==2 and "combo" or n).."/Serp_QuestPack14/data/scripts/serpquestpack14/"
     local request,log,job="1 start "..n,"",nil
     local stock,owner,capacity,unlocked=0,0,1000,false
     local asked={}
