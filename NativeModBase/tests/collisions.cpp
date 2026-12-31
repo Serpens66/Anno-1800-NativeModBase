@@ -70,6 +70,11 @@ void fail(const std::string& text) { ++failures; std::printf("FAIL %s\n",text.c_
 uint32_t __cdecl noVote(const NmbEvent*, void*) { return NMB_VOTE_NONE; }
 void __cdecl noChange(NmbFrame*, void*) {}
 
+// The two pending save APIs are intentionally unavailable on both profiles.
+bool missingProvider(const NmbCapability& cap) {
+    return cap.state==NMB_CAP_UNAVAILABLE && strcmp(cap.id,NMB_CAP_SAVE_DATA) && strcmp(cap.id,NMB_CAP_BEFORE_SAVE_JOBS);
+}
+
 // One group requests every capability no module asked for, so that all host hooks take part in the plan.
 void requestRest(const NmbApi* api) {
     // Declared order: later ones require the earlier ones in the same group.
@@ -78,15 +83,27 @@ void requestRest(const NmbApi* api) {
     std::vector<std::string> rest;
     for (uint32_t i=0;i<api->capability_count();++i) {
         const auto* cap=api->capability_at(i);
+        if (missingProvider(*cap)) std::printf("host: unavailable before all-capabilities: %s\n",cap->id);
         if (cap->state==NMB_CAP_UNAVAILABLE || policies.wants(cap->id)) continue;
         if (std::none_of(std::begin(base),std::end(base),[&](const char* id){return !strcmp(id,cap->id);}))
             rest.push_back(cap->id);
     }
-    api->begin_group("all-capabilities");
+    if (!api->begin_group("all-capabilities")) {
+        fail("could not begin all-capabilities");
+        return;
+    }
     bool ok=true;
-    for (const char* id:base) ok=api->subscribe(id,noVote,nullptr) && ok;
-    for (const auto& id:rest) if (!api->subscribe(id.c_str(),noVote,nullptr)) { ok=false; fail("not requested: "+id); }
-    api->submit_group(ok);
+    const auto request=[&](const char* id) {
+        // Keep requesting every entry. Once a group is rejected, later failures are consequences.
+        if (api->subscribe(id,noVote,nullptr) || !ok) return;
+        ok=false;
+        const auto group=policies.current_group();
+        fail(std::format("all-capabilities first rejected subscription: {} ({})",id,
+                         group && !group->reason.empty() ? group->reason.c_str() : "no group reason"));
+    };
+    for (const char* id:base) request(id);
+    for (const auto& id:rest) request(id.c_str());
+    if (!api->submit_group(ok) && ok) fail("could not submit all-capabilities");
 }
 void probe(const NmbApi* api, const std::string& name, uint32_t rva) {
     NmbDetour d{};
@@ -188,9 +205,7 @@ MH_STATUS stop(nmb::HookRegistry& reserved, nmb::HookRegistry& hooks) {
         for (const auto& h:reserved.hooks()) known=known || h.target==hook.target;
         if (!known) fail(std::format("host hook {} at {:#x} is not reserved",hook.id,at-reinterpret_cast<uintptr_t>(image)));
     }
-    // Not implemented in the host yet, reported as such from the start.
-    for (const auto& cap:capabilities) if (cap.state==NMB_CAP_UNAVAILABLE &&
-        strcmp(cap.id,NMB_CAP_SAVE_DATA) && strcmp(cap.id,NMB_CAP_BEFORE_SAVE_JOBS))
+    for (const auto& cap:capabilities) if (missingProvider(cap))
         fail(std::string("host capability not covered: ")+cap.id);
     std::map<std::string,unsigned> count;
     std::map<const nmb::Group*,std::vector<uint32_t>> sites;
