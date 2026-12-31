@@ -2,7 +2,7 @@
 
 Das Baumenü zeigt bis zu 17 Reiter ohne Blättern: Der offene Reiter behält Symbol und Namen, geschlossene werden ab 8 Reitern schmaler. Zeigt die Maus auf einen Reiter, erscheint sein Name als Tooltip. Erst ab 18 Reitern wird geblättert.
 
-**Version 1.1 ist im Einzelspieler getestet (31.12.2026).** Version 1.0 (höchstens 7 Reiter, 93 % Breite, danach blättern) war im Einzelspieler und kurz im Mehrspieler getestet. Der Mod liegt im Ordner [Scrollable Construction Tabs (Serp)](<Scrollable Construction Tabs (Serp)/>) und ist weder installiert noch veröffentlicht.
+**Version 1.1 ist im Einzelspieler und kurz im Mehrspieler getestet (31.12.2026).** Version 1.0 (höchstens 7 Reiter, 93 % Breite, danach blättern) war im Einzelspieler und kurz im Mehrspieler getestet. Der Mod liegt im Ordner [Scrollable Construction Tabs (Serp)](<Scrollable Construction Tabs (Serp)/>) und ist weder installiert noch veröffentlicht.
 
 ## Anlass
 
@@ -38,7 +38,14 @@ Zwei Fehler hat erst das Spiel gezeigt, beide sind behoben:
 - Die Reiter wurden schmaler gezeichnet, standen aber weiter 128 auseinander. Die Reiterdatei erzwingt ihre Größe. Jetzt setzt der Mod diese Größe selbst.
 - Das Original zeigt den Namen schon in einem eigenen Tooltip am Mauszeiger, dadurch erschienen zwei. Der des Originals ist in der Kopie des Reiters abgeschaltet.
 
-Offen für 1.1: andere Fenstergrößen, Reiterwechsel per Taste, Mehrspieler, im Spiel zusammen mit UI Merge.
+Am selben Tag nachgeholt, ohne neue Fehler (Bilder nur lokal unter `out/ingame-1.1-*.jpg`):
+
+- Neun Fenstergrößen von 1024 x 768 bis 3840 x 2052, auch 4:3, 16:10 und 21:9, mit mehr als 17 Reitern. Menüs mit 4, 6, 8 und 13 Reitern bei je drei Größen.
+- Eine Taste zum Reiterwechsel gibt es im Spiel nicht. B, S und Escape lassen kein Schild stehen.
+- Mit UI Merge 0.2.1 und zwei weiteren Mods an derselben Datei: Ergebnis bytegleich mit der Python-Vorlage. Verschiebt eine andere Mod nur die Reiterliste, wandert das Schild nicht mit.
+- Mehrspieler, zwei Rechner, getrennte Teams, wenige Minuten: Blättern, beide Sortierungen und Bauen gehen, gleiche `Final checksum`-Werte, kein Desync. Das Schild wurde nur am Host geprüft.
+
+Offen für 1.1: Steam, exklusives Vollbild, längere Partien, andere veröffentlichte Mods mit zusätzlichen Reitern.
 
 ## Offline geprüft
 
