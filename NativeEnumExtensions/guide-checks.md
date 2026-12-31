@@ -1,6 +1,6 @@
 # Offline checks of the [modder guide](modding.md)
 
-The checks below ran against the guide with SHA-256 `7152bfc819de348006ade8b49e1bf0e65a5ba0ec8b5724c767a8dc713d931432` (UTF-8, normalized LF). They exercise examples and interfaces. See the [acceptance matrix](acceptance.md) for gameplay evidence.
+The checks below ran against the guide with SHA-256 `d96524152a37bf4fdfaf279a441ef9d18bd110a2abf70602dae1e0070cc68755` (UTF-8, normalized LF). They exercise examples and interfaces. See the [acceptance matrix](acceptance.md) for gameplay evidence.
 
 ## XML
 
