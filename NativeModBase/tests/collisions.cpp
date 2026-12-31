@@ -240,13 +240,20 @@ MH_STATUS stop(nmb::HookRegistry& reserved, nmb::HookRegistry& hooks) {
 }
 
 bool map(const wchar_t* path) {
-    // SEC_IMAGE maps and relocates like the loader, but resolves no imports and runs nothing.
+    // SEC_IMAGE resolves no imports and runs nothing. A conflicting view
+    // can still succeed without fixing the absolute table pointers.
     const HANDLE file=CreateFileW(path,GENERIC_READ|GENERIC_EXECUTE,FILE_SHARE_READ,nullptr,OPEN_EXISTING,0,nullptr);
     const HANDLE section=CreateFileMappingW(file,nullptr,PAGE_EXECUTE_READ|SEC_IMAGE,0,0,nullptr);
     image=section ? static_cast<unsigned char*>(MapViewOfFile(section,FILE_MAP_READ|FILE_MAP_EXECUTE,0,0,0)) : nullptr;
     if (!image) { std::printf("program not mapped, error %lu\n",GetLastError()); return false; }
     const auto* dos=reinterpret_cast<const IMAGE_DOS_HEADER*>(image);
-    imageSize=reinterpret_cast<const IMAGE_NT_HEADERS64*>(image+dos->e_lfanew)->OptionalHeader.SizeOfImage;
+    const auto& header=reinterpret_cast<const IMAGE_NT_HEADERS64*>(image+dos->e_lfanew)->OptionalHeader;
+    if (reinterpret_cast<uintptr_t>(image)!=header.ImageBase) {
+        std::printf("fixture base conflict: mapped %p, expected %p; host not started\n",
+                    static_cast<void*>(image),reinterpret_cast<void*>(header.ImageBase));
+        ExitProcess(3);
+    }
+    imageSize=header.SizeOfImage;
     return true;
 }
 } // namespace collision

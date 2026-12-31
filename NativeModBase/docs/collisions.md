@@ -4,6 +4,10 @@
 
 Checks whether any set of native modules can be active together with every feature of the host. It never starts the game and changes nothing in it.
 
+If the executable reports `fixture base conflict` (direct exit code 3), Windows mapped the game away from the address recorded in the mapped header. Absolute pointers may still refer to the original location. The test stops before host initialization. Run a byte-identical copy of NmbCollisionTests.exe from a separate build directory with the same arguments and dependencies. Verify the SHA-256 before repeating. The batch wrapper reports all failures as 1, so check the message. An unavailable provider, a rejected request or an overlap after initialization is a separate failure and must be investigated.
+
+A controlled Ubisoft offline test with an address reservation reproduced nine unavailable providers in the old checker. The guarded version exited with 3 before registration and passed without the reservation. Both runs used the original SEC_IMAGE mapping. An ordinary private byte copy cannot replace that mapping because production checks require MEM_IMAGE.
+
 ```text
 set UBISOFT_EXE=C:\Path\to\Anno 1800\Bin\Win64\Anno1800.exe
 collide.cmd MyMod.dll OtherMod.asi
