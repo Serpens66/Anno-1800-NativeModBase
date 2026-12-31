@@ -1,8 +1,8 @@
 # Scrollbare Baumenü-Reiter (30.12.2026)
 
-Das Baumenü zeigt bis zu 17 Reiter ohne Blättern: Der offene Reiter behält Symbol und Namen, geschlossene werden ab 8 Reitern schmaler und zeigen ihren Namen als Tooltip. Erst ab 18 Reitern wird geblättert.
+Das Baumenü zeigt bis zu 17 Reiter ohne Blättern: Der offene Reiter behält Symbol und Namen, geschlossene werden ab 8 Reitern schmaler. Zeigt die Maus auf einen Reiter, erscheint sein Name als Tooltip. Erst ab 18 Reitern wird geblättert.
 
-**Version 1.1 ist gebaut und nur offline geprüft, der Spieltest steht aus.** Version 1.0 (höchstens 7 Reiter, 93 % Breite, danach blättern) war im Einzelspieler und kurz im Mehrspieler getestet. Der Mod liegt im Ordner [Scrollable Construction Tabs (Serp)](<Scrollable Construction Tabs (Serp)/>) und ist weder installiert noch veröffentlicht.
+**Version 1.1 ist im Einzelspieler getestet (31.12.2026).** Version 1.0 (höchstens 7 Reiter, 93 % Breite, danach blättern) war im Einzelspieler und kurz im Mehrspieler getestet. Der Mod liegt im Ordner [Scrollable Construction Tabs (Serp)](<Scrollable Construction Tabs (Serp)/>) und ist weder installiert noch veröffentlicht.
 
 ## Anlass
 
@@ -19,19 +19,26 @@ Das Baumenü zeigt bis zu 17 Reiter ohne Blättern: Der offene Reiter behält Sy
 
 Dateien, Breitenformel, Tooltip und Kennungen stehen in [TECHNICAL-DETAILS.md](<../../../Anno-1800-Mods/WorkInProgress-Mods/Scrollable Construction Tabs (Serp)/TECHNICAL-DETAILS.md>). Weiterhin wird nur eine Originaldatei ersetzt (`eff2372a`). Liste und Reiter sind eigene Kopien, weil die Konsolen-Oberfläche die Originalliste mitbenutzt.
 
-## Testplan für 1.1
+## Im Spiel geprüft (Version 1.1)
 
-`tools/gametest.py` baut eine Testmod mit 20 Reitern in der Alten Welt, 8 in der Neuen Welt und je 11 in Arktis und Enbesa. Ob alle 20 Kategorien in der Alten Welt erscheinen, ist noch nicht geprüft.
+31.12.2026, Ubisoft 18.4.1412158, Einzelspieler, Fenster 1584 x 861. `tools/gametest.py` baut die Testmod mit zusätzlichen Reitern. Bilder: `out/ingame-1.1*.jpg` (nur lokal).
 
-1. Start ohne Hängen, Protokoll ohne Oberflächenfehler.
-2. Ohne Testmod: höchstens 7 Reiter, 128 breit wie im Original.
-3. Mit 8 und 11 Reitern: Breite der geschlossenen Reiter, Klick und Hervorhebung genau an den Rändern zweier Nachbarn.
-4. Anderen Reiter öffnen: Die übrigen rücken nach, ohne Lücke oder Überlappung.
-5. Tooltip: richtige Höhe und Mitte, vor allen anderen Elementen, kein zweiter Tooltip des Spiels. Schnell über mehrere Reiter fahren, klicken, Menü schließen, Reiter per Taste wechseln: Er darf nie stehen bleiben.
-6. Mit 20 Reitern: Pfeile, Mausrad, offener Reiter außerhalb des sichtbaren Bereichs.
-7. Danach kurz zusammen mit UI Merge.
+1. Start ohne Hängen, keine Oberflächenfehler im Protokoll.
+2. Ohne Testmod: 7 Reiter in der Alten Welt und 2 in der Arktis, 128 breit wie im Original.
+3. 8 Reiter in der Neuen Welt, 9 in der Arktis, 20 in Kap Trelawney: Reiter liegen lückenlos nebeneinander. Direkt neben einer Grenze reagiert nur der Reiter unter der Maus.
+4. Anderen Reiter öffnen: Die übrigen rücken ohne Lücke oder Überlappung nach. Auch "Verbrauchsgüter" steht vollständig im offenen Reiter.
+5. Tooltip: mittig über dem Reiter, vor den Gebäudesymbolen. Er verschwindet beim Verlassen, Klicken, Blättern und Öffnen des Pausenmenüs.
+6. 20 Reiter: Pfeile und Mausrad gehen, auch wenn der offene Reiter hinausgescrollt ist.
+7. Beide Sortierungen: junge Partie mit 20 Reitern nach Bevölkerung und 23 nach Typ, Enbesa mit 13 und 16. Der Tooltip erscheint auch am offenen Reiter.
 
-Am unsichersten ist Punkt 5: Die Mitte des Tooltips kommt aus der Position des Reiters in der Liste. Kein Originalbeispiel belegt, dass sie die mittige Ausrichtung schon enthält. Wäre der Tooltip gleichmäßig versetzt, muss nur diese Rechnung angepasst werden.
+Die erste Testmod hängte Typ-Kategorien wie "Material" an die Bevölkerungsansicht. In einer jungen Partie fehlten viele davon: Das Spiel zeigt eine Kategorie nur, wenn mindestens ein Gebäude darin freigeschaltet ist. `tools/gametest.py` legt deshalb jetzt eigene Kategorien je Ansicht an ("Bauern 2", "Material 2"), die immer sichtbar sind. Sie nutzen die GUIDs 1500009200 bis 1500009283. Die gebaute Testmod bleibt in `out/`, damit das GUID-Register sie findet.
+
+Zwei Fehler hat erst das Spiel gezeigt, beide sind behoben:
+
+- Die Reiter wurden schmaler gezeichnet, standen aber weiter 128 auseinander. Die Reiterdatei erzwingt ihre Größe. Jetzt setzt der Mod diese Größe selbst.
+- Das Original zeigt den Namen schon in einem eigenen Tooltip am Mauszeiger, dadurch erschienen zwei. Der des Originals ist in der Kopie des Reiters abgeschaltet.
+
+Offen für 1.1: andere Fenstergrößen, Reiterwechsel per Taste, Mehrspieler, im Spiel zusammen mit UI Merge.
 
 ## Offline geprüft
 
@@ -66,4 +73,4 @@ Der Entwurf eignet sich als echter Testfall für [UiMerge](../UiMerge/README.md)
 
 Das Bauskript liegt jetzt eigenständig beim Mod im Repo: [source/build.py](<../../../Anno-1800-Mods/WorkInProgress-Mods/Scrollable Construction Tabs (Serp)/source/build.py>). Vorgehen, Aufruf und Fallen stehen auf Englisch in [TECHNICAL-DETAILS.md](<../../../Anno-1800-Mods/WorkInProgress-Mods/Scrollable Construction Tabs (Serp)/TECHNICAL-DETAILS.md>).
 
-`modinfo.json` und `changelog.txt` werden dort von Hand gepflegt. Die Kopie des Mods in diesem Ordner nutzen die Tests von UiMerge, sie lässt sich über das dritte Argument des Skripts mit aktualisieren. Die Testmod beschreibt der Testplan oben.
+`modinfo.json` und `changelog.txt` werden dort von Hand gepflegt. Die Kopie des Mods in diesem Ordner nutzen die Tests von UiMerge, sie lässt sich über das dritte Argument des Skripts mit aktualisieren. Die Testmod baut `tools/gametest.py`.

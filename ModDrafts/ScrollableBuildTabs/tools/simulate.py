@@ -102,7 +102,7 @@ for order in (('leave', 'enter'), ('enter', 'leave')):      # beide denkbaren Re
     for o in order: s.event(*(('tab3', (LEAVE,), 1) if o == 'leave' else ('tab4', (ENTER,), 1)))
     assert tip(s)[0] is True and tip(s)[1] == 'Name4', order
     s.event('tab4', (LEAVE,), 1); assert tip(s)[0] is False
-    s.event('tab0', (ENTER,), 1); assert tip(s)[0] is False                                  # offener Reiter
+    s.event('tab0', (ENTER,), 1); assert tip(s) == (True, 'Name0', 485 + s.place[0][0] + 64)      # offener Reiter
 s = Sim(12); s.event('tab5', (ENTER,), 1); s.event('tab5', (RELEASE,), 1); assert tip(s)[0] is False
 s = Sim(20); s.event('tab5', (ENTER,), 1); s.event(R, (RELEASE,), 1); assert tip(s)[0] is False
 s = Sim(12); s.event('tab5', (ENTER,), 1); assert tip(s)[0]                                    # Reiterwechsel per Taste
