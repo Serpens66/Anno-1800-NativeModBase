@@ -106,6 +106,7 @@ const void* readOwner(const void* context) {
     } else ++unchangedOwners;
     return selected;
 }
+#include "region_defense_counts.inl"
 extern "C" unsigned RunSessionCache(Byte*,uint32_t,Byte*);
 extern "C" unsigned PrioritySortExit();
 int demand(Byte* base,bool steam,const sessions::Sessions& registry) {
@@ -253,6 +254,7 @@ int demand(Byte* base,bool steam,const sessions::Sessions& registry) {
         for (unsigned kind:{0u,1u}) VERIFY(declined(kind,confirm));
     }
     VERIFY(MH_DisableHook(MH_ALL_HOOKS)==MH_OK && MH_Uninitialize()==MH_OK);
+    VERIFY(actual_count::check(base,steam,registry)==0);
     return 0;
 }
 extern "C" unsigned RunChildFactory(Byte*,Byte*);

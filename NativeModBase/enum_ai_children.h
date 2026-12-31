@@ -468,22 +468,44 @@ struct Eligibility {
 // and three hash fields. Nested definition lookups need the full owner.
 struct DefenseDemand {
     using Calculate=Byte*(*)(Byte*,Byte*,int32_t,uint32_t,const Byte*);
+    using Count=Byte*(*)(Byte*,Byte*,uint32_t,uint32_t,int32_t*);
     inline static Calculate original{};
+    inline static Count actual{};
     inline static const void* (*runtime)(const void*){};
     __declspec(noinline) static const void* Runtime(const void* context) {
         auto site=_ReturnAddress();
         auto result=runtime(context);
         return region::defense::DemandScope::owner(site,context,result);
     }
+    // Actual counts precede demand. Keep the area key, integer total and
+    // native area lookup separate from the desired-count calculation.
+    static Byte* Actual(Byte* self,Byte* out,uint32_t area,uint32_t mode,int32_t* total) {
+        const auto pc=scheduler::base+(scheduler::steam?0x146b7d6:0x1467e16);
+        return Project<true>(self,out,mode,pc,[&] { return actual(self,out,area,mode,total); });
+    }
     static Byte* Run(Byte* self,Byte* out,int32_t amount,uint32_t mode,const Byte* counts) {
+        const auto pc=scheduler::base+(scheduler::steam?0x146ae33:0x1467473);
+        return Project<false>(self,out,mode,pc,[&] { return original(self,out,amount,mode,counts); });
+    }
+    template<bool IsCount,class Invoke>
+    static Byte* Project(Byte* self,Byte* out,uint32_t mode,const void* pc,Invoke invoke) {
         using namespace anno1800::game;
         auto layer=c::read<Byte*>(self,RegionDefenseDemand::layer.offset);
         auto context=c::read<Byte*>(layer,RegionDefenseLayer::context.offset);
         auto ordinal=c::read<uint16_t>(context,RegionConstructionContext::cachedRegion.offset);
-        if (ordinal<8) return original(self,out,amount,mode,counts);
+        if (ordinal<8) return invoke();
         // This is a new output vector, initialized before the signed index.
-        memset(out,0,3*sizeof(void*));
-        if (ordinal>=32 || mode>1) return out;
+        // Only the count result has a trailing byte. Leave the caller's
+        // total alone on a declined lookup, as for a missing area.
+        memset(out,0,3*sizeof(void*)+(IsCount?1:0));
+        if (ordinal>=32) return out;
+        if (mode>1) {
+            // Count still looks up the area and clears total on a hit.
+            // Select a valid view only. The original still receives the
+            // unchanged family from Actual and reads neither list.
+            if constexpr (IsCount) mode=0;
+            else return out;
+        }
         region::RewardPass::NativeError error;
         auto parent=c::read<Byte*>(context,RegionConstructionContext::runtime.offset);
         auto owner=findOwner(parent);
@@ -499,10 +521,9 @@ struct DefenseDemand {
                 c::read<Byte*>(context,RegionConstructionContext::runtime.offset)==parent &&
                 owner->ticket->defenses.get(config)==view;
         };
-        auto pc=scheduler::base+(scheduler::steam?0x146ae33:0x1467473);
         view->demand(registry,context,mode,confirm,pc,config,[&] {
             SetLastError(error.value);
-            original(self,out,amount,mode,counts);
+            invoke();
             error.value=GetLastError();
         });
         return out;
@@ -700,6 +721,9 @@ inline constexpr Site sites[]{
     {0x20228e0,0x2026290,0xfd,0xfd,
      "1ede257f54077f68f0fb9d86ebf3c3f19832a9fb2de992b302b398b844f01119",
      "c797ae635b91acb2bbf43cfea49bfbce5e1fcdaf849e73dcc8c701331718839d"},
+    {0x1467fe0,0x146b9a0,0x16d,0x16d,
+     "5dbc13c1c6c9b51106bf337ec91fb5d51c1b0ae926729f11f64b540d8e4bcd84",
+     "830fe23156f13a6cef214b5b17736fe6ec339f59904c2274a600a84dcd07df47"},
     {0x14676f0,0x146b0b0,0x6c8,0x6c8,
      "8d9ee04f127061558ce41b60245e4bda7b2393d56b758cea79d379bee1db3fed",
      "4c3b1680441326a3d37b98b87c37d2387693cc353584dc2bfe1022410fe3855d"},
@@ -783,7 +807,7 @@ inline constexpr Site sites[]{
 class Plan {
     Byte* base_;
     bool steam_;
-    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_,materials_;
+    HookSpec spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,actual_,runtime_,scan_,materials_;
 public:
     Plan(Byte* base,bool steam):base_(base),steam_(steam),
         spec_{"enum.construction.reset",base+(steam?0x18c7470:0x18c3ab0),
@@ -804,6 +828,8 @@ public:
                 reinterpret_cast<void*>(Eligibility::CheckBuilding),reinterpret_cast<void**>(&Eligibility::original),0,0x1b3},
         demand_{"enum.construction.demand",base+(steam?0x146adc0:0x1467400),
                 reinterpret_cast<void*>(DefenseDemand::Run),reinterpret_cast<void**>(&DefenseDemand::original),0,0x2e8},
+        actual_{"enum.construction.actual",base+(steam?0x146b780:0x1467dc0),
+                reinterpret_cast<void*>(DefenseDemand::Actual),reinterpret_cast<void**>(&DefenseDemand::actual),0,0x216},
         runtime_{"enum.construction.owner",base+(steam?0x1453af0:0x1450130),
                 reinterpret_cast<void*>(DefenseDemand::Runtime),reinterpret_cast<void**>(&DefenseDemand::runtime),0,0x7e},
         scan_{"enum.construction.defense.scan",base+(steam?0x202bf90:0x20285e0),
@@ -811,9 +837,9 @@ public:
         materials_{"enum.construction.materials",base+(steam?0x1473730:0x146fd70),
                 reinterpret_cast<void*>(Materials),reinterpret_cast<void**>(&materialsOriginal),0,0x1a4} {}
     bool owns(const void* p) const noexcept {return p==spec_.target || p==getter_.target || p==configure_.target || p==sort_.target || p==select_.target ||
-        p==process_.target || p==merge_.target || p==eligibility_.target || p==demand_.target || p==runtime_.target || p==scan_.target || p==materials_.target;}
+        p==process_.target || p==merge_.target || p==eligibility_.target || p==demand_.target || p==actual_.target || p==runtime_.target || p==scan_.target || p==materials_.target;}
     bool verify(const HookRegistry& registry,Phase phase,HookRegistry* stage=nullptr) const {
-        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_,materials_},nullptr,false)) return false;
+        if (!Guard::available(registry,std::array{spec_,getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,actual_,runtime_,scan_,materials_},nullptr,false)) return false;
         Byte code[0xa3c];
         auto dependency=[&](Byte* p,unsigned n) {
             auto start=reinterpret_cast<uintptr_t>(p);
@@ -861,6 +887,9 @@ public:
         if (!Guard::verify(demand_,code,0x2e8,steam_?
                 "9e9873c6ec0a240e4c44c20cbbe61ef9fe43e1af5afc032a2c3b695403fff326":
                 "9e9873c6ec0a240e4c44c20cbbe61ef9fe43e1af5afc032a2c3b695403fff326",phase) ||
+            !Guard::verify(actual_,code,0x216,steam_?
+                "a1d3cd7bb860996b3c1f27bd431e1f262470fec27b7ecbf39d2b618a296dde98":
+                "8d5ed0e41745b96a0c7dab7dbccd61f666a586f61cdbce6f09e0b2affe94ec3e",phase) ||
             !Guard::verify(runtime_,code,0x7e,steam_?
                 "34f79bc74ee81a1e13a083badc4a2ec9808ab87ad8573f32ab7c90501ad47a5a":
                 "d8b85910edca3c9d7aecdf3ee5be710cbb38ba05dfad712cd2c3f0b45ee2022d",phase,Guard::Entry::Eleven)) return false;
@@ -870,7 +899,7 @@ public:
         if (!Guard::verify(materials_,code,0x1a4,steam_?
                 "2b9988e0f76174348253e28dc6c9be79678aa2d75d3005608c035ede32dff1d3":
                 "2094a29b3bf8667a6f9a9e57e09471b9681f3fe24ac99fc11d466c4b8551289d",phase)) return false;
-        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,runtime_,scan_,materials_}) {
+        for (auto& hook:{getter_,configure_,sort_,select_,process_,merge_,eligibility_,demand_,actual_,runtime_,scan_,materials_}) {
             if (stage) {
                 if (!stage->require(hook)) return false;
             } else if (std::none_of(registry.hooks().begin(),registry.hooks().end(),[&](const auto& h) {

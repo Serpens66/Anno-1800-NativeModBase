@@ -1,5 +1,7 @@
 # Native discrepancies and unclosed contracts
 
+[ConstructionAI actual counts](../reverse-engineering/enum-profile-comparison.md#constructionai-actual-defense-counts) precede weighted demand and use a separate area lookup. Successful target selection, settlement and the desired counts leave actual counts, security factors and the Ground minimum independently testable.
+
 [Quest categories](../reverse-engineering/paired-quest-categories.md) distinguishes dataset IDs from group positions. Optional uses ordinal nine despite XML ID one. Missing names preserve the previous field, whereas an explicit none value can reach an unchecked scene index. The checked history predicate excludes ordinary completed quests without positive references. Rendering limits and the effect of minimap rows remain open.
 
 [Paired combat types](../reverse-engineering/paired-combat-types.md) corrects the earlier shape table extent and projectile state width. The apparent target ID sequence belongs to DiplomacyState. Some array cleanups are shared with other properties. A retained movement key can differ from a fresh projection. The selected archive paths leave other caches, serialization of every projectile, live grid writes and multiplayer open.

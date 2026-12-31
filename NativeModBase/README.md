@@ -89,6 +89,14 @@ Check the activation report for each capability. A clean socket preflight failur
 
 If the combined Region preflight fails, the host discards the staged hooks before creation and checks the independent groups again. A modified shared Region reader can also disable tree support. With no Region request, the original tree reader and item resolver remain independent of regional data. The fixed groups have Ubisoft 34203 single-player checks described in the module README. Steam 34201 has offline coverage only.
 
+### Regional defense counts in the local trial
+
+The Region provider applies the existing defense lists to actual counts before computing demand. This changes neither the module interface nor the SDK. It adds one registered entry (enum.construction.actual) and checks the shared counting loop as a dependency. See the [paired caller and state review](../Documentation/reverse-engineering/enum-profile-comparison.md#constructionai-actual-defense-counts) for Ubisoft 34203 and Steam 34201.
+
+The stock eight rows go directly to the original. Extra rows require a live matching owner, configuration, session and cached region. A declined count returns a fresh empty result and leaves the total alone. Both audited callers initialize it to zero. A scoped view serves one specific owner lookup. The original still selects the area and writes the result. No view is stored in the game. Existing startup guards, conflict checks, hook backend and process lifetime apply. The adapter assumes stable game objects during the call. Concurrent teardown and live unloading remain unsupported.
+
+The paired region_defense_counts fixture exercises the original calculation with controlled area data and allocations, including repeated entries, both families, empty rows, misses, totals and invalid bindings. The fixture does not install the production wrapper. Security factors and MinimumHarborDefense are separate readers outside this change. Treat extended AI settlements as experimental.
+
 ## Offline verification and staging
 
 Pass NMB_UBISOFT_EXE and NMB_STEAM_EXE as local CMake cache paths to the exact audited inputs to enable both-build
